@@ -59,7 +59,7 @@ html[data-ld=day] #load .ld-road{background:linear-gradient(#3a4f9c,#1b2a6b)}
 html[data-ld=day] #load .ld-brand{color:var(--ld-ink);text-shadow:0 calc(var(--u)*.15) 0 rgba(255,255,255,.8)}
 @media (prefers-reduced-motion:reduce){#load .ld-bg{animation:none}}
 #load{z-index:99999}</style>
-<meta charset="utf-8"><meta name="kg-build" content="1a54e250b7">
+<meta charset="utf-8"><meta name="kg-build" content="173e87ca17">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07132d">
 <title>หนุมานพิชิตเส้นทาง 3D · สื่อฉายหน้าชั้น ป.4 | KruKan.in.th</title>
@@ -369,6 +369,36 @@ button:hover{filter:brightness(1.08)}
 @keyframes hxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .brand-mark{animation:hxFloat 3.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.brand-mark{animation:none}.nav-btn,.top-btn,.primary,.soft,.danger,.mission-tab{transition:none}}
+
+/* ----- คลังคำสั่ง (30 พ.ย. 2569): ปุ่มทำซ้ำกว้างกว่าช่อง จึงทับปุ่มข้างกัน และตัวอักษรซ้อนเลขรอบ
+   แถวแรก = คำสั่งทั่วไป 5 ปุ่ม แถวสอง = ทำซ้ำ 4 ปุ่มกว้างเต็มแถว ----- */
+.palette{grid-template-columns:repeat(20,minmax(0,1fr))!important}
+.palette-btn{grid-column:span 4}
+.palette-btn:nth-child(9){order:1}
+.palette-btn:nth-child(n+5):nth-child(-n+8){grid-column:span 5;order:2}
+.palette::after{order:3}
+.palette .palette-btn .sblock{width:100%!important;min-width:0!important;box-sizing:border-box;height:46px}
+.palette .palette-btn .sblock.repeat{display:grid!important;grid-template-columns:auto auto auto;justify-content:center;align-content:center;align-items:center;justify-items:center;column-gap:4px;row-gap:1px;padding:0 6px 0 12px!important}
+.palette .palette-btn .sblock.repeat>span{white-space:nowrap;line-height:1.1}
+.palette .palette-btn .sblock.repeat .num{width:20px;height:20px;min-width:20px;font-size:12px}
+.palette .palette-btn .sblock.repeat .code{grid-column:1/-1;height:17px;font-size:12px;line-height:17px}
+
+/* ----- Coding Board (30 พ.ย. 2569): เดิมแถวเดียวยาวเกินกรอบ บล็อกท้ายหายไปจากจอและเลื่อนบนจอสัมผัสไม่ได้
+   ตอนนี้ขึ้นบรรทัดใหม่ได้ บล็อกเรียงชื่อบนรหัสล่างให้แคบลง ----- */
+.workspace{flex-wrap:wrap!important;overflow:visible!important;row-gap:32px!important;align-content:flex-start}
+.workspace .pair{display:flex;flex:0 0 auto;align-items:center}
+.workspace .slot{flex:0 0 82px!important;width:82px!important}
+.workspace .slot .sblock{width:82px!important;display:grid!important;justify-content:center;justify-items:center;align-content:center;align-items:center;row-gap:3px;padding:0 6px 0 9px!important;text-align:center}
+.workspace .slot .sblock>span{line-height:1.1}
+.workspace .slot .sblock:not(.repeat)>span:not(.code){white-space:nowrap;font-size:11.5px;letter-spacing:-.015em}
+.workspace .slot .sblock .code{height:19px;font-size:13px;line-height:19px}
+.workspace .slot.loop-head{flex-basis:118px!important;width:118px!important}
+.workspace .slot.loop-head .sblock.repeat{width:118px!important;min-width:118px!important;grid-template-columns:auto auto auto;column-gap:3px;padding:0 6px 0 12px!important}
+.workspace .slot.loop-head .sblock.repeat .num{width:22px;height:22px;flex:0 0 22px}
+.workspace .slot.loop-head .sblock.repeat .code{grid-column:1/-1}
+/* หน้า 2.1 แผงเตี้ยกว่าหน้าอื่น (มีแถบเทียบแบบเดิมด้านล่าง) ลดระยะให้ข้อความท้ายแผงไม่ล้น */
+#s2a .code-panel{gap:5px}
+#s2a .palette .palette-btn .sblock{height:42px}
 
 </style>
 <style>
@@ -8616,11 +8646,12 @@ void main() {
       renderWorkspace() {
         let t = Sn[this.mid];
         this.workspace.innerHTML = "";
+        let pair = null; // บล็อกทำซ้ำกับคำสั่งที่มันครอบอยู่กลุ่มเดียวกัน ขึ้นบรรทัดใหม่พร้อมกัน
         for (let r = 0; r < this.tokens.length; r++) {
           let a = document.createElement("div");
           ((a.className = "insert-zone" + (r > 0 && /^re[2-5]$/.test(this.tokens[r - 1]) ? " loop-link" : "")),
             (a.dataset.index = r),
-            this.workspace.appendChild(a));
+            (pair || this.workspace).appendChild(a));
           let o = document.createElement("div"),
             l = /^re[2-5]$/.test(this.tokens[r]);
           ((o.dataset.index = r),
@@ -8632,8 +8663,12 @@ void main() {
             (o.innerHTML = `<span class="n">${r + 1}</span>${bn(this.tokens[r])}`),
             (o.onclick = () => {
               this.running || (this.tokens.splice(r, 1), this.reset(!1), this.renderWorkspace());
-            }),
-            this.workspace.appendChild(o));
+            }));
+          if (l && r + 1 < this.tokens.length) {
+            ((pair = document.createElement("div")), (pair.className = "pair"), this.workspace.appendChild(pair), pair.appendChild(o));
+          } else {
+            ((pair || this.workspace).appendChild(o), (pair = null));
+          }
         }
         let e = document.createElement("div");
         ((e.className = "insert-zone end"), (e.dataset.index = this.tokens.length), this.workspace.appendChild(e));
