@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=bea3bf09';
+import { QUESTIONS } from './questions.js?v=12dd4e8e';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -1109,10 +1109,10 @@ function endGame(win) {
   const best = save.get('best', {}); const key = G.cfg.mode + '_' + G.cfg.hero + '_' + G.cfg.diffKey + (NOQ() ? '_noq' : ''); if (win && (!best[key] || best[key] < stars)) { best[key] = stars; save.set('best', best); }
   const rows = M.team > 1 ? `<table class="sb"><tr><th>ทีมฟ้า</th><th>ล้ม/ถูกล้ม/ช่วย</th><th>ทีมแดง</th><th>ล้ม/ถูกล้ม/ช่วย</th></tr>${[0, 1, 2].map(i => { const a = G.heroes.filter(x => x.team === BLUE)[i], b = G.heroes.filter(x => x.team === RED)[i]; return `<tr><td>${a ? a.def.name + (a.player ? ' (คุณ)' : '') : ''}</td><td>${a ? a.kills + '/' + a.deaths + '/' + a.assists : ''}</td><td>${b ? b.def.name : ''}</td><td>${b ? b.kills + '/' + b.deaths + '/' + b.assists : ''}</td></tr>`; }).join('')}</table>` : '';
   showModal(`<h2>${win ? '🏆 ชนะ! ทำลายฐานศัตรูได้' : '💥 แพ้… ฐานของเราถูกทำลาย'}</h2>
-    <div style="font-size:42px;text-align:center;letter-spacing:6px">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>${rows}
+    <div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>${rows}
     <div class="exp">เวลา ${mins}:${String(secs).padStart(2, '0')} นาที · ล้มศัตรู ${h.kills} · ถูกล้ม ${h.deaths} · ช่วยเพื่อน ${h.assists} · เลเวล ${h.lv}<br>
     ${NOQ() ? 'โหมดไม่มีคำถาม' : `ตอบคำถามถูก ${G.qRight} จาก ${G.qAsked} ข้อ (${acc}%)`}<br><small>ดาว: ชนะ 1 · ${NOQ() ? 'ล้มศัตรู 3 ครั้งขึ้นไป' : 'ตอบถูก 60% ขึ้นไป'} 1 · ถูกล้มไม่เกิน 2 ครั้ง 1</small></div>
-    <div class="row"><button class="btn gold" id="mAgain">เล่นอีกครั้ง</button><button class="btn" id="mHome">หน้าแรก</button></div>`, 'end');
+    <div class="row endrow"><button class="btn gold" id="mAgain">เล่นอีกครั้ง</button><button class="btn" id="mHome">หน้าแรก</button></div>`, 'end');
   $('#mAgain').onclick = () => { try { sessionStorage.setItem('lane_again', '1'); } catch (e) { } location.reload(); };
   $('#mHome').onclick = () => location.reload();
 }
@@ -1143,7 +1143,7 @@ function perkPick(done) {
   document.querySelectorAll('#mCard .perk').forEach(b => b.onclick = () => { if (modalKind !== 'perk') return; modalKind = 'perk-done'; document.querySelectorAll('#mCard .perk').forEach(x => x.onclick = null); const p = opts[+b.dataset.i]; p.ap(G.hero); recalc(G.hero); Snd.play('unlock', 0.6); banner(p.ic + ' ' + p.name + ' · ' + p.d, '#ffe080', 1500); done(); });
 }
 let modalKind = null;
-function showModal(html, kind) { $('#bLv').classList.add('hidden'); modalKind = kind; $('#mCard').innerHTML = html; $('#modal').classList.remove('hidden'); G.paused = true; }
+function showModal(html, kind) { $('#bLv').classList.add('hidden'); modalKind = kind; $('#mCard').className = 'card k-' + kind; $('#mCard').innerHTML = html; $('#modal').classList.remove('hidden'); G.paused = true; }
 function hideModal() { $('#modal').classList.add('hidden'); modalKind = null; if (!G.over) { G.paused = false; last = performance.now(); } }
 function closeModalIf(kind) { if (modalKind === kind) hideModal(); }
 
@@ -1227,7 +1227,9 @@ function syncBars() {
   for (const u of G.units) {
     if (!u.bar) continue; const show = u.alive && !(u.kind === 'hero' && u.dead) && !(u.kind === 'hero' && G.hero && u.team !== G.hero.team && hidden(u, G.hero));
     if (!show) { u.bar.style.display = 'none'; if (u.tag) u.tag.style.display = 'none'; continue; }
-    const [sx, sy, vis] = toScreen(u.x, terrainH(u.x, u.z) + (u.kind === 'hero' ? u.h + 0.9 : u.kind === 'minion' ? u.h * 1.25 + 0.5 : u.h + 0.6), u.z);
+    let sx, sy, vis;
+    if (u.kind === 'hero' && u.actor?.mesh) { const m = u.actor.mesh; m.updateMatrixWorld(); V.set(0, u.actor.parts.idle.h, 0).applyMatrix4(m.matrixWorld); [sx, sy, vis] = toScreen(V.x, V.y, V.z); sy -= 13; }   // เหนือหัวจริงของภาพ ไม่บังหน้า
+    else [sx, sy, vis] = toScreen(u.x, terrainH(u.x, u.z) + (u.kind === 'minion' ? u.h * 1.25 + 0.5 : u.h + 0.6), u.z);
     if (!vis || sx < -80 || sx > innerWidth + 80 || sy < -40 || sy > innerHeight + 40) { u.bar.style.display = 'none'; if (u.tag) u.tag.style.display = 'none'; continue; }
     u.bar.style.display = ''; u.bar.style.transform = `translate(${sx | 0}px,${sy | 0}px) translate(-50%,0)`; u.barI.style.width = (100 * u.hp / u.maxHp) + '%';
     u.bar.style.opacity = guarded(u) ? 0.55 : 1;
