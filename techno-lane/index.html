@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ศึกเลนเทคโน TECHNO LANE | KruKan.in.th</title>
+<meta property="og:image" content="art/cover.webp"><meta name="description" content="เกมฮีโร่สู้เลนเดียว เล่นคนเดียว ตอบคำถามวิทยาการคำนวณ ป.4–6 เพื่อเพิ่มพลัง">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<style>
+:root{--gold:#ffd25a;--gold2:#ffb020;--blue:#3ad0ff;--red:#ff4a5a;--ink:#071224;--glass:rgba(8,18,40,.78);--line:rgba(140,210,255,.35)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#04101f;font-family:Kanit,system-ui,sans-serif;color:#fff;touch-action:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.layer{position:fixed;inset:0;pointer-events:none}
+.hidden{display:none!important}
+/* แถบสถานะ */
+#hud{position:fixed;left:10px;top:10px;display:flex;gap:10px;align-items:center;pointer-events:none}
+#hud .por{width:64px;height:64px;border-radius:14px;border:2px solid var(--gold);background:#0b1a33 center/cover;box-shadow:0 0 0 3px rgba(0,0,0,.4)}
+#hud .lv{position:absolute;left:52px;top:50px;background:var(--gold);color:#251500;font-weight:800;border-radius:9px;padding:0 7px;font-size:14px}
+#hud .bars{width:min(240px,34vw)}
+.bar{height:14px;border-radius:7px;background:rgba(0,0,0,.55);overflow:hidden;border:1px solid rgba(255,255,255,.25);position:relative}
+.bar i{display:block;height:100%;width:50%;border-radius:7px}
+.bar.hp i{background:linear-gradient(#7dff8a,#21b04a)} .bar.xp{height:7px;margin-top:4px} .bar.xp i{background:linear-gradient(#9fe8ff,#2f9bff)}
+.bar b{position:absolute;inset:0;font-size:11px;line-height:13px;text-align:center;font-weight:600;text-shadow:0 1px 2px #000}
+#hud .name{font-weight:800;font-size:15px;text-shadow:0 2px 3px #000;margin-bottom:3px}
+#gold{margin-top:4px;font-weight:800;color:var(--gold);text-shadow:0 2px 3px #000;font-size:15px}
+#buffs{display:flex;gap:4px;margin-top:3px}
+#buffs span{font-size:11px;background:rgba(255,200,60,.85);color:#2a1700;border-radius:6px;padding:0 5px;font-weight:600}
+#score{position:fixed;left:50%;top:8px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:3px 14px;font-weight:800;font-size:20px;pointer-events:none}
+#score .b{color:var(--blue)} #score .r{color:var(--red)} #score .t{font-size:14px;color:#cfe;min-width:48px;text-align:center}
+#mini{position:fixed;right:10px;top:10px;width:min(250px,30vw);aspect-ratio:25/9;border-radius:10px;border:1px solid var(--line);background:rgba(4,14,30,.8)}
+#sys{position:fixed;right:10px;top:calc(min(250px,30vw)*.36 + 18px);display:flex;gap:6px;pointer-events:auto}
+.ib{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--glass);color:#fff;font-size:18px;display:grid;place-items:center;cursor:pointer;font-family:inherit}
+#banner{position:fixed;left:50%;top:18%;transform:translateX(-50%);font-size:clamp(20px,3.4vw,34px);font-weight:800;text-align:center;text-shadow:0 3px 0 #000,0 0 18px rgba(0,0,0,.7);opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+#banner.show{opacity:1}
+/* ปุ่มควบคุม */
+#pad{position:fixed;left:3vw;bottom:4vh;width:min(190px,30vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(rgba(255,255,255,.08),rgba(255,255,255,.02));border:2px solid rgba(255,255,255,.18);pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:42%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#fff,#9fdcff 45%,#2a78c8);box-shadow:0 0 14px rgba(80,190,255,.7)}
+#btns{position:fixed;right:2.5vw;bottom:3vh;width:min(300px,42vw);aspect-ratio:1;pointer-events:none}
+.sk{position:absolute;border-radius:50%;pointer-events:auto;touch-action:none;cursor:pointer;background:#0b1a33 center/cover;border:3px solid rgba(255,220,120,.85);box-shadow:0 4px 10px rgba(0,0,0,.5);display:grid;place-items:center}
+.sk .cd{position:absolute;inset:-1px;border-radius:50%;background:conic-gradient(rgba(0,0,0,.72) var(--p,0%),transparent 0);display:grid;place-items:center;font-weight:800;font-size:20px;text-shadow:0 2px 2px #000}
+.sk .key{position:absolute;right:-4px;bottom:-6px;background:#000c;border:1px solid #fff5;border-radius:6px;font-size:11px;padding:0 4px;color:#ffe9a8}
+.sk.locked{filter:grayscale(1) brightness(.55)} .sk.locked::after{content:'🔒';position:absolute;font-size:18px}
+.sk.ready{animation:rdy 1.2s ease-in-out infinite}
+@keyframes rdy{50%{box-shadow:0 0 0 4px rgba(255,220,100,.55),0 4px 10px rgba(0,0,0,.5)}}
+#bAtk{right:4%;bottom:4%;width:40%;height:40%;background:radial-gradient(circle at 40% 35%,#ffefb0,#ff9a2a 55%,#a8420a);border-color:#fff6}
+#bAtk::before{content:'⚔';font-size:clamp(28px,5vw,48px);color:#3a1600}#bAtk.img::before{content:''}#bAtk.img{border-color:#ffe9a8;box-shadow:0 0 0 3px rgba(255,170,40,.35),0 6px 14px rgba(0,0,0,.55)}
+#bS1{right:47%;bottom:5%;width:24%;height:24%} #bS2{right:41%;bottom:33%;width:24%;height:24%} #bS3{right:17%;bottom:47%;width:26%;height:26%;border-color:#ff7ad9}
+#bRec{right:72%;bottom:1%;width:15%;height:15%;background:#123;font-size:20px}
+#bLv{right:2%;bottom:76%;width:20%;height:20%;background:radial-gradient(circle at 40% 35%,#fff7c0,#ffc22a 60%,#b46a00);border-color:#fff;color:#3a2200;font-weight:800;font-size:15px;line-height:1.05;text-align:center}
+#bLv.hidden{display:none}
+#bShop{position:fixed;left:10px;top:96px;pointer-events:auto;padding:6px 12px;border-radius:12px;border:1px solid var(--gold);background:rgba(60,40,0,.85);color:var(--gold);font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
+#recall{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);width:220px;pointer-events:none}
+#recall .bar i{background:linear-gradient(#a8f0ff,#3aa0ff)}
+#dead{position:fixed;inset:0;display:grid;place-items:center;background:rgba(40,0,10,.35);pointer-events:none}
+#dead .box{text-align:center;pointer-events:auto}
+#dead .n{font-size:64px;font-weight:800;text-shadow:0 4px 0 #000}
+/* ป้ายลอย */
+#floats span{position:absolute;left:0;top:0;font-weight:800;text-shadow:0 2px 0 #000,0 0 6px #000;white-space:nowrap;will-change:transform}
+#bars .hb{position:absolute;left:0;top:0;height:6px;border-radius:3px;background:rgba(0,0,0,.6);overflow:hidden;border:1px solid rgba(0,0,0,.6);will-change:transform}
+#bars .hb i{display:block;height:100%} #bars .hb.big{height:9px}
+#bars .hb.b i{background:#4cd4ff} #bars .hb.r i{background:#ff4a5a} #bars .hb.me i{background:#52ff6e}
+#bars .tag{position:absolute;left:0;top:0;font-size:12px;font-weight:600;white-space:nowrap;text-shadow:0 1px 2px #000;will-change:transform}
+/* กล่องข้อความ */
+.modal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(2,8,20,.62);pointer-events:auto;z-index:20}
+.card{width:min(720px,94vw);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#10254a,#0a1430);border:2px solid rgba(255,210,90,.75);border-radius:22px;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.card h2{margin:0 0 6px;color:var(--gold);font-size:22px}
+.card .q{font-size:clamp(18px,2.5vw,24px);line-height:1.45;margin:6px 0 14px}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{font-family:inherit;font-size:clamp(15px,2vw,19px);font-weight:600;color:#fff;background:linear-gradient(#24477e,#173263);border:2px solid #5fa8ff;border-radius:14px;padding:12px 14px;cursor:pointer;text-align:left;line-height:1.35}
+.btn:hover{border-color:#fff;background:linear-gradient(#2d5aa0,#1d3e7a)}
+.btn.ok{background:linear-gradient(#1f9a4a,#0f6a30);border-color:#9fffb0} .btn.no{background:linear-gradient(#a02a3a,#6a1420);border-color:#ff9aa8}
+.btn.gold{background:linear-gradient(#ffd25a,#e09a10);color:#2a1700;border-color:#fff3b0;text-align:center;font-weight:800}
+.exp{margin-top:12px;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.35);font-size:16px;line-height:1.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.perk{flex:1 1 170px;max-width:210px;text-align:center}
+.perk .ic{font-size:34px}
+.tag2{display:inline-block;font-size:13px;background:#ffd25a;color:#2a1700;border-radius:8px;padding:1px 8px;font-weight:800;margin-bottom:4px}
+/* หน้าแรก */
+#title{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#04101f;pointer-events:auto;overflow:auto;padding:16px;isolation:isolate}
+#title::before{content:'';position:fixed;inset:-30px;z-index:-1;background:linear-gradient(rgba(2,10,28,.5),rgba(2,8,20,.85) 80%),url(art/cover.webp) center/cover;filter:blur(7px) saturate(1.2)}
+#title .logo{font-size:clamp(34px,7vw,74px);font-weight:800;line-height:1;text-align:center;background:linear-gradient(#fff6c8,#ffc22a 50%,#ff7a1a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #3a1a00) drop-shadow(0 0 22px rgba(255,170,40,.5))}
+#title .sub{font-size:clamp(14px,2.2vw,20px);color:#bfe6ff;text-align:center;margin-top:-4px}
+.heroes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.hc{width:min(200px,29vw);border-radius:18px;border:2px solid #2d5aa0;background:linear-gradient(#13305e,#0a1a38);padding:10px;cursor:pointer;text-align:center;transition:transform .15s}
+.hc img{width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;background:#0b1a33}
+.hc .n{font-weight:800;font-size:16px;margin-top:4px} .hc .r{font-size:13px;color:#9fd0ff}
+.hc.sel{border-color:var(--gold);transform:translateY(-4px);box-shadow:0 0 0 3px rgba(255,210,90,.35),0 10px 24px rgba(0,0,0,.5)}
+.opts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.opts b{font-size:15px;color:#cfe}
+.chip{font-family:inherit;font-size:15px;padding:6px 14px;border-radius:999px;border:1px solid #4a7ac0;background:#0e2448;color:#fff;cursor:pointer}
+.chip.sel{background:var(--gold);color:#2a1700;border-color:#fff3b0;font-weight:800}
+#start{font-size:24px;padding:12px 46px;border-radius:16px}
+body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px rgba(255,0,30,.45);animation:lowhp 1s ease-in-out infinite}@keyframes lowhp{50%{opacity:.45}}
+#loading{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#04101f;font-size:20px}
+@media (max-height:520px){#title{justify-content:flex-start}.hc{width:150px}.hc img{aspect-ratio:4/3}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="bars" class="layer"></div>
+<div id="floats" class="layer"></div>
+<div id="game" class="hidden">
+  <div id="hud"><div class="por" id="hPor"></div><div class="lv" id="hLv">1</div>
+    <div class="bars"><div class="name" id="hName">-</div><div class="bar hp"><i id="hHp"></i><b id="hHpT"></b></div><div class="bar xp"><i id="hXp"></i></div>
+    <div id="gold">💰 0</div><div id="buffs"></div></div></div>
+  <button id="bShop">🛒 ร้านค้า</button>
+  <div id="score"><span class="b" id="sB">0</span><span class="t" id="sT">00:00</span><span class="r" id="sR">0</span></div>
+  <canvas id="mini" width="500" height="180"></canvas>
+  <div id="sys"><button class="ib" id="bPause" title="พัก (P)">⏸</button><button class="ib" id="bSnd" title="เสียง">🔊</button><button class="ib" id="bFs" title="เต็มจอ">⛶</button></div>
+  <div id="banner"></div>
+  <div id="pad"><div id="knob"></div></div>
+  <div id="btns">
+    <div class="sk" id="bAtk"><span class="key">J</span></div>
+    <div class="sk" id="bS1"><div class="cd"></div><span class="key">K</span></div>
+    <div class="sk" id="bS2"><div class="cd"></div><span class="key">L</span></div>
+    <div class="sk" id="bS3"><div class="cd"></div><span class="key">I</span></div>
+    <div class="sk" id="bRec" title="กลับฐาน (B)">🏠<span class="key">B</span></div>
+    <div class="sk hidden" id="bLv">เลเวลอัป<br>ตอบ ❓</div>
+  </div>
+  <div id="recall" class="hidden"><div class="bar"><i id="recI"></i><b>กำลังกลับฐาน...</b></div></div>
+  <div id="dead" class="hidden"><div class="box"><div>ฟื้นในอีก</div><div class="n" id="deadN">0</div><button class="btn gold" id="bRevive">❓ ตอบคำถาม ฟื้นเร็วขึ้น</button></div></div>
+</div>
+<div id="modal" class="modal hidden"><div class="card" id="mCard"></div></div>
+<div id="title" class="hidden">
+  <div class="logo">ศึกเลนเทคโน</div>
+  <div class="sub">TECHNO LANE · ฮีโร่สู้เลนเดียว ใช้ความรู้เปลี่ยนเกม</div>
+  <div class="heroes" id="heroes"></div>
+  <div class="opts"><b>ชุดคำถาม</b><span id="grades"></span></div>
+  <div class="opts"><b>ความยาก</b><span id="diffs"></span></div>
+  <div class="row"><button class="btn gold" id="start">▶ เริ่มเกม</button><button class="btn" id="howto">วิธีเล่น</button></div>
+</div>
+<div id="loading">กำลังโหลด...</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
