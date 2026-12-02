@@ -95,6 +95,54 @@
 287,
 271
 ],
+"grass_tall": [
+426,
+361
+],
+"log": [
+479,
+299
+],
+"boulder": [
+440,
+350
+],
+"reeds": [
+378,
+378
+],
+"ruin": [
+393,
+429
+],
+"mushrooms": [
+392,
+350
+],
+"pine": [
+287,
+460
+],
+"cliff": [
+512,
+309
+],
+"flowerbush": [
+429,
+323
+],
+"stump": [
+431,
+321
+],
+"autumn": [
+489,
+459
+],
+"signpost": [
+331,
+473
+],
 "hero-sword-idle": [
 353,
 560,
@@ -305,8 +353,116 @@
 537,
 0.48
 ],
+"hero-zeromas-idle": [
+285,
+560,
+0.512
+],
+"hero-zeromas-run": [
+443,
+529,
+0.526
+],
+"hero-zeromas-wind": [
+464,
+518,
+0.528
+],
+"hero-zeromas-strike": [
+573,
+528,
+0.45
+],
+"hero-zeromas-cast": [
+515,
+559,
+0.515
+],
+"hero-zeromas-hurt": [
+459,
+504,
+0.475
+],
+"hero-chronos-idle": [
+366,
+560,
+0.628
+],
+"hero-chronos-run": [
+463,
+478,
+0.516
+],
+"hero-chronos-wind": [
+424,
+522,
+0.45
+],
+"hero-chronos-strike": [
+554,
+459,
+0.477
+],
+"hero-chronos-cast": [
+499,
+576,
+0.509
+],
+"hero-chronos-hurt": [
+538,
+493,
+0.509
+],
 "icons": [
 1024,
 1024
+],
+"fx_slash": [
+256,
+256
+],
+"fx_impact": [
+256,
+256
+],
+"fx_smoke": [
+256,
+256
+],
+"fx_fire": [
+256,
+256
+],
+"fx_bolt": [
+256,
+256
+],
+"fx_circle": [
+256,
+256
+],
+"fx_shock": [
+256,
+256
+],
+"fx_orb": [
+256,
+256
+],
+"fx_spark": [
+256,
+256
+],
+"fx_dust": [
+256,
+256
+],
+"fx_heal": [
+256,
+256
+],
+"fx_boom": [
+256,
+256
 ]
 }

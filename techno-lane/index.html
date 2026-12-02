@@ -30,8 +30,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04101f;font-family:Ka
 #buffs span{font-size:11px;background:rgba(255,200,60,.85);color:#2a1700;border-radius:6px;padding:0 5px;font-weight:600}
 #score{position:fixed;left:50%;top:8px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:3px 14px;font-weight:800;font-size:20px;pointer-events:none}
 #score .b{color:var(--blue)} #score .r{color:var(--red)} #score .t{font-size:14px;color:#cfe;min-width:48px;text-align:center}
-#mini{position:fixed;right:10px;top:10px;width:min(250px,30vw);aspect-ratio:25/9;border-radius:10px;border:1px solid var(--line);background:rgba(4,14,30,.8)}
-#sys{position:fixed;right:10px;top:calc(min(250px,30vw)*.36 + 18px);display:flex;gap:6px;pointer-events:auto}
+#mini{position:fixed;right:10px;top:10px;width:min(240px,28vw);aspect-ratio:50/26;border-radius:10px;border:1px solid var(--line);background:rgba(4,14,30,.8)}
+#sys{position:fixed;right:10px;top:calc(min(240px,28vw)*.52 + 18px);display:flex;gap:6px;pointer-events:auto}
 .ib{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--glass);color:#fff;font-size:18px;display:grid;place-items:center;cursor:pointer;font-family:inherit}
 #banner{position:fixed;left:50%;top:18%;transform:translateX(-50%);font-size:clamp(20px,3.4vw,34px);font-weight:800;text-align:center;text-shadow:0 3px 0 #000,0 0 18px rgba(0,0,0,.7);opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 #banner.show{opacity:1}
@@ -110,6 +110,13 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
 @keyframes cut{0%{transform:skewY(-4deg) translateX(-110%)}22%,78%{transform:skewY(-4deg) translateX(0)}100%{transform:skewY(-4deg) translateX(110%);opacity:0}}
 @keyframes cutr{0%{transform:skewY(4deg) translateX(110%)}22%,78%{transform:skewY(4deg) translateX(0)}100%{transform:skewY(4deg) translateX(-110%);opacity:0}}
 .coin{position:fixed;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c0,#ffc22a 55%,#b06a00);box-shadow:0 0 8px #ffcf4a;z-index:16;pointer-events:none;transition:transform .7s cubic-bezier(.5,-.3,.7,1),opacity .7s}
+#roster{position:fixed;left:50%;top:44px;transform:translateX(-50%);display:flex;gap:28px;pointer-events:none}
+#roster .side{display:flex;gap:5px}#roster .side.r{flex-direction:row-reverse}
+#roster .ri{position:relative;width:40px;height:40px;border-radius:10px;overflow:hidden;border:2px solid #3ad0ff;background:#0b1a33}#roster .r .ri{border-color:#ff4a5a}
+#roster .ri img{width:100%;height:100%;object-fit:cover}#roster .ri i{position:absolute;left:0;bottom:0;height:5px;background:#52ff6e}#roster .r .ri i{background:#ff5a5a}
+#roster .ri em{position:absolute;right:1px;top:0;font-style:normal;font-size:11px;font-weight:800;text-shadow:0 1px 2px #000}
+#roster .ri.dead img{filter:grayscale(1) brightness(.4)}#roster .ri.dead em{left:0;right:0;top:9px;text-align:center;font-size:16px;color:#ff8a8a}
+.sb{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}.sb th,.sb td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.12);text-align:left}.sb th{color:#ffd25a}
 #loading{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#04101f;font-size:20px}
 @media (max-height:520px){#title{justify-content:flex-start}.hc{width:150px}.hc img{aspect-ratio:4/3}}
 </style>
@@ -124,7 +131,8 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
     <div id="gold">💰 0</div><div id="buffs"></div></div></div>
   <button id="bShop">🛒 ร้านค้า</button>
   <div id="score"><span class="b" id="sB">0</span><span class="t" id="sT">00:00</span><span class="r" id="sR">0</span></div>
-  <canvas id="mini" width="500" height="180"></canvas>
+  <div id="roster" class="hidden"></div>
+  <canvas id="mini" width="500" height="260"></canvas>
   <div id="sys"><button class="ib" id="bPause" title="พัก (P)">⏸</button><button class="ib" id="bSnd" title="เสียง">🔊</button><button class="ib" id="bFs" title="เต็มจอ">⛶</button></div>
   <div id="banner"></div>
   <div id="announce"></div>
@@ -147,11 +155,12 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
   <div class="logo">ศึกเลนเทคโน</div>
   <div class="sub">TECHNO LANE · ฮีโร่สู้เลนเดียว ใช้ความรู้เปลี่ยนเกม</div>
   <div class="heroes" id="heroes"></div>
+  <div class="opts"><b>โหมด</b><span id="modes"></span></div>
   <div class="opts"><b>ชุดคำถาม</b><span id="grades"></span></div>
   <div class="opts"><b>ความยาก</b><span id="diffs"></span></div>
   <div class="row"><button class="btn gold" id="start">▶ เริ่มเกม</button><button class="btn" id="howto">วิธีเล่น</button></div>
 </div>
 <div id="loading">กำลังโหลด...</div>
-<script type="module" src="game.js"></script>
+<script type="module" src="game.js?v=b28cc55a"></script>
 </body>
 </html>
