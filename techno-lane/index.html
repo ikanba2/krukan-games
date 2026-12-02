@@ -52,6 +52,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04101f;font-family:Ka
 #bRec{right:72%;bottom:1%;width:15%;height:15%;background:#123;font-size:20px}
 #bLv{right:2%;bottom:76%;width:20%;height:20%;background:radial-gradient(circle at 40% 35%,#fff7c0,#ffc22a 60%,#b46a00);border-color:#fff;color:#3a2200;font-weight:800;font-size:15px;line-height:1.05;text-align:center}
 #bLv.hidden{display:none}
+/* ลากเล็งสกิล: วงจอยรอบนิ้ว + ช่องยกเลิก */
+#aimX{position:absolute;right:68%;bottom:62%;width:22%;height:22%;border-radius:50%;display:grid;place-items:center;align-content:center;background:rgba(60,8,12,.78);border:2px solid #ff7a7a;color:#ffd0d0;font-weight:800;font-size:12px;line-height:1.1;text-align:center;pointer-events:none}
+#aimX b{font-size:22px;line-height:1}
+#aimPad{position:fixed;transform:translate(-50%,-50%);border-radius:50%;border:2px solid rgba(160,232,255,.55);background:radial-gradient(rgba(120,210,255,.10),rgba(120,210,255,.03));pointer-events:none;z-index:6}
+#aimPad.x{border-color:rgba(255,110,110,.8);background:radial-gradient(rgba(255,90,90,.16),rgba(255,90,90,.04))}
+#aimKnob{position:absolute;left:50%;top:50%;width:34%;max-width:56px;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#fff,#9fe8ff 45%,#2a88d8);box-shadow:0 0 12px rgba(80,200,255,.8)}
+#aimPad.x #aimKnob{background:radial-gradient(circle at 35% 30%,#fff,#ff9a9a 45%,#c82a2a);box-shadow:0 0 12px rgba(255,80,80,.8)}
 #bShop{position:fixed;left:10px;top:96px;pointer-events:auto;padding:6px 12px;border-radius:12px;border:1px solid var(--gold);background:rgba(60,40,0,.85);color:var(--gold);font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
 #recall{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);width:220px;pointer-events:none}
 #recall .bar i{background:linear-gradient(#a8f0ff,#3aa0ff)}
@@ -153,6 +160,7 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
 #recall{width:150px;bottom:20%}
 #dead .n{font-size:40px}#dead .box .btn{font-size:14px;padding:7px 12px}
 #bars .tag{font-size:10px}
+#aimX{font-size:10px}#aimX b{font-size:16px}
 }
 </style>
 </head>
@@ -181,7 +189,9 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
     <div class="sk" id="bF" title="วาร์ป (F)"><div class="cd"></div><span class="key">F</span></div>
     <div class="sk" id="bRec" title="กลับฐาน (B)">🏠<span class="key">B</span></div>
     <div class="sk hidden" id="bLv">เลเวลอัป<br>ตอบ ❓</div>
+    <div id="aimX" class="hidden"><b>✕</b>ยกเลิก</div>
   </div>
+  <div id="aimPad" class="hidden"><div id="aimKnob"></div></div>
   <div id="recall" class="hidden"><div class="bar"><i id="recI"></i><b>กำลังกลับฐาน...</b></div></div>
   <div id="dead" class="hidden"><div class="box"><div>ฟื้นในอีก</div><div class="n" id="deadN">0</div><button class="btn gold" id="bRevive">❓ ตอบคำถาม ฟื้นเร็วขึ้น</button></div></div>
 </div>
@@ -199,6 +209,6 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
   <div class="row"><button class="btn gold" id="start">▶ เริ่มเกม</button><button class="btn" id="howto">วิธีเล่น</button><button class="btn" id="fsT">⛶ เต็มจอ</button></div>
 </div>
 <div id="loading">กำลังโหลด...</div>
-<script type="module" src="game.js?v=e32383a7"></script>
+<script type="module" src="game.js?v=edee6c9b"></script>
 </body>
 </html>
