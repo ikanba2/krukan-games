@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=135c4501';
+import { QUESTIONS } from './questions.js?v=6b6efa8b';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -518,7 +518,8 @@ function spawnMinion(team, type, i, lane) {
 function spawnStructure(team, kind, x, z, hp, name, h, lane, tier) {
   const u = new Unit({ team, kind, x, z, r: kind === 'core' ? 3 : 1.9, hp, maxHp: hp, atk: kind === 'core' ? 150 : 175, range: kind === 'core' ? 8.5 : 9.5, aspd: 0.95, speed: 0, h, heroStack: 0, lane, tier });
   u.mesh = makeSprite(artTex(name), h * artAspect(name), h, 1, { alphaTest: 0.5 }); setFrame(u.mesh, { cols: 1, rows: 1 }, 0, false);
-  u.mesh.position.set(x, terrainH(x, z), z); u.shadow = shadowBlob(u.r * 1.5, 0.6); u.shadow.position.set(x, 0.05, z);
+  u.mesh.position.set(x, terrainH(x, z), z); u.mesh.userData.cOff = -u.r * 0.75;   // เงาออกจากใต้ฐาน ไม่ใช่หน้าฐาน
+  u.shadow = shadowBlob(u.r * 1.75, 1); u.shadow.position.set(x, terrainH(x, z) + 0.05, z - u.r * 0.3); u.shadow2 = shadowBlob(u.r * 1.15, 1); u.shadow2.position.set(x, terrainH(x, z) + 0.06, z - u.r * 0.2);   // เงาติดพื้นใต้ฐาน 2 ชั้น
   makeBar(u, team === BLUE ? 'b' : 'r', true);
   const rr = new THREE.Mesh(new THREE.RingGeometry(u.range - 0.15, u.range, 64), new THREE.MeshBasicMaterial({ color: team === BLUE ? 0x3ad0ff : 0xff4a5a, transparent: true, opacity: 0, depthWrite: false }));
   rr.rotation.x = -Math.PI / 2; rr.position.set(x, 0.12, z); scene.add(rr); u.rangeRing = rr;
@@ -666,7 +667,7 @@ function kill(u, src) {
     if (u.kind === 'core') return endGame(u.team === RED);
     announce(u.team === RED ? 'ทำลายป้อมศัตรูได้แล้ว!' : 'ป้อมของเราถูกทำลาย!', u.team === RED ? '+140 เหรียญทั้งทีม' : 'รีบกลับไปป้องกัน!', u.team === RED ? '#9fffb0' : '#ff7a7a'); Vo.say(u.team === RED ? 'a_tower' : 'a_towerlost', 3);
   }
-  if (u.bar) { u.bar.remove(); u.bar = null; } if (u.shadow) { removeMesh(u.shadow); u.shadow = null; } if (u.rangeRing) scene.remove(u.rangeRing);
+  if (u.bar) { u.bar.remove(); u.bar = null; } if (u.shadow) { removeMesh(u.shadow); u.shadow = null; } if (u.shadow2) { removeMesh(u.shadow2); u.shadow2 = null; } if (u.rangeRing) scene.remove(u.rangeRing);
 }
 function gainXp(h, n) {
   if (h.lv >= 12) return; h.xp += n * (h.player ? 1 : h.prof?.xp ?? 1);
@@ -1216,7 +1217,7 @@ function syncVisuals(dt) {
     if (u.flash > 0) u.flash -= dt;
   }
   for (let i = G.dying.length - 1; i >= 0; i--) { const d = G.dying[i]; d.t += dt; const k = d.t / (d.big ? 1.2 : 0.5); if (k >= 1) { removeMesh(d.m); G.dying.splice(i, 1); continue; } d.m.material.opacity = 1 - k; d.m.material.alphaTest = 0.01; if (d.m.userData.caster) d.m.userData.caster.visible = false; d.m.position.y -= dt * (d.big ? 2.5 : 1); if (d.big) d.m.scale.setScalar(1 - k * 0.3); }
-  for (const m of billboards) { m.quaternion.copy(camera.quaternion); if (m.userData.rot) m.rotateZ(m.userData.rot); const c = m.userData.caster; if (c) { c.position.copy(m.position); c.scale.copy(m.scale); c.visible = m.visible && m.material.opacity > 0.3; } }
+  for (const m of billboards) { m.quaternion.copy(camera.quaternion); if (m.userData.rot) m.rotateZ(m.userData.rot); const c = m.userData.caster; if (c) { c.position.copy(m.position); if (m.userData.cOff) c.position.z += m.userData.cOff; c.scale.copy(m.scale); c.visible = m.visible && m.material.opacity > 0.3; } }
   // ต้นไม้ที่บังฮีโร่ของผู้เล่นให้จางลง
   if (G.hero) { const h = G.hero; for (const t of G.tall) { const p = t.position, front = p.z > h.z + 0.5 && p.z < h.z + 13 && Math.abs(p.x - h.x) < 3.2 + t.userData.h * 0.25; const want = front ? 0.32 : 1; if (t.material.opacity !== want) { t.material.opacity += (want - t.material.opacity) * Math.min(1, dt * 8 + 0.01); if (Math.abs(t.material.opacity - want) < 0.02) t.material.opacity = want; t.material.alphaTest = t.material.opacity < 0.99 ? 0.05 : 0.5; t.material.depthWrite = t.material.opacity > 0.99; } } }
   if (G.water) { G.water[0].offset.y = (G.water[0].offset.y + dt * 0.05) % 1; G.water[1].offset.y = (G.water[1].offset.y - dt * 0.03 + 1) % 1; G.water[1].offset.x = (G.water[1].offset.x + dt * 0.01) % 1; }
