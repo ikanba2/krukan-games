@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=48feb997';
+import { QUESTIONS } from './questions.js?v=bea3bf09';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -302,8 +302,14 @@ async function buildMap() {
 }
 // ของประดับฉาก: กระจายตามโซน (ริมเลน ป่า ขอบแผนที่ ริมแม่น้ำ) · ของใหญ่ในพื้นที่เดินได้เป็นสิ่งกีดขวาง
 const PROPS = { tree1: 7.5, tree2: 8.4, pine: 8.6, autumn: 7.8, bush: 3, flowerbush: 2.8, rocks: 2.4, boulder: 3, log: 1.8, stump: 1.8, grass_tall: 1.9, mushrooms: 1.8, reeds: 2.2, ruin: 4.2, crystals: 3, lantern: 2.6, signpost: 3, cliff: 4.6 };
+function blockOk(x, z, r) {   // สิ่งกีดขวางใหม่ต้องไม่ทำให้เกิดช่องแคบกับของเดิมหรือขอบพื้นที่เดินได้
+  for (const o of G.obstacles) if (Math.hypot(o.x - x, o.z - z) - o.r - r < 1.8) return false;
+  for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, c = Math.cos(a), sn = Math.sin(a); for (let d = r + 0.3; d <= r + 1.8; d += 0.25) if (!walkable(x + c * d, z + sn * d)) return false; }
+  return true;
+}
 function placeProp(name, x, z, scale = 1, opts = {}) {
   if (!A.art[name] && !opts.force) return null;
+  if (opts.block && !blockOk(x, z, opts.block)) { name = ['bush', 'flowerbush', 'grass_tall', 'mushrooms'][Math.floor(rng() * 4)]; scale = 1; opts = {}; if (!A.art[name]) return null; }   // ที่แคบ › วางพุ่มเตี้ยเดินผ่านได้แทน
   const h = PROPS[name] * scale, y = terrainH(x, z), sp = makeSprite(artTex(name), h * artAspect(name), h, 1, { alphaTest: 0.5, shadow: h > 1.5 && Q !== 'low' });
   setFrame(sp, { cols: 1, rows: 1 }, 0, rng() < 0.5); sp.position.set(x, y - 0.05, z); sp.userData.h = h;
   if (h > 4.5) G.tall.push(sp);
