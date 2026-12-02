@@ -102,6 +102,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04101f;font-family:Ka
 .feat .fk{display:inline-block;font-size:13px;padding:2px 12px;border-radius:999px;background:var(--gold);color:#2a1700;font-weight:800;margin-top:6px}
 .feat .fn{font-size:22px;font-weight:800;margin-top:4px;line-height:1.15} .feat .fr{font-size:14px;color:#bfe6ff} .feat .fs{font-size:13px;color:#ffe9a8;margin-top:4px;line-height:1.4}
 .feat .fs div{font-size:12px;color:#d8ecff;line-height:1.35;margin-top:2px}.feat .fs b{color:#ffd25a}
+.feat .fs .ski{display:inline-block;width:22px;height:22px;vertical-align:-6px;margin-right:4px;border-radius:50%;background-repeat:no-repeat}
 .pickR{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
 .heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;align-content:start}
 .hc{border-radius:14px;border:2px solid #2d5aa0;background:linear-gradient(#13305e,#0a1a38);padding:5px;cursor:pointer;text-align:center;transition:transform .15s}
@@ -123,6 +124,9 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
 #announce small{display:block;font-size:clamp(14px,2.2vw,20px);font-weight:600;color:#fff;text-shadow:0 2px 3px #000;margin-top:2px}
 #announce.show{animation:ann 2.2s ease-out forwards}
 @keyframes ann{0%{opacity:0;transform:translate(-50%,-50%) scale(1.8)}10%{opacity:1;transform:translate(-50%,-50%) scale(.95)}16%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+#dangerV{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;transition:opacity .25s;box-shadow:inset 0 0 70px 24px rgba(255,30,50,.5)}#dangerV.show{opacity:1;animation:dpulse .55s ease-in-out infinite alternate}
+@keyframes dpulse{from{box-shadow:inset 0 0 50px 16px rgba(255,30,50,.35)}to{box-shadow:inset 0 0 80px 24px rgba(255,30,50,.55)}}
+#ultDim{position:fixed;inset:0;pointer-events:none;z-index:13;opacity:0;transition:opacity .18s;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.1),rgba(0,0,0,.62))}#ultDim.show{opacity:1}
 #cutin{position:fixed;left:0;right:0;top:34%;height:22vh;pointer-events:none;z-index:14;overflow:hidden;opacity:0}
 #cutin .band{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.85),var(--c) 55%,rgba(0,0,0,0));transform:skewY(-4deg) translateX(-110%);display:flex;align-items:center;gap:18px;padding-left:6vw;box-shadow:0 0 30px var(--c)}
 #cutin.r .band{background:linear-gradient(270deg,rgba(0,0,0,.85),var(--c) 55%,rgba(0,0,0,0));transform:skewY(4deg) translateX(110%);flex-direction:row-reverse;padding:0 6vw 0 0;text-align:right}
@@ -182,6 +186,7 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
   <div id="roster" class="hidden"></div>
   <canvas id="mini" width="500" height="260"></canvas>
   <div id="sys"><button class="ib" id="bPause" title="พัก (P)">⏸</button><button class="ib" id="bSnd" title="เสียง">🔊</button><button class="ib" id="bFs" title="เต็มจอ">⛶</button></div>
+  <div id="dangerV"></div><div id="ultDim"></div>
   <div id="banner"></div>
   <div id="announce"></div>
   <div id="cutin"></div>
@@ -214,6 +219,6 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
   <div class="row"><button class="btn gold" id="start">▶ เริ่มเกม</button><button class="btn" id="howto">วิธีเล่น</button><button class="btn" id="fsT">⛶ เต็มจอ</button></div>
 </div>
 <div id="loading">กำลังโหลด...</div>
-<script type="module" src="game.js?v=d523db30"></script>
+<script type="module" src="game.js?v=0d19177e"></script>
 </body>
 </html>
