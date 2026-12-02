@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=0ab0c997';
+import { QUESTIONS } from './questions.js?v=e32383a7';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -86,18 +86,56 @@ let M = MAPS.lane1;   // แผนที่ปัจจุบัน
 const BASE_X = 66, FOUNT_X = 75;
 
 // ───────────────────────── ระบบเสียง ─────────────────────────
+const SAGA_SFX = ['voice/ma1', 'voice/ma2', 'voice/ma3', 'voice/ma4', 'voice/ma5', 'voice/ma6', 'voice/ma7', 'voice/ma8', 'voice/mu1', 'voice/mu2', 'voice/mu3', 'voice/mu4', 'voice/mh1', 'voice/mh2', 'voice/mh3', 'voice/mk1', 'voice/mk2', 'voice/mk3', 'voice/fa1', 'voice/fa2', 'voice/fp1', 'voice/fp2', 'voice/fk1', 'voice/v_fight', 'voice/v_ko1', 'voice/v_ko2',
+  'hit1', 'hit2', 'hit3', 'swing1', 'swing2', 'slice1', 'shot', 'zap', 'boom', 'bigboom', 'ult', 'kill1', 'hurt', 'unlock', 'good', 'wrong', 'confirm', 'tap', 'win', 'lose', 'alarm', 'charge', 'whoosh', 'pop', 'fanfare', 'thunder', 'beam', 'slam', 'step', 'land'];
+// เสียงสังเคราะห์ของเกมนี้ (tools/games/moba/make_sfx.py) และเสียงผู้ประกาศ (make_voice.py)
+const LANE_SFX = ['blade', 'spear', 'dagger', 'claw', 'sickle', 'whip', 'hammer', 'rifle', 'energy_shot', 'beam_big', 'roll', 'dash', 'pounce', 'fire_whoosh', 'fire_burst', 'fire_hit', 'elec_zap', 'elec_hit', 'thunder', 'blink', 'stealth', 'ice_shard', 'ice_freeze', 'card', 'star_chime', 'star_fall', 'star_impact', 'shield_up', 'heal', 'metal_clang', 'quake', 'charge_run', 'poison', 'hiss', 'moon_slash', 'code_beep', 'code_rain', 'code_hit', 'dragon_breath', 'time_tick', 'time_stop', 'dark_shot', 'dark_pulse', 'dark_shield', 'dark_charge', 'dark_hit', 'tiger_roar', 'dragon_roar', 'coin', 'buy', 'levelup', 'respawn', 'recall', 'tower_shot', 'tower_hit', 'tower_fall', 'minion_die', 'crit', 'ult_whoosh', 'buff', 'correct'];
+const VO_ANN = ['a_welcome', 'a_minion', 'a_first', 'a_kill', 'a_teamkill', 'a_double', 'a_triple', 'a_quadra', 'a_penta', 'a_spree', 'a_rampage', 'a_godlike', 'a_shutdown', 'a_ace', 'a_aced', 'a_allydown', 'a_dead', 'a_respawn', 'a_tower', 'a_towerlost', 'a_towerhit', 'a_basehit', 'a_boss', 'a_bossus', 'a_bossfoe', 'a_fire', 'a_ice', 'a_buff', 'a_ultready', 'a_correct', 'a_wrong', 'a_win', 'a_lose'];
 const Snd = {
-  ctx: null, buf: {}, on: save.get('snd', true), music: null,
-  init() { if (this.ctx) return; try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-    ['voice/ma1', 'voice/ma2', 'voice/ma3', 'voice/ma4', 'voice/ma5', 'voice/mu1', 'voice/mu2', 'voice/mu3', 'voice/mh1', 'voice/mh2', 'voice/mk1', 'voice/mk2', 'voice/fa1', 'voice/fa2', 'voice/fp1', 'voice/fp2', 'voice/fk1', 'voice/v_fight', 'voice/v_ko1', 'voice/v_ko2',
-      'hit1', 'hit2', 'hit3', 'swing1', 'swing2', 'slice1', 'shot', 'zap', 'boom', 'bigboom', 'ult', 'kill1', 'hurt', 'unlock', 'good', 'wrong', 'confirm', 'tap', 'win', 'lose', 'alarm', 'charge', 'whoosh', 'pop', 'fanfare', 'thunder', 'beam', 'slam', 'step', 'land'].forEach(n =>
-      fetch(SAGA + 'sfx/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(b => b && this.ctx.decodeAudioData(b)).then(d => { if (d) this.buf[n] = d; }).catch(() => { })); },
-  play(n, v = 0.6, rate = 1, at) { if (!this.on || !this.ctx || !this.buf[n]) return; if (at && G.hero && dist(at, G.hero) > 34) return; if (at && G.hero) v *= 1 - Math.min(0.8, dist(at, G.hero) / 40);
-    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = this.buf[n]; s.playbackRate.value = rate * rnd(0.96, 1.04); g.gain.value = v; s.connect(g).connect(this.ctx.destination); s.start(); },
+  ctx: null, buf: {}, wait: {}, on: save.get('snd', true), music: null, mv: 0.3,
+  url(n) { return n[0] === '@' ? 'sfx/' + n.slice(1) + '.mp3' : SAGA + 'sfx/' + n + '.mp3'; },
+  load(n) { if (!this.ctx) return Promise.resolve(null); if (this.buf[n]) return Promise.resolve(this.buf[n]); if (this.wait[n]) return this.wait[n];
+    return this.wait[n] = fetch(this.url(n)).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && new Promise(res => this.ctx.decodeAudioData(b, res, () => res(null)))).then(d => { if (d) this.buf[n] = d; return d || null; }).catch(() => null); },
+  init() { if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; } try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    [...SAGA_SFX, ...LANE_SFX.map(n => '@' + n), ...VO_ANN.map(k => '@vo/' + k)].forEach(n => this.load(n)); },
+  play(n, v = 0.6, rate = 1, at) { if (!this.on || !this.ctx || !n) return null; const b = this.buf[n]; if (!b) { this.load(n); return null; }
+    if (at && G.hero && dist(at, G.hero) > 34) return null; if (at && G.hero) v *= 1 - Math.min(0.8, dist(at, G.hero) / 40);
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.playbackRate.value = n.startsWith('@vo/') ? rate : rate * rnd(0.96, 1.04); g.gain.value = v; s.connect(g).connect(this.ctx.destination); s.start(); s.dur = b.duration / s.playbackRate.value; return s; },
+  duck(sec) { if (!this.music) return; this.music.volume = 0.11; clearTimeout(this.dT); this.dT = setTimeout(() => { if (this.music) this.music.volume = this.mv; }, sec * 1000 + 250); },
   bgm(name) { if (this.music && this.music._n === name) return; if (this.music) this.music.pause(); if (!name) { this.music = null; return; }
-    const a = new Audio(SAGA + 'music/' + name + '.mp3'); a.loop = true; a.volume = 0.3; a._n = name; this.music = a; if (this.on) a.play().catch(() => { }); },
-  toggle() { this.on = !this.on; save.set('snd', this.on); if (this.music) this.on ? this.music.play().catch(() => { }) : this.music.pause(); },
+    const a = new Audio(SAGA + 'music/' + name + '.mp3'); a.loop = true; a.volume = this.mv; a._n = name; this.music = a; if (this.on) a.play().catch(() => { }); },
+  toggle() { this.on = !this.on; save.set('snd', this.on); if (this.music) this.on ? this.music.play().catch(() => { }) : this.music.pause(); if (!this.on) Vo.stop(); },
 };
+// ผู้ประกาศ: พูดทีละประโยค (ประโยคสำคัญกว่าแทรกได้) คิวไม่เกิน 2 ประโยค ประโยคค้างเกิน 3 วิทิ้ง · ระหว่างพูดเพลงเบาลง
+const Vo = {
+  q: [], cur: null, id: 0, on: save.get('vo', true),
+  name(k) { return /^[aup]_/.test(k) ? '@vo/' + k : k; },
+  say(k, pri = 1, ttl = 3000) { if (!this.on || !Snd.on || !Snd.ctx) return; const now = performance.now();
+    if (this.cur) { if (pri >= this.cur.pri + 2) this.stop(); else { this.q = this.q.filter(x => x.k !== k); if (this.q.length >= 2) { this.q.sort((a, b) => b.pri - a.pri); if (this.q[1].pri > pri) return; this.q.pop(); } this.q.push({ k, pri, t: now, ttl }); return; } }
+    this.start(k, pri); },
+  start(k, pri) { const id = ++this.id; this.cur = { pri, src: null };
+    Snd.load(this.name(k)).then(b => { if (id !== this.id) return; if (!b) return this.next(id); const src = Snd.play(this.name(k), 0.95); this.cur.src = src; Snd.duck(b.duration); setTimeout(() => this.next(id), b.duration * 1000 + 140); }); },
+  next(id) { if (id !== this.id) return; this.cur = null; const now = performance.now(); this.q = this.q.filter(x => now - x.t < x.ttl); if (!this.q.length) return; this.q.sort((a, b) => b.pri - a.pri); const x = this.q.shift(); this.start(x.k, x.pri); },
+  stop() { try { this.cur?.src?.stop(); } catch (e) { } this.cur = null; this.q = []; this.id++; },
+};
+// เสียงประจำฮีโร่ตามธาตุ: atk = โจมตีปกติ · s = [สกิล 1, สกิล 2, ไม้ตาย] (ซ้อนบนเสียงพื้นฐานของสายอาชีพ) · hit = เสียงกระทบของสกิล
+const HFX = {
+  sword: { atk: '@blade', s: ['@fire_whoosh', '@dash', '@fire_burst'], hit: '@fire_hit' },
+  spear: { atk: '@spear', s: ['@elec_zap', '@dash', '@thunder'], hit: '@elec_hit' },
+  dagger: { atk: '@dagger', s: ['@ice_shard', '@stealth', '@ice_freeze'], hit: '@ice_shard' },
+  gun: { atk: '@rifle', s: ['@beam_big', '@roll', '@energy_shot'], hit: '@rifle' },
+  akari: { atk: '@card', s: ['@star_chime', '@shield_up', '@star_fall'], hit: '@star_impact' },
+  kaito: { atk: '@claw', s: ['@fire_whoosh', '@pounce', '@tiger_roar'], hit: '@fire_hit' },
+  kotono: { atk: '@energy_shot', s: ['@beam_big', '@roll', '@charge_run'], hit: '@energy_shot' },
+  rei: { atk: '@sickle', s: ['@moon_slash', '@stealth', '@moon_slash'], hit: '@sickle' },
+  snake: { atk: '@whip', s: ['@poison', '@hiss', '@hiss'], hit: '@poison' },
+  ox: { atk: '@hammer', s: ['@quake', '@metal_clang', '@charge_run'], hit: '@quake' },
+  kei: { atk: '@code_beep', s: ['@code_beep', '@shield_up', '@code_rain'], hit: '@code_hit' },
+  dragon: { atk: '@dark_shot', s: ['@dragon_breath', '@metal_clang', '@dragon_roar'], hit: '@fire_burst' },
+  chronos: { atk: '@blade', s: ['@time_tick', '@blink', '@time_stop'], hit: '@elec_hit' },
+  zeromas: { atk: '@dark_shot', s: ['@dark_pulse', '@dark_shield', '@dark_charge'], hit: '@dark_hit' },
+};
+const hs = (u, k, fb) => HFX[u?.def?.id]?.[k] || fb;
 
 // ───────────────────────── ฉาก three.js / คุณภาพภาพ ─────────────────────────
 const canvas = $('#gl');
@@ -394,12 +432,13 @@ class Actor {
   }
 }
 const POSES = ['idle', 'run', 'wind', 'strike', 'cast', 'hurt'], VIEW_POSES = ['front-idle', 'front-run', 'front-strike', 'back-idle', 'back-run', 'back-strike'];
-const VIEW_MAP = { idle: 'idle', run: 'run', wind: 'idle', strike: 'strike' };   // ท่าที่มีมุมหน้า/หลัง (ร่าย/โดนตี ใช้มุมข้าง)
+const VIEW_MAP = { idle: 'idle', run: 'run', wind: 'idle', strike: 'strike' };
+const RUN_FR = ['run-1', 'run-2', 'run-3', 'run-4', 'front-run-1', 'front-run-2', 'back-run-1', 'back-run-2'];   // จังหวะวิ่งสลับขา (มีเมื่อเจนภาพแล้ว)   // ท่าที่มีมุมหน้า/หลัง (ร่าย/โดนตี ใช้มุมข้าง)
 class PoseActor {
   constructor(key, height) {
     this.cur = null; this.t = 0; this.yo = 0; this.anims = { idle: 1, run: 1, attack: 1, skill: 1, buff: 1, hurt: 1, ko: 1, dash: 1 };
     const base = A.manifest[key + '-idle'], k = height / base[1]; this.parts = {};
-    for (const p of POSES.concat(VIEW_POSES)) { const n = key + '-' + p; if (!A.art[n] && VIEW_POSES.includes(p)) continue; const m = A.manifest[n] || base, tex = A.art[n] || A.art[key + '-idle'], w = m[0] * k, h = m[1] * k, ax = m[2] ?? 0.5;
+    for (const p of POSES.concat(VIEW_POSES, RUN_FR)) { const n = key + '-' + p; if (!A.art[n] && (VIEW_POSES.includes(p) || RUN_FR.includes(p))) continue; const m = A.manifest[n] || base, tex = A.art[n] || A.art[key + '-idle'], w = m[0] * k, h = m[1] * k, ax = m[2] ?? 0.5;
       const geo = new THREE.PlaneGeometry(w, h); geo.translate((0.5 - ax) * w, h / 2, 0); this.parts[p] = { geo, tex }; }
     this.mesh = new THREE.Mesh(this.parts.idle.geo, new THREE.MeshBasicMaterial({ map: this.parts.idle.tex, transparent: true, alphaTest: 0.4, toneMapped: false })); this.mesh.material.shadowSide = THREE.DoubleSide;
     addCaster(this.mesh, this.parts.idle.tex);
@@ -411,7 +450,7 @@ class PoseActor {
   update(dt, facing, view) {
     this.t += dt; const t = this.t; let sx = 1, sy = 1, rot = 0, yo = 0, done = false, pose = 'idle';
     switch (this.cur) {
-      case 'run': case 'dash': { pose = 'run'; const ph = t * 11; yo = Math.abs(Math.sin(ph)) * 0.32; sy = 1 + Math.cos(ph * 2) * 0.035; sx = 1 - Math.cos(ph * 2) * 0.02; rot = -0.07; this.step = Math.sin(ph) > 0.95; break; }
+      case 'run': case 'dash': { pose = 'run'; const ph = t * 11; this.ph = ph; yo = Math.abs(Math.sin(ph)) * (this.parts['run-1'] ? 0.16 : 0.32); sy = 1 + Math.cos(ph * 2) * 0.035; sx = 1 - Math.cos(ph * 2) * 0.02; rot = -0.07; this.step = Math.sin(ph) > 0.95; break; }
       case 'attack': pose = t < 0.08 ? 'wind' : 'strike'; sx = t < 0.08 ? 0.96 : 1 + 0.06 * Math.max(0, 1 - (t - 0.08) / 0.2); rot = t < 0.08 ? 0.05 : -0.05; done = t >= 0.3; break;
       case 'skill': case 'buff': pose = t < 0.07 ? 'wind' : 'cast'; sy = 1 + Math.sin(Math.min(1, t / 0.42) * Math.PI) * 0.07; done = t >= 0.42; break;
       case 'hurt': pose = 'hurt'; rot = 0.1; sx = 0.97; done = t >= 0.24; break;
@@ -419,7 +458,12 @@ class PoseActor {
       default: pose = 'idle'; sy = 1 + Math.sin(t * 3.2) * 0.02;
     }
     // มุมมองตามทิศที่หัน: เดินขึ้นจอ = เห็นหลัง · เดินลงจอ = เห็นหน้า · อื่น ๆ = ด้านข้าง (กลับซ้ายขวาตาม facing)
-    const vk = view && view !== 'side' && VIEW_MAP[pose] && this.parts[view + '-' + VIEW_MAP[pose]] ? view + '-' + VIEW_MAP[pose] : null;
+    let vk = view && view !== 'side' && VIEW_MAP[pose] && this.parts[view + '-' + VIEW_MAP[pose]] ? view + '-' + VIEW_MAP[pose] : null;
+    if (pose === 'run') {   // เลือกเฟรมสลับขาตามจังหวะเด้ง: เท้าแตะพื้นตอนตัวต่ำสุด ยกเข่าตอนตัวสูงสุด
+      const ph = this.ph || 0;
+      if (vk && this.parts[view + '-run-1']) vk = view + '-run-' + (1 + Math.floor(ph / Math.PI) % 2);
+      else if (!vk && this.parts['run-1']) pose = 'run-' + (1 + Math.floor((ph + Math.PI / 4) / (Math.PI / 2)) % 4);
+    }
     if (vk) { if (this.cur === 'run' || this.cur === 'dash') rot = 0; else rot *= 0.4; }
     this.set(vk || pose); this.mesh.scale.set(sx * (facing < 0 ? -1 : 1), sy, 1); this.mesh.userData.rot = rot * (facing < 0 ? -1 : 1); this.yo = yo;
     return done;
@@ -516,7 +560,7 @@ function spawnNeutral(type, x, z, camp) {
 }
 function campTick(dt) {
   for (const c of G.camps) { if (c.next === undefined) c.next = c.first; if (c.alive) continue; c.next -= dt;
-    if (c.next <= 0) { c.alive = c.list.map(([t, dx, dz]) => spawnNeutral(t, c.x + dx, c.z + dz, c)); if (c.id === 'boss') announce('มังกรกลไกปรากฏตัวแล้ว!', 'ล้มได้ ลูกน้องของทีมจะแข็งแกร่งขึ้น 2 ระลอก', '#ffd25a'); } }
+    if (c.next <= 0) { c.alive = c.list.map(([t, dx, dz]) => spawnNeutral(t, c.x + dx, c.z + dz, c)); if (c.id === 'boss') { announce('มังกรกลไกปรากฏตัวแล้ว!', 'ล้มได้ ลูกน้องของทีมจะแข็งแกร่งขึ้น 2 ระลอก', '#ffd25a'); Vo.say('a_boss', 2); Snd.play('@dragon_roar', 0.5); } } }
 }
 function neutralThink(u, dt) {
   u.cd -= dt; const far = Math.hypot(u.x - u.hx, u.z - u.hz);
@@ -540,9 +584,9 @@ function neutralDie(u, src) {
   if (u.bar) { u.bar.remove(); u.bar = null; } if (u.tag) { u.tag.remove(); u.tag = null; } if (u.shadow) { removeMesh(u.shadow); u.shadow = null; }
   const killer = src?.kind === 'hero' ? src : null;
   if (killer) { gainXp(killer, u.xp); giveGold(killer, u.gold, u);
-    if (u.type === 'beetle') { killer.fire = G.time + 70; if (killer.player) announce('ได้พลังเพลิง!', 'ตีแรงขึ้น 18% และทำให้ศัตรูช้าลง 70 วินาที', '#ff9a5a'); }
-    if (u.type === 'golem') { killer.ice = G.time + 70; if (killer.player) announce('ได้พลังคริสตัล!', 'สกิลคูลดาวน์เร็วขึ้น 25% และฟื้นพลัง 70 วินาที', '#7ad8ff'); }
-    if (u.type === 'dragon') { G.dragon[killer.team] = 2; Snd.play('fanfare', 0.7); const mine = killer.team === BLUE; announce(mine ? 'ทีมเราล้มมังกรกลไกได้!' : 'ศัตรูล้มมังกรกลไก!', mine ? 'ลูกน้องของเราจะแข็งแกร่งขึ้น 2 ระลอก' : 'ลูกน้องศัตรูจะแข็งแกร่งขึ้น ระวัง!', mine ? '#ffd25a' : '#ff8a8a'); } }
+    if (u.type === 'beetle') { killer.fire = G.time + 70; if (killer.player) { announce('ได้พลังเพลิง!', 'ตีแรงขึ้น 18% และทำให้ศัตรูช้าลง 70 วินาที', '#ff9a5a'); Vo.say('a_fire', 2); Snd.play('@fire_burst', 0.5); } }
+    if (u.type === 'golem') { killer.ice = G.time + 70; if (killer.player) { announce('ได้พลังคริสตัล!', 'สกิลคูลดาวน์เร็วขึ้น 25% และฟื้นพลัง 70 วินาที', '#7ad8ff'); Vo.say('a_ice', 2); Snd.play('@ice_freeze', 0.5); } }
+    if (u.type === 'dragon') { G.dragon[killer.team] = 2; Snd.play('fanfare', 0.7); const mine = killer.team === BLUE; Vo.say(mine ? 'a_bossus' : 'a_bossfoe', 3); announce(mine ? 'ทีมเราล้มมังกรกลไกได้!' : 'ศัตรูล้มมังกรกลไก!', mine ? 'ลูกน้องของเราจะแข็งแกร่งขึ้น 2 ระลอก' : 'ลูกน้องศัตรูจะแข็งแกร่งขึ้น ระวัง!', mine ? '#ffd25a' : '#ff8a8a'); } }
   if (c && c.alive.every(m => !m.alive)) { c.alive = null; c.next = c.again; }
 }
 function orbTick(dt) {
@@ -570,14 +614,15 @@ function damage(src, tgt, amount, o = {}) {
   d = Math.round(d); tgt.hp -= d; tgt.lastHurt = G.time; if (src) tgt.lastHitBy = src;
   if (src?.kind === 'hero') { if (src.bonus?.ls) src.hp = Math.min(src.maxHp, src.hp + d * src.bonus.ls); if (tgt.kind === 'hero') { src.lastHeroAtk = G.time; (tgt.attackers = tgt.attackers || new Map()).set(src, G.time); } }
   if (tgt.kind === 'hero' && tgt.recall) cancelRecall(tgt);
+  if ((tgt.kind === 'tower' || tgt.kind === 'core') && tgt.team === BLUE && src?.kind === 'hero' && G.time > (G.twT || 0)) { G.twT = G.time + 30; const core = tgt.kind === 'core'; banner(core ? 'ฐานของเรากำลังถูกโจมตี!' : 'ป้อมของเรากำลังถูกโจมตี!', '#ff8a8a', 1500); Vo.say(core ? 'a_basehit' : 'a_towerhit', 2); }
   if (d > 0 && (src === G.hero || tgt === G.hero)) floatText(tgt.x, (tgt.h || 2) + 0.6, tgt.z, o.crit ? d + '!' : d, tgt === G.hero ? '#ff6a6a' : o.crit ? '#ffd25a' : '#fff', o.crit ? 32 : o.big ? 26 : 18);
-  if (o.crit && src === G.hero) { G.hitstop = 0.06; shake(0.18); pop('impact', tgt.x, terrainH(tgt.x, tgt.z) + 1.8, tgt.z, 3, 0xffd25a, 0.25); Snd.play('slice1', 0.5, 1.2); }
+  if (o.crit && src === G.hero) { G.hitstop = 0.06; shake(0.18); pop('impact', tgt.x, terrainH(tgt.x, tgt.z) + 1.8, tgt.z, 3, 0xffd25a, 0.25); Snd.play('slice1', 0.4, 1.2); Snd.play('@crit', 0.55); }
   if (tgt.kind === 'hero' && tgt.actor && tgt.actor.cur !== 'attack' && tgt.actor.cur !== 'skill' && rnd(0, 1) < 0.35) { tgt.actor.play('hurt', true); tgt.hurtT = G.time + 0.22; }
   tgt.flash = 0.12;
   if (tgt.hp <= 0) kill(tgt, src);
   return d;
 }
-function giveGold(h, n, at) { if (h.player) { G.gold += n; floatText(at.x, 3, at.z, '+' + n, '#ffd25a', 16); coinFly(at.x, 1.6, at.z, n); } else h.gold += n; }
+function giveGold(h, n, at) { if (h.player) { G.gold += n; if (!(G.coinT > G.time)) { G.coinT = G.time + 0.12; Snd.play('@coin', 0.32); } floatText(at.x, 3, at.z, '+' + n, '#ffd25a', 16); coinFly(at.x, 1.6, at.z, n); } else h.gold += n; }
 function kill(u, src) {
   u.hp = 0;
   if (u.kind === 'hero') {
@@ -587,10 +632,15 @@ function kill(u, src) {
     if (killer) { gainXp(killer, 110 + u.lv * 12); killer.streak = (killer.streak || 0) + 1; killer.kills++; giveGold(killer, 220 + (shut ? 150 : 0), u); }
     for (const [a, t] of (u.attackers || new Map())) if (a !== killer && !a.dead && G.time - t < 10) { a.assists++; gainXp(a, 70 + u.lv * 6); giveGold(a, 90, u); }
     u.attackers = null;
-    Snd.play('kill1', 0.8); Snd.play('voice/v_ko' + (1 + Math.floor(Math.random() * 2)), 0.7); voice(u, 'ko'); pop('boom', u.x, terrainH(u.x, u.z) + 1.6, u.z, 4, u.def.color, 0.5); burst(u.x, 1.4, u.z, u.def.color, 18, 9, 0.8); shake(0.45); G.slowT = 0.3;
+    Snd.play('kill1', 0.8); Snd.play('@dark_hit', 0.45, 1.2, u); voice(u, 'ko'); pop('boom', u.x, terrainH(u.x, u.z) + 1.6, u.z, 4, u.def.color, 0.5); burst(u.x, 1.4, u.z, u.def.color, 18, 9, 0.8); shake(0.45); G.slowT = 0.3;
     const mine = u.team === RED, ks = killer?.streak || 1;
     const who = u.player ? 'คุณถูกล้ม!' : mine ? (killer?.player ? 'คุณล้ม ' + u.def.name + '!' : 'ทีมเราล้ม ' + u.def.name + '!') : 'เพื่อน ' + u.def.name + ' ถูกล้ม!';
-    const big = G.anyKill === 1 ? 'ล้มครั้งแรก!' : shut ? 'หยุดความเก่งกาจ!' : ks === 2 ? 'ล้มสองครั้งติด!' : ks === 3 ? 'กำลังฮึกเหิม!' : ks >= 4 ? 'ไม่มีใครหยุดได้!' : '';
+    let mk = 1; if (killer) { mk = G.time - (killer.mkT ?? -99) < 12 ? (killer.mk || 1) + 1 : 1; killer.mk = mk; killer.mkT = G.time; }
+    const MK = [null, null, ['ล้มสองต่อ!', 'a_double'], ['ล้มสามต่อ!', 'a_triple'], ['ล้มสี่ต่อ!', 'a_quadra'], ['ล้มห้าต่อ! สุดยอด!', 'a_penta']], ST = { 3: ['กำลังฮึกเหิม!', 'a_spree'], 5: ['ไม่มีใครหยุดได้!', 'a_rampage'], 7: ['เทพเจ้าแห่งเลน!', 'a_godlike'] };
+    const ev = G.anyKill === 1 ? ['ล้มครั้งแรก!', 'a_first'] : shut ? ['หยุดความเก่งกาจได้แล้ว!', 'a_shutdown'] : MK[Math.min(5, mk)] || ST[ks] || (ks >= 9 && ks % 2 ? ['เทพเจ้าแห่งเลน!', 'a_godlike'] : null);
+    const big = ev ? ev[0] : '';
+    Vo.say(ev ? ev[1] : u.player ? 'a_dead' : killer?.player ? 'a_kill' : mine ? 'a_teamkill' : 'a_allydown', ev ? 3 : u.player || killer?.player ? 2 : 1);
+    if (M.team > 1 && G.heroes.filter(h => h.team === u.team).every(h => h.dead)) later(() => { if (G.over) return; announce(mine ? 'ล้างบางทีมศัตรู!' : 'ทีมเราถูกล้างบาง!', mine ? 'บุกป้อมได้เลย!' : 'ตั้งรับรอเพื่อนฟื้น!', mine ? '#9fffb0' : '#ff7a7a'); Vo.say(mine ? 'a_ace' : 'a_aced', 3); }, 1800);
     if (u.player || killer?.player || M.team === 1 || big) announce(big || who, big ? who + (shut ? ' โบนัส +150' : '') : '', mine ? '#9fffb0' : '#ff7a7a'); else banner(who, mine ? '#9fffb0' : '#ff8a8a', 1400);
     if (u.player) $('#dead').classList.remove('hidden');
     return;
@@ -600,14 +650,15 @@ function kill(u, src) {
   if (u.kind === 'minion') {
     if (src?.kind === 'hero') giveGold(src, u.gold, u);
     const near = G.heroes.filter(h => h.team !== u.team && !h.dead && dist(h, u) < 13); for (const h of near) gainXp(h, u.xp * (near.length > 1 ? 0.7 : 1));
+    if (!(G.mdT > G.time)) { G.mdT = G.time + 0.1; Snd.play('@minion_die', 0.3, 1, u); }
     burst(u.x, 0.9, u.z, u.team === BLUE ? 0x6ad8ff : 0xff6a5a, 7, 5, 0.45); pop('smoke', u.x, terrainH(u.x, u.z) + 0.9, u.z, 1.8, 0x9a9a9a, 0.6, { grow: 1.6, rise: 1.2, op: 0.5 });
     G.dying.push({ m: u.mesh, t: 0 }); u.mesh = null;
   } else {
-    Snd.play('bigboom', 0.9, 1, u); shake(0.8); pop('boom', u.x, 3, u.z, 9, 0xffffff, 0.8); smoke(u.x, 2, u.z, 10, 4, 2.2, 0x8a8a8a); burst(u.x, 3, u.z, 0xffa040, 36, 12, 1.2, 0.8); groundFx('shock', u.x, u.z, 12, 0xffc060, 0.7, 1.6);
+    Snd.play('bigboom', 0.75, 1, u); Snd.play('@tower_fall', 0.8, 1, u); shake(0.8); pop('boom', u.x, 3, u.z, 9, 0xffffff, 0.8); smoke(u.x, 2, u.z, 10, 4, 2.2, 0x8a8a8a); burst(u.x, 3, u.z, 0xffa040, 36, 12, 1.2, 0.8); groundFx('shock', u.x, u.z, 12, 0xffc060, 0.7, 1.6);
     const killers = G.heroes.filter(h => h.team !== u.team); for (const h of killers) giveGold(h, 140, u);
     G.dying.push({ m: u.mesh, t: 0, big: true }); u.mesh = null; G.obstacles = G.obstacles.filter(o => o.st !== u);
     if (u.kind === 'core') return endGame(u.team === RED);
-    announce(u.team === RED ? 'ทำลายป้อมศัตรูได้!' : 'ป้อมของเราถูกทำลาย!', u.team === RED ? '+140 เหรียญทั้งทีม' : 'รีบกลับไปป้องกัน!', u.team === RED ? '#9fffb0' : '#ff7a7a');
+    announce(u.team === RED ? 'ทำลายป้อมศัตรูได้แล้ว!' : 'ป้อมของเราถูกทำลาย!', u.team === RED ? '+140 เหรียญทั้งทีม' : 'รีบกลับไปป้องกัน!', u.team === RED ? '#9fffb0' : '#ff7a7a'); Vo.say(u.team === RED ? 'a_tower' : 'a_towerlost', 3);
   }
   if (u.bar) { u.bar.remove(); u.bar = null; } if (u.shadow) { removeMesh(u.shadow); u.shadow = null; } if (u.rangeRing) scene.remove(u.rangeRing);
 }
@@ -615,7 +666,7 @@ function gainXp(h, n) {
   if (h.lv >= 12) return; h.xp += n * (h.player ? 1 : h.prof?.xp ?? 1);
   while (h.lv < 12 && h.xp >= xpNeed(h.lv)) { h.xp -= xpNeed(h.lv); h.lv++; recalc(h); h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.12);
     groundFx('circle', h.x, h.z, 4.5, 0xffe080, 0.9, 1.3); pop('spark', h.x, terrainH(h.x, h.z) + 3, h.z, 2.4, 0xffe080, 0.6, { rise: 1.5 });
-    if (h.player) { h.pending++; Snd.play('unlock', 0.6); banner('เลเวล ' + h.lv + '!' + (h.lv === 2 ? ' ปลดล็อกสกิล 2' : h.lv === 4 ? ' ปลดล็อกไม้ตาย' : ''), '#ffe080', 1300); } }
+    if (h.player) { h.pending++; Snd.play('@levelup', 0.55); if (h.lv === 4) Vo.say('a_ultready', 2); banner('เลเวล ' + h.lv + '!' + (h.lv === 2 ? ' ปลดล็อกสกิล 2' : h.lv === 4 ? ' ปลดล็อกไม้ตาย' : ''), '#ffe080', 1300); } }
 }
 const xpNeed = lv => 70 + 48 * lv;
 function shake(k) { G.shake = Math.max(G.shake, k); }
@@ -649,17 +700,17 @@ function basicAttack(u, t) {
   if (u.kind === 'hero') {
     u.actor.play('attack', true); u.atkLock = G.time + Math.min(0.35, u.actor.dur('attack'));
     const emp = u.emp > G.time; if (emp) u.emp = 0; const crit = Math.random() < (u.kit === 'assassin' ? 0.26 : u.kit === 'fighter' ? 0.16 : 0.12); const dmg = u.atk * (emp ? 1.8 : 1) * (crit ? 1.75 : 1);
-    if (ranged) { const col = u.def.color; later(() => { if (u.dead) return; shot(u, t, { color: col, dmg, crit, speed: 30, size: emp || crit ? 1.4 : 0.9, snd: 'hit2', big: emp || crit }); pop('spark', u.x + u.face * 1.2, terrainH(u.x, u.z) + 1.8, u.z, 1.3, col, 0.15); Snd.play(u.kit === 'mage' ? 'zap' : 'shot', 0.4, 1, u); }, 120); }
+    if (ranged) { const col = u.def.color; later(() => { if (u.dead) return; shot(u, t, { color: col, dmg, crit, speed: 30, size: emp || crit ? 1.4 : 0.9, snd: 'hit2', big: emp || crit }); pop('spark', u.x + u.face * 1.2, terrainH(u.x, u.z) + 1.8, u.z, 1.3, col, 0.15); Snd.play(hs(u, 'atk', u.kit === 'mage' ? 'zap' : 'shot'), 0.45, 1, u); }, 120); }
     else later(() => { if (u.dead || isDead(t) || dist(u, t) > u.range + t.r + 1.2) return; damage(u, t, dmg, { big: emp || crit, crit }); if (u.fire > G.time) { t.slow = G.time + 1.2; pop('fire', t.x, terrainH(t.x, t.z) + 1.4, t.z, 1.6, 0xffffff, 0.3); }
       const d = norm(t.x - u.x, t.z - u.z); slashFx(u.x, u.z, d[0], d[1], 3.4, u.def.color); pop('impact', t.x, terrainH(t.x, t.z) + 1.5, t.z, 1.4, 0xffffff, 0.18); Snd.play(emp ? 'slice1' : 'hit1', 0.45, 1, u); }, 140);
-    if (!ranged) Snd.play('swing1', 0.3, 1, u);
+    if (!ranged) Snd.play(hs(u, 'atk', 'swing1'), 0.4, 1, u);
   } else if (u.kind === 'minion') {
     u.lunge = 0.2;
     if (ranged) shot(u, t, { color: u.team === BLUE ? 0x6ad8ff : 0xff7a5a, dmg: u.atk, speed: 18, size: 0.55, trail: false, y0: 1.1 });
     else later(() => { if (!isDead(t)) damage(u, t, u.atk); }, 150);
   } else {   // ป้อม/ฐาน: ดาเมจใส่ฮีโร่เพิ่มขึ้นทุกนัดติดกัน
     let d = u.atk; if (t.kind === 'hero') { u.heroStack = u.heroTarget === t ? u.heroStack + 1 : 0; u.heroTarget = t; d = 210 * (1 + 0.3 * u.heroStack) * (t.player ? (G.cfg.diffK.tower || 1) : 1); } else u.heroStack = 0;
-    shot(u, t, { color: u.team === BLUE ? 0x5ae0ff : 0xff5a3a, dmg: d, speed: 26, size: 1.5, y0: u.h * 0.85, snd: 'zap', big: true });
+    shot(u, t, { color: u.team === BLUE ? 0x5ae0ff : 0xff5a3a, dmg: d, speed: 26, size: 1.5, y0: u.h * 0.85, snd: '@tower_hit', big: true }); Snd.play('@tower_shot', 0.4, 1, u);
     pop('spark', u.x, u.h * 0.88, u.z, 2.2, u.team === BLUE ? 0x5ae0ff : 0xff5a3a, 0.2);
   }
 }
@@ -681,17 +732,17 @@ const KITS = {
     { cd: 38, range: 12, lv: 4, cast(u, dir, tgt) { const c = tgt ? lead(u, tgt, 0.6) : { x: u.x + dir[0] * 9, z: u.z + dir[1] * 9 }; u.actor.play('skill', true); Snd.play('charge', 0.6, 1, u);
       diskFx(c.x, c.z, 5, u.def.color, 2.1, 0.25); groundFx('circle', c.x, c.z, 10.5, u.def.color, 2.1, 1.05, 0.6); G.danger.push({ x: c.x, z: c.z, r: 5.5, until: G.time + 2.1, team: u.team });
       for (let k = 0; k < 6; k++) later(() => { if (G.over) return; for (let j = 0; j < 4; j++) { const x = c.x + rnd(-4, 4), z = c.z + rnd(-4, 4), y0 = terrainH(x, z), m = fxSprite(u.def.color, 1.1, { map: A.fx.orb || GLOW }); m.position.set(x, y0 + 12, z); addFx({ m, life: 0.25, fall: true, y0: y0 + 12, y1: y0 }); later(() => { pop('impact', x, y0 + 0.6, z, 1.8, u.def.color, 0.2); }, 240); }
-        Snd.play('shot', 0.4, 1, c); for (const t of enemiesAt(u, c, 5)) damage(u, t, 55 + 0.42 * u.atk); }, 300 + k * 300); } },
+        Snd.play(hs(u, 'atk', 'shot'), 0.4, 1, c); for (const t of enemiesAt(u, c, 5)) damage(u, t, 55 + 0.42 * u.atk); }, 300 + k * 300); } },
   ],
   mage: [
     { cd: 5, range: 10, cast(u, dir, tgt) { u.actor.play('skill', true); u.atkLock = G.time + 0.35; const ts = tgt ? [tgt] : enemiesNear(u, 10).slice(0, 3); if (!ts.length) return false; Snd.play('zap', 0.5, 1, u);
-      for (let k = 0; k < 3; k++) later(() => { const t = ts[k % ts.length]; if (!isDead(t)) shot(u, t, { color: u.def.color, dmg: 68 + 0.52 * u.atk, speed: 24, size: 1.2, map: u.def.id === 'akari' ? STAR : (A.fx.orb || GLOW), snd: 'hit2' }); }, k * 110); } },
+      for (let k = 0; k < 3; k++) later(() => { const t = ts[k % ts.length]; if (!isDead(t)) shot(u, t, { color: u.def.color, dmg: 68 + 0.52 * u.atk, speed: 24, size: 1.2, map: u.def.id === 'akari' ? STAR : (A.fx.orb || GLOW), snd: hs(u, 'hit', 'hit2') }); }, k * 110); } },
     { cd: 12, range: 0, cast(u) { u.actor.play('buff', true); u.atkLock = G.time + 0.3; u.shield = 170 + 34 * u.lv; u.shieldT = G.time + 4; u.hp = Math.min(u.maxHp, u.hp + 90 + 20 * u.lv); u.haste = G.time + 2.5;
       groundFx('circle', u.x, u.z, 4.5, u.def.color, 0.8, 1.2); pop('heal', u.x, terrainH(u.x, u.z) + 1.8, u.z, 3.4, 0xffffff, 0.8, { rise: 1.2 }); Snd.play('good', 0.5, 1, u); } },
     { cd: 42, range: 11, lv: 4, cast(u, dir, tgt) { const c = tgt ? lead(u, tgt, 0.8) : { x: u.x + dir[0] * 8, z: u.z + dir[1] * 8 }; u.actor.play('skill', true); Snd.play('thunder', 0.6, 1, u);
       diskFx(c.x, c.z, 5.5, u.def.color, 1.9, 0.22); groundFx('circle', c.x, c.z, 11.5, u.def.color, 1.9, 1.05, 0.7); G.danger.push({ x: c.x, z: c.z, r: 6, until: G.time + 1.9, team: u.team }); const stunned = new Set();
       for (let k = 0; k < 5; k++) later(() => { if (G.over) return; const x = c.x + rnd(-3, 3), z = c.z + rnd(-3, 3), y0 = terrainH(x, z), m = fxSprite(u.def.color, 2.6, { map: u.def.id === 'akari' ? STAR : (A.fx.fire || STAR) }); m.position.set(x, y0 + 14, z); addFx({ m, life: 0.3, fall: true, y0: y0 + 14, y1: y0 });
-        later(() => { pop('boom', x, y0 + 1, z, 4.2, u.def.color, 0.4); groundFx('shock', x, z, 6, u.def.color, 0.4, 1.4); Snd.play('boom', 0.5, 1, { x, z }); shake(0.22);
+        later(() => { pop('boom', x, y0 + 1, z, 4.2, u.def.color, 0.4); groundFx('shock', x, z, 6, u.def.color, 0.4, 1.4); Snd.play(hs(u, 'hit', 'boom'), 0.55, 1, { x, z }); shake(0.22);
           for (const t of enemiesAt(u, { x, z }, 3.2)) { damage(u, t, 88 + 0.6 * u.atk, { big: true }); if (!stunned.has(t)) { stunned.add(t); t.stun = G.time + 0.8; } } }, 300); }, 200 + k * 300); } },
   ],
   assassin: [
@@ -735,6 +786,7 @@ function castSkill(u, i, dir, tgt) {
   if (!dir) { const t = tgt || pickTarget(u, Math.max(s.range, 6) * 1.2, true); const aim = t ? (u.kit === 'marksman' && i === 0 && !u.player ? lead(u, t, dist(u, t) / 34) : t) : null; dir = aim ? norm(aim.x - u.x, aim.z - u.z) : [u.face, 0]; tgt = tgt || t; }
   if (dir[0]) u.face = dir[0] > 0 ? 1 : -1; u.aimX = dir[0]; u.aimZ = dir[1]; u.aimT = G.time; if (!(u.kit === 'assassin' && i === 1)) u.stealth = 0;
   if (s.cast(u, dir, tgt) === false) return false;
+  Snd.play(HFX[u.def?.id]?.s?.[i], i === 2 ? 0.7 : 0.55, 1, u);   // ชั้นเสียงธาตุของฮีโร่
   if (i === 2) cutIn(u, u.def.sk ? u.def.sk[2] : 'ไม้ตาย'); else voice(u, 'atk');
   u.skCd[i] = s.cd * (1 - Math.min(0.45, u.bonus.cdr)) * (u.ice > G.time ? 0.75 : 1); if (u.recall) cancelRecall(u); return true;
 }
@@ -743,7 +795,7 @@ function flash(u, dir) {
   pop('spark', u.x, terrainH(u.x, u.z) + 1.6, u.z, 3, 0x9fe8ff, 0.3); burst(u.x, 1.4, u.z, 0x9fe8ff, 12, 6, 0.6);
   const ox = u.x, oz = u.z; for (let s = 6.5; s >= 1; s -= 0.5) { const nx = ox + dir[0] * s, nz = oz + dir[1] * s; if (walkable(nx, nz)) { u.x = nx; u.z = nz; break; } }
   u.dash = null; if (dir[0]) u.face = dir[0] > 0 ? 1 : -1;
-  groundFx('shock', u.x, u.z, 4, 0x9fe8ff, 0.4, 1.6); pop('spark', u.x, terrainH(u.x, u.z) + 1.6, u.z, 3.2, 0xffffff, 0.35); u.flashCd = G.time + 28; Snd.play('zap', 0.7, 1.3, u); if (u.recall) cancelRecall(u); return true;
+  groundFx('shock', u.x, u.z, 4, 0x9fe8ff, 0.4, 1.6); pop('spark', u.x, terrainH(u.x, u.z) + 1.6, u.z, 3.2, 0xffffff, 0.35); u.flashCd = G.time + 28; Snd.play('@blink', 0.7, 1, u); if (u.recall) cancelRecall(u); return true;
 }
 function later(fn, ms) { G.timers.push({ t: G.time + ms / 1000, fn }); }   // ตั้งเวลาด้วยนาฬิกาเกม
 function norm(x, z) { const L = Math.hypot(x, z) || 1; return [x / L, z / L]; }
@@ -813,7 +865,7 @@ function heroUpdate(u, dt) {
   if (dist(u, f) < 8) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.14 * dt);
   const ef = fountain(u.foe); if (dist(u, ef) < 9 && (u.fountT || 0) < G.time) { u.fountT = G.time + 0.5; damage(null, u, u.maxHp * 0.25); pop('bolt', u.x, terrainH(u.x, u.z) + 2, u.z, 3, 0xffffff, 0.25); }
   if (u.stun > G.time) { u.actor.play('hurt'); return; }
-  if (u.spin > G.time) { if ((u.spinTick -= dt) <= 0) { u.spinTick = 0.38; const a = G.time * 9; slashFx(u.x, u.z, Math.cos(a), Math.sin(a), 6, u.def.color, 0.3); slashFx(u.x, u.z, -Math.cos(a), -Math.sin(a), 6, 0xffe0a0, 0.3); Snd.play('swing2', 0.35, 1, u);
+  if (u.spin > G.time) { if ((u.spinTick -= dt) <= 0) { u.spinTick = 0.38; const a = G.time * 9; slashFx(u.x, u.z, Math.cos(a), Math.sin(a), 6, u.def.color, 0.3); slashFx(u.x, u.z, -Math.cos(a), -Math.sin(a), 6, 0xffe0a0, 0.3); Snd.play(hs(u, 'atk', 'swing2'), 0.35, 1, u);
       for (const t of enemiesNear(u, 4.6)) damage(u, t, 55 + 0.45 * u.atk); } }
   if (u.dash) { const d = u.dash; d.t -= dt; moveUnit(u, d.vx, d.vz, Math.hypot(d.vx, d.vz), dt); collide(u);
     if (d.hit) for (const t of enemiesNear(u, 1.6)) if (!d.hit.has(t)) { d.hit.add(t); damage(u, t, d.dmg, { big: true }); if (d.stun && t.kind === 'hero') t.stun = Math.max(t.stun || 0, G.time + d.stun); pop('impact', t.x, terrainH(t.x, t.z) + 1.5, t.z, 2.2, u.def.color, 0.22); }
@@ -821,12 +873,12 @@ function heroUpdate(u, dt) {
     if (d.t <= 0) { u.dash = null; if (d.end) d.end(); } u.actor.play(d.roll ? 'run' : 'skill'); return; }
   if (u.player) playerControl(u, dt); else heroAI(u, dt);
   if (u.recall) { u.recall -= dt; if (u.player) $('#recI').style.width = (100 * (1 - u.recall / 4)) + '%'; if (Math.random() < 0.4) { const m = fxSprite(0x7ad8ff, 0.6); m.position.set(u.x + rnd(-0.8, 0.8), terrainH(u.x, u.z) + 0.2, u.z + rnd(-0.5, 0.5)); addFx({ m, life: 0.6, vx: 0, vy: 4, vz: 0, g: 0, s0: 0.6 }); }
-    if (u.recall <= 0) { u.recall = 0; u.x = f.x - Math.sign(f.x) * 3; u.z = (u.slot - 1) * 2; groundFx('circle', u.x, u.z, 4, 0x7ad8ff, 0.6, 1.4); Snd.play('pop', 0.5, 1, u); if (u.player) $('#recall').classList.add('hidden'); } }
+    if (u.recall <= 0) { u.recall = 0; u.x = f.x - Math.sign(f.x) * 3; u.z = (u.slot - 1) * 2; groundFx('circle', u.x, u.z, 4, 0x7ad8ff, 0.6, 1.4); Snd.play('@blink', 0.5, 1, u); if (u.player) $('#recall').classList.add('hidden'); } }
   // ฝุ่นตอนวิ่ง
   if (u.actor.cur === 'run' && (u.dustT = (u.dustT || 0) - dt) <= 0) { u.dustT = 0.24; pop('dust', u.x - u.face * 0.5, terrainH(u.x, u.z) + 0.35, u.z + 0.2, 1.3, 0xffffff, 0.45, { op: 0.4, grow: 1.6, rot: 0 }); }
 }
-function respawn(u) { const f = fountain(u.team); u.dead = 0; u.hp = u.maxHp; u.x = f.x - Math.sign(f.x) * 3; u.z = (u.slot - 1) * 2; u.actor.play('idle', true); groundFx('circle', u.x, u.z, 4.5, 0x9fffb0, 0.7, 1.3); u.mode = null; u.view = 'side'; u.stealth = 0; u.taunt = null; if (u.player) { $('#dead').classList.add('hidden'); closeModalIf('revive'); } }
-function startRecall(u) { if (u.dead || u.recall || dist(u, fountain(u.team)) < 7) return; u.recall = 4; if (u.player) $('#recall').classList.remove('hidden'); Snd.play('charge', 0.4, 1, u); }
+function respawn(u) { const f = fountain(u.team); u.dead = 0; u.hp = u.maxHp; u.x = f.x - Math.sign(f.x) * 3; u.z = (u.slot - 1) * 2; u.actor.play('idle', true); groundFx('circle', u.x, u.z, 4.5, 0x9fffb0, 0.7, 1.3); u.mode = null; u.view = 'side'; u.stealth = 0; u.taunt = null; if (u.player) { $('#dead').classList.add('hidden'); closeModalIf('revive'); Snd.play('@respawn', 0.55); Vo.say('a_respawn', 1); } }
+function startRecall(u) { if (u.dead || u.recall || dist(u, fountain(u.team)) < 7) return; u.recall = 4; if (u.player) $('#recall').classList.remove('hidden'); Snd.play('@recall', 0.45, 1, u); }
 function cancelRecall(u) { if (!u.recall) return; u.recall = 0; if (u.player) $('#recall').classList.add('hidden'); }
 function playerControl(u, dt) {
   let mx = input.mx, mz = input.mz; const k = input.keys;
@@ -975,17 +1027,17 @@ function shrineUpdate(dt) {
   }
 }
 function setFill(S, p) { const k = Math.round(Math.min(1, p) * 40); if (S.fk === k) return; S.fk = k; S.fill.geometry.dispose(); S.fill.geometry = new THREE.CircleGeometry(2.4, 40, Math.PI / 2, Math.max(0.0001, Math.PI * 2 * k / 40)); }
-function giveBuff(h) { h.buff = G.time + 60; h.shield = h.maxHp * 0.15; h.shieldT = G.time + 60; groundFx('circle', h.x, h.z, 6, 0xffd25a, 0.9, 1.3); pop('spark', h.x, terrainH(h.x, h.z) + 3, h.z, 3.5, 0xffd25a, 0.7, { rise: 1.4 }); Snd.play('fanfare', 0.5, 1, h); if (h.player) banner('ได้พลังความรู้! ตีแรงขึ้น 25% + โล่', '#ffd25a', 1800); }
+function giveBuff(h) { h.buff = G.time + 60; h.shield = h.maxHp * 0.15; h.shieldT = G.time + 60; groundFx('circle', h.x, h.z, 6, 0xffd25a, 0.9, 1.3); pop('spark', h.x, terrainH(h.x, h.z) + 3, h.z, 3.5, 0xffd25a, 0.7, { rise: 1.4 }); Snd.play('fanfare', 0.4, 1, h); Snd.play('@buff', 0.55, 1, h); if (h.player) { banner('ได้พลังความรู้! ตีแรงขึ้น 25% + โล่', '#ffd25a', 1800); Vo.say('a_buff', 2); } }
 
 // ───────────────────────── คลื่นลูกน้อง / จบเกม ─────────────────────────
 function waves(dt) {
   G.nextWave -= dt; if (G.nextWave > 0) return;
   G.wave++; G.nextWave = M.wave;
   for (const team of [BLUE, RED]) { for (const l of LANES) { const list = M.mobs.slice(); if (G.wave % 3 === 0) list.push('siege'); list.forEach((t, i) => { const m = spawnMinion(team, t, i, l); if (G.dragon[team]) { m.mesh.material.color.set(0xffe9a0); m.gold = Math.round(m.gold * 1.3); } }); } if (G.dragon[team]) G.dragon[team]--; }
-  if (G.wave === 1) banner('ลูกน้องออกเดินทางแล้ว!', '#bfe6ff');
+  if (G.wave === 1) { banner('ลูกน้องออกเดินทางแล้ว!', '#bfe6ff'); Vo.say('a_minion', 2); }
 }
 function endGame(win) {
-  if (G.over) return; G.over = true; G.paused = true; Snd.bgm(null); Snd.play(win ? 'win' : 'lose', 0.8);
+  if (G.over) return; G.over = true; G.paused = true; Snd.bgm(null); Snd.play(win ? 'win' : 'lose', 0.8); Vo.say(win ? 'a_win' : 'a_lose', 9);
   const mins = Math.floor(G.time / 60), secs = Math.floor(G.time % 60), acc = G.qAsked ? Math.round(100 * G.qRight / G.qAsked) : 0, h = G.hero;
   const stars = win ? 1 + (acc >= 60 ? 1 : 0) + (h.deaths <= 2 ? 1 : 0) : 0;
   const best = save.get('best', {}); const key = G.cfg.mode + '_' + G.cfg.hero + '_' + G.cfg.diffKey; if (win && (!best[key] || best[key] < stars)) { best[key] = stars; save.set('best', best); }
@@ -1014,7 +1066,7 @@ function askQuestion(kind, done) {
   document.querySelectorAll('#mCard .ch .btn').forEach(b => b.onclick = () => {
     const k = +b.dataset.k, ok = k === 0; if (ok) G.qRight++; G.qStreak = ok ? (G.qStreak || 0) + 1 : 0; const sb = ok && G.qStreak >= 3 ? 60 * (G.qStreak - 2) : 0; if (sb) G.gold += sb;
     document.querySelectorAll('#mCard .ch .btn').forEach(x => { x.onclick = null; if (+x.dataset.k === 0) x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
-    Snd.play(ok ? 'good' : 'wrong', 0.7);
+    Snd.play(ok ? 'good' : 'wrong', 0.6); if (ok) Snd.play('@correct', 0.55); Vo.say(ok ? 'a_correct' : 'a_wrong', 2);
     $('#mExp').innerHTML = `<div class="exp">${ok ? '✅ ถูกต้อง!' : '❌ ยังไม่ถูก'} ${q.e}${sb ? `<br><b style="color:#ffd25a">🔥 ตอบถูกติดกัน ${G.qStreak} ข้อ! โบนัส +${sb} เหรียญ</b>` : ok && G.qStreak === 2 ? '<br><small>ตอบถูกติดกันอีก 1 ข้อ ได้โบนัสเหรียญ</small>' : ''}</div><div class="row"><button class="btn gold" id="mNext">${ok && kind === 'level' ? 'เลือกการ์ดพลัง ›' : 'เล่นต่อ ›'}</button></div>`;
     $('#mNext').onclick = () => { if (ok && kind === 'level') return perkPick(() => { hideModal(); done(ok); }); hideModal(); done(ok); };
   });
@@ -1036,7 +1088,7 @@ function openShop() {
   const h = G.hero;
   showModal(`<h2>🛒 ร้านค้าเทคโน <span style="float:right;color:#ffd25a">💰 ${Math.floor(G.gold)}</span></h2><div class="row">${ITEMS.map(it => { const own = h.items.includes(it.id); return `<button class="btn perk" data-id="${it.id}" ${own ? 'disabled style="opacity:.45"' : ''}><div class="ic">${it.ic}</div><b>${it.name}</b><br><small>${it.d}</small><br><b style="color:#ffd25a">${own ? 'มีแล้ว' : '💰 ' + it.cost}</b></button>`; }).join('')}</div><div class="row"><button class="btn gold" id="mClose">ปิด</button></div>`, 'shop');
   document.querySelectorAll('#mCard .perk').forEach(b => b.onclick = () => { const it = ITEMS.find(x => x.id === b.dataset.id); if (h.items.includes(it.id)) return; if (G.gold < it.cost) { Snd.play('wrong', 0.5); b.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], 200); return; }
-    G.gold -= it.cost; h.items.push(it.id); it.ap(h); recalc(h); Snd.play('confirm', 0.6); openShop(); });
+    G.gold -= it.cost; h.items.push(it.id); it.ap(h); recalc(h); Snd.play('@buy', 0.6); openShop(); });
   $('#mClose').onclick = hideModal;
 }
 
@@ -1048,9 +1100,10 @@ function cutIn(u, name) {
   const c = $('#cutin'), por = u.def.por || u.def.id, right = u.team === RED;
   c.className = right ? 'r' : ''; c.innerHTML = `<div class="band" style="--c:${u.def.css}"><img src="${SAGA}portraits/${por}.webp" alt=""><div><small>${u.player ? 'ไม้ตาย!' : right ? 'ศัตรูใช้ไม้ตาย!' : 'เพื่อนใช้ไม้ตาย!'}</small><b>${name}</b></div></div>`;
   void c.offsetWidth; c.classList.add('show'); setTimeout(() => c.classList.remove('show'), 900);
-  G.slowT = 0.45; shake(0.3); voice(u, 'ult'); Snd.play('ult', 0.7);
+  G.slowT = 0.45; shake(0.3); Snd.play('@ult_whoosh', 0.6); Snd.play('ult', 0.45);
+  const sh = Snd.play('@vo/u_' + u.def.id, u.player ? 1 : 0.85); if (sh) { Snd.duck(sh.dur); u.vT = G.time + 1.2; } else voice(u, 'ult');   // ตะโกนชื่อไม้ตาย
 }
-const VOICE = { m: { atk: ['ma1', 'ma2', 'ma3', 'ma4', 'ma5'], ult: ['mu1', 'mu2', 'mu3'], hurt: ['mh1', 'mh2'], ko: ['mk1', 'mk2'] }, f: { atk: ['fa1', 'fa2'], ult: ['fp1', 'fp2'], hurt: ['fa2'], ko: ['fk1'] } };
+const VOICE = { m: { atk: ['ma1', 'ma2', 'ma3', 'ma4', 'ma5', 'ma6', 'ma7', 'ma8'], ult: ['mu1', 'mu2', 'mu3', 'mu4'], hurt: ['mh1', 'mh2', 'mh3'], ko: ['mk1', 'mk2', 'mk3'] }, f: { atk: ['fa1', 'fa2'], ult: ['fp1', 'fp2'], hurt: ['fa2'], ko: ['fk1'] } };
 function voice(u, kind) { if (!u.def || (u.vT || 0) > G.time || (G.hero && dist(u, G.hero) > 30)) return; u.vT = G.time + 0.6; const fem = !!u.def.fem, set = VOICE[fem ? 'f' : 'm'][kind]; if (set) Snd.play('voice/' + set[Math.floor(Math.random() * set.length)], 0.5, fem ? 1.05 : 0.95, u); }
 function coinFly(x, y, z, n) {
   const [sx, sy] = toScreen(x, y, z), g = $('#gold').getBoundingClientRect();
@@ -1181,7 +1234,7 @@ function step(dt) {
   tickShots(dt); tickFx(dt);
   if (G.units.length > 160) G.units = G.units.filter(u => u.alive || (u.kind !== 'minion' && u.kind !== 'neutral'));
 }
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer?.setSize(w, h); camera.aspect = w / h; camera.fov = w / h < 1.3 ? 52 : h < 520 ? 34 : 40; CAM_OFF.set(0, 23, 18.5).multiplyScalar(h < 520 ? 0.86 : 1); camera.updateProjectionMatrix(); }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer?.setSize(w, h); camera.aspect = w / h; camera.fov = w / h < 1.3 ? 52 : h < 520 ? 37 : 40; CAM_OFF.set(0, 23, 18.5).multiplyScalar(h < 520 ? 0.94 : 1); camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
 // ───────────────────────── การควบคุม ─────────────────────────
@@ -1202,11 +1255,23 @@ hold($('#bLv'), () => levelQuiz());
 $('#bRevive').onclick = () => { const h = G.hero; if (!h.dead || h.revAsked) return; h.revAsked = true; askQuestion('revive', ok => { if (ok) { h.dead = G.time + Math.max(1, (h.dead - G.time) / 2); banner('ฟื้นเร็วขึ้น!', '#9fffb0'); } }); };
 $('#bShop').onclick = () => { if (!G.paused) openShop(); };
 $('#bPause').onclick = pauseMenu; $('#bSnd').onclick = () => { Snd.toggle(); $('#bSnd').textContent = Snd.on ? '🔊' : '🔇'; };
-$('#bFs').onclick = () => { const d = document.documentElement; if (!document.fullscreenElement) (d.requestFullscreen || d.webkitRequestFullscreen)?.call(d); else document.exitFullscreen?.(); };
+// เต็มจอ: มือถือกดเริ่มเกมแล้วเข้าเต็มจอ + ล็อกแนวนอนเอง · iPhone ไม่รองรับ API นี้ (ซ่อนปุ่ม)
+const FS_OK = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && document.fullscreenEnabled !== false;
+const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function goFull(on = true) { const d = document.documentElement; try {
+  if (on && !isFs()) Promise.resolve((d.requestFullscreen || d.webkitRequestFullscreen).call(d, { navigationUI: 'hide' })).then(() => screen.orientation?.lock?.('landscape')).catch(() => { });
+  else if (!on && isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { } }
+function fsLabel() { const f = isFs(); $('#bFs').textContent = f ? '🗗' : '⛶'; $('#fsT').textContent = f ? '🗗 ออกจากเต็มจอ' : '⛶ เต็มจอ'; setTimeout(resize, 120); }
+['fullscreenchange', 'webkitfullscreenchange'].forEach(e => document.addEventListener(e, fsLabel));
+if (!FS_OK) { $('#bFs').classList.add('hidden'); $('#fsT').classList.add('hidden'); }
+$('#bFs').onclick = () => goFull(!isFs()); $('#fsT').onclick = () => { Snd.init(); Snd.play('tap', 0.5); goFull(!isFs()); };
 function levelQuiz() { const h = G.hero; if (!h || !h.pending || G.paused || h.dead) return; h.pending--; askQuestion('level', () => { }); }
 const QNAME = { high: 'สูง (เงา+แสงเรือง)', mid: 'กลาง (มีเงา)', low: 'ต่ำ (ลื่นสุด)' };
+let pickSrc = null;
+function pickLine(k) { Snd.init(); try { pickSrc?.stop(); } catch (e) { } pickSrc = null; if (!Vo.on) return; Snd.load('@vo/p_' + k).then(b => { if (b && cfg0.hero === k && !G.hero) pickSrc = Snd.play('@vo/p_' + k, 0.95); }); }
 function pauseMenu() { if (!G.hero || G.over || modalKind) return;
-  showModal(`<h2>⏸ พักเกม</h2><div class="exp">${howToHtml()}</div><div class="row"><b style="align-self:center">คุณภาพภาพ</b>${['high', 'mid', 'low'].map(q => `<button class="chip ${q === Q ? 'sel' : ''}" data-q="${q}">${QNAME[q]}</button>`).join('')}</div><div class="row"><button class="btn gold" id="mResume">เล่นต่อ</button><button class="btn" id="mQuit">ออกไปหน้าแรก</button></div>`, 'pause');
+  showModal(`<h2>⏸ พักเกม</h2><div class="exp">${howToHtml()}</div><div class="row"><b style="align-self:center">คุณภาพภาพ</b>${['high', 'mid', 'low'].map(q => `<button class="chip ${q === Q ? 'sel' : ''}" data-q="${q}">${QNAME[q]}</button>`).join('')}</div><div class="row"><b style="align-self:center">เสียงพากย์</b><button class="chip ${Vo.on ? 'sel' : ''}" id="mVo">${Vo.on ? '🎙 เปิด' : '🔇 ปิด'}</button></div><div class="row"><button class="btn gold" id="mResume">เล่นต่อ</button><button class="btn" id="mQuit">ออกไปหน้าแรก</button></div>`, 'pause');
+  $('#mVo').onclick = () => { Vo.on = !Vo.on; save.set('vo', Vo.on); if (!Vo.on) Vo.stop(); $('#mVo').classList.toggle('sel', Vo.on); $('#mVo').textContent = Vo.on ? '🎙 เปิด' : '🔇 ปิด'; };
   document.querySelectorAll('#mCard [data-q]').forEach(b => b.onclick = () => { Q = b.dataset.q; save.set('quality', Q); applyQuality(); setupPost(); document.querySelectorAll('#mCard [data-q]').forEach(x => x.classList.toggle('sel', x === b)); });
   $('#mResume').onclick = hideModal; $('#mQuit').onclick = () => location.reload(); }
 addEventListener('keydown', e => {
@@ -1238,12 +1303,12 @@ function titleScreen() {
   const feat = k => { const h = HEROES[k], img = $('#fImg'); img.src = A.manifest[h.pose + '-idle'] ? ART + h.pose + '-idle.webp' : `${SAGA}portraits/${h.por}.webp`; img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
     $('#fKit').textContent = KIT_ROLE[h.kit]; $('#fName').textContent = h.name; $('#fName').style.color = h.css; $('#fRole').textContent = h.role; $('#fSk').textContent = 'สกิล: ' + h.sk.join(' · '); };
   feat(cfg0.hero);
-  hs.querySelectorAll('.hc').forEach(c => c.onclick = () => { cfg0.hero = c.dataset.k; hs.querySelectorAll('.hc').forEach(x => x.classList.toggle('sel', x === c)); feat(c.dataset.k); Snd.init(); Snd.play('tap', 0.5); });
+  hs.querySelectorAll('.hc').forEach(c => c.onclick = () => { cfg0.hero = c.dataset.k; pickLine(c.dataset.k); hs.querySelectorAll('.hc').forEach(x => x.classList.toggle('sel', x === c)); feat(c.dataset.k); Snd.init(); Snd.play('tap', 0.5); });
   const kits = $('#kits'), KF = { all: 'ทั้งหมด', ...KIT_ROLE }; kits.innerHTML = Object.entries(KF).map(([k, v]) => `<button class="chip ${k === 'all' ? 'sel' : ''}" data-k="${k}">${v}</button>`).join('');
   kits.querySelectorAll('.chip').forEach(c => c.onclick = () => { kits.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === c)); hs.querySelectorAll('.hc').forEach(x => x.classList.toggle('off', c.dataset.k !== 'all' && x.dataset.kit !== c.dataset.k)); Snd.init(); Snd.play('tap', 0.4); });
   const chips = (el, obj, key, lab) => { el.innerHTML = Object.entries(obj).map(([k, v]) => `<button class="chip ${String(k) === String(cfg0[key]) ? 'sel' : ''}" data-k="${k}">${lab(v)}</button>`).join(''); el.querySelectorAll('.chip').forEach(c => c.onclick = () => { cfg0[key] = key === 'grade' ? +c.dataset.k : c.dataset.k; el.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === c)); Snd.init(); Snd.play('tap', 0.5); }); };
   chips($('#modes'), MAPS, 'mode', v => v.name); chips($('#grades'), { 4: 'ป.4', 5: 'ป.5', 6: 'ป.6', 0: 'รวม' }, 'grade', v => v); chips($('#diffs'), DIFF, 'diffKey', v => v.name);
-  $('#start').onclick = () => { Snd.init(); Snd.play('confirm', 0.6); startMatch(); };
+  $('#start').onclick = () => { Snd.init(); Snd.play('confirm', 0.6); if (MOBILE && FS_OK) goFull(true); startMatch(); };
   $('#howto').onclick = () => { Snd.init(); showModal(`<h2>วิธีเล่น</h2><div class="exp">${howToHtml()}</div><div class="row"><button class="btn gold" id="mClose">เข้าใจแล้ว</button></div>`, 'how'); $('#mClose').onclick = () => { $('#modal').classList.add('hidden'); modalKind = null; }; };
   Snd.bgm('menu');
 }
@@ -1281,8 +1346,10 @@ async function startMatch() {
   camera.position.set(G.hero.x, 0, 0).add(CAM_OFF);
   applyQuality(); setupPost();
   G.paused = false; last = performance.now(); Snd.bgm(M.team > 1 ? 'b5' : 'b3');
-  announce('FIGHT!', M.team > 1 ? 'ทีม 3 ต่อ 3 · ทำลายฐานแดงให้ได้!' : 'ทำลายฐานแดงของ ' + T.red[0].name + ' ให้ได้!', '#ffe080'); setTimeout(() => Snd.play('voice/v_fight', 0.8), 400);
-  window.__lane = { renderer, scene, sun, camera, blobs, G, M, KITS, castSkill, askQuestion, damage, HEROES, input, LANES, terrainH, walkable, setQ: q => { Q = q; applyQuality(); setupPost(); },
+  announce('ศึกเลนเทคโน!', M.team > 1 ? 'ทีม 3 ต่อ 3 · ทำลายฐานแดงให้ได้!' : 'ทำลายฐานแดงของ ' + T.red[0].name + ' ให้ได้!', '#ffe080'); setTimeout(() => { Vo.say('a_welcome', 4); Vo.say('voice/v_fight', 4, 9000); }, 250);   // ยินดีต้อนรับ › FIGHT!
+  later(() => announce('FIGHT!', '', '#ffe080'), 4500);
+  for (const d of [...T.blue, ...T.red]) Snd.load('@vo/u_' + d.id);   // ตะโกนไม้ตายของฮีโร่ในแมตช์
+  window.__lane = { Snd, Vo, renderer, scene, sun, camera, blobs, G, M, KITS, castSkill, askQuestion, damage, HEROES, input, LANES, terrainH, walkable, setQ: q => { Q = q; applyQuality(); setupPost(); },
     sim(sec, fn) { const n = Math.round(sec * 30); for (let i = 0; i < n && !G.paused; i++) { fn && fn(i); step(1 / 30); syncVisuals(1 / 30); } syncCamera(1); syncVisuals(0); syncBars(); drawMini(); syncHud(); render();
       const S = G.towers.map(t => Math.round(t.hp)); return { t: G.time.toFixed(1), hero: [G.hero.x.toFixed(1), G.hero.z.toFixed(1), Math.round(G.hero.hp), G.hero.lv, G.hero.dead ? 'dead' : 'alive'], heroes: G.heroes.map(h => (h.team ? 'R' : 'B') + h.def.id + ':' + h.lv + ':' + (h.dead ? 'X' : Math.round(100 * h.hp / h.maxHp)) + ':' + (h.mode || '-') + '@' + h.x.toFixed(0) + ',' + h.z.toFixed(0)), kills: G.kills.join(':'), towers: S.join(','), minions: G.units.filter(u => u.alive && u.kind === 'minion').length }; } };
 }

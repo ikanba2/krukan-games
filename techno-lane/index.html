@@ -129,6 +129,31 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
 .sb{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}.sb th,.sb td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.12);text-align:left}.sb th{color:#ffd25a}
 #loading{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#04101f;font-size:20px}
 @media (max-height:520px){#title{justify-content:flex-start;gap:5px;padding:6px 12px}#title .logo{font-size:30px}#title .sub{display:none}.feat{padding:6px 8px}.feat img{height:112px}.feat .fn{font-size:17px}.feat .fr{font-size:12px}.feat .fs{display:none}.pickR{gap:5px}.heroes{grid-template-columns:repeat(7,minmax(0,56px));gap:5px}.hc{padding:3px;border-radius:10px}.hc img{border-radius:7px}.hc .n{font-size:10px}.hc .r{display:none}.chip{font-size:13px;padding:3px 10px}.opts b{font-size:13px}#start{font-size:19px;padding:7px 30px}}
+#fsT{text-align:center}
+/* จอเตี้ย: ปุ่มเริ่มเกมติดขอบล่างเสมอ ไม่ต้องเลื่อนหา */
+@media (max-height:520px){#title>.row{position:sticky;bottom:-6px;margin:0 -12px;padding:6px 12px 8px;width:calc(100% + 24px);background:linear-gradient(rgba(4,16,31,0),rgba(4,16,31,.92) 35%);z-index:2}#title>.row .btn{padding:6px 14px;font-size:15px}#title>.row #start{font-size:18px;padding:6px 26px}}
+/* จอสัมผัส: ไม่ต้องโชว์ตัวอักษรปุ่มคีย์บอร์ด */
+@media (pointer:coarse){.sk .key{display:none}}
+/* มือถือแนวนอน (จอเตี้ย): ย่อแถบสถานะ แผนที่ จอย และปุ่มสกิลตามความสูงจอ ไม่ให้ทับกัน */
+@media (max-height:500px){
+#hud{left:8px;top:5px;gap:6px}#hud .por{width:42px;height:42px;border-radius:10px;border-width:2px}#hud .lv{left:32px;top:32px;font-size:11px;padding:0 5px;border-radius:7px}
+#hud .bars{width:min(160px,24vw)}#hud .name{font-size:12px;margin-bottom:1px}.bar{height:10px;border-radius:5px}.bar i{border-radius:5px}.bar b{font-size:9px;line-height:9px}.bar.xp{height:4px;margin-top:2px}
+#gold{font-size:12px;margin-top:1px}#buffs span{font-size:9px}
+#bShop{left:8px;top:66px;font-size:12px;padding:2px 9px;border-radius:9px}
+#score{top:4px;font-size:15px;padding:1px 10px;gap:7px;border-radius:10px}#score .t{font-size:11px;min-width:38px}
+#roster{top:30px;gap:12px}#roster .side{gap:3px}#roster .ri{width:26px;height:26px;border-radius:7px;border-width:1px}#roster .ri em{font-size:9px}#roster .ri.dead em{top:5px;font-size:12px}
+#mini{right:6px;top:5px;width:min(150px,21vw);border-radius:8px}
+#sys{top:5px;right:calc(min(150px,21vw) + 12px);flex-direction:column;gap:4px}.ib{width:30px;height:30px;font-size:14px;border-radius:8px}
+#pad{left:2.5vw;bottom:3vh;width:min(130px,38vh)}
+#btns{right:1.5vw;bottom:2vh;width:min(210px,62vh)}
+.sk{border-width:2px}.sk .cd{font-size:14px}.sk.locked::after{font-size:13px}#bRec{font-size:14px}#bLv{font-size:10px}
+#announce b{font-size:clamp(20px,8vh,40px)}#announce small{font-size:12px}
+#banner{top:16%;font-size:clamp(15px,5.5vh,26px)}
+#cutin img{border-width:2px;border-radius:10px}#cutin b{font-size:clamp(20px,8vh,40px)}#cutin small{font-size:11px}
+#recall{width:150px;bottom:20%}
+#dead .n{font-size:40px}#dead .box .btn{font-size:14px;padding:7px 12px}
+#bars .tag{font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -171,9 +196,9 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
   <div class="opts"><b>โหมด</b><span id="modes"></span></div>
   <div class="opts"><b>ชุดคำถาม</b><span id="grades"></span></div>
   <div class="opts"><b>ความยาก</b><span id="diffs"></span></div>
-  <div class="row"><button class="btn gold" id="start">▶ เริ่มเกม</button><button class="btn" id="howto">วิธีเล่น</button></div>
+  <div class="row"><button class="btn gold" id="start">▶ เริ่มเกม</button><button class="btn" id="howto">วิธีเล่น</button><button class="btn" id="fsT">⛶ เต็มจอ</button></div>
 </div>
 <div id="loading">กำลังโหลด...</div>
-<script type="module" src="game.js?v=0ab0c997"></script>
+<script type="module" src="game.js?v=e32383a7"></script>
 </body>
 </html>
