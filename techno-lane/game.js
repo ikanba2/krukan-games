@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=12dd4e8e';
+import { QUESTIONS } from './questions.js?v=135c4501';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -956,7 +956,7 @@ function playerControl(u, dt) {
     const t = pickTarget(u, u.range + 5, true, 1.5);
     if (t) { const d = dist(u, t) - t.r; if (d > u.range) { if (!locked) { moveUnit(u, t.x - u.x, t.z - u.z, spd, dt); u.actor.play('run'); } } else if (u.cd <= 0) basicAttack(u, t); else if (!locked) u.actor.play('idle'); u.face = t.x >= u.x ? 1 : -1; return; }
   }
-  if (moving && !locked) { moveUnit(u, mx, mz, spd * Math.min(1, mL), dt); u.actor.play('run'); }
+  if (moving && !locked) { moveUnit(u, mx, mz, spd, dt); u.actor.play('run'); }
   else if (!locked && u.actor.cur !== 'hurt') u.actor.play('idle');
 }
 
