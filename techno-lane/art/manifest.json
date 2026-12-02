@@ -71,6 +71,240 @@
 315,
 467
 ],
+"n_beetle": [
+468,
+384
+],
+"n_golem": [
+446,
+403
+],
+"n_dragon": [
+493,
+440
+],
+"n_orb": [
+268,
+357
+],
+"n_beetle_s": [
+283,
+245
+],
+"n_golem_s": [
+287,
+271
+],
+"hero-sword-idle": [
+353,
+560,
+0.479
+],
+"hero-sword-run": [
+541,
+501,
+0.54
+],
+"hero-sword-wind": [
+410,
+571,
+0.476
+],
+"hero-sword-strike": [
+586,
+492,
+0.379
+],
+"hero-sword-cast": [
+428,
+596,
+0.493
+],
+"hero-sword-hurt": [
+484,
+502,
+0.508
+],
+"hero-gun-idle": [
+419,
+560,
+0.458
+],
+"hero-gun-run": [
+527,
+485,
+0.459
+],
+"hero-gun-wind": [
+485,
+523,
+0.435
+],
+"hero-gun-strike": [
+566,
+493,
+0.383
+],
+"hero-gun-cast": [
+563,
+436,
+0.433
+],
+"hero-gun-hurt": [
+476,
+512,
+0.483
+],
+"hero-akari-idle": [
+354,
+560,
+0.556
+],
+"hero-akari-run": [
+395,
+514,
+0.582
+],
+"hero-akari-wind": [
+438,
+546,
+0.425
+],
+"hero-akari-strike": [
+564,
+520,
+0.372
+],
+"hero-akari-cast": [
+483,
+599,
+0.491
+],
+"hero-akari-hurt": [
+375,
+529,
+0.629
+],
+"hero-kaito-idle": [
+345,
+560,
+0.536
+],
+"hero-kaito-run": [
+460,
+491,
+0.53
+],
+"hero-kaito-wind": [
+539,
+511,
+0.534
+],
+"hero-kaito-strike": [
+562,
+508,
+0.601
+],
+"hero-kaito-cast": [
+574,
+554,
+0.498
+],
+"hero-kaito-hurt": [
+493,
+519,
+0.462
+],
+"hero-rei-idle": [
+361,
+560,
+0.504
+],
+"hero-rei-run": [
+451,
+503,
+0.561
+],
+"hero-rei-wind": [
+514,
+498,
+0.533
+],
+"hero-rei-strike": [
+538,
+471,
+0.634
+],
+"hero-rei-cast": [
+531,
+569,
+0.484
+],
+"hero-rei-hurt": [
+486,
+493,
+0.481
+],
+"hero-kei-idle": [
+338,
+560,
+0.547
+],
+"hero-kei-run": [
+442,
+504,
+0.579
+],
+"hero-kei-wind": [
+458,
+518,
+0.544
+],
+"hero-kei-strike": [
+546,
+511,
+0.399
+],
+"hero-kei-cast": [
+434,
+540,
+0.532
+],
+"hero-kei-hurt": [
+461,
+536,
+0.475
+],
+"hero-kotono-idle": [
+326,
+560,
+0.515
+],
+"hero-kotono-run": [
+486,
+522,
+0.521
+],
+"hero-kotono-wind": [
+426,
+544,
+0.469
+],
+"hero-kotono-strike": [
+529,
+531,
+0.267
+],
+"hero-kotono-cast": [
+399,
+545,
+0.519
+],
+"hero-kotono-hurt": [
+410,
+537,
+0.48
+],
 "icons": [
 1024,
 1024
