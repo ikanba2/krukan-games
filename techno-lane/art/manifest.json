@@ -173,6 +173,36 @@
 502,
 0.508
 ],
+"hero-sword-front-idle": [
+308,
+560,
+0.529
+],
+"hero-sword-front-run": [
+408,
+545,
+0.574
+],
+"hero-sword-front-strike": [
+552,
+517,
+0.449
+],
+"hero-sword-back-idle": [
+396,
+560,
+0.394
+],
+"hero-sword-back-run": [
+370,
+552,
+0.422
+],
+"hero-sword-back-strike": [
+525,
+529,
+0.446
+],
 "hero-gun-idle": [
 419,
 560,
@@ -202,6 +232,36 @@
 476,
 512,
 0.483
+],
+"hero-gun-front-idle": [
+359,
+560,
+0.496
+],
+"hero-gun-front-run": [
+348,
+552,
+0.54
+],
+"hero-gun-front-strike": [
+494,
+555,
+0.399
+],
+"hero-gun-back-idle": [
+395,
+560,
+0.514
+],
+"hero-gun-back-run": [
+364,
+521,
+0.492
+],
+"hero-gun-back-strike": [
+497,
+556,
+0.427
 ],
 "hero-akari-idle": [
 354,
@@ -233,6 +293,36 @@
 529,
 0.629
 ],
+"hero-akari-front-idle": [
+279,
+560,
+0.581
+],
+"hero-akari-front-run": [
+279,
+565,
+0.602
+],
+"hero-akari-front-strike": [
+522,
+554,
+0.316
+],
+"hero-akari-back-idle": [
+252,
+560,
+0.536
+],
+"hero-akari-back-run": [
+278,
+568,
+0.388
+],
+"hero-akari-back-strike": [
+593,
+563,
+0.356
+],
 "hero-kaito-idle": [
 345,
 560,
@@ -262,6 +352,36 @@
 493,
 519,
 0.462
+],
+"hero-kaito-front-idle": [
+350,
+560,
+0.514
+],
+"hero-kaito-front-run": [
+384,
+540,
+0.503
+],
+"hero-kaito-front-strike": [
+520,
+527,
+0.531
+],
+"hero-kaito-back-idle": [
+354,
+560,
+0.503
+],
+"hero-kaito-back-run": [
+384,
+494,
+0.477
+],
+"hero-kaito-back-strike": [
+543,
+524,
+0.477
 ],
 "hero-rei-idle": [
 361,
@@ -293,6 +413,36 @@
 493,
 0.481
 ],
+"hero-rei-front-idle": [
+384,
+560,
+0.51
+],
+"hero-rei-front-run": [
+394,
+551,
+0.533
+],
+"hero-rei-front-strike": [
+518,
+542,
+0.577
+],
+"hero-rei-back-idle": [
+381,
+560,
+0.52
+],
+"hero-rei-back-run": [
+398,
+556,
+0.495
+],
+"hero-rei-back-strike": [
+524,
+541,
+0.437
+],
 "hero-kei-idle": [
 338,
 560,
@@ -322,6 +472,36 @@
 461,
 536,
 0.475
+],
+"hero-kei-front-idle": [
+337,
+560,
+0.555
+],
+"hero-kei-front-run": [
+336,
+550,
+0.539
+],
+"hero-kei-front-strike": [
+527,
+543,
+0.37
+],
+"hero-kei-back-idle": [
+284,
+560,
+0.493
+],
+"hero-kei-back-run": [
+316,
+577,
+0.592
+],
+"hero-kei-back-strike": [
+421,
+577,
+0.413
 ],
 "hero-kotono-idle": [
 326,
@@ -353,6 +533,36 @@
 537,
 0.48
 ],
+"hero-kotono-front-idle": [
+296,
+560,
+0.547
+],
+"hero-kotono-front-run": [
+290,
+557,
+0.548
+],
+"hero-kotono-front-strike": [
+402,
+563,
+0.609
+],
+"hero-kotono-back-idle": [
+560,
+560,
+0.529
+],
+"hero-kotono-back-run": [
+244,
+530,
+0.48
+],
+"hero-kotono-back-strike": [
+420,
+526,
+0.393
+],
 "hero-zeromas-idle": [
 285,
 560,
@@ -382,6 +592,36 @@
 459,
 504,
 0.475
+],
+"hero-zeromas-front-idle": [
+274,
+560,
+0.526
+],
+"hero-zeromas-front-run": [
+316,
+546,
+0.566
+],
+"hero-zeromas-front-strike": [
+504,
+544,
+0.391
+],
+"hero-zeromas-back-idle": [
+254,
+560,
+0.488
+],
+"hero-zeromas-back-run": [
+309,
+544,
+0.476
+],
+"hero-zeromas-back-strike": [
+468,
+550,
+0.432
 ],
 "hero-chronos-idle": [
 366,
@@ -413,9 +653,339 @@
 493,
 0.509
 ],
+"hero-chronos-front-idle": [
+370,
+560,
+0.589
+],
+"hero-chronos-front-run": [
+384,
+553,
+0.557
+],
+"hero-chronos-front-strike": [
+571,
+517,
+0.461
+],
+"hero-chronos-back-idle": [
+335,
+560,
+0.433
+],
+"hero-chronos-back-run": [
+386,
+547,
+0.497
+],
+"hero-chronos-back-strike": [
+567,
+506,
+0.386
+],
+"hero-spear-idle": [
+544,
+560,
+0.436
+],
+"hero-spear-run": [
+534,
+525,
+0.427
+],
+"hero-spear-wind": [
+525,
+530,
+0.545
+],
+"hero-spear-strike": [
+621,
+491,
+0.454
+],
+"hero-spear-cast": [
+474,
+623,
+0.519
+],
+"hero-spear-hurt": [
+530,
+546,
+0.523
+],
+"hero-spear-front-idle": [
+531,
+560,
+0.431
+],
+"hero-spear-front-run": [
+461,
+555,
+0.605
+],
+"hero-spear-front-strike": [
+555,
+553,
+0.414
+],
+"hero-spear-back-idle": [
+509,
+560,
+0.367
+],
+"hero-spear-back-run": [
+418,
+575,
+0.605
+],
+"hero-spear-back-strike": [
+585,
+553,
+0.342
+],
+"hero-dagger-idle": [
+415,
+560,
+0.494
+],
+"hero-dagger-run": [
+463,
+489,
+0.469
+],
+"hero-dagger-wind": [
+447,
+531,
+0.477
+],
+"hero-dagger-strike": [
+513,
+533,
+0.45
+],
+"hero-dagger-cast": [
+510,
+407,
+0.422
+],
+"hero-dagger-hurt": [
+432,
+559,
+0.514
+],
+"hero-dagger-front-idle": [
+352,
+560,
+0.517
+],
+"hero-dagger-front-run": [
+373,
+554,
+0.544
+],
+"hero-dagger-front-strike": [
+476,
+556,
+0.45
+],
+"hero-dagger-back-idle": [
+374,
+560,
+0.503
+],
+"hero-dagger-back-run": [
+340,
+564,
+0.503
+],
+"hero-dagger-back-strike": [
+483,
+543,
+0.505
+],
+"hero-ox-idle": [
+475,
+560,
+0.493
+],
+"hero-ox-run": [
+501,
+528,
+0.499
+],
+"hero-ox-wind": [
+427,
+571,
+0.56
+],
+"hero-ox-strike": [
+579,
+466,
+0.447
+],
+"hero-ox-cast": [
+590,
+562,
+0.493
+],
+"hero-ox-hurt": [
+484,
+522,
+0.475
+],
+"hero-ox-front-idle": [
+476,
+560,
+0.489
+],
+"hero-ox-front-run": [
+500,
+541,
+0.496
+],
+"hero-ox-front-strike": [
+550,
+540,
+0.424
+],
+"hero-ox-back-idle": [
+437,
+560,
+0.538
+],
+"hero-ox-back-run": [
+415,
+555,
+0.549
+],
+"hero-ox-back-strike": [
+546,
+526,
+0.489
+],
+"hero-dragon-idle": [
+297,
+560,
+0.515
+],
+"hero-dragon-run": [
+476,
+484,
+0.632
+],
+"hero-dragon-wind": [
+446,
+554,
+0.538
+],
+"hero-dragon-strike": [
+589,
+500,
+0.389
+],
+"hero-dragon-cast": [
+481,
+596,
+0.468
+],
+"hero-dragon-hurt": [
+430,
+487,
+0.474
+],
+"hero-dragon-front-idle": [
+298,
+560,
+0.5
+],
+"hero-dragon-front-run": [
+415,
+534,
+0.598
+],
+"hero-dragon-front-strike": [
+567,
+532,
+0.388
+],
+"hero-dragon-back-idle": [
+376,
+560,
+0.415
+],
+"hero-dragon-back-run": [
+372,
+560,
+0.473
+],
+"hero-dragon-back-strike": [
+554,
+540,
+0.312
+],
+"hero-snake-idle": [
+330,
+560,
+0.542
+],
+"hero-snake-run": [
+400,
+515,
+0.552
+],
+"hero-snake-wind": [
+473,
+543,
+0.529
+],
+"hero-snake-strike": [
+572,
+521,
+0.544
+],
+"hero-snake-cast": [
+579,
+596,
+0.461
+],
+"hero-snake-hurt": [
+480,
+526,
+0.537
+],
+"hero-snake-front-idle": [
+344,
+560,
+0.523
+],
+"hero-snake-front-run": [
+343,
+543,
+0.542
+],
+"hero-snake-front-strike": [
+493,
+571,
+0.475
+],
+"hero-snake-back-idle": [
+324,
+560,
+0.478
+],
+"hero-snake-back-run": [
+322,
+559,
+0.469
+],
+"hero-snake-back-strike": [
+487,
+575,
+0.491
+],
 "icons": [
 1024,
-1024
+1536
 ],
 "fx_slash": [
 256,

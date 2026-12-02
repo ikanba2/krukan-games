@@ -84,11 +84,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04101f;font-family:Ka
 #title::before{content:'';position:fixed;inset:-30px;z-index:-1;background:linear-gradient(rgba(2,10,28,.5),rgba(2,8,20,.85) 80%),url(art/cover.webp) center/cover;filter:blur(7px) saturate(1.2)}
 #title .logo{font-size:clamp(34px,7vw,74px);font-weight:800;line-height:1;text-align:center;background:linear-gradient(#fff6c8,#ffc22a 50%,#ff7a1a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #3a1a00) drop-shadow(0 0 22px rgba(255,170,40,.5))}
 #title .sub{font-size:clamp(14px,2.2vw,20px);color:#bfe6ff;text-align:center;margin-top:-4px}
-.heroes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.hc{width:min(200px,29vw);border-radius:18px;border:2px solid #2d5aa0;background:linear-gradient(#13305e,#0a1a38);padding:10px;cursor:pointer;text-align:center;transition:transform .15s}
-.hc img{width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;background:#0b1a33}
-.hc .n{font-weight:800;font-size:16px;margin-top:4px} .hc .r{font-size:13px;color:#9fd0ff}
-.hc.sel{border-color:var(--gold);transform:translateY(-4px);box-shadow:0 0 0 3px rgba(255,210,90,.35),0 10px 24px rgba(0,0,0,.5)}
+.pick{display:flex;gap:14px;align-items:stretch;justify-content:center;width:min(1000px,100%)}
+.feat{position:relative;width:min(300px,34vw);flex:none;border-radius:18px;border:2px solid #2d5aa0;background:radial-gradient(ellipse at 50% 88%,rgba(255,210,90,.28),transparent 58%),linear-gradient(#16386c,#071430);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:10px 12px 12px;overflow:hidden;text-align:center}
+.feat img{height:min(240px,32vh);max-width:100%;object-fit:contain;filter:drop-shadow(0 10px 8px rgba(0,0,0,.55));animation:featIn .35s ease-out}
+@keyframes featIn{from{transform:translateY(14px) scale(.94);opacity:.2}}
+.feat .fk{display:inline-block;font-size:13px;padding:2px 12px;border-radius:999px;background:var(--gold);color:#2a1700;font-weight:800;margin-top:6px}
+.feat .fn{font-size:22px;font-weight:800;margin-top:4px;line-height:1.15} .feat .fr{font-size:14px;color:#bfe6ff} .feat .fs{font-size:13px;color:#ffe9a8;margin-top:4px;line-height:1.4}
+.pickR{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;align-content:start}
+.hc{border-radius:14px;border:2px solid #2d5aa0;background:linear-gradient(#13305e,#0a1a38);padding:5px;cursor:pointer;text-align:center;transition:transform .15s}
+.hc img{width:100%;aspect-ratio:1;border-radius:10px;object-fit:cover;background:#0b1a33}
+.hc .n{font-weight:800;font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .hc .r{font-size:11px;color:#9fd0ff}
+.hc.off{display:none}
+.hc.sel{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 0 0 3px rgba(255,210,90,.35),0 8px 18px rgba(0,0,0,.5)}
+#kits{justify-content:flex-start}
+@media (max-width:700px){.pick{flex-direction:column;align-items:center}.feat{width:100%;flex-direction:row;gap:10px;justify-content:flex-start;text-align:left}.feat img{height:120px}.heroes{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}}
 .opts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
 .opts b{font-size:15px;color:#cfe}
 .chip{font-family:inherit;font-size:15px;padding:6px 14px;border-radius:999px;border:1px solid #4a7ac0;background:#0e2448;color:#fff;cursor:pointer}
@@ -96,7 +106,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04101f;font-family:Ka
 #start{font-size:24px;padding:12px 46px;border-radius:16px}
 body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px rgba(255,0,30,.45);animation:lowhp 1s ease-in-out infinite}@keyframes lowhp{50%{opacity:.45}}
 #bars .hb.n i{background:linear-gradient(#ffd27a,#e08a1a)}
-#announce{position:fixed;left:50%;top:26%;transform:translate(-50%,-50%) scale(.6);text-align:center;pointer-events:none;opacity:0;z-index:15;white-space:nowrap}
+#announce{position:fixed;left:50%;top:33%;transform:translate(-50%,-50%) scale(.6);text-align:center;pointer-events:none;opacity:0;z-index:15;white-space:nowrap}
 #announce b{display:block;font-size:clamp(30px,6vw,62px);font-weight:800;letter-spacing:1px;text-shadow:0 4px 0 #000,0 0 24px rgba(0,0,0,.6),0 0 40px currentColor}
 #announce small{display:block;font-size:clamp(14px,2.2vw,20px);font-weight:600;color:#fff;text-shadow:0 2px 3px #000;margin-top:2px}
 #announce.show{animation:ann 2.2s ease-out forwards}
@@ -118,7 +128,7 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
 #roster .ri.dead img{filter:grayscale(1) brightness(.4)}#roster .ri.dead em{left:0;right:0;top:9px;text-align:center;font-size:16px;color:#ff8a8a}
 .sb{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}.sb th,.sb td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.12);text-align:left}.sb th{color:#ffd25a}
 #loading{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#04101f;font-size:20px}
-@media (max-height:520px){#title{justify-content:flex-start}.hc{width:150px}.hc img{aspect-ratio:4/3}}
+@media (max-height:520px){#title{justify-content:flex-start;gap:5px;padding:6px 12px}#title .logo{font-size:30px}#title .sub{display:none}.feat{padding:6px 8px}.feat img{height:112px}.feat .fn{font-size:17px}.feat .fr{font-size:12px}.feat .fs{display:none}.pickR{gap:5px}.heroes{grid-template-columns:repeat(7,minmax(0,56px));gap:5px}.hc{padding:3px;border-radius:10px}.hc img{border-radius:7px}.hc .n{font-size:10px}.hc .r{display:none}.chip{font-size:13px;padding:3px 10px}.opts b{font-size:13px}#start{font-size:19px;padding:7px 30px}}
 </style>
 </head>
 <body>
@@ -153,14 +163,17 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
 <div id="modal" class="modal hidden"><div class="card" id="mCard"></div></div>
 <div id="title" class="hidden">
   <div class="logo">ศึกเลนเทคโน</div>
-  <div class="sub">TECHNO LANE · ฮีโร่สู้เลนเดียว ใช้ความรู้เปลี่ยนเกม</div>
-  <div class="heroes" id="heroes"></div>
+  <div class="sub">TECHNO LANE · ฮีโร่ 14 ตัว · สู้ 1 เลน หรือทีม 3 เลน · ใช้ความรู้เปลี่ยนเกม</div>
+  <div class="pick">
+    <div class="feat" id="feat"><img id="fImg" alt=""><div><div class="fk" id="fKit"></div><div class="fn" id="fName"></div><div class="fr" id="fRole"></div><div class="fs" id="fSk"></div></div></div>
+    <div class="pickR"><div class="opts" id="kits"></div><div class="heroes" id="heroes"></div></div>
+  </div>
   <div class="opts"><b>โหมด</b><span id="modes"></span></div>
   <div class="opts"><b>ชุดคำถาม</b><span id="grades"></span></div>
   <div class="opts"><b>ความยาก</b><span id="diffs"></span></div>
   <div class="row"><button class="btn gold" id="start">▶ เริ่มเกม</button><button class="btn" id="howto">วิธีเล่น</button></div>
 </div>
 <div id="loading">กำลังโหลด...</div>
-<script type="module" src="game.js?v=b28cc55a"></script>
+<script type="module" src="game.js?v=0ab0c997"></script>
 </body>
 </html>
