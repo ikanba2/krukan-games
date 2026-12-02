@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=edee6c9b';
+import { QUESTIONS } from './questions.js?v=48feb997';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -656,7 +656,7 @@ function kill(u, src) {
   } else {
     Snd.play('bigboom', 0.75, 1, u); Snd.play('@tower_fall', 0.8, 1, u); shake(0.8); pop('boom', u.x, 3, u.z, 9, 0xffffff, 0.8); smoke(u.x, 2, u.z, 10, 4, 2.2, 0x8a8a8a); burst(u.x, 3, u.z, 0xffa040, 36, 12, 1.2, 0.8); groundFx('shock', u.x, u.z, 12, 0xffc060, 0.7, 1.6);
     const killers = G.heroes.filter(h => h.team !== u.team); for (const h of killers) giveGold(h, 140, u);
-    G.dying.push({ m: u.mesh, t: 0, big: true }); u.mesh = null; G.obstacles = G.obstacles.filter(o => o.st !== u);
+    G.dying.push({ m: u.mesh, t: 0, big: true }); u.mesh = null; G.obstacles = G.obstacles.filter(o => o.st !== u); NAV = null;
     if (u.kind === 'core') return endGame(u.team === RED);
     announce(u.team === RED ? 'ทำลายป้อมศัตรูได้แล้ว!' : 'ป้อมของเราถูกทำลาย!', u.team === RED ? '+140 เหรียญทั้งทีม' : 'รีบกลับไปป้องกัน!', u.team === RED ? '#9fffb0' : '#ff7a7a'); Vo.say(u.team === RED ? 'a_tower' : 'a_towerlost', 3);
   }
@@ -835,6 +835,45 @@ function moveUnit(u, dx, dz, spd, dt, free) {
   const px = -dz / L, pz = dx / L, sd = (u.id % 2 ? 1 : -1); if (walkable(u.x + px * s * sd, u.z + pz * s * sd)) { u.x += px * s * sd; u.z += pz * s * sd; return true; }
   return false;
 }
+// ───── ทางเดินบอท: ตารางช่องละ 1 หน่วย (ขยายสิ่งกีดขวางเท่าตัวฮีโร่) › ทางตรงไม่ติด = เดินตรง, ติด = A* แล้วตัดมุมให้สั้น ─────
+let NAV = null;
+function navBuild() { const ox = -(FOUNT_X + 3), oz = -M.D, W = Math.ceil(-ox * 2) + 1, H = Math.ceil(M.D * 2) + 1, g = new Uint8Array(W * H);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = ox + i, z = oz + j; let ok = walkable(x, z); if (ok) for (const o of G.obstacles) { const rr = o.st ? o.r + 0.6 : o.r + 0.95; if ((x - o.x) ** 2 + (z - o.z) ** 2 < rr * rr) { ok = false; break; } } g[j * W + i] = ok ? 1 : 0; }
+  NAV = { ox, oz, W, H, g }; }
+function navCell(x, z) { const N = NAV, i = Math.round(x - N.ox), j = Math.round(z - N.oz); return i < 0 || j < 0 || i >= N.W || j >= N.H ? -1 : j * N.W + i; }
+function navOpen(x, z) { const c = navCell(x, z); return c >= 0 && NAV.g[c] === 1; }
+function navClear(ax, az, bx, bz) { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.5); for (let k = 1; k <= n; k++) { const f = k / n; if (!navOpen(ax + (bx - ax) * f, az + (bz - az) * f)) return false; } return true; }
+function navNear(c) { const N = NAV; if (c < 0) return -1; if (N.g[c]) return c; const ci = c % N.W, cj = (c / N.W) | 0;
+  for (let r = 1; r <= 6; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue; const i = ci + di, j = cj + dj; if (i >= 0 && j >= 0 && i < N.W && j < N.H && N.g[j * N.W + i]) return j * N.W + i; }
+  return -1; }
+function navFind(ax, az, bx, bz) {
+  const N = NAV, W = N.W, n = W * N.H, s = navNear(navCell(ax, az)), e = navNear(navCell(bx, bz)); if (s < 0 || e < 0) return null;
+  const gs = new Float32Array(n).fill(1e9), from = new Int32Array(n).fill(-1), done = new Uint8Array(n), ei = e % W, ej = (e / W) | 0, heap = [];
+  const hf = c => { const dx = Math.abs(c % W - ei), dz = Math.abs(((c / W) | 0) - ej); return Math.max(dx, dz) + 0.414 * Math.min(dx, dz); };
+  const push = (f, c) => { heap.push([f, c]); let k = heap.length - 1; while (k) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let k = 0; for (;;) { const l = k * 2 + 1, r = l + 1; let m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return top; };
+  gs[s] = 0; push(hf(s), s); let it = 0;
+  while (heap.length && it++ < 30000) { const [, c] = pop(); if (done[c]) continue; done[c] = 1; if (c === e) break; const ci = c % W, cj = (c / W) | 0;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { if (!di && !dj) continue; const i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= W || j >= N.H) continue; const nc = j * W + i; if (!N.g[nc] || done[nc]) continue;
+      if (di && dj && (!N.g[cj * W + i] || !N.g[j * W + ci])) continue;   // ไม่ตัดมุมสิ่งกีดขวาง
+      const ng = gs[c] + (di && dj ? 1.414 : 1); if (ng < gs[nc]) { gs[nc] = ng; from[nc] = c; push(ng + hf(nc), nc); } } }
+  if (!done[e]) return null;
+  const pts = []; for (let c = e; c !== s && c >= 0; c = from[c]) pts.push({ x: N.ox + c % W, z: N.oz + ((c / W) | 0) }); pts.reverse();
+  if (navOpen(bx, bz) && pts.length) pts[pts.length - 1] = { x: bx, z: bz };
+  return { pts, gx: bx, gz: bz, t: G.time };
+}
+function botMove(u, gx, gz, spd, dt) {   // บอทเดินไปจุดหมาย: อ้อมขอนไม้/หิน และหาทางใหม่เมื่อยืนติดที่เดิม
+  if (!NAV) navBuild();
+  if (!navOpen(gx, gz)) { const L = Math.hypot(u.x - gx, u.z - gz); for (let k = 0.5; k < Math.min(L, 6); k += 0.5) { const x = gx + (u.x - gx) * k / L, z = gz + (u.z - gz) * k / L; if (navOpen(x, z)) { gx = x; gz = z; break; } } }   // จุดหมายในสิ่งกีดขวาง › ถอยมาทางบอท
+  if (!u.wd || G.time - u.wdLast > 0.25) u.wd = { x: u.x, z: u.z, t: G.time }; u.wdLast = G.time;
+  if (G.time - u.wd.t > 1) { if (Math.hypot(u.x - u.wd.x, u.z - u.wd.z) < 0.7) { u.navForce = G.time + 2.5; u.path = null; u.navStuck = (u.navStuck || 0) + 1; } u.wd = { x: u.x, z: u.z, t: G.time }; }
+  let tx = gx, tz = gz;
+  if (u.navForce > G.time || !navClear(u.x, u.z, gx, gz)) {
+    const P = u.path; if (!P || G.time > P.t + 0.8 || Math.hypot(P.gx - gx, P.gz - gz) > 2.5) u.path = navFind(u.x, u.z, gx, gz);
+    const p = u.path; if (p && p.pts.length) { while (p.pts.length > 1 && (Math.hypot(p.pts[0].x - u.x, p.pts[0].z - u.z) < 0.6 || navClear(u.x, u.z, p.pts[1].x, p.pts[1].z))) p.pts.shift(); tx = p.pts[0].x; tz = p.pts[0].z; }
+  } else u.path = null;
+  return moveUnit(u, tx - u.x, tz - u.z, spd, dt);
+}
 function collide(u) {
   const ox = u.x, oz = u.z;
   for (const o of G.units) {
@@ -932,11 +971,11 @@ function heroAI(u, dt) {
     const d = dist(u, t) - t.r;
     // มือปืน/นักเวทถอยรักษาระยะจากศัตรูระยะประชิด
     if (u.range > 4 && t.kind === 'hero' && t.range < 4 && d < 3.2 && u.cd > 0.15) { const k = norm(u.x - t.x, u.z - t.z); if (moveUnit(u, k[0], k[1], u.speed, dt)) { u.actor.play('run'); return; } }
-    if (d > u.range) { if (!locked) { moveUnit(u, t.x - u.x, t.z - u.z, u.speed, dt); u.actor.play('run'); } }
+    if (d > u.range) { if (!locked) { botMove(u, t.x, t.z, u.speed, dt); u.actor.play('run'); } }
     else { u.face = t.x >= u.x ? 1 : -1; if (u.cd <= 0) basicAttack(u, t); else if (!locked) u.actor.play('idle'); }
     return;
   }
-  if (u.goal && !locked) { const d = Math.hypot(u.goal.x - u.x, u.goal.z - u.z); if (d > 0.8) { const ok = moveUnit(u, u.goal.x - u.x, u.goal.z - u.z, u.speed, dt); u.actor.play('run'); if (!ok) u.stuck = (u.stuck || 0) + dt; else u.stuck = 0; if (u.stuck > 0.6) { u.goal = { x: u.x + rnd(-5, 5), z: u.z + rnd(-5, 5) }; u.stuck = 0; } return; } }
+  if (u.goal && !locked) { const d = Math.hypot(u.goal.x - u.x, u.goal.z - u.z); if (d > 0.8) { const ok = botMove(u, u.goal.x, u.goal.z, u.speed, dt); u.actor.play('run'); if (!ok) u.stuck = (u.stuck || 0) + dt; else u.stuck = 0; if (u.stuck > 0.6) { u.goal = { x: u.x + rnd(-5, 5), z: u.z + rnd(-5, 5) }; u.stuck = 0; } return; } }
   if (!locked) u.actor.play('idle');
 }
 function aiDecide(u, D) {
@@ -1042,7 +1081,8 @@ function shrineUpdate(dt) {
   setFill(S, S.prog); S.fill.material.color.set(S.who && S.who.team === RED ? 0xff5a5a : 0xffd25a);
   if (S.prog >= 1) {
     const h = S.who; S.prog = 0; S.who = null;
-    if (h.player) { S.ready = 9999; askQuestion('shrine', ok => { if (ok) { giveBuff(h); S.ready = 60; } else S.ready = 25; }); }
+    if (h.player && NOQ()) { giveBuff(h); S.ready = 60; }
+    else if (h.player) { S.ready = 9999; askQuestion('shrine', ok => { if (ok) { giveBuff(h); S.ready = 60; } else S.ready = 25; }); }
     else { giveBuff(h); S.ready = 60; banner(h.team === RED ? 'ศัตรูยึดศาลความรู้ได้!' : 'เพื่อนยึดศาลความรู้ได้!', h.team === RED ? '#ff8a8a' : '#9fffb0'); }
   }
 }
@@ -1059,13 +1099,13 @@ function waves(dt) {
 function endGame(win) {
   if (G.over) return; G.over = true; G.paused = true; Snd.bgm(null); Snd.play(win ? 'win' : 'lose', 0.8); Vo.say(win ? 'a_win' : 'a_lose', 9);
   const mins = Math.floor(G.time / 60), secs = Math.floor(G.time % 60), acc = G.qAsked ? Math.round(100 * G.qRight / G.qAsked) : 0, h = G.hero;
-  const stars = win ? 1 + (acc >= 60 ? 1 : 0) + (h.deaths <= 2 ? 1 : 0) : 0;
-  const best = save.get('best', {}); const key = G.cfg.mode + '_' + G.cfg.hero + '_' + G.cfg.diffKey; if (win && (!best[key] || best[key] < stars)) { best[key] = stars; save.set('best', best); }
+  const stars = win ? 1 + ((NOQ() ? h.kills >= 3 : acc >= 60) ? 1 : 0) + (h.deaths <= 2 ? 1 : 0) : 0;
+  const best = save.get('best', {}); const key = G.cfg.mode + '_' + G.cfg.hero + '_' + G.cfg.diffKey + (NOQ() ? '_noq' : ''); if (win && (!best[key] || best[key] < stars)) { best[key] = stars; save.set('best', best); }
   const rows = M.team > 1 ? `<table class="sb"><tr><th>ทีมฟ้า</th><th>ล้ม/ถูกล้ม/ช่วย</th><th>ทีมแดง</th><th>ล้ม/ถูกล้ม/ช่วย</th></tr>${[0, 1, 2].map(i => { const a = G.heroes.filter(x => x.team === BLUE)[i], b = G.heroes.filter(x => x.team === RED)[i]; return `<tr><td>${a ? a.def.name + (a.player ? ' (คุณ)' : '') : ''}</td><td>${a ? a.kills + '/' + a.deaths + '/' + a.assists : ''}</td><td>${b ? b.def.name : ''}</td><td>${b ? b.kills + '/' + b.deaths + '/' + b.assists : ''}</td></tr>`; }).join('')}</table>` : '';
   showModal(`<h2>${win ? '🏆 ชนะ! ทำลายฐานศัตรูได้' : '💥 แพ้… ฐานของเราถูกทำลาย'}</h2>
     <div style="font-size:42px;text-align:center;letter-spacing:6px">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>${rows}
     <div class="exp">เวลา ${mins}:${String(secs).padStart(2, '0')} นาที · ล้มศัตรู ${h.kills} · ถูกล้ม ${h.deaths} · ช่วยเพื่อน ${h.assists} · เลเวล ${h.lv}<br>
-    ตอบคำถามถูก ${G.qRight} จาก ${G.qAsked} ข้อ (${acc}%)<br><small>ดาว: ชนะ 1 · ตอบถูก 60% ขึ้นไป 1 · ถูกล้มไม่เกิน 2 ครั้ง 1</small></div>
+    ${NOQ() ? 'โหมดไม่มีคำถาม' : `ตอบคำถามถูก ${G.qRight} จาก ${G.qAsked} ข้อ (${acc}%)`}<br><small>ดาว: ชนะ 1 · ${NOQ() ? 'ล้มศัตรู 3 ครั้งขึ้นไป' : 'ตอบถูก 60% ขึ้นไป'} 1 · ถูกล้มไม่เกิน 2 ครั้ง 1</small></div>
     <div class="row"><button class="btn gold" id="mAgain">เล่นอีกครั้ง</button><button class="btn" id="mHome">หน้าแรก</button></div>`, 'end');
   $('#mAgain').onclick = () => { try { sessionStorage.setItem('lane_again', '1'); } catch (e) { } location.reload(); };
   $('#mHome').onclick = () => location.reload();
@@ -1136,7 +1176,7 @@ function coach() {
   const h = G.hero; if (!h || h.dead) return;
   if (G.time > 2 && !G.c1) G.c1 = tip(M.team > 1 ? 'move3' : 'move', M.team > 1 ? 'โหมด 3 เลน: บอทเพื่อนอยู่เลนบนและล่าง คุณเดินเลนกลาง (ไปทางขวา)' : 'เดินไปทางขวาตามลูกน้องของเรา (จอยซ้าย หรือ D)');
   if (!G.c2 && enemiesNear(h, 9).length) G.c2 = tip('atk', 'กดค้างปุ่มดาบ ⚔ (J) เพื่อโจมตี · สกิลกด K L');
-  if (!G.c3 && h.pending) G.c3 = tip('lv', 'เลเวลอัป! กดปุ่มสีทอง (Q) ตอบคำถาม รับการ์ดพลัง');
+  if (!G.c3 && h.pending) G.c3 = tip('lv', NOQ() ? 'เลเวลอัป! กดปุ่มสีทอง (Q) เลือกการ์ดพลัง' : 'เลเวลอัป! กดปุ่มสีทอง (Q) ตอบคำถาม รับการ์ดพลัง');
   if (!G.c4 && G.shrine.ready <= 0) G.c4 = tip('shrine', 'ศาลความรู้พร้อมแล้ว! ไปยืนบนวงทองริมแม่น้ำ');
   if (!G.c7 && G.camps[0].alive) G.c7 = tip('camp', 'มอนสเตอร์ป่าเกิดแล้ว! ล้มด้วงลาวาได้พลังเพลิง ล้มโกเลมได้สกิลเร็ว');
   if (!G.c8 && G.time > 20) G.c8 = tip('flash', 'กด ⚡ (F) วาร์ปหลบหรือไล่ตามได้ ทุก 28 วินาที');
@@ -1221,8 +1261,8 @@ function syncHud() {
   ['#bS1', '#bS2', '#bS3'].forEach((id, i) => { const el = $(id), s = KITS[h.kit][i], need = s.lv || (i === 1 ? 2 : 1), cd = h.skCd[i], tot = s.cd * (1 - Math.min(0.45, h.bonus.cdr));
     el.classList.toggle('locked', h.lv < need); const c = el.firstChild; c.style.setProperty('--p', (cd > 0 ? 100 * cd / tot : 0) + '%'); c.textContent = cd > 0 ? Math.ceil(cd) : ''; el.classList.toggle('ready', h.lv >= need && cd <= 0 && i === 2); });
   { const f = $('#bF'), cd = Math.max(0, (h.flashCd || 0) - G.time); f.firstElementChild.style.setProperty('--p', (cd > 0 ? 100 * cd / 28 : 0) + '%'); f.firstElementChild.textContent = cd > 0 ? Math.ceil(cd) : ''; }
-  const lv = $('#bLv'); lv.classList.toggle('hidden', !h.pending || !!h.dead); if (h.pending) lv.innerHTML = 'เลเวลอัป<br>ตอบ ❓' + (h.pending > 1 ? ' ×' + h.pending : '');
-  if (h.dead) { $('#deadN').textContent = Math.max(0, Math.ceil(h.dead - G.time)); $('#bRevive').classList.toggle('hidden', h.revAsked); }
+  const lv = $('#bLv'); lv.classList.toggle('hidden', !h.pending || !!h.dead); if (h.pending) lv.innerHTML = (NOQ() ? 'เลเวลอัป<br>การ์ด 🎴' : 'เลเวลอัป<br>ตอบ ❓') + (h.pending > 1 ? ' ×' + h.pending : '');
+  if (h.dead) { $('#deadN').textContent = Math.max(0, Math.ceil(h.dead - G.time)); $('#bRevive').classList.toggle('hidden', h.revAsked || NOQ()); }
   $('#bShop').style.opacity = canShop() ? 1 : 0.5; document.body.classList.toggle('low', !h.dead && h.hp / h.maxHp < 0.3);
   // แถบทีม
   for (const u of G.heroes) { const el = u.rost; if (!el) continue; el.classList.toggle('dead', !!u.dead); el.querySelector('i').style.width = (u.dead ? 0 : 100 * u.hp / u.maxHp) + '%'; el.querySelector('em').textContent = u.dead ? Math.ceil(u.dead - G.time) : u.lv; }
@@ -1364,7 +1404,8 @@ function fsLabel() { const f = isFs(); $('#bFs').textContent = f ? '🗗' : '⛶
 ['fullscreenchange', 'webkitfullscreenchange'].forEach(e => document.addEventListener(e, fsLabel));
 if (!FS_OK) { $('#bFs').classList.add('hidden'); $('#fsT').classList.add('hidden'); }
 $('#bFs').onclick = () => goFull(!isFs()); $('#fsT').onclick = () => { Snd.init(); Snd.play('tap', 0.5); goFull(!isFs()); };
-function levelQuiz() { const h = G.hero; if (!h || !h.pending || G.paused || h.dead) return; h.pending--; askQuestion('level', () => { }); }
+const NOQ = () => G.cfg?.grade === -1;   // โหมดเล่นอย่างเดียว ไม่มีคำถาม
+function levelQuiz() { const h = G.hero; if (!h || !h.pending || G.paused || h.dead) return; h.pending--; if (NOQ()) return perkPick(() => hideModal()); askQuestion('level', () => { }); }
 const QNAME = { high: 'สูง (เงา+แสงเรือง)', mid: 'กลาง (มีเงา)', low: 'ต่ำ (ลื่นสุด)' };
 let pickSrc = null;
 function pickLine(k) { Snd.init(); try { pickSrc?.stop(); } catch (e) { } pickSrc = null; if (!Vo.on) return; Snd.load('@vo/p_' + k).then(b => { if (b && cfg0.hero === k && !G.hero) pickSrc = Snd.play('@vo/p_' + k, 0.95); }); }
@@ -1390,6 +1431,7 @@ function howToHtml() { return `<b>เป้าหมาย</b> ทำลาย�
  <b>สกิล</b> K · L · ไม้ตาย I (สกิล 2 ปลดที่เลเวล 2 ไม้ตายเลเวล 4) · <b>วาร์ป</b> ⚡ F · <b>กลับฐาน</b> B · <b>ร้านค้า</b> H (ที่ฐาน)<br>
  <b>เล็งสกิล</b> กดปุ่มสกิลค้างแล้วลากไปทางที่ต้องการ จะเห็นลูกศรหรือวงบนพื้น ปล่อยนิ้วเพื่อใช้สกิล · แตะปุ่มเฉย ๆ เกมเล็งให้อัตโนมัติ · ลากไปที่ ✕ แล้วปล่อยเพื่อยกเลิก<br>
  <b>ความรู้</b>: เลเวลอัปแล้วกดปุ่มสีทอง (Q) ตอบถูกได้การ์ดพลัง · ยืนบน <b>ศาลความรู้</b> ริมแม่น้ำ ตอบถูกได้พลังความรู้ 60 วินาที · ตอนถูกล้มตอบถูกฟื้นเร็วขึ้น · ตอบถูกติดกัน 3 ข้อขึ้นไปได้โบนัส<br>
+ <b>เล่นอย่างเดียว</b> เลือกชุดคำถาม 🚫 ไม่มีคำถาม ที่หน้าแรก: เลเวลอัปกดปุ่มสีทองเลือกการ์ดพลังได้เลย ยืนบนศาลได้พลังทันที<br>
  <b>บทบาทฮีโร่</b> นักสู้ (ถึก ตีใกล้) · มือปืน (ยิงไกล) · นักเวท (สกิลแรง) · นักฆ่า (ฟันเงาวาร์ปไปหลังศัตรู ล่องหนได้) · แทงก์ (เลือดเยอะ ทุบพื้นให้ศัตรูมึน ยั่วศัตรูให้ตีตัวเอง)<br>
  <b>ป่า</b> ด้วงลาวา (พลังเพลิง) โกเลมคริสตัล (สกิลเร็ว) · <b>มังกรกลไก</b> กลางแม่น้ำ นาทีที่ 2:30 ล้มได้ลูกน้องแกร่ง 2 ระลอก · <b>ลูกแก้วเขียว</b> ฟื้นเลือด<br>
  <b>เคล็ดลับ</b> อย่าเข้าใต้ป้อมศัตรูถ้าไม่มีลูกน้องของเรานำหน้า ป้อมยิงแรงขึ้นทุกนัด · หลบวงแดงบนพื้น`; }
@@ -1407,7 +1449,7 @@ function titleScreen() {
   const kits = $('#kits'), KF = { all: 'ทั้งหมด', ...KIT_ROLE }; kits.innerHTML = Object.entries(KF).map(([k, v]) => `<button class="chip ${k === 'all' ? 'sel' : ''}" data-k="${k}">${v}</button>`).join('');
   kits.querySelectorAll('.chip').forEach(c => c.onclick = () => { kits.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === c)); hs.querySelectorAll('.hc').forEach(x => x.classList.toggle('off', c.dataset.k !== 'all' && x.dataset.kit !== c.dataset.k)); Snd.init(); Snd.play('tap', 0.4); });
   const chips = (el, obj, key, lab) => { el.innerHTML = Object.entries(obj).map(([k, v]) => `<button class="chip ${String(k) === String(cfg0[key]) ? 'sel' : ''}" data-k="${k}">${lab(v)}</button>`).join(''); el.querySelectorAll('.chip').forEach(c => c.onclick = () => { cfg0[key] = key === 'grade' ? +c.dataset.k : c.dataset.k; el.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === c)); Snd.init(); Snd.play('tap', 0.5); }); };
-  chips($('#modes'), MAPS, 'mode', v => v.name); chips($('#grades'), { 4: 'ป.4', 5: 'ป.5', 6: 'ป.6', 0: 'รวม' }, 'grade', v => v); chips($('#diffs'), DIFF, 'diffKey', v => v.name);
+  chips($('#modes'), MAPS, 'mode', v => v.name); chips($('#grades'), { 4: 'ป.4', 5: 'ป.5', 6: 'ป.6', 0: 'รวม', '-1': '🚫 ไม่มีคำถาม' }, 'grade', v => v); chips($('#diffs'), DIFF, 'diffKey', v => v.name);
   $('#start').onclick = () => { Snd.init(); Snd.play('confirm', 0.6); if (MOBILE && FS_OK) goFull(true); startMatch(); };
   $('#howto').onclick = () => { Snd.init(); showModal(`<h2>วิธีเล่น</h2><div class="exp">${howToHtml()}</div><div class="row"><button class="btn gold" id="mClose">เข้าใจแล้ว</button></div>`, 'how'); $('#mClose').onclick = () => { $('#modal').classList.add('hidden'); modalKind = null; }; };
   Snd.bgm('menu');
@@ -1456,7 +1498,7 @@ async function startMatch() {
 function clearWorld() {   // ล้างฉากของเมนู (แผนที่ตัวอย่าง) ก่อนสร้างแผนที่จริง
   for (const m of [...billboards]) removeMesh(m); for (const b of [...blobs]) removeMesh(b);
   for (const o of [...scene.children]) if (o !== hemi && o !== sun && o !== sun.target) { scene.remove(o); o.geometry?.dispose(); }
-  G.obstacles = []; G.tall = []; G.water = null; G.motes = null;
+  G.obstacles = []; G.tall = []; G.water = null; G.motes = null; NAV = null;
 }
 
 // ───────────────────────── เริ่มต้น ─────────────────────────
