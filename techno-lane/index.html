@@ -84,10 +84,32 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04101f;font-family:Ka
 .exp{margin-top:12px;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.35);font-size:16px;line-height:1.5}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
 .perk{flex:1 1 170px;max-width:210px;text-align:center}
+/* รอบ 11: ร้านค้า + แถบไอเทม + อัปสกิล */
+#itemBar{position:fixed;left:120px;top:96px;display:flex;gap:4px;pointer-events:auto;cursor:pointer}
+#itemBar .is{width:30px;height:30px;border-radius:7px;border:1px solid rgba(255,210,90,.7);background:rgba(8,20,40,.8);overflow:hidden}#itemBar .is.e{border-style:dashed;opacity:.45}
+.ii{display:block;width:100%;height:100%;background-repeat:no-repeat;font-style:normal}.ii.emo{display:grid;place-items:center;font-size:20px}
+#itemBar .ii.emo{font-size:17px}
+.slots{display:flex;gap:6px;align-items:center;margin:6px 0}.slots>span{font-size:12px;color:#bfe6ff;line-height:1.2;min-width:62px}
+.slot{width:48px;height:48px;border-radius:10px;border:1px dashed rgba(255,210,90,.45);background:rgba(0,0,0,.25);padding:0;overflow:hidden}
+.slot.own{border:2px solid rgba(255,210,90,.85);cursor:pointer}.slot.sel{box-shadow:0 0 0 3px #ffd25a,0 0 14px #ffd25a}
+.sellbar{display:flex;gap:10px;align-items:center;background:rgba(255,210,90,.1);border-radius:12px;padding:6px 10px;min-height:52px}.sellbar .ii{width:44px;height:44px;flex:none;border-radius:8px}
+.sellbar>div{flex:1;font-size:13px}.sellbar small{display:block;color:#d8ecff}.sellbar.hint{font-size:13px;color:#bfe6ff}
+.cats{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 6px}
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:6px;max-height:44vh;overflow:auto;padding:2px}
+.shi{display:flex;gap:8px;align-items:center;text-align:left;padding:6px;border-radius:12px;border:1px solid rgba(255,210,90,.45);background:rgba(10,30,60,.85);color:#fff;font-family:inherit;cursor:pointer}
+.shi .ii{width:52px;height:52px;flex:none;border-radius:9px}.shi b{font-size:14px;display:block}.shi small{display:block;font-size:11.5px;color:#cfe6ff;line-height:1.3}.shi span{font-size:13px;font-weight:800;color:#ffd25a}
+.shi em{font-style:normal;font-size:10px;background:#2fb36a;color:#fff;border-radius:6px;padding:0 5px;margin-left:5px;vertical-align:2px}
+.shi.poor span{color:#ff8a8a}.shi.off{opacity:.45}.shi:not(.off):hover{border-color:#ffd25a;background:rgba(30,50,90,.9)}
+.grow{font-size:13px;color:#9fffb0;margin:-2px 0 8px}
+.skup .ski{display:block;width:54px;height:54px;margin:0 auto 4px;border-radius:50%;background-repeat:no-repeat}
+.pips,.sk .rk{display:flex;gap:3px;justify-content:center}.pips{margin:4px 0}.pips i,.sk .rk i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25)}.pips i.on,.sk .rk i.on{background:#ffd25a;box-shadow:0 0 4px #ffd25a}
+.sk .rk{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);pointer-events:none}.sk .rk i{width:6px;height:6px}
+.sk.canup{box-shadow:0 0 0 3px #7dff9a,0 0 16px #7dff9a}
 .perk .ic{font-size:34px}
 .tag2{display:inline-block;font-size:13px;background:#ffd25a;color:#2a1700;border-radius:8px;padding:1px 8px;font-weight:800;margin-bottom:4px}
 /* หน้าสรุปผล: ดาว + ปุ่มติดล่างการ์ดเสมอ (จอมือถือเตี้ยเลื่อนดูตารางได้ ปุ่มไม่หาย) */
 .stars{font-size:42px;text-align:center;letter-spacing:6px}
+@media (max-height:520px){.card.k-shop{width:min(880px,96vw);max-height:96vh;padding:8px 14px 8px;border-radius:14px;display:flex;flex-direction:column;overflow:hidden}.k-shop h2{font-size:17px;margin:0}.k-shop .slots{margin:2px 0}.k-shop .slot{width:32px;height:32px}.k-shop .slots>span{font-size:11px}.k-shop .sellbar{min-height:0;padding:3px 8px}.k-shop .sellbar .ii{width:32px;height:32px}.k-shop .sellbar.hint{display:none}.k-shop .cats{margin:3px 0}.k-shop .cats .chip{padding:3px 9px;font-size:12px}.card.k-shop>*{flex:none}.k-shop .sellbar .btn{padding:4px 14px;font-size:13px}.k-shop .sellbar small{font-size:11px}.card.k-shop>.shopgrid{flex:1 1 auto;min-height:0;max-height:none}.k-shop .row{margin-top:5px}.k-shop .row .btn{padding:4px 22px;font-size:14px}}
 .card.k-end{padding-bottom:0}.endrow{position:sticky;bottom:0;margin:12px -22px 0;padding:10px 22px 14px;background:linear-gradient(rgba(10,20,48,0),#0a1430 30%)}
 @media (max-height:520px){.card.k-end{width:min(760px,96vw);max-height:96vh;padding:8px 14px 0;border-radius:14px}.k-end h2{font-size:17px;margin:0}.k-end .stars{font-size:22px;letter-spacing:3px;line-height:1.2}.k-end .sb{font-size:12px;margin:4px 0}.k-end .sb th,.k-end .sb td{padding:1px 6px}.k-end .exp{font-size:12px;line-height:1.35;margin-top:4px;padding:5px 10px}.k-end .endrow{margin:6px -14px 0;padding:6px 14px 8px}.k-end .endrow .btn{padding:6px 18px;font-size:15px}}
 /* หน้าแรก */
@@ -155,7 +177,7 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
 #hud{left:8px;top:5px;gap:6px}#hud .por{width:42px;height:42px;border-radius:10px;border-width:2px}#hud .lv{left:32px;top:32px;font-size:11px;padding:0 5px;border-radius:7px}
 #hud .bars{width:min(160px,24vw)}#hud .name{font-size:12px;margin-bottom:1px}.bar{height:10px;border-radius:5px}.bar i{border-radius:5px}.bar b{font-size:9px;line-height:9px}.bar.xp{height:4px;margin-top:2px}
 #gold{font-size:12px;margin-top:1px}#buffs span{font-size:9px}
-#bShop{left:8px;top:66px;font-size:12px;padding:2px 9px;border-radius:9px}
+#bShop{left:8px;top:66px;font-size:12px;padding:2px 9px;border-radius:9px}#itemBar{gap:3px}#itemBar .is{width:21px;height:21px;border-radius:5px}#itemBar .ii.emo{font-size:12px}.slot{width:38px;height:38px}.shopgrid{max-height:38vh;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.shi .ii{width:40px;height:40px}.shi small{font-size:10.5px}.sk .rk{bottom:-7px}.sk .rk i{width:4px;height:4px}
 #score{top:4px;font-size:15px;padding:1px 10px;gap:7px;border-radius:10px}#score .t{font-size:11px;min-width:38px}
 #roster{top:30px;gap:12px}#roster .side{gap:3px}#roster .ri{width:26px;height:26px;border-radius:7px;border-width:1px}#roster .ri em{font-size:9px}#roster .ri.dead em{top:5px;font-size:12px}
 #mini{right:6px;top:5px;width:min(150px,21vw);border-radius:8px}
@@ -181,7 +203,7 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
   <div id="hud"><div class="por" id="hPor"></div><div class="lv" id="hLv">1</div>
     <div class="bars"><div class="name" id="hName">-</div><div class="bar hp"><i id="hHp"></i><b id="hHpT"></b></div><div class="bar xp"><i id="hXp"></i></div>
     <div id="gold">💰 0</div><div id="buffs"></div></div></div>
-  <button id="bShop">🛒 ร้านค้า</button>
+  <button id="bShop">🛒 ร้านค้า</button><div id="itemBar"></div>
   <div id="score"><span class="b" id="sB">0</span><span class="t" id="sT">00:00</span><span class="r" id="sR">0</span></div>
   <div id="roster" class="hidden"></div>
   <canvas id="mini" width="500" height="260"></canvas>
@@ -193,9 +215,9 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
   <div id="pad"><div id="knob"></div></div>
   <div id="btns">
     <div class="sk" id="bAtk"><span class="key">J</span></div>
-    <div class="sk" id="bS1"><div class="cd"></div><span class="key">K</span></div>
-    <div class="sk" id="bS2"><div class="cd"></div><span class="key">L</span></div>
-    <div class="sk" id="bS3"><div class="cd"></div><span class="key">I</span></div>
+    <div class="sk" id="bS1"><div class="cd"></div><span class="key">K</span><div class="rk"></div></div>
+    <div class="sk" id="bS2"><div class="cd"></div><span class="key">L</span><div class="rk"></div></div>
+    <div class="sk" id="bS3"><div class="cd"></div><span class="key">I</span><div class="rk"></div></div>
     <div class="sk" id="bF" title="วาร์ป (F)"><div class="cd"></div><span class="key">F</span></div>
     <div class="sk" id="bRec" title="กลับฐาน (B)">🏠<span class="key">B</span></div>
     <div class="sk hidden" id="bLv">เลเวลอัป<br>ตอบ ❓</div>
@@ -219,6 +241,6 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
   <div class="row"><button class="btn gold" id="start">▶ เริ่มเกม</button><button class="btn" id="howto">วิธีเล่น</button><button class="btn" id="fsT">⛶ เต็มจอ</button></div>
 </div>
 <div id="loading">กำลังโหลด...</div>
-<script type="module" src="game.js?v=0d19177e"></script>
+<script type="module" src="game.js?v=fa905eb2"></script>
 </body>
 </html>

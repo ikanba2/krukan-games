@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=0d19177e';
+import { QUESTIONS } from './questions.js?v=fa905eb2';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -53,14 +53,34 @@ const DIFF = { easy: { name: 'ง่าย', dmg: 0.66, hp: 0.9, think: 0.5, ski
   hard: { name: 'ยาก', dmg: 1.12, hp: 1.12, think: 0.16, skill: 1, retreat: 0.26, mob: 1.02, aggro: -0.05, xp: 1.1, shop: true, aim: 1, flash: true } };
 const ALLY = { dmg: 0.95, hp: 1, think: 0.22, skill: 0.95, retreat: 0.3, mob: 1, aggro: 0.05, xp: 1, shop: true, aim: 0.95, flash: true };
 const GRADES = { 4: 'ป.4', 5: 'ป.5', 6: 'ป.6', 0: 'รวมทุกชั้น' };
-const ITEMS = [
-  { id: 'blade', ic: '🗡️', name: 'ดาบพลังงาน', d: 'พลังโจมตี +22', cost: 300, ap: u => { u.bonus.atk += 22; } },
-  { id: 'armor', ic: '🛡️', name: 'เกราะไซเบอร์', d: 'พลังชีวิตสูงสุด +260', cost: 300, ap: u => { u.bonus.hp += 260; u.hp += 260; } },
-  { id: 'boots', ic: '👟', name: 'รองเท้าวาร์ป', d: 'ความเร็ว +12%', cost: 250, ap: u => { u.bonus.spd += 0.12; } },
-  { id: 'chip', ic: '💠', name: 'ชิปเร่งสกิล', d: 'คูลดาวน์สกิล -15%', cost: 400, ap: u => { u.bonus.cdr += 0.15; } },
-  { id: 'vamp', ic: '🔮', name: 'คริสตัลดูดพลัง', d: 'ดูดเลือดจากการโจมตี 12%', cost: 450, ap: u => { u.bonus.ls += 0.12; } },
-  { id: 'core', ic: '⚡', name: 'แกนพลังเทคโน', d: 'พลังโจมตี +36 และชีวิต +220', cost: 800, ap: u => { u.bonus.atk += 36; u.bonus.hp += 220; u.hp += 220; } },
+const ITEMS = [   // cat: atk โจมตี · def ป้องกัน · mag สกิล · spd เร็ว/ดูดเลือด · spc พิเศษ · st = ค่าที่บวกเข้า u.bonus · grp = ใส่ได้ชิ้นเดียวในกลุ่ม · ลำดับ = ช่องใน itemicons.webp
+  { id: 'blade', cat: 'atk', ic: '🗡️', name: 'ดาบพลังงาน', d: 'พลังโจมตี +22', cost: 300, st: { atk: 22 } },
+  { id: 'gloves', cat: 'atk', ic: '🥊', name: 'ถุงมือรัวไฟ', d: 'ความเร็วโจมตี +25%', cost: 400, st: { as: 0.25 } },
+  { id: 'lens', cat: 'atk', ic: '🎯', name: 'เลนส์จุดตาย', d: 'โอกาสคริติคอล +20% คริแรงขึ้น', cost: 550, st: { crit: 0.2, critD: 0.25 } },
+  { id: 'hunter', cat: 'atk', ic: '🔪', name: 'ดาบนักล่า', d: 'โจมตี +12 ตีศัตรูเลือดน้อยกว่า 35% แรงขึ้น 25%', cost: 600, st: { atk: 12, exec: 0.25 } },
+  { id: 'hammer', cat: 'atk', ic: '🔨', name: 'ค้อนทุบป้อม', d: 'โจมตี +8 ตีป้อม/ฐานแรงขึ้น 40%', cost: 450, st: { atk: 8, siege: 0.4 } },
+  { id: 'core', cat: 'atk', ic: '⚡', name: 'แกนพลังเทคโน', d: 'พลังโจมตี +36 ชีวิต +220', cost: 800, st: { atk: 36, hp: 220 } },
+  { id: 'armor', cat: 'def', ic: '🛡️', name: 'เกราะไซเบอร์', d: 'พลังชีวิตสูงสุด +260', cost: 300, st: { hp: 260 } },
+  { id: 'stone', cat: 'def', ic: '🪨', name: 'เกราะหินผา', d: 'ชีวิต +100 ลดดาเมจที่ได้รับ 12%', cost: 550, st: { hp: 100, dmgRed: 0.12 } },
+  { id: 'mirror', cat: 'def', ic: '🪞', name: 'โล่กระจกสะท้อน', d: 'ชีวิต +150 สะท้อนดาเมจโจมตีปกติ 20%', cost: 600, st: { hp: 150, refl: 0.2 } },
+  { id: 'heart', cat: 'def', ic: '💚', name: 'หัวใจฟื้นฟู', d: 'ชีวิต +120 ฟื้นเลือด 1.5% ต่อวินาที', cost: 500, st: { hp: 120, regen: 0.015 } },
+  { id: 'angel', cat: 'def', ic: '👼', name: 'โล่พิทักษ์', d: 'ชีวิต +180 เลือดต่ำกว่า 20% ได้โล่ 30% (ทุก 60 วิ)', cost: 700, st: { hp: 180, surv: 1 } },
+  { id: 'chip', cat: 'mag', ic: '💠', name: 'ชิปเร่งสกิล', d: 'คูลดาวน์สกิล -15%', cost: 400, st: { cdr: 0.15 } },
+  { id: 'wand', cat: 'mag', ic: '🪄', name: 'คทาพลังเวท', d: 'ดาเมจสกิล +20%', cost: 550, st: { skd: 0.2 } },
+  { id: 'frost', cat: 'mag', ic: '❄️', name: 'ผลึกเยือกแข็ง', d: 'ดาเมจสกิล +8% สกิลโดนฮีโร่ทำให้ช้าลง', cost: 500, st: { skd: 0.08, frostSk: 1 } },
+  { id: 'orb', cat: 'mag', ic: '🔵', name: 'ลูกแก้วปัญญา', d: 'ดาเมจสกิล +12% คูลดาวน์ -8%', cost: 650, st: { skd: 0.12, cdr: 0.08 } },
+  { id: 'boots', cat: 'spd', ic: '👟', name: 'รองเท้าวาร์ป', d: 'ความเร็ว +12%', cost: 250, st: { spd: 0.12 }, grp: 'boots' },
+  { id: 'wind', cat: 'spd', ic: '🪽', name: 'รองเท้าล่องลม', d: 'ความเร็ว +18% ความเร็วโจมตี +8%', cost: 500, st: { spd: 0.18, as: 0.08 }, grp: 'boots' },
+  { id: 'vamp', cat: 'spd', ic: '🔮', name: 'คริสตัลดูดพลัง', d: 'ดูดเลือดจากดาเมจ 12%', cost: 450, st: { ls: 0.12 } },
+  { id: 'scan', cat: 'spc', ic: '🥽', name: 'แว่นสแกน', d: 'ทีมมองเห็นศัตรูในพุ่ม/ล่องหน ใกล้ตัวคุณ', cost: 300, st: { scan: 1 } },
+  { id: 'coin', cat: 'spc', ic: '🪙', name: 'เหรียญนำโชค', d: 'ได้ทองเพิ่ม 25%', cost: 350, st: { goldK: 0.25 } },
 ];
+const ITEM_BY = Object.fromEntries(ITEMS.map(it => [it.id, it]));
+const KIT_BUILD = { fighter: ['blade', 'boots', 'vamp', 'core', 'stone', 'hunter'], marksman: ['gloves', 'boots', 'lens', 'blade', 'hunter', 'vamp'], mage: ['chip', 'boots', 'wand', 'orb', 'frost', 'armor'],
+  assassin: ['blade', 'wind', 'hunter', 'lens', 'vamp', 'angel'], tank: ['armor', 'boots', 'stone', 'mirror', 'heart', 'angel'] };   // ชุดที่บอทซื้อ = ป้าย "แนะนำ" ในร้าน
+const KIT_GROW = { fighter: { atkMul: 0.02, hpMul: 0.02, d: 'ชีวิต +2% โจมตี +2%' }, marksman: { as: 0.03, atkMul: 0.015, d: 'ความเร็วโจมตี +3% โจมตี +1.5%' },
+  mage: { cdr: 0.012, skd: 0.02, d: 'ดาเมจสกิล +2% คูลดาวน์ -1.2%' }, assassin: { crit: 0.012, atkMul: 0.015, spd: 0.004, d: 'คริติคอล +1.2% โจมตี +1.5%' },
+  tank: { hpMul: 0.03, dmgRed: 0.006, d: 'ชีวิต +3% ลดดาเมจ +0.6%' } };   // สเตตัสที่ขึ้นเองทุกเลเวลตามสาย (บวกจากพื้นฐาน hpL/atkL)
 const PERKS = [
   { ic: '⚔️', name: 'คมความรู้', d: 'พลังโจมตี +8%', ap: u => { u.bonus.atkMul += 0.08; } },
   { ic: '❤️', name: 'ใจแกร่ง', d: 'พลังชีวิตสูงสุด +9%', ap: u => { u.bonus.hpMul += 0.09; u.hp += u.maxHp * 0.09; } },
@@ -503,7 +523,7 @@ function fountain(team) { return { x: (team === BLUE ? -1 : 1) * FOUNT_X, z: 0 }
 function spawnHero(team, def, isPlayer, lane, slot) {
   const kit = def.kit, b = def.base, prof = isPlayer ? null : team === BLUE ? ALLY : G.cfg.diff;
   const f = fountain(team), u = new Unit({ team, kind: 'hero', player: isPlayer, def, kit, x: f.x - Math.sign(f.x) * 3, z: (slot - 1) * 2.4, r: 0.85, h: 4.2 * (def.scale || 1), lv: 1, xp: 0, base: b, speed: b.speed,
-    bonus: { atk: 0, hp: 0, spd: 0, cdr: 0, ls: 0, atkMul: 0, hpMul: 0, as: 0 }, skCd: [0, 0, 0], dead: 0, buff: 0, emp: 0, spin: 0, items: [], pending: 0, recall: 0, kills: 0, deaths: 0, assists: 0, gold: 0, lane, slot, prof, vx: 0, vz: 0, px: 0, pz: 0 });
+    bonus: { atk: 0, hp: 0, spd: 0, cdr: 0, ls: 0, atkMul: 0, hpMul: 0, as: 0 }, skR: [1, 1, 1], skCd: [0, 0, 0], dead: 0, buff: 0, emp: 0, spin: 0, items: [], pending: 0, recall: 0, kills: 0, deaths: 0, assists: 0, gold: 0, lane, slot, prof, vx: 0, vz: 0, px: 0, pz: 0 });
   u.dmgMul = prof ? prof.dmg : 1; u.hpMul = prof ? prof.hp : 1; u.px = u.x; u.pz = u.z;
   recalc(u); u.hp = u.maxHp;
   u.actor = def.pose && A.manifest[def.pose + '-idle'] ? new PoseActor(def.pose, HERO_H * (def.scale || 1)) : new Actor(heroSheets(def.sheets), ['sword', 'gun', 'akari'].includes(def.id) ? TECHNO_ANIMS : RIDER_ANIMS, 4.1 * (def.scale || 1)); u.actor.play('idle');
@@ -512,10 +532,11 @@ function spawnHero(team, def, isPlayer, lane, slot) {
   return u;
 }
 function recalc(u) {
-  const b = u.base, L = u.lv - 1, B = u.bonus, oldMax = u.maxHp || 1;
-  u.maxHp = Math.round((b.hp + b.hpL * L + B.hp) * (1 + B.hpMul) * (u.hpMul || 1));
-  u.atk = (b.atk + b.atkL * L + B.atk) * (1 + B.atkMul);
-  u.range = b.range; u.aspd = b.aspd * (1 + 0.02 * L + B.as); u.speed = b.speed * (1 + B.spd);
+  const b = u.base, L = u.lv - 1, B = u.bonus, g = KIT_GROW[u.kit] || {}, oldMax = u.maxHp || 1;
+  const S = u.st = {}; for (const k of new Set([...Object.keys(B), ...Object.keys(g)])) if (k !== 'd') S[k] = (B[k] || 0) + (g[k] || 0) * L;   // ไอเทม + การเติบโตตามสาย
+  u.maxHp = Math.round((b.hp + b.hpL * L + S.hp) * (1 + S.hpMul) * (u.hpMul || 1));
+  u.atk = (b.atk + b.atkL * L + S.atk) * (1 + S.atkMul);
+  u.range = b.range; u.aspd = b.aspd * (1 + 0.02 * L + S.as); u.speed = b.speed * (1 + S.spd);
   if (u.hp) u.hp = Math.min(u.maxHp, u.hp * u.maxHp / oldMax);
 }
 
@@ -634,6 +655,9 @@ function damage(src, tgt, amount, o = {}) {
   if (isDead(tgt)) return 0;
   if (guarded(tgt)) { if (src?.player) banner(tgt.kind === 'core' ? 'ต้องทำลายป้อมชั้นในอย่างน้อย 1 เลนก่อน' : 'ต้องทำลายป้อมด้านหน้าก่อน', '#ffd25a', 900); return 0; }
   let d = amount * (src?.dmgMul || 1);
+  const SS = src?.kind === 'hero' ? src.st || {} : null, TS = tgt.kind === 'hero' ? tgt.st || {} : null, skHit = !!SS && !o.basic && !o.refl;   // skHit = ดาเมจจากสกิล
+  if (SS) { if (skHit) d *= (1 + (SS.skd || 0)) * skDmgMul(src); if (SS.siege && (tgt.kind === 'tower' || tgt.kind === 'core')) d *= 1 + SS.siege; if (SS.exec && tgt.kind === 'hero' && tgt.hp < tgt.maxHp * 0.35) d *= 1 + SS.exec; }
+  if (TS?.dmgRed) d *= 1 - Math.min(0.4, TS.dmgRed);
   if (src?.buff > G.time) d *= 1.25; if (src?.fire > G.time) d *= 1.18;
   if (tgt.kind === 'tower' || tgt.kind === 'core') { const near = G.units.some(m => m.alive && m.kind === 'minion' && m.team === src?.team && dist(m, tgt) < 11); if (!near) d *= 0.35; if (src?.kind === 'hero') d *= 0.56; d *= 1 + Math.max(0, G.time - 300) / 240; }   // ช่วงท้ายเกม (หลังนาที 5) ป้อมพังเร็วขึ้นเรื่อย ๆ
   if (tgt.kind === 'hero' && tgt.spin > G.time) d *= 0.8;
@@ -642,8 +666,11 @@ function damage(src, tgt, amount, o = {}) {
   if (tgt.shield > 0 && tgt.shieldT > G.time) { const a = Math.min(tgt.shield, d); tgt.shield -= a; d -= a; }
   d = Math.round(d); tgt.hp -= d; tgt.lastHurt = G.time; if (src) tgt.lastHitBy = src;
   if (tgt.player && d > tgt.maxHp * 0.06 && G.time > (tgt.buzT || 0)) { tgt.buzT = G.time + 0.3; buzz(d > tgt.maxHp * 0.15 ? 60 : 25); }
-  if (src?.kind === 'hero') { if (src.bonus?.ls) src.hp = Math.min(src.maxHp, src.hp + d * src.bonus.ls); if (src.leech > G.time) src.hp = Math.min(src.maxHp, src.hp + d * 0.3);
+  if (src?.kind === 'hero') { if (src.st?.ls) src.hp = Math.min(src.maxHp, src.hp + d * src.st.ls); if (src.leech > G.time) src.hp = Math.min(src.maxHp, src.hp + d * 0.3);
     if (src.frost > G.time && tgt.kind !== 'tower' && tgt.kind !== 'core') { tgt.slow = G.time + 1.8; pop('spark', tgt.x, terrainH(tgt.x, tgt.z) + 1.5, tgt.z, 2.2, 0x9fe8ff, 0.3); } if (tgt.kind === 'hero') { src.lastHeroAtk = G.time; (tgt.attackers = tgt.attackers || new Map()).set(src, G.time); } }
+  if (TS && d > 0) { if (TS.refl && SS && o.basic && src !== tgt && !src.dead) damage(tgt, src, d * TS.refl, { refl: true });
+    if (TS.surv && tgt.hp > 0 && tgt.hp < tgt.maxHp * 0.2 && G.time > (tgt.survT || 0)) { tgt.survT = G.time + 60; tgt.shield = Math.max(tgt.shield || 0, tgt.maxHp * 0.3); tgt.shieldT = G.time + 4; pop('spark', tgt.x, terrainH(tgt.x, tgt.z) + 2, tgt.z, 3, 0xfff2a8, 0.5); if (tgt.player) banner('🛡 โล่พิทักษ์ทำงาน!', '#fff2a8', 1200); } }
+  if (skHit && SS.frostSk && tgt.kind === 'hero' && d > 0) tgt.slow = Math.max(tgt.slow || 0, G.time + 1.2);
   if (tgt.kind === 'hero' && tgt.recall) cancelRecall(tgt);
   if ((tgt.kind === 'tower' || tgt.kind === 'core') && tgt.team === BLUE && src?.kind === 'hero' && G.time > (G.twT || 0)) { G.twT = G.time + 30; const core = tgt.kind === 'core'; banner(core ? 'ฐานของเรากำลังถูกโจมตี!' : 'ป้อมของเรากำลังถูกโจมตี!', '#ff8a8a', 1500); Vo.say(core ? 'a_basehit' : 'a_towerhit', 2); }
   if (d > 0 && (src === G.hero || tgt === G.hero)) floatText(tgt.x, (tgt.h || 2) + 0.6, tgt.z, o.crit ? d + '!' : d, tgt === G.hero ? '#ff6a6a' : o.crit ? '#ffd25a' : '#fff', o.crit ? 32 : o.big ? 26 : 18);
@@ -653,7 +680,7 @@ function damage(src, tgt, amount, o = {}) {
   if (tgt.hp <= 0) kill(tgt, src);
   return d;
 }
-function giveGold(h, n, at) { if (h.player) { G.gold += n; if (!(G.coinT > G.time)) { G.coinT = G.time + 0.12; Snd.play('@coin', 0.32); } floatText(at.x, 3, at.z, '+' + n, '#ffd25a', 16); coinFly(at.x, 1.6, at.z, n); } else h.gold += n; }
+function giveGold(h, n, at) { n = Math.round(n * (1 + (h.st?.goldK || 0))); if (h.player) { G.gold += n; if (!(G.coinT > G.time)) { G.coinT = G.time + 0.12; Snd.play('@coin', 0.32); } floatText(at.x, 3, at.z, '+' + n, '#ffd25a', 16); coinFly(at.x, 1.6, at.z, n); } else h.gold += n; }
 function kill(u, src) {
   u.hp = 0;
   if (u.kind === 'hero') {
@@ -694,10 +721,26 @@ function kill(u, src) {
   }
   if (u.bar) { u.bar.remove(); u.bar = null; } if (u.shadow) { removeMesh(u.shadow); u.shadow = null; } if (u.shadow2) { removeMesh(u.shadow2); u.shadow2 = null; } if (u.rangeRing) scene.remove(u.rangeRing); if (u.beam) { scene.remove(u.beam); u.beam = null; }
 }
+const SK_MAX = [5, 5, 3];
+function skNeed(u, i) { return SK(u, i).lv || (i === 1 ? 2 : 1); }
+function skCap(u, i) { return i === 2 ? (u.lv >= 11 ? 3 : u.lv >= 8 ? 2 : 1) : Math.min(5, 1 + Math.floor(u.lv / 2)); }   // เพดานขั้นตามเลเวล: เทแต้มรวดสกิลเดียวไม่ได้
+function canUp(u, i) { return u.lv >= skNeed(u, i) && u.skR[i] < skCap(u, i); }
+function skCdMul(u, i) { return 1 - ((u.skR?.[i] || 1) - 1) * (i === 2 ? 0.12 : 0.06); }
+function skDmgMul(u) { const i = u.lastSk; return i == null ? 1 : 1 + ((u.skR?.[i] || 1) - 1) * (i === 2 ? 0.25 : 0.15); }
+function skUp(u, i) { u.skR[i]++; if (u.player) { Snd.play('unlock', 0.6); banner('⬆ ' + u.def.sk[i] + ' ขั้น ' + u.skR[i], '#ffe080', 1300); } }
+function botRank(u) { for (const i of [2, 0, 1]) if (canUp(u, i)) return skUp(u, i); }   // บอทอัปไม้ตายก่อน แล้วสกิล 1 สกิล 2
+function skillPick(done) {   // เลือกสกิลที่จะอัป 1 ขั้น
+  const h = G.hero, g = KIT_GROW[h.kit] || {}, b = h.base;
+  showModal(`<h2>⬆ อัปสกิล 1 ขั้น</h2><div class="grow">สเตตัสขึ้นเองตามสาย${KIT_ROLE[h.kit]}: ชีวิต +${b.hpL} โจมตี +${b.atkL}${g.d ? ' · ' + g.d : ''}</div><div class="row">${[0, 1, 2].map(i => { const ok = canUp(h, i), lock = h.lv < skNeed(h, i), r = h.skR[i];
+    const nx = i === 2 ? 'ดาเมจ +25% คูลดาวน์ -12%' : 'ดาเมจ +15% คูลดาวน์ -6%', why = lock ? 'ยังไม่ปลดล็อก' : r >= SK_MAX[i] ? 'ขั้นสูงสุดแล้ว' : 'อัปต่อได้ที่เลเวล ' + (i === 2 ? (r === 1 ? 8 : 11) : 2 * r);
+    return `<button class="btn perk skup" data-i="${i}" ${ok ? '' : 'disabled'}>${skIconHtml(h.def.id, i)}<b>${i === 2 ? '★ ' : ''}${h.def.sk[i]}</b><div class="pips">${Array.from({ length: SK_MAX[i] }, (_, j) => `<i class="${j < r ? 'on' : ''}"></i>`).join('')}</div><small>${ok ? 'ขั้น ' + r + ' › ' + (r + 1) + '<br>' + nx : why}</small></button>`; }).join('')}</div>`, 'perk');
+  document.querySelectorAll('#mCard .skup').forEach(b => b.onclick = () => { if (modalKind !== 'perk') return; modalKind = 'perk-done'; skUp(h, +b.dataset.i); done(); });
+}
 function gainXp(h, n) {
   if (h.lv >= 12) return; h.xp += n * (h.player ? 1 : h.prof?.xp ?? 1);
   while (h.lv < 12 && h.xp >= xpNeed(h.lv)) { h.xp -= xpNeed(h.lv); h.lv++; recalc(h); h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.12);
     groundFx('circle', h.x, h.z, 4.5, 0xffe080, 0.9, 1.3); pop('spark', h.x, terrainH(h.x, h.z) + 3, h.z, 2.4, 0xffe080, 0.6, { rise: 1.5 });
+    if (!h.player) botRank(h);
     if (h.player) { h.pending++; Snd.play('@levelup', 0.55); if (h.lv === 4) Vo.say('a_ultready', 2); banner('เลเวล ' + h.lv + '!' + (h.lv === 2 ? ' ปลดล็อกสกิล 2' : h.lv === 4 ? ' ปลดล็อกไม้ตาย' : ''), '#ffe080', 1300); } }
 }
 const xpNeed = lv => 70 + 48 * lv;
@@ -739,7 +782,7 @@ function tickShots(dt) {
       if (s.trav > s.range || s.life <= 0) { if (s.boom) s.boom(L.x, L.z); scene.remove(s.m); s.m.material.dispose(); G.shots.splice(i, 1); continue; }
     } else if (tx !== undefined) {
       const dx = tx - p.x, dz = tz - p.z, dy = ty - p.y, L = Math.hypot(dx, dz, dy), st = s.speed * dt;
-      if (L <= st + 0.3) { if (s.onHit) s.onHit(s.tgt); else { damage(s.src, s.tgt, s.dmg, { crit: s.crit, big: s.crit }); if (s.src.fire > G.time && s.src.kind === 'hero') { s.tgt.slow = G.time + 1.2; pop('fire', p.x, p.y, p.z, 1.4, 0xffffff, 0.3); } }
+      if (L <= st + 0.3) { if (s.onHit) s.onHit(s.tgt); else { damage(s.src, s.tgt, s.dmg, { crit: s.crit, big: s.crit, basic: s.basic }); if (s.src.fire > G.time && s.src.kind === 'hero') { s.tgt.slow = G.time + 1.2; pop('fire', p.x, p.y, p.z, 1.4, 0xffffff, 0.3); } }
         pop('impact', p.x, p.y, p.z, s.big ? 2.2 : 1.3, s.color, 0.2); if (s.snd) Snd.play(s.snd, 0.35, 1, s.tgt); scene.remove(s.m); s.m.material.dispose(); G.shots.splice(i, 1); continue; }
       p.x += dx / L * st; p.y += dy / L * st; p.z += dz / L * st;
     }
@@ -751,9 +794,9 @@ function basicAttack(u, t) {
   const ranged = u.range > 4;
   if (u.kind === 'hero') {
     u.actor.play('attack', true); u.atkLock = G.time + Math.min(0.35, u.actor.dur('attack'));
-    const emp = u.emp > G.time; if (emp) u.emp = 0; const crit = Math.random() < (u.kit === 'assassin' ? 0.26 : u.kit === 'fighter' ? 0.16 : 0.12); const dmg = u.atk * (emp ? 1.8 : 1) * (crit ? 1.75 : 1);
-    if (ranged) { const col = u.def.color; later(() => { if (u.dead) return; const mz = muzzle(u, 'strike'); shot(u, t, { color: col, dmg, crit, speed: 30, size: emp || crit ? 1.4 : 0.9, snd: 'hit2', big: emp || crit, from: mz }); if (mz) pop('spark', mz.x, mz.y, mz.z, 1.5, col, 0.15); else pop('spark', u.x + u.face * 1.2, terrainH(u.x, u.z) + 1.8, u.z, 1.3, col, 0.15); Snd.play(hs(u, 'atk', u.kit === 'mage' ? 'zap' : 'shot'), 0.45, 1, u); }, 120); }
-    else later(() => { if (u.dead || isDead(t) || dist(u, t) > u.range + t.r + 1.2) return; damage(u, t, dmg, { big: emp || crit, crit }); if (u.fire > G.time) { t.slow = G.time + 1.2; pop('fire', t.x, terrainH(t.x, t.z) + 1.4, t.z, 1.6, 0xffffff, 0.3); }
+    const emp = u.emp > G.time; if (emp) u.emp = 0; const crit = Math.random() < (u.kit === 'assassin' ? 0.26 : u.kit === 'fighter' ? 0.16 : 0.12) + (u.st?.crit || 0); const dmg = u.atk * (emp ? 1.8 : 1) * (crit ? 1.75 + (u.st?.critD || 0) : 1);
+    if (ranged) { const col = u.def.color; later(() => { if (u.dead) return; const mz = muzzle(u, 'strike'); shot(u, t, { color: col, dmg, crit, basic: true, speed: 30, size: emp || crit ? 1.4 : 0.9, snd: 'hit2', big: emp || crit, from: mz }); if (mz) pop('spark', mz.x, mz.y, mz.z, 1.5, col, 0.15); else pop('spark', u.x + u.face * 1.2, terrainH(u.x, u.z) + 1.8, u.z, 1.3, col, 0.15); Snd.play(hs(u, 'atk', u.kit === 'mage' ? 'zap' : 'shot'), 0.45, 1, u); }, 120); }
+    else later(() => { if (u.dead || isDead(t) || dist(u, t) > u.range + t.r + 1.2) return; damage(u, t, dmg, { big: emp || crit, crit, basic: true }); if (u.fire > G.time) { t.slow = G.time + 1.2; pop('fire', t.x, terrainH(t.x, t.z) + 1.4, t.z, 1.6, 0xffffff, 0.3); }
       const d = norm(t.x - u.x, t.z - u.z); slashFx(u.x, u.z, d[0], d[1], 3.4, u.def.color); pop('impact', t.x, terrainH(t.x, t.z) + 1.5, t.z, 1.4, 0xffffff, 0.18); Snd.play(emp ? 'slice1' : 'hit1', 0.45, 1, u); }, 140);
     if (!ranged) Snd.play(hs(u, 'atk', 'swing1'), 0.4, 1, u);
   } else if (u.kind === 'minion') {
@@ -982,8 +1025,9 @@ const HK = {
 // @@HK-END
 function blinkTo(u, x, z) { const ox = u.x, oz = u.z; for (let f = 1; f >= 0; f -= 0.1) { const nx = ox + (x - ox) * f, nz = oz + (z - oz) * f; if (walkable(nx, nz)) { u.x = nx; u.z = nz; break; } } u.dash = null; if (u.recall) cancelRecall(u); }
 function hidden(t, from) {   // ล่องหน: มองไม่เห็นถ้าไม่เข้ามาใกล้ · พุ่มหญ้า: ศัตรูมองไม่เห็นถ้าทีมเขาไม่มีใครอยู่พุ่มเดียวกัน/ใกล้ (ป้อมมองเห็นเสมอ)
-  if (t.stealth > G.time && (!from || dist(t, from) > 2.3)) return true;
-  return !!from && from.kind !== 'tower' && from.kind !== 'core' && t.kind === 'hero' && t.bush >= 0 && G.time > (t.revealT || 0) && !G.heroes.some(h => h.team === from.team && !h.dead && (h.bush === t.bush || dist(h, t) < 2.3)); }   // ล่องหน: มองไม่เห็นถ้าไม่เข้ามาใกล้
+  const scan = () => G.heroes.some(h => h.team === from.team && !h.dead && h.st?.scan && dist(h, t) < 6.5);   // แว่นสแกน: เห็นในระยะ 6.5
+  if (t.stealth > G.time && (!from || (dist(t, from) > 2.3 && !scan()))) return true;
+  return !!from && from.kind !== 'tower' && from.kind !== 'core' && t.kind === 'hero' && t.bush >= 0 && G.time > (t.revealT || 0) && !G.heroes.some(h => h.team === from.team && !h.dead && (h.bush === t.bush || dist(h, t) < (h.st?.scan ? 6.5 : 2.3))); }   // ล่องหน: มองไม่เห็นถ้าไม่เข้ามาใกล้
 function enemiesNear(u, r) { return G.units.filter(t => t.alive && t.team !== u.team && !(t.kind === 'hero' && t.dead) && dist(u, t) < r + t.r && !guarded(t)).sort((a, b) => (a.kind === 'hero' ? -1 : 0) - (b.kind === 'hero' ? -1 : 0) || dist(u, a) - dist(u, b)); }
 function enemiesAt(u, c, r) { return G.units.filter(t => t.alive && t.team !== u.team && !(t.kind === 'hero' && t.dead) && dist(c, t) < r + t.r && !guarded(t)); }
 function lead(u, t, time) { const k = (u.prof?.aim ?? 1); return { x: t.x + (t.vx || 0) * time * k, z: t.z + (t.vz || 0) * time * k }; }   // เล็งดักทางตามความเร็วเป้า
@@ -994,10 +1038,10 @@ function castSkill(u, i, dir, tgt, pt) {
   if (!dir) { const t = tgt || pickTarget(u, Math.max(s.range, 6) * 1.2, true); const aim = t ? (u.kit === 'marksman' && i === 0 && !u.player ? lead(u, t, dist(u, t) / 34) : t) : null; dir = aim ? norm(aim.x - u.x, aim.z - u.z) : [u.face, 0]; tgt = tgt || t; }
   if (!u.player && s.reach && tgt && dist(u, tgt) > s.reach + (tgt.r || 0)) return false;   // บอทไม่ปล่อยสกิลระยะสั้นใส่เป้าไกล
   if (dir[0]) u.face = dir[0] > 0 ? 1 : -1; u.aimX = dir[0]; u.aimZ = dir[1]; u.aimT = G.time; if (!(u.kit === 'assassin' && i === 1)) u.stealth = 0; u.revealT = G.time + 1.2;
-  if (s.cast(u, dir, tgt, pt) === false) return false;
+  u.lastSk = i; if (s.cast(u, dir, tgt, pt) === false) return false;
   Snd.play(HFX[u.def?.id]?.s?.[i], i === 2 ? 0.7 : 0.55, 1, u);   // ชั้นเสียงธาตุของฮีโร่
   if (i === 2) cutIn(u, u.def.sk ? u.def.sk[2] : 'ไม้ตาย'); else voice(u, 'atk');
-  u.skCd[i] = s.cd * (1 - Math.min(0.45, u.bonus.cdr)) * (u.ice > G.time ? 0.75 : 1); if (u.recall) cancelRecall(u); return true;
+  u.skCd[i] = s.cd * (1 - Math.min(0.45, u.st?.cdr || 0)) * skCdMul(u, i) * (u.ice > G.time ? 0.75 : 1); if (u.recall) cancelRecall(u); return true;
 }
 function flash(u, dir) {
   if (u.dead || (u.flashCd || 0) > G.time || u.stun > G.time) return false; dir = dir || [u.face, 0];
@@ -1118,7 +1162,7 @@ function heroUpdate(u, dt) {
   }
   if (u.dead) { if (G.time >= u.dead) respawn(u); else return; }
   u.cd -= dt; for (let i = 0; i < 3; i++) u.skCd[i] = Math.max(0, u.skCd[i] - dt);
-  u.hp = Math.min(u.maxHp, u.hp + u.maxHp * ((G.time - u.lastHurt > 5 ? 0.012 : 0.004) + (u.ice > G.time ? 0.015 : 0)) * dt);
+  u.hp = Math.min(u.maxHp, u.hp + u.maxHp * ((G.time - u.lastHurt > 5 ? 0.012 : 0.004) + (u.ice > G.time ? 0.015 : 0) + (u.st?.regen || 0)) * dt);
   const f = fountain(u.team);
   if (dist(u, f) < 8) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.14 * dt);
   const ef = fountain(u.foe); if (dist(u, ef) < 9 && (u.fountT || 0) < G.time) { u.fountT = G.time + 0.5; damage(null, u, u.maxHp * 0.25); pop('bolt', u.x, terrainH(u.x, u.z) + 2, u.z, 3, 0xffffff, 0.25); }
@@ -1267,7 +1311,11 @@ function laneFront(team, lane) {   // ลูกน้องฝั่งนี้
   for (const m of G.units) if (m.alive && m.kind === 'minion' && m.team === team && m.lane === lane.i) f = Math.max(f, lane.prog(team, m.x, m.z));
   return f;
 }
-function aiShop(u) { for (const it of ITEMS) { if (u.items.includes(it.id) || u.gold < it.cost) continue; u.gold -= it.cost; u.items.push(it.id); it.ap(u); recalc(u); } }
+function itemAdd(u, it, k) { for (const [key, v] of Object.entries(it.st)) { u.bonus[key] = (u.bonus[key] || 0) + v * k; if (key === 'hp' && k > 0) u.hp += v; } recalc(u); }
+function itemBlock(u, it) { return u.items.includes(it.id) ? 'มีแล้ว' : it.grp && u.items.some(x => ITEM_BY[x]?.grp === it.grp) ? 'ใส่ได้คู่เดียว' : u.items.length >= 6 ? 'ช่องเต็ม' : ''; }
+function buyItem(u, it) { u.items.push(it.id); itemAdd(u, it, 1); }
+function sellItem(u, it) { u.items = u.items.filter(x => x !== it.id); itemAdd(u, it, -1); return Math.floor(it.cost * 0.6); }
+function aiShop(u) { for (const id of KIT_BUILD[u.kit] || []) { const it = ITEM_BY[id]; if (!it || itemBlock(u, it)) continue; if (u.gold < it.cost) return; u.gold -= it.cost; buyItem(u, it); } }   // ซื้อตามชุดของสาย ทีละชิ้นตามลำดับ
 
 // ───────────────────────── ศาลความรู้ ─────────────────────────
 function shrineUpdate(dt) {
@@ -1318,7 +1366,7 @@ function pickQuestion() {
 function askQuestion(kind, done) {
   const q = pickQuestion(); G.paused = true; G.qAsked++;
   const order = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
-  const title = { level: '📘 เลเวลอัป! ตอบถูกได้การ์ดพลังพิเศษ', shrine: '⭐ ศาลความรู้: ตอบถูกได้พลังความรู้ 60 วินาที', revive: '💫 ตอบถูก ฟื้นเร็วขึ้นครึ่งหนึ่ง' }[kind];
+  const title = { level: '📘 เลเวลอัป! ตอบถูกได้อัปสกิล 1 ขั้น', shrine: '⭐ ศาลความรู้: ตอบถูกได้พลังความรู้ 60 วินาที', revive: '💫 ตอบถูก ฟื้นเร็วขึ้นครึ่งหนึ่ง' }[kind];
   showModal(`<span class="tag2">${GRADES[q.g]}</span><h2>${title}</h2><div class="q">${q.q}</div><div class="ch">${order.map(k => `<button class="btn" data-k="${k}">${q.c[k]}</button>`).join('')}</div><div id="mExp"></div>`, kind);
   Snd.play('pop', 0.5);
   document.querySelectorAll('#mCard .ch .btn').forEach(b => b.onclick = () => {
@@ -1326,7 +1374,7 @@ function askQuestion(kind, done) {
     document.querySelectorAll('#mCard .ch .btn').forEach(x => { x.onclick = null; if (+x.dataset.k === 0) x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
     Snd.play(ok ? 'good' : 'wrong', 0.6); if (ok) Snd.play('@correct', 0.55); Vo.say(ok ? 'a_correct' : 'a_wrong', 2);
     $('#mExp').innerHTML = `<div class="exp">${ok ? '✅ ถูกต้อง!' : '❌ ยังไม่ถูก'} ${q.e}${sb ? `<br><b style="color:#ffd25a">🔥 ตอบถูกติดกัน ${G.qStreak} ข้อ! โบนัส +${sb} เหรียญ</b>` : ok && G.qStreak === 2 ? '<br><small>ตอบถูกติดกันอีก 1 ข้อ ได้โบนัสเหรียญ</small>' : ''}</div><div class="row"><button class="btn gold" id="mNext">${ok && kind === 'level' ? 'เลือกการ์ดพลัง ›' : 'เล่นต่อ ›'}</button></div>`;
-    $('#mNext').onclick = () => { if (ok && kind === 'level') return perkPick(() => { hideModal(); done(ok); }); hideModal(); done(ok); };
+    $('#mNext').onclick = () => { if (ok && kind === 'level') return skillPick(() => { hideModal(); done(ok); }); hideModal(); done(ok); };
   });
 }
 function perkPick(done) {
@@ -1341,13 +1389,35 @@ function closeModalIf(kind) { if (modalKind === kind) hideModal(); }
 
 // ───────────────────────── ร้านค้า ─────────────────────────
 function canShop() { const h = G.hero; return h.dead || dist(h, fountain(BLUE)) < 12; }
+const SHOP_CAT = { all: 'ทั้งหมด', atk: '⚔️ โจมตี', def: '🛡️ ป้องกัน', mag: '✨ สกิล', spd: '👟 เร็ว/ดูดเลือด', spc: '🎁 พิเศษ' };
+let shopCat = 'all', shopSel = null;
+function itemPos(id) { const L = A.manifest.itemicons; if (!L) return null; const n = String(L[2]).split(',').indexOf(id); if (n < 0) return null; return { img: `url(${ART}itemicons.webp)`, size: '800% 300%', pos: `${(n % 8) * 100 / 7}% ${Math.floor(n / 8) * 50}%` }; }
+function itemIc(it) { const q = itemPos(it.id); return q ? `<i class="ii" style="background-image:${q.img};background-size:${q.size};background-position:${q.pos}"></i>` : `<i class="ii emo">${it.ic}</i>`; }
 function openShop() {
   if (!canShop()) return banner('ซื้อของได้ที่ฐาน (กด 🏠 กลับฐาน) หรือตอนรอฟื้น', '#ffd25a', 1600);
-  const h = G.hero;
-  showModal(`<h2>🛒 ร้านค้าเทคโน <span style="float:right;color:#ffd25a">💰 ${Math.floor(G.gold)}</span></h2><div class="row">${ITEMS.map(it => { const own = h.items.includes(it.id); return `<button class="btn perk" data-id="${it.id}" ${own ? 'disabled style="opacity:.45"' : ''}><div class="ic">${it.ic}</div><b>${it.name}</b><br><small>${it.d}</small><br><b style="color:#ffd25a">${own ? 'มีแล้ว' : '💰 ' + it.cost}</b></button>`; }).join('')}</div><div class="row"><button class="btn gold" id="mClose">ปิด</button></div>`, 'shop');
-  document.querySelectorAll('#mCard .perk').forEach(b => b.onclick = () => { const it = ITEMS.find(x => x.id === b.dataset.id); if (h.items.includes(it.id)) return; if (G.gold < it.cost) { Snd.play('wrong', 0.5); b.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], 200); return; }
-    G.gold -= it.cost; h.items.push(it.id); it.ap(h); recalc(h); Snd.play('@buy', 0.6); openShop(); });
+  const h = G.hero, rec = KIT_BUILD[h.kit] || [], keep = $('#mCard .shopgrid')?.scrollTop || 0;
+  if (shopSel && !h.items.includes(shopSel)) shopSel = null; const sel = shopSel && ITEM_BY[shopSel];
+  const slots = Array.from({ length: 6 }, (_, i) => { const it = ITEM_BY[h.items[i]]; return it ? `<button class="slot own ${shopSel === it.id ? 'sel' : ''}" data-own="${it.id}" title="${it.name}">${itemIc(it)}</button>` : '<div class="slot"></div>'; }).join('');
+  const list = ITEMS.filter(it => shopCat === 'all' || it.cat === shopCat).map(it => { const bl = itemBlock(h, it), poor = !bl && G.gold < it.cost;
+    return `<button class="shi ${bl ? 'off' : poor ? 'poor' : ''}" data-id="${it.id}">${itemIc(it)}<div><b>${it.name}${rec.includes(it.id) ? '<em>แนะนำ</em>' : ''}</b><small>${it.d}</small><span>${bl || '💰 ' + it.cost}</span></div></button>`; }).join('');
+  showModal(`<h2>🛒 ร้านค้าเทคโน <span style="float:right;color:#ffd25a">💰 ${Math.floor(G.gold)}</span></h2>
+    <div class="slots"><span>ไอเทมที่ใส่<br>${h.items.length}/6</span>${slots}</div>
+    ${sel ? `<div class="sellbar">${itemIc(sel)}<div><b>${sel.name}</b><small>${sel.d}</small></div><button class="btn" id="mSell">ขาย +${Math.floor(sel.cost * 0.6)}</button></div>` : '<div class="sellbar hint">แตะไอเทมที่ใส่อยู่ เพื่อดูหรือขายคืน (ได้เงินคืน 60%)</div>'}
+    <div class="cats">${Object.entries(SHOP_CAT).map(([k, v]) => `<button class="chip ${k === shopCat ? 'sel' : ''}" data-c="${k}">${v}</button>`).join('')}</div>
+    <div class="shopgrid">${list}</div><div class="row"><button class="btn gold" id="mClose">ปิด</button></div>`, 'shop');
+  const grid = $('#mCard .shopgrid'); if (grid) grid.scrollTop = keep;
+  document.querySelectorAll('#mCard .cats .chip').forEach(c => c.onclick = () => { shopCat = c.dataset.c; Snd.play('tap', 0.4); openShop(); $('#mCard .shopgrid').scrollTop = 0; });
+  document.querySelectorAll('#mCard .slot.own').forEach(b => b.onclick = () => { shopSel = shopSel === b.dataset.own ? null : b.dataset.own; Snd.play('tap', 0.4); openShop(); });
+  if ($('#mSell')) $('#mSell').onclick = () => { G.gold += sellItem(h, sel); shopSel = null; Snd.play('@coin', 0.5); openShop(); };
+  document.querySelectorAll('#mCard .shi').forEach(b => b.onclick = () => { const it = ITEM_BY[b.dataset.id], bl = itemBlock(h, it);
+    if (bl || G.gold < it.cost) { Snd.play('wrong', 0.5); b.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], 200); if (bl === 'ช่องเต็ม') banner('ช่องเต็ม 6 ชิ้น แตะไอเทมที่ใส่อยู่เพื่อขายก่อน', '#ffd25a', 1500); return; }
+    G.gold -= it.cost; buyItem(h, it); Snd.play('@buy', 0.6); openShop(); });
   $('#mClose').onclick = hideModal;
+}
+function syncItemBar() {   // แถบไอเทมที่ใส่อยู่ (ข้างปุ่มร้านค้า)
+  const h = G.hero, bar = $('#itemBar'); if (!bar || !h) return; const key = h.items.join(',') + '|' + (A.manifest.itemicons ? 1 : 0); if (bar.dataset.k === key) return; bar.dataset.k = key;
+  const r = $('#bShop').getBoundingClientRect(); bar.style.left = Math.round(r.right + 6) + 'px'; bar.style.top = Math.round(r.top + (r.height - bar.offsetHeight) / 2) + 'px';
+  bar.innerHTML = Array.from({ length: 6 }, (_, i) => { const it = ITEM_BY[h.items[i]]; return it ? `<div class="is" title="${it.name}: ${it.d}">${itemIc(it)}</div>` : '<div class="is e"></div>'; }).join('');
 }
 
 // ───────────────────────── ประกาศ / คัตอิน / เสียงพากย์ / เหรียญบิน / คำแนะนำ ─────────────────────────
@@ -1375,7 +1445,7 @@ function coach() {
   const h = G.hero; if (!h || h.dead) return;
   if (G.time > 2 && !G.c1) G.c1 = tip(M.team > 1 ? 'move3' : 'move', M.team > 1 ? 'โหมด 3 เลน: บอทเพื่อนอยู่เลนบนและล่าง คุณเดินเลนกลาง (ไปทางขวา)' : 'เดินไปทางขวาตามลูกน้องของเรา (จอยซ้าย หรือ D)');
   if (!G.c2 && enemiesNear(h, 9).length) G.c2 = tip('atk', 'กดค้างปุ่มดาบ ⚔ (J) เพื่อโจมตี · สกิลกด K L');
-  if (!G.c3 && h.pending) G.c3 = tip('lv', NOQ() ? 'เลเวลอัป! กดปุ่มสีทอง (Q) เลือกการ์ดพลัง' : 'เลเวลอัป! กดปุ่มสีทอง (Q) ตอบคำถาม รับการ์ดพลัง');
+  if (!G.c3 && h.pending) G.c3 = tip('lv', NOQ() ? 'เลเวลอัป! กดปุ่มสีทอง (Q) อัปสกิล' : 'เลเวลอัป! กดปุ่มสีทอง (Q) ตอบคำถาม รับการ์ดพลัง');
   if (!G.c4 && G.shrine.ready <= 0) G.c4 = tip('shrine', 'ศาลความรู้พร้อมแล้ว! ไปยืนบนวงทองริมแม่น้ำ');
   if (!G.c7 && G.camps[0].alive) G.c7 = tip('camp', 'มอนสเตอร์ป่าเกิดแล้ว! ล้มด้วงลาวาได้พลังเพลิง ล้มโกเลมได้สกิลเร็ว');
   if (!G.c8 && G.time > 20) G.c8 = tip('flash', 'กด ⚡ (F) วาร์ปหลบหรือไล่ตามได้ ทุก 28 วินาที');
@@ -1465,12 +1535,13 @@ function syncHud() {
   $('#sB').textContent = G.kills[BLUE]; $('#sR').textContent = G.kills[RED]; const t = Math.floor(G.time); $('#sT').textContent = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
   const bf = []; if (h.buff > G.time) bf.push('⭐ ความรู้ ' + Math.ceil(h.buff - G.time)); if (h.emp > G.time) bf.push('🔥 นัดถัดไปแรง'); if (h.fire > G.time) bf.push('🌋 เพลิง ' + Math.ceil(h.fire - G.time)); if (h.ice > G.time) bf.push('💎 คริสตัล ' + Math.ceil(h.ice - G.time)); if (G.dragon[BLUE]) bf.push('🐉 ลูกน้องแกร่ง'); if (h.shield > 0 && h.shieldT > G.time) bf.push('🛡 ' + Math.ceil(h.shield));
   $('#buffs').innerHTML = bf.map(x => '<span>' + x + '</span>').join('');
-  ['#bS1', '#bS2', '#bS3'].forEach((id, i) => { const el = $(id), s = SK(h, i), need = s.lv || (i === 1 ? 2 : 1), cd = h.skCd[i], tot = s.cd * (1 - Math.min(0.45, h.bonus.cdr));
-    el.classList.toggle('locked', h.lv < need); const c = el.firstChild; c.style.setProperty('--p', (cd > 0 ? 100 * cd / tot : 0) + '%'); c.textContent = cd > 0 ? Math.ceil(cd) : ''; el.classList.toggle('ready', h.lv >= need && cd <= 0 && i === 2); });
+  ['#bS1', '#bS2', '#bS3'].forEach((id, i) => { const el = $(id), s = SK(h, i), need = s.lv || (i === 1 ? 2 : 1), cd = h.skCd[i], tot = s.cd * (1 - Math.min(0.45, h.st?.cdr || 0)) * skCdMul(h, i);
+    el.classList.toggle('locked', h.lv < need); el.classList.toggle('canup', h.pending > 0 && !h.dead && canUp(h, i));
+    { const rk = el.querySelector('.rk'), n = SK_MAX[i], key = h.skR[i] + '/' + (h.lv >= need ? 1 : 0); if (rk && rk.dataset.k !== key) { rk.dataset.k = key; rk.innerHTML = h.lv < need ? '' : Array.from({ length: n }, (_, j) => `<i class="${j < h.skR[i] ? 'on' : ''}"></i>`).join(''); } } const c = el.firstChild; c.style.setProperty('--p', (cd > 0 ? 100 * cd / tot : 0) + '%'); c.textContent = cd > 0 ? Math.ceil(cd) : ''; el.classList.toggle('ready', h.lv >= need && cd <= 0 && i === 2); });
   { const f = $('#bF'), cd = Math.max(0, (h.flashCd || 0) - G.time); f.firstElementChild.style.setProperty('--p', (cd > 0 ? 100 * cd / 28 : 0) + '%'); f.firstElementChild.textContent = cd > 0 ? Math.ceil(cd) : ''; }
-  const lv = $('#bLv'); lv.classList.toggle('hidden', !h.pending || !!h.dead); if (h.pending) lv.innerHTML = (NOQ() ? 'เลเวลอัป<br>การ์ด 🎴' : 'เลเวลอัป<br>ตอบ ❓') + (h.pending > 1 ? ' ×' + h.pending : '');
+  const lv = $('#bLv'); lv.classList.toggle('hidden', !h.pending || !!h.dead); if (h.pending) lv.innerHTML = (NOQ() ? 'อัปสกิล<br>⬆' : 'อัปสกิล<br>ตอบ ❓') + (h.pending > 1 ? ' ×' + h.pending : '');
   if (h.dead) { $('#deadN').textContent = Math.max(0, Math.ceil(h.dead - G.time)); $('#bRevive').classList.toggle('hidden', h.revAsked || NOQ()); }
-  $('#bShop').style.opacity = canShop() ? 1 : 0.5; document.body.classList.toggle('low', !h.dead && h.hp / h.maxHp < 0.3);
+  $('#bShop').style.opacity = canShop() ? 1 : 0.5; syncItemBar(); document.body.classList.toggle('low', !h.dead && h.hp / h.maxHp < 0.3);
   // แถบทีม
   for (const u of G.heroes) { const el = u.rost; if (!el) continue; el.classList.toggle('dead', !!u.dead); el.querySelector('i').style.width = (u.dead ? 0 : 100 * u.hp / u.maxHp) + '%'; el.querySelector('em').textContent = u.dead ? Math.ceil(u.dead - G.time) : u.lv; }
 }
@@ -1600,6 +1671,8 @@ hold($('#bRec'), () => G.hero && !G.paused && startRecall(G.hero));
 hold($('#bLv'), () => levelQuiz());
 $('#bRevive').onclick = () => { const h = G.hero; if (!h.dead || h.revAsked) return; h.revAsked = true; askQuestion('revive', ok => { if (ok) { h.dead = G.time + Math.max(1, (h.dead - G.time) / 2); banner('ฟื้นเร็วขึ้น!', '#9fffb0'); } }); };
 $('#bShop').onclick = () => { if (!G.paused) openShop(); };
+$('#itemBar').onclick = () => { if (!G.paused) openShop(); };
+addEventListener('resize', () => { const b = $('#itemBar'); if (b) b.dataset.k = ''; });
 $('#bPause').onclick = pauseMenu; $('#bSnd').onclick = () => { Snd.toggle(); $('#bSnd').textContent = Snd.on ? '🔊' : '🔇'; };
 // เต็มจอ: มือถือกดเริ่มเกมแล้วเข้าเต็มจอ + ล็อกแนวนอนเอง · iPhone ไม่รองรับ API นี้ (ซ่อนปุ่ม)
 const FS_OK = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && document.fullscreenEnabled !== false;
@@ -1612,7 +1685,11 @@ function fsLabel() { const f = isFs(); $('#bFs').textContent = f ? '🗗' : '⛶
 if (!FS_OK) { $('#bFs').classList.add('hidden'); $('#fsT').classList.add('hidden'); }
 $('#bFs').onclick = () => goFull(!isFs()); $('#fsT').onclick = () => { Snd.init(); Snd.play('tap', 0.5); goFull(!isFs()); };
 const NOQ = () => G.cfg?.grade === -1;   // โหมดเล่นอย่างเดียว ไม่มีคำถาม
-function levelQuiz() { const h = G.hero; if (!h || !h.pending || G.paused || h.dead) return; h.pending--; if (NOQ()) return perkPick(() => hideModal()); askQuestion('level', () => { }); }
+function levelQuiz() { const h = G.hero; if (!h || !h.pending || G.paused || h.dead) return;
+  if (![0, 1, 2].some(i => canUp(h, i))) return banner('สกิลถึงเพดานของเลเวลนี้แล้ว เก็บแต้มไว้อัปเลเวลถัดไป', '#ffd25a', 1600);
+  if (h.lvWait > G.time) return banner('รออีก ' + Math.ceil(h.lvWait - G.time) + ' วินาที แล้วตอบข้อใหม่', '#ffd25a', 1200);
+  h.pending--; if (NOQ()) return skillPick(() => hideModal());
+  askQuestion('level', ok => { if (!ok) { h.pending++; h.lvWait = G.time + 6; banner('ตอบผิด แต้มอัปสกิลยังอยู่ ลองข้อใหม่ได้ใน 6 วินาที', '#ffd25a', 1800); } }); }
 const QNAME = { high: 'สูง (เงา+แสงเรือง)', mid: 'กลาง (มีเงา)', low: 'ต่ำ (ลื่นสุด)' };
 let pickSrc = null;
 function pickLine(k) { Snd.init(); try { pickSrc?.stop(); } catch (e) { } pickSrc = null; if (!Vo.on) return; Snd.load('@vo/p_' + k).then(b => { if (b && cfg0.hero === k && !G.hero) pickSrc = Snd.play('@vo/p_' + k, 0.95); }); }
@@ -1638,8 +1715,8 @@ function howToHtml() { return `<b>เป้าหมาย</b> ทำลาย�
  <b>เคลื่อนที่</b> จอยซ้ายมือ หรือ W A S D / ลูกศร · <b>โจมตี</b> ปุ่ม ⚔ (กดค้าง) หรือ J / Space<br>
  <b>สกิล</b> K · L · ไม้ตาย I (สกิล 2 ปลดที่เลเวล 2 ไม้ตายเลเวล 4) · <b>วาร์ป</b> ⚡ F · <b>กลับฐาน</b> B · <b>ร้านค้า</b> H (ที่ฐาน)<br>
  <b>เล็งสกิล</b> กดปุ่มสกิลค้างแล้วลากไปทางที่ต้องการ จะเห็นลูกศรหรือวงบนพื้น ปล่อยนิ้วเพื่อใช้สกิล · แตะปุ่มเฉย ๆ เกมเล็งให้อัตโนมัติ · ลากไปที่ ✕ แล้วปล่อยเพื่อยกเลิก<br>
- <b>ความรู้</b>: เลเวลอัปแล้วกดปุ่มสีทอง (Q) ตอบถูกได้การ์ดพลัง · ยืนบน <b>ศาลความรู้</b> ริมแม่น้ำ ตอบถูกได้พลังความรู้ 60 วินาที · ตอนถูกล้มตอบถูกฟื้นเร็วขึ้น · ตอบถูกติดกัน 3 ข้อขึ้นไปได้โบนัส<br>
- <b>เล่นอย่างเดียว</b> เลือกชุดคำถาม 🚫 ไม่มีคำถาม ที่หน้าแรก: เลเวลอัปกดปุ่มสีทองเลือกการ์ดพลังได้เลย ยืนบนศาลได้พลังทันที<br>
+ <b>ความรู้</b>: เลเวลอัปแล้วกดปุ่มสีทอง (Q) ตอบถูกได้อัปสกิล 1 ขั้น (ตอบผิดลองข้อใหม่ได้) สเตตัสขึ้นเองตามสาย · ยืนบน <b>ศาลความรู้</b> ริมแม่น้ำ ตอบถูกได้พลังความรู้ 60 วินาที · ตอนถูกล้มตอบถูกฟื้นเร็วขึ้น · ตอบถูกติดกัน 3 ข้อขึ้นไปได้โบนัส<br>
+ <b>เล่นอย่างเดียว</b> เลือกชุดคำถาม 🚫 ไม่มีคำถาม ที่หน้าแรก: เลเวลอัปกดปุ่มสีทองอัปสกิลพลังได้เลย ยืนบนศาลได้พลังทันที<br>
  <b>บทบาทฮีโร่</b> นักสู้ (ถึก ตีใกล้) · มือปืน (ยิงไกล) · นักเวท (สกิลแรง) · นักฆ่า (ฟันเงาวาร์ปไปหลังศัตรู ล่องหนได้) · แทงก์ (เลือดเยอะ ทุบพื้นให้ศัตรูมึน ยั่วศัตรูให้ตีตัวเอง)<br>
  <b>ป่า</b> ด้วงลาวา (พลังเพลิง) โกเลมคริสตัล (สกิลเร็ว) · <b>มังกรกลไก</b> กลางแม่น้ำ นาทีที่ 2:30 ล้มได้ลูกน้องแกร่ง 2 ระลอก · <b>ลูกแก้วเขียว</b> ฟื้นเลือด<br>
  <b>เคล็ดลับ</b> อย่าเข้าใต้ป้อมศัตรูถ้าไม่มีลูกน้องของเรานำหน้า ป้อมยิงแรงขึ้นทุกนัด · หลบวงแดงบนพื้น`; }

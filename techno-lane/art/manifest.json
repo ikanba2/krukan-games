@@ -1599,5 +1599,10 @@
 1536,
 1344,
 "sword,gun,akari,kaito,rei,kei,kotono,zeromas,chronos,spear,dagger,ox,dragon,snake"
+],
+"itemicons": [
+1280,
+480,
+"blade,gloves,lens,hunter,hammer,core,armor,stone,mirror,heart,angel,chip,wand,frost,orb,boots,wind,vamp,scan,coin"
 ]
 }
