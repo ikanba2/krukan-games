@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=df4c349f';
+import { QUESTIONS } from './questions.js?v=ae670aa3';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -1810,7 +1810,7 @@ async function startMatch() {
   announce('ศึกเลนเทคโน!', M.team > 1 ? 'ทีม 3 ต่อ 3 · ทำลายฐานแดงให้ได้!' : 'ทำลายฐานแดงของ ' + T.red[0].name + ' ให้ได้!', '#ffe080'); setTimeout(() => { Vo.say('a_welcome', 4); Vo.say('voice/v_fight', 4, 9000); }, 250);   // ยินดีต้อนรับ › FIGHT!
   later(() => announce('FIGHT!', '', '#ffe080'), 4500);
   for (const d of [...T.blue, ...T.red]) Snd.load('@vo/u_' + d.id);   // ตะโกนไม้ตายของฮีโร่ในแมตช์
-  window.__lane = { Snd, Vo, renderer, scene, sun, camera, blobs, G, M, KITS, castSkill, askQuestion, damage, HEROES, input, LANES, terrainH, walkable, setQ: q => { Q = q; applyQuality(); setupPost(); },
+  window.__lane = { Snd, Vo, renderer, scene, sun, camera, blobs, G, M, KITS, castSkill, askQuestion, damage, gainXp, skUp, flash, HEROES, input, LANES, terrainH, walkable, setQ: q => { Q = q; applyQuality(); setupPost(); },
     sim(sec, fn) { const n = Math.round(sec * 30); for (let i = 0; i < n && !G.paused; i++) { fn && fn(i); step(1 / 30); syncVisuals(1 / 30); } syncCamera(1); syncVisuals(0); syncBars(); drawMini(); syncHud(); render();
       const S = G.towers.map(t => Math.round(t.hp)); return { t: G.time.toFixed(1), hero: [G.hero.x.toFixed(1), G.hero.z.toFixed(1), Math.round(G.hero.hp), G.hero.lv, G.hero.dead ? 'dead' : 'alive'], heroes: G.heroes.map(h => (h.team ? 'R' : 'B') + h.def.id + ':' + h.lv + ':' + (h.dead ? 'X' : Math.round(100 * h.hp / h.maxHp)) + ':' + (h.mode || '-') + '@' + h.x.toFixed(0) + ',' + h.z.toFixed(0)), kills: G.kills.join(':'), towers: S.join(','), minions: G.units.filter(u => u.alive && u.kind === 'minion').length }; } };
 }
