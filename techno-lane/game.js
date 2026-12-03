@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=eb873cfe';
+import { QUESTIONS } from './questions.js?v=efe140e0';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -2066,8 +2066,10 @@ function pauseMenu() { if (!G.hero || G.over || modalKind) return;
   document.querySelectorAll('#mCard [data-q]').forEach(b => b.onclick = () => { Q = b.dataset.q; save.set('quality', Q); applyQuality(); setupPost(); document.querySelectorAll('#mCard [data-q]').forEach(x => x.classList.toggle('sel', x === b)); });
   if ($('#mVib')) $('#mVib').onclick = () => { vibOn = !vibOn; save.set('vib', vibOn); $('#mVib').classList.toggle('sel', vibOn); $('#mVib').textContent = vibOn ? '📳 เปิด' : '📴 ปิด'; buzz(40); };
   $('#mResume').onclick = hideModal; $('#mQuit').onclick = goHome; }
+// ปุ่มอ่านจากตำแหน่งบนแป้น (e.code) › แป้นภาษาไทยหรือเปิด Caps Lock ก็กด WASD และปุ่มสกิลได้
+const keyOf = e => (/^Key[A-Z]$/.test(e.code) ? e.code[3] : /^Digit\d$/.test(e.code) ? e.code[5] : e.key || '').toLowerCase();
 addEventListener('keydown', e => {
-  const k = e.key.toLowerCase(); if (e.repeat && !['w', 'a', 's', 'd', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'j', ' '].includes(k)) return;
+  const k = keyOf(e); if (e.repeat && !['w', 'a', 's', 'd', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'j', ' '].includes(k)) return;
   Snd.init();
   if (modalKind && ['1', '2', '3', '4'].includes(k)) { const b = document.querySelectorAll('#mCard .ch .btn')[+k - 1]; b?.click(); return; }
   if (modalKind && (k === 'enter' || k === ' ')) { const b = $('#mNext') || $('#mResume') || $('#mClose'); if (b) { b.click(); e.preventDefault(); } return; }
@@ -2076,7 +2078,7 @@ addEventListener('keydown', e => {
   if (k === 'f' && G.hero && !G.paused) flash(G.hero, G.hero.aim);
   if (k === 'q') levelQuiz(); if (k === 'h') !G.paused && openShop(); if (k === 'p' || k === 'escape') { if (modalKind === 'pause') hideModal(); else pauseMenu(); }
 });
-addEventListener('keyup', e => input.keys.delete(e.key.toLowerCase()));
+addEventListener('keyup', e => input.keys.delete(keyOf(e))); addEventListener('blur', () => input.keys.clear());
 addEventListener('blur', () => { input.keys.clear(); input.atk = false; });
 function howToHtml() { return `<b>เป้าหมาย</b> ทำลายป้อมและ <b>ฐานแดง</b> ของศัตรู ก่อนศัตรูทำลายฐานฟ้าของเรา (โหมด 3 เลน: ต้องทำลายป้อมชั้นในอย่างน้อย 1 เลนก่อน ฐานจึงโดนตี)<br>
  <b>เคลื่อนที่</b> จอยซ้ายมือ หรือ W A S D / ลูกศร · <b>โจมตี</b> ปุ่ม ⚔ (กดค้าง) หรือ J / Space<br>
