@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=ef073891';
+import { QUESTIONS } from './questions.js?v=8425704f';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -238,12 +238,12 @@ function removeMesh(m) { if (!m) return; scene.remove(m); billboards.delete(m); 
 // ───────────────────────── ทรัพยากรภาพ ─────────────────────────
 const A = { sheets: {}, art: {}, manifest: {}, fx: {} };
 async function loadArt() {
-  try { A.manifest = await (await fetch(ART + 'manifest.json')).json(); } catch (e) { A.manifest = {}; }
-  await Promise.all(Object.keys(A.manifest).filter(n => !n.startsWith('hero-')).map(async n => { const t = await loadTex(ART + n + '.webp'); if (t) A.art[n] = t; }));   // ภาพท่าฮีโร่โหลดตอนเริ่มเกมเฉพาะตัวที่ลงสนาม
+  try { A.manifest = await (await fetch(ART + 'manifest.json', { cache: 'no-cache' })).json(); } catch (e) { A.manifest = {}; }
+  await Promise.all(Object.keys(A.manifest).filter(n => !n.startsWith('hero-') && !n.startsWith('mview-')).map(async n => { const t = await loadTex(ART + n + '.webp'); if (t) A.art[n] = t; }));   // ภาพท่าฮีโร่โหลดตอนเริ่มเกมเฉพาะตัวที่ลงสนาม
   for (const n of Object.keys(A.art)) if (n.startsWith('fx_')) A.fx[n.slice(3)] = A.art[n];
   ROSTER = Object.keys(HEROES).filter(k => A.manifest['hero-' + k + '-idle'] || HEROES[k].sheets);
 }
-async function loadHeroArt(defs) { const keys = Object.keys(A.manifest).filter(n => defs.some(d => n.startsWith(d.pose + '-')) && !A.art[n]); await Promise.all(keys.map(async n => { const t = await loadTex(ART + n + '.webp'); if (t) A.art[n] = t; })); }
+async function loadHeroArt(defs) { const keys = Object.keys(A.manifest).filter(n => defs.some(d => n.startsWith(d.pose + '-') || (d.mon && n.startsWith('mview-' + d.id + '-'))) && !A.art[n]); await Promise.all(keys.map(async n => { const t = await loadTex(ART + n + '.webp'); if (t) A.art[n] = t; })); }
 async function loadSheets(files) { await Promise.all(files.map(async f => { if (A.sheets[f]) return; const t = await loadTex(SHEET + f + '.webp'); if (t) A.sheets[f] = new Sheet(t); })); }
 function fallbackArt(name) {
   const col = /blue/.test(name) ? '#3ad0ff' : /red/.test(name) ? '#ff4a5a' : '#8fd06a';
@@ -494,6 +494,19 @@ class Actor {
     setFrame(this.mesh, sh, a[1][i], facing < 0); return !a[3] && this.t >= a[1].length / a[2];
   }
 }
+const MV_POSES = ['front-idle', 'front-run-1', 'front-run-2', 'front-strike', 'back-idle', 'back-run-1', 'back-run-2', 'back-strike'], MV_K = 2.2;
+class MonActor extends Actor {   // มอนสเตอร์: แผ่นเฟรมมุมข้าง + ภาพมุมหน้า/หลัง (ขนาดภาพ = ความสูงตัวมุมข้าง x MV_K ตาม build_lane.py monviews)
+  constructor(sheets, anims, height, id) { super(sheets, anims, height); this.vp = {}; this.sideGeo = this.mesh.geometry; this.vshow = null; const k = height / (FH * MV_K);
+    for (const v of MV_POSES) { const n = 'mview-' + id + '-' + v, m = A.manifest[n], tex = A.art[n]; if (!m || !tex) continue; const w = m[0] * k, h = m[1] * k, geo = new THREE.PlaneGeometry(w, h); geo.translate((0.5 - (m[2] ?? 0.5)) * w, h / 2, 0); this.vp[v] = { geo, tex }; } }
+  update(dt, facing, view) {
+    const m = this.mesh; if (this.vshow) m.material.map = m.userData.tex;   // คืนแผ่นเฟรมก่อน ให้ Actor จัดการเท็กซ์เจอร์ของตัวเอง
+    const done = super.update(dt, facing), c = this.cur, run = c === 'run' || c === 'dash'; let vk = null;
+    if (view === 'front' || view === 'back') { vk = c === 'idle' ? view + '-idle' : run ? view + '-run-' + (1 + Math.floor(this.t * 5.5) % 2) : c === 'attack' ? view + (this.t < 0.09 ? '-idle' : '-strike') : null; if (vk && !this.vp[vk]) vk = null; }
+    const P = vk && this.vp[vk], cs = m.userData.caster; this.vshow = vk; m.geometry = P ? P.geo : this.sideGeo; m.material.map = P ? P.tex : m.userData.tex; if (cs) { cs.geometry = m.geometry; cs.customDepthMaterial.map = m.material.map; }
+    this.yo = P && run ? Math.abs(Math.sin(this.t * 5.5 * Math.PI)) * 0.14 : 0;
+    return done;
+  }
+}
 const POSES = ['idle', 'run', 'wind', 'strike', 'cast', 'hurt'], VIEW_POSES = ['front-idle', 'front-run', 'front-strike', 'back-idle', 'back-run', 'back-strike'];
 const VIEW_MAP = { idle: 'idle', run: 'run', wind: 'idle', strike: 'strike' };
 const RUN_FR = ['run-1', 'run-2', 'run-3', 'run-4', 'front-run-1', 'front-run-2', 'back-run-1', 'back-run-2'], DIAG_POSES = ['fdiag-idle', 'fdiag-run-1', 'fdiag-run-2', 'bdiag-idle', 'bdiag-run-1', 'bdiag-run-2'];   // จังหวะวิ่งสลับขา (มีเมื่อเจนภาพแล้ว)   // ท่าที่มีมุมหน้า/หลัง (ร่าย/โดนตี ใช้มุมข้าง)
@@ -543,7 +556,7 @@ function spawnHero(team, def, isPlayer, lane, slot) {
     bonus: { atk: 0, hp: 0, spd: 0, cdr: 0, ls: 0, atkMul: 0, hpMul: 0, as: 0 }, skR: [1, 1, 1], skCd: [0, 0, 0], dead: 0, buff: 0, emp: 0, spin: 0, items: [], pending: 0, recall: 0, kills: 0, deaths: 0, assists: 0, gold: 0, lane, slot, prof, vx: 0, vz: 0, px: 0, pz: 0 });
   u.dmgMul = prof ? prof.dmg : 1; u.hpMul = prof ? prof.hp : 1; u.px = u.x; u.pz = u.z;
   recalc(u); u.hp = u.maxHp;
-  u.actor = def.pose && A.manifest[def.pose + '-idle'] ? new PoseActor(def.pose, HERO_H * (def.scale || 1)) : new Actor(heroSheets(def.sheets), def.mon ? MON_ANIMS : ['sword', 'gun', 'akari'].includes(def.id) ? TECHNO_ANIMS : RIDER_ANIMS, (def.mon ? 5.1 : 4.1) * (def.scale || 1)); u.actor.play('idle');
+  u.actor = def.pose && A.manifest[def.pose + '-idle'] ? new PoseActor(def.pose, HERO_H * (def.scale || 1)) : def.mon ? new MonActor(heroSheets(def.sheets), MON_ANIMS, 5.1 * (def.scale || 1), def.id) : new Actor(heroSheets(def.sheets), ['sword', 'gun', 'akari'].includes(def.id) ? TECHNO_ANIMS : RIDER_ANIMS, 4.1 * (def.scale || 1)); u.actor.play('idle');
   u.shadow = shadowBlob(0.9, 0.7); makeBar(u, isPlayer ? 'me' : team === BLUE ? 'b' : 'r', true); makeTag(u, def.name, isPlayer ? '#9fffb0' : team === BLUE ? '#9fe0ff' : def.css);
   u.face = team === BLUE ? 1 : -1; G.heroes.push(u);
   return u;
@@ -1599,7 +1612,7 @@ function syncVisuals(dt) {
       const m = u.actor.mesh, dead = !!u.dead; m.position.set(u.x, gy + (u.actor.yo || 0), u.z); u.shadow.position.set(u.x, gy + 0.05, u.z); u.shadow.visible = !dead;
       if (u.hurtT && G.time > u.hurtT && u.actor.cur === 'hurt') { u.hurtT = 0; u.actor.play('idle'); }
       let vx = u.vx || 0, vz = u.vz || 0; const aimed = u.aimT > G.time - 0.45; if (aimed) { vx = u.aimX; vz = u.aimZ; }
-      if (aimed || Math.hypot(vx, vz) > 0.9) { const r = Math.abs(vx) / Math.max(1e-6, Math.abs(vz)), nv = vz < 0 ? (r < 0.5 ? 'back' : r < 2.4 ? 'bdiag' : 'side') : vz > 0 ? (r < 0.4 ? 'front' : r < 2 ? 'fdiag' : 'side') : 'side';   /* 8 ทิศ: หน้า/หลัง/เฉียง/ข้าง */ if (nv !== u.view && G.time > (u.viewT || 0)) { u.view = nv; u.viewT = G.time + 0.14; } }
+      if (aimed || Math.hypot(vx, vz) > 0.9) { const r = Math.abs(vx) / Math.max(1e-6, Math.abs(vz)), nv = u.def.mon ? (r < 1.1 && vz ? (vz < 0 ? 'back' : 'front') : 'side') : vz < 0 ? (r < 0.5 ? 'back' : r < 2.4 ? 'bdiag' : 'side') : vz > 0 ? (r < 0.4 ? 'front' : r < 2 ? 'fdiag' : 'side') : 'side';   /* 8 ทิศ: หน้า/หลัง/เฉียง/ข้าง */ if (nv !== u.view && G.time > (u.viewT || 0)) { u.view = nv; u.viewT = G.time + 0.14; } }
       const done = u.actor.update(dt, u.face, u.view);
       if (done && (u.actor.cur === 'attack' || u.actor.cur === 'skill' || u.actor.cur === 'buff') && !u.dash) u.actor.play('idle');
       const st = !dead && u.stealth > G.time, mine = G.hero && u.team === G.hero.team, bh = !dead && !st && !mine && G.hero && hidden(u, G.hero), inB = !dead && mine && u.bush >= 0;

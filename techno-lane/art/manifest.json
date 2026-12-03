@@ -1904,5 +1904,405 @@
 422,
 537,
 0.54
+],
+"mview-embermaw-front-idle": [
+331,
+405,
+0.471
+],
+"mview-embermaw-front-run-1": [
+329,
+424,
+0.435
+],
+"mview-embermaw-front-run-2": [
+326,
+425,
+0.472
+],
+"mview-embermaw-front-strike": [
+337,
+405,
+0.451
+],
+"mview-embermaw-back-idle": [
+323,
+405,
+0.502
+],
+"mview-embermaw-back-run-1": [
+309,
+419,
+0.463
+],
+"mview-embermaw-back-run-2": [
+312,
+428,
+0.478
+],
+"mview-embermaw-back-strike": [
+359,
+389,
+0.37
+],
+"mview-saber-front-idle": [
+343,
+394,
+0.539
+],
+"mview-saber-front-run-1": [
+313,
+426,
+0.553
+],
+"mview-saber-front-run-2": [
+315,
+416,
+0.559
+],
+"mview-saber-front-strike": [
+348,
+407,
+0.511
+],
+"mview-saber-back-idle": [
+333,
+394,
+0.547
+],
+"mview-saber-back-run-1": [
+323,
+428,
+0.523
+],
+"mview-saber-back-run-2": [
+311,
+410,
+0.54
+],
+"mview-saber-back-strike": [
+374,
+410,
+0.46
+],
+"mview-coral-front-idle": [
+346,
+407,
+0.442
+],
+"mview-coral-front-run-1": [
+328,
+426,
+0.421
+],
+"mview-coral-front-run-2": [
+317,
+421,
+0.423
+],
+"mview-coral-front-strike": [
+414,
+411,
+0.437
+],
+"mview-coral-back-idle": [
+287,
+407,
+0.551
+],
+"mview-coral-back-run-1": [
+277,
+416,
+0.538
+],
+"mview-coral-back-run-2": [
+286,
+415,
+0.535
+],
+"mview-coral-back-strike": [
+406,
+387,
+0.337
+],
+"mview-shark-front-idle": [
+308,
+411,
+0.588
+],
+"mview-shark-front-run-1": [
+269,
+411,
+0.528
+],
+"mview-shark-front-run-2": [
+273,
+419,
+0.557
+],
+"mview-shark-front-strike": [
+359,
+382,
+0.522
+],
+"mview-shark-back-idle": [
+285,
+411,
+0.449
+],
+"mview-shark-back-run-1": [
+279,
+423,
+0.416
+],
+"mview-shark-back-run-2": [
+248,
+419,
+0.492
+],
+"mview-shark-back-strike": [
+346,
+379,
+0.408
+],
+"mview-hornet-front-idle": [
+288,
+403,
+0.507
+],
+"mview-hornet-front-run-1": [
+258,
+408,
+0.496
+],
+"mview-hornet-front-run-2": [
+250,
+410,
+0.5
+],
+"mview-hornet-front-strike": [
+322,
+384,
+0.488
+],
+"mview-hornet-back-idle": [
+279,
+403,
+0.505
+],
+"mview-hornet-back-run-1": [
+218,
+413,
+0.477
+],
+"mview-hornet-back-run-2": [
+220,
+413,
+0.523
+],
+"mview-hornet-back-strike": [
+318,
+383,
+0.403
+],
+"mview-mushroom-front-idle": [
+312,
+409,
+0.497
+],
+"mview-mushroom-front-run-1": [
+308,
+411,
+0.477
+],
+"mview-mushroom-front-run-2": [
+315,
+411,
+0.483
+],
+"mview-mushroom-front-strike": [
+396,
+397,
+0.487
+],
+"mview-mushroom-back-idle": [
+311,
+409,
+0.508
+],
+"mview-mushroom-back-run-1": [
+295,
+411,
+0.492
+],
+"mview-mushroom-back-run-2": [
+296,
+407,
+0.48
+],
+"mview-mushroom-back-strike": [
+381,
+398,
+0.386
+],
+"mview-cobra-front-idle": [
+418,
+486,
+0.526
+],
+"mview-cobra-front-run-1": [
+424,
+479,
+0.554
+],
+"mview-cobra-front-run-2": [
+415,
+471,
+0.494
+],
+"mview-cobra-front-strike": [
+437,
+444,
+0.522
+],
+"mview-cobra-back-idle": [
+413,
+486,
+0.538
+],
+"mview-cobra-back-run-1": [
+410,
+486,
+0.595
+],
+"mview-cobra-back-run-2": [
+401,
+477,
+0.561
+],
+"mview-cobra-back-strike": [
+427,
+452,
+0.52
+],
+"mview-glacier-front-idle": [
+309,
+420,
+0.463
+],
+"mview-glacier-front-run-1": [
+253,
+423,
+0.451
+],
+"mview-glacier-front-run-2": [
+268,
+423,
+0.474
+],
+"mview-glacier-front-strike": [
+344,
+422,
+0.491
+],
+"mview-glacier-back-idle": [
+284,
+420,
+0.518
+],
+"mview-glacier-back-run-1": [
+240,
+414,
+0.512
+],
+"mview-glacier-back-run-2": [
+248,
+416,
+0.548
+],
+"mview-glacier-back-strike": [
+345,
+409,
+0.383
+],
+"mview-golem-front-idle": [
+353,
+409,
+0.501
+],
+"mview-golem-front-run-1": [
+335,
+414,
+0.496
+],
+"mview-golem-front-run-2": [
+343,
+411,
+0.496
+],
+"mview-golem-front-strike": [
+330,
+395,
+0.464
+],
+"mview-golem-back-idle": [
+345,
+409,
+0.501
+],
+"mview-golem-back-run-1": [
+319,
+428,
+0.498
+],
+"mview-golem-back-run-2": [
+327,
+425,
+0.502
+],
+"mview-golem-back-strike": [
+333,
+393,
+0.529
+],
+"mview-boneknight-front-idle": [
+313,
+407,
+0.559
+],
+"mview-boneknight-front-run-1": [
+260,
+409,
+0.538
+],
+"mview-boneknight-front-run-2": [
+254,
+410,
+0.543
+],
+"mview-boneknight-front-strike": [
+402,
+382,
+0.371
+],
+"mview-boneknight-back-idle": [
+341,
+407,
+0.387
+],
+"mview-boneknight-back-run-1": [
+292,
+418,
+0.387
+],
+"mview-boneknight-back-run-2": [
+277,
+420,
+0.401
+],
+"mview-boneknight-back-strike": [
+415,
+378,
+0.231
 ]
 }
