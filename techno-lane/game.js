@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=efe140e0';
+import { QUESTIONS } from './questions.js?v=8b0145f9';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -2103,9 +2103,9 @@ function titleScreen() {
     $('#fSk').innerHTML = h.sk.map((n, i) => '<div>' + skIconHtml(h.id, i) + '<b>' + (i === 2 ? '★ ' : '') + n + '</b> ' + skDesc(h, i) + '</div>').join(''); };
   feat(cfg0.hero);
   // จัดการ์ดให้พอดีช่อง: เลือกจำนวนคอลัมน์ที่ทำให้การ์ดใหญ่ที่สุดโดยไม่ต้องเลื่อน
-  const fitH = () => { const n = hs.querySelectorAll('.hc:not(.off)').length, W = hs.clientWidth - 8, H = hs.clientHeight - 8, g = 5; if (!n || W < 60 || H < 60) return; let bc = 1, bw = 0;
-    for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = Math.min((W - g * (c - 1)) / c, ((H - g * (r - 1)) / r) * 0.84, 170); if (w > bw + 0.01) { bw = w; bc = c; } }
-    hs.style.setProperty('--hc', bc); hs.style.setProperty('--hw', Math.floor(bw) + 'px'); hs.style.setProperty('--hh', Math.floor(bw / 0.84) + 'px'); };
+  const fitH = () => { const n = hs.querySelectorAll('.hc:not(.off)').length, W = hs.clientWidth - 8, H = hs.clientHeight - 8, pc = innerWidth >= 1000 && innerHeight >= 600, g = pc ? 7 : 5, ar = pc ? 0.74 : 0.84; if (!n || W < 60 || H < 60) return; let bc = 1, bw = 0, bs = 0;
+    for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = Math.min((W - g * (c - 1)) / c, ((H - g * (r - 1)) / r) * ar, 170); const sc = w * (n % c ? 1 : 1.14); if (sc > bs + 0.01) { bs = sc; bw = w; bc = c; } }
+    hs.style.setProperty('--hc', bc); hs.style.setProperty('--hw', Math.floor(bw) + 'px'); hs.style.setProperty('--hh', Math.floor(bw / ar) + 'px'); };
   if (window.ResizeObserver) new ResizeObserver(fitH).observe(hs); addEventListener('resize', fitH); fitH();
   hs.querySelectorAll('.hc').forEach(c => c.onclick = () => { cfg0.hero = c.dataset.k; pickLine(c.dataset.k); hs.querySelectorAll('.hc').forEach(x => x.classList.toggle('sel', x === c)); feat(c.dataset.k); Snd.init(); Snd.play('tap', 0.5); });
   const kits = $('#kits'), KF = { all: 'ทั้งหมด', ...KIT_ROLE }; kits.innerHTML = Object.entries(KF).map(([k, v]) => `<button class="chip ${k === 'all' ? 'sel' : ''}" data-k="${k}"><i class="kd"></i>${v}</button>`).join('');
