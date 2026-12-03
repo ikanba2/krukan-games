@@ -4104,5 +4104,125 @@
 353,
 278,
 1.112
+],
+"td-dragon-idle-S": [
+350,
+279,
+1.094
+],
+"td-dragon-idle-SE": [
+350,
+279,
+1.094
+],
+"td-dragon-idle-E": [
+350,
+279,
+1.094
+],
+"td-dragon-idle-NE": [
+350,
+279,
+1.094
+],
+"td-dragon-idle-N": [
+350,
+279,
+1.094
+],
+"td-dragon-run1-S": [
+350,
+279,
+1.094
+],
+"td-dragon-run2-S": [
+350,
+279,
+1.094
+],
+"td-dragon-atk-S": [
+350,
+279,
+1.094
+],
+"td-dragon-run1-E": [
+350,
+279,
+1.094
+],
+"td-dragon-run2-E": [
+350,
+279,
+1.094
+],
+"td-dragon-atk-E": [
+350,
+279,
+1.094
+],
+"td-dragon-cast-E": [
+350,
+279,
+1.094
+],
+"td-dragon-run1-N": [
+350,
+279,
+1.094
+],
+"td-dragon-run2-N": [
+350,
+279,
+1.094
+],
+"td-dragon-atk-N": [
+350,
+279,
+1.094
+],
+"td-dragon-hurt-E": [
+350,
+279,
+1.094
+],
+"td-dragon-run1-SE": [
+350,
+279,
+1.094
+],
+"td-dragon-run2-SE": [
+350,
+279,
+1.094
+],
+"td-dragon-atk-SE": [
+350,
+279,
+1.094
+],
+"td-dragon-ko-E": [
+350,
+279,
+1.094
+],
+"td-dragon-run1-NE": [
+350,
+279,
+1.094
+],
+"td-dragon-run2-NE": [
+350,
+279,
+1.094
+],
+"td-dragon-atk-NE": [
+350,
+279,
+1.094
+],
+"td-dragon-win-S": [
+350,
+279,
+1.094
 ]
 }
