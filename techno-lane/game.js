@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=e4eb9778';
+import { QUESTIONS } from './questions.js?v=637c8c51';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -1745,6 +1745,20 @@ function pickTeams(heroKey) {   // สุ่มเพื่อน/ศัตร�
   const take = (team, n) => { while (team.length < n && pool.length) { const kits = team.map(d => d.kit); let i = pool.findIndex(k => !kits.includes(HEROES[k].kit)); if (i < 0) i = 0; team.push(HEROES[pool.splice(i, 1)[0]]); } };
   take(blue, M.team); take(red, M.team); return { blue, red };
 }
+function showVS(T) {   // ฉาก VS: ทีมฟ้า (ทีมเรา) ปะทะ ทีมแดง ก่อนเริ่มแมตช์
+  const el = $('#vs'), big = T.blue.length === 1;
+  const img = d => A.manifest[d.pose + '-idle'] ? ART + d.pose + '-idle.webp' : `${SAGA}portraits/${d.por}.webp`;
+  const card = (d, i, red) => `<div class="vc${!red && i === 0 ? ' me' : ''}" style="--c:${d.css};--i:${i}"><div class="vg"></div><img src="${img(d)}" alt="">` +
+    `<div class="vn"><b style="color:${d.css}">${d.short || d.name}</b><small>${KIT_ROLE[d.kit]}${!red && i === 0 ? ' · คุณ' : ''}</small></div></div>`;
+  el.className = big ? 'one' : '';
+  el.innerHTML = `<div class="vsS b"><div class="vt">ทีมฟ้า <span>ทีมของเรา</span></div><div class="vr">${T.blue.map((d, i) => card(d, i, false)).join('')}</div></div>` +
+    `<div class="vsS r"><div class="vt">ทีมแดง <span>ทีมศัตรู</span></div><div class="vr">${T.red.map((d, i) => card(d, i, true)).join('')}</div></div>` +
+    `<div class="vsX">VS</div><div class="vsH">${big ? 'ดวล 1 ต่อ 1' : 'ทีม 3 ต่อ 3'} · แตะเพื่อเริ่ม</div>`;
+  el.classList.remove('hidden'); void el.offsetWidth; el.classList.add('show');
+  Snd.play('whoosh', 0.6); setTimeout(() => Snd.play('slam', 0.7), 450);
+  return new Promise(res => { let done = false; const end = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => { el.className = 'hidden'; el.innerHTML = ''; res(); }, 380); };
+    el.onpointerdown = end; setTimeout(end, 3600); });
+}
 async function startMatch() {
   const heroKey = cfg0.hero; save.set('hero', heroKey); save.set('grade', cfg0.grade); save.set('diff', cfg0.diffKey); save.set('mode', cfg0.mode);
   if (G.hero) resetMatch();
@@ -1773,6 +1787,7 @@ async function startMatch() {
   $('#loading').classList.add('hidden'); $('#game').classList.remove('hidden');
   camera.position.set(G.hero.x, 0, 0).add(CAM_OFF);
   applyQuality(); setupPost();
+  G.paused = true; await showVS(T);
   G.paused = false; last = performance.now(); Snd.bgm(M.team > 1 ? 'b5' : 'b3');
   announce('ศึกเลนเทคโน!', M.team > 1 ? 'ทีม 3 ต่อ 3 · ทำลายฐานแดงให้ได้!' : 'ทำลายฐานแดงของ ' + T.red[0].name + ' ให้ได้!', '#ffe080'); setTimeout(() => { Vo.say('a_welcome', 4); Vo.say('voice/v_fight', 4, 9000); }, 250);   // ยินดีต้อนรับ › FIGHT!
   later(() => announce('FIGHT!', '', '#ffe080'), 4500);

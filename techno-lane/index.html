@@ -193,6 +193,31 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
 #bars .tag{font-size:10px}
 #aimX{font-size:10px}#aimX b{font-size:16px}
 }
+
+#vs{position:fixed;inset:0;z-index:30;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,rgba(255,210,90,.18),rgba(4,10,24,.94) 60%);touch-action:none}
+#vs.hidden{display:none}
+#vs .vsS{position:absolute;top:0;bottom:0;width:56%;display:flex;flex-direction:column;justify-content:center;gap:1.5vh;transition:transform .45s cubic-bezier(.2,.9,.2,1)}
+#vs .vsS.b{left:0;padding:0 13vw 0 3vw;background:linear-gradient(100deg,rgba(20,120,220,.92),rgba(10,50,120,.75) 70%,rgba(10,50,120,0));clip-path:polygon(0 0,100% 0,82% 100%,0 100%);transform:translateX(-105%)}
+#vs .vsS.r{right:0;padding:0 3vw 0 13vw;background:linear-gradient(260deg,rgba(220,40,60,.92),rgba(120,10,30,.75) 70%,rgba(120,10,30,0));clip-path:polygon(18% 0,100% 0,100% 100%,0 100%);transform:translateX(105%);align-items:flex-end}
+#vs.show .vsS{transform:none}#vs.out .vsS.b{transform:translateX(-105%)}#vs.out .vsS.r{transform:translateX(105%)}
+#vs .vt{font-size:clamp(20px,4.2vh,40px);font-weight:800;text-shadow:0 3px 0 rgba(0,0,0,.6),0 0 18px rgba(255,255,255,.35);letter-spacing:1px}
+#vs .vt span{font-size:.5em;font-weight:600;opacity:.85;margin-left:6px}
+#vs .vr{display:flex;gap:1.2vw;align-items:flex-end}
+#vs .vsS.r .vr{flex-direction:row-reverse}
+#vs .vc{position:relative;width:min(12.5vw,28vh);display:flex;flex-direction:column;align-items:center;opacity:0;transform:translateY(20px);transition:opacity .3s,transform .35s;transition-delay:calc(.25s + var(--i)*.12s)}
+#vs.show .vc{opacity:1;transform:none}
+#vs .vg{position:absolute;left:10%;right:10%;bottom:16%;height:55%;border-radius:50%;background:radial-gradient(var(--c),rgba(0,0,0,0) 70%);opacity:.55;filter:blur(6px)}
+#vs .vc img{position:relative;height:min(40vh,24vw);max-width:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+#vs .vsS.r .vc img{transform:scaleX(-1)}
+#vs .vn{position:relative;text-align:center;line-height:1.15;margin-top:-4px;text-shadow:0 2px 3px #000}
+#vs .vc.me .vn small{color:#ffe27a;font-weight:700}#vs .vn b{display:block;font-size:clamp(14px,2.6vh,24px);font-weight:800}#vs .vn small{font-size:clamp(11px,1.8vh,16px);color:#fff;opacity:.9}
+#vs.one .vc{width:min(26vw,46vh)}#vs.one .vc img{height:min(56vh,40vw)}#vs.one .vn b{font-size:clamp(18px,3.6vh,32px)}
+#vs .vsX{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(3);opacity:0;font-size:clamp(54px,15vh,130px);font-weight:900;font-style:italic;color:#ffe27a;
+  text-shadow:0 0 22px rgba(255,190,60,.95),0 0 60px rgba(255,120,30,.7),0 6px 0 #6a3a00;transition:transform .35s cubic-bezier(.3,1.6,.5,1) .35s,opacity .2s .35s;pointer-events:none}
+#vs.show .vsX{transform:translate(-50%,-50%) scale(1);opacity:1}#vs.out .vsX{opacity:0;transition-delay:0s}
+#vs .vsH{position:absolute;left:0;right:0;bottom:3vh;text-align:center;font-size:clamp(12px,2.2vh,18px);color:#ffe9a8;text-shadow:0 2px 3px #000;opacity:0;transition:opacity .4s .9s}
+#vs.show .vsH{opacity:1}#vs.out .vsH{opacity:0;transition-delay:0s}
+@media (max-width:700px) and (orientation:portrait){#vs .vsS{width:100%;height:50%;clip-path:none;padding:0 4vw}#vs .vsS.b{top:0;bottom:auto}#vs .vsS.r{top:auto;bottom:0}#vs .vc{width:28vw}#vs .vc img{height:24vh}}
 </style>
 </head>
 <body>
@@ -240,7 +265,8 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
   <div class="opts"><b>ความยาก</b><span id="diffs"></span></div>
   <div class="row"><button class="btn gold" id="start">▶ เริ่มเกม</button><button class="btn" id="howto">วิธีเล่น</button><button class="btn" id="fsT">⛶ เต็มจอ</button></div>
 </div>
+<div id="vs" class="hidden"></div>
 <div id="loading">กำลังโหลด...</div>
-<script type="module" src="game.js?v=e4eb9778"></script>
+<script type="module" src="game.js?v=637c8c51"></script>
 </body>
 </html>
