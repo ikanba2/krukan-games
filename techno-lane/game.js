@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=47d90184';
+import { QUESTIONS } from './questions.js?v=5563434d';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -1409,7 +1409,13 @@ function minionThink(u, dt) {
   if (t) { const d = dist(u, t) - t.r; if (d > u.range) moveUnit(u, t.x - u.x, t.z - u.z, u.speed, dt); else if (u.cd <= 0) basicAttack(u, t); else u.face = t.x > u.x ? 1 : -1; return; }
   // เดินตามเลน: เป้าหมายคือจุดถัดไปบนเส้นทาง + ระยะห่างข้างของตัวเอง
   const l = LANES[u.lane], p = l.prog(u.team, u.x, u.z), q = l.pos(u.team, p + 4), dir = u.team === BLUE ? 1 : -1;
-  moveUnit(u, q.x - q.dz * u.off * dir - u.x, q.z + q.dx * u.off * dir - u.z, u.speed, dt);
+  let mx = q.x - q.dz * u.off * dir - u.x, mz = q.z + q.dx * u.off * dir - u.z; { const L = Math.hypot(mx, mz) || 1; mx /= L; mz /= L; }
+  // ป้อม/ฐานขวางทาง: เลี้ยวอ้อมตามแนวสัมผัส (ไม่งั้นถูกดันออกตรง ๆ แล้วค้างหลังป้อม)
+  { const p0 = l.pos(u.team, p); let vx = q.x - p0.x, vz = q.z - p0.z; const vl = Math.hypot(vx, vz) || 1; vx /= vl; vz /= vl;   // ทิศเดินตามเลน
+    for (const s of G.towers) { if (!s.alive) continue; const ax = s.x - u.x, az = s.z - u.z, d = Math.hypot(ax, az), R = s.r + u.r + 1; if (d > R + 1.8 || d < 1e-3 || vx * ax + vz * az < -R * 0.45) continue;   // ป้อมอยู่ข้างหลังแล้ว = ผ่านแล้ว
+      const lat = vx * az - vz * ax; if (!u.avS || Math.abs(lat) > 0.6) u.avS = Math.abs(lat) > 0.25 ? Math.sign(lat) : (u.off || (u.id % 2 ? 1 : -1)) > 0 ? 1 : -1;   // เลือกฝั่งอ้อมครั้งเดียว ไม่สลับไปมา
+      const sd = u.avS, k = d < R ? 0.5 : -0.15; mx = az / d * sd - ax / d * k + vx * 0.35; mz = -ax / d * sd - az / d * k + vz * 0.35; break; } }
+  moveUnit(u, mx, mz, u.speed, dt);
 }
 function towerThink(u, dt) {
   if (u.cd > 0) { u.cd -= dt; return; }
@@ -2074,12 +2080,17 @@ function titleScreen() {
   LD.end(); $('#title').classList.remove('hidden');
   if (!ROSTER.includes(cfg0.hero)) cfg0.hero = ROSTER[0];
   const hs = $('#heroes'); hs.innerHTML = ROSTER.map(k => { const h = HEROES[k]; return `<div class="hc ${k === cfg0.hero ? 'sel' : ''}" data-k="${k}" data-kit="${h.kit}"><img src="${SAGA}portraits/${h.por}.webp" alt="" loading="lazy"><div class="n" style="color:${h.css}">${h.short}</div><div class="r">${KIT_ROLE[h.kit]}</div></div>`; }).join('');
-  const feat = k => { const h = HEROES[k], img = $('#fImg'); img.src = A.manifest[h.pose + '-idle'] ? ART + h.pose + '-idle.webp' : `${SAGA}portraits/${h.por}.webp`; img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
+  const feat = k => { const h = HEROES[k], img = $('#fImg'); img.src = `${SAGA}portraits/${h.por}.webp`;   /* ภาพครึ่งตัวเหมือนกันทุกตัว */ img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
     $('#fKit').textContent = KIT_ROLE[h.kit]; $('#fName').textContent = h.name; $('#fName').style.color = h.css; $('#fRole').textContent = h.role; $('#fSk').innerHTML = h.sk.map((n, i) => '<div>' + skIconHtml(h.id, i) + '<b>' + (i === 2 ? '★ ' : '') + n + '</b> ' + skDesc(h, i) + '</div>').join(''); };
   feat(cfg0.hero);
+  // จัดการ์ดให้พอดีช่อง: เลือกจำนวนคอลัมน์ที่ทำให้การ์ดใหญ่ที่สุดโดยไม่ต้องเลื่อน
+  const fitH = () => { const n = hs.querySelectorAll('.hc:not(.off)').length, W = hs.clientWidth - 8, H = hs.clientHeight - 8, g = 5; if (!n || W < 60 || H < 60) return; let bc = 1, bw = 0;
+    for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = Math.min((W - g * (c - 1)) / c, ((H - g * (r - 1)) / r) * 0.84, 170); if (w > bw + 0.01) { bw = w; bc = c; } }
+    hs.style.setProperty('--hc', bc); hs.style.setProperty('--hw', Math.floor(bw) + 'px'); hs.style.setProperty('--hh', Math.floor(bw / 0.84) + 'px'); };
+  if (window.ResizeObserver) new ResizeObserver(fitH).observe(hs); addEventListener('resize', fitH); fitH();
   hs.querySelectorAll('.hc').forEach(c => c.onclick = () => { cfg0.hero = c.dataset.k; pickLine(c.dataset.k); hs.querySelectorAll('.hc').forEach(x => x.classList.toggle('sel', x === c)); feat(c.dataset.k); Snd.init(); Snd.play('tap', 0.5); });
   const kits = $('#kits'), KF = { all: 'ทั้งหมด', ...KIT_ROLE }; kits.innerHTML = Object.entries(KF).map(([k, v]) => `<button class="chip ${k === 'all' ? 'sel' : ''}" data-k="${k}">${v}</button>`).join('');
-  kits.querySelectorAll('.chip').forEach(c => c.onclick = () => { kits.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === c)); hs.querySelectorAll('.hc').forEach(x => x.classList.toggle('off', c.dataset.k !== 'all' && x.dataset.kit !== c.dataset.k)); Snd.init(); Snd.play('tap', 0.4); });
+  kits.querySelectorAll('.chip').forEach(c => c.onclick = () => { kits.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === c)); hs.querySelectorAll('.hc').forEach(x => x.classList.toggle('off', c.dataset.k !== 'all' && x.dataset.kit !== c.dataset.k)); fitH(); Snd.init(); Snd.play('tap', 0.4); });
   const chips = (el, obj, key, lab) => { el.innerHTML = Object.entries(obj).map(([k, v]) => `<button class="chip ${String(k) === String(cfg0[key]) ? 'sel' : ''}" data-k="${k}">${lab(v)}</button>`).join(''); el.querySelectorAll('.chip').forEach(c => c.onclick = () => { cfg0[key] = key === 'grade' ? +c.dataset.k : c.dataset.k; el.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === c)); Snd.init(); Snd.play('tap', 0.5); }); };
   chips($('#modes'), MAPS, 'mode', v => v.name); chips($('#grades'), { 4: 'ป.4', 5: 'ป.5', 6: 'ป.6', 0: 'รวม', '-1': '🚫 ไม่มีคำถาม' }, 'grade', v => v); chips($('#diffs'), DIFF, 'diffKey', v => v.name);
   $('#start').onclick = () => { Snd.init(); Snd.play('confirm', 0.6); if (MOBILE && FS_OK) goFull(true); startMatch(); };
