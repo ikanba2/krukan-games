@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=44e14ef5';
+import { QUESTIONS } from './questions.js?v=eb873cfe';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -260,7 +260,7 @@ function setFrame(mesh, sheet, i, flip) {
 // เงาวงรีนุ่ม: วาดด้วย shader (ไล่จางจากกลาง) ไม่พึ่ง texture · รอบ 30
 const BLOB_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', BLOB_FS = 'varying vec2 vUv; uniform float uOp; void main(){ float d = length(vUv - 0.5) * 2.0; float a = smoothstep(1.0, 0.15, d); gl_FragColor = vec4(0.02, 0.03, 0.08, a * a * 0.62 * uOp); }';
 function shadowBlob(r, op = 1) { const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 1.3), new THREE.ShaderMaterial({ vertexShader: BLOB_VS, fragmentShader: BLOB_FS, uniforms: { uOp: { value: op } }, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.05; m.renderOrder = 2; scene.add(m); blobs.add(m); return m; }
-function removeMesh(m) { if (!m) return; scene.remove(m); billboards.delete(m); blobs.delete(m); const c = m.userData?.caster; if (c) { scene.remove(c); c.customDepthMaterial.dispose(); } m.geometry?.dispose(); if (m.material) { if (m.userData.tex) m.userData.tex.dispose(); m.material.dispose(); } }
+function removeMesh(m) { if (!m) return; scene.remove(m); billboards.delete(m); blobs.delete(m); const c = m.userData?.caster; if (c) { scene.remove(c); c.customDepthMaterial.dispose(); } m.geometry?.dispose(); if (m.material) { if (m.userData.tdTex) for (const t of Object.values(m.userData.tdTex)) t.dispose(); if (m.userData.tex) m.userData.tex.dispose(); m.material.dispose(); } }
 
 // ───────────────────────── ทรัพยากรภาพ ─────────────────────────
 const A = { sheets: {}, art: {}, manifest: {}, fx: {} };
@@ -620,12 +620,12 @@ const MINION = {
 // ───── รอบ 32: ภาพมุมกล้องสูงของลูกน้อง/มอนสเตอร์ป่า (tdm-<ชื่อ>-<S|E|N>-<w1|w2|atk>) ─────
 const TDM_BASE = { n_beetle_s: 'n_beetle', n_golem_s: 'n_golem' }, TDM_K = 1.4;
 function tdmSprite(u, name, h) { const b = TDM_BASE[name] || name, n0 = 'tdm-' + b + '-S-w1', m = A.manifest[n0]; if (!m || !A.art[n0]) return null;
-  const hh = h * (m[2] || 1) * TDM_K; u.tdm = b; u.tdK = 'S-w1'; u.tdD = 'E'; u.tdT = rnd(0, 1); u.lx = u.x; u.lz = u.z; return makeSprite(A.art[n0], hh * m[0] / m[1], hh, 1); }
+  const hh = h * (m[2] || 1) * TDM_K; u.tdm = b; u.tdK = 'S-w1'; u.tdD = 'E'; u.tdT = rnd(0, 1); u.lx = u.x; u.lz = u.z; const sp = makeSprite(A.art[n0], hh * m[0] / m[1], hh, 1); sp.userData.tdTex = { 'S-w1': sp.userData.tex }; return sp; }
 function tdmSync(u, dt) { let dx = u.x - u.lx, dz = u.z - u.lz; const mv = Math.hypot(dx, dz) > dt * 0.5; u.lx = u.x; u.lz = u.z; const atk = u.lunge > 0;
   if (!mv || atk) { const t = u.target; if (t && t.alive) { dx = t.x - u.x; dz = t.z - u.z; } else dx = dz = 0; }
   if (dx || dz) { u.tdD = Math.abs(dz) > Math.abs(dx) * 1.15 ? (dz > 0 ? 'S' : 'N') : 'E'; if (Math.abs(dx) > 1e-3) u.face = dx > 0 ? 1 : -1; }
   if (mv) u.tdT += dt; const d = u.tdD, k = d + '-' + (atk && d !== 'N' ? 'atk' : mv && Math.floor(u.tdT / 0.24) % 2 ? 'w2' : 'w1');
-  if (k !== u.tdK) { const t = A.art['tdm-' + u.tdm + '-' + k]; if (t) { u.tdK = k; const x = u.mesh.userData.tex; x.source = t.source; x.needsUpdate = true; } }
+  if (k !== u.tdK) { const t = A.art['tdm-' + u.tdm + '-' + k]; if (t) { u.tdK = k; const ud = u.mesh.userData, c = ud.tdTex || (ud.tdTex = {}); if (!c[k]) { c[k] = t.clone(); c[k].needsUpdate = true; } u.mesh.material.map = ud.tex = c[k]; } }   /* แต่ละตัวมีสำเนา texture ของแต่ละเฟรมเอง (ห้ามสลับ source: ไปทับภาพของวัตถุอื่น) */
   setFrame(u.mesh, { cols: 1, rows: 1 }, 0, d === 'E' && u.face < 0); }
 function spawnMinion(team, type, i, lane) {
   const s = MINION[type], dk = G.dragon[team] ? 1.6 : 1, mk = (team === RED ? G.cfg.diff.mob : 1) * dk, k = (1 + 0.05 * G.wave) * mk, ak = (1 + 0.035 * G.wave) * mk;
