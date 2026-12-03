@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=7628debb';
+import { QUESTIONS } from './questions.js?v=5d4f3996';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -107,18 +107,27 @@ const PERKS = [
 ];
 
 // ── แผนที่: เส้นทางเลน (จากฐานฟ้าไปฐานแดง) ช่องป่า ศาล ลูกแก้ว
+const ARC = (cx, cz, r, a0, a1, n = 7) => Array.from({ length: n }, (_, i) => { const a = (a0 + (a1 - a0) * i / (n - 1)) * Math.PI / 180; return [cx + r * Math.cos(a), cz + r * Math.sin(a)]; });
 const MAPS = {
   lane1: { name: '1 เลน · ดวล 1 ต่อ 1', W: 82, D: 22, team: 1,
     lanes: [[[-64, 0], [64, 0]]], laneW: 7.5,
     camps: [{ id: 'fire', x: -18, z: -14.5, side: BLUE }, { id: 'ice', x: 18, z: -14.5, side: RED }, { id: 'boss', x: 0, z: -15.5 }],
     shrine: { x: 0, z: 7.4 }, orbs: [{ x: -15, z: 6.2 }, { x: 15, z: 6.2 }], tower: [4300, 5100, 7000], wave: 25, mobs: ['melee', 'melee', 'melee', 'ranged', 'ranged'] },
-  lane3: { name: '3 เลน · ทีม 3 ต่อ 3', W: 84, D: 46, team: 3,
-    lanes: [[[-64, -2], [-58, -26], [-46, -35], [46, -35], [58, -26], [64, -2]], [[-64, 0], [64, 0]], [[-64, 2], [-58, 26], [-46, 35], [46, 35], [58, 26], [64, 2]]], laneW: 6,
-    camps: [{ id: 'fire', x: -27, z: -17, side: BLUE }, { id: 'ice', x: -27, z: 17, side: BLUE }, { id: 'fire', x: 27, z: 17, side: RED }, { id: 'ice', x: 27, z: -17, side: RED }, { id: 'boss', x: 0, z: -18 }],
-    shrine: { x: 0, z: 18 }, orbs: [{ x: -13, z: -9 }, { x: 13, z: 9 }, { x: -40, z: 0 }, { x: 40, z: 0 }], tower: [3200, 3800, 6200], wave: 26, mobs: ['melee', 'melee', 'ranged', 'ranged'] },
+  lane3: { name: '3 เลน · ทีม 3 ต่อ 3', W: 60, D: 60, XB: 59, team: 3, diag: true,   // สี่เหลี่ยม: ฐานฟ้ามุมล่างซ้าย ฐานแดงมุมบนขวา แม่น้ำ = เส้นทแยง x = z
+    core: [{ x: -45, z: 45 }, { x: 45, z: -45 }], fount: [{ x: -52, z: 52 }, { x: 52, z: -52 }],
+    lanes: [[[-46, 42], [-46, -34], [-34, -46], [42, -46]], [[-43, 43], [43, -43]], [[-42, 46], [34, 46], [46, 34], [46, -42]]], laneW: 6,
+    camps: [{ id: 'fire', x: -26, z: -6, side: BLUE }, { id: 'ice', x: 6, z: 26, side: BLUE }, { id: 'fire', x: 26, z: 6, side: RED }, { id: 'ice', x: -6, z: -26, side: RED }, { id: 'boss', x: -20, z: -20 }],
+    walls: [[[-36.5, -24], [-36.5, -8]], [[-36.5, 6], [-36.5, 26]], [[-31, 18], [-17, 4]], ARC(-26, -6, 8.6, -100, -10)],   // กำแพงป่าของสามเหลี่ยมซ้าย (อีก 3 โซนสะท้อนเอา)
+    shrine: { x: 20, z: 20 }, orbs: [{ x: -10, z: -10 }, { x: 10, z: 10 }, { x: -30, z: 10 }, { x: 30, z: -10 }], tower: [3200, 3800, 6200], wave: 26, mobs: ['melee', 'melee', 'ranged', 'ranged'] },
 };
 let M = MAPS.lane1;   // แผนที่ปัจจุบัน
 const BASE_X = 66, FOUNT_X = 75;
+// ตำแหน่งฐานอ่านจากแมพ (แมพทแยงกำหนด core/fount เอง · แมพ 1 เลนอยู่บนแกน x)
+function corePos(team) { return M.core ? M.core[team] : { x: (team === BLUE ? -1 : 1) * BASE_X, z: 0 }; }
+function fountain(team) { return M.fount ? M.fount[team] : { x: (team === BLUE ? -1 : 1) * FOUNT_X, z: 0 }; }
+function ringPos(team) { const c = corePos(team), f = fountain(team); return { x: c.x + (f.x - c.x) / 3, z: c.z + (f.z - c.z) / 3 }; }
+function riverD(x, z) { return M.diag ? Math.abs(x - z) * Math.SQRT1_2 : Math.abs(x); }   // ระยะถึงกลางแม่น้ำ
+function spawnPt(team, slot, k = 2.4) { const f = fountain(team), d = Math.hypot(f.x, f.z) || 1, ux = -f.x / d, uz = -f.z / d; return { x: f.x + ux * 3 - uz * (slot - 1) * k, z: f.z + uz * 3 + ux * (slot - 1) * k }; }
 
 // ───────────────────────── ระบบเสียง ─────────────────────────
 const SAGA_SFX = ['voice/ma1', 'voice/ma2', 'voice/ma3', 'voice/ma4', 'voice/ma5', 'voice/ma6', 'voice/ma7', 'voice/ma8', 'voice/mu1', 'voice/mu2', 'voice/mu3', 'voice/mu4', 'voice/mh1', 'voice/mh2', 'voice/mh3', 'voice/mk1', 'voice/mk2', 'voice/mk3', 'voice/fa1', 'voice/fa2', 'voice/fp1', 'voice/fp2', 'voice/fk1', 'voice/v_fight', 'voice/v_ko1', 'voice/v_ko2',
@@ -286,7 +295,7 @@ let LANES = [];
 function laneDist(x, z) { let d = 1e9; for (const l of LANES) d = Math.min(d, l.proj(x, z).d); return d; }
 function featDist(x, z) {   // ระยะถึงพื้นที่ที่ต้องราบ (เลน ฐาน ช่องป่า ศาล) ลบด้วยรัศมี
   let d = laneDist(x, z) - M.laneW - 1;
-  for (const sx of [-1, 1]) d = Math.min(d, Math.hypot(x - sx * (BASE_X + 3), z) - 14);
+  for (const b of M._ring) d = Math.min(d, Math.hypot(x - b.x, z - b.z) - 14);
   for (const c of M.camps) d = Math.min(d, Math.hypot(x - c.x, z - c.z) - (c.id === 'boss' ? 8.5 : 7));
   d = Math.min(d, Math.hypot(x - M.shrine.x, z - M.shrine.z) - 4.5);
   return d;
@@ -296,12 +305,12 @@ function terrainH(x, z) {
   let h = 0; const fd = featDist(x, z);
   if (fd > 0) { const k = smooth(0, 7, fd); h += k * (0.9 + 0.75 * Math.sin(x * 0.13 + z * 0.07) * Math.cos(z * 0.11 - x * 0.05) + 0.45 * Math.sin(x * 0.31 + 1.7) * Math.sin(z * 0.27)); }
   const o = outside(x, z); if (o > 0) h += smooth(0, 6, o) * (5 + 2 * Math.sin(x * 0.2 + z * 0.15));
-  const rx = Math.abs(x); if (rx < 8 && laneDist(x, z) > M.laneW - 0.5) { const bed = -0.55 * (1 - smooth(4.5, 8, rx)); h = Math.min(h, bed + (h > 0 ? h * smooth(5, 8, rx) : 0)); }
+  const rx = riverD(x, z); if (rx < 8 && laneDist(x, z) > M.laneW - 0.5) { const bed = -0.55 * (1 - smooth(4.5, 8, rx)); h = Math.min(h, bed + (h > 0 ? h * smooth(5, 8, rx) : 0)); }
   return h;
 }
 // ในโหมด 1 เลน เดินได้เฉพาะเลน+ฐาน+ช่องป่า · โหมด 3 เลน เดินได้ทั้งแผนที่ (มีหินต้นไม้ขวาง)
 function walkable(x, z) {
-  if (Math.abs(x) > FOUNT_X + 3 || Math.abs(z) > M.D - 1) return false;
+  if (Math.abs(x) > (M.XB || FOUNT_X + 3) || Math.abs(z) > M.D - 1) return false;
   for (const o of G.obstacles) if (!o.st && (x - o.x) ** 2 + (z - o.z) ** 2 < o.r * o.r) return false;   // สิ่งก่อสร้างใช้การดันออกใน collide แทน
   if (M.team === 3) return true;
   if (Math.abs(z) <= 9.2) return true;
@@ -312,7 +321,8 @@ function walkable(x, z) {
 
 // ───────────────────────── สร้างแผนที่ ─────────────────────────
 async function buildMap() {
-  LANES = M.lanes.map((p, i) => new Lane(p, i));
+  LANES = M.lanes.map((p, i) => new Lane(p, i)); M._ring = [ringPos(BLUE), ringPos(RED)];
+  document.body.classList.toggle('sq', !!M.diag); { const mc = $('#mini'), w = M.diag ? 360 : 500, h = M.diag ? 360 : 260; if (mc.width !== w || mc.height !== h) { mc.width = w; mc.height = h; } }
   const T = {}; await Promise.all(['grass', 'path', 'water', 'dirt', 'rock', 'forest'].map(async n => { T[n] = await loadTex(ART + 'tex-' + n + '.webp'); }));
   for (const k in T) if (T[k]) { T[k].wrapS = T[k].wrapT = THREE.RepeatWrapping; }
   const WX = (M.W + 30) * 2, WZ = (M.D + 26) * 2, sx = Math.round(WX / 1.1), sz = Math.round(WZ / 1.1);
@@ -321,10 +331,10 @@ async function buildMap() {
   for (let i = 0; i < n; i++) {
     const x = pos.getX(i), z = pos.getZ(i), h = terrainH(x, z); pos.setY(i, h);
     const ld = laneDist(x, z); let wp = 1 - smooth(M.laneW - 1.6, M.laneW + 0.6, ld);
-    for (const s2 of [-1, 1]) wp = Math.max(wp, 1 - smooth(11, 13.5, Math.hypot(x - s2 * (BASE_X + 3), z)));
+    for (const b of M._ring) wp = Math.max(wp, 1 - smooth(11, 13.5, Math.hypot(x - b.x, z - b.z)));
     for (const c of M.camps) wp = Math.max(wp, (1 - smooth(4, 6.5, Math.hypot(x - c.x, z - c.z))) * 0.85);
     const rock = smooth(2.2, 4.2, h), fd = featDist(x, z), forest = smooth(3, 10, fd) * (0.55 + 0.45 * Math.sin(x * 0.09 + z * 0.13)) * (1 - rock);
-    const river = Math.abs(x) < 8 ? (1 - smooth(5, 8, Math.abs(x))) * (h < 0 ? 1 : 0) : 0;
+    const rd = riverD(x, z), river = rd < 8 ? (1 - smooth(5, 8, rd)) * (h < 0 ? 1 : 0) : 0;
     let g = Math.max(0, 1 - wp - rock - forest);
     splat.set([g, wp + river * 0.6, forest, rock + river * 0.4], i * 4);
   }
@@ -347,12 +357,14 @@ async function buildMap() {
     const wm = new THREE.MeshStandardMaterial({ map: w1, transparent: true, opacity: 0.82, roughness: 0.15, metalness: 0.1, color: 0xd8f6ff });
     const wa = new THREE.Mesh(new THREE.PlaneGeometry(16, WZ), wm); wa.rotation.x = -Math.PI / 2; wa.position.y = -0.12; wa.receiveShadow = true; scene.add(wa);
     const wb = new THREE.Mesh(new THREE.PlaneGeometry(16, WZ), new THREE.MeshBasicMaterial({ map: w2, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false })); wb.rotation.x = -Math.PI / 2; wb.position.y = -0.1; scene.add(wb);
+    if (M.diag) for (const w of [wa, wb]) { w.rotation.order = 'YXZ'; w.rotation.y = Math.PI / 4; w.scale.y = 1.45; }
     G.water = [w1, w2];
   }
   // วงแหวนฐาน
-  for (const s2 of [-1, 1]) { const ring = new THREE.Mesh(new THREE.RingGeometry(12.6, 13.3, 72), new THREE.MeshBasicMaterial({ color: s2 < 0 ? 0x3ad0ff : 0xff4a5a, transparent: true, opacity: 0.55, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.set(s2 * (BASE_X + 3), 0.08, 0); scene.add(ring); }
+  for (const s2 of [-1, 1]) { const ring = new THREE.Mesh(new THREE.RingGeometry(12.6, 13.3, 72), new THREE.MeshBasicMaterial({ color: s2 < 0 ? 0x3ad0ff : 0xff4a5a, transparent: true, opacity: 0.55, depthWrite: false })); ring.rotation.x = -Math.PI / 2; { const b = M._ring[s2 < 0 ? 0 : 1]; ring.position.set(b.x, 0.08, b.z); } scene.add(ring); }
   for (const c of M.camps) { const ring = new THREE.Mesh(new THREE.RingGeometry(c.id === 'boss' ? 7.6 : 6.1, c.id === 'boss' ? 8 : 6.5, 64), new THREE.MeshBasicMaterial({ color: c.id === 'boss' ? 0xffd25a : c.id === 'fire' ? 0xff8a4a : 0x6ad8ff, transparent: true, opacity: 0.45, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.set(c.x, terrainH(c.x, c.z) + 0.09, c.z); scene.add(ring); }
   makeBushes();
+  makeWalls();
   scatterProps();
   ambient();
 }
@@ -373,9 +385,18 @@ function placeProp(name, x, z, scale = 1, opts = {}) {
   if (opts.block) G.obstacles.push({ x, z, r: opts.block });
   return sp;
 }
+// กำแพงป่า: แนวหิน/หน้าผา/ต้นไม้เรียงตาม M.walls สะท้อนให้ครบ 4 โซน (สลับ x z = ข้ามแม่น้ำ · กลับเครื่องหมาย = ข้ามเลนกลาง) เดินผ่านไม่ได้ เหลือช่องเข้าป่า
+function makeWalls() {
+  if (!M.walls) return; const names = ['boulder', 'cliff', 'boulder', 'rocks', 'pine', 'boulder', 'tree2', 'cliff'];
+  for (const [a, b, c, d] of [[1, 0, 0, 1], [0, 1, 1, 0], [-1, 0, 0, -1], [0, -1, -1, 0]]) for (const seg of M.walls) for (let i = 0; i < seg.length - 1; i++) {
+    const [x0, z0] = seg[i], [x1, z1] = seg[i + 1], L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 2.3));
+    for (let k = i ? 1 : 0; k <= n; k++) { const px = x0 + (x1 - x0) * k / n, pz = z0 + (z1 - z0) * k / n, x = a * px + b * pz, z = c * px + d * pz;
+      if (laneDist(x, z) < M.laneW + 2.4 || riverD(x, z) < 8.5) continue;
+      const nm = names[Math.floor(rng() * names.length)]; G.obstacles.push({ x, z, r: 1.25 }); placeProp(nm, x + rnd(-0.3, 0.3), z + rnd(-0.3, 0.3), nm === 'pine' || nm === 'tree2' ? rnd(0.75, 0.9) : rnd(1, 1.3)); } }
+}
 const BUSHES = {   // จุดพุ่มหญ้า (สมมาตรสองฝั่ง ห่างระยะยิงป้อม)
   lane1: [[-34, 7.3], [-34, -7.3], [34, 7.3], [34, -7.3], [-8, -7.4], [8, -7.4], [-12.5, -12.5], [12.5, -12.5]],
-  lane3: [[-10, -12.5], [10, 12.5], [-10.5, 8], [10.5, -8], [-14, -25], [14, 25], [-14, 25], [14, -25], [-18, -29.5], [18, 29.5], [18, -29.5], [-18, 29.5], [-38, -17], [38, 17], [-38, 17], [38, -17]] };
+  lane3: [[-13, -5], [13, 5], [-5, 13], [5, -13], [-14, -26], [-26, -14], [14, 26], [26, 14], [-38.5, 0], [38.5, 0], [0, 38.5], [0, -38.5], [-22, 8], [22, -8], [-8, 22], [8, -22]] };
 function makeBushes() {
   G.bushes = []; const list = BUSHES[M === MAPS.lane3 ? 'lane3' : 'lane1'] || [];
   for (const [x, z] of list) { if (!walkable(x, z)) continue; const r = 2.4, y = terrainH(x, z);
@@ -392,14 +413,14 @@ function scatterProps() {
   for (let x = -W - 26; x <= W + 26; x += 4.2) for (let z = -D - 22; z <= D + 22; z += 4.2) {
     const jx = x + rnd(-1.6, 1.6), jz = z + rnd(-1.6, 1.6), o = outside(jx, jz);
     if (o <= 0.5) continue; if (rng() < 0.25) continue;
-    if (jz > D + 2 && jz < D + 14 && Math.abs(jx) < W && rng() < 0.75) { placeProp(R(['bush', 'rocks', 'grass_tall', 'flowerbush']), jx, jz, rnd(0.8, 1.1)); continue; }   // ฝั่งกล้อง: เตี้ย
+    if (jz > D + 0.5 && jz < D + 17 && rng() < 0.85) { placeProp(R(['bush', 'rocks', 'grass_tall', 'flowerbush']), jx, jz, rnd(0.8, 1.1)); continue; }   // ฝั่งกล้อง: เตี้ย
     if (o > 3 && rng() < 0.12) placeProp('cliff', jx, jz, rnd(0.9, 1.3)); else placeProp(R(tall), jx, jz, rnd(0.85, 1.25));
   }
   // ภายในแผนที่ (นอกเลน)
   for (let x = -W; x <= W; x += 3.1) for (let z = -D + 1; z <= D - 1; z += 3.1) {
     const jx = x + rnd(-1.3, 1.3), jz = z + rnd(-1.3, 1.3), fd = featDist(jx, jz), ld = laneDist(jx, jz);
     if (fd < 1.5 || ld < M.laneW + 1) continue;
-    if (Math.abs(jx) < 8) { if (rng() < 0.25) placeProp(R(['reeds', 'rocks', 'reeds']), jx, jz, rnd(0.8, 1.1)); continue; }   // ริมแม่น้ำ
+    if (riverD(jx, jz) < 8) { if (rng() < 0.25) placeProp(R(['reeds', 'rocks', 'reeds']), jx, jz, rnd(0.8, 1.1)); continue; }   // ริมแม่น้ำ
     if (M.team === 1) {   // 1 เลน: นอกทางเดินเป็นป่า (ไม่บังกล้อง: ฝั่งกล้องเตี้ย)
       if (jz > 0) { if (rng() < 0.55) placeProp(R(low), jx, jz, rnd(0.8, 1.1)); continue; }
       if (rng() < 0.6) placeProp(fd > 4 && rng() < 0.7 ? R(tall) : R(low), jx, jz, rnd(0.85, 1.2)); continue;
@@ -410,8 +431,8 @@ function scatterProps() {
     else if (r < 0.42) placeProp(R(low), jx, jz, rnd(0.75, 1.05));
   }
   // ริมเลน: โคมไฟ ป้าย คริสตัลใกล้ฐาน
-  for (const l of LANES) for (let s = 14; s < l.L - 14; s += 18) { const p = l.at(s), nx = -p.dz, nz = p.dx, side = (s / 18 | 0) % 2 ? 1 : -1, ox = p.x + nx * (M.laneW + 1.2) * side, oz = p.z + nz * (M.laneW + 1.2) * side; if (Math.abs(ox) > 8 && !(oz > 0 && M.team === 1 && oz > 9)) placeProp(rng() < 0.75 ? 'lantern' : 'signpost', ox, oz); }
-  for (const s2 of [-1, 1]) for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, x = s2 * (BASE_X + 3) + Math.cos(a) * 15, z = Math.sin(a) * 15; if (laneDist(x, z) > M.laneW + 1 && !(M.team === 1 && z > 9)) placeProp(k % 2 ? 'crystals' : 'ruin', x, z, rnd(0.8, 1.1)); }
+  for (const l of LANES) for (let s = 14; s < l.L - 14; s += 18) { const p = l.at(s), nx = -p.dz, nz = p.dx, side = (s / 18 | 0) % 2 ? 1 : -1, ox = p.x + nx * (M.laneW + 1.2) * side, oz = p.z + nz * (M.laneW + 1.2) * side; if (riverD(ox, oz) > 8 && !(oz > 0 && M.team === 1 && oz > 9)) placeProp(rng() < 0.75 ? 'lantern' : 'signpost', ox, oz); }
+  for (const s2 of [-1, 1]) for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, b = M._ring[s2 < 0 ? 0 : 1], x = b.x + Math.cos(a) * 15, z = b.z + Math.sin(a) * 15; if (laneDist(x, z) > M.laneW + 1 && !(M.team === 1 && z > 9)) placeProp(k % 2 ? 'crystals' : 'ruin', x, z, rnd(0.8, 1.1)); }
 }
 // ฝุ่นละอองแสงลอยในอากาศ
 function ambient() {
@@ -509,6 +530,8 @@ class Actor {
     setFrame(this.mesh, sh, a[1][i], facing < 0); return !a[3] && this.t >= a[1].length / a[2];
   }
 }
+const MON_BB = { embermaw: 184, saber: 179, coral: 185, shark: 187, hornet: 183, mushroom: 186, cobra: 221, glacier: 191, golem: 186, boneknight: 185 }, MON_VIS = { embermaw: 1.06, saber: 0.82, coral: 1, shark: 1.02, hornet: 1, mushroom: 1, cobra: 0.98, glacier: 1, golem: 1.08, boneknight: 1.02 };
+const monH = id => HERO_H * (MON_VIS[id] || 1) * FH / (MON_BB[id] || 186);   // ความสูงเฟรมที่ทำให้ตัวจริงสูงเท่าฮีโร่
 const MV_POSES = ['front-idle', 'front-run-1', 'front-run-2', 'front-strike', 'back-idle', 'back-run-1', 'back-run-2', 'back-strike'], MV_K = 2.2;
 class MonActor extends Actor {   // มอนสเตอร์: แผ่นเฟรมมุมข้าง + ภาพมุมหน้า/หลัง (ขนาดภาพ = ความสูงตัวมุมข้าง x MV_K ตาม build_lane.py monviews)
   constructor(sheets, anims, height, id) { super(sheets, anims, height); this.vp = {}; this.sideGeo = this.mesh.geometry; this.vshow = null; const k = height / (FH * MV_K);
@@ -564,14 +587,13 @@ class PoseActor {
 function heroSheets(files) { const s = {}; for (const [k, f] of Object.entries(files)) if (A.sheets[f]) s[k] = A.sheets[f]; return s; }
 
 // ───────────────────────── ฮีโร่ ─────────────────────────
-function fountain(team) { return { x: (team === BLUE ? -1 : 1) * FOUNT_X, z: 0 }; }
 function spawnHero(team, def, isPlayer, lane, slot) {
   const kit = def.kit, b = def.base, prof = isPlayer ? null : team === BLUE ? ALLY : G.cfg.diff;
-  const f = fountain(team), u = new Unit({ team, kind: 'hero', player: isPlayer, def, kit, x: f.x - Math.sign(f.x) * 3, z: (slot - 1) * 2.4, r: 0.85, h: 4.2 * (def.scale || 1), lv: 1, xp: 0, base: b, speed: b.speed,
+  const f = fountain(team), u = new Unit({ team, kind: 'hero', player: isPlayer, def, kit, x: spawnPt(team, slot).x, z: spawnPt(team, slot).z, r: 0.85, h: 4.2 * (def.scale || 1), lv: 1, xp: 0, base: b, speed: b.speed,
     bonus: { atk: 0, hp: 0, spd: 0, cdr: 0, ls: 0, atkMul: 0, hpMul: 0, as: 0 }, skR: [1, 1, 1], skCd: [0, 0, 0], dead: 0, buff: 0, emp: 0, spin: 0, items: [], pending: 0, recall: 0, kills: 0, deaths: 0, assists: 0, gold: 0, lane, slot, prof, vx: 0, vz: 0, px: 0, pz: 0 });
   u.dmgMul = prof ? prof.dmg : 1; u.hpMul = prof ? prof.hp : 1; u.px = u.x; u.pz = u.z;
   recalc(u); u.hp = u.maxHp;
-  u.actor = def.pose && A.manifest[def.pose + '-idle'] ? new PoseActor(def.pose, HERO_H * (def.scale || 1)) : def.mon ? new MonActor(heroSheets(def.sheets), MON_ANIMS, 5.1 * (def.scale || 1), def.id) : new Actor(heroSheets(def.sheets), ['sword', 'gun', 'akari'].includes(def.id) ? TECHNO_ANIMS : RIDER_ANIMS, 4.1 * (def.scale || 1)); u.actor.play('idle');
+  u.actor = def.pose && A.manifest[def.pose + '-idle'] ? new PoseActor(def.pose, HERO_H * (def.scale || 1)) : def.mon ? new MonActor(heroSheets(def.sheets), MON_ANIMS, monH(def.id), def.id) : new Actor(heroSheets(def.sheets), ['sword', 'gun', 'akari'].includes(def.id) ? TECHNO_ANIMS : RIDER_ANIMS, 4.1 * (def.scale || 1)); u.actor.play('idle');
   u.shadow = shadowBlob(0.9, 0.7); makeBar(u, isPlayer ? 'me' : team === BLUE ? 'b' : 'r', true); makeTag(u, def.name, isPlayer ? '#9fffb0' : team === BLUE ? '#9fe0ff' : def.css);
   u.face = team === BLUE ? 1 : -1; G.heroes.push(u);
   return u;
@@ -621,7 +643,7 @@ function buildBases() {
       for (const [tier, f] of [[1, 0.31], [2, 0.16]]) { const p = l.pos(team, l.L * f); const t = spawnStructure(team, 'tower', p.x, p.z, M.tower[tier - 1], 'tower_' + col, 7.2, l.i, tier); G.towers.push(t); if (tier === 2) inner.push(t); }
       const outer = G.towers.find(t => t.team === team && t.lane === l.i && t.tier === 1), inn = G.towers.find(t => t.team === team && t.lane === l.i && t.tier === 2); inn.guard = outer;
     }
-    const core = spawnStructure(team, 'core', (team === BLUE ? -1 : 1) * BASE_X, 0, M.tower[2], 'core_' + col, 6.6, -1, 3);
+    const core = spawnStructure(team, 'core', corePos(team).x, corePos(team).z, M.tower[2], 'core_' + col, 6.6, -1, 3);
     core.guard = { get alive() { return inner.every(t => t.alive); } };
     G.struct[col + 'Core'] = core; G.towers.push(core);
     const f = fountain(team), m = makeSprite(artTex('fountain'), 3.8 * artAspect('fountain'), 3.8, 1); setFrame(m, { cols: 1, rows: 1 }, 0, false); m.position.set(f.x, 0, f.z); if (team === RED) m.material.color.set(0xffb0b0);
@@ -1199,7 +1221,7 @@ function moveUnit(u, dx, dz, spd, dt, free) {
 }
 // ───── ทางเดินบอท: ตารางช่องละ 1 หน่วย (ขยายสิ่งกีดขวางเท่าตัวฮีโร่) › ทางตรงไม่ติด = เดินตรง, ติด = A* แล้วตัดมุมให้สั้น ─────
 let NAV = null;
-function navBuild() { const ox = -(FOUNT_X + 3), oz = -M.D, W = Math.ceil(-ox * 2) + 1, H = Math.ceil(M.D * 2) + 1, g = new Uint8Array(W * H);
+function navBuild() { const ox = -(M.XB || FOUNT_X + 3), oz = -M.D, W = Math.ceil(-ox * 2) + 1, H = Math.ceil(M.D * 2) + 1, g = new Uint8Array(W * H);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = ox + i, z = oz + j; let ok = walkable(x, z); if (ok) for (const o of G.obstacles) { const rr = o.st ? o.r + 0.6 : o.r + 0.95; if ((x - o.x) ** 2 + (z - o.z) ** 2 < rr * rr) { ok = false; break; } } g[j * W + i] = ok ? 1 : 0; }
   NAV = { ox, oz, W, H, g }; }
 function navCell(x, z) { const N = NAV, i = Math.round(x - N.ox), j = Math.round(z - N.oz); return i < 0 || j < 0 || i >= N.W || j >= N.H ? -1 : j * N.W + i; }
@@ -1245,7 +1267,7 @@ function collide(u) {
     if (d < m && d > 1e-4) { const p = (m - d) * 0.5; u.x += dx / d * p; u.z += dz / d * p; }
   }
   for (const o of G.obstacles) { const dx = u.x - o.x, dz = u.z - o.z, d = Math.hypot(dx, dz), m = o.r + u.r * 0.6; if (d < m && d > 1e-4 && !(o.st && o.st.kind === 'core' && o.st.team === u.team)) { const zz = Math.abs(dz) < 0.5 ? dz + (dz >= 0 ? 0.5 : -0.5) : dz, dd = Math.hypot(dx, zz); u.x = o.x + dx / dd * m; u.z = o.z + zz / dd * m; } }
-  if (u.kind !== 'neutral' && !walkable(u.x, u.z)) { if (walkable(ox, oz)) { u.x = ox; u.z = oz; } else { const f = fountain(u.team); moveUnit(u, f.x - u.x, -u.z, 6, 0.05, true); } }
+  if (u.kind !== 'neutral' && !walkable(u.x, u.z)) { if (walkable(ox, oz)) { u.x = ox; u.z = oz; } else { const f = fountain(u.team); moveUnit(u, f.x - u.x, f.z - u.z, 6, 0.05, true); } }
 }
 
 // ───────────────────────── AI ลูกน้อง / ป้อม ─────────────────────────
@@ -1304,11 +1326,11 @@ function heroUpdate(u, dt) {
     if (d.t <= 0) { u.dash = null; if (d.end) d.end(); } u.actor.play(d.roll ? 'run' : 'skill'); return; }
   if (u.player) playerControl(u, dt); else heroAI(u, dt);
   if (u.recall) { u.recall -= dt; if (u.player) $('#recI').style.width = (100 * (1 - u.recall / 4)) + '%'; if (Math.random() < 0.4) { const m = fxSprite(0x7ad8ff, 0.6); m.position.set(u.x + rnd(-0.8, 0.8), terrainH(u.x, u.z) + 0.2, u.z + rnd(-0.5, 0.5)); addFx({ m, life: 0.6, vx: 0, vy: 4, vz: 0, g: 0, s0: 0.6 }); }
-    if (u.recall <= 0) { u.recall = 0; u.x = f.x - Math.sign(f.x) * 3; u.z = (u.slot - 1) * 2; groundFx('circle', u.x, u.z, 4, 0x7ad8ff, 0.6, 1.4); Snd.play('@blink', 0.5, 1, u); if (u.player) $('#recall').classList.add('hidden'); } }
+    if (u.recall <= 0) { u.recall = 0; { const sp = spawnPt(u.team, u.slot, 2); u.x = sp.x; u.z = sp.z; } groundFx('circle', u.x, u.z, 4, 0x7ad8ff, 0.6, 1.4); Snd.play('@blink', 0.5, 1, u); if (u.player) $('#recall').classList.add('hidden'); } }
   // ฝุ่นตอนวิ่ง
   if (u.actor.cur === 'run' && (u.dustT = (u.dustT || 0) - dt) <= 0) { u.dustT = 0.24; pop('dust', u.x - u.face * 0.5, terrainH(u.x, u.z) + 0.35, u.z + 0.2, 1.3, 0xffffff, 0.45, { op: 0.4, grow: 1.6, rot: 0 }); }
 }
-function respawn(u) { const f = fountain(u.team); u.dead = 0; u.hp = u.maxHp; u.x = f.x - Math.sign(f.x) * 3; u.z = (u.slot - 1) * 2; u.actor.play('idle', true); groundFx('circle', u.x, u.z, 4.5, 0x9fffb0, 0.7, 1.3); u.mode = null; u.view = 'side'; u.stealth = 0; u.taunt = null; if (u.player) { $('#dead').classList.add('hidden'); closeModalIf('revive'); Snd.play('@respawn', 0.55); Vo.say('a_respawn', 1); } }
+function respawn(u) { const f = fountain(u.team); u.dead = 0; u.hp = u.maxHp; { const sp = spawnPt(u.team, u.slot, 2); u.x = sp.x; u.z = sp.z; } u.actor.play('idle', true); groundFx('circle', u.x, u.z, 4.5, 0x9fffb0, 0.7, 1.3); u.mode = null; u.view = 'side'; u.stealth = 0; u.taunt = null; if (u.player) { $('#dead').classList.add('hidden'); closeModalIf('revive'); Snd.play('@respawn', 0.55); Vo.say('a_respawn', 1); } }
 function startRecall(u) { if (u.dead || u.recall || dist(u, fountain(u.team)) < 7) return; u.recall = 4; if (u.player) $('#recall').classList.remove('hidden'); Snd.play('@recall', 0.45, 1, u); }
 function cancelRecall(u) { if (!u.recall) return; u.recall = 0; if (u.player) $('#recall').classList.add('hidden'); }
 
@@ -1438,7 +1460,7 @@ function aiDecide(u, D) {
   if (prey) useSkillsAI(u, D, prey, enemiesClose, true);
 }
 function retreat(u, enemiesClose) {
-  const f = fountain(u.team); u.goal = { x: f.x - Math.sign(f.x) * 3, z: 0 };
+  const f = fountain(u.team); u.goal = spawnPt(u.team, 1, 0);
   const chaser = enemiesClose.find(e => dist(e, u) < 6);
   if (chaser) { if (u.kit === 'marksman') castSkill(u, 1, norm(u.x - chaser.x, u.z - chaser.z)); if (u.kit === 'mage' || u.kit === 'tank' || u.kit === 'assassin') castSkill(u, 1); if (u.kit === 'fighter' && dist(chaser, u) < 4) castSkill(u, 1, norm(f.x - u.x, f.z - u.z)); if (u.prof.flash && u.hp / u.maxHp < 0.22) flash(u, norm(f.x - u.x, f.z - u.z)); }
   if (!enemiesClose.length && dist(u, f) > 26 && !u.recall) startRecall(u);
@@ -1661,7 +1683,7 @@ function syncBars() {
     if (!u.bar) continue; const show = u.alive && !(u.kind === 'hero' && u.dead) && !(u.kind === 'hero' && G.hero && u.team !== G.hero.team && hidden(u, G.hero));
     if (!show) { u.bar.style.display = 'none'; if (u.tag) u.tag.style.display = 'none'; continue; }
     let sx, sy, vis;
-    if (u.kind === 'hero' && u.actor?.mesh) { const m = u.actor.mesh; m.updateMatrixWorld(); V.set(0, u.actor.parts ? u.actor.parts.idle.h : (u.def.mon ? 5.1 : 4.1) * (u.def.scale || 1) * 0.8, 0).applyMatrix4(m.matrixWorld); [sx, sy, vis] = toScreen(V.x, V.y, V.z); sy -= 13; }   // เหนือหัวจริงของภาพ ไม่บังหน้า
+    if (u.kind === 'hero' && u.actor?.mesh) { const m = u.actor.mesh; m.updateMatrixWorld(); V.set(0, u.actor.parts ? u.actor.parts.idle.h : (u.def.mon ? HERO_H * (MON_VIS[u.def.id] || 1) : 4.1 * (u.def.scale || 1) * 0.8), 0).applyMatrix4(m.matrixWorld); [sx, sy, vis] = toScreen(V.x, V.y, V.z); sy -= 13; }   // เหนือหัวจริงของภาพ ไม่บังหน้า
     else [sx, sy, vis] = toScreen(u.x, terrainH(u.x, u.z) + (u.kind === 'minion' ? u.h * 1.25 + 0.5 : u.h + 0.6), u.z);
     if (!vis || sx < -80 || sx > innerWidth + 80 || sy < -40 || sy > innerHeight + 40) { u.bar.style.display = 'none'; if (u.tag) u.tag.style.display = 'none'; continue; }
     u.bar.style.display = ''; u.bar.style.transform = `translate(${sx | 0}px,${sy | 0}px) translate(-50%,0)`; u.barI.style.width = (100 * u.hp / u.maxHp) + '%';
@@ -1686,7 +1708,8 @@ const mini = $('#mini'), mctx = mini.getContext('2d');
 function drawMini() {
   const W = mini.width, H = mini.height, sx = x => (x + M.W) / (2 * M.W) * W, sz = z => (z + M.D) / (2 * M.D) * H;
   mctx.clearRect(0, 0, W, H); mctx.fillStyle = '#244d2c'; mctx.fillRect(0, 0, W, H);
-  mctx.fillStyle = 'rgba(58,200,232,.8)'; mctx.fillRect(sx(-6), 0, sx(6) - sx(-6), H);
+  if (M.diag) { mctx.strokeStyle = 'rgba(58,200,232,.8)'; mctx.lineWidth = 30; mctx.lineCap = 'butt'; mctx.beginPath(); mctx.moveTo(0, 0); mctx.lineTo(W, H); mctx.stroke(); }
+  else { mctx.fillStyle = 'rgba(58,200,232,.8)'; mctx.fillRect(sx(-6), 0, sx(6) - sx(-6), H); }
   mctx.strokeStyle = '#d8c49a'; mctx.lineWidth = M.team > 1 ? 9 : 26; mctx.lineCap = 'round'; for (const l of LANES) { mctx.beginPath(); l.pts.forEach((p, i) => i ? mctx.lineTo(sx(p.x), sz(p.z)) : mctx.moveTo(sx(p.x), sz(p.z))); mctx.stroke(); }
   const S = G.shrine; mctx.fillStyle = S.ready <= 0 ? '#ffd25a' : '#667'; mctx.beginPath(); mctx.arc(sx(S.x), sz(S.z), 6, 0, 7); mctx.fill();
   for (const u of G.units) { if (!u.alive || u.kind === 'hero') continue; mctx.fillStyle = u.team === BLUE ? '#4cd4ff' : u.team === RED ? '#ff5a5a' : u.type === 'dragon' ? '#ffd25a' : '#c08aff';
