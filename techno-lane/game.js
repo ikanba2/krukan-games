@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=fa905eb2';
+import { QUESTIONS } from './questions.js?v=e4eb9778';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -480,13 +480,14 @@ class Actor {
 }
 const POSES = ['idle', 'run', 'wind', 'strike', 'cast', 'hurt'], VIEW_POSES = ['front-idle', 'front-run', 'front-strike', 'back-idle', 'back-run', 'back-strike'];
 const VIEW_MAP = { idle: 'idle', run: 'run', wind: 'idle', strike: 'strike' };
-const RUN_FR = ['run-1', 'run-2', 'run-3', 'run-4', 'front-run-1', 'front-run-2', 'back-run-1', 'back-run-2'];   // จังหวะวิ่งสลับขา (มีเมื่อเจนภาพแล้ว)   // ท่าที่มีมุมหน้า/หลัง (ร่าย/โดนตี ใช้มุมข้าง)
+const RUN_FR = ['run-1', 'run-2', 'run-3', 'run-4', 'front-run-1', 'front-run-2', 'back-run-1', 'back-run-2'], DIAG_POSES = ['fdiag-idle', 'fdiag-run-1', 'fdiag-run-2', 'bdiag-idle', 'bdiag-run-1', 'bdiag-run-2'];   // จังหวะวิ่งสลับขา (มีเมื่อเจนภาพแล้ว)   // ท่าที่มีมุมหน้า/หลัง (ร่าย/โดนตี ใช้มุมข้าง)
 class PoseActor {
   constructor(key, height) {
     this.cur = null; this.t = 0; this.yo = 0; this.anims = { idle: 1, run: 1, attack: 1, skill: 1, buff: 1, hurt: 1, ko: 1, dash: 1 };
     const base = A.manifest[key + '-idle'], k = height / base[1]; this.parts = {};
-    for (const p of POSES.concat(VIEW_POSES, RUN_FR)) { const n = key + '-' + p; if (!A.art[n] && (VIEW_POSES.includes(p) || RUN_FR.includes(p))) continue; const m = A.manifest[n] || base, tex = A.art[n] || A.art[key + '-idle'], w = m[0] * k, h = m[1] * k, ax = m[2] ?? 0.5;
+    for (const p of POSES.concat(VIEW_POSES, RUN_FR, DIAG_POSES)) { const n = key + '-' + p; if (!A.art[n] && (VIEW_POSES.includes(p) || RUN_FR.includes(p) || DIAG_POSES.includes(p))) continue; const m = A.manifest[n] || base, tex = A.art[n] || A.art[key + '-idle'], w = m[0] * k, h = m[1] * k, ax = m[2] ?? 0.5;
       const geo = new THREE.PlaneGeometry(w, h); geo.translate((0.5 - ax) * w, h / 2, 0); this.parts[p] = { geo, tex, w, h, ax }; }
+    for (const v of ['fdiag', 'bdiag']) if (this.parts[v + '-run-1'] && !this.parts[v + '-run']) this.parts[v + '-run'] = this.parts[v + '-run-1'];   // ท่าเฉียงมีแต่เฟรมวิ่ง 1/2
     this.mesh = new THREE.Mesh(this.parts.idle.geo, new THREE.MeshBasicMaterial({ map: this.parts.idle.tex, transparent: true, alphaTest: 0.4, toneMapped: false })); this.mesh.material.shadowSide = THREE.DoubleSide;
     addCaster(this.mesh, this.parts.idle.tex);
     billboards.add(this.mesh); scene.add(this.mesh); this.show = 'idle';
@@ -1463,7 +1464,7 @@ function syncVisuals(dt) {
       const m = u.actor.mesh, dead = !!u.dead; m.position.set(u.x, gy + (u.actor.yo || 0), u.z); u.shadow.position.set(u.x, gy + 0.05, u.z); u.shadow.visible = !dead;
       if (u.hurtT && G.time > u.hurtT && u.actor.cur === 'hurt') { u.hurtT = 0; u.actor.play('idle'); }
       let vx = u.vx || 0, vz = u.vz || 0; const aimed = u.aimT > G.time - 0.45; if (aimed) { vx = u.aimX; vz = u.aimZ; }
-      if (aimed || Math.hypot(vx, vz) > 0.9) { const nv = vz < 0 && Math.abs(vx) < -vz * 1.25 ? 'back' : vz > 0 && Math.abs(vx) < vz * 0.8 ? 'front' : 'side'; if (nv !== u.view && G.time > (u.viewT || 0)) { u.view = nv; u.viewT = G.time + 0.14; } }
+      if (aimed || Math.hypot(vx, vz) > 0.9) { const r = Math.abs(vx) / Math.max(1e-6, Math.abs(vz)), nv = vz < 0 ? (r < 0.5 ? 'back' : r < 2.4 ? 'bdiag' : 'side') : vz > 0 ? (r < 0.4 ? 'front' : r < 2 ? 'fdiag' : 'side') : 'side';   /* 8 ทิศ: หน้า/หลัง/เฉียง/ข้าง */ if (nv !== u.view && G.time > (u.viewT || 0)) { u.view = nv; u.viewT = G.time + 0.14; } }
       const done = u.actor.update(dt, u.face, u.view);
       if (done && (u.actor.cur === 'attack' || u.actor.cur === 'skill' || u.actor.cur === 'buff') && !u.dash) u.actor.play('idle');
       const st = !dead && u.stealth > G.time, mine = G.hero && u.team === G.hero.team, bh = !dead && !st && !mine && G.hero && hidden(u, G.hero), inB = !dead && mine && u.bush >= 0;
