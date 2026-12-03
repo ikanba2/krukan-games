@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=637c8c51';
+import { QUESTIONS } from './questions.js?v=df4c349f';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -1683,8 +1683,26 @@ function goFull(on = true) { const d = document.documentElement; try {
   else if (!on && isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { } }
 function fsLabel() { const f = isFs(); $('#bFs').textContent = f ? '🗗' : '⛶'; $('#fsT').textContent = f ? '🗗 ออกจากเต็มจอ' : '⛶ เต็มจอ'; setTimeout(resize, 120); }
 ['fullscreenchange', 'webkitfullscreenchange'].forEach(e => document.addEventListener(e, fsLabel));
-if (!FS_OK) { $('#bFs').classList.add('hidden'); $('#fsT').classList.add('hidden'); }
-$('#bFs').onclick = () => goFull(!isFs()); $('#fsT').onclick = () => { Snd.init(); Snd.play('tap', 0.5); goFull(!isFs()); };
+const FRAMED = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
+const CAN_POP = FRAMED && !FS_OK && /^https?:$/.test(location.protocol);   // อยู่ในกรอบที่ไม่อนุญาตเต็มจอ › เปิดแท็บใหม่แทน (แบบ KG.popOut)
+const fsAct = () => { if (FS_OK) goFull(!isFs()); else if (CAN_POP) window.open(location.href.split('#')[0] + '#popout', 'krukan_game_popout'); };
+if (!FS_OK && !CAN_POP) { $('#bFs').classList.add('hidden'); $('#fsT').classList.add('hidden'); }
+$('#bFs').onclick = fsAct; $('#fsT').onclick = () => { Snd.init(); Snd.play('tap', 0.5); fsAct(); };
+(() => {   // ปุ่มเต็มจอลอย เหมือน KG.setupFsFab ของเกมอื่น
+  const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window, b = $('#fsFab'); let wasFs = false, left = false, pt = null;
+  ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach(ev => b.addEventListener(ev, e => e.stopPropagation()));
+  b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); b.classList.remove('pulse'); Snd.init(); Snd.play('tap', 0.5); fsAct(); });
+  const vis = id => { const e = $(id); return !!e && !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none'; };
+  const place = () => { const sy = $('#sys'), W = innerWidth, H = innerHeight, bw = b.offsetWidth || 64, bh = b.offsetHeight || 50;
+    if (vis('#game') && sy) { const r = sy.getBoundingClientRect(); b.style.left = Math.round(r.left - bw - 8) + 'px'; b.style.top = Math.round(r.top) + 'px'; }
+    else { b.style.left = Math.round(W - bw - 8) + 'px'; b.style.top = '8px'; } };
+  const sync = () => { const fs = isFs();
+    if (wasFs && !fs) { left = true; b.classList.add('pulse'); clearTimeout(pt); pt = setTimeout(() => b.classList.remove('pulse'), 7000); } else if (fs) b.classList.remove('pulse');
+    wasFs = fs;
+    const show = !!((TOUCH || left) && !fs && (FS_OK || CAN_POP) && !vis('#loading') && !vis('#vs') && !vis('#modal'));
+    b.classList.toggle('on', show); if (show) place(); };
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(e => document.addEventListener(e, sync)); addEventListener('resize', () => setTimeout(sync, 300)); setInterval(sync, 600); sync();
+})();
 const NOQ = () => G.cfg?.grade === -1;   // โหมดเล่นอย่างเดียว ไม่มีคำถาม
 function levelQuiz() { const h = G.hero; if (!h || !h.pending || G.paused || h.dead) return;
   if (![0, 1, 2].some(i => canUp(h, i))) return banner('สกิลถึงเพดานของเลเวลนี้แล้ว เก็บแต้มไว้อัปเลเวลถัดไป', '#ffd25a', 1600);
