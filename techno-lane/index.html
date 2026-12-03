@@ -52,6 +52,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04101f;font-family:Ka
 #bRec{right:72%;bottom:1%;width:15%;height:15%;background:#123;font-size:20px}
 #bLv{right:2%;bottom:76%;width:20%;height:20%;background:radial-gradient(circle at 40% 35%,#fff7c0,#ffc22a 60%,#b46a00);border-color:#fff;color:#3a2200;font-weight:800;font-size:15px;line-height:1.05;text-align:center}
 #bLv.hidden{display:none}
+#bAm{right:0;bottom:46%;width:14%;height:14%}#bAt{right:0;bottom:61.5%;width:14%;height:14%}.sk.mini{font-size:clamp(13px,2.2vw,20px);background:#10233f;border-width:2px;border-color:rgba(255,255,255,.55)}
+#pings{position:fixed;left:50%;top:74px;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto;z-index:3}#pings button{font-family:inherit;font-weight:800;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(8,24,48,.72);color:#dff2ff;cursor:pointer;white-space:nowrap}#pings button:active{background:#2a78c8}
+#qBuy{position:fixed;left:10px;top:134px;display:flex;align-items:center;gap:6px;pointer-events:auto;padding:4px 10px 4px 5px;border-radius:12px;border:1px solid var(--gold);background:rgba(60,40,0,.88);color:#ffe9a8;font-family:inherit;font-weight:800;font-size:12px;line-height:1.2;text-align:left;cursor:pointer;animation:rdy 1.2s ease-in-out infinite}#qBuy.hidden{display:none}#qBuy.far{opacity:.7;animation:none;border-color:#998}#qBuy .ii{width:30px;height:30px;flex:none}
+@media (max-height:500px){#qBuy{left:8px;top:92px;font-size:10.5px;padding:2px 7px 2px 3px}#qBuy .ii{width:22px;height:22px}#pings{top:60px}#pings button{font-size:10.5px;padding:2px 7px}}
 /* ลากเล็งสกิล: วงจอยรอบนิ้ว + ช่องยกเลิก */
 #aimX{position:absolute;right:68%;bottom:62%;width:22%;height:22%;border-radius:50%;display:grid;place-items:center;align-content:center;background:rgba(60,8,12,.78);border:2px solid #ff7a7a;color:#ffd0d0;font-weight:800;font-size:12px;line-height:1.1;text-align:center;pointer-events:none}
 #aimX b{font-size:22px;line-height:1}
@@ -243,9 +247,12 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
   <div id="banner"></div>
   <div id="announce"></div>
   <div id="cutin"></div>
+  <div id="pings"><button data-p="gather">📣 รวมพล</button><button data-p="attack">⚔ บุก</button><button data-p="retreat">🛡 ถอย</button></div>
+  <button id="qBuy" class="hidden"></button>
   <div id="pad"><div id="knob"></div></div>
   <div id="btns">
     <div class="sk" id="bAtk"><span class="key">J</span></div>
+    <div class="sk mini" id="bAm" title="ตีลูกน้อง">👾</div><div class="sk mini" id="bAt" title="ตีป้อม">🏰</div>
     <div class="sk" id="bS1"><div class="cd"></div><span class="key">K</span><div class="rk"></div></div>
     <div class="sk" id="bS2"><div class="cd"></div><span class="key">L</span><div class="rk"></div></div>
     <div class="sk" id="bS3"><div class="cd"></div><span class="key">I</span><div class="rk"></div></div>
@@ -274,6 +281,6 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
 <div id="vs" class="hidden"></div>
 <button id="fsFab" type="button" aria-label="เล่นเต็มจอ" title="เล่นเต็มจอ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Fullscreen</span></button>
 <div id="loading">กำลังโหลด...</div>
-<script type="module" src="game.js?v=8d798f56"></script>
+<script type="module" src="game.js?v=3d2d7a20"></script>
 </body>
 </html>
