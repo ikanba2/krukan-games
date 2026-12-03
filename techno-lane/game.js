@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=0e2c2c0a';
+import { QUESTIONS } from './questions.js?v=e71ee600';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -278,7 +278,7 @@ function fallbackArt(name) {
 }
 function skIconPos(id, slot) {   // ตำแหน่งไอคอนสกิลของฮีโร่ id ใน skicons.webp (manifest: [กว้าง, สูง, 'ลำดับฮีโร่'])
   const L = A.manifest.skicons; if (!L) return null; const i = String(L[2]).split(',').indexOf(id); if (i < 0) return null;
-  const n = i * 4 + slot, rows = Math.round(L[1] / 192); return { img: `url(${ART}skicons.webp)`, size: `800% ${rows * 100}%`, pos: `${(n % 8) * 100 / 7}% ${Math.floor(n / 8) * 100 / (rows - 1)}%` }; }
+  const n = i * 4 + slot, rows = Math.round(L[1] / 192); return { img: `url(${ART}skicons.webp?r=${rows})`, size: `800% ${rows * 100}%`, pos: `${(n % 8) * 100 / 7}% ${Math.floor(n / 8) * 100 / (rows - 1)}%` }; }
 function skIcon(el, id, slot) { const q = skIconPos(id, slot); if (!q) return false; el.style.backgroundImage = q.img; el.style.backgroundSize = q.size; el.style.backgroundPosition = q.pos; return true; }
 function skIconHtml(id, slot) { const q = skIconPos(id, slot); return q ? `<i class="ski" style="background-image:${q.img};background-size:${q.size};background-position:${q.pos}"></i>` : ''; }
 function artTex(name) { return A.art[name] || (A.art[name] = fallbackArt(name)); }
@@ -2083,7 +2083,7 @@ const cfg0 = { hero: save.get('hero', 'sword'), grade: save.get('grade', 0), dif
 function titleScreen() {
   LD.end(); $('#title').classList.remove('hidden');
   if (!ROSTER.includes(cfg0.hero)) cfg0.hero = ROSTER[0];
-  const hs = $('#heroes'); hs.innerHTML = ROSTER.map(k => { const h = HEROES[k]; return `<div class="hc ${k === cfg0.hero ? 'sel' : ''}" data-k="${k}" data-kit="${h.kit}"><img src="${SAGA}portraits/${h.por}.webp" alt="" loading="lazy"><div class="n" style="color:${h.css}">${h.short}</div><div class="r">${KIT_ROLE[h.kit]}</div></div>`; }).join('');
+  const hs = $('#heroes'); hs.innerHTML = ROSTER.map(k => { const h = HEROES[k]; return `<div class="hc ${k === cfg0.hero ? 'sel' : ''}" data-k="${k}" data-kit="${h.kit}"><img src="${SAGA}portraits/${h.por}.webp" alt=""><div class="n" style="color:${h.css}">${h.short}</div><div class="r">${KIT_ROLE[h.kit]}</div></div>`; }).join('');
   const feat = k => { const h = HEROES[k], img = $('#fImg'); img.src = `${SAGA}portraits/${h.por}.webp`;   /* ภาพครึ่งตัวเหมือนกันทุกตัว */ img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
     $('#fKit').textContent = KIT_ROLE[h.kit]; $('#fName').textContent = h.name; $('#fName').style.color = h.css; $('#fRole').textContent = h.role; $('#fSk').innerHTML = h.sk.map((n, i) => '<div>' + skIconHtml(h.id, i) + '<b>' + (i === 2 ? '★ ' : '') + n + '</b> ' + skDesc(h, i) + '</div>').join(''); };
   feat(cfg0.hero);
