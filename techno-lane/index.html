@@ -289,6 +289,36 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
 #title #tSide .row #start{flex:1 1 100%;font-size:clamp(17px,5.2vh,24px);padding:clamp(5px,1.9vh,12px) 10px}#title #tSide .row .btn{flex:1;padding:clamp(4px,1.3vh,9px) 6px;font-size:clamp(12px,3.5vh,16px)}
 }
 @media (orientation:landscape) and (min-width:560px) and (min-height:600px){.feat .fs div{white-space:normal;margin-top:3px;line-height:1.35}}
+/* รอบ 33: หน้า VS การ์ดภาพครึ่งตัวเหมือนกันทุกตัว */
+#vs .vc{width:min(13vw,30vh)}#vs.one .vc{width:min(24vw,44vh)}
+#vs .vc img,#vs.one .vc img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 12%;border-radius:14px;border:2px solid var(--c);box-shadow:0 0 18px -2px var(--c),0 10px 20px rgba(0,0,0,.55);filter:none;background:#0b1a33}
+#vs .vsS.r .vc img{transform:none}
+#vs .vg{left:-6%;right:-6%;bottom:14%;height:70%;opacity:.5}
+#vs .vn{margin-top:6px}
+/* รอบ 33: หน้าเลือกตัวละคร */
+[data-kit=fighter],#kits [data-k=fighter]{--k:#ff9a3a}[data-kit=marksman],#kits [data-k=marksman]{--k:#5fe08a}[data-kit=mage],#kits [data-k=mage]{--k:#c58aff}[data-kit=assassin],#kits [data-k=assassin]{--k:#ff5a7a}[data-kit=tank],#kits [data-k=tank]{--k:#5ab8ff}
+@media (orientation:landscape) and (min-width:560px){.feat img{object-fit:cover;object-position:50% 10%}}
+.kd{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--k,#ffd25a);box-shadow:0 0 6px var(--k,#ffd25a);margin-right:.4em;vertical-align:.05em}
+#kits .chip[data-k=all] .kd{display:none}
+.hc{border-color:color-mix(in srgb,var(--c,#2d5aa0) 55%,#10244a);background:linear-gradient(#16335f,#081730);transition:transform .15s,box-shadow .15s,filter .15s}
+.hc .kd{position:absolute;left:5px;top:5px;z-index:2;margin:0;width:9px;height:9px;border:1.5px solid rgba(3,10,26,.85)}
+.hc:not(.sel){filter:saturate(.92) brightness(.92)}.hc:hover{filter:none}
+.hc.sel{border-color:#fff3b0;filter:none;box-shadow:inset 0 0 0 1px #fff3b0,0 0 14px var(--c,#ffd25a),0 0 4px #fff3b0}
+.hc.sel .n{background:linear-gradient(transparent,color-mix(in srgb,var(--c,#ffd25a) 45%,#030a1a) 62%)}
+.feat{border-color:color-mix(in srgb,var(--c,#2d5aa0) 60%,#10244a);background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--c,#ffd25a) 42%,transparent),transparent 62%),linear-gradient(#15335f,#061228);box-shadow:0 0 22px -6px var(--c,#2d5aa0),inset 0 0 0 1px rgba(255,255,255,.06)}
+.feat img{border-radius:12px;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.feat .fk{background:var(--k,var(--gold));color:#07142c;box-shadow:0 0 10px -2px var(--k,var(--gold))}
+.feat .fn{text-shadow:0 2px 0 rgba(0,0,0,.6),0 0 14px color-mix(in srgb,var(--c,#fff) 60%,transparent)}
+#fSt{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;margin-top:4px;text-align:left}
+#fSt span{display:flex;align-items:center;gap:4px;min-width:0}#fSt em{font-style:normal;font-size:clamp(8.5px,2.4vh,11px);color:#bfe0ff;white-space:nowrap;flex:none;width:4.6em}
+#fSt i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}#fSt i b{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--c,#ffd25a) 70%,#fff),var(--c,#ffd25a))}
+@media (orientation:landscape) and (min-width:560px){
+.pickR{padding:6px 6px 4px;border-radius:14px;background:rgba(6,18,40,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+#tSide{box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 0 18px rgba(0,0,0,.35)}
+#title .logo{filter:drop-shadow(0 3px 0 #3a1a00) drop-shadow(0 0 14px rgba(255,170,40,.45))}
+#kits .chip.sel{box-shadow:0 0 10px -2px var(--gold)}
+}
+@media (max-height:420px){#fSt{grid-template-columns:1fr 1fr;gap:1px 6px;margin-top:2px}#fSt em{width:auto;max-width:3.6em;overflow:hidden}.feat .fr{display:none}}
 </style>
 </head>
 <body>
@@ -345,6 +375,6 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
 <button id="fsFab" type="button" aria-label="เล่นเต็มจอ" title="เล่นเต็มจอ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Fullscreen</span></button>
 <div id="loading"><div class="ldBox"><div class="ldLogo">ศึกเลนเทคโน</div><div class="ldSub">TECHNO LANE</div><div class="ldBar"><i id="ldI"></i></div><div class="ldRow"><span id="ldT">กำลังโหลด</span><b id="ldP">0%</b></div><div class="ldTip" id="ldTip"></div></div></div>
 <div id="rot"><div class="rotPh"></div><b>หมุนเครื่องเป็นแนวนอน</b><span>เกมนี้ออกแบบให้เล่นบนจอแนวนอน</span><button class="btn gold" id="rotFs">⛶ เต็มจอแนวนอน</button></div>
-<script type="module" src="game.js?v=50743f55"></script>
+<script type="module" src="game.js?v=44e14ef5"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=50743f55';
+import { QUESTIONS } from './questions.js?v=44e14ef5';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -2093,9 +2093,12 @@ const cfg0 = { hero: save.get('hero', 'sword'), grade: save.get('grade', 0), dif
 function titleScreen() {
   LD.end(); $('#title').classList.remove('hidden');
   if (!ROSTER.includes(cfg0.hero)) cfg0.hero = ROSTER[0];
-  const hs = $('#heroes'); hs.innerHTML = ROSTER.map(k => { const h = HEROES[k]; return `<div class="hc ${k === cfg0.hero ? 'sel' : ''}" data-k="${k}" data-kit="${h.kit}"><img src="${SAGA}portraits/${h.por}.webp" alt=""><div class="n" style="color:${h.css}">${h.short}</div><div class="r">${KIT_ROLE[h.kit]}</div></div>`; }).join('');
+  const hs = $('#heroes'); hs.innerHTML = ROSTER.map(k => { const h = HEROES[k]; return `<div class="hc ${k === cfg0.hero ? 'sel' : ''}" data-k="${k}" data-kit="${h.kit}" style="--c:${h.css}"><i class="kd"></i><img src="${SAGA}portraits/${h.por}.webp" alt=""><div class="n" style="color:${h.css}">${h.short}</div><div class="r">${KIT_ROLE[h.kit]}</div></div>`; }).join('');
   const feat = k => { const h = HEROES[k], img = $('#fImg'); img.src = `${SAGA}portraits/${h.por}.webp`;   /* ภาพครึ่งตัวเหมือนกันทุกตัว */ img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
-    $('#fKit').textContent = KIT_ROLE[h.kit]; $('#fName').textContent = h.name; $('#fName').style.color = h.css; $('#fRole').textContent = h.role; $('#fSk').innerHTML = h.sk.map((n, i) => '<div>' + skIconHtml(h.id, i) + '<b>' + (i === 2 ? '★ ' : '') + n + '</b> ' + skDesc(h, i) + '</div>').join(''); };
+    $('#fKit').textContent = KIT_ROLE[h.kit]; $('#fName').textContent = h.name; $('#fName').style.color = h.css; $('#fRole').textContent = h.role; $('#feat').style.setProperty('--c', h.css); $('#feat').dataset.kit = h.kit;
+    { const b = h.base, st = [['พลังชีวิต', (b.hp - 600) / 700], ['พลังโจมตี', (b.atk - 40) / 30], ['ระยะโจมตี', (b.range - 2) / 7.5], ['ความเร็ว', (b.speed - 5) / 1.6]]; let e = $('#fSt'); if (!e) { e = document.createElement('div'); e.id = 'fSt'; $('#fSk').before(e); }
+      e.innerHTML = st.map(([n, v]) => `<span><em>${n}</em><i><b style="width:${Math.round(clamp(v, 0.12, 1) * 100)}%"></b></i></span>`).join(''); }
+    $('#fSk').innerHTML = h.sk.map((n, i) => '<div>' + skIconHtml(h.id, i) + '<b>' + (i === 2 ? '★ ' : '') + n + '</b> ' + skDesc(h, i) + '</div>').join(''); };
   feat(cfg0.hero);
   // จัดการ์ดให้พอดีช่อง: เลือกจำนวนคอลัมน์ที่ทำให้การ์ดใหญ่ที่สุดโดยไม่ต้องเลื่อน
   const fitH = () => { const n = hs.querySelectorAll('.hc:not(.off)').length, W = hs.clientWidth - 8, H = hs.clientHeight - 8, g = 5; if (!n || W < 60 || H < 60) return; let bc = 1, bw = 0;
@@ -2103,7 +2106,7 @@ function titleScreen() {
     hs.style.setProperty('--hc', bc); hs.style.setProperty('--hw', Math.floor(bw) + 'px'); hs.style.setProperty('--hh', Math.floor(bw / 0.84) + 'px'); };
   if (window.ResizeObserver) new ResizeObserver(fitH).observe(hs); addEventListener('resize', fitH); fitH();
   hs.querySelectorAll('.hc').forEach(c => c.onclick = () => { cfg0.hero = c.dataset.k; pickLine(c.dataset.k); hs.querySelectorAll('.hc').forEach(x => x.classList.toggle('sel', x === c)); feat(c.dataset.k); Snd.init(); Snd.play('tap', 0.5); });
-  const kits = $('#kits'), KF = { all: 'ทั้งหมด', ...KIT_ROLE }; kits.innerHTML = Object.entries(KF).map(([k, v]) => `<button class="chip ${k === 'all' ? 'sel' : ''}" data-k="${k}">${v}</button>`).join('');
+  const kits = $('#kits'), KF = { all: 'ทั้งหมด', ...KIT_ROLE }; kits.innerHTML = Object.entries(KF).map(([k, v]) => `<button class="chip ${k === 'all' ? 'sel' : ''}" data-k="${k}"><i class="kd"></i>${v}</button>`).join('');
   kits.querySelectorAll('.chip').forEach(c => c.onclick = () => { kits.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === c)); hs.querySelectorAll('.hc').forEach(x => x.classList.toggle('off', c.dataset.k !== 'all' && x.dataset.kit !== c.dataset.k)); fitH(); Snd.init(); Snd.play('tap', 0.4); });
   const chips = (el, obj, key, lab) => { el.innerHTML = Object.entries(obj).map(([k, v]) => `<button class="chip ${String(k) === String(cfg0[key]) ? 'sel' : ''}" data-k="${k}">${lab(v)}</button>`).join(''); el.querySelectorAll('.chip').forEach(c => c.onclick = () => { cfg0[key] = key === 'grade' ? +c.dataset.k : c.dataset.k; el.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === c)); Snd.init(); Snd.play('tap', 0.5); }); };
   chips($('#modes'), MAPS, 'mode', v => v.name); chips($('#grades'), { 4: 'ป.4', 5: 'ป.5', 6: 'ป.6', 0: 'รวม', '-1': '🚫 ไม่มีคำถาม' }, 'grade', v => v); chips($('#diffs'), DIFF, 'diffKey', v => v.name);
@@ -2118,7 +2121,7 @@ function pickTeams(heroKey) {   // สุ่มเพื่อน/ศัตร�
 }
 function showVS(T) {   // ฉาก VS: ทีมฟ้า (ทีมเรา) ปะทะ ทีมแดง ก่อนเริ่มแมตช์
   const el = $('#vs'), big = T.blue.length === 1;
-  const img = d => A.manifest[d.pose + '-idle'] ? ART + d.pose + '-idle.webp' : `${SAGA}portraits/${d.por}.webp`;
+  const img = d => `${SAGA}portraits/${d.por}.webp`;   // ภาพครึ่งตัวเหมือนกันทุกตัว
   const card = (d, i, red) => `<div class="vc${!red && i === 0 ? ' me' : ''}" style="--c:${d.css};--i:${i}"><div class="vg"></div><img src="${img(d)}" alt="">` +
     `<div class="vn"><b style="color:${d.css}">${d.short || d.name}</b><small>${KIT_ROLE[d.kit]}${!red && i === 0 ? ' · คุณ' : ''}</small></div></div>`;
   el.className = big ? 'one' : '';
