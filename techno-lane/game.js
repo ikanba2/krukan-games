@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=8425704f';
+import { QUESTIONS } from './questions.js?v=7628debb';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -205,9 +205,24 @@ async function setupPost() {   // แสงเรือง (bloom) โหลด�
     bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.55, 0.5, 0.86); composer.addPass(bloomPass); composer.addPass(new OutputPass()); resize();
   } catch (e) { composer = null; }
 }
+const LD_TIPS = ['ลากปุ่มสกิลค้างเพื่อเล็ง ปล่อยนิ้วเพื่อใช้สกิล', 'อย่าเข้าใต้ป้อมศัตรูถ้าไม่มีลูกน้องของเรานำหน้า', 'แตะตัวศัตรูเพื่อล็อกเป้า แตะพื้นว่างเพื่อปลดล็อก', 'ตอบคำถามถูกติดกัน 3 ข้อขึ้นไปได้โบนัส', 'กดแผนที่เล็กค้างไว้เพื่อดูจุดอื่นของสนาม', 'ล้มมังกรกลไกกลางแม่น้ำ ได้ลูกน้องแกร่ง 2 ระลอก', 'เลือดน้อยให้กดกลับฐาน แล้วซื้อของก่อนออกมาใหม่', 'หลบวงแดงบนพื้น นั่นคือจุดที่สกิลศัตรูจะลง'];
+const LD = {   // ฉากโหลด: นับงานที่ต้องโหลดจริง (ภาพ เสียง รูปหน้า) แล้วโชว์เป็น %
+  n: 0, d: 0, on: false, shown: 0,
+  start(txt) { this.n = this.d = this.shown = 0; this.on = true; $('#loading').classList.remove('hidden'); $('#ldT').textContent = txt; $('#ldTip').textContent = 'เคล็ดลับ: ' + LD_TIPS[Math.floor(Math.random() * LD_TIPS.length)]; this.draw(); },
+  text(t) { $('#ldT').textContent = t; },
+  add(p) { if (!this.on) return p; this.n++; return Promise.resolve(p).finally(() => { this.d++; this.draw(); }); },
+  draw(v) { const p = v ?? (this.n ? Math.min(99, Math.round(this.d / this.n * 100)) : 0); if (p > this.shown) this.shown = p; $('#ldI').style.width = this.shown + '%'; $('#ldP').textContent = this.shown + '%'; },
+  end() { this.on = false; this.draw(100); $('#loading').classList.add('hidden'); },
+};
+const preImg = src => new Promise(r => { const i = new Image(); i.onload = i.onerror = () => r(); i.src = src; });
+async function warmGpu() {   // อัปโหลดเท็กซ์เจอร์ + คอมไพล์เชดเดอร์ตั้งแต่ฉากโหลด ไม่ให้กระตุกตอนภาพโผล่ครั้งแรกกลางไฟต์
+  try { const ts = [...Object.values(A.art), ...Object.values(A.sheets).map(s => s.tex)].filter(t => t && t.isTexture); let k = 0;
+    for (const t of ts) { renderer.initTexture(t); if (++k % 10 === 0) { LD.draw(Math.min(99, 90 + Math.round(k / ts.length * 9))); await new Promise(r => setTimeout(r, 0)); } }
+    renderer.compile(scene, camera); } catch (e) { console.warn('warmGpu', e); }
+}
 const loader = new THREE.TextureLoader();
 const texCache = {};
-function loadTex(url) { if (texCache[url]) return texCache[url]; texCache[url] = new Promise(res => loader.load(url, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; res(t); }, undefined, () => res(null))); return texCache[url]; }
+function loadTex(url) { if (texCache[url]) return texCache[url]; texCache[url] = LD.add(new Promise(res => loader.load(url, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; res(t); }, undefined, () => res(null)))); return texCache[url]; }
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 const GLOW = canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.35, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
 const SHADOW = canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,.62)'); r.addColorStop(0.6, 'rgba(0,0,0,.3)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
@@ -1848,6 +1863,9 @@ const FRAMED = (() => { try { return window.top !== window.self; } catch (e) { r
 const CAN_POP = FRAMED && !FS_OK && /^https?:$/.test(location.protocol);   // อยู่ในกรอบที่ไม่อนุญาตเต็มจอ › เปิดแท็บใหม่แทน (แบบ KG.popOut)
 const fsAct = () => { if (FS_OK) goFull(!isFs()); else if (CAN_POP) window.open(location.href.split('#')[0] + '#popout', 'krukan_game_popout'); };
 if (!FS_OK && !CAN_POP) { $('#bFs').classList.add('hidden'); $('#fsT').classList.add('hidden'); }
+// มือถือแนวนอนเป็นหลัก: ถือแนวตั้ง › ป้ายให้หมุนเครื่อง (CSS โชว์เอง) เกมพักให้ · ปุ่มเต็มจอจะล็อกแนวนอนให้ในเครื่องที่รองรับ
+{ const PORT = matchMedia('(orientation:portrait) and (pointer:coarse)'), rf = $('#rotFs'); if (!FS_OK && !CAN_POP) rf.classList.add('hidden'); rf.onclick = () => { Snd.init(); fsAct(); };
+  PORT.addEventListener?.('change', e => { if (e.matches && G.hero && !G.paused && !G.over) pauseMenu(); }); }
 $('#bFs').onclick = fsAct; $('#fsT').onclick = () => { Snd.init(); Snd.play('tap', 0.5); fsAct(); };
 (() => {   // ปุ่มเต็มจอลอย เหมือน KG.setupFsFab ของเกมอื่น
   const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window, b = $('#fsFab'); let wasFs = false, left = false, pt = null;
@@ -1904,7 +1922,7 @@ function howToHtml() { return `<b>เป้าหมาย</b> ทำลาย�
 // ───────────────────────── หน้าแรก / เริ่มเกม ─────────────────────────
 const cfg0 = { hero: save.get('hero', 'sword'), grade: save.get('grade', 0), diffKey: save.get('diff', 'easy'), mode: save.get('mode', 'lane1') };
 function titleScreen() {
-  $('#loading').classList.add('hidden'); $('#title').classList.remove('hidden');
+  LD.end(); $('#title').classList.remove('hidden');
   if (!ROSTER.includes(cfg0.hero)) cfg0.hero = ROSTER[0];
   const hs = $('#heroes'); hs.innerHTML = ROSTER.map(k => { const h = HEROES[k]; return `<div class="hc ${k === cfg0.hero ? 'sel' : ''}" data-k="${k}" data-kit="${h.kit}"><img src="${SAGA}portraits/${h.por}.webp" alt="" loading="lazy"><div class="n" style="color:${h.css}">${h.short}</div><div class="r">${KIT_ROLE[h.kit]}</div></div>`; }).join('');
   const feat = k => { const h = HEROES[k], img = $('#fImg'); img.src = A.manifest[h.pose + '-idle'] ? ART + h.pose + '-idle.webp' : `${SAGA}portraits/${h.por}.webp`; img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
@@ -1941,13 +1959,15 @@ function showVS(T) {   // ฉาก VS: ทีมฟ้า (ทีมเรา) 
 async function startMatch() {
   const heroKey = cfg0.hero; save.set('hero', heroKey); save.set('grade', cfg0.grade); save.set('diff', cfg0.diffKey); save.set('mode', cfg0.mode);
   if (G.hero) resetMatch();
-  $('#title').classList.add('hidden'); $('#loading').classList.remove('hidden'); $('#loading').textContent = 'กำลังสร้างสนามรบ...';
+  $('#title').classList.add('hidden'); LD.start('กำลังสร้างสนามรบ'); Snd.init();
   M = MAPS[cfg0.mode] || MAPS.lane1;
   G.cfg = { mode: cfg0.mode, hero: heroKey, grade: cfg0.grade, diffKey: cfg0.diffKey, diff: DIFF[cfg0.diffKey], diffK: { tower: cfg0.diffKey === 'easy' ? 0.7 : 1 } };
   await new Promise(r => setTimeout(r, 30));
   clearWorld(); await buildMap();
   const T = pickTeams(heroKey), needS = d => d.pose && A.manifest[d.pose + '-idle'] ? [] : Object.values(d.sheets || {});
-  await Promise.all([loadSheets([...T.blue, ...T.red].flatMap(needS)), loadHeroArt([...T.blue, ...T.red])]);
+  LD.text('กำลังโหลดฮีโร่และเสียง');
+  const sndAll = Promise.all([...Object.values(Snd.wait), ...[...T.blue, ...T.red].map(d => Snd.load('@vo/u_' + d.id))].map(p => LD.add(p)));   // เสียงทั้งชุด (รอไม่เกิน 9 วินาที เน็ตช้าก็เข้าเกมได้)
+  await Promise.all([loadSheets([...T.blue, ...T.red].flatMap(needS)), loadHeroArt([...T.blue, ...T.red]), ...[...T.blue, ...T.red].map(d => LD.add(preImg(`${SAGA}portraits/${d.por}.webp`))), Promise.race([sndAll, new Promise(r => setTimeout(r, 9000))])]);
   G.dying = [];
   buildBases();
   // ผู้เล่นเลนกลาง (3 เลน) · บอทเพื่อนเลนบน/ล่าง · บอทศัตรูคนละเลน
@@ -1963,7 +1983,8 @@ async function startMatch() {
   const ro = $('#roster'); ro.innerHTML = [BLUE, RED].map(t => `<div class="side ${t ? 'r' : 'b'}">${G.heroes.filter(h => h.team === t).map(h => `<div class="ri" data-id="${h.id}"><img src="${SAGA}portraits/${h.def.por}.webp" alt=""><i></i><em></em></div>`).join('')}</div>`).join('');
   for (const h of G.heroes) h.rost = ro.querySelector(`[data-id="${h.id}"]`);
   ro.classList.toggle('hidden', M.team === 1);
-  $('#loading').classList.add('hidden'); $('#game').classList.remove('hidden');
+  LD.text('กำลังเตรียมฉาก'); await warmGpu();
+  LD.end(); $('#game').classList.remove('hidden');
   camera.position.set(G.hero.x, 0, 0).add(CAM_OFF);
   applyQuality(); setupPost();
   G.paused = true; await showVS(T);
@@ -1983,7 +2004,7 @@ function resetMatch() {   // ล้างแมตช์ในหน้าเด
   input.mx = input.mz = 0; input.atk = false; input.atkT = 0; input.atkMode = null; input.skQ = null; G.lock = null; G.ping = null; G.camPeek = null; input.keys.clear(); resetG(); clearWorld();
 }
 let switching = false;
-async function goHome() { if (switching) return; switching = true; try { resetMatch(); $('#loading').classList.remove('hidden'); $('#loading').textContent = 'กำลังกลับหน้าแรก...'; await new Promise(r => setTimeout(r, 20)); M = MAPS[cfg0.mode] || MAPS.lane1; await buildMap(); titleScreen(); } finally { switching = false; } }
+async function goHome() { if (switching) return; switching = true; try { resetMatch(); LD.start('กำลังกลับหน้าแรก'); await new Promise(r => setTimeout(r, 20)); M = MAPS[cfg0.mode] || MAPS.lane1; await buildMap(); titleScreen(); } finally { switching = false; } }
 async function playAgain() { if (switching) return; switching = true; try { await startMatch(); } finally { switching = false; } }
 function clearWorld() {   // ล้างฉากของเมนู (แผนที่ตัวอย่าง) ก่อนสร้างแผนที่จริง
   for (const m of [...billboards]) removeMesh(m); for (const b of [...blobs]) removeMesh(b);
@@ -1993,7 +2014,9 @@ function clearWorld() {   // ล้างฉากของเมนู (แผ�
 
 // ───────────────────────── เริ่มต้น ─────────────────────────
 (async () => {
+  LD.start('กำลังโหลดภาพและแผนที่');
   await loadArt(); M = MAPS[cfg0.mode] || MAPS.lane1; await buildMap();
+  LD.text('กำลังโหลดฮีโร่'); await Promise.race([Promise.all([...ROSTER.map(k => LD.add(preImg(`${SAGA}portraits/${HEROES[k].por}.webp`))), LD.add(preImg(ART + 'cover.webp')), LD.add(document.fonts?.ready || 0)]), new Promise(r => setTimeout(r, 7000))]);
   applyQuality(); requestAnimationFrame(frame);
   titleScreen();
   let again = false; try { again = sessionStorage.getItem('lane_again') === '1'; sessionStorage.removeItem('lane_again'); } catch (e) { }

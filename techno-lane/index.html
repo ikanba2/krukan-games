@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#04101f"><meta name="screen-orientation" content="landscape">
 <title>ศึกเลนเทคโน TECHNO LANE | KruKan.in.th</title>
 <meta property="og:image" content="art/cover.webp"><meta name="description" content="เกมฮีโร่สู้เลนเดียว เล่นคนเดียว ตอบคำถามวิทยาการคำนวณ ป.4–6 เพื่อเพิ่มพลัง">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -170,11 +171,43 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
 #roster .ri em{position:absolute;right:1px;top:0;font-style:normal;font-size:11px;font-weight:800;text-shadow:0 1px 2px #000}
 #roster .ri.dead img{filter:grayscale(1) brightness(.4)}#roster .ri.dead em{left:0;right:0;top:9px;text-align:center;font-size:16px;color:#ff8a8a}
 .sb{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}.sb th,.sb td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.12);text-align:left}.sb th{color:#ffd25a}
-#loading{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#04101f;font-size:20px}
+#loading{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:linear-gradient(rgba(2,10,28,.5),rgba(2,8,20,.9) 75%),#04101f url(art/cover.webp) center 92%/cover;pointer-events:auto}
+.ldBox{width:min(520px,78vw);text-align:center}
+.ldLogo{font-size:clamp(30px,7vmin,60px);font-weight:800;line-height:1.05;background:linear-gradient(#fff6c8,#ffc22a 50%,#ff7a1a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #3a1a00) drop-shadow(0 0 22px rgba(255,170,40,.5))}
+.ldSub{font-size:clamp(12px,2.6vmin,18px);letter-spacing:5px;color:#bfe6ff;margin-bottom:clamp(10px,4vmin,26px)}
+.ldBar{position:relative;height:14px;border-radius:999px;background:rgba(0,0,0,.55);box-shadow:inset 0 2px 6px rgba(0,0,0,.6),0 0 18px rgba(60,170,255,.25);overflow:hidden}
+.ldBar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(90deg,#2f9bff,#7fe6ff 60%,#fff6c8);box-shadow:0 0 14px #7fe6ff;transition:width .25s ease-out}
+.ldBar i::after{content:'';position:absolute;right:0;top:50%;width:22px;height:22px;margin:-11px -8px 0 0;border-radius:50%;background:radial-gradient(#fff,rgba(255,255,255,0) 65%);animation:ldSp .8s ease-in-out infinite alternate}
+@keyframes ldSp{from{transform:scale(.7);opacity:.6}to{transform:scale(1.25);opacity:1}}
+.ldRow{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;font-size:clamp(13px,2.8vmin,17px);color:#dff2ff;text-shadow:0 2px 3px #000}.ldRow b{font-size:1.25em;color:var(--gold)}
+.ldTip{margin-top:clamp(8px,3vmin,18px);font-size:clamp(12px,2.6vmin,15px);color:#ffe9a8;text-shadow:0 2px 3px #000;min-height:1.4em}
+#tSide{display:contents}
+#rot{display:none;position:fixed;inset:0;z-index:60;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:linear-gradient(rgba(2,10,28,.82),rgba(2,8,20,.96)),#04101f url(art/cover.webp) center/cover;pointer-events:auto}
+#rot b{font-size:26px;font-weight:800;color:var(--gold)}#rot span{font-size:15px;color:#bfe6ff}#rot .btn{margin-top:10px;font-size:18px}
+.rotPh{width:64px;height:112px;border-radius:14px;background:linear-gradient(#16386c,#0a1a38);box-shadow:0 0 0 3px #9fdcff,0 0 22px rgba(90,200,255,.6);margin-bottom:22px;animation:rotPh 2.2s ease-in-out infinite}
+@keyframes rotPh{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+/* เว้นรอยบาก/ขอบโค้งของมือถือแนวนอน */
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px)}
+#hud,#bShop,#qBuy,#pad,#itemBar{margin-left:var(--sl)}#mini,#sys,#btns{margin-right:var(--sr)}#pad,#btns{margin-bottom:var(--sb)}
 @media (max-height:520px){#title{justify-content:flex-start;gap:5px;padding:6px 12px}#title .logo{font-size:30px}#title .sub{display:none}.feat{padding:6px 8px}.feat img{height:112px}.feat .fn{font-size:17px}.feat .fr{font-size:12px}.feat .fs{display:none}.pickR{gap:5px}.heroes{grid-template-columns:repeat(7,minmax(0,56px));gap:5px}.hc{padding:3px;border-radius:10px}.hc img{border-radius:7px}.hc .n{font-size:10px}.hc .r{display:none}.chip{font-size:13px;padding:3px 10px}.opts b{font-size:13px}#start{font-size:19px;padding:7px 30px}}
 #fsT{text-align:center}
+/* มือถือแนวนอน (รูปแบบหลัก): หน้าเลือกฮีโร่ 3 คอลัมน์พอดีจอ ไม่ต้องเลื่อนทั้งหน้า */
+@media (max-height:520px) and (orientation:landscape) and (min-width:560px){
+#title{display:grid;grid-template-columns:minmax(140px,21vw) minmax(0,1fr) minmax(200px,28vw);grid-template-rows:auto minmax(0,1fr);gap:5px 10px;padding:6px max(10px,var(--sr)) 6px max(10px,var(--sl));overflow:hidden;align-items:stretch;justify-items:stretch}
+#title .logo{grid-column:1/3;grid-row:1;font-size:clamp(20px,6.5vh,28px);text-align:left;padding-left:4px}
+.pick{display:contents}
+.feat{grid-column:1;grid-row:2;width:auto;min-height:0;justify-content:center}.feat img{height:min(190px,46vh)}.feat .fs{display:block;font-size:11px}.feat .fs div{display:none}
+.pickR{grid-column:2;grid-row:2;min-height:0}
+#kits{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;flex:none;scrollbar-width:none}#kits .chip{flex:none}
+.heroes{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));padding:4px 3px 8px;scrollbar-width:thin}
+#tSide{display:flex;flex-direction:column;gap:5px;grid-column:3;grid-row:1/3;min-height:0;overflow-y:auto;touch-action:pan-y;padding:7px 8px 0;border-radius:14px;background:rgba(6,18,40,.62);box-shadow:0 0 18px rgba(0,0,0,.35)}
+#tSide .opts{justify-content:flex-start;gap:4px}#tSide .opts b{width:100%;font-size:12px;color:#9fd0ff;line-height:1.1}#tSide .opts>span{display:flex;flex-wrap:wrap;gap:4px}#tSide .chip{font-size:12px;padding:3px 9px}
+#title #tSide .row{position:sticky;bottom:0;margin:auto -8px 0;width:calc(100% + 16px);padding:6px 8px 7px;gap:5px;background:linear-gradient(rgba(6,18,40,0),rgba(6,18,40,.96) 30%)}
+#title #tSide .row #start{flex:1 1 100%;font-size:19px;padding:7px 10px}#title #tSide .row .btn{flex:1;padding:5px 6px;font-size:13px}
+}
 /* จอเตี้ย: ปุ่มเริ่มเกมติดขอบล่างเสมอ ไม่ต้องเลื่อนหา */
-@media (max-height:520px){#title>.row{position:sticky;bottom:-6px;margin:0 -12px;padding:6px 12px 8px;width:calc(100% + 24px);background:linear-gradient(rgba(4,16,31,0),rgba(4,16,31,.92) 35%);z-index:2}#title>.row .btn{padding:6px 14px;font-size:15px}#title>.row #start{font-size:18px;padding:6px 26px}}
+@media (max-height:520px){#title .row{position:sticky;bottom:-6px;margin:0 -12px;padding:6px 12px 8px;width:calc(100% + 24px);background:linear-gradient(rgba(4,16,31,0),rgba(4,16,31,.92) 35%);z-index:2}#title .row .btn{padding:6px 14px;font-size:15px}#title .row #start{font-size:18px;padding:6px 26px}}
 /* จอสัมผัส: ไม่ต้องโชว์ตัวอักษรปุ่มคีย์บอร์ด */
 @media (pointer:coarse){.sk .key{display:none}}
 /* มือถือแนวนอน (จอเตี้ย): ย่อแถบสถานะ แผนที่ จอย และปุ่มสกิลตามความสูงจอ ไม่ให้ทับกัน */
@@ -273,14 +306,17 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
     <div class="feat" id="feat"><img id="fImg" alt=""><div><div class="fk" id="fKit"></div><div class="fn" id="fName"></div><div class="fr" id="fRole"></div><div class="fs" id="fSk"></div></div></div>
     <div class="pickR"><div class="opts" id="kits"></div><div class="heroes" id="heroes"></div></div>
   </div>
+  <div id="tSide">
   <div class="opts"><b>โหมด</b><span id="modes"></span></div>
   <div class="opts"><b>ชุดคำถาม</b><span id="grades"></span></div>
   <div class="opts"><b>ความยาก</b><span id="diffs"></span></div>
   <div class="row"><button class="btn gold" id="start">▶ เริ่มเกม</button><button class="btn" id="howto">วิธีเล่น</button><button class="btn" id="fsT">⛶ เต็มจอ</button></div>
+  </div>
 </div>
 <div id="vs" class="hidden"></div>
 <button id="fsFab" type="button" aria-label="เล่นเต็มจอ" title="เล่นเต็มจอ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Fullscreen</span></button>
-<div id="loading">กำลังโหลด...</div>
-<script type="module" src="game.js?v=8425704f"></script>
+<div id="loading"><div class="ldBox"><div class="ldLogo">ศึกเลนเทคโน</div><div class="ldSub">TECHNO LANE</div><div class="ldBar"><i id="ldI"></i></div><div class="ldRow"><span id="ldT">กำลังโหลด</span><b id="ldP">0%</b></div><div class="ldTip" id="ldTip"></div></div></div>
+<div id="rot"><div class="rotPh"></div><b>หมุนเครื่องเป็นแนวนอน</b><span>เกมนี้ออกแบบให้เล่นบนจอแนวนอน</span><button class="btn gold" id="rotFs">⛶ เต็มจอแนวนอน</button></div>
+<script type="module" src="game.js?v=7628debb"></script>
 </body>
 </html>
