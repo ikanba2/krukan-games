@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=c734b1eb';
+import { QUESTIONS } from './questions.js?v=1022ae67';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -19,15 +19,15 @@ const save = { get(k, d) { try { const v = localStorage.getItem('krukan_lane_' +
 const rng = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(20261202);
 
 // ── ฮีโร่ 14 ตัว เล่นได้ทุกตัว (ภาพท่า art/hero-<id>-<ท่า>.webp + มุมหน้า/หลัง hero-<id>-front-*/back-*)
-const KIT_BASE = { fighter: { hp: 980, hpL: 100, atk: 60, atkL: 6, range: 2.7, aspd: 1, speed: 6.1 }, marksman: { hp: 800, hpL: 82, atk: 58, atkL: 6.3, range: 8.5, aspd: 1, speed: 6 }, mage: { hp: 760, hpL: 78, atk: 50, atkL: 5.4, range: 8, aspd: 0.95, speed: 6 },
-  assassin: { hp: 840, hpL: 86, atk: 66, atkL: 6.8, range: 2.4, aspd: 1.08, speed: 6.6 }, tank: { hp: 1300, hpL: 135, atk: 50, atkL: 5, range: 2.8, aspd: 0.9, speed: 5.9 } };
+const KIT_BASE = { fighter: { hp: 980, hpL: 100, atk: 60, atkL: 6, range: 3.3, aspd: 1, speed: 6.1 }, marksman: { hp: 800, hpL: 82, atk: 58, atkL: 6.3, range: 8.5, aspd: 1, speed: 6 }, mage: { hp: 760, hpL: 78, atk: 50, atkL: 5.4, range: 8, aspd: 0.95, speed: 6 },
+  assassin: { hp: 840, hpL: 86, atk: 66, atkL: 6.8, range: 3.0, aspd: 1.08, speed: 6.6 }, tank: { hp: 1300, hpL: 135, atk: 50, atkL: 5, range: 3.3, aspd: 0.9, speed: 5.9 } };
 const KIT_ICONS = { fighter: [0, 1, 2], marksman: [3, 4, 5], mage: [6, 7, 8], assassin: [16, 17, 18], tank: [19, 20, 21] };
 const KIT_ROLE = { fighter: 'นักสู้', marksman: 'มือปืน', mage: 'นักเวท', assassin: 'นักฆ่า', tank: 'แทงก์' };
 const KIT_SK = { fighter: ['ฟันพลัง', 'พุ่งจู่โจม', 'พายุใบมีด'], marksman: ['ยิงทะลวง', 'กลิ้งหลบ', 'ห่ากระสุน'], mage: ['ลูกพลังเวท', 'โล่พลัง', 'อุกกาบาต'], assassin: ['ฟันเงา', 'ล่องหน', 'ประหารเงา'], tank: ['ทุบพื้น', 'ป้อมเหล็ก', 'พุ่งชนแผ่นดินไหว'] };
 const H = (id, name, short, role, kit, color, css, sk, o = {}) => ({ id, name, short, role, kit, color, css, sk: sk || KIT_SK[kit], por: o.por || id, pose: 'hero-' + id, scale: o.scale || 1, fem: !!o.fem, base: Object.assign({}, KIT_BASE[kit], o.base || {}), icons: KIT_ICONS[kit], sheets: o.sheets || null });
 const HEROES = {
   sword: H('sword', 'เทคโน ดาบโฟตอน', 'ดาบโฟตอน', 'ฟันแรง ถึก บุกหน้า', 'fighter', 0xff8a2a, '#ff8a2a', ['ฟันคลื่นแสง', 'พุ่งดาบ', 'พายุดาบเพลิง'], { por: 'techno_sword', base: { hp: 1000, hpL: 105, atk: 64, atkL: 6.5, speed: 6.4 }, sheets: { move: 'V05-sword-move', act: 'V06-sword-action', run: 'R02-sword-run' } }),
-  spear: H('spear', 'เทคโน หอกสายฟ้า', 'หอกสายฟ้า', 'แทงไกลกว่าดาบ สายฟ้าแรง', 'fighter', 0x3de0ff, '#ffd23f', ['แทงสายฟ้า', 'พุ่งหอก', 'หอกฟ้าผ่า'], { por: 'techno_spear', base: { range: 3.4, atk: 62, speed: 6.3 } }),
+  spear: H('spear', 'เทคโน หอกสายฟ้า', 'หอกสายฟ้า', 'แทงไกลกว่าดาบ สายฟ้าแรง', 'fighter', 0x3de0ff, '#ffd23f', ['แทงสายฟ้า', 'พุ่งหอก', 'หอกฟ้าผ่า'], { por: 'techno_spear', base: { range: 3.9, atk: 62, speed: 6.3 } }),
   dagger: H('dagger', 'เทคโน มีดคู่', 'มีดคู่', 'เร็วมาก ลอบฟันจากเงา', 'assassin', 0x7fd8ff, '#7fd8ff', ['ฟันเงาน้ำแข็ง', 'ล่องหน', 'ประหารเงา'], { por: 'techno_dagger' }),
   gun: H('gun', 'เทคโน ปืนไรเฟิล', 'ปืนไรเฟิล', 'ยิงไกล ยิงไว', 'marksman', 0x3dff9a, '#3dff9a', ['กระสุนพลังสูง', 'กลิ้งหลบ', 'ฝนกระสุน'], { por: 'techno_gun', base: { hp: 800, hpL: 84, atk: 60, atkL: 6.6, range: 9, aspd: 1.05, speed: 6.2 }, sheets: { move: 'V09-gun-move', act: 'V10-gun-action', run: 'R04-gun-run' } }),
   akari: H('akari', 'อาการิ', 'อาการิ', 'เวทดวงดาว สกิลแรง มีโล่', 'mage', 0xffc83d, '#ffc83d', ['การ์ดดาว', 'แสงคุ้มครอง', 'พายุดาวตก'], { scale: 0.92, fem: true, base: { hp: 760, hpL: 80, atk: 52, atkL: 5.6, range: 8.5, speed: 6.2 }, sheets: { move: 'V17-akari-move', act: 'V18-akari-action', run: 'R08-akari-run' } }),
@@ -798,8 +798,8 @@ function basicAttack(u, t) {
     const emp = u.emp > G.time; if (emp) u.emp = 0; const crit = Math.random() < (u.kit === 'assassin' ? 0.26 : u.kit === 'fighter' ? 0.16 : 0.12) + (u.st?.crit || 0); const dmg = u.atk * (emp ? 1.8 : 1) * (crit ? 1.75 + (u.st?.critD || 0) : 1);
     if (ranged) { const col = u.def.color; later(() => { if (u.dead) return; const mz = muzzle(u, 'strike'); shot(u, t, { color: col, dmg, crit, basic: true, speed: 30, size: emp || crit ? 1.4 : 0.9, snd: 'hit2', big: emp || crit, from: mz }); if (mz) pop('spark', mz.x, mz.y, mz.z, 1.5, col, 0.15); else pop('spark', u.x + u.face * 1.2, terrainH(u.x, u.z) + 1.8, u.z, 1.3, col, 0.15); Snd.play(hs(u, 'atk', u.kit === 'mage' ? 'zap' : 'shot'), 0.45, 1, u); }, 120); }
     else later(() => { if (u.dead || isDead(t) || dist(u, t) > u.range + t.r + 1.2) return; damage(u, t, dmg, { big: emp || crit, crit, basic: true }); if (u.fire > G.time) { t.slow = G.time + 1.2; pop('fire', t.x, terrainH(t.x, t.z) + 1.4, t.z, 1.6, 0xffffff, 0.3); }
-      const d = norm(t.x - u.x, t.z - u.z); slashFx(u.x, u.z, d[0], d[1], 3.4, u.def.color); pop('impact', t.x, terrainH(t.x, t.z) + 1.5, t.z, 1.4, 0xffffff, 0.18); Snd.play(emp ? 'slice1' : 'hit1', 0.45, 1, u); }, 140);
-    if (!ranged) Snd.play(hs(u, 'atk', 'swing1'), 0.4, 1, u);
+      const d = norm(t.x - u.x, t.z - u.z), big = emp || crit, ty = terrainH(t.x, t.z); slashFx(u.x, u.z, d[0], d[1], u.range + 1.4, u.def.color, 0.28); if (big) { later(() => slashFx(u.x, u.z, d[0], -d[1], u.range + 2, 0xffffff, 0.3), 60); pop('shock', t.x, ty + 1.3, t.z, 2.6, u.def.color, 0.3); if (u.player) shake(0.35); } pop('impact', t.x - d[0] * 0.3, ty + 1.5, t.z - d[1] * 0.3, big ? 2.4 : 1.9, 0xffffff, 0.22); for (let q = 0; q < (big ? 3 : 2); q++) pop('spark', t.x + rnd(-0.5, 0.5) + d[0] * 0.4, ty + rnd(1, 2), t.z + rnd(-0.4, 0.4), rnd(0.7, 1.2), u.def.color, 0.2, { rise: 1.5 }); Snd.play(emp ? 'slice1' : 'hit1', 0.45, 1, u); }, 140);
+    if (!ranged) { Snd.play(hs(u, 'atk', 'swing1'), 0.4, 1, u); const ang = Math.atan2(-(t.z - u.z), t.x - u.x); later(() => { if (!u.dead) arcFx(u.x, u.z, ang, u.range + 0.6, u.def.color, emp || crit ? 2.4 : 1.8, 0.22); }, 70); }
   } else if (u.kind === 'minion') {
     u.lunge = 0.2;
     if (ranged) shot(u, t, { color: u.team === BLUE ? 0x6ad8ff : 0xff7a5a, dmg: u.atk, speed: 18, size: 0.55, trail: false, y0: 1.1 });
