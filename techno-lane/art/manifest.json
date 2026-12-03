@@ -2664,5 +2664,725 @@
 299,
 302,
 1.007
+],
+"td-gun-idle-S": [
+276,
+279,
+1.158
+],
+"td-gun-idle-SE": [
+276,
+279,
+1.158
+],
+"td-gun-idle-E": [
+276,
+279,
+1.158
+],
+"td-gun-idle-NE": [
+276,
+279,
+1.158
+],
+"td-gun-idle-N": [
+276,
+279,
+1.158
+],
+"td-gun-run1-S": [
+276,
+279,
+1.158
+],
+"td-gun-run2-S": [
+276,
+279,
+1.158
+],
+"td-gun-atk-S": [
+276,
+279,
+1.158
+],
+"td-gun-run1-E": [
+276,
+279,
+1.158
+],
+"td-gun-run2-E": [
+276,
+279,
+1.158
+],
+"td-gun-atk-E": [
+276,
+279,
+1.158
+],
+"td-gun-cast-E": [
+276,
+279,
+1.158
+],
+"td-gun-run1-N": [
+276,
+279,
+1.158
+],
+"td-gun-run2-N": [
+276,
+279,
+1.158
+],
+"td-gun-atk-N": [
+276,
+279,
+1.158
+],
+"td-gun-hurt-E": [
+276,
+279,
+1.158
+],
+"td-gun-run1-SE": [
+276,
+279,
+1.158
+],
+"td-gun-run2-SE": [
+276,
+279,
+1.158
+],
+"td-gun-atk-SE": [
+276,
+279,
+1.158
+],
+"td-gun-ko-E": [
+276,
+279,
+1.158
+],
+"td-gun-run1-NE": [
+276,
+279,
+1.158
+],
+"td-gun-run2-NE": [
+276,
+279,
+1.158
+],
+"td-gun-atk-NE": [
+276,
+279,
+1.158
+],
+"td-gun-win-S": [
+276,
+279,
+1.158
+],
+"td-akari-idle-S": [
+252,
+269,
+1.085
+],
+"td-akari-idle-SE": [
+252,
+269,
+1.085
+],
+"td-akari-idle-E": [
+252,
+269,
+1.085
+],
+"td-akari-idle-NE": [
+252,
+269,
+1.085
+],
+"td-akari-idle-N": [
+252,
+269,
+1.085
+],
+"td-akari-run1-S": [
+252,
+269,
+1.085
+],
+"td-akari-run2-S": [
+252,
+269,
+1.085
+],
+"td-akari-atk-S": [
+252,
+269,
+1.085
+],
+"td-akari-run1-E": [
+252,
+269,
+1.085
+],
+"td-akari-run2-E": [
+252,
+269,
+1.085
+],
+"td-akari-atk-E": [
+252,
+269,
+1.085
+],
+"td-akari-cast-E": [
+252,
+269,
+1.085
+],
+"td-akari-run1-N": [
+252,
+269,
+1.085
+],
+"td-akari-run2-N": [
+252,
+269,
+1.085
+],
+"td-akari-atk-N": [
+252,
+269,
+1.085
+],
+"td-akari-hurt-E": [
+252,
+269,
+1.085
+],
+"td-akari-run1-SE": [
+252,
+269,
+1.085
+],
+"td-akari-run2-SE": [
+252,
+269,
+1.085
+],
+"td-akari-atk-SE": [
+252,
+269,
+1.085
+],
+"td-akari-ko-E": [
+252,
+269,
+1.085
+],
+"td-akari-run1-NE": [
+252,
+269,
+1.085
+],
+"td-akari-run2-NE": [
+252,
+269,
+1.085
+],
+"td-akari-atk-NE": [
+252,
+269,
+1.085
+],
+"td-akari-win-S": [
+252,
+269,
+1.085
+],
+"td-chronos-idle-S": [
+303,
+286,
+1.163
+],
+"td-chronos-idle-SE": [
+303,
+286,
+1.163
+],
+"td-chronos-idle-E": [
+303,
+286,
+1.163
+],
+"td-chronos-idle-NE": [
+303,
+286,
+1.163
+],
+"td-chronos-idle-N": [
+303,
+286,
+1.163
+],
+"td-chronos-run1-S": [
+303,
+286,
+1.163
+],
+"td-chronos-run2-S": [
+303,
+286,
+1.163
+],
+"td-chronos-atk-S": [
+303,
+286,
+1.163
+],
+"td-chronos-run1-E": [
+303,
+286,
+1.163
+],
+"td-chronos-run2-E": [
+303,
+286,
+1.163
+],
+"td-chronos-atk-E": [
+303,
+286,
+1.163
+],
+"td-chronos-cast-E": [
+303,
+286,
+1.163
+],
+"td-chronos-run1-N": [
+303,
+286,
+1.163
+],
+"td-chronos-run2-N": [
+303,
+286,
+1.163
+],
+"td-chronos-atk-N": [
+303,
+286,
+1.163
+],
+"td-chronos-hurt-E": [
+303,
+286,
+1.163
+],
+"td-chronos-run1-SE": [
+303,
+286,
+1.163
+],
+"td-chronos-run2-SE": [
+303,
+286,
+1.163
+],
+"td-chronos-atk-SE": [
+303,
+286,
+1.163
+],
+"td-chronos-ko-E": [
+303,
+286,
+1.163
+],
+"td-chronos-run1-NE": [
+303,
+286,
+1.163
+],
+"td-chronos-run2-NE": [
+303,
+286,
+1.163
+],
+"td-chronos-atk-NE": [
+303,
+286,
+1.163
+],
+"td-chronos-win-S": [
+303,
+286,
+1.163
+],
+"td-embermaw-idle-S": [
+292,
+279,
+1.116
+],
+"td-embermaw-idle-SE": [
+292,
+279,
+1.116
+],
+"td-embermaw-idle-E": [
+292,
+279,
+1.116
+],
+"td-embermaw-idle-NE": [
+292,
+279,
+1.116
+],
+"td-embermaw-idle-N": [
+292,
+279,
+1.116
+],
+"td-embermaw-run1-S": [
+292,
+279,
+1.116
+],
+"td-embermaw-run2-S": [
+292,
+279,
+1.116
+],
+"td-embermaw-atk-S": [
+292,
+279,
+1.116
+],
+"td-embermaw-run1-E": [
+292,
+279,
+1.116
+],
+"td-embermaw-run2-E": [
+292,
+279,
+1.116
+],
+"td-embermaw-atk-E": [
+292,
+279,
+1.116
+],
+"td-embermaw-cast-E": [
+292,
+279,
+1.116
+],
+"td-embermaw-run1-N": [
+292,
+279,
+1.116
+],
+"td-embermaw-run2-N": [
+292,
+279,
+1.116
+],
+"td-embermaw-atk-N": [
+292,
+279,
+1.116
+],
+"td-embermaw-hurt-E": [
+292,
+279,
+1.116
+],
+"td-embermaw-run1-SE": [
+292,
+279,
+1.116
+],
+"td-embermaw-run2-SE": [
+292,
+279,
+1.116
+],
+"td-embermaw-atk-SE": [
+292,
+279,
+1.116
+],
+"td-embermaw-ko-E": [
+292,
+279,
+1.116
+],
+"td-embermaw-run1-NE": [
+292,
+279,
+1.116
+],
+"td-embermaw-run2-NE": [
+292,
+279,
+1.116
+],
+"td-embermaw-atk-NE": [
+292,
+279,
+1.116
+],
+"td-embermaw-win-S": [
+292,
+279,
+1.116
+],
+"td-cobra-idle-S": [
+306,
+293,
+1.106
+],
+"td-cobra-idle-SE": [
+306,
+293,
+1.106
+],
+"td-cobra-idle-E": [
+306,
+293,
+1.106
+],
+"td-cobra-idle-NE": [
+306,
+293,
+1.106
+],
+"td-cobra-idle-N": [
+306,
+293,
+1.106
+],
+"td-cobra-run1-S": [
+306,
+293,
+1.106
+],
+"td-cobra-run2-S": [
+306,
+293,
+1.106
+],
+"td-cobra-atk-S": [
+306,
+293,
+1.106
+],
+"td-cobra-run1-E": [
+306,
+293,
+1.106
+],
+"td-cobra-run2-E": [
+306,
+293,
+1.106
+],
+"td-cobra-atk-E": [
+306,
+293,
+1.106
+],
+"td-cobra-cast-E": [
+306,
+293,
+1.106
+],
+"td-cobra-run1-N": [
+306,
+293,
+1.106
+],
+"td-cobra-run2-N": [
+306,
+293,
+1.106
+],
+"td-cobra-atk-N": [
+306,
+293,
+1.106
+],
+"td-cobra-hurt-E": [
+306,
+293,
+1.106
+],
+"td-cobra-run1-SE": [
+306,
+293,
+1.106
+],
+"td-cobra-run2-SE": [
+306,
+293,
+1.106
+],
+"td-cobra-atk-SE": [
+306,
+293,
+1.106
+],
+"td-cobra-ko-E": [
+306,
+293,
+1.106
+],
+"td-cobra-run1-NE": [
+306,
+293,
+1.106
+],
+"td-cobra-run2-NE": [
+306,
+293,
+1.106
+],
+"td-cobra-atk-NE": [
+306,
+293,
+1.106
+],
+"td-cobra-win-S": [
+306,
+293,
+1.106
+],
+"td-boneknight-idle-S": [
+327,
+329,
+1.295
+],
+"td-boneknight-idle-SE": [
+327,
+329,
+1.295
+],
+"td-boneknight-idle-E": [
+327,
+329,
+1.295
+],
+"td-boneknight-idle-NE": [
+327,
+329,
+1.295
+],
+"td-boneknight-idle-N": [
+327,
+329,
+1.295
+],
+"td-boneknight-run1-S": [
+327,
+329,
+1.295
+],
+"td-boneknight-run2-S": [
+327,
+329,
+1.295
+],
+"td-boneknight-atk-S": [
+327,
+329,
+1.295
+],
+"td-boneknight-run1-E": [
+327,
+329,
+1.295
+],
+"td-boneknight-run2-E": [
+327,
+329,
+1.295
+],
+"td-boneknight-atk-E": [
+327,
+329,
+1.295
+],
+"td-boneknight-cast-E": [
+327,
+329,
+1.295
+],
+"td-boneknight-run1-N": [
+327,
+329,
+1.295
+],
+"td-boneknight-run2-N": [
+327,
+329,
+1.295
+],
+"td-boneknight-atk-N": [
+327,
+329,
+1.295
+],
+"td-boneknight-hurt-E": [
+327,
+329,
+1.295
+],
+"td-boneknight-run1-SE": [
+327,
+329,
+1.295
+],
+"td-boneknight-run2-SE": [
+327,
+329,
+1.295
+],
+"td-boneknight-atk-SE": [
+327,
+329,
+1.295
+],
+"td-boneknight-ko-E": [
+327,
+329,
+1.295
+],
+"td-boneknight-run1-NE": [
+327,
+329,
+1.295
+],
+"td-boneknight-run2-NE": [
+327,
+329,
+1.295
+],
+"td-boneknight-atk-NE": [
+327,
+329,
+1.295
+],
+"td-boneknight-win-S": [
+327,
+329,
+1.295
 ]
 }

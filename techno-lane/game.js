@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=8b0145f9';
+import { QUESTIONS } from './questions.js?v=16a89ebb';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -266,11 +266,11 @@ function removeMesh(m) { if (!m) return; scene.remove(m); billboards.delete(m); 
 const A = { sheets: {}, art: {}, manifest: {}, fx: {} };
 async function loadArt() {
   try { A.manifest = await (await fetch(ART + 'manifest.json', { cache: 'no-cache' })).json(); } catch (e) { A.manifest = {}; }
-  await Promise.all(Object.keys(A.manifest).filter(n => !n.startsWith('hero-') && !n.startsWith('mview-')).map(async n => { const t = await loadTex(ART + n + '.webp'); if (t) A.art[n] = t; }));   // ภาพท่าฮีโร่โหลดตอนเริ่มเกมเฉพาะตัวที่ลงสนาม
+  await Promise.all(Object.keys(A.manifest).filter(n => !n.startsWith('hero-') && !n.startsWith('mview-') && !n.startsWith('td-')).map(async n => { const t = await loadTex(ART + n + '.webp'); if (t) A.art[n] = t; }));   // ภาพท่าฮีโร่โหลดตอนเริ่มเกมเฉพาะตัวที่ลงสนาม
   for (const n of Object.keys(A.art)) if (n.startsWith('fx_')) A.fx[n.slice(3)] = A.art[n];
   ROSTER = Object.keys(HEROES).filter(k => A.manifest['hero-' + k + '-idle'] || HEROES[k].sheets);
 }
-async function loadHeroArt(defs) { const keys = Object.keys(A.manifest).filter(n => defs.some(d => n.startsWith(d.pose + '-') || (d.mon && n.startsWith('mview-' + d.id + '-'))) && !A.art[n]); await Promise.all(keys.map(async n => { const t = await loadTex(ART + n + '.webp'); if (t) A.art[n] = t; })); }
+async function loadHeroArt(defs) { const keys = Object.keys(A.manifest).filter(n => defs.some(d => tdHas(d.id) ? n.startsWith('td-' + d.id + '-') : n.startsWith(d.pose + '-') || (d.mon && n.startsWith('mview-' + d.id + '-'))) && !A.art[n]); await Promise.all(keys.map(async n => { const t = await loadTex(ART + n + '.webp'); if (t) A.art[n] = t; })); }
 async function loadSheets(files) { await Promise.all(files.map(async f => { if (A.sheets[f]) return; const t = await loadTex(SHEET + f + '.webp'); if (t) A.sheets[f] = new Sheet(t); })); }
 function fallbackArt(name) {
   const col = /blue/.test(name) ? '#3ad0ff' : /red/.test(name) ? '#ff4a5a' : '#8fd06a';
@@ -552,6 +552,32 @@ class MonActor extends Actor {   // มอนสเตอร์: แผ่นเ
 const POSES = ['idle', 'run', 'wind', 'strike', 'cast', 'hurt'], VIEW_POSES = ['front-idle', 'front-run', 'front-strike', 'back-idle', 'back-run', 'back-strike'];
 const VIEW_MAP = { idle: 'idle', run: 'run', wind: 'idle', strike: 'strike' };
 const RUN_FR = ['run-1', 'run-2', 'run-3', 'run-4', 'front-run-1', 'front-run-2', 'back-run-1', 'back-run-2'], DIAG_POSES = ['fdiag-idle', 'fdiag-run-1', 'fdiag-run-2', 'bdiag-idle', 'bdiag-run-1', 'bdiag-run-2'];   // จังหวะวิ่งสลับขา (มีเมื่อเจนภาพแล้ว)   // ท่าที่มีมุมหน้า/หลัง (ร่าย/โดนตี ใช้มุมข้าง)
+const TD_DIR = { front: 'S', fdiag: 'SE', side: 'E', bdiag: 'NE', back: 'N' }, TD_K = 1.06, tdHas = id => !!(A.manifest['td-' + id + '-idle-S']);
+class TdActor {   // ฮีโร่ภาพมุมกล้องสูง: ทุกเฟรมอยู่บนผืนขนาดเท่ากัน (เท้าชิดล่าง ลำตัวกึ่งกลาง) จึงสลับแค่เท็กซ์เจอร์
+  constructor(id, height) {
+    this.td = true; this.id = id; this.cur = null; this.t = 0; this.yo = 0; this.anims = { idle: 1, run: 1, attack: 1, skill: 1, buff: 1, hurt: 1, ko: 1, dash: 1 };
+    const m = A.manifest['td-' + id + '-idle-S'], bh = height * TD_K, h = bh * m[2], w = h * m[0] / m[1], tex = A.art['td-' + id + '-idle-S'];
+    const geo = new THREE.PlaneGeometry(w, h); geo.translate(0, h / 2, 0); this.parts = { idle: { geo, tex, w, h: bh, ax: 0.5 } }; this.show = 'idle'; this.fk = '';
+    this.mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.4, toneMapped: false }));
+    billboards.add(this.mesh); scene.add(this.mesh);
+  }
+  play(name, force) { if (this.cur === name && !force) return; this.cur = name; this.t = 0; }
+  dur(name) { return { attack: 0.3, skill: 0.42, buff: 0.42, hurt: 0.24 }[name] || 0.3; }
+  update(dt, facing, view) {
+    this.t += dt; const t = this.t, d = TD_DIR[view] || 'E'; let sx = 1, sy = 1, yo = 0, done = false, f = 'idle-' + d;
+    switch (this.cur) {
+      case 'run': case 'dash': { const ph = t * 11; this.ph = ph; yo = Math.abs(Math.sin(ph)) * 0.14; sy = 1 + Math.cos(ph * 2) * 0.02; this.step = Math.sin(ph) > 0.95; f = 'run' + (1 + Math.floor(ph / Math.PI) % 2) + '-' + d; break; }
+      case 'attack': f = (t < 0.07 ? 'idle-' : 'atk-') + d; sx = t < 0.07 ? 0.97 : 1 + 0.05 * Math.max(0, 1 - (t - 0.07) / 0.2); done = t >= 0.3; break;
+      case 'skill': case 'buff': f = t < 0.06 ? 'idle-' + d : d === 'E' ? 'cast-E' : 'atk-' + d; sy = 1 + Math.sin(Math.min(1, t / 0.42) * Math.PI) * 0.06; done = t >= 0.42; break;
+      case 'hurt': f = 'hurt-E'; sx = 0.97; done = t >= 0.24; break;
+      case 'ko': f = t < 0.12 ? 'hurt-E' : 'ko-E'; break;
+      default: sy = 1 + Math.sin(t * 3.2) * 0.018;
+    }
+    if (f !== this.fk) { const tex = A.art['td-' + this.id + '-' + f]; if (tex) { this.fk = f; this.mesh.material.map = tex; } }
+    this.mesh.scale.set(sx * (facing < 0 ? -1 : 1), sy, 1); this.mesh.userData.rot = 0; this.yo = yo;
+    return done;
+  }
+}
 class PoseActor {
   constructor(key, height) {
     this.cur = null; this.t = 0; this.yo = 0; this.anims = { idle: 1, run: 1, attack: 1, skill: 1, buff: 1, hurt: 1, ko: 1, dash: 1 };
@@ -597,7 +623,7 @@ function spawnHero(team, def, isPlayer, lane, slot) {
     bonus: { atk: 0, hp: 0, spd: 0, cdr: 0, ls: 0, atkMul: 0, hpMul: 0, as: 0 }, skR: [1, 1, 1], skCd: [0, 0, 0], dead: 0, buff: 0, emp: 0, spin: 0, items: [], pending: 0, recall: 0, kills: 0, deaths: 0, assists: 0, gold: 0, lane, slot, prof, vx: 0, vz: 0, px: 0, pz: 0 });
   u.dmgMul = prof ? prof.dmg : 1; u.hpMul = prof ? prof.hp : 1; u.px = u.x; u.pz = u.z;
   recalc(u); u.hp = u.maxHp;
-  u.actor = def.pose && A.manifest[def.pose + '-idle'] ? new PoseActor(def.pose, HERO_H * (def.scale || 1)) : def.mon ? new MonActor(heroSheets(def.sheets), MON_ANIMS, monH(def.id), def.id) : new Actor(heroSheets(def.sheets), ['sword', 'gun', 'akari'].includes(def.id) ? TECHNO_ANIMS : RIDER_ANIMS, 4.1 * (def.scale || 1)); u.actor.play('idle');
+  u.actor = tdHas(def.id) && A.art['td-' + def.id + '-idle-S'] ? new TdActor(def.id, HERO_H * (def.scale || 1) * (def.mon ? MON_VIS[def.id] || 1 : 1)) : def.pose && A.manifest[def.pose + '-idle'] ? new PoseActor(def.pose, HERO_H * (def.scale || 1)) : def.mon ? new MonActor(heroSheets(def.sheets), MON_ANIMS, monH(def.id), def.id) : new Actor(heroSheets(def.sheets), ['sword', 'gun', 'akari'].includes(def.id) ? TECHNO_ANIMS : RIDER_ANIMS, 4.1 * (def.scale || 1)); u.actor.play('idle');
   u.shadow = shadowBlob(1.25, 0.6); u.shadow2 = shadowBlob(0.62, 0.95); makeBar(u, isPlayer ? 'me' : team === BLUE ? 'b' : 'r', true); makeTag(u, def.name, isPlayer ? '#9fffb0' : team === BLUE ? '#9fe0ff' : def.css);
   u.face = team === BLUE ? 1 : -1; G.heroes.push(u);
   return u;
@@ -1795,7 +1821,7 @@ function syncVisuals(dt) {
       const m = u.actor.mesh, dead = !!u.dead; m.position.set(u.x, gy + (u.actor.yo || 0), u.z); u.shadow.position.set(u.x, gy + 0.05, u.z - 0.2); u.shadow.visible = !dead; if (u.shadow2) { u.shadow2.position.set(u.x, gy + 0.06, u.z - 0.06); u.shadow2.visible = !dead; }
       if (u.hurtT && G.time > u.hurtT && u.actor.cur === 'hurt') { u.hurtT = 0; u.actor.play('idle'); }
       let vx = u.vx || 0, vz = u.vz || 0; const aimed = u.aimT > G.time - 0.45; if (aimed) { vx = u.aimX; vz = u.aimZ; }
-      if (aimed || Math.hypot(vx, vz) > 0.9) { const r = Math.abs(vx) / Math.max(1e-6, Math.abs(vz)), nv = u.def.mon ? (r < 1.1 && vz ? (vz < 0 ? 'back' : 'front') : 'side') : vz < 0 ? (r < 0.5 ? 'back' : r < 2.4 ? 'bdiag' : 'side') : vz > 0 ? (r < 0.4 ? 'front' : r < 2 ? 'fdiag' : 'side') : 'side';   /* 8 ทิศ: หน้า/หลัง/เฉียง/ข้าง */ if (nv !== u.view && G.time > (u.viewT || 0)) { u.view = nv; u.viewT = G.time + 0.14; } }
+      if (aimed || Math.hypot(vx, vz) > 0.9) { const r = Math.abs(vx) / Math.max(1e-6, Math.abs(vz)), nv = u.def.mon && !u.actor.td ? (r < 1.1 && vz ? (vz < 0 ? 'back' : 'front') : 'side') : vz < 0 ? (r < 0.5 ? 'back' : r < 2.4 ? 'bdiag' : 'side') : vz > 0 ? (r < 0.4 ? 'front' : r < 2 ? 'fdiag' : 'side') : 'side';   /* 8 ทิศ: หน้า/หลัง/เฉียง/ข้าง */ if (nv !== u.view && G.time > (u.viewT || 0)) { u.view = nv; u.viewT = G.time + 0.14; } }
       const done = u.actor.update(dt, u.face, u.view);
       if (done && (u.actor.cur === 'attack' || u.actor.cur === 'skill' || u.actor.cur === 'buff') && !u.dash) u.actor.play('idle');
       const st = !dead && u.stealth > G.time, mine = G.hero && u.team === G.hero.team, bh = !dead && !st && !mine && G.hero && hidden(u, G.hero), inB = !dead && mine && u.bush >= 0;
