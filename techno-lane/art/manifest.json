@@ -5184,5 +5184,125 @@
 267,
 267,
 1.09
+],
+"td-kotono-idle-S": [
+288,
+263,
+1.035
+],
+"td-kotono-idle-SE": [
+288,
+263,
+1.035
+],
+"td-kotono-idle-E": [
+288,
+263,
+1.035
+],
+"td-kotono-idle-NE": [
+288,
+263,
+1.035
+],
+"td-kotono-idle-N": [
+288,
+263,
+1.035
+],
+"td-kotono-run1-S": [
+288,
+263,
+1.035
+],
+"td-kotono-run2-S": [
+288,
+263,
+1.035
+],
+"td-kotono-atk-S": [
+288,
+263,
+1.035
+],
+"td-kotono-run1-E": [
+288,
+263,
+1.035
+],
+"td-kotono-run2-E": [
+288,
+263,
+1.035
+],
+"td-kotono-atk-E": [
+288,
+263,
+1.035
+],
+"td-kotono-cast-E": [
+288,
+263,
+1.035
+],
+"td-kotono-run1-N": [
+288,
+263,
+1.035
+],
+"td-kotono-run2-N": [
+288,
+263,
+1.035
+],
+"td-kotono-atk-N": [
+288,
+263,
+1.035
+],
+"td-kotono-hurt-E": [
+288,
+263,
+1.035
+],
+"td-kotono-run1-SE": [
+288,
+263,
+1.035
+],
+"td-kotono-run2-SE": [
+288,
+263,
+1.035
+],
+"td-kotono-atk-SE": [
+288,
+263,
+1.035
+],
+"td-kotono-ko-E": [
+288,
+263,
+1.035
+],
+"td-kotono-run1-NE": [
+288,
+263,
+1.035
+],
+"td-kotono-run2-NE": [
+288,
+263,
+1.035
+],
+"td-kotono-atk-NE": [
+288,
+263,
+1.035
+],
+"td-kotono-win-S": [
+288,
+263,
+1.035
 ]
 }
