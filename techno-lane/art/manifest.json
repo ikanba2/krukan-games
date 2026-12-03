@@ -5304,5 +5304,125 @@
 288,
 263,
 1.035
+],
+"td-zeromas-idle-S": [
+258,
+266,
+1.095
+],
+"td-zeromas-idle-SE": [
+258,
+266,
+1.095
+],
+"td-zeromas-idle-E": [
+258,
+266,
+1.095
+],
+"td-zeromas-idle-NE": [
+258,
+266,
+1.095
+],
+"td-zeromas-idle-N": [
+258,
+266,
+1.095
+],
+"td-zeromas-run1-S": [
+258,
+266,
+1.095
+],
+"td-zeromas-run2-S": [
+258,
+266,
+1.095
+],
+"td-zeromas-atk-S": [
+258,
+266,
+1.095
+],
+"td-zeromas-run1-E": [
+258,
+266,
+1.095
+],
+"td-zeromas-run2-E": [
+258,
+266,
+1.095
+],
+"td-zeromas-atk-E": [
+258,
+266,
+1.095
+],
+"td-zeromas-cast-E": [
+258,
+266,
+1.095
+],
+"td-zeromas-run1-N": [
+258,
+266,
+1.095
+],
+"td-zeromas-run2-N": [
+258,
+266,
+1.095
+],
+"td-zeromas-atk-N": [
+258,
+266,
+1.095
+],
+"td-zeromas-hurt-E": [
+258,
+266,
+1.095
+],
+"td-zeromas-run1-SE": [
+258,
+266,
+1.095
+],
+"td-zeromas-run2-SE": [
+258,
+266,
+1.095
+],
+"td-zeromas-atk-SE": [
+258,
+266,
+1.095
+],
+"td-zeromas-ko-E": [
+258,
+266,
+1.095
+],
+"td-zeromas-run1-NE": [
+258,
+266,
+1.095
+],
+"td-zeromas-run2-NE": [
+258,
+266,
+1.095
+],
+"td-zeromas-atk-NE": [
+258,
+266,
+1.095
+],
+"td-zeromas-win-S": [
+258,
+266,
+1.095
 ]
 }
