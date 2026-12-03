@@ -2304,5 +2304,365 @@
 415,
 378,
 0.231
+],
+"tdm-m_blue_melee-S-w1": [
+224,
+222,
+1.009
+],
+"tdm-m_blue_melee-S-w2": [
+224,
+222,
+1.009
+],
+"tdm-m_blue_melee-S-atk": [
+224,
+222,
+1.009
+],
+"tdm-m_blue_melee-E-w1": [
+224,
+222,
+1.009
+],
+"tdm-m_blue_melee-E-w2": [
+224,
+222,
+1.009
+],
+"tdm-m_blue_melee-E-atk": [
+224,
+222,
+1.009
+],
+"tdm-m_blue_melee-N-w1": [
+224,
+222,
+1.009
+],
+"tdm-m_blue_melee-N-w2": [
+224,
+222,
+1.009
+],
+"tdm-m_blue_ranged-S-w1": [
+224,
+235,
+1.068
+],
+"tdm-m_blue_ranged-S-w2": [
+224,
+235,
+1.068
+],
+"tdm-m_blue_ranged-S-atk": [
+224,
+235,
+1.068
+],
+"tdm-m_blue_ranged-E-w1": [
+224,
+235,
+1.068
+],
+"tdm-m_blue_ranged-E-w2": [
+224,
+235,
+1.068
+],
+"tdm-m_blue_ranged-E-atk": [
+224,
+235,
+1.068
+],
+"tdm-m_blue_ranged-N-w1": [
+224,
+235,
+1.068
+],
+"tdm-m_blue_ranged-N-w2": [
+224,
+235,
+1.068
+],
+"tdm-m_blue_siege-S-w1": [
+210,
+222,
+1.009
+],
+"tdm-m_blue_siege-S-w2": [
+210,
+222,
+1.009
+],
+"tdm-m_blue_siege-S-atk": [
+210,
+222,
+1.009
+],
+"tdm-m_blue_siege-E-w1": [
+210,
+222,
+1.009
+],
+"tdm-m_blue_siege-E-w2": [
+210,
+222,
+1.009
+],
+"tdm-m_blue_siege-E-atk": [
+210,
+222,
+1.009
+],
+"tdm-m_blue_siege-N-w1": [
+210,
+222,
+1.009
+],
+"tdm-m_blue_siege-N-w2": [
+210,
+222,
+1.009
+],
+"tdm-m_red_melee-S-w1": [
+227,
+232,
+1.055
+],
+"tdm-m_red_melee-S-w2": [
+227,
+232,
+1.055
+],
+"tdm-m_red_melee-S-atk": [
+227,
+232,
+1.055
+],
+"tdm-m_red_melee-E-w1": [
+227,
+232,
+1.055
+],
+"tdm-m_red_melee-E-w2": [
+227,
+232,
+1.055
+],
+"tdm-m_red_melee-E-atk": [
+227,
+232,
+1.055
+],
+"tdm-m_red_melee-N-w1": [
+227,
+232,
+1.055
+],
+"tdm-m_red_melee-N-w2": [
+227,
+232,
+1.055
+],
+"tdm-m_red_ranged-S-w1": [
+229,
+241,
+1.095
+],
+"tdm-m_red_ranged-S-w2": [
+229,
+241,
+1.095
+],
+"tdm-m_red_ranged-S-atk": [
+229,
+241,
+1.095
+],
+"tdm-m_red_ranged-E-w1": [
+229,
+241,
+1.095
+],
+"tdm-m_red_ranged-E-w2": [
+229,
+241,
+1.095
+],
+"tdm-m_red_ranged-E-atk": [
+229,
+241,
+1.095
+],
+"tdm-m_red_ranged-N-w1": [
+229,
+241,
+1.095
+],
+"tdm-m_red_ranged-N-w2": [
+229,
+241,
+1.095
+],
+"tdm-m_red_siege-S-w1": [
+214,
+222,
+1.009
+],
+"tdm-m_red_siege-S-w2": [
+214,
+222,
+1.009
+],
+"tdm-m_red_siege-S-atk": [
+214,
+222,
+1.009
+],
+"tdm-m_red_siege-E-w1": [
+214,
+222,
+1.009
+],
+"tdm-m_red_siege-E-w2": [
+214,
+222,
+1.009
+],
+"tdm-m_red_siege-E-atk": [
+214,
+222,
+1.009
+],
+"tdm-m_red_siege-N-w1": [
+214,
+222,
+1.009
+],
+"tdm-m_red_siege-N-w2": [
+214,
+222,
+1.009
+],
+"tdm-n_beetle-S-w1": [
+204,
+222,
+1.009
+],
+"tdm-n_beetle-S-w2": [
+204,
+222,
+1.009
+],
+"tdm-n_beetle-S-atk": [
+204,
+222,
+1.009
+],
+"tdm-n_beetle-E-w1": [
+204,
+222,
+1.009
+],
+"tdm-n_beetle-E-w2": [
+204,
+222,
+1.009
+],
+"tdm-n_beetle-E-atk": [
+204,
+222,
+1.009
+],
+"tdm-n_beetle-N-w1": [
+204,
+222,
+1.009
+],
+"tdm-n_beetle-N-w2": [
+204,
+222,
+1.009
+],
+"tdm-n_golem-S-w1": [
+215,
+229,
+1.041
+],
+"tdm-n_golem-S-w2": [
+215,
+229,
+1.041
+],
+"tdm-n_golem-S-atk": [
+215,
+229,
+1.041
+],
+"tdm-n_golem-E-w1": [
+215,
+229,
+1.041
+],
+"tdm-n_golem-E-w2": [
+215,
+229,
+1.041
+],
+"tdm-n_golem-E-atk": [
+215,
+229,
+1.041
+],
+"tdm-n_golem-N-w1": [
+215,
+229,
+1.041
+],
+"tdm-n_golem-N-w2": [
+215,
+229,
+1.041
+],
+"tdm-n_dragon-S-w1": [
+299,
+302,
+1.007
+],
+"tdm-n_dragon-S-w2": [
+299,
+302,
+1.007
+],
+"tdm-n_dragon-S-atk": [
+299,
+302,
+1.007
+],
+"tdm-n_dragon-E-w1": [
+299,
+302,
+1.007
+],
+"tdm-n_dragon-E-w2": [
+299,
+302,
+1.007
+],
+"tdm-n_dragon-E-atk": [
+299,
+302,
+1.007
+],
+"tdm-n_dragon-N-w1": [
+299,
+302,
+1.007
+],
+"tdm-n_dragon-N-w2": [
+299,
+302,
+1.007
 ]
 }

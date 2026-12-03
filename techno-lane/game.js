@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=e71ee600';
+import { QUESTIONS } from './questions.js?v=50743f55';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -617,12 +617,22 @@ const MINION = {
   ranged: { hp: 300, atk: 28, range: 6.2, aspd: 0.9, speed: 3.4, gold: 18, xp: 34, h: 1.45, r: 0.5 },
   siege: { hp: 950, atk: 58, range: 7, aspd: 0.6, speed: 2.8, gold: 50, xp: 80, h: 2.3, r: 0.85 },
 };
+// ───── รอบ 32: ภาพมุมกล้องสูงของลูกน้อง/มอนสเตอร์ป่า (tdm-<ชื่อ>-<S|E|N>-<w1|w2|atk>) ─────
+const TDM_BASE = { n_beetle_s: 'n_beetle', n_golem_s: 'n_golem' }, TDM_K = 1.4;
+function tdmSprite(u, name, h) { const b = TDM_BASE[name] || name, n0 = 'tdm-' + b + '-S-w1', m = A.manifest[n0]; if (!m || !A.art[n0]) return null;
+  const hh = h * (m[2] || 1) * TDM_K; u.tdm = b; u.tdK = 'S-w1'; u.tdD = 'E'; u.tdT = rnd(0, 1); u.lx = u.x; u.lz = u.z; return makeSprite(A.art[n0], hh * m[0] / m[1], hh, 1); }
+function tdmSync(u, dt) { let dx = u.x - u.lx, dz = u.z - u.lz; const mv = Math.hypot(dx, dz) > dt * 0.5; u.lx = u.x; u.lz = u.z; const atk = u.lunge > 0;
+  if (!mv || atk) { const t = u.target; if (t && t.alive) { dx = t.x - u.x; dz = t.z - u.z; } else dx = dz = 0; }
+  if (dx || dz) { u.tdD = Math.abs(dz) > Math.abs(dx) * 1.15 ? (dz > 0 ? 'S' : 'N') : 'E'; if (Math.abs(dx) > 1e-3) u.face = dx > 0 ? 1 : -1; }
+  if (mv) u.tdT += dt; const d = u.tdD, k = d + '-' + (atk && d !== 'N' ? 'atk' : mv && Math.floor(u.tdT / 0.24) % 2 ? 'w2' : 'w1');
+  if (k !== u.tdK) { const t = A.art['tdm-' + u.tdm + '-' + k]; if (t) { u.tdK = k; const x = u.mesh.userData.tex; x.source = t.source; x.needsUpdate = true; } }
+  setFrame(u.mesh, { cols: 1, rows: 1 }, 0, d === 'E' && u.face < 0); }
 function spawnMinion(team, type, i, lane) {
   const s = MINION[type], dk = G.dragon[team] ? 1.6 : 1, mk = (team === RED ? G.cfg.diff.mob : 1) * dk, k = (1 + 0.05 * G.wave) * mk, ak = (1 + 0.035 * G.wave) * mk;
   const p = lane.pos(team, 6 + Math.floor(i / 3) * 1.8), off = [-1.6, 0, 1.6, -0.8, 0.8, 0][i % 6] + rnd(-0.3, 0.3);
   const u = new Unit({ team, kind: 'minion', type, lane: lane.i, off, x: p.x - p.dz * off, z: p.z + p.dx * off, r: s.r, hp: s.hp * k, maxHp: s.hp * k, atk: s.atk * ak, range: s.range, aspd: s.aspd, speed: s.speed, gold: s.gold, xp: s.xp, h: s.h });
   const name = 'm_' + (team === BLUE ? 'blue' : 'red') + '_' + type, h = s.h * (G.dragon[team] ? 1.3 : 1.05);
-  u.mesh = makeSprite(artTex(name), h * artAspect(name), h, 1); setFrame(u.mesh, { cols: 1, rows: 1 }, 0, team === RED);
+  u.mesh = tdmSprite(u, name, h) || makeSprite(artTex(name), h * artAspect(name), h, 1); setFrame(u.mesh, { cols: 1, rows: 1 }, 0, team === RED);
   u.shadow = shadowBlob(s.r * 1.25, 0.9); u.bob = rnd(0, 6); makeBar(u, team === BLUE ? 'b' : 'r');
   return u;
 }
@@ -674,7 +684,7 @@ const NEUT = {
 function spawnNeutral(type, x, z, camp) {
   const s = NEUT[type], k = (1 + G.time / 360) * (M.team === 3 && type === 'dragon' ? 1.5 : 1);
   const u = new Unit({ team: NEUTRAL, kind: 'neutral', type, camp, x, z, hx: x, hz: z, r: s.r, hp: s.hp * k, maxHp: s.hp * k, atk: s.atk * k, range: s.range, aspd: s.aspd, speed: s.speed, h: s.h, xp: s.xp, gold: s.gold, face: x > 0 ? -1 : 1 });
-  const h = s.h * 1.1; u.mesh = makeSprite(artTex(s.art), h * artAspect(s.art), h, 1); setFrame(u.mesh, { cols: 1, rows: 1 }, 0, u.face < 0);
+  const h = s.h * 1.1; u.mesh = tdmSprite(u, s.art, h) || makeSprite(artTex(s.art), h * artAspect(s.art), h, 1); setFrame(u.mesh, { cols: 1, rows: 1 }, 0, u.face < 0);
   u.shadow = shadowBlob(s.r * 1.3, 0.9); u.bob = rnd(0, 6); makeBar(u, 'n', type === 'dragon'); if (type === 'dragon') { u.slamT = 3; makeTag(u, 'มังกรกลไก', '#ffd25a'); }
   groundFx('circle', x, z, s.r * 3.2, 0xffe080, 0.8, 1.3); return u;
 }
@@ -1796,7 +1806,7 @@ function syncVisuals(dt) {
     } else if (u.kind === 'minion' || u.kind === 'neutral') {
       u.bob += dt * 4; const lunge = u.lunge > 0 ? (u.lunge -= dt, Math.sin((0.2 - u.lunge) / 0.2 * Math.PI) * 0.5 * u.face) : 0;
       u.mesh.position.set(u.x + lunge, gy + 0.03 + Math.abs(Math.sin(u.bob)) * 0.07, u.z); u.shadow.position.set(u.x, gy + 0.05, u.z - 0.1);
-      setFrame(u.mesh, { cols: 1, rows: 1 }, 0, u.face < 0);
+      if (u.tdm) tdmSync(u, dt); else setFrame(u.mesh, { cols: 1, rows: 1 }, 0, u.face < 0);
       u.mesh.material.color.setRGB(1, u.flash > 0 ? 0.5 : 1, u.flash > 0 ? 0.5 : 1);
     } else if (u.mesh) { u.mesh.material.color.setRGB(1, u.flash > 0 ? 0.6 : 1, u.flash > 0 ? 0.6 : 1); const showR = G.hero && !G.hero.dead && u.team === RED && dist(G.hero, u) < u.range + 4, onMe = showR && u.target === G.hero;
       u.rangeRing.material.opacity += ((onMe ? 0.6 + 0.35 * Math.sin(G.time * 12) : showR ? 0.55 : 0) - u.rangeRing.material.opacity) * Math.min(1, dt * 8); u.rangeRing.material.color.set(onMe ? 0xff1030 : u.team === BLUE ? 0x3ad0ff : 0xff4a5a);
