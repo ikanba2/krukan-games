@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=5563434d';
+import { QUESTIONS } from './questions.js?v=0e2c2c0a';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -234,14 +234,15 @@ const texCache = {};
 function loadTex(url) { if (texCache[url]) return texCache[url]; texCache[url] = LD.add(new Promise(res => loader.load(url, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; res(t); }, undefined, () => res(null)))); return texCache[url]; }
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 const GLOW = canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.35, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
-const SHADOW = canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,.62)'); r.addColorStop(0.6, 'rgba(0,0,0,.3)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+const SHADOW = canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,.66)'); r.addColorStop(0.45, 'rgba(0,0,0,.42)'); r.addColorStop(0.75, 'rgba(0,0,0,.14)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
 const STAR = canvasTex(64, 64, (g) => { g.translate(32, 32); g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 11 : 30; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill(); });
 
 // ───────────────────────── บิลบอร์ด + เงา ─────────────────────────
 const billboards = new Set(), blobs = new Set();
 class Sheet { constructor(tex) { this.tex = tex; this.cols = Math.max(1, Math.round(tex.image.width / FW)); this.rows = Math.max(1, Math.round(tex.image.height / FH)); } }
 const CASTER_MAT = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0 }); CASTER_MAT.shadowSide = THREE.DoubleSide;
-function addCaster(m, map) { const c = new THREE.Mesh(m.geometry, CASTER_MAT); c.castShadow = true; c.customDepthMaterial = depthMat(map, 0.5); c.renderOrder = -1; m.userData.caster = c; scene.add(c); return c; }
+function addCaster(m, map) { return null;   /* รอบ 30: ไม่ฉายเงาจากภาพบิลบอร์ดแล้ว ใช้เงาวงรีติดพื้นแทน */
+  const c = new THREE.Mesh(m.geometry, CASTER_MAT); c.castShadow = true; c.customDepthMaterial = depthMat(map, 0.5); c.renderOrder = -1; m.userData.caster = c; scene.add(c); return c; }
 function depthMat(map, at) { return new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: at }); }
 function makeSprite(tex, w, h, anchorY = 1, opts = {}) {
   const t = tex.clone(); t.needsUpdate = true;
@@ -256,7 +257,9 @@ function setFrame(mesh, sheet, i, flip) {
   t.repeat.set((flip ? -1 : 1) / sheet.cols, 1 / sheet.rows);
   t.offset.set((c + (flip ? 1 : 0)) / sheet.cols, 1 - (r + 1) / sheet.rows);
 }
-function shadowBlob(r, op = 1) { const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 1.3), new THREE.MeshBasicMaterial({ map: SHADOW, transparent: true, depthWrite: false, opacity: op })); m.rotation.x = -Math.PI / 2; m.position.y = 0.05; m.renderOrder = 2; scene.add(m); blobs.add(m); return m; }
+// เงาวงรีนุ่ม: วาดด้วย shader (ไล่จางจากกลาง) ไม่พึ่ง texture · รอบ 30
+const BLOB_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', BLOB_FS = 'varying vec2 vUv; uniform float uOp; void main(){ float d = length(vUv - 0.5) * 2.0; float a = smoothstep(1.0, 0.15, d); gl_FragColor = vec4(0.02, 0.03, 0.08, a * a * 0.62 * uOp); }';
+function shadowBlob(r, op = 1) { const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 1.3), new THREE.ShaderMaterial({ vertexShader: BLOB_VS, fragmentShader: BLOB_FS, uniforms: { uOp: { value: op } }, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.05; m.renderOrder = 2; scene.add(m); blobs.add(m); return m; }
 function removeMesh(m) { if (!m) return; scene.remove(m); billboards.delete(m); blobs.delete(m); const c = m.userData?.caster; if (c) { scene.remove(c); c.customDepthMaterial.dispose(); } m.geometry?.dispose(); if (m.material) { if (m.userData.tex) m.userData.tex.dispose(); m.material.dispose(); } }
 
 // ───────────────────────── ทรัพยากรภาพ ─────────────────────────
@@ -275,7 +278,7 @@ function fallbackArt(name) {
 }
 function skIconPos(id, slot) {   // ตำแหน่งไอคอนสกิลของฮีโร่ id ใน skicons.webp (manifest: [กว้าง, สูง, 'ลำดับฮีโร่'])
   const L = A.manifest.skicons; if (!L) return null; const i = String(L[2]).split(',').indexOf(id); if (i < 0) return null;
-  const n = i * 4 + slot; return { img: `url(${ART}skicons.webp)`, size: '800% 700%', pos: `${(n % 8) * 100 / 7}% ${Math.floor(n / 8) * 100 / 6}%` }; }
+  const n = i * 4 + slot, rows = Math.round(L[1] / 192); return { img: `url(${ART}skicons.webp)`, size: `800% ${rows * 100}%`, pos: `${(n % 8) * 100 / 7}% ${Math.floor(n / 8) * 100 / (rows - 1)}%` }; }
 function skIcon(el, id, slot) { const q = skIconPos(id, slot); if (!q) return false; el.style.backgroundImage = q.img; el.style.backgroundSize = q.size; el.style.backgroundPosition = q.pos; return true; }
 function skIconHtml(id, slot) { const q = skIconPos(id, slot); return q ? `<i class="ski" style="background-image:${q.img};background-size:${q.size};background-position:${q.pos}"></i>` : ''; }
 function artTex(name) { return A.art[name] || (A.art[name] = fallbackArt(name)); }
@@ -381,6 +384,7 @@ function placeProp(name, x, z, scale = 1, opts = {}) {
   if (opts.block && !blockOk(x, z, opts.block)) { name = ['bush', 'flowerbush', 'grass_tall', 'mushrooms'][Math.floor(rng() * 4)]; scale = 1; opts = {}; if (!A.art[name]) return null; }   // ที่แคบ › วางพุ่มเตี้ยเดินผ่านได้แทน
   const h = PROPS[name] * scale, y = terrainH(x, z), sp = makeSprite(artTex(name), h * artAspect(name), h, 1, { alphaTest: 0.5, shadow: h > 1.5 && Q !== 'low' });
   setFrame(sp, { cols: 1, rows: 1 }, 0, rng() < 0.5); sp.position.set(x, y - 0.05, z); sp.userData.h = h;
+  if (h > 2.6) { const w = h * artAspect(name), b = shadowBlob(Math.min(3.2, w * 0.46), 1); b.position.set(x, y + 0.04, z - 0.12); }   // เงาโคนต้นไม้/หิน
   if (h > 4.5) G.tall.push(sp);
   if (opts.block) G.obstacles.push({ x, z, r: opts.block });
   return sp;
@@ -594,7 +598,7 @@ function spawnHero(team, def, isPlayer, lane, slot) {
   u.dmgMul = prof ? prof.dmg : 1; u.hpMul = prof ? prof.hp : 1; u.px = u.x; u.pz = u.z;
   recalc(u); u.hp = u.maxHp;
   u.actor = def.pose && A.manifest[def.pose + '-idle'] ? new PoseActor(def.pose, HERO_H * (def.scale || 1)) : def.mon ? new MonActor(heroSheets(def.sheets), MON_ANIMS, monH(def.id), def.id) : new Actor(heroSheets(def.sheets), ['sword', 'gun', 'akari'].includes(def.id) ? TECHNO_ANIMS : RIDER_ANIMS, 4.1 * (def.scale || 1)); u.actor.play('idle');
-  u.shadow = shadowBlob(0.9, 0.7); makeBar(u, isPlayer ? 'me' : team === BLUE ? 'b' : 'r', true); makeTag(u, def.name, isPlayer ? '#9fffb0' : team === BLUE ? '#9fe0ff' : def.css);
+  u.shadow = shadowBlob(1.25, 0.6); u.shadow2 = shadowBlob(0.62, 0.95); makeBar(u, isPlayer ? 'me' : team === BLUE ? 'b' : 'r', true); makeTag(u, def.name, isPlayer ? '#9fffb0' : team === BLUE ? '#9fe0ff' : def.css);
   u.face = team === BLUE ? 1 : -1; G.heroes.push(u);
   return u;
 }
@@ -619,7 +623,7 @@ function spawnMinion(team, type, i, lane) {
   const u = new Unit({ team, kind: 'minion', type, lane: lane.i, off, x: p.x - p.dz * off, z: p.z + p.dx * off, r: s.r, hp: s.hp * k, maxHp: s.hp * k, atk: s.atk * ak, range: s.range, aspd: s.aspd, speed: s.speed, gold: s.gold, xp: s.xp, h: s.h });
   const name = 'm_' + (team === BLUE ? 'blue' : 'red') + '_' + type, h = s.h * (G.dragon[team] ? 1.3 : 1.05);
   u.mesh = makeSprite(artTex(name), h * artAspect(name), h, 1); setFrame(u.mesh, { cols: 1, rows: 1 }, 0, team === RED);
-  u.shadow = shadowBlob(s.r * 1.3, 0.6); u.bob = rnd(0, 6); makeBar(u, team === BLUE ? 'b' : 'r');
+  u.shadow = shadowBlob(s.r * 1.25, 0.9); u.bob = rnd(0, 6); makeBar(u, team === BLUE ? 'b' : 'r');
   return u;
 }
 
@@ -671,7 +675,7 @@ function spawnNeutral(type, x, z, camp) {
   const s = NEUT[type], k = (1 + G.time / 360) * (M.team === 3 && type === 'dragon' ? 1.5 : 1);
   const u = new Unit({ team: NEUTRAL, kind: 'neutral', type, camp, x, z, hx: x, hz: z, r: s.r, hp: s.hp * k, maxHp: s.hp * k, atk: s.atk * k, range: s.range, aspd: s.aspd, speed: s.speed, h: s.h, xp: s.xp, gold: s.gold, face: x > 0 ? -1 : 1 });
   const h = s.h * 1.1; u.mesh = makeSprite(artTex(s.art), h * artAspect(s.art), h, 1); setFrame(u.mesh, { cols: 1, rows: 1 }, 0, u.face < 0);
-  u.shadow = shadowBlob(s.r * 1.25, 0.6); u.bob = rnd(0, 6); makeBar(u, 'n', type === 'dragon'); if (type === 'dragon') { u.slamT = 3; makeTag(u, 'มังกรกลไก', '#ffd25a'); }
+  u.shadow = shadowBlob(s.r * 1.3, 0.9); u.bob = rnd(0, 6); makeBar(u, 'n', type === 'dragon'); if (type === 'dragon') { u.slamT = 3; makeTag(u, 'มังกรกลไก', '#ffd25a'); }
   groundFx('circle', x, z, s.r * 3.2, 0xffe080, 0.8, 1.3); return u;
 }
 function campTick(dt) {
@@ -1778,7 +1782,7 @@ function syncVisuals(dt) {
   for (const u of G.units) {
     if (!u.alive) continue; const gy = terrainH(u.x, u.z);
     if (u.kind === 'hero') {
-      const m = u.actor.mesh, dead = !!u.dead; m.position.set(u.x, gy + (u.actor.yo || 0), u.z); u.shadow.position.set(u.x, gy + 0.05, u.z); u.shadow.visible = !dead;
+      const m = u.actor.mesh, dead = !!u.dead; m.position.set(u.x, gy + (u.actor.yo || 0), u.z); u.shadow.position.set(u.x, gy + 0.05, u.z - 0.2); u.shadow.visible = !dead; if (u.shadow2) { u.shadow2.position.set(u.x, gy + 0.06, u.z - 0.06); u.shadow2.visible = !dead; }
       if (u.hurtT && G.time > u.hurtT && u.actor.cur === 'hurt') { u.hurtT = 0; u.actor.play('idle'); }
       let vx = u.vx || 0, vz = u.vz || 0; const aimed = u.aimT > G.time - 0.45; if (aimed) { vx = u.aimX; vz = u.aimZ; }
       if (aimed || Math.hypot(vx, vz) > 0.9) { const r = Math.abs(vx) / Math.max(1e-6, Math.abs(vz)), nv = u.def.mon ? (r < 1.1 && vz ? (vz < 0 ? 'back' : 'front') : 'side') : vz < 0 ? (r < 0.5 ? 'back' : r < 2.4 ? 'bdiag' : 'side') : vz > 0 ? (r < 0.4 ? 'front' : r < 2 ? 'fdiag' : 'side') : 'side';   /* 8 ทิศ: หน้า/หลัง/เฉียง/ข้าง */ if (nv !== u.view && G.time > (u.viewT || 0)) { u.view = nv; u.viewT = G.time + 0.14; } }
@@ -1791,7 +1795,7 @@ function syncVisuals(dt) {
       if (u.shield > 0 && u.shieldT > G.time) { if (!u.shMesh) u.shMesh = fxSprite(0xfff0a0, 3.8, { op: 0.35, map: A.fx.shock || GLOW }); u.shMesh.position.set(u.x, gy + 1.8, u.z); u.shMesh.material.opacity = 0.22 + 0.1 * Math.sin(G.time * 6); u.shMesh.material.rotation += dt; } else if (u.shMesh) { scene.remove(u.shMesh); u.shMesh = null; }
     } else if (u.kind === 'minion' || u.kind === 'neutral') {
       u.bob += dt * 4; const lunge = u.lunge > 0 ? (u.lunge -= dt, Math.sin((0.2 - u.lunge) / 0.2 * Math.PI) * 0.5 * u.face) : 0;
-      u.mesh.position.set(u.x + lunge, gy + 0.25 + Math.sin(u.bob) * 0.12, u.z); u.shadow.position.set(u.x, gy + 0.05, u.z);
+      u.mesh.position.set(u.x + lunge, gy + 0.03 + Math.abs(Math.sin(u.bob)) * 0.07, u.z); u.shadow.position.set(u.x, gy + 0.05, u.z - 0.1);
       setFrame(u.mesh, { cols: 1, rows: 1 }, 0, u.face < 0);
       u.mesh.material.color.setRGB(1, u.flash > 0 ? 0.5 : 1, u.flash > 0 ? 0.5 : 1);
     } else if (u.mesh) { u.mesh.material.color.setRGB(1, u.flash > 0 ? 0.6 : 1, u.flash > 0 ? 0.6 : 1); const showR = G.hero && !G.hero.dead && u.team === RED && dist(G.hero, u) < u.range + 4, onMe = showR && u.target === G.hero;
