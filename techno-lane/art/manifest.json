@@ -3744,5 +3744,365 @@
 236,
 268,
 1.136
+],
+"td-glacier-idle-S": [
+267,
+263,
+1.105
+],
+"td-glacier-idle-SE": [
+267,
+263,
+1.105
+],
+"td-glacier-idle-E": [
+267,
+263,
+1.105
+],
+"td-glacier-idle-NE": [
+267,
+263,
+1.105
+],
+"td-glacier-idle-N": [
+267,
+263,
+1.105
+],
+"td-glacier-run1-S": [
+267,
+263,
+1.105
+],
+"td-glacier-run2-S": [
+267,
+263,
+1.105
+],
+"td-glacier-atk-S": [
+267,
+263,
+1.105
+],
+"td-glacier-run1-E": [
+267,
+263,
+1.105
+],
+"td-glacier-run2-E": [
+267,
+263,
+1.105
+],
+"td-glacier-atk-E": [
+267,
+263,
+1.105
+],
+"td-glacier-cast-E": [
+267,
+263,
+1.105
+],
+"td-glacier-run1-N": [
+267,
+263,
+1.105
+],
+"td-glacier-run2-N": [
+267,
+263,
+1.105
+],
+"td-glacier-atk-N": [
+267,
+263,
+1.105
+],
+"td-glacier-hurt-E": [
+267,
+263,
+1.105
+],
+"td-glacier-run1-SE": [
+267,
+263,
+1.105
+],
+"td-glacier-run2-SE": [
+267,
+263,
+1.105
+],
+"td-glacier-atk-SE": [
+267,
+263,
+1.105
+],
+"td-glacier-ko-E": [
+267,
+263,
+1.105
+],
+"td-glacier-run1-NE": [
+267,
+263,
+1.105
+],
+"td-glacier-run2-NE": [
+267,
+263,
+1.105
+],
+"td-glacier-atk-NE": [
+267,
+263,
+1.105
+],
+"td-glacier-win-S": [
+267,
+263,
+1.105
+],
+"td-dagger-idle-S": [
+255,
+263,
+1.139
+],
+"td-dagger-idle-SE": [
+255,
+263,
+1.139
+],
+"td-dagger-idle-E": [
+255,
+263,
+1.139
+],
+"td-dagger-idle-NE": [
+255,
+263,
+1.139
+],
+"td-dagger-idle-N": [
+255,
+263,
+1.139
+],
+"td-dagger-run1-S": [
+255,
+263,
+1.139
+],
+"td-dagger-run2-S": [
+255,
+263,
+1.139
+],
+"td-dagger-atk-S": [
+255,
+263,
+1.139
+],
+"td-dagger-run1-E": [
+255,
+263,
+1.139
+],
+"td-dagger-run2-E": [
+255,
+263,
+1.139
+],
+"td-dagger-atk-E": [
+255,
+263,
+1.139
+],
+"td-dagger-cast-E": [
+255,
+263,
+1.139
+],
+"td-dagger-run1-N": [
+255,
+263,
+1.139
+],
+"td-dagger-run2-N": [
+255,
+263,
+1.139
+],
+"td-dagger-atk-N": [
+255,
+263,
+1.139
+],
+"td-dagger-hurt-E": [
+255,
+263,
+1.139
+],
+"td-dagger-run1-SE": [
+255,
+263,
+1.139
+],
+"td-dagger-run2-SE": [
+255,
+263,
+1.139
+],
+"td-dagger-atk-SE": [
+255,
+263,
+1.139
+],
+"td-dagger-ko-E": [
+255,
+263,
+1.139
+],
+"td-dagger-run1-NE": [
+255,
+263,
+1.139
+],
+"td-dagger-run2-NE": [
+255,
+263,
+1.139
+],
+"td-dagger-atk-NE": [
+255,
+263,
+1.139
+],
+"td-dagger-win-S": [
+255,
+263,
+1.139
+],
+"td-coral-idle-S": [
+353,
+278,
+1.112
+],
+"td-coral-idle-SE": [
+353,
+278,
+1.112
+],
+"td-coral-idle-E": [
+353,
+278,
+1.112
+],
+"td-coral-idle-NE": [
+353,
+278,
+1.112
+],
+"td-coral-idle-N": [
+353,
+278,
+1.112
+],
+"td-coral-run1-S": [
+353,
+278,
+1.112
+],
+"td-coral-run2-S": [
+353,
+278,
+1.112
+],
+"td-coral-atk-S": [
+353,
+278,
+1.112
+],
+"td-coral-run1-E": [
+353,
+278,
+1.112
+],
+"td-coral-run2-E": [
+353,
+278,
+1.112
+],
+"td-coral-atk-E": [
+353,
+278,
+1.112
+],
+"td-coral-cast-E": [
+353,
+278,
+1.112
+],
+"td-coral-run1-N": [
+353,
+278,
+1.112
+],
+"td-coral-run2-N": [
+353,
+278,
+1.112
+],
+"td-coral-atk-N": [
+353,
+278,
+1.112
+],
+"td-coral-hurt-E": [
+353,
+278,
+1.112
+],
+"td-coral-run1-SE": [
+353,
+278,
+1.112
+],
+"td-coral-run2-SE": [
+353,
+278,
+1.112
+],
+"td-coral-atk-SE": [
+353,
+278,
+1.112
+],
+"td-coral-ko-E": [
+353,
+278,
+1.112
+],
+"td-coral-run1-NE": [
+353,
+278,
+1.112
+],
+"td-coral-run2-NE": [
+353,
+278,
+1.112
+],
+"td-coral-atk-NE": [
+353,
+278,
+1.112
+],
+"td-coral-win-S": [
+353,
+278,
+1.112
 ]
 }
