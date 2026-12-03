@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=9f6710fc';
+import { QUESTIONS } from './questions.js?v=8a7c0ed2';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -730,11 +730,16 @@ function skCdMul(u, i) { return 1 - ((u.skR?.[i] || 1) - 1) * (i === 2 ? 0.12 : 
 function skDmgMul(u) { const i = u.lastSk; return i == null ? 1 : 1 + ((u.skR?.[i] || 1) - 1) * (i === 2 ? 0.25 : 0.15); }
 function skUp(u, i) { u.skR[i]++; if (u.player) { Snd.play('unlock', 0.6); banner('⬆ ' + u.def.sk[i] + ' ขั้น ' + u.skR[i], '#ffe080', 1300); } }
 function botRank(u) { for (const i of [2, 0, 1]) if (canUp(u, i)) return skUp(u, i); }   // บอทอัปไม้ตายก่อน แล้วสกิล 1 สกิล 2
+// ชนิดผลอัปเกรดของสกิลช่อง 2 ที่ไม่ใช่ดาเมจล้วน: emp = เสริมพลังตีครั้งถัดไป · shield = โล่ · heal = โล่+ฟื้นเลือด · both = โล่+ดาเมจระเบิด
+const SK_UPK = { gun: 'emp', kotono: 'emp', dagger: 'emp', snake: 'emp', chronos: 'emp', akari: 'heal', zeromas: 'shield', ox: 'shield', kei: 'both', rei: 'decoy' };
+function skUpText(h, i) { const p = i === 2 ? 25 : 15, k = i === 1 ? SK_UPK[h.def.id] : null, r = h.skR[i], cdr = 1 - Math.min(0.45, h.st?.cdr || 0), c0 = SK(h, i).cd * cdr * skCdMul(h, i), c1 = SK(h, i).cd * cdr * (1 - r * (i === 2 ? 0.12 : 0.06)), f = v => (Math.round(v * 10) / 10).toFixed(1);
+  const a = k === 'emp' ? 'ตีครั้งถัดไปแรงขึ้นอีก 10%' : k === 'shield' ? 'โล่หนาขึ้น ' + p + '%' : k === 'heal' ? 'โล่และฟื้นเลือดเพิ่ม ' + p + '%' : k === 'both' ? 'โล่และดาเมจระเบิดเพิ่ม ' + p + '%' : k === 'decoy' ? 'ดาเมจระเบิดเพิ่ม ' + p + '%' : 'ดาเมจเพิ่ม ' + p + '%';
+  return a + '<br>คูลดาวน์ ' + f(c0) + ' › ' + f(c1) + ' วิ'; }
 function skillPick(done) {   // เลือกสกิลที่จะอัป 1 ขั้น
   const h = G.hero, g = KIT_GROW[h.kit] || {}, b = h.base;
   showModal(`<h2>⬆ อัปสกิล 1 ขั้น</h2><div class="grow">สเตตัสขึ้นเองตามสาย${KIT_ROLE[h.kit]}: ชีวิต +${b.hpL} โจมตี +${b.atkL}${g.d ? ' · ' + g.d : ''}</div><div class="row">${[0, 1, 2].map(i => { const ok = canUp(h, i), lock = h.lv < skNeed(h, i), r = h.skR[i];
-    const nx = i === 2 ? 'ดาเมจ +25% คูลดาวน์ -12%' : 'ดาเมจ +15% คูลดาวน์ -6%', why = lock ? 'ยังไม่ปลดล็อก' : r >= SK_MAX[i] ? 'ขั้นสูงสุดแล้ว' : 'อัปต่อได้ที่เลเวล ' + (i === 2 ? (r === 1 ? 8 : 11) : 2 * r);
-    return `<button class="btn perk skup" data-i="${i}" ${ok ? '' : 'disabled'}>${skIconHtml(h.def.id, i)}<b>${i === 2 ? '★ ' : ''}${h.def.sk[i]}</b><div class="pips">${Array.from({ length: SK_MAX[i] }, (_, j) => `<i class="${j < r ? 'on' : ''}"></i>`).join('')}</div><small>${ok ? 'ขั้น ' + r + ' › ' + (r + 1) + '<br>' + nx : why}</small></button>`; }).join('')}</div>`, 'perk');
+    const nx = skUpText(h, i), why = lock ? 'ยังไม่ปลดล็อก' : r >= SK_MAX[i] ? 'ขั้นสูงสุดแล้ว' : 'อัปต่อได้ที่เลเวล ' + (i === 2 ? (r === 1 ? 8 : 11) : 2 * r);
+    return `<button class="btn perk skup" data-i="${i}" ${ok ? '' : 'disabled'}>${skIconHtml(h.def.id, i)}<b>${i === 2 ? '★ ' : ''}${h.def.sk[i]}</b><div class="pips">${Array.from({ length: SK_MAX[i] }, (_, j) => `<i class="${j < r ? 'on' : ''}"></i>`).join('')}</div><span class="skd">${skDesc(h.def, i)}</span><small>${ok ? '<u>ขั้น ' + r + ' › ' + (r + 1) + '</u><br>' + nx : why}</small></button>`; }).join('')}</div>`, 'perk');
   document.querySelectorAll('#mCard .skup').forEach(b => b.onclick = () => { if (modalKind !== 'perk') return; modalKind = 'perk-done'; skUp(h, +b.dataset.i); done(); });
 }
 function gainXp(h, n) {
@@ -835,7 +840,7 @@ function basicAttack(u, t) {
   const ranged = u.range > 4;
   if (u.kind === 'hero') {
     u.actor.play('attack', true); u.atkLock = G.time + Math.min(0.35, u.actor.dur('attack'));
-    const emp = u.emp > G.time; if (emp) u.emp = 0; const crit = Math.random() < (u.kit === 'assassin' ? 0.26 : u.kit === 'fighter' ? 0.16 : 0.12) + (u.st?.crit || 0); const dmg = u.atk * (emp ? 1.8 : 1) * (crit ? 1.75 + (u.st?.critD || 0) : 1);
+    const emp = u.emp > G.time, empK = emp ? (u.empK || 1.8) : 1; if (emp) { u.emp = 0; u.empK = 0; } const crit = Math.random() < (u.kit === 'assassin' ? 0.26 : u.kit === 'fighter' ? 0.16 : 0.12) + (u.st?.crit || 0); const dmg = u.atk * empK * (crit ? 1.75 + (u.st?.critD || 0) : 1);
     if (ranged) { const col = u.def.color; later(() => { if (u.dead) return; const mz = muzzle(u, 'strike'); shot(u, t, Object.assign({ color: col, dmg, crit, basic: true, speed: 30, size: emp || crit ? 1.4 : 0.9, snd: 'hit2', big: emp || crit, from: mz }, shotStyle(u, emp || crit))); if (mz) SHOT_FX[u.def.id]?.mz(mz.x, mz.y, mz.z); if (mz) pop('spark', mz.x, mz.y, mz.z, 1.5, col, 0.15); else pop('spark', u.x + u.face * 1.2, terrainH(u.x, u.z) + 1.8, u.z, 1.3, col, 0.15); Snd.play(hs(u, 'atk', u.kit === 'mage' ? 'zap' : 'shot'), 0.45, 1, u); }, 120); }
     else later(() => { if (u.dead || isDead(t) || dist(u, t) > u.range + t.r + 1.2) return; damage(u, t, dmg, { big: emp || crit, crit, basic: true }); if (u.fire > G.time) { t.slow = G.time + 1.2; pop('fire', t.x, terrainH(t.x, t.z) + 1.4, t.z, 1.6, 0xffffff, 0.3); }
       const d = norm(t.x - u.x, t.z - u.z), big = emp || crit, ty = terrainH(t.x, t.z), mf = MELEE_FX[u.def.id]; if (mf) { mf(u, t, d, big, ty, u.range); if (big && u.player) shake(0.35); } else { slashFx(u.x, u.z, d[0], d[1], u.range + 1.4, u.def.color, 0.28); if (big) { later(() => slashFx(u.x, u.z, d[0], -d[1], u.range + 2, 0xffffff, 0.3), 60); pop('shock', t.x, ty + 1.3, t.z, 2.6, u.def.color, 0.3); if (u.player) shake(0.35); } } pop('impact', t.x - d[0] * 0.3, ty + 1.5, t.z - d[1] * 0.3, big ? 2.4 : 1.9, 0xffffff, 0.22); for (let q = 0; q < (big ? 3 : 2); q++) pop('spark', t.x + rnd(-0.5, 0.5) + d[0] * 0.4, ty + rnd(1, 2), t.z + rnd(-0.4, 0.4), rnd(0.7, 1.2), u.def.color, 0.2, { rise: 1.5 }); Snd.play(emp ? 'slice1' : 'hit1', 0.45, 1, u); }, 140);
@@ -913,8 +918,8 @@ const KITS = {
 // @@HK-BEGIN
 // ───── สกิลเฉพาะตัวของฮีโร่ (รอบ 9, 2 ธ.ค. 69) ─────
 // HK[id][i] ทับสกิลกลางของสายอาชีพ (KITS) เฉพาะช่องที่ระบุ · aim = รูปเล็งบนพื้น · reach = บอทใช้เมื่อเป้าอยู่ในระยะนี้ · d = คำอธิบายสั้นหน้าเลือกฮีโร่
-const KIT_D = { fighter: ['ฟันหน้าเป็นวง', 'พุ่งชนศัตรู', 'หมุนตัวฟันรอบตัว 3 วิ'], marksman: ['ยิงทะลุทั้งแถว', 'กลิ้งหลบ นัดถัดไปแรงขึ้น', 'ห่ากระสุนตกตรงจุด'], mage: ['ยิงลูกพลัง 3 ลูก', 'โล่ + ฟื้นเลือด + วิ่งเร็ว', 'อุกกาบาตตก ทำให้มึน'],
-  assassin: ['หายตัวไปฟันเป้า', 'ล่องหน 3.5 วิ', 'วาร์ปฟัน 4 ครั้ง'], tank: ['ทุบพื้น ทำให้มึน', 'ตั้งป้อมเหล็ก ยั่วศัตรู', 'พุ่งชนแผ่นดินไหว'] };
+const KIT_D = { fighter: ['ฟันหน้าเป็นวง', 'พุ่งไปข้างหน้า ชนศัตรูที่ขวางทาง', 'หมุนตัวฟันรอบตัว 3 วิ วิ่งเร็วขึ้น'], marksman: ['ยิงทะลุทั้งแถว', 'กลิ้งหลบ นัดถัดไปแรงขึ้น', 'ห่ากระสุนตกตรงจุด'], mage: ['ยิงลูกพลัง 3 ลูก', 'โล่ + ฟื้นเลือด + วิ่งเร็ว', 'อุกกาบาตตก ทำให้มึน'],
+  assassin: ['หายตัวไปฟันเป้า', 'ล่องหน 3.5 วิ วิ่งเร็ว ตีครั้งถัดไปแรง', 'วาร์ปฟันศัตรู 4 ครั้ง เป้าเลือดน้อยโดนแรงขึ้น'], tank: ['ทุบพื้น ศัตรูมึนและช้าลง', 'ได้โล่ 4 วิ ยั่วศัตรูรอบตัวให้มาตี', 'พุ่งชนแผ่นดินไหว'] };
 const SK = (u, i) => HK[u.def?.id]?.[i] || KITS[u.kit][i];
 const skDesc = (h, i) => HK[h.id]?.[i]?.d || KIT_D[h.kit][i];
 const th = (x, z) => terrainH(x, z);
@@ -1031,7 +1036,7 @@ const HK = {
   ],
   rei: [
     null,
-    { cd: 14, range: 0, aim: { t: 'self', r: 3.5 }, d: 'ทิ้งร่างลวงไว้ระเบิด แล้วล่องหน', cast(u) { u.actor.play('buff', true); const P = u.actor.parts[u.actor.show] || u.actor.parts.idle, x = u.x, z = u.z;
+    { cd: 14, range: 0, aim: { t: 'self', r: 3.5 }, d: 'ทิ้งร่างลวงไว้ระเบิด แล้วล่องหน ตีครั้งถัดไปแรง', cast(u) { u.actor.play('buff', true); const P = u.actor.parts[u.actor.show] || u.actor.parts.idle, x = u.x, z = u.z;
       const m = new THREE.Mesh(P.geo, new THREE.MeshBasicMaterial({ map: P.tex, transparent: true, opacity: 0.7, alphaTest: 0.3, toneMapped: false, color: 0xffb0d0 })); m.position.copy(u.actor.mesh.position); m.scale.copy(u.actor.mesh.scale); scene.add(m); billboards.add(m);
       u.stealth = G.time + 2.5; u.haste = G.time + 2.5; u.emp = G.time + 4; u.target = null; for (const e of G.units) if (e.target === u && e.team !== u.team) e.target = null;
       pop('smoke', x, th(x, z) + 1.4, z, 3.2, u.def.color, 0.5, { op: 0.7 }); Snd.play('whoosh', 0.55, 0.8, u);
@@ -1079,7 +1084,10 @@ function castSkill(u, i, dir, tgt, pt) {
   if (!dir) { const t = tgt || pickTarget(u, Math.max(s.range, 6) * 1.2, true); const aim = t ? (u.kit === 'marksman' && i === 0 && !u.player ? lead(u, t, dist(u, t) / 34) : t) : null; dir = aim ? norm(aim.x - u.x, aim.z - u.z) : [u.face, 0]; tgt = tgt || t; }
   if (!u.player && s.reach && tgt && dist(u, tgt) > s.reach + (tgt.r || 0)) return false;   // บอทไม่ปล่อยสกิลระยะสั้นใส่เป้าไกล
   if (dir[0]) u.face = dir[0] > 0 ? 1 : -1; u.aimX = dir[0]; u.aimZ = dir[1]; u.aimT = G.time; if (!(u.kit === 'assassin' && i === 1)) u.stealth = 0; u.revealT = G.time + 1.2;
-  u.lastSk = i; if (s.cast(u, dir, tgt, pt) === false) return false; castAura(u, i);
+  u.lastSk = i; const rk = (u.skR?.[i] || 1) - 1, snap = rk > 0 ? G.heroes.filter(a => a.team === u.team && !a.dead).map(a => [a, a.shield > 0 && a.shieldT > G.time ? a.shield : 0, a.hp]) : null, emp0 = u.emp;
+  if (s.cast(u, dir, tgt, pt) === false) return false; castAura(u, i);
+  if (snap) { const m = 1 + rk * (i === 2 ? 0.25 : 0.15); for (const [a, s0, h0] of snap) { if (a.shield > s0 && a.shieldT > G.time) a.shield = s0 + (a.shield - s0) * m; if (a.hp > h0) a.hp = Math.min(a.maxHp, h0 + (a.hp - h0) * m); } }   // ขั้นสกิลเพิ่มโล่และการฟื้นเลือด
+  if (u.emp > emp0 && u.emp > G.time) u.empK = 1.8 * (1 + 0.1 * rk);   // ขั้นสกิลเพิ่มพลังตีครั้งถัดไป
   Snd.play(HFX[u.def?.id]?.s?.[i], i === 2 ? 0.7 : 0.55, 1, u);   // ชั้นเสียงธาตุของฮีโร่
   if (i === 2) cutIn(u, u.def.sk ? u.def.sk[2] : 'ไม้ตาย'); else voice(u, 'atk');
   u.skCd[i] = s.cd * (1 - Math.min(0.45, u.st?.cdr || 0)) * skCdMul(u, i) * (u.ice > G.time ? 0.75 : 1); if (u.recall) cancelRecall(u); return true;
