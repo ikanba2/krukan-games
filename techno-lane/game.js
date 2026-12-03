@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=3d2d7a20';
+import { QUESTIONS } from './questions.js?v=ef073891';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -18,7 +18,7 @@ const save = { get(k, d) { try { const v = localStorage.getItem('krukan_lane_' +
   set(k, v) { try { localStorage.setItem('krukan_lane_' + k, JSON.stringify(v)); } catch (e) { } } };
 const rng = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(20261202);
 
-// ── ฮีโร่ 14 ตัว เล่นได้ทุกตัว (ภาพท่า art/hero-<id>-<ท่า>.webp + มุมหน้า/หลัง hero-<id>-front-*/back-*)
+// ── ฮีโร่และมอนสเตอร์ 24 ตัว เล่นได้ทุกตัว (ภาพท่า art/hero-<id>-<ท่า>.webp + มุมหน้า/หลัง hero-<id>-front-*/back-*)
 const KIT_BASE = { fighter: { hp: 980, hpL: 100, atk: 60, atkL: 6, range: 3.3, aspd: 1, speed: 6.1 }, marksman: { hp: 800, hpL: 82, atk: 58, atkL: 6.3, range: 8.5, aspd: 1, speed: 6 }, mage: { hp: 760, hpL: 78, atk: 50, atkL: 5.4, range: 8, aspd: 0.95, speed: 6 },
   assassin: { hp: 840, hpL: 86, atk: 66, atkL: 6.8, range: 3.0, aspd: 1.08, speed: 6.6 }, tank: { hp: 1300, hpL: 135, atk: 50, atkL: 5, range: 3.3, aspd: 0.9, speed: 5.9 } };
 const KIT_ICONS = { fighter: [0, 1, 2], marksman: [3, 4, 5], mage: [6, 7, 8], assassin: [16, 17, 18], tank: [19, 20, 21] };
@@ -43,6 +43,21 @@ const HEROES = {
 };
 const RIDER_FILES = { kaito: 'R01-kaito-rider', rei: 'R02-rei-rider', kei: 'R03-kei-rider', kotono: 'R04-kotono-rider', chronos: 'R05-chronos', zeromas: 'R06-zeromas' };   // สไปรต์ 2.5D สำรอง
 for (const [k, f] of Object.entries(RIDER_FILES)) HEROES[k].sheets = { move: 'C' + f + '-move', act: 'C' + f + '-action', run: 'C' + f + '-run' };
+// ───── มอนสเตอร์เล่นได้ (รอบ 21): [แผ่นสไปรต์, ชื่อ, ชื่อสั้น, จุดเด่น, สาย, สี, ชื่อสกิล 3 ช่อง, ขนาด, ค่าพื้นฐานเสริม] ─────
+const MON = {
+  embermaw: ['CM01-ember-maw', 'เอมเบอร์ มอว์', 'เอมเบอร์', 'มังกรลาวา พ่นไฟ ถึก', 'fighter', 0xff6a1a, ['ลมหายใจลาวา', 'กระโจนลาวา', 'พุ่งชนลาวา'], 1.1, { hp: 1040 }],
+  saber: ['CM18-flame-saber', 'เฟลม เซเบอร์', 'เซเบอร์', 'เสือเขี้ยวเพลิง ข่วนไว', 'fighter', 0xff8a2a, ['กรงเล็บเพลิง', 'พุ่งขย้ำ', 'พายุเขี้ยวเพลิง'], 1.05, { speed: 6.5 }],
+  coral: ['CM05-coral-knight', 'คอรัล ไนท์', 'คอรัล', 'อัศวินปะการัง ตรีศูลแทงไกล', 'fighter', 0xff5a6a, ['แทงตรีศูล', 'พุ่งคลื่น', 'ตรีศูลฟ้าผ่า'], 1, { range: 3.9 }],
+  shark: ['CM04-abyss-shark', 'อะบิส ชาร์ก', 'ชาร์ก', 'ฉลามน้ำลึก ลอบกัด', 'assassin', 0x3aa8ff, ['ฉกจากน้ำลึก', 'ดำน้ำล่องหน', 'ฝูงฉลามคลั่ง'], 1.02],
+  hornet: ['CM07-hornet', 'ฮอร์เน็ต', 'ฮอร์เน็ต', 'ต่อยักษ์ ยิงเหล็กในไกล', 'marksman', 0xffb030, ['เหล็กในพุ่ง', 'บินหลบ', 'ฝูงเหล็กใน'], 1],
+  mushroom: ['CM10-mushroom', 'มัชรูม ไททัน', 'มัชรูม', 'เห็ดยักษ์ สปอร์ฟื้นฟูเพื่อน', 'mage', 0xe04a6a, ['สปอร์ 3 ลูก', 'สปอร์ฟื้นฟู', 'ฝนสปอร์ยักษ์'], 1.08],
+  cobra: ['CM16-acid-cobra', 'แอซิด คอบรา', 'คอบรา', 'งูกรด พิษกัดต่อเนื่อง', 'mage', 0x9cff3a, ['ฟาดหางพิษ', 'เกล็ดดูดพลัง', 'รัดเหยื่อ'], 1.05],
+  glacier: ['CM13-glacier', 'เกลเซียร์ มังก์', 'เกลเซียร์', 'นักพรตน้ำแข็ง แช่แข็งรอบตัว', 'mage', 0x5ae0f0, ['ลูกน้ำแข็ง 3 ลูก', 'เกราะน้ำแข็ง', 'แช่แข็งรอบตัว'], 1],
+  golem: ['CM09-golem', 'ฟอเรสต์ โกเลม', 'โกเลม', 'ยักษ์ป่า ถึกมาก ทุบพื้น', 'tank', 0x7fd84a, ['ทุบพื้นป่า', 'เปลือกไม้เหล็ก', 'แผ่นดินป่าถล่ม'], 1.12],
+  boneknight: ['CM19-bone-knight', 'โบน ไนท์', 'โบน ไนท์', 'อัศวินกระดูก โล่หนา ฟันกวาด', 'tank', 0xc88aff, ['ฟันกวาดกระดูก', 'โล่กระดูก', 'บุกทะลวงสุสาน'], 1.02],
+};
+for (const [k, [f, name, short, role, kit, color, sk, scale, base]] of Object.entries(MON)) { HEROES[k] = H(k, name, short, role, kit, color, '#' + color.toString(16).padStart(6, '0'), sk, { scale, base }); HEROES[k].sheets = { move: f + '-move', act: f + '-action' }; HEROES[k].mon = true; }
+const MON_ANIMS = { idle: ['move', [8, 9], 2, 1], run: ['move', [0, 1, 2, 3, 4, 5, 6, 7], 12, 1], attack: ['act', [0, 1, 2], 10, 0], skill: ['act', [4, 5], 6, 0], buff: ['act', [3, 3], 4, 0], hurt: ['act', [7, 8], 9, 0], ko: ['act', [9, 10, 11], 5, 0], dash: ['move', [11], 1, 0] };
 let ROSTER = Object.keys(HEROES);   // ตัดตัวที่ไม่มีภาพออกหลังโหลด manifest
 const RIDER_ANIMS = { idle: ['move', [8, 9], 2, 1], run: ['run', [0, 1, 2, 3, 4, 5, 6, 7], 14, 1], attack: ['act', [1, 2, 3], 12, 0], skill: ['act', [4, 5], 8, 0], hurt: ['act', [7, 8], 9, 0], ko: ['act', [9, 10], 4, 0], dash: ['act', [0], 1, 0] };
 const TECHNO_ANIMS = { idle: ['act', [0, 1], 2, 1], run: ['run', [0, 1, 2, 3, 4, 5, 6, 7], 14, 1], attack: ['act', [5, 6, 7], 12, 0], skill: ['act', [5, 6, 7], 12, 0], hurt: ['act', [8, 9], 9, 0], ko: ['act', [10, 11], 4, 0] };
@@ -528,7 +543,7 @@ function spawnHero(team, def, isPlayer, lane, slot) {
     bonus: { atk: 0, hp: 0, spd: 0, cdr: 0, ls: 0, atkMul: 0, hpMul: 0, as: 0 }, skR: [1, 1, 1], skCd: [0, 0, 0], dead: 0, buff: 0, emp: 0, spin: 0, items: [], pending: 0, recall: 0, kills: 0, deaths: 0, assists: 0, gold: 0, lane, slot, prof, vx: 0, vz: 0, px: 0, pz: 0 });
   u.dmgMul = prof ? prof.dmg : 1; u.hpMul = prof ? prof.hp : 1; u.px = u.x; u.pz = u.z;
   recalc(u); u.hp = u.maxHp;
-  u.actor = def.pose && A.manifest[def.pose + '-idle'] ? new PoseActor(def.pose, HERO_H * (def.scale || 1)) : new Actor(heroSheets(def.sheets), ['sword', 'gun', 'akari'].includes(def.id) ? TECHNO_ANIMS : RIDER_ANIMS, 4.1 * (def.scale || 1)); u.actor.play('idle');
+  u.actor = def.pose && A.manifest[def.pose + '-idle'] ? new PoseActor(def.pose, HERO_H * (def.scale || 1)) : new Actor(heroSheets(def.sheets), def.mon ? MON_ANIMS : ['sword', 'gun', 'akari'].includes(def.id) ? TECHNO_ANIMS : RIDER_ANIMS, (def.mon ? 5.1 : 4.1) * (def.scale || 1)); u.actor.play('idle');
   u.shadow = shadowBlob(0.9, 0.7); makeBar(u, isPlayer ? 'me' : team === BLUE ? 'b' : 'r', true); makeTag(u, def.name, isPlayer ? '#9fffb0' : team === BLUE ? '#9fe0ff' : def.css);
   u.face = team === BLUE ? 1 : -1; G.heroes.push(u);
   return u;
@@ -1097,6 +1112,15 @@ const HK = {
   ],
 };
 // @@HK-END
+// ───── มอนสเตอร์: ยืมสกิล เอฟเฟกต์ตีปกติ และเสียงจากฮีโร่ธาตุใกล้กัน (รอบ 21) ─────
+{ const use = (id, i) => { const src = HK[id]?.[i] || KITS[HEROES[id].kit][i]; return Object.assign({}, src, { d: src.d || KIT_D[HEROES[id].kit][i] }); };
+  const MAP = { embermaw: [['dragon', 0], ['kaito', 1], ['kaito', 2]], saber: [['kaito', 0], ['sword', 1], ['sword', 2]], coral: [['spear', 0], ['sword', 1], ['spear', 2]], shark: [['dagger', 0], ['dagger', 1], ['dagger', 2]], hornet: [['kotono', 0], ['gun', 1], ['kotono', 2]],
+    mushroom: [['akari', 0], ['akari', 1], ['akari', 2]], cobra: [['snake', 0], ['zeromas', 1], ['snake', 2]], glacier: [['akari', 0], ['kei', 1], ['chronos', 2]], golem: [['ox', 0], ['ox', 1], ['ox', 2]], boneknight: [['chronos', 0], ['ox', 1], ['ox', 2]] };
+  for (const [k, m] of Object.entries(MAP)) { HK[k] = m.map(([id, i]) => use(id, i)); HFX[k] = HFX[m[0][0]]; }
+  Object.assign(MELEE_FX, { embermaw: MELEE_FX.kaito, saber: MELEE_FX.kaito, coral: MELEE_FX.spear, shark: MELEE_FX.dagger, golem: MELEE_FX.ox, boneknight: MELEE_FX.chronos }); Object.assign(SWING_ARC, { shark: 1.4, boneknight: 1.9 });
+  SHOT_FX.hornet = SHOT_FX.kotono;
+  for (const k of ['mushroom', 'cobra', 'glacier']) { const c = HEROES[k].color; SHOT_FX[k] = { o: big => ({ tex: 'ball', tint: c, size: big ? 0.8 : 0.58, speed: 24, arc: 0.7 }), mz() {}, hit(x, y, z, big) { pop('shock', x, y, z, big ? 3 : 2.1, c, 0.26); pop(k === 'cobra' ? 'smoke' : 'spark', x, y, z, big ? 2.2 : 1.6, c, 0.35, { op: 0.8 }); burst(x, y, z, c, big ? 10 : 5, 6, 0.35, 0.4); } }; }
+  Object.assign(SK_UPK, { shark: 'emp', hornet: 'emp', mushroom: 'heal', cobra: 'shield', golem: 'shield', boneknight: 'shield', glacier: 'both' }); }
 function blinkTo(u, x, z) { const ox = u.x, oz = u.z; for (let f = 1; f >= 0; f -= 0.1) { const nx = ox + (x - ox) * f, nz = oz + (z - oz) * f; if (walkable(nx, nz)) { u.x = nx; u.z = nz; break; } } u.dash = null; if (u.recall) cancelRecall(u); }
 function hidden(t, from) {   // ล่องหน: มองไม่เห็นถ้าไม่เข้ามาใกล้ · พุ่มหญ้า: ศัตรูมองไม่เห็นถ้าทีมเขาไม่มีใครอยู่พุ่มเดียวกัน/ใกล้ (ป้อมมองเห็นเสมอ)
   const scan = () => G.heroes.some(h => h.team === from.team && !h.dead && h.st?.scan && dist(h, t) < 6.5);   // แว่นสแกน: เห็นในระยะ 6.5
@@ -1609,7 +1633,7 @@ function syncBars() {
     if (!u.bar) continue; const show = u.alive && !(u.kind === 'hero' && u.dead) && !(u.kind === 'hero' && G.hero && u.team !== G.hero.team && hidden(u, G.hero));
     if (!show) { u.bar.style.display = 'none'; if (u.tag) u.tag.style.display = 'none'; continue; }
     let sx, sy, vis;
-    if (u.kind === 'hero' && u.actor?.mesh) { const m = u.actor.mesh; m.updateMatrixWorld(); V.set(0, u.actor.parts.idle.h, 0).applyMatrix4(m.matrixWorld); [sx, sy, vis] = toScreen(V.x, V.y, V.z); sy -= 13; }   // เหนือหัวจริงของภาพ ไม่บังหน้า
+    if (u.kind === 'hero' && u.actor?.mesh) { const m = u.actor.mesh; m.updateMatrixWorld(); V.set(0, u.actor.parts ? u.actor.parts.idle.h : (u.def.mon ? 5.1 : 4.1) * (u.def.scale || 1) * 0.8, 0).applyMatrix4(m.matrixWorld); [sx, sy, vis] = toScreen(V.x, V.y, V.z); sy -= 13; }   // เหนือหัวจริงของภาพ ไม่บังหน้า
     else [sx, sy, vis] = toScreen(u.x, terrainH(u.x, u.z) + (u.kind === 'minion' ? u.h * 1.25 + 0.5 : u.h + 0.6), u.z);
     if (!vis || sx < -80 || sx > innerWidth + 80 || sy < -40 || sy > innerHeight + 40) { u.bar.style.display = 'none'; if (u.tag) u.tag.style.display = 'none'; continue; }
     u.bar.style.display = ''; u.bar.style.transform = `translate(${sx | 0}px,${sy | 0}px) translate(-50%,0)`; u.barI.style.width = (100 * u.hp / u.maxHp) + '%';
