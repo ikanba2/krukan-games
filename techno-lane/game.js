@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=684b4534';
+import { QUESTIONS } from './questions.js?v=d676fff5';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -844,7 +844,7 @@ function skUpText(h, i) { const p = i === 2 ? 25 : 15, k = i === 1 ? SK_UPK[h.de
   return a + '<br>คูลดาวน์ ' + f(c0) + ' › ' + f(c1) + ' วิ'; }
 function skillPick(done) {   // เลือกสกิลที่จะอัป 1 ขั้น
   const h = G.hero, g = KIT_GROW[h.kit] || {}, b = h.base;
-  showModal(`<h2>⬆ อัปสกิล 1 ขั้น</h2><div class="grow">สเตตัสขึ้นเองตามสาย${KIT_ROLE[h.kit]}: ชีวิต +${b.hpL} โจมตี +${b.atkL}${g.d ? ' · ' + g.d : ''}</div><div class="row">${[0, 1, 2].map(i => { const ok = canUp(h, i), lock = h.lv < skNeed(h, i), r = h.skR[i];
+  showModal(`<h2>⬆ อัปสกิล 1 ขั้น</h2><div class="row">${[0, 1, 2].map(i => { const ok = canUp(h, i), lock = h.lv < skNeed(h, i), r = h.skR[i];
     const nx = skUpText(h, i), why = lock ? 'ยังไม่ปลดล็อก' : r >= SK_MAX[i] ? 'ขั้นสูงสุดแล้ว' : 'อัปต่อได้ที่เลเวล ' + (i === 2 ? (r === 1 ? 8 : 11) : 2 * r);
     return `<button class="btn perk skup" data-i="${i}" ${ok ? '' : 'disabled'}>${skIconHtml(h.def.id, i)}<b>${i === 2 ? '★ ' : ''}${h.def.sk[i]}</b><div class="pips">${Array.from({ length: SK_MAX[i] }, (_, j) => `<i class="${j < r ? 'on' : ''}"></i>`).join('')}</div><span class="skd">${skDesc(h.def, i)}</span><small>${ok ? '<u>ขั้น ' + r + ' › ' + (r + 1) + '</u><br>' + nx : why}</small></button>`; }).join('')}</div>`, 'perk');
   document.querySelectorAll('#mCard .skup').forEach(b => b.onclick = () => { if (modalKind !== 'perk') return; modalKind = 'perk-done'; skUp(h, +b.dataset.i); done(); });
@@ -1719,7 +1719,7 @@ function pickQuestion() {
   let fresh = pool.filter(([, i]) => !G.used.has(i)); if (!fresh.length) { pool.forEach(([, i]) => G.used.delete(i)); fresh = pool; }
   const [q, i] = fresh[Math.floor(Math.random() * fresh.length)]; G.used.add(i); return q;
 }
-function askQuestion(kind, done) {
+function askQuestion(kind, done, direct) {
   const q = pickQuestion(); G.paused = true; G.qAsked++;
   const order = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
   const title = { level: '📘 เลเวลอัป! ตอบถูกได้อัปสกิล 1 ขั้น', shrine: '⭐ ศาลความรู้: ตอบถูกได้พลังความรู้ 60 วินาที', revive: '💫 ตอบถูก ฟื้นเร็วขึ้นครึ่งหนึ่ง' }[kind];
@@ -1729,8 +1729,8 @@ function askQuestion(kind, done) {
     const k = +b.dataset.k, ok = k === 0; if (ok) G.qRight++; G.qStreak = ok ? (G.qStreak || 0) + 1 : 0; const sb = ok && G.qStreak >= 3 ? 60 * (G.qStreak - 2) : 0; if (sb) G.gold += sb;
     document.querySelectorAll('#mCard .ch .btn').forEach(x => { x.onclick = null; if (+x.dataset.k === 0) x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
     Snd.play(ok ? 'good' : 'wrong', 0.6); if (ok) Snd.play('@correct', 0.55); Vo.say(ok ? 'a_correct' : 'a_wrong', 2);
-    $('#mExp').innerHTML = `<div class="exp">${ok ? '✅ ถูกต้อง!' : '❌ ยังไม่ถูก'} ${q.e}${sb ? `<br><b style="color:#ffd25a">🔥 ตอบถูกติดกัน ${G.qStreak} ข้อ! โบนัส +${sb} เหรียญ</b>` : ok && G.qStreak === 2 ? '<br><small>ตอบถูกติดกันอีก 1 ข้อ ได้โบนัสเหรียญ</small>' : ''}</div><div class="row"><button class="btn gold" id="mNext">${ok && kind === 'level' ? 'เลือกการ์ดพลัง ›' : 'เล่นต่อ ›'}</button></div>`;
-    $('#mNext').onclick = () => { if (ok && kind === 'level') return skillPick(() => { hideModal(); done(ok); }); hideModal(); done(ok); };
+    $('#mExp').innerHTML = `<div class="exp">${ok ? '✅ ถูกต้อง!' : '❌ ยังไม่ถูก'} ${q.e}${sb ? `<br><b style="color:#ffd25a">🔥 ตอบถูกติดกัน ${G.qStreak} ข้อ! โบนัส +${sb} เหรียญ</b>` : ok && G.qStreak === 2 ? '<br><small>ตอบถูกติดกันอีก 1 ข้อ ได้โบนัสเหรียญ</small>' : ''}</div><div class="row"><button class="btn gold" id="mNext">${ok && kind === 'level' ? (direct ? 'อัปสกิล ›' : 'เลือกสกิลที่จะอัป ›') : 'เล่นต่อ ›'}</button></div>`;
+    $('#mNext').onclick = () => { if (ok && kind === 'level' && !direct) return skillPick(() => { hideModal(); done(ok); }); hideModal(); done(ok); };
   });
 }
 function perkPick(done) {
@@ -1803,7 +1803,7 @@ function coach() {
   const h = G.hero; if (!h || h.dead) return;
   if (G.time > 2 && !G.c1) G.c1 = tip(M.team > 1 ? 'move3' : 'move', M.team > 1 ? 'โหมด 3 เลน: บอทเพื่อนอยู่เลนบนและล่าง คุณเดินเลนกลาง (ไปทางขวา)' : 'เดินไปทางขวาตามลูกน้องของเรา (จอยซ้าย หรือ D)');
   if (!G.c2 && enemiesNear(h, 9).length) G.c2 = tip('atk', 'กดค้างปุ่มดาบ ⚔ (J) เพื่อโจมตี · สกิลกด K L');
-  if (!G.c3 && h.pending) G.c3 = tip('lv', NOQ() ? 'เลเวลอัป! กดปุ่มสีทอง (Q) อัปสกิล' : 'เลเวลอัป! กดปุ่มสีทอง (Q) ตอบคำถาม รับการ์ดพลัง');
+  if (!G.c3 && h.pending) G.c3 = tip('lv', NOQ() ? 'เลเวลอัป! กดปุ่ม + ที่สกิลที่อยากอัป' : 'เลเวลอัป! กดปุ่ม + ที่สกิลที่อยากอัป แล้วตอบคำถามให้ถูก');
   if (!G.c4 && G.shrine.ready <= 0) G.c4 = tip('shrine', 'ศาลความรู้พร้อมแล้ว! ไปยืนบนวงทองริมแม่น้ำ');
   if (!G.c7 && G.camps[0].alive) G.c7 = tip('camp', 'มอนสเตอร์ป่าเกิดแล้ว! ล้มด้วงลาวาได้พลังเพลิง ล้มโกเลมได้สกิลเร็ว');
   if (!G.c8 && G.time > 20) G.c8 = tip('flash', 'กด ⚡ (F) วาร์ปหลบหรือไล่ตามได้ ทุก 28 วินาที');
@@ -1898,10 +1898,10 @@ function syncHud() {
   const bf = []; if (h.buff > G.time) bf.push('⭐ ความรู้ ' + Math.ceil(h.buff - G.time)); if (h.emp > G.time) bf.push('🔥 นัดถัดไปแรง'); if (h.fire > G.time) bf.push('🌋 เพลิง ' + Math.ceil(h.fire - G.time)); if (h.ice > G.time) bf.push('💎 คริสตัล ' + Math.ceil(h.ice - G.time)); if (G.dragon[BLUE]) bf.push('🐉 ลูกน้องแกร่ง'); if (h.shield > 0 && h.shieldT > G.time) bf.push('🛡 ' + Math.ceil(h.shield));
   $('#buffs').innerHTML = bf.map(x => '<span>' + x + '</span>').join('');
   ['#bS1', '#bS2', '#bS3'].forEach((id, i) => { const el = $(id), s = SK(h, i), need = s.lv || (i === 1 ? 2 : 1), cd = h.skCd[i], tot = s.cd * (1 - Math.min(0.45, h.st?.cdr || 0)) * skCdMul(h, i);
-    el.classList.toggle('locked', h.lv < need); el.classList.toggle('canup', h.pending > 0 && !h.dead && canUp(h, i));
+    el.classList.toggle('locked', h.lv < need); { const cu = h.pending > 0 && !h.dead && canUp(h, i); el.classList.toggle('canup', cu); $('#uS' + (i + 1)).classList.toggle('hidden', !cu); }
     { const rk = el.querySelector('.rk'), n = SK_MAX[i], key = h.skR[i] + '/' + (h.lv >= need ? 1 : 0); if (rk && rk.dataset.k !== key) { rk.dataset.k = key; rk.innerHTML = h.lv < need ? '' : Array.from({ length: n }, (_, j) => `<i class="${j < h.skR[i] ? 'on' : ''}"></i>`).join(''); } } const c = el.firstChild; c.style.setProperty('--p', (cd > 0 ? 100 * cd / tot : 0) + '%'); c.textContent = cd > 0 ? Math.ceil(cd) : ''; el.classList.toggle('ready', h.lv >= need && cd <= 0 && i === 2); });
   { const f = $('#bF'), cd = Math.max(0, (h.flashCd || 0) - G.time); f.firstElementChild.style.setProperty('--p', (cd > 0 ? 100 * cd / 28 : 0) + '%'); f.firstElementChild.textContent = cd > 0 ? Math.ceil(cd) : ''; }
-  const lv = $('#bLv'); lv.classList.toggle('hidden', !h.pending || !!h.dead); if (h.pending) lv.innerHTML = (NOQ() ? 'อัปสกิล<br>⬆' : 'อัปสกิล<br>ตอบ ❓') + (h.pending > 1 ? ' ×' + h.pending : '');
+  const lv = $('#bLv'); lv.classList.add('hidden'); if (0) lv.innerHTML = (NOQ() ? 'อัปสกิล<br>⬆' : 'อัปสกิล<br>ตอบ ❓') + (h.pending > 1 ? ' ×' + h.pending : '');
   if (h.dead) { $('#deadN').textContent = Math.max(0, Math.ceil(h.dead - G.time)); $('#bRevive').classList.toggle('hidden', h.revAsked || NOQ()); }
   $('#bShop').style.opacity = canShop() ? 1 : 0.5; syncItemBar(); document.body.classList.toggle('low', !h.dead && h.hp / h.maxHp < 0.3);
   // แถบทีม
@@ -2041,6 +2041,11 @@ function updateAim() {   // วาดลูกศร/วงบนพื้นท
 aimBtn($('#bS1'), 0); aimBtn($('#bS2'), 1); aimBtn($('#bS3'), 2); aimBtn($('#bF'), 'f');
 hold($('#bRec'), () => G.hero && !G.paused && startRecall(G.hero));
 hold($('#bLv'), () => levelQuiz());
+function upSkill(i) { const h = G.hero; if (!h || !h.pending || G.paused || h.dead || !canUp(h, i)) return;   // รอบ 39: กด + ที่สกิล อัปสกิลนั้นเลย
+  if (NOQ()) { h.pending--; return skUp(h, i); }
+  if (h.lvWait > G.time) return banner('รออีก ' + Math.ceil(h.lvWait - G.time) + ' วินาที แล้วตอบข้อใหม่', '#ffd25a', 1200);
+  h.pending--; askQuestion('level', ok => { if (ok) skUp(h, i); else { h.pending++; h.lvWait = G.time + 6; banner('ตอบผิด แต้มอัปสกิลยังอยู่ ลองข้อใหม่ได้ใน 6 วินาที', '#ffd25a', 1800); } }, true); }
+document.querySelectorAll('.upb').forEach(b => { b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); Snd.init(); upSkill(+b.dataset.i); }); b.addEventListener('pointerup', e => e.stopPropagation()); });
 $('#bRevive').onclick = () => { const h = G.hero; if (!h.dead || h.revAsked) return; h.revAsked = true; askQuestion('revive', ok => { if (ok) { h.dead = G.time + Math.max(1, (h.dead - G.time) / 2); banner('ฟื้นเร็วขึ้น!', '#9fffb0'); } }); };
 $('#bShop').onclick = () => { if (!G.paused) openShop(); };
 $('#itemBar').onclick = () => { if (!G.paused) openShop(); };
@@ -2102,7 +2107,7 @@ addEventListener('keydown', e => {
   input.keys.add(k); if (k === ' ') e.preventDefault(); if (!e.repeat && (k === 'j' || k === ' ')) { input.atkT = G.time + 0.8; input.atkMode = null; }
   if (k === 'k') useSkill(0); if (k === 'l') useSkill(1); if (k === 'i' || k === 'u') useSkill(2); if (k === 'b') G.hero && !G.paused && startRecall(G.hero);
   if (k === 'f' && G.hero && !G.paused) flash(G.hero, G.hero.aim);
-  if (k === 'q') levelQuiz(); if (k === 'h') !G.paused && openShop(); if (k === 'p' || k === 'escape') { if (modalKind === 'pause') hideModal(); else pauseMenu(); }
+  if (k === 'q') levelQuiz(); if (k === '1' || k === '2' || k === '3') upSkill(+k - 1); if (k === 'h') !G.paused && openShop(); if (k === 'p' || k === 'escape') { if (modalKind === 'pause') hideModal(); else pauseMenu(); }
 });
 addEventListener('keyup', e => input.keys.delete(keyOf(e))); addEventListener('blur', () => input.keys.clear());
 addEventListener('blur', () => { input.keys.clear(); input.atk = false; });

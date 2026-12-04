@@ -54,6 +54,9 @@ body.sq #mini{width:min(190px,22vw);aspect-ratio:1}body.sq #sys{top:calc(min(190
 #bRec{right:72%;bottom:1%;width:15%;height:15%;background:#123;font-size:20px}
 #bLv{right:2%;bottom:76%;width:20%;height:20%;background:radial-gradient(circle at 40% 35%,#fff7c0,#ffc22a 60%,#b46a00);border-color:#fff;color:#3a2200;font-weight:800;font-size:15px;line-height:1.05;text-align:center}
 #bLv.hidden{display:none}
+.upb{position:absolute;width:13%;height:13%;border-radius:50%;pointer-events:auto;touch-action:none;cursor:pointer;display:grid;place-items:center;z-index:3;background:radial-gradient(circle at 40% 35%,#fff7c0,#ffc22a 60%,#b46a00);color:#3a2200;font:900 22px/1 system-ui,sans-serif;box-shadow:0 0 12px #ffd25a,0 3px 6px rgba(0,0,0,.5);animation:upb .8s ease-in-out infinite alternate}.upb.hidden{display:none}
+@keyframes upb{from{transform:scale(.9)}to{transform:scale(1.12)}}
+#uS1{right:61%;bottom:20%}#uS2{right:55%;bottom:48%}#uS3{right:33%;bottom:63%}
 #bAm{right:0;bottom:46%;width:14%;height:14%}#bAt{right:0;bottom:61.5%;width:14%;height:14%}.sk.mini{font-size:clamp(13px,2.2vw,20px);background:#10233f;border-width:2px;border-color:rgba(255,255,255,.55)}
 #pings{position:fixed;left:50%;top:74px;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto;z-index:3}#pings button{font-family:inherit;font-weight:800;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(8,24,48,.72);color:#dff2ff;cursor:pointer;white-space:nowrap}#pings button:active{background:#2a78c8}
 #qBuy{position:fixed;left:10px;top:134px;display:flex;align-items:center;gap:6px;pointer-events:auto;padding:4px 10px 4px 5px;border-radius:12px;border:1px solid var(--gold);background:rgba(60,40,0,.88);color:#ffe9a8;font-family:inherit;font-weight:800;font-size:12px;line-height:1.2;text-align:left;cursor:pointer;animation:rdy 1.2s ease-in-out infinite}#qBuy.hidden{display:none}#qBuy.far{opacity:.7;animation:none;border-color:#998}#qBuy .ii{width:30px;height:30px;flex:none}
@@ -378,6 +381,7 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
     <div class="sk" id="bS3"><div class="cd"></div><span class="key">I</span><div class="rk"></div></div>
     <div class="sk" id="bF" title="วาร์ป (F)"><div class="cd"></div><span class="key">F</span></div>
     <div class="sk" id="bRec" title="กลับฐาน (B)">🏠<span class="key">B</span></div>
+    <div class="upb hidden" id="uS1" data-i="0">+</div><div class="upb hidden" id="uS2" data-i="1">+</div><div class="upb hidden" id="uS3" data-i="2">+</div>
     <div class="sk hidden" id="bLv">เลเวลอัป<br>ตอบ ❓</div>
     <div id="aimX" class="hidden"><b>✕</b>ยกเลิก</div>
   </div>
@@ -397,7 +401,7 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
   <div class="opts"><b>โหมด</b><span id="modes"></span></div>
   <div class="opts"><b>ชุดคำถาม</b><span id="grades"></span></div>
   <div class="opts"><b>ความยาก</b><span id="diffs"></span></div>
-  <div id="tKeys"><b>ปุ่มบังคับบนคีย์บอร์ด</b><p><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><i>เดิน</i></p><p><span><kbd>J</kbd><kbd>Space</kbd></span><i>โจมตี</i></p><p><span><kbd>K</kbd><kbd>L</kbd><kbd>I</kbd></span><i>สกิล 1, 2 และไม้ตาย</i></p><p><span><kbd>F</kbd></span><i>วาร์ป</i></p><p><span><kbd>B</kbd></span><i>กลับฐาน</i></p><p><span><kbd>H</kbd></span><i>ร้านค้า</i></p><p><span><kbd>Q</kbd></span><i>ตอบคำถามอัปเลเวล</i></p><p><span><kbd>P</kbd></span><i>หยุดเกม</i></p></div>
+  <div id="tKeys"><b>ปุ่มบังคับบนคีย์บอร์ด</b><p><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><i>เดิน</i></p><p><span><kbd>J</kbd><kbd>Space</kbd></span><i>โจมตี</i></p><p><span><kbd>K</kbd><kbd>L</kbd><kbd>I</kbd></span><i>สกิล 1, 2 และไม้ตาย</i></p><p><span><kbd>F</kbd></span><i>วาร์ป</i></p><p><span><kbd>B</kbd></span><i>กลับฐาน</i></p><p><span><kbd>H</kbd></span><i>ร้านค้า</i></p><p><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span><i>อัปสกิลเมื่อเลเวลอัป</i></p><p><span><kbd>P</kbd></span><i>หยุดเกม</i></p></div>
   <div class="row"><button class="btn gold" id="start">▶ เริ่มเกม</button><button class="btn" id="howto">วิธีเล่น</button><button class="btn" id="fsT">⛶ เต็มจอ</button></div>
   </div>
 </div>
@@ -405,6 +409,6 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
 <button id="fsFab" type="button" aria-label="เล่นเต็มจอ" title="เล่นเต็มจอ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Fullscreen</span></button>
 <div id="loading"><div class="ldBox"><div class="ldLogo">ศึกเลนเทคโน</div><div class="ldSub">TECHNO LANE</div><div class="ldBar"><i id="ldI"></i></div><div class="ldRow"><span id="ldT">กำลังโหลด</span><b id="ldP">0%</b></div><div class="ldTip" id="ldTip"></div></div></div>
 <div id="rot"><div class="rotPh"></div><b>หมุนเครื่องเป็นแนวนอน</b><span>เกมนี้ออกแบบให้เล่นบนจอแนวนอน</span><button class="btn gold" id="rotFs">⛶ เต็มจอแนวนอน</button></div>
-<script type="module" src="game.js?v=684b4534"></script>
+<script type="module" src="game.js?v=d676fff5"></script>
 </body>
 </html>
