@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=16a89ebb';
+import { QUESTIONS } from './questions.js?v=639f6fb6';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -30,7 +30,7 @@ const HEROES = {
   spear: H('spear', 'เทคโน หอกสายฟ้า', 'หอกสายฟ้า', 'แทงไกลกว่าดาบ สายฟ้าแรง', 'fighter', 0x3de0ff, '#ffd23f', ['แทงสายฟ้า', 'พุ่งหอก', 'หอกฟ้าผ่า'], { por: 'techno_spear', base: { range: 3.9, atk: 62, speed: 6.3 } }),
   dagger: H('dagger', 'เทคโน มีดคู่', 'มีดคู่', 'เร็วมาก ลอบฟันจากเงา', 'assassin', 0x7fd8ff, '#7fd8ff', ['ฟันเงาน้ำแข็ง', 'ล่องหน', 'ประหารเงา'], { por: 'techno_dagger' }),
   gun: H('gun', 'เทคโน ปืนไรเฟิล', 'ปืนไรเฟิล', 'ยิงไกล ยิงไว', 'marksman', 0x3dff9a, '#3dff9a', ['กระสุนพลังสูง', 'กลิ้งหลบ', 'ฝนกระสุน'], { por: 'techno_gun', base: { hp: 800, hpL: 84, atk: 60, atkL: 6.6, range: 9, aspd: 1.05, speed: 6.2 }, sheets: { move: 'V09-gun-move', act: 'V10-gun-action', run: 'R04-gun-run' } }),
-  akari: H('akari', 'อาการิ', 'อาการิ', 'เวทดวงดาว สกิลแรง มีโล่', 'mage', 0xffc83d, '#ffc83d', ['การ์ดดาว', 'แสงคุ้มครอง', 'พายุดาวตก'], { scale: 0.92, fem: true, base: { hp: 760, hpL: 80, atk: 52, atkL: 5.6, range: 8.5, speed: 6.2 }, sheets: { move: 'V17-akari-move', act: 'V18-akari-action', run: 'R08-akari-run' } }),
+  akari: H('akari', 'อาการิ', 'อาการิ', 'เวทดวงดาว สกิลแรง มีโล่', 'mage', 0xffc83d, '#ffc83d', ['การ์ดดาว', 'แสงคุ้มครอง', 'พายุดาวตก'], { scale: 0.8, fem: true, base: { hp: 760, hpL: 80, atk: 52, atkL: 5.6, range: 8.5, speed: 6.2 }, sheets: { move: 'V17-akari-move', act: 'V18-akari-action', run: 'R08-akari-run' } }),
   kaito: H('kaito', 'ไคโตะ', 'ไคโตะ', 'กรงเล็บเพลิงพยัคฆ์', 'fighter', 0xff4a3d, '#ff4a3d', ['กรงเล็บเพลิง', 'กระโจนพยัคฆ์', 'พายุเพลิงพยัคฆ์']),
   kotono: H('kotono', 'โคโตโนะ', 'โคโตโนะ', 'ยิงพลังงานระยะไกล', 'marksman', 0xff8a3d, '#ff8a3d', ['ลำแสงทะลวง', 'กลิ้งหลบ', 'ห่าพลังงาน'], { fem: true }),
   rei: H('rei', 'เรย์', 'เรย์', 'เคียวจันทร์ ลอบฟัน', 'assassin', 0xff4d8d, '#ff4d8d', ['เคียวเงาจันทร์', 'จันทร์ลวงตา', 'ราตรีประหาร'], { fem: true }),
