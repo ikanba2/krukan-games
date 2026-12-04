@@ -298,6 +298,10 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
 #vs .vsS.r .vc img{transform:none}
 #vs .vg{left:-6%;right:-6%;bottom:14%;height:70%;opacity:.5}
 #vs .vn{margin-top:6px}
+#vs .vc.roll img{filter:brightness(1.25) saturate(1.3) blur(.6px);animation:vsRoll .15s linear infinite}#vs .vc.roll .vn b{color:#ffe27a;letter-spacing:2px}
+@keyframes vsRoll{0%{transform:translateY(-3%)}50%{transform:translateY(3%)}100%{transform:translateY(-3%)}}
+#vs .vc.lock img{animation:vsLock .45s cubic-bezier(.2,1.5,.4,1)}#vs .vc.lock .vg{animation:vsGlow .6s ease-out}
+@keyframes vsLock{0%{transform:scale(1.28);filter:brightness(2.4)}100%{transform:scale(1);filter:none}}@keyframes vsGlow{0%{opacity:1;transform:scale(1.5)}100%{opacity:.5;transform:scale(1)}}
 #vs.five .vr{flex-wrap:wrap;justify-content:center;gap:1vh .9vw;max-width:40vw}#vs.five .vc{width:min(11.5vw,21vh)}#vs.five .vn{margin-top:2px}#vs.five .vn b{font-size:clamp(11px,2vh,18px)}#vs.five .vn small{font-size:clamp(9px,1.5vh,13px)}#vs.five .vt{font-size:clamp(16px,3.4vh,32px)}
 /* รอบ 33: หน้าเลือกตัวละคร */
 [data-kit=fighter],#kits [data-k=fighter]{--k:#ff9a3a}[data-kit=marksman],#kits [data-k=marksman]{--k:#5fe08a}[data-kit=mage],#kits [data-k=mage]{--k:#c58aff}[data-kit=assassin],#kits [data-k=assassin]{--k:#ff5a7a}[data-kit=tank],#kits [data-k=tank]{--k:#5ab8ff}
@@ -400,6 +404,7 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
   </div>
   <div id="tSide">
   <div class="opts"><b>โหมด</b><span id="modes"></span></div>
+  <div class="opts hidden" id="laneOpt"><b>เลนของฉัน (5 ต่อ 5)</b><span id="lanesel"></span></div>
   <div class="opts"><b>ชุดคำถาม</b><span id="grades"></span></div>
   <div class="opts"><b>ความยาก</b><span id="diffs"></span></div>
   <div id="tKeys"><b>ปุ่มบังคับบนคีย์บอร์ด</b><p><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><i>เดิน</i></p><p><span><kbd>J</kbd><kbd>Space</kbd></span><i>โจมตี</i></p><p><span><kbd>K</kbd><kbd>L</kbd><kbd>I</kbd></span><i>สกิล 1, 2 และไม้ตาย</i></p><p><span><kbd>F</kbd></span><i>วาร์ป</i></p><p><span><kbd>B</kbd></span><i>กลับฐาน</i></p><p><span><kbd>H</kbd></span><i>ร้านค้า</i></p><p><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span><i>อัปสกิลเมื่อเลเวลอัป</i></p><p><span><kbd>P</kbd></span><i>หยุดเกม</i></p></div>
@@ -410,6 +415,6 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
 <button id="fsFab" type="button" aria-label="เล่นเต็มจอ" title="เล่นเต็มจอ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Fullscreen</span></button>
 <div id="loading"><div class="ldBox"><div class="ldLogo">ศึกเลนเทคโน</div><div class="ldSub">TECHNO LANE</div><div class="ldBar"><i id="ldI"></i></div><div class="ldRow"><span id="ldT">กำลังโหลด</span><b id="ldP">0%</b></div><div class="ldTip" id="ldTip"></div></div></div>
 <div id="rot"><div class="rotPh"></div><b>หมุนเครื่องเป็นแนวนอน</b><span>เกมนี้ออกแบบให้เล่นบนจอแนวนอน</span><button class="btn gold" id="rotFs">⛶ เต็มจอแนวนอน</button></div>
-<script type="module" src="game.js?v=1f00a28d"></script>
+<script type="module" src="game.js?v=13a7b3c1"></script>
 </body>
 </html>

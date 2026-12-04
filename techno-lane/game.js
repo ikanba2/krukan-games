@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ทีม 3:3) และ 3 เลน (ทีม 5:5 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=1f00a28d';
+import { QUESTIONS } from './questions.js?v=13a7b3c1';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -110,15 +110,15 @@ const PERKS = [
 const ARC = (cx, cz, r, a0, a1, n = 7) => Array.from({ length: n }, (_, i) => { const a = (a0 + (a1 - a0) * i / (n - 1)) * Math.PI / 180; return [cx + r * Math.cos(a), cz + r * Math.sin(a)]; });
 const MAPS = {
   lane1: { name: '1 เลน · ทีม 3 ต่อ 3', W: 82, D: 22, team: 3, nl: 1,
-    lanes: [[[-64, 0], [64, 0]]], laneW: 7.5,
+    lanes: [[[-64, 0], [64, 0]]], laneW: 9,
     camps: [{ id: 'fire', x: -18, z: -14.5, side: BLUE }, { id: 'ice', x: 18, z: -14.5, side: RED }, { id: 'boss', x: 0, z: -15.5 }],
-    shrine: { x: 0, z: 7.4 }, orbs: [{ x: -15, z: 6.2 }, { x: 15, z: 6.2 }], tower: [4300, 5100, 7000], wave: 25, mobs: ['melee', 'melee', 'melee', 'ranged', 'ranged'] },
+    shrine: { x: 0, z: 8.9 }, orbs: [{ x: -15, z: 7.7 }, { x: 15, z: 7.7 }], tower: [5800, 6900, 9400], wave: 25, mobs: ['melee', 'melee', 'melee', 'ranged', 'ranged'] },
   lane3: { name: '3 เลน · ทีม 5 ต่อ 5', W: 60, D: 60, XB: 59, team: 5, nl: 3, diag: true,   // สี่เหลี่ยม: ฐานฟ้ามุมล่างซ้าย ฐานแดงมุมบนขวา แม่น้ำ = เส้นทแยง x = z
     core: [{ x: -45, z: 45 }, { x: 45, z: -45 }], fount: [{ x: -52, z: 52 }, { x: 52, z: -52 }],
     lanes: [[[-46, 42], [-46, -34], [-34, -46], [42, -46]], [[-43, 43], [43, -43]], [[-42, 46], [34, 46], [46, 34], [46, -42]]], laneW: 6,
     camps: [{ id: 'fire', x: -26, z: -6, side: BLUE }, { id: 'ice', x: 6, z: 26, side: BLUE }, { id: 'fire', x: 26, z: 6, side: RED }, { id: 'ice', x: -6, z: -26, side: RED }, { id: 'boss', x: -20, z: -20 }],
     walls: [[[-36.5, -24], [-36.5, -8]], [[-36.5, 6], [-36.5, 26]], [[-31, 18], [-17, 4]], ARC(-26, -6, 8.6, -100, -10)],   // กำแพงป่าของสามเหลี่ยมซ้าย (อีก 3 โซนสะท้อนเอา)
-    shrine: { x: 20, z: 20 }, orbs: [{ x: -10, z: -10 }, { x: 10, z: 10 }, { x: -30, z: 10 }, { x: 30, z: -10 }], tower: [3200, 3800, 6200], wave: 26, mobs: ['melee', 'melee', 'ranged', 'ranged'] },
+    shrine: { x: 20, z: 20 }, orbs: [{ x: -10, z: -10 }, { x: 10, z: 10 }, { x: -30, z: 10 }, { x: 30, z: -10 }], tower: [3700, 4400, 7100], wave: 26, mobs: ['melee', 'melee', 'ranged', 'ranged'] },
 };
 let M = MAPS.lane1;   // แผนที่ปัจจุบัน
 const BASE_X = 66, FOUNT_X = 75;
@@ -127,7 +127,7 @@ function corePos(team) { return M.core ? M.core[team] : { x: (team === BLUE ? -1
 function fountain(team) { return M.fount ? M.fount[team] : { x: (team === BLUE ? -1 : 1) * FOUNT_X, z: 0 }; }
 function ringPos(team) { const c = corePos(team), f = fountain(team); return { x: c.x + (f.x - c.x) / 3, z: c.z + (f.z - c.z) / 3 }; }
 function riverD(x, z) { return M.diag ? Math.abs(x - z) * Math.SQRT1_2 : Math.abs(x); }   // ระยะถึงกลางแม่น้ำ
-function spawnPt(team, slot, k = 2.4) { const f = fountain(team), d = Math.hypot(f.x, f.z) || 1, ux = -f.x / d, uz = -f.z / d; return { x: f.x + ux * 3 - uz * (slot - (M.team - 1) / 2) * k, z: f.z + uz * 3 + ux * (slot - (M.team - 1) / 2) * k }; }
+function spawnPt(team, slot, k = 3.2) { const f = fountain(team), d = Math.hypot(f.x, f.z) || 1, ux = -f.x / d, uz = -f.z / d; return { x: f.x + ux * 3 - uz * (slot - (M.team - 1) / 2) * k, z: f.z + uz * 3 + ux * (slot - (M.team - 1) / 2) * k }; }
 
 // ───────────────────────── ระบบเสียง ─────────────────────────
 const SAGA_SFX = ['voice/ma1', 'voice/ma2', 'voice/ma3', 'voice/ma4', 'voice/ma5', 'voice/ma6', 'voice/ma7', 'voice/ma8', 'voice/mu1', 'voice/mu2', 'voice/mu3', 'voice/mu4', 'voice/mh1', 'voice/mh2', 'voice/mh3', 'voice/mk1', 'voice/mk2', 'voice/mk3', 'voice/fa1', 'voice/fa2', 'voice/fp1', 'voice/fp2', 'voice/fk1', 'voice/v_fight', 'voice/v_ko1', 'voice/v_ko2',
@@ -316,9 +316,9 @@ function walkable(x, z) {
   if (Math.abs(x) > (M.XB || FOUNT_X + 3) || Math.abs(z) > M.D - 1) return false;
   for (const o of G.obstacles) if (!o.st && (x - o.x) ** 2 + (z - o.z) ** 2 < o.r * o.r) return false;   // สิ่งก่อสร้างใช้การดันออกใน collide แทน
   if (M.nl === 3) return true;
-  if (Math.abs(z) <= 9.2) return true;
+  if (Math.abs(z) <= M.laneW + 1.7) return true;
   if (Math.abs(x) > 58 && Math.abs(z) < 13) return true;
-  for (const c of M.camps) if (Math.hypot(x - c.x, z - c.z) < 7.5 || (Math.abs(x - c.x) < 3 && z > c.z && z < -8)) return true;
+  for (const c of M.camps) if (Math.hypot(x - c.x, z - c.z) < 7.5 || (Math.abs(x - c.x) < 3 && z > c.z && z < -M.laneW)) return true;
   return false;
 }
 
@@ -399,7 +399,7 @@ function makeWalls() {
       const nm = names[Math.floor(rng() * names.length)]; G.obstacles.push({ x, z, r: 1.25 }); placeProp(nm, x + rnd(-0.3, 0.3), z + rnd(-0.3, 0.3), nm === 'pine' || nm === 'tree2' ? rnd(0.75, 0.9) : rnd(1, 1.3)); } }
 }
 const BUSHES = {   // จุดพุ่มหญ้า (สมมาตรสองฝั่ง ห่างระยะยิงป้อม)
-  lane1: [[-34, 7.3], [-34, -7.3], [34, 7.3], [34, -7.3], [-8, -7.4], [8, -7.4], [-12.5, -12.5], [12.5, -12.5]],
+  lane1: [[-34, 8.8], [-34, -8.8], [34, 8.8], [34, -8.8], [-8, -8.9], [8, -8.9], [-22, 8.8], [22, -8.8], [-12.5, -13.2], [12.5, -13.2]],
   lane3: [[-13, -5], [13, 5], [-5, 13], [5, -13], [-14, -26], [-26, -14], [14, 26], [26, 14], [-38.5, 0], [38.5, 0], [0, 38.5], [0, -38.5], [-22, 8], [22, -8], [-8, 22], [8, -22]] };
 function makeBushes() {
   G.bushes = []; const list = BUSHES[M === MAPS.lane3 ? 'lane3' : 'lane1'] || [];
@@ -564,9 +564,9 @@ class TdActor {   // ฮีโร่ภาพมุมกล้องสูง: 
   play(name, force) { if (this.cur === name && !force) return; this.cur = name; this.t = 0; }
   dur(name) { return { attack: 0.3, skill: 0.42, buff: 0.42, hurt: 0.24 }[name] || 0.3; }
   update(dt, facing, view) {
-    this.t += dt; const t = this.t, d = TD_DIR[view] || 'E'; let sx = 1, sy = 1, yo = 0, done = false, f = 'idle-' + d;
+    this.t += dt; this.rp = (this.rp || 0) + dt * 11 * Math.min(2, Math.max(0.55, (this.spd ?? 6.1) / 6.1)); const t = this.t, d = TD_DIR[view] || 'E'; let sx = 1, sy = 1, yo = 0, done = false, f = 'idle-' + d;
     switch (this.cur) {
-      case 'run': case 'dash': { const ph = t * 11; this.ph = ph; yo = Math.abs(Math.sin(ph)) * 0.14; sy = 1 + Math.cos(ph * 2) * 0.02; this.step = Math.sin(ph) > 0.95; f = 'run' + (1 + Math.floor(ph / Math.PI) % 2) + '-' + d; break; }
+      case 'run': case 'dash': { const ph = this.rp; this.ph = ph; yo = Math.abs(Math.sin(ph)) * 0.14; sy = 1 + Math.cos(ph * 2) * 0.02; this.step = Math.sin(ph) > 0.95; f = 'run' + (1 + Math.floor(ph / Math.PI) % 2) + '-' + d; break; }
       case 'attack': f = (t < 0.07 ? 'idle-' : 'atk-') + d; sx = t < 0.07 ? 0.97 : 1 + 0.05 * Math.max(0, 1 - (t - 0.07) / 0.2); done = t >= 0.3; break;
       case 'skill': case 'buff': f = t < 0.06 ? 'idle-' + d : d === 'E' ? 'cast-E' : 'atk-' + d; sy = 1 + Math.sin(Math.min(1, t / 0.42) * Math.PI) * 0.06; done = t >= 0.42; break;
       case 'hurt': f = 'hurt-E'; sx = 0.97; done = t >= 0.24; break;
@@ -739,7 +739,7 @@ function neutralDie(u, src) {
   const c = u.camp; burst(u.x, 1.2, u.z, 0xffe080, 14, 8, 0.7); smoke(u.x, 0.6, u.z, 3, 2.2); G.dying.push({ m: u.mesh, t: 0, big: u.type === 'dragon' }); u.mesh = null;
   if (u.bar) { u.bar.remove(); u.bar = null; } if (u.tag) { u.tag.remove(); u.tag = null; } if (u.shadow) { removeMesh(u.shadow); u.shadow = null; }
   const killer = src?.kind === 'hero' ? src : null;
-  if (killer) { gainXp(killer, u.xp); giveGold(killer, u.gold, u);
+  if (killer) { shareReward(u, killer, G.heroes.filter(h => h.team === killer.team && !h.dead && (h === killer || dist(h, u) < 13)), 0);
     if (u.type === 'beetle') { killer.fire = G.time + 70; if (killer.player) { announce('ได้พลังเพลิง!', 'ตีแรงขึ้น 18% และทำให้ศัตรูช้าลง 70 วินาที', '#ff9a5a'); Vo.say('a_fire', 2); Snd.play('@fire_burst', 0.5); } }
     if (u.type === 'golem') { killer.ice = G.time + 70; if (killer.player) { announce('ได้พลังคริสตัล!', 'สกิลคูลดาวน์เร็วขึ้น 25% และฟื้นพลัง 70 วินาที', '#7ad8ff'); Vo.say('a_ice', 2); Snd.play('@ice_freeze', 0.5); } }
     if (u.type === 'dragon') { G.dragon[killer.team] = 2; Snd.play('fanfare', 0.7); const mine = killer.team === BLUE; Vo.say(mine ? 'a_bossus' : 'a_bossfoe', 3); announce(mine ? 'ทีมเราล้มมังกรกลไกได้!' : 'ศัตรูล้มมังกรกลไก!', mine ? 'ลูกน้องของเราจะแข็งแกร่งขึ้น 2 ระลอก' : 'ลูกน้องศัตรูจะแข็งแกร่งขึ้น ระวัง!', mine ? '#ffd25a' : '#ff8a8a'); } }
@@ -787,6 +787,16 @@ function damage(src, tgt, amount, o = {}) {
   if (tgt.hp <= 0) kill(tgt, src);
   return d;
 }
+// แบ่งรางวัลแบบ MOBA: อยู่คนเดียวได้เต็ม · อยู่ด้วยกันแบ่ง EXP กัน (รวมแล้วมากกว่าคนเดียวเล็กน้อย) · เงิน: คนปิดบัญชีได้มากสุด เพื่อนใกล้ ๆ ได้ส่วนแบ่ง
+const XP_SHARE = [0, 1, 0.65, 0.47, 0.37, 0.31];
+function shareReward(u, killer, near, noHit) {
+  if (killer && !near.includes(killer)) near = [...near, killer];
+  const n = near.length; if (!n) return;
+  for (const h of near) gainXp(h, u.xp * (XP_SHARE[n] || 0.3));
+  if (!killer) { if (noHit > 0) for (const h of near) giveGold(h, u.gold * noHit / n, u); return; }   // ลูกน้องตายเองโดยไม่มีฮีโร่ปิด: คนที่อยู่ใกล้แบ่ง 40%
+  if (n === 1) return giveGold(killer, u.gold, u);
+  giveGold(killer, u.gold * 0.75, u); for (const h of near) if (h !== killer) giveGold(h, u.gold * 0.35 / (n - 1), u);
+}
 function giveGold(h, n, at) { n = Math.round(n * (1 + (h.st?.goldK || 0))); if (h.player) { G.gold += n; if (!(G.coinT > G.time)) { G.coinT = G.time + 0.12; Snd.play('@coin', 0.32); } floatText(at.x, 3, at.z, '+' + n, '#ffd25a', 16); coinFly(at.x, 1.6, at.z, n); } else h.gold += n; }
 function kill(u, src) {
   u.hp = 0;
@@ -815,8 +825,7 @@ function kill(u, src) {
   u.alive = false;
   if (u.kind === 'neutral') return neutralDie(u, src);
   if (u.kind === 'minion') {
-    if (src?.kind === 'hero') giveGold(src, u.gold, u);
-    const near = G.heroes.filter(h => h.team !== u.team && !h.dead && dist(h, u) < 13); for (const h of near) gainXp(h, u.xp * (near.length > 1 ? 0.7 : 1));
+    shareReward(u, src?.kind === 'hero' ? src : null, G.heroes.filter(h => h.team !== u.team && !h.dead && dist(h, u) < 13), 0.4);
     if (!(G.mdT > G.time)) { G.mdT = G.time + 0.1; Snd.play('@minion_die', 0.3, 1, u); }
     burst(u.x, 0.9, u.z, u.team === BLUE ? 0x6ad8ff : 0xff6a5a, 7, 5, 0.45); pop('smoke', u.x, terrainH(u.x, u.z) + 0.9, u.z, 1.8, 0x9a9a9a, 0.6, { grow: 1.6, rise: 1.2, op: 0.5 });
     G.dying.push({ m: u.mesh, t: 0 }); u.mesh = null;
@@ -1801,7 +1810,7 @@ let TIPS = save.get('tips', {}); if (!TIPS || typeof TIPS !== 'object') TIPS = {
 function tip(key, txt, ms = 2600) { if (TIPS[key] && G.time > 1) return false; if (G.tipUntil > G.time) return false; TIPS[key] = 1; save.set('tips', TIPS); G.tipUntil = G.time + ms / 1000; banner(txt, '#bfe6ff', ms); return true; }
 function coach() {
   const h = G.hero; if (!h || h.dead) return;
-  if (G.time > 2 && !G.c1) G.c1 = tip(M.nl > 1 ? 'move3' : 'move', M.nl > 1 ? 'โหมด 3 เลน: บอทเพื่อน 4 ตัวแยกไปเลนบนและล่าง คุณเดินเลนกลาง (ไปทางขวาบน)' : 'เดินไปทางขวาพร้อมเพื่อนร่วมทีม 2 ตัว (จอยซ้าย หรือ D)');
+  if (G.time > 2 && !G.c1) G.c1 = tip(M.nl > 1 ? 'move3' : 'move', M.nl > 1 ? 'โหมด 3 เลน: คุณเดิน' + ['เลนบน', 'เลนกลาง', 'เลนล่าง'][G.hero.lane] + ' บอทเพื่อน 4 ตัวแยกไปเลนที่เหลือ' : 'เดินไปทางขวาพร้อมเพื่อนร่วมทีม 2 ตัว (จอยซ้าย หรือ D)');
   if (!G.c2 && enemiesNear(h, 9).length) G.c2 = tip('atk', 'กดค้างปุ่มดาบ ⚔ (J) เพื่อโจมตี · สกิลกด K L');
   if (!G.c3 && h.pending) G.c3 = tip('lv', NOQ() ? 'เลเวลอัป! กดปุ่ม + ที่สกิลที่อยากอัป' : 'เลเวลอัป! กดปุ่ม + ที่สกิลที่อยากอัป แล้วตอบคำถามให้ถูก');
   if (!G.c4 && G.shrine.ready <= 0) G.c4 = tip('shrine', 'ศาลความรู้พร้อมแล้ว! ไปยืนบนวงทองริมแม่น้ำ');
@@ -1822,7 +1831,7 @@ function syncVisuals(dt) {
       if (u.hurtT && G.time > u.hurtT && u.actor.cur === 'hurt') { u.hurtT = 0; u.actor.play('idle'); }
       let vx = u.vx || 0, vz = u.vz || 0; const aimed = u.aimT > G.time - 0.45; if (aimed) { vx = u.aimX; vz = u.aimZ; }
       if (aimed || Math.hypot(vx, vz) > 0.9) { const r = Math.abs(vx) / Math.max(1e-6, Math.abs(vz)), nv = u.def.mon && !u.actor.td ? (r < 1.1 && vz ? (vz < 0 ? 'back' : 'front') : 'side') : vz < 0 ? (r < 0.5 ? 'back' : r < 2.4 ? 'bdiag' : 'side') : vz > 0 ? (r < 0.4 ? 'front' : r < 2 ? 'fdiag' : 'side') : 'side';   /* 8 ทิศ: หน้า/หลัง/เฉียง/ข้าง */ if (nv !== u.view && G.time > (u.viewT || 0)) { u.view = nv; u.viewT = G.time + 0.14; } }
-      const done = u.actor.update(dt, u.face, u.view);
+      u.actor.spd = Math.hypot(u.vx || 0, u.vz || 0); const done = u.actor.update(dt, u.face, u.view);
       if (done && (u.actor.cur === 'attack' || u.actor.cur === 'skill' || u.actor.cur === 'buff') && !u.dash) u.actor.play('idle');
       const st = !dead && u.stealth > G.time, mine = G.hero && u.team === G.hero.team, bh = !dead && !st && !mine && G.hero && hidden(u, G.hero), inB = !dead && mine && u.bush >= 0;
       m.material.opacity = dead ? Math.max(0, 1 - (G.time - (u.deadAt || 0)) * 0.8) : bh ? 0 : st ? (mine ? 0.45 : 0.16 + 0.06 * Math.sin(G.time * 9)) : inB ? 0.62 : 1; m.visible = !dead || m.material.opacity > 0.02; m.material.alphaTest = st ? 0.04 : 0.4; u.shadow.visible = !dead && !(st && !mine) && !bh;
@@ -2116,13 +2125,14 @@ function howToHtml() { return `<b>เป้าหมาย</b> ทำลาย�
  <b>สกิล</b> K · L · ไม้ตาย I (สกิล 2 ปลดที่เลเวล 2 ไม้ตายเลเวล 4) · <b>วาร์ป</b> ⚡ F · <b>กลับฐาน</b> B · <b>ร้านค้า</b> H (ที่ฐาน)<br>
  <b>เล็งสกิล</b> กดปุ่มสกิลค้างแล้วลากไปทางที่ต้องการ จะเห็นลูกศรหรือวงบนพื้น ปล่อยนิ้วเพื่อใช้สกิล · แตะปุ่มเฉย ๆ เกมเล็งให้อัตโนมัติ · ลากไปที่ ✕ แล้วปล่อยเพื่อยกเลิก<br>
  <b>ความรู้</b>: เลเวลอัปแล้วกดปุ่มสีทอง (Q) ตอบถูกได้อัปสกิล 1 ขั้น (ตอบผิดลองข้อใหม่ได้) สเตตัสขึ้นเองตามสาย · ยืนบน <b>ศาลความรู้</b> ริมแม่น้ำ ตอบถูกได้พลังความรู้ 60 วินาที · ตอนถูกล้มตอบถูกฟื้นเร็วขึ้น · ตอบถูกติดกัน 3 ข้อขึ้นไปได้โบนัส<br>
+ <b>แบ่งรางวัล</b> ล้มลูกน้องหรือมอนสเตอร์ป่าตอนอยู่คนเดียวได้ EXP และเหรียญเต็ม · อยู่กับเพื่อนต้องแบ่งกัน (2 คนได้คนละ 65% · 3 คนได้คนละ 47%) คนปิดบัญชีได้เหรียญมากสุด เพื่อนที่อยู่ใกล้ได้ส่วนแบ่ง<br>
  <b>เล่นอย่างเดียว</b> เลือกชุดคำถาม 🚫 ไม่มีคำถาม ที่หน้าแรก: เลเวลอัปกดปุ่มสีทองอัปสกิลพลังได้เลย ยืนบนศาลได้พลังทันที<br>
  <b>บทบาทฮีโร่</b> นักสู้ (ถึก ตีใกล้) · มือปืน (ยิงไกล) · นักเวท (สกิลแรง) · นักฆ่า (ฟันเงาวาร์ปไปหลังศัตรู ล่องหนได้) · แทงก์ (เลือดเยอะ ทุบพื้นให้ศัตรูมึน ยั่วศัตรูให้ตีตัวเอง)<br>
  <b>ป่า</b> ด้วงลาวา (พลังเพลิง) โกเลมคริสตัล (สกิลเร็ว) · <b>มังกรกลไก</b> กลางแม่น้ำ นาทีที่ 2:30 ล้มได้ลูกน้องแกร่ง 2 ระลอก · <b>ลูกแก้วเขียว</b> ฟื้นเลือด<br>
  <b>เคล็ดลับ</b> อย่าเข้าใต้ป้อมศัตรูถ้าไม่มีลูกน้องของเรานำหน้า ป้อมยิงแรงขึ้นทุกนัด · หลบวงแดงบนพื้น`; }
 
 // ───────────────────────── หน้าแรก / เริ่มเกม ─────────────────────────
-const cfg0 = { hero: save.get('hero', 'sword'), grade: save.get('grade', 0), diffKey: save.get('diff', 'easy'), mode: save.get('mode', 'lane1') };
+const cfg0 = { hero: save.get('hero', 'sword'), grade: save.get('grade', 0), diffKey: save.get('diff', 'easy'), mode: save.get('mode', 'lane1'), myLane: save.get('myLane', '1') };
 function titleScreen() {
   LD.end(); $('#title').classList.remove('hidden');
   if (!ROSTER.includes(cfg0.hero)) cfg0.hero = ROSTER[0];
@@ -2143,6 +2153,7 @@ function titleScreen() {
   kits.querySelectorAll('.chip').forEach(c => c.onclick = () => { kits.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === c)); hs.querySelectorAll('.hc').forEach(x => x.classList.toggle('off', c.dataset.k !== 'all' && x.dataset.kit !== c.dataset.k)); fitH(); Snd.init(); Snd.play('tap', 0.4); });
   const chips = (el, obj, key, lab) => { el.innerHTML = Object.entries(obj).map(([k, v]) => `<button class="chip ${String(k) === String(cfg0[key]) ? 'sel' : ''}" data-k="${k}">${lab(v)}</button>`).join(''); el.querySelectorAll('.chip').forEach(c => c.onclick = () => { cfg0[key] = key === 'grade' ? +c.dataset.k : c.dataset.k; el.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === c)); Snd.init(); Snd.play('tap', 0.5); }); };
   chips($('#modes'), MAPS, 'mode', v => v.name); chips($('#grades'), { 4: 'ป.4', 5: 'ป.5', 6: 'ป.6', 0: 'รวม', '-1': '🚫 ไม่มีคำถาม' }, 'grade', v => v); chips($('#diffs'), DIFF, 'diffKey', v => v.name);
+  chips($('#lanesel'), { 0: 'เลนบน', 1: 'เลนกลาง', 2: 'เลนล่าง' }, 'myLane', v => v); const laneOpt = () => $('#laneOpt').classList.toggle('hidden', (MAPS[cfg0.mode] || MAPS.lane1).nl < 2); laneOpt(); $('#modes').querySelectorAll('.chip').forEach(c => c.addEventListener('click', laneOpt));
   $('#start').onclick = () => { Snd.init(); Snd.play('confirm', 0.6); if (MOBILE && FS_OK) goFull(true); startMatch(); };
   $('#howto').onclick = () => { Snd.init(); showModal(`<h2>วิธีเล่น</h2><div class="exp">${howToHtml()}</div><div class="row"><button class="btn gold" id="mClose">เข้าใจแล้ว</button></div>`, 'how'); $('#mClose').onclick = () => { $('#modal').classList.add('hidden'); modalKind = null; }; };
   Snd.bgm('menu');
@@ -2163,11 +2174,20 @@ function showVS(T) {   // ฉาก VS: ทีมฟ้า (ทีมเรา) 
     `<div class="vsX">VS</div><div class="vsH">${big ? 'ดวล 1 ต่อ 1' : `ทีม ${T.blue.length} ต่อ ${T.blue.length}`} · แตะเพื่อเริ่ม</div>`;
   el.classList.remove('hidden'); void el.offsetWidth; el.classList.add('show');
   Snd.play('whoosh', 0.6); setTimeout(() => Snd.play('slam', 0.7), 450);
-  return new Promise(res => { let done = false; const end = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => { el.className = 'hidden'; el.innerHTML = ''; res(); }, 380); };
-    el.onpointerdown = end; setTimeout(end, 3600); });
+  // สุ่มตัวละคร: การ์ดเพื่อนและศัตรูหมุนเปลี่ยนหน้าเร็ว ๆ แล้วหยุดทีละใบ (ใบของผู้เล่นนิ่ง)
+  const all = [...T.blue.map(d => [d, false]), ...T.red.map(d => [d, true])], cards = [...el.querySelectorAll('.vc')], pool = ROSTER.map(k => HEROES[k]), timers = []; let lastLock = 0;
+  const order = []; for (let i = 1; i < T.blue.length; i++) order.push(i); for (let i = 0; i < T.red.length; i++) order.push(T.blue.length + i);
+  const lock = k => { const c = cards[k], [d, red] = all[k]; if (!c || c.dataset.ok) return; c.dataset.ok = 1; c.classList.remove('roll'); c.querySelector('img').src = img(d); c.style.setProperty('--c', d.css);
+    c.querySelector('.vn').innerHTML = `<b style="color:${d.css}">${d.short || d.name}</b><small>${KIT_ROLE[d.kit]}</small>`; c.classList.add('lock'); };
+  order.forEach((k, n) => { const c = cards[k]; c.classList.add('roll'); c.querySelector('.vn').innerHTML = '<b>? ? ?</b><small>กำลังสุ่ม</small>'; const at = 900 + n * (order.length > 5 ? 260 : 380); lastLock = at;
+    const iv = setInterval(() => { const r = pool[Math.random() * pool.length | 0]; c.querySelector('img').src = img(r); c.style.setProperty('--c', r.css); }, 75); timers.push(iv);
+    timers.push(setTimeout(() => { clearInterval(iv); lock(k); Snd.play(all[k][1] ? 'slam' : 'confirm', 0.5); }, at)); });
+  const tick = setInterval(() => Snd.play('tap', 0.22), 110); timers.push(tick); timers.push(setTimeout(() => clearInterval(tick), lastLock));
+  return new Promise(res => { let done = false; const end = () => { if (done) return; done = true; timers.forEach(t => { clearInterval(t); clearTimeout(t); }); order.forEach(lock); el.classList.add('out'); setTimeout(() => { el.className = 'hidden'; el.innerHTML = ''; res(); }, 380); };
+    let armed = false; setTimeout(() => armed = true, lastLock + 250); el.onpointerdown = () => { if (armed) end(); else { timers.forEach(t => { clearInterval(t); clearTimeout(t); }); order.forEach(lock); Snd.play('slam', 0.5); armed = true; } }; setTimeout(end, lastLock + 2400); });
 }
 async function startMatch() {
-  const heroKey = cfg0.hero; save.set('hero', heroKey); save.set('grade', cfg0.grade); save.set('diff', cfg0.diffKey); save.set('mode', cfg0.mode);
+  const heroKey = cfg0.hero; save.set('hero', heroKey); save.set('grade', cfg0.grade); save.set('diff', cfg0.diffKey); save.set('mode', cfg0.mode); save.set('myLane', cfg0.myLane);
   if (G.hero) resetMatch();
   $('#title').classList.add('hidden'); LD.start('กำลังสร้างสนามรบ'); Snd.init();
   M = MAPS[cfg0.mode] || MAPS.lane1;
@@ -2181,7 +2201,7 @@ async function startMatch() {
   G.dying = [];
   buildBases();
   // ผู้เล่นเลนกลาง (3 เลน) · บอทเพื่อนเลนบน/ล่าง · บอทศัตรูคนละเลน
-  const lanes3 = [1, 0, 2, 0, 2], redLanes = [1, ...[0, 0, 2, 2].sort(() => Math.random() - 0.5)];   // 5 ต่อ 5: กลาง 1 บน 2 ล่าง 2
+  const myL = +cfg0.myLane || 0, rest = [1, 0, 0, 2, 2]; rest.splice(rest.indexOf(myL), 1); const lanes3 = [myL, ...rest], redLanes = [1, ...[0, 0, 2, 2].sort(() => Math.random() - 0.5)];   // 5 ต่อ 5: กลาง 1 บน 2 ล่าง 2
   T.blue.forEach((d, i) => { const u = spawnHero(BLUE, d, i === 0, M.nl > 1 ? lanes3[i] : 0, i); if (i === 0) G.hero = u; });
   T.red.forEach((d, i) => { const u = spawnHero(RED, d, false, M.nl > 1 ? redLanes[i] : 0, i); if (i === 0) G.foe = u; });
   const hd = HEROES[heroKey];
@@ -2202,7 +2222,7 @@ async function startMatch() {
   announce('ศึกเลนเทคโน!', M.team > 1 ? `ทีม ${M.team} ต่อ ${M.team} · ทำลายฐานแดงให้ได้!` : 'ทำลายฐานแดงของ ' + T.red[0].name + ' ให้ได้!', '#ffe080'); setTimeout(() => { Vo.say('a_welcome', 4); Vo.say('voice/v_fight', 4, 9000); }, 250);   // ยินดีต้อนรับ › FIGHT!
   later(() => announce('FIGHT!', '', '#ffe080'), 4500);
   for (const d of [...T.blue, ...T.red]) for (const x of ['u_', 's_', 'k_', 'd_']) Snd.load('@vo/' + x + d.id);   // ตะโกนไม้ตายของฮีโร่ในแมตช์
-  window.__lane = { Snd, Vo, renderer, scene, sun, camera, blobs, G, M, KITS, castSkill, askQuestion, damage, gainXp, skUp, flash, projSprite, PROJ_DEF, playerPick, HEROES, input, LANES, terrainH, walkable, setQ: q => { Q = q; applyQuality(); setupPost(); },
+  window.__lane = { step, ALLY, botSim(maxT = 1500) { const h = G.hero; h.player = false; h.prof = ALLY; h.dmgMul = ALLY.dmg; h.hpMul = ALLY.hp; let n = 0; while (!G.over && G.time < maxT && n++ < 60000) step(0.05); const tw = t => G.towers.filter(x => x.team === t && x.alive).length; return { t: Math.round(G.time), over: !!G.over, core: G.towers.filter(x => x.kind === 'core').map(x => Math.round(x.hp)), towers: [tw(0), tw(1)], lv: G.heroes.map(x => x.lv), kd: G.heroes.map(x => x.kills + '/' + x.deaths) }; }, Snd, Vo, renderer, scene, sun, camera, blobs, G, M, KITS, castSkill, askQuestion, damage, gainXp, skUp, flash, projSprite, PROJ_DEF, playerPick, HEROES, input, LANES, terrainH, walkable, setQ: q => { Q = q; applyQuality(); setupPost(); },
     sim(sec, fn) { const n = Math.round(sec * 30); for (let i = 0; i < n && !G.paused; i++) { fn && fn(i); step(1 / 30); syncVisuals(1 / 30); } syncCamera(1); syncVisuals(0); syncBars(); drawMini(); syncHud(); render();
       const S = G.towers.map(t => Math.round(t.hp)); return { t: G.time.toFixed(1), hero: [G.hero.x.toFixed(1), G.hero.z.toFixed(1), Math.round(G.hero.hp), G.hero.lv, G.hero.dead ? 'dead' : 'alive'], heroes: G.heroes.map(h => (h.team ? 'R' : 'B') + h.def.id + ':' + h.lv + ':' + (h.dead ? 'X' : Math.round(100 * h.hp / h.maxHp)) + ':' + (h.mode || '-') + '@' + h.x.toFixed(0) + ',' + h.z.toFixed(0)), kills: G.kills.join(':'), towers: S.join(','), minions: G.units.filter(u => u.alive && u.kind === 'minion').length }; } };
 }
