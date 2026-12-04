@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=639f6fb6';
+import { QUESTIONS } from './questions.js?v=3099fc7d';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -552,7 +552,7 @@ class MonActor extends Actor {   // มอนสเตอร์: แผ่นเ
 const POSES = ['idle', 'run', 'wind', 'strike', 'cast', 'hurt'], VIEW_POSES = ['front-idle', 'front-run', 'front-strike', 'back-idle', 'back-run', 'back-strike'];
 const VIEW_MAP = { idle: 'idle', run: 'run', wind: 'idle', strike: 'strike' };
 const RUN_FR = ['run-1', 'run-2', 'run-3', 'run-4', 'front-run-1', 'front-run-2', 'back-run-1', 'back-run-2'], DIAG_POSES = ['fdiag-idle', 'fdiag-run-1', 'fdiag-run-2', 'bdiag-idle', 'bdiag-run-1', 'bdiag-run-2'];   // จังหวะวิ่งสลับขา (มีเมื่อเจนภาพแล้ว)   // ท่าที่มีมุมหน้า/หลัง (ร่าย/โดนตี ใช้มุมข้าง)
-const TD_DIR = { front: 'S', fdiag: 'SE', side: 'E', bdiag: 'NE', back: 'N' }, TD_K = 1.06, tdHas = id => !!(A.manifest['td-' + id + '-idle-S']);
+const TD_DIR = { front: 'S', fdiag: 'SE', side: 'E', bdiag: 'NE', back: 'N' }, TD_K = 1.06, TD_SIZE = { dagger: 0.86, akari: 0.8, kaito: 0.95, rei: 1.04, snake: 0.97, ox: 0.95, kei: 0.9, dragon: 0.95, saber: 0.86, hornet: 0.95, mushroom: 0.95, cobra: 0.95, glacier: 0.98, golem: 1.03, boneknight: 0.98 } /* รอบ 38: ขนาดชุดมุมสูงเทียบกันทั้ง 24 ตัว (ตัวที่ไม่อยู่ในตาราง = 1) */, tdHas = id => !!(A.manifest['td-' + id + '-idle-S']);
 class TdActor {   // ฮีโร่ภาพมุมกล้องสูง: ทุกเฟรมอยู่บนผืนขนาดเท่ากัน (เท้าชิดล่าง ลำตัวกึ่งกลาง) จึงสลับแค่เท็กซ์เจอร์
   constructor(id, height) {
     this.td = true; this.id = id; this.cur = null; this.t = 0; this.yo = 0; this.anims = { idle: 1, run: 1, attack: 1, skill: 1, buff: 1, hurt: 1, ko: 1, dash: 1 };
@@ -623,7 +623,7 @@ function spawnHero(team, def, isPlayer, lane, slot) {
     bonus: { atk: 0, hp: 0, spd: 0, cdr: 0, ls: 0, atkMul: 0, hpMul: 0, as: 0 }, skR: [1, 1, 1], skCd: [0, 0, 0], dead: 0, buff: 0, emp: 0, spin: 0, items: [], pending: 0, recall: 0, kills: 0, deaths: 0, assists: 0, gold: 0, lane, slot, prof, vx: 0, vz: 0, px: 0, pz: 0 });
   u.dmgMul = prof ? prof.dmg : 1; u.hpMul = prof ? prof.hp : 1; u.px = u.x; u.pz = u.z;
   recalc(u); u.hp = u.maxHp;
-  u.actor = tdHas(def.id) && A.art['td-' + def.id + '-idle-S'] ? new TdActor(def.id, HERO_H * (def.scale || 1) * (def.mon ? MON_VIS[def.id] || 1 : 1)) : def.pose && A.manifest[def.pose + '-idle'] ? new PoseActor(def.pose, HERO_H * (def.scale || 1)) : def.mon ? new MonActor(heroSheets(def.sheets), MON_ANIMS, monH(def.id), def.id) : new Actor(heroSheets(def.sheets), ['sword', 'gun', 'akari'].includes(def.id) ? TECHNO_ANIMS : RIDER_ANIMS, 4.1 * (def.scale || 1)); u.actor.play('idle');
+  u.actor = tdHas(def.id) && A.art['td-' + def.id + '-idle-S'] ? new TdActor(def.id, HERO_H * (TD_SIZE[def.id] || 1)) : def.pose && A.manifest[def.pose + '-idle'] ? new PoseActor(def.pose, HERO_H * (def.scale || 1)) : def.mon ? new MonActor(heroSheets(def.sheets), MON_ANIMS, monH(def.id), def.id) : new Actor(heroSheets(def.sheets), ['sword', 'gun', 'akari'].includes(def.id) ? TECHNO_ANIMS : RIDER_ANIMS, 4.1 * (def.scale || 1)); u.actor.play('idle');
   u.shadow = shadowBlob(1.25, 0.6); u.shadow2 = shadowBlob(0.62, 0.95); makeBar(u, isPlayer ? 'me' : team === BLUE ? 'b' : 'r', true); makeTag(u, def.name, isPlayer ? '#9fffb0' : team === BLUE ? '#9fe0ff' : def.css);
   u.face = team === BLUE ? 1 : -1; G.heroes.push(u);
   return u;
