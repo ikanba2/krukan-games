@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=3099fc7d';
+import { QUESTIONS } from './questions.js?v=684b4534';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -552,7 +552,7 @@ class MonActor extends Actor {   // มอนสเตอร์: แผ่นเ
 const POSES = ['idle', 'run', 'wind', 'strike', 'cast', 'hurt'], VIEW_POSES = ['front-idle', 'front-run', 'front-strike', 'back-idle', 'back-run', 'back-strike'];
 const VIEW_MAP = { idle: 'idle', run: 'run', wind: 'idle', strike: 'strike' };
 const RUN_FR = ['run-1', 'run-2', 'run-3', 'run-4', 'front-run-1', 'front-run-2', 'back-run-1', 'back-run-2'], DIAG_POSES = ['fdiag-idle', 'fdiag-run-1', 'fdiag-run-2', 'bdiag-idle', 'bdiag-run-1', 'bdiag-run-2'];   // จังหวะวิ่งสลับขา (มีเมื่อเจนภาพแล้ว)   // ท่าที่มีมุมหน้า/หลัง (ร่าย/โดนตี ใช้มุมข้าง)
-const TD_DIR = { front: 'S', fdiag: 'SE', side: 'E', bdiag: 'NE', back: 'N' }, TD_K = 1.06, TD_SIZE = { dagger: 0.86, akari: 0.8, kaito: 0.95, rei: 1.04, snake: 0.97, ox: 0.95, kei: 0.9, dragon: 0.95, saber: 0.86, hornet: 0.95, mushroom: 0.95, cobra: 0.95, glacier: 0.98, golem: 1.03, boneknight: 0.98 } /* รอบ 38: ขนาดชุดมุมสูงเทียบกันทั้ง 24 ตัว (ตัวที่ไม่อยู่ในตาราง = 1) */, tdHas = id => !!(A.manifest['td-' + id + '-idle-S']);
+const TD_DIR = { front: 'S', fdiag: 'SE', side: 'E', bdiag: 'NE', back: 'N' }, TD_K = 1.06, TD_SIZE = { dagger: 0.86, akari: 0.8, kaito: 0.95, rei: 1.04, snake: 0.97, ox: 0.95, kei: 0.9, dragon: 0.95, saber: 0.86, embermaw: 1.12, mushroom: 1.06, golem: 1.16, boneknight: 1.02, shark: 1.02 } /* รอบ 38: ขนาดชุดมุมสูงเทียบกันทั้ง 24 ตัว (ตัวที่ไม่อยู่ในตาราง = 1) */, tdHas = id => !!(A.manifest['td-' + id + '-idle-S']);
 class TdActor {   // ฮีโร่ภาพมุมกล้องสูง: ทุกเฟรมอยู่บนผืนขนาดเท่ากัน (เท้าชิดล่าง ลำตัวกึ่งกลาง) จึงสลับแค่เท็กซ์เจอร์
   constructor(id, height) {
     this.td = true; this.id = id; this.cur = null; this.t = 0; this.yo = 0; this.anims = { idle: 1, run: 1, attack: 1, skill: 1, buff: 1, hurt: 1, ko: 1, dash: 1 };
