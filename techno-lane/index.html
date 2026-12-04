@@ -298,6 +298,7 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
 #vs .vsS.r .vc img{transform:none}
 #vs .vg{left:-6%;right:-6%;bottom:14%;height:70%;opacity:.5}
 #vs .vn{margin-top:6px}
+#vs.five .vr{flex-wrap:wrap;justify-content:center;gap:1vh .9vw;max-width:40vw}#vs.five .vc{width:min(11.5vw,21vh)}#vs.five .vn{margin-top:2px}#vs.five .vn b{font-size:clamp(11px,2vh,18px)}#vs.five .vn small{font-size:clamp(9px,1.5vh,13px)}#vs.five .vt{font-size:clamp(16px,3.4vh,32px)}
 /* รอบ 33: หน้าเลือกตัวละคร */
 [data-kit=fighter],#kits [data-k=fighter]{--k:#ff9a3a}[data-kit=marksman],#kits [data-k=marksman]{--k:#5fe08a}[data-kit=mage],#kits [data-k=mage]{--k:#c58aff}[data-kit=assassin],#kits [data-k=assassin]{--k:#ff5a7a}[data-kit=tank],#kits [data-k=tank]{--k:#5ab8ff}
 @media (orientation:landscape) and (min-width:560px){.feat img{object-fit:cover;object-position:50% 10%}}
@@ -392,7 +393,7 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
 <div id="modal" class="modal hidden"><div class="card" id="mCard"></div></div>
 <div id="title" class="hidden">
   <div class="logo">ศึกเลนเทคโน</div>
-  <div class="sub">TECHNO LANE · ฮีโร่และมอนสเตอร์ 24 ตัว · สู้ 1 เลน หรือทีม 3 เลน · ใช้ความรู้เปลี่ยนเกม</div>
+  <div class="sub">TECHNO LANE · ฮีโร่และมอนสเตอร์ 24 ตัว · 1 เลน ทีม 3 ต่อ 3 หรือ 3 เลน ทีม 5 ต่อ 5 · ใช้ความรู้เปลี่ยนเกม</div>
   <div class="pick">
     <div class="feat" id="feat"><img id="fImg" alt=""><div><div class="fk" id="fKit"></div><div class="fn" id="fName"></div><div class="fr" id="fRole"></div><div class="fs" id="fSk"></div></div></div>
     <div class="pickR"><div class="opts" id="kits"></div><div class="heroes" id="heroes"></div></div>
@@ -409,6 +410,6 @@ body.low #game::before{content:'';position:fixed;inset:0;pointer-events:none;box
 <button id="fsFab" type="button" aria-label="เล่นเต็มจอ" title="เล่นเต็มจอ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Fullscreen</span></button>
 <div id="loading"><div class="ldBox"><div class="ldLogo">ศึกเลนเทคโน</div><div class="ldSub">TECHNO LANE</div><div class="ldBar"><i id="ldI"></i></div><div class="ldRow"><span id="ldT">กำลังโหลด</span><b id="ldP">0%</b></div><div class="ldTip" id="ldTip"></div></div></div>
 <div id="rot"><div class="rotPh"></div><b>หมุนเครื่องเป็นแนวนอน</b><span>เกมนี้ออกแบบให้เล่นบนจอแนวนอน</span><button class="btn gold" id="rotFs">⛶ เต็มจอแนวนอน</button></div>
-<script type="module" src="game.js?v=d676fff5"></script>
+<script type="module" src="game.js?v=1f00a28d"></script>
 </body>
 </html>

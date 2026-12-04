@@ -1,8 +1,8 @@
 // ศึกเลนเทคโน (TECHNO LANE) v3 — เกมฮีโร่ MOBA เล่นคนเดียว + คำถามความรู้
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
-// ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ดวล 1:1) และ 3 เลน (ทีม 3:3 มีบอทฉลาดทุกเลน)
+// ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ทีม 3:3) และ 3 เลน (ทีม 5:5 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=d676fff5';
+import { QUESTIONS } from './questions.js?v=1f00a28d';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -109,11 +109,11 @@ const PERKS = [
 // ── แผนที่: เส้นทางเลน (จากฐานฟ้าไปฐานแดง) ช่องป่า ศาล ลูกแก้ว
 const ARC = (cx, cz, r, a0, a1, n = 7) => Array.from({ length: n }, (_, i) => { const a = (a0 + (a1 - a0) * i / (n - 1)) * Math.PI / 180; return [cx + r * Math.cos(a), cz + r * Math.sin(a)]; });
 const MAPS = {
-  lane1: { name: '1 เลน · ดวล 1 ต่อ 1', W: 82, D: 22, team: 1,
+  lane1: { name: '1 เลน · ทีม 3 ต่อ 3', W: 82, D: 22, team: 3, nl: 1,
     lanes: [[[-64, 0], [64, 0]]], laneW: 7.5,
     camps: [{ id: 'fire', x: -18, z: -14.5, side: BLUE }, { id: 'ice', x: 18, z: -14.5, side: RED }, { id: 'boss', x: 0, z: -15.5 }],
     shrine: { x: 0, z: 7.4 }, orbs: [{ x: -15, z: 6.2 }, { x: 15, z: 6.2 }], tower: [4300, 5100, 7000], wave: 25, mobs: ['melee', 'melee', 'melee', 'ranged', 'ranged'] },
-  lane3: { name: '3 เลน · ทีม 3 ต่อ 3', W: 60, D: 60, XB: 59, team: 3, diag: true,   // สี่เหลี่ยม: ฐานฟ้ามุมล่างซ้าย ฐานแดงมุมบนขวา แม่น้ำ = เส้นทแยง x = z
+  lane3: { name: '3 เลน · ทีม 5 ต่อ 5', W: 60, D: 60, XB: 59, team: 5, nl: 3, diag: true,   // สี่เหลี่ยม: ฐานฟ้ามุมล่างซ้าย ฐานแดงมุมบนขวา แม่น้ำ = เส้นทแยง x = z
     core: [{ x: -45, z: 45 }, { x: 45, z: -45 }], fount: [{ x: -52, z: 52 }, { x: 52, z: -52 }],
     lanes: [[[-46, 42], [-46, -34], [-34, -46], [42, -46]], [[-43, 43], [43, -43]], [[-42, 46], [34, 46], [46, 34], [46, -42]]], laneW: 6,
     camps: [{ id: 'fire', x: -26, z: -6, side: BLUE }, { id: 'ice', x: 6, z: 26, side: BLUE }, { id: 'fire', x: 26, z: 6, side: RED }, { id: 'ice', x: -6, z: -26, side: RED }, { id: 'boss', x: -20, z: -20 }],
@@ -127,7 +127,7 @@ function corePos(team) { return M.core ? M.core[team] : { x: (team === BLUE ? -1
 function fountain(team) { return M.fount ? M.fount[team] : { x: (team === BLUE ? -1 : 1) * FOUNT_X, z: 0 }; }
 function ringPos(team) { const c = corePos(team), f = fountain(team); return { x: c.x + (f.x - c.x) / 3, z: c.z + (f.z - c.z) / 3 }; }
 function riverD(x, z) { return M.diag ? Math.abs(x - z) * Math.SQRT1_2 : Math.abs(x); }   // ระยะถึงกลางแม่น้ำ
-function spawnPt(team, slot, k = 2.4) { const f = fountain(team), d = Math.hypot(f.x, f.z) || 1, ux = -f.x / d, uz = -f.z / d; return { x: f.x + ux * 3 - uz * (slot - 1) * k, z: f.z + uz * 3 + ux * (slot - 1) * k }; }
+function spawnPt(team, slot, k = 2.4) { const f = fountain(team), d = Math.hypot(f.x, f.z) || 1, ux = -f.x / d, uz = -f.z / d; return { x: f.x + ux * 3 - uz * (slot - (M.team - 1) / 2) * k, z: f.z + uz * 3 + ux * (slot - (M.team - 1) / 2) * k }; }
 
 // ───────────────────────── ระบบเสียง ─────────────────────────
 const SAGA_SFX = ['voice/ma1', 'voice/ma2', 'voice/ma3', 'voice/ma4', 'voice/ma5', 'voice/ma6', 'voice/ma7', 'voice/ma8', 'voice/mu1', 'voice/mu2', 'voice/mu3', 'voice/mu4', 'voice/mh1', 'voice/mh2', 'voice/mh3', 'voice/mk1', 'voice/mk2', 'voice/mk3', 'voice/fa1', 'voice/fa2', 'voice/fp1', 'voice/fp2', 'voice/fk1', 'voice/v_fight', 'voice/v_ko1', 'voice/v_ko2',
@@ -315,7 +315,7 @@ function terrainH(x, z) {
 function walkable(x, z) {
   if (Math.abs(x) > (M.XB || FOUNT_X + 3) || Math.abs(z) > M.D - 1) return false;
   for (const o of G.obstacles) if (!o.st && (x - o.x) ** 2 + (z - o.z) ** 2 < o.r * o.r) return false;   // สิ่งก่อสร้างใช้การดันออกใน collide แทน
-  if (M.team === 3) return true;
+  if (M.nl === 3) return true;
   if (Math.abs(z) <= 9.2) return true;
   if (Math.abs(x) > 58 && Math.abs(z) < 13) return true;
   for (const c of M.camps) if (Math.hypot(x - c.x, z - c.z) < 7.5 || (Math.abs(x - c.x) < 3 && z > c.z && z < -8)) return true;
@@ -425,7 +425,7 @@ function scatterProps() {
     const jx = x + rnd(-1.3, 1.3), jz = z + rnd(-1.3, 1.3), fd = featDist(jx, jz), ld = laneDist(jx, jz);
     if (fd < 1.5 || ld < M.laneW + 1) continue;
     if (riverD(jx, jz) < 8) { if (rng() < 0.25) placeProp(R(['reeds', 'rocks', 'reeds']), jx, jz, rnd(0.8, 1.1)); continue; }   // ริมแม่น้ำ
-    if (M.team === 1) {   // 1 เลน: นอกทางเดินเป็นป่า (ไม่บังกล้อง: ฝั่งกล้องเตี้ย)
+    if (M.nl === 1) {   // 1 เลน: นอกทางเดินเป็นป่า (ไม่บังกล้อง: ฝั่งกล้องเตี้ย)
       if (jz > 0) { if (rng() < 0.55) placeProp(R(low), jx, jz, rnd(0.8, 1.1)); continue; }
       if (rng() < 0.6) placeProp(fd > 4 && rng() < 0.7 ? R(tall) : R(low), jx, jz, rnd(0.85, 1.2)); continue;
     }
@@ -436,7 +436,7 @@ function scatterProps() {
   }
   // ริมเลน: โคมไฟ ป้าย คริสตัลใกล้ฐาน
   for (const l of LANES) for (let s = 14; s < l.L - 14; s += 18) { const p = l.at(s), nx = -p.dz, nz = p.dx, side = (s / 18 | 0) % 2 ? 1 : -1, ox = p.x + nx * (M.laneW + 1.2) * side, oz = p.z + nz * (M.laneW + 1.2) * side; if (riverD(ox, oz) > 8 && !(oz > 0 && M.team === 1 && oz > 9)) placeProp(rng() < 0.75 ? 'lantern' : 'signpost', ox, oz); }
-  for (const s2 of [-1, 1]) for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, b = M._ring[s2 < 0 ? 0 : 1], x = b.x + Math.cos(a) * 15, z = b.z + Math.sin(a) * 15; if (laneDist(x, z) > M.laneW + 1 && !(M.team === 1 && z > 9)) placeProp(k % 2 ? 'crystals' : 'ruin', x, z, rnd(0.8, 1.1)); }
+  for (const s2 of [-1, 1]) for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, b = M._ring[s2 < 0 ? 0 : 1], x = b.x + Math.cos(a) * 15, z = b.z + Math.sin(a) * 15; if (laneDist(x, z) > M.laneW + 1 && !(M.nl === 1 && z > 9)) placeProp(k % 2 ? 'crystals' : 'ruin', x, z, rnd(0.8, 1.1)); }
 }
 // ฝุ่นละอองแสงลอยในอากาศ
 function ambient() {
@@ -708,7 +708,7 @@ const NEUT = {
   dragon: { hp: 5400, atk: 70, range: 4.2, aspd: 0.55, speed: 3.2, h: 5.4, r: 2.5, xp: 320, gold: 300, art: 'n_dragon' },
 };
 function spawnNeutral(type, x, z, camp) {
-  const s = NEUT[type], k = (1 + G.time / 360) * (M.team === 3 && type === 'dragon' ? 1.5 : 1);
+  const s = NEUT[type], k = (1 + G.time / 360) * (M.nl === 3 && type === 'dragon' ? 1.5 : 1);
   const u = new Unit({ team: NEUTRAL, kind: 'neutral', type, camp, x, z, hx: x, hz: z, r: s.r, hp: s.hp * k, maxHp: s.hp * k, atk: s.atk * k, range: s.range, aspd: s.aspd, speed: s.speed, h: s.h, xp: s.xp, gold: s.gold, face: x > 0 ? -1 : 1 });
   const h = s.h * 1.1; u.mesh = tdmSprite(u, s.art, h) || makeSprite(artTex(s.art), h * artAspect(s.art), h, 1); setFrame(u.mesh, { cols: 1, rows: 1 }, 0, u.face < 0);
   u.shadow = shadowBlob(s.r * 1.3, 0.9); u.bob = rnd(0, 6); makeBar(u, 'n', type === 'dragon'); if (type === 'dragon') { u.slamT = 3; makeTag(u, 'มังกรกลไก', '#ffd25a'); }
@@ -1704,7 +1704,7 @@ function endGame(win) {
   const mins = Math.floor(G.time / 60), secs = Math.floor(G.time % 60), acc = G.qAsked ? Math.round(100 * G.qRight / G.qAsked) : 0, h = G.hero;
   const stars = win ? 1 + ((NOQ() ? h.kills >= 3 : acc >= 60) ? 1 : 0) + (h.deaths <= 2 ? 1 : 0) : 0;
   const best = save.get('best', {}); const key = G.cfg.mode + '_' + G.cfg.hero + '_' + G.cfg.diffKey + (NOQ() ? '_noq' : ''); if (win && (!best[key] || best[key] < stars)) { best[key] = stars; save.set('best', best); }
-  const rows = M.team > 1 ? `<table class="sb"><tr><th>ทีมฟ้า</th><th>ล้ม/ถูกล้ม/ช่วย</th><th>ทีมแดง</th><th>ล้ม/ถูกล้ม/ช่วย</th></tr>${[0, 1, 2].map(i => { const a = G.heroes.filter(x => x.team === BLUE)[i], b = G.heroes.filter(x => x.team === RED)[i]; return `<tr><td>${a ? a.def.name + (a.player ? ' (คุณ)' : '') : ''}</td><td>${a ? a.kills + '/' + a.deaths + '/' + a.assists : ''}</td><td>${b ? b.def.name : ''}</td><td>${b ? b.kills + '/' + b.deaths + '/' + b.assists : ''}</td></tr>`; }).join('')}</table>` : '';
+  const rows = M.team > 1 ? `<table class="sb"><tr><th>ทีมฟ้า</th><th>ล้ม/ถูกล้ม/ช่วย</th><th>ทีมแดง</th><th>ล้ม/ถูกล้ม/ช่วย</th></tr>${Array.from({ length: M.team }, (_, i) => i).map(i => { const a = G.heroes.filter(x => x.team === BLUE)[i], b = G.heroes.filter(x => x.team === RED)[i]; return `<tr><td>${a ? a.def.name + (a.player ? ' (คุณ)' : '') : ''}</td><td>${a ? a.kills + '/' + a.deaths + '/' + a.assists : ''}</td><td>${b ? b.def.name : ''}</td><td>${b ? b.kills + '/' + b.deaths + '/' + b.assists : ''}</td></tr>`; }).join('')}</table>` : '';
   showModal(`<h2>${win ? '🏆 ชนะ! ทำลายฐานศัตรูได้' : '💥 แพ้… ฐานของเราถูกทำลาย'}</h2>
     <div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>${rows}
     <div class="exp">เวลา ${mins}:${String(secs).padStart(2, '0')} นาที · ล้มศัตรู ${h.kills} · ถูกล้ม ${h.deaths} · ช่วยเพื่อน ${h.assists} · เลเวล ${h.lv}<br>
@@ -1801,7 +1801,7 @@ let TIPS = save.get('tips', {}); if (!TIPS || typeof TIPS !== 'object') TIPS = {
 function tip(key, txt, ms = 2600) { if (TIPS[key] && G.time > 1) return false; if (G.tipUntil > G.time) return false; TIPS[key] = 1; save.set('tips', TIPS); G.tipUntil = G.time + ms / 1000; banner(txt, '#bfe6ff', ms); return true; }
 function coach() {
   const h = G.hero; if (!h || h.dead) return;
-  if (G.time > 2 && !G.c1) G.c1 = tip(M.team > 1 ? 'move3' : 'move', M.team > 1 ? 'โหมด 3 เลน: บอทเพื่อนอยู่เลนบนและล่าง คุณเดินเลนกลาง (ไปทางขวา)' : 'เดินไปทางขวาตามลูกน้องของเรา (จอยซ้าย หรือ D)');
+  if (G.time > 2 && !G.c1) G.c1 = tip(M.nl > 1 ? 'move3' : 'move', M.nl > 1 ? 'โหมด 3 เลน: บอทเพื่อน 4 ตัวแยกไปเลนบนและล่าง คุณเดินเลนกลาง (ไปทางขวาบน)' : 'เดินไปทางขวาพร้อมเพื่อนร่วมทีม 2 ตัว (จอยซ้าย หรือ D)');
   if (!G.c2 && enemiesNear(h, 9).length) G.c2 = tip('atk', 'กดค้างปุ่มดาบ ⚔ (J) เพื่อโจมตี · สกิลกด K L');
   if (!G.c3 && h.pending) G.c3 = tip('lv', NOQ() ? 'เลเวลอัป! กดปุ่ม + ที่สกิลที่อยากอัป' : 'เลเวลอัป! กดปุ่ม + ที่สกิลที่อยากอัป แล้วตอบคำถามให้ถูก');
   if (!G.c4 && G.shrine.ready <= 0) G.c4 = tip('shrine', 'ศาลความรู้พร้อมแล้ว! ไปยืนบนวงทองริมแม่น้ำ');
@@ -1866,7 +1866,7 @@ function syncBars() {
 const camTgt = new THREE.Vector3();
 function syncCamera(dt) {
   const h = G.hero, ld = G.camLead || (G.camLead = { x: 0, z: 0 }), am = h.aim && !h.dead ? h.aim : [0, 0], pk = G.camPeek; ld.x += (am[0] * 2.6 - ld.x) * Math.min(1, dt * 2.2); ld.z += (am[1] * 1.8 - ld.z) * Math.min(1, dt * 2.2);
-  const tx = clamp(pk ? pk.x : h.x + ld.x, -M.W + 12, M.W - 12), tz = pk ? clamp(pk.z, -M.D + 6, M.D - 4) : clamp(h.z + ld.z, -M.D + 6, M.D - 4) * (M.team > 1 ? 1 : 0.6);
+  const tx = clamp(pk ? pk.x : h.x + ld.x, -M.W + 12, M.W - 12), tz = pk ? clamp(pk.z, -M.D + 6, M.D - 4) : clamp(h.z + ld.z, -M.D + 6, M.D - 4) * (M.nl > 1 ? 1 : 0.6);
   camTgt.set(tx, 0, tz); const want = camTgt.clone().add(CAM_OFF);
   camera.position.lerp(want, Math.min(1, dt * 5));
   if (G.shake > 0) { camera.position.x += rnd(-1, 1) * G.shake * 0.5; camera.position.y += rnd(-1, 1) * G.shake * 0.4; G.shake = Math.max(0, G.shake - dt * 2.5); }
@@ -1882,7 +1882,7 @@ function drawMini() {
   mctx.clearRect(0, 0, W, H); mctx.fillStyle = '#244d2c'; mctx.fillRect(0, 0, W, H);
   if (M.diag) { mctx.strokeStyle = 'rgba(58,200,232,.8)'; mctx.lineWidth = 30; mctx.lineCap = 'butt'; mctx.beginPath(); mctx.moveTo(0, 0); mctx.lineTo(W, H); mctx.stroke(); }
   else { mctx.fillStyle = 'rgba(58,200,232,.8)'; mctx.fillRect(sx(-6), 0, sx(6) - sx(-6), H); }
-  mctx.strokeStyle = '#d8c49a'; mctx.lineWidth = M.team > 1 ? 9 : 26; mctx.lineCap = 'round'; for (const l of LANES) { mctx.beginPath(); l.pts.forEach((p, i) => i ? mctx.lineTo(sx(p.x), sz(p.z)) : mctx.moveTo(sx(p.x), sz(p.z))); mctx.stroke(); }
+  mctx.strokeStyle = '#d8c49a'; mctx.lineWidth = M.nl > 1 ? 9 : 26; mctx.lineCap = 'round'; for (const l of LANES) { mctx.beginPath(); l.pts.forEach((p, i) => i ? mctx.lineTo(sx(p.x), sz(p.z)) : mctx.moveTo(sx(p.x), sz(p.z))); mctx.stroke(); }
   const S = G.shrine; mctx.fillStyle = S.ready <= 0 ? '#ffd25a' : '#667'; mctx.beginPath(); mctx.arc(sx(S.x), sz(S.z), 6, 0, 7); mctx.fill();
   for (const u of G.units) { if (!u.alive || u.kind === 'hero') continue; mctx.fillStyle = u.team === BLUE ? '#4cd4ff' : u.team === RED ? '#ff5a5a' : u.type === 'dragon' ? '#ffd25a' : '#c08aff';
     if (u.kind === 'tower' || u.kind === 'core') { const s = u.kind === 'core' ? 10 : 7; mctx.fillRect(sx(u.x) - s, sz(u.z) - s, s * 2, s * 2); mctx.strokeStyle = '#fff'; mctx.lineWidth = 2; mctx.strokeRect(sx(u.x) - s, sz(u.z) - s, s * 2, s * 2); }
@@ -2157,10 +2157,10 @@ function showVS(T) {   // ฉาก VS: ทีมฟ้า (ทีมเรา) 
   const img = d => `${SAGA}portraits/${d.por}.webp`;   // ภาพครึ่งตัวเหมือนกันทุกตัว
   const card = (d, i, red) => `<div class="vc${!red && i === 0 ? ' me' : ''}" style="--c:${d.css};--i:${i}"><div class="vg"></div><img src="${img(d)}" alt="">` +
     `<div class="vn"><b style="color:${d.css}">${d.short || d.name}</b><small>${KIT_ROLE[d.kit]}${!red && i === 0 ? ' · คุณ' : ''}</small></div></div>`;
-  el.className = big ? 'one' : '';
+  el.className = big ? 'one' : T.blue.length > 3 ? 'five' : '';
   el.innerHTML = `<div class="vsS b"><div class="vt">ทีมฟ้า <span>ทีมของเรา</span></div><div class="vr">${T.blue.map((d, i) => card(d, i, false)).join('')}</div></div>` +
     `<div class="vsS r"><div class="vt">ทีมแดง <span>ทีมศัตรู</span></div><div class="vr">${T.red.map((d, i) => card(d, i, true)).join('')}</div></div>` +
-    `<div class="vsX">VS</div><div class="vsH">${big ? 'ดวล 1 ต่อ 1' : 'ทีม 3 ต่อ 3'} · แตะเพื่อเริ่ม</div>`;
+    `<div class="vsX">VS</div><div class="vsH">${big ? 'ดวล 1 ต่อ 1' : `ทีม ${T.blue.length} ต่อ ${T.blue.length}`} · แตะเพื่อเริ่ม</div>`;
   el.classList.remove('hidden'); void el.offsetWidth; el.classList.add('show');
   Snd.play('whoosh', 0.6); setTimeout(() => Snd.play('slam', 0.7), 450);
   return new Promise(res => { let done = false; const end = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => { el.className = 'hidden'; el.innerHTML = ''; res(); }, 380); };
@@ -2181,9 +2181,9 @@ async function startMatch() {
   G.dying = [];
   buildBases();
   // ผู้เล่นเลนกลาง (3 เลน) · บอทเพื่อนเลนบน/ล่าง · บอทศัตรูคนละเลน
-  const lanes3 = [1, 0, 2], redLanes = [0, 1, 2].sort(() => Math.random() - 0.5);
-  T.blue.forEach((d, i) => { const u = spawnHero(BLUE, d, i === 0, M.team > 1 ? lanes3[i] : 0, i); if (i === 0) G.hero = u; });
-  T.red.forEach((d, i) => { const u = spawnHero(RED, d, false, M.team > 1 ? redLanes[i] : 0, i); if (i === 0) G.foe = u; });
+  const lanes3 = [1, 0, 2, 0, 2], redLanes = [1, ...[0, 0, 2, 2].sort(() => Math.random() - 0.5)];   // 5 ต่อ 5: กลาง 1 บน 2 ล่าง 2
+  T.blue.forEach((d, i) => { const u = spawnHero(BLUE, d, i === 0, M.nl > 1 ? lanes3[i] : 0, i); if (i === 0) G.hero = u; });
+  T.red.forEach((d, i) => { const u = spawnHero(RED, d, false, M.nl > 1 ? redLanes[i] : 0, i); if (i === 0) G.foe = u; });
   const hd = HEROES[heroKey];
   $('#hPor').style.backgroundImage = `url(${SAGA}portraits/${hd.por}.webp)`; $('#hName').textContent = hd.name; $('#hName').style.color = hd.css;
   const icon = (el, ic) => { el.style.backgroundImage = `url(${ART}icons.webp)`; el.style.backgroundSize = '400% 600%'; el.style.backgroundPosition = `${(ic % 4) * 100 / 3}% ${Math.floor(ic / 4) * 100 / 5}%`; };
@@ -2198,8 +2198,8 @@ async function startMatch() {
   camera.position.set(G.hero.x, 0, 0).add(CAM_OFF);
   applyQuality(); setupPost();
   G.paused = true; await showVS(T);
-  G.paused = false; last = performance.now(); Snd.bgm(M.team > 1 ? 'b5' : 'b3');
-  announce('ศึกเลนเทคโน!', M.team > 1 ? 'ทีม 3 ต่อ 3 · ทำลายฐานแดงให้ได้!' : 'ทำลายฐานแดงของ ' + T.red[0].name + ' ให้ได้!', '#ffe080'); setTimeout(() => { Vo.say('a_welcome', 4); Vo.say('voice/v_fight', 4, 9000); }, 250);   // ยินดีต้อนรับ › FIGHT!
+  G.paused = false; last = performance.now(); Snd.bgm(M.nl > 1 ? 'b5' : 'b3');
+  announce('ศึกเลนเทคโน!', M.team > 1 ? `ทีม ${M.team} ต่อ ${M.team} · ทำลายฐานแดงให้ได้!` : 'ทำลายฐานแดงของ ' + T.red[0].name + ' ให้ได้!', '#ffe080'); setTimeout(() => { Vo.say('a_welcome', 4); Vo.say('voice/v_fight', 4, 9000); }, 250);   // ยินดีต้อนรับ › FIGHT!
   later(() => announce('FIGHT!', '', '#ffe080'), 4500);
   for (const d of [...T.blue, ...T.red]) for (const x of ['u_', 's_', 'k_', 'd_']) Snd.load('@vo/' + x + d.id);   // ตะโกนไม้ตายของฮีโร่ในแมตช์
   window.__lane = { Snd, Vo, renderer, scene, sun, camera, blobs, G, M, KITS, castSkill, askQuestion, damage, gainXp, skUp, flash, projSprite, PROJ_DEF, playerPick, HEROES, input, LANES, terrainH, walkable, setQ: q => { Q = q; applyQuality(); setupPost(); },
