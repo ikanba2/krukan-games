@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>เครื่องมือห้องเรียน KruKan · สุ่มชื่อ จัดกลุ่ม คุมเสียงห้อง</title>
-<meta name="description" content="เครื่องมือห้องเรียนสำหรับครูฉายขึ้นจอ 3 ชิ้น: สุ่มชื่อ จัดกลุ่ม และห้ามกวนมอนสเตอร์ (คุมเสียงห้อง)">
+<title>เครื่องมือห้องเรียน KruKan · สุ่มชื่อ จัดกลุ่ม คุมเสียงห้อง จับเวลา</title>
+<meta name="description" content="เครื่องมือห้องเรียนสำหรับครูฉายขึ้นจอ 4 ชิ้น: สุ่มชื่อ จัดกลุ่ม ห้ามกวนมอนสเตอร์ (คุมเสียงห้อง) และจับเวลา">
 <link rel="icon" href="art/icon_random.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -96,16 +96,16 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #stage h2{margin:0;font-size:max(20px,calc(var(--u)*3.6));font-weight:900;text-shadow:0 2px 16px #000;text-align:center}
 #stage h2 em{font-style:normal;color:var(--gold)}
 #stage>p{margin:0;font-size:max(13px,calc(var(--u)*1.7));opacity:.9;text-shadow:0 1px 8px #000;text-align:center}
-#cards{display:flex;gap:calc(var(--u)*2);margin-left:calc(var(--u)*17);flex-wrap:wrap;justify-content:center}
-.tc{width:calc(var(--u)*23);min-width:200px;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.8);padding:calc(var(--u)*2) calc(var(--u)*1.8) calc(var(--u)*2.2);color:#fff;text-decoration:none;background:linear-gradient(165deg,color-mix(in srgb,var(--c) 55%,#0a0618),rgba(10,6,24,.92) 70%);clip-path:polygon(calc(var(--u)*2) 0,100% 0,100% calc(100% - var(--u)*2),calc(100% - var(--u)*2) 100%,0 100%,0 calc(var(--u)*2));transition:transform .18s,filter .18s}
+#cards{display:flex;gap:calc(var(--u)*1.5);margin-left:calc(var(--u)*15);flex-wrap:wrap;justify-content:center}
+.tc{width:calc(var(--u)*18.6);min-width:190px;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.8);padding:calc(var(--u)*2) calc(var(--u)*1.8) calc(var(--u)*2.2);color:#fff;text-decoration:none;background:linear-gradient(165deg,color-mix(in srgb,var(--c) 55%,#0a0618),rgba(10,6,24,.92) 70%);clip-path:polygon(calc(var(--u)*2) 0,100% 0,100% calc(100% - var(--u)*2),calc(100% - var(--u)*2) 100%,0 100%,0 calc(var(--u)*2));transition:transform .18s,filter .18s}
 .tc:hover{transform:translateY(-3%) scale(1.03);filter:brightness(1.2)}
-.tc img{width:calc(var(--u)*12);min-width:96px;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*1) rgba(0,0,0,.5))}
-.tc b{font-size:max(17px,calc(var(--u)*2.35));font-weight:900;white-space:nowrap}
-.tc span{font-size:max(12px,calc(var(--u)*1.45));line-height:1.5;text-align:center;opacity:.92;min-height:4.5em}
+.tc img{width:calc(var(--u)*10.5);min-width:96px;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*1) rgba(0,0,0,.5))}
+.tc b{font-size:max(17px,calc(var(--u)*1.95));font-weight:900;white-space:nowrap}
+.tc span{font-size:max(12px,calc(var(--u)*1.3));line-height:1.5;text-align:center;opacity:.92;min-height:6em}
 .tc i{font-style:normal;font-weight:800;font-size:max(13px,calc(var(--u)*1.6));padding:calc(var(--u)*.5) calc(var(--u)*2);background:var(--c);color:#0a0618;transform:skewX(-10deg);margin-top:auto}
 @media (max-aspect-ratio:1/1){#cards{margin-left:0}.host{display:none}#stage{overflow:auto;justify-content:flex-start}}
 </style>
-<meta name="build" content="78e433c86c">
+<meta name="build" content="1df5a54437">
 </head>
 <body>
 <div id="ct-bg"></div>
@@ -116,9 +116,10 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <h2>เครื่องมือ<em>ห้องเรียน</em></h2>
     <p>สำหรับครูฉายขึ้นจอหน้าห้อง ใช้ได้ทั้งเมาส์และจอสัมผัส กดปุ่ม เต็มจอ เพื่อให้เห็นชัดถึงหลังห้อง</p>
     <div id="cards">
-      <a class="tc" href="random.html" style="--c:#ff2e9a"><img src="art/icon_random.webp" alt=""><b>สุ่มชื่อ</b><span>สุ่มเรียกนักเรียนแบบลุ้นระทึก ไม่ซ้ำคนเดิมจนครบรอบ สุ่มหลายคนพร้อมกันได้</span><i>เปิดใช้ ›</i></a>
-      <a class="tc" href="groups.html" style="--c:#27e0ff"><img src="art/icon_groups.webp" alt=""><b>จัดกลุ่ม</b><span>แบ่งกลุ่มแบบสุ่ม แจกคนเข้ากลุ่มทีละคน คัดลอกและพิมพ์ผลได้</span><i>เปิดใช้ ›</i></a>
+      <a class="tc" href="random.html" style="--c:#ff2e9a"><img src="art/icon_random.webp" alt=""><b>สุ่มชื่อ</b><span>สุ่มเรียกนักเรียน 9 รูปแบบ เช่น วงล้อ ช้อนไข่งานวัด ตกปลา กาชาปอง ไม่ซ้ำคนเดิมจนครบรอบ</span><i>เปิดใช้ ›</i></a>
+      <a class="tc" href="groups.html" style="--c:#27e0ff"><img src="art/icon_groups.webp" alt=""><b>จัดกลุ่ม</b><span>แบ่งกลุ่มแบบสุ่ม 5 รูปแบบ เช่น แจกไพ่ ลูกบอลหล่น ประตูวาร์ป คัดลอกและพิมพ์ผลได้</span><i>เปิดใช้ ›</i></a>
       <a class="tc" href="quiet.html" style="--c:#ffd400"><img src="art/icon_quiet.webp" alt=""><b>ห้ามกวนมอนสเตอร์</b><span>คุมเสียงห้องด้วยไมโครโฟน ถ้าดังเกินขีด มอนสเตอร์จะตื่น</span><i>เปิดใช้ ›</i></a>
+      <a class="tc" href="timer.html" style="--c:#3bd16f"><img src="art/icon_timer.webp" alt=""><b>จับเวลา</b><span>นับถอยหลังและจับเวลาตัวใหญ่เต็มจอ มีปุ่มลัดตั้งเวลาและเสียงเตือนเมื่อหมดเวลา</span><i>เปิดใช้ ›</i></a>
     </div>
   </main>
 </div>
@@ -203,7 +204,9 @@ const CT = (() => {
     done() { [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, .28, 'triangle', .15, i * .09)); },
     stir() { tone(120, .5, 'sawtooth', .09, 0, 90); },
     growl() { tone(95, 1.1, 'sawtooth', .28, 0, 60); tone(142, 1.1, 'square', .12, 0, 80); noise(1.1, .2, 0, 300, .7, 'lowpass'); tone(880, .18, 'square', .1, 0); tone(660, .18, 'square', .1, .22); tone(880, .18, 'square', .1, .44); },
-    sleep() { tone(660, .5, 'sine', .1, 0, 330); tone(495, .7, 'sine', .08, .3, 247); }
+    sleep() { tone(660, .5, 'sine', .1, 0, 330); tone(495, .7, 'sine', .08, .3, 247); },
+    beep(f = 880, d = .14, v = .14, when = 0) { tone(f, d, 'square', v, when); tone(f / 2, d, 'triangle', v, when); },
+    alarm() { for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) { tone(1175, .11, 'square', .16, r * .9 + i * .16); tone(1568, .11, 'triangle', .14, r * .9 + i * .16); } }
   };
   function setMute(v) { muted = v; LS.set('mute', v); const b = $('#ct-mute'); if (b) { b.innerHTML = '<span>' + (v ? IC.mute : IC.snd) + '</span><span>' + (v ? 'ปิดเสียงอยู่' : 'เสียงเปิด') + '</span>'; b.classList.toggle('on', v); } }
 
@@ -257,7 +260,9 @@ const CT = (() => {
     });
     draw(); setTimeout(() => ta.focus(), 50);
   }
-  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; }
+  /* เลขสุ่ม 0 ถึง n-1 แบบไม่เอนเอียง (ใช้ตัวสุ่มของเบราว์เซอร์ระดับเข้ารหัส และทิ้งค่าที่ทำให้หารไม่ลงตัว) ใช้ตัดสินผลจริงทุกครั้ง ส่วนแอนิเมชันเป็นแค่การนำเสนอ */
+  function rand(n) { const c = window.crypto; if (!c || !c.getRandomValues || n < 2) return Math.floor(Math.random() * n); const lim = Math.floor(4294967296 / n) * n, b = new Uint32Array(1); do { c.getRandomValues(b); } while (b[0] >= lim); return b[0] % n; }
+  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1);[a[i], a[j]] = [a[j], a[i]]; } return a; }
   /* ย่อตัวหนังสือให้พอดีกล่อง (el อยู่ใน box) */
   function fit(el, box, max, min = 12) { let lo = min, hi = max; for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2; el.style.fontSize = mid + 'px'; if (el.scrollWidth <= box.clientWidth && el.offsetHeight <= box.clientHeight) lo = mid; else hi = mid; } el.style.fontSize = Math.floor(lo) + 'px'; return lo; }
 
@@ -279,7 +284,7 @@ const CT = (() => {
     setMute(muted); syncFS(); setTheme(new URLSearchParams(location.search).get('theme') || LS.get('theme.' + c.tool, 'techno'), false);
     THEMES.forEach(t => { const i = new Image(); i.src = 'art/bg_' + t.id + '.webp'; });
   }
-  return { THEMES, GC, LS, $, esc, IC, init, setTheme, theme: () => theme, modal, toast, toggleFS, sfx, actx, isMuted: () => muted, confetti, room, names, openRoster, shuffle, fit };
+  return { THEMES, GC, LS, $, esc, IC, init, setTheme, theme: () => theme, modal, toast, toggleFS, sfx, actx, isMuted: () => muted, confetti, room, names, openRoster, shuffle, rand, fit };
 })();
 
 </script>

@@ -157,7 +157,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #start .err h3{margin:0 0 .3em;font-size:max(15px,calc(var(--u)*1.9));color:#ff8a9a}
 @media (max-aspect-ratio:1/1){#stage{grid-template-columns:1fr calc(var(--u)*15)}#stats{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;padding-top:0}#shh{display:none}}
 </style>
-<meta name="build" content="a54e01e97c">
+<meta name="build" content="46d9c6be4f">
 </head>
 <body data-mon="sleep">
 <div id="ct-bg"></div>
@@ -278,7 +278,9 @@ const CT = (() => {
     done() { [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, .28, 'triangle', .15, i * .09)); },
     stir() { tone(120, .5, 'sawtooth', .09, 0, 90); },
     growl() { tone(95, 1.1, 'sawtooth', .28, 0, 60); tone(142, 1.1, 'square', .12, 0, 80); noise(1.1, .2, 0, 300, .7, 'lowpass'); tone(880, .18, 'square', .1, 0); tone(660, .18, 'square', .1, .22); tone(880, .18, 'square', .1, .44); },
-    sleep() { tone(660, .5, 'sine', .1, 0, 330); tone(495, .7, 'sine', .08, .3, 247); }
+    sleep() { tone(660, .5, 'sine', .1, 0, 330); tone(495, .7, 'sine', .08, .3, 247); },
+    beep(f = 880, d = .14, v = .14, when = 0) { tone(f, d, 'square', v, when); tone(f / 2, d, 'triangle', v, when); },
+    alarm() { for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) { tone(1175, .11, 'square', .16, r * .9 + i * .16); tone(1568, .11, 'triangle', .14, r * .9 + i * .16); } }
   };
   function setMute(v) { muted = v; LS.set('mute', v); const b = $('#ct-mute'); if (b) { b.innerHTML = '<span>' + (v ? IC.mute : IC.snd) + '</span><span>' + (v ? 'ปิดเสียงอยู่' : 'เสียงเปิด') + '</span>'; b.classList.toggle('on', v); } }
 
@@ -332,7 +334,9 @@ const CT = (() => {
     });
     draw(); setTimeout(() => ta.focus(), 50);
   }
-  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; }
+  /* เลขสุ่ม 0 ถึง n-1 แบบไม่เอนเอียง (ใช้ตัวสุ่มของเบราว์เซอร์ระดับเข้ารหัส และทิ้งค่าที่ทำให้หารไม่ลงตัว) ใช้ตัดสินผลจริงทุกครั้ง ส่วนแอนิเมชันเป็นแค่การนำเสนอ */
+  function rand(n) { const c = window.crypto; if (!c || !c.getRandomValues || n < 2) return Math.floor(Math.random() * n); const lim = Math.floor(4294967296 / n) * n, b = new Uint32Array(1); do { c.getRandomValues(b); } while (b[0] >= lim); return b[0] % n; }
+  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1);[a[i], a[j]] = [a[j], a[i]]; } return a; }
   /* ย่อตัวหนังสือให้พอดีกล่อง (el อยู่ใน box) */
   function fit(el, box, max, min = 12) { let lo = min, hi = max; for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2; el.style.fontSize = mid + 'px'; if (el.scrollWidth <= box.clientWidth && el.offsetHeight <= box.clientHeight) lo = mid; else hi = mid; } el.style.fontSize = Math.floor(lo) + 'px'; return lo; }
 
@@ -354,7 +358,7 @@ const CT = (() => {
     setMute(muted); syncFS(); setTheme(new URLSearchParams(location.search).get('theme') || LS.get('theme.' + c.tool, 'techno'), false);
     THEMES.forEach(t => { const i = new Image(); i.src = 'art/bg_' + t.id + '.webp'; });
   }
-  return { THEMES, GC, LS, $, esc, IC, init, setTheme, theme: () => theme, modal, toast, toggleFS, sfx, actx, isMuted: () => muted, confetti, room, names, openRoster, shuffle, fit };
+  return { THEMES, GC, LS, $, esc, IC, init, setTheme, theme: () => theme, modal, toast, toggleFS, sfx, actx, isMuted: () => muted, confetti, room, names, openRoster, shuffle, rand, fit };
 })();
 
 </script>
