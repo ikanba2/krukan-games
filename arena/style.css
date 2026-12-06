@@ -672,3 +672,24 @@ body.rot-gate #fsbtn { display: none; }
 .ars-wsk b { display: block; font-size: 14px; }
 .ars-wsk small { display: block; font-size: 12px; line-height: 1.35; opacity: .85; }
 .skill-card .ski { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .8); }
+
+/* ---------- มือถือแนวนอน (ผู้ใช้ส่งภาพ 6 ธ.ค. 69: หน้าสรุปผลล้นจอทั้งบนและล่าง ปุ่มต่าง ๆ ใหญ่เกิน)
+   จอเตี้ยไม่เกิน 520 px: หน้าสรุปผลเรียงแถวข้อมูล 2 คอลัมน์ หัวข้อเล็กลง ปุ่มเตี้ยลง ปุ่มในสนามเล็กลง
+   และถ้ายังสูงเกินจอ เลื่อนดูได้ (ไม่ตัดหัวข้อด้านบน) ---------- */
+.scr:has(> .res) { overflow-y: auto; }
+.scr > .res { margin: auto; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .res { width: min(640px, 92vw); padding: 10px 16px 12px; }
+  .res .big { font-size: 30px; line-height: 1.15; }
+  .res .h-sub { font-size: 13px; margin: 0; }
+  .res .rows { grid-template-columns: 1fr 1fr; gap: 5px 8px; margin: 8px 0 10px; }
+  .res .rows div { padding: 5px 10px; font-size: 13.5px; gap: 8px; }
+  .btn { min-height: 38px; padding: 0 16px; font-size: 15px; }
+  .btn.sm { min-height: 34px; font-size: 13.5px; }
+  .ctl { transform: scale(.8); transform-origin: right bottom; }
+  .ctl .s1, .ctl .s2, .ctl .s3, .ctl .cs { font-size: 13.5px; }   /* ย่อทั้งกลุ่มแล้วตัวหนังสือบนปุ่มยังอ่านได้ราว 11 px */
+  .ctl .dg, .ctl .bl, .ctl .ul { font-size: 15px; }
+  .ctl .atk { font-size: 18px; }
+  .joy { transform: scale(.8); transform-origin: left bottom; }
+  .timer { font-size: 26px; }
+}
