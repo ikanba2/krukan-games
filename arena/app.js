@@ -1016,6 +1016,7 @@ const Models = (() => {
     // สายเวทถือคทามือซ้าย เพราะท่าร่ายเวท (Spell_Simple_Shoot) ยื่นมือซ้ายออกไป ลูกเวทจึงออกจากคทาในมือที่ยื่นจริง
     hero.wpSide = wp.style === 'magic' ? 'l' : 'r';
     if (wm) { hero.sockets[hero.wpSide].add(wm.obj); hero.weaponMeshes.push(wm.obj); hero.mats.push(...wm.mats); hero.outlines.push(...wm.outlines); hero.tip = wm.tip; }
+    hero.staff = wm && wp.style === 'magic' ? wm.obj : null;
     if (oh.id !== 'none') {
       const om = Weapons.build(oh.id, forge, look.finish, opts, true);
       if (om) { hero.sockets.l.add(om.obj); hero.weaponMeshes.push(om.obj); hero.mats.push(...om.mats); hero.outlines.push(...om.outlines); }
@@ -1117,12 +1118,26 @@ const Models = (() => {
     };
     let blinkT = 1 + Math.random() * 3, blinkV = 0, expr = null, exprV = 0;
     hero.setExpr = (name, v) => { expr = name; exprV = v == null ? 1 : v; };
+    /* คทาตั้งตรงในมือเสมอ: ท่ายืนรอของจอมเวทยกมือแบฝ่ามือ ถ้าให้คทาชี้ตามแกนมือ คทาจะนอนขวางหน้าตัวละคร
+       จึงหมุนคทารอบจุดจับ (ในกำมือ) ให้หัวคทาชี้ขึ้นฟ้า เอนไปข้างหน้าเล็กน้อย และเอียงตามมือนิดหน่อยให้ยังดูมีชีวิต */
+    const _sq = new THREE.Quaternion(), _sd = new THREE.Vector3(), _sf = new THREE.Vector3(), _st = new THREE.Vector3(), _sy = new THREE.Vector3(0, 1, 0);
+    function holdStaff() {
+      const st = hero.staff; if (!st || !st.parent) return;
+      st.parent.getWorldQuaternion(_sq);
+      _st.set(0, 1, 0).applyQuaternion(_sq); // แกนนิ้วโป้ง = ทิศที่คทาจะชี้ถ้าไม่จัด
+      hero.root.getWorldDirection(_sf); _sf.y = 0; if (_sf.lengthSq() > 1e-6) _sf.normalize();
+      _sd.set(0, 1, 0).addScaledVector(_sf, 0.18).addScaledVector(_st, 0.3).normalize();
+      _sd.applyQuaternion(_sq.invert());
+      st.quaternion.setFromUnitVectors(_sy, _sd);
+      st.updateMatrixWorld(true);
+    }
     hero.update = (dt) => {
       hero.mixer.update(dt);
       ground();
       applyUpper(dt);
       hero.weaponMeshes.forEach(w => Weapons.tick(w, Engine.clock.t));
       base.updateMatrixWorld(true);
+      holdStaff();
       hero.spring && hero.spring.update(Math.min(dt, 0.033));
       // กะพริบตา + สีหน้า
       if (hero.face) {
@@ -4195,6 +4210,7 @@ const Battle = (() => {
     const el = document.createElement('div'); el.className = 'battle-ui';
     const me = S.player, sk = me.skills;
     const kcap = ['U', 'I', 'O'];
+    const kb = (k) => `<b class="kb">${k}</b>`; // ป้ายปุ่มลัดคีย์บอร์ดบนปุ่ม (ซ่อนบนมือถือที่ไม่มีคีย์บอร์ด)
     el.innerHTML = `<div class="bhud">
         <div class="hpbox"><div class="nm">${Vfx.esc(me.name)} <small class="lv">Lv.${me.lvl}</small></div><div class="hp"><i class="lag"></i><i class="cur"></i></div><div class="ult"><i></i></div><div class="bf"></div></div>
         <div class="timer">--</div>
@@ -4204,10 +4220,10 @@ const Battle = (() => {
       <div class="crys-hint">💎 คริสตัลคำถามโผล่แล้ว เดินไปแตะเพื่อตอบ</div>
       <div class="joy"><i></i></div>
       <div class="ctl">
-        <button class="atk">โจมตี</button><button class="dg">หลบ</button><button class="bl">ป้องกัน</button>
-        ${[0, 1, 2].map(i => `<button class="s${i + 1}" ${sk[i] ? '' : 'disabled'}>${sk[i] ? Vfx.esc(sk[i].th) : '–'}<span class="cd"></span></button>`).join('')}
-        <button class="cs" title="${Vfx.esc(me.cls.sk.desc)}">${Vfx.esc(me.cls.sk.th)}<span class="cd"></span></button>
-        <button class="ul">ท่าไม้ตาย<span class="cd"></span></button>
+        <button class="atk">โจมตี${kb('J')}</button><button class="dg">หลบ${kb('K')}</button><button class="bl">ป้องกัน${kb('L')}</button>
+        ${[0, 1, 2].map(i => `<button class="s${i + 1}" ${sk[i] ? '' : 'disabled'}>${sk[i] ? Vfx.esc(sk[i].th) : '–'}<span class="cd"></span>${sk[i] ? kb(kcap[i]) : ''}</button>`).join('')}
+        <button class="cs" title="${Vfx.esc(me.cls.sk.desc)}">${Vfx.esc(me.cls.sk.th)}<span class="cd"></span>${kb('E')}</button>
+        <button class="ul">ท่าไม้ตาย<span class="cd"></span>${kb('F')}</button>
       </div>
       <div class="keys-hint">WASD เดิน · J โจมตี · K หลบ · ค้าง L ป้องกัน${me.shield ? ' (ถือโล่เดินได้)' : ''}${me.cls.walk ? ' · เดินขณะยิงได้' : ''}<br>E ${Vfx.esc(me.cls.sk.th)} (สกิล${Vfx.esc(me.cls.th)}) · ${sk.map((s, i) => kcap[i] + ' ' + Vfx.esc(s.th)).join(' · ') || 'ยังไม่มีสกิลวิชา'} · F ท่าไม้ตาย</div>`;
     ui.appendChild(el);
