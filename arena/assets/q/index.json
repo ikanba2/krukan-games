@@ -1,0 +1,93 @@
+[
+ {
+  "code": "CS-M1",
+  "title": "วิทยาการคำนวณ ม.1",
+  "grade": "ม.1",
+  "family": "CS",
+  "count": 130
+ },
+ {
+  "code": "CS-M2",
+  "title": "วิทยาการคำนวณ ม.2",
+  "grade": "ม.2",
+  "family": "CS",
+  "count": 109
+ },
+ {
+  "code": "CS-M3",
+  "title": "วิทยาการคำนวณ ม.3",
+  "grade": "ม.3",
+  "family": "CS",
+  "count": 115
+ },
+ {
+  "code": "DT-M1",
+  "title": "การออกแบบและเทคโนโลยี ม.1",
+  "grade": "ม.1",
+  "family": "DT",
+  "count": 98
+ },
+ {
+  "code": "DT-M2",
+  "title": "การออกแบบและเทคโนโลยี ม.2",
+  "grade": "ม.2",
+  "family": "DT",
+  "count": 64
+ },
+ {
+  "code": "DT-M3",
+  "title": "การออกแบบและเทคโนโลยี ม.3",
+  "grade": "ม.3",
+  "family": "DT",
+  "count": 53
+ },
+ {
+  "code": "IT-M1-1",
+  "title": "คอมพิวเตอร์ซอฟต์แวร์ ม.1",
+  "grade": "ม.1",
+  "family": "IT",
+  "count": 32
+ },
+ {
+  "code": "IT-M1-2",
+  "title": "กราฟิกและสื่อประสม ม.1",
+  "grade": "ม.1",
+  "family": "IT",
+  "count": 37
+ },
+ {
+  "code": "IT-M2-1",
+  "title": "เทคโนโลยีสารสนเทศ 1 ม.2",
+  "grade": "ม.2",
+  "family": "IT",
+  "count": 39
+ },
+ {
+  "code": "IT-M2-2",
+  "title": "เทคโนโลยีสารสนเทศ 2 ม.2",
+  "grade": "ม.2",
+  "family": "IT",
+  "count": 36
+ },
+ {
+  "code": "IT-M3-1",
+  "title": "เทคโนโลยีสารสนเทศ 3 ม.3",
+  "grade": "ม.3",
+  "family": "IT",
+  "count": 40
+ },
+ {
+  "code": "IT-M3-2",
+  "title": "เทคโนโลยีสารสนเทศ 4 ม.3",
+  "grade": "ม.3",
+  "family": "IT",
+  "count": 36
+ },
+ {
+  "code": "MATH-M2-ADD",
+  "title": "คณิตศาสตร์เพิ่มเติม ม.2",
+  "grade": "ม.2",
+  "family": "MATH",
+  "count": 45
+ }
+]

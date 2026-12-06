@@ -1,0 +1,3 @@
+ตัวละคร 3D ในโฟลเดอร์นี้มาจากโมเดลตัวอย่างของ VRoid Studio (pixiv) ที่เผยแพร่แบบ CC0 (ระบุในข้อมูลของแต่ละไฟล์)
+https://creativecommons.org/publicdomain/zero/1.0/
+ปรับขนาดภาพและตัดข้อมูลที่ไม่ใช้เพื่อให้โหลดเร็ว โดย tools/arena/prep_vroid.py
