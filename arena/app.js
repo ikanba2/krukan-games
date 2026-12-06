@@ -197,6 +197,43 @@ const Engine = (() => {
   return E;
 })();
 
+/* ---- 12-fullscreen.js ---- */
+/* ===== Fullscreen: ปุ่มเต็มจอที่อยู่ทุกหน้า (เบราว์เซอร์ที่ไม่รองรับ เช่น Safari บน iPhone จะซ่อนปุ่ม) ===== */
+const FS = (() => {
+  const F = {}, d = document, de = d.documentElement;
+  const req = de.requestFullscreen || de.webkitRequestFullscreen, exit = d.exitFullscreen || d.webkitExitFullscreen;
+  F.can = !!(req && (d.fullscreenEnabled || d.webkitFullscreenEnabled));
+  F.on = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  F.toggle = function () {
+    if (!F.can) return;
+    if (F.on()) { try { exit.call(d); } catch (e) { } return; }
+    try {
+      const p = req.call(de, { navigationUI: 'hide' });
+      if (p && p.catch) p.catch(() => { });
+    } catch (e) { }
+  };
+  let btn = null;
+  function paint() {
+    if (!btn) return;
+    const on = F.on();
+    btn.classList.toggle('on', on);
+    btn.title = on ? 'ออกจากโหมดเต็มจอ' : 'เต็มจอ';
+    btn.setAttribute('aria-label', btn.title);
+    d.body.classList.toggle('is-fs', on);
+  }
+  F.init = function () {
+    if (!F.can || btn) return;
+    btn = d.createElement('button');
+    btn.id = 'fsbtn'; btn.className = 'icon-btn';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="i-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/><path class="i-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg>';
+    btn.onclick = (e) => { e.stopPropagation(); F.toggle(); };
+    d.body.appendChild(btn); d.body.classList.add('has-fs');
+    d.addEventListener('fullscreenchange', paint); d.addEventListener('webkitfullscreenchange', paint);
+    paint();
+  };
+  return F;
+})();
+
 /* ---- 15-sfx.js ---- */
 /* ===== Sfx: เสียงประกอบสังเคราะห์ด้วย WebAudio (ไม่ต้องโหลดไฟล์) ===== */
 const Sfx = (() => {
@@ -1418,7 +1455,7 @@ const Api = (() => {
     const DEMO_XP = { 'CS-M1': 420, 'DT-M1': 260, 'IT-M1-1': 180, 'MATH-M2-ADD': 140 };
     function xp() {
       const by = {}; let total = 0;
-      Object.keys(DEMO_XP).forEach(code => { const fam = code.split('-')[0] === 'MATH' ? 'MATH' : code.split('-')[0]; by[code] = { title: 'ตัวอย่าง ' + code, family: fam, xp: DEMO_XP[code], chapters: [] }; total += DEMO_XP[code]; });
+      Object.keys(DEMO_XP).forEach(code => { const fam = code.split('-')[0] === 'MATH' ? 'MATH' : code.split('-')[0]; by[code] = { title: 'ตัวอย่าง ' + ({ 'CS-M1': 'วิทยาการคำนวณ', 'DT-M1': 'การออกแบบฯ', 'IT-M1-1': 'คอมพิวเตอร์ซอฟต์แวร์', 'MATH-M2-ADD': 'คณิตศาสตร์เพิ่มเติม' }[code] || code), family: fam, xp: DEMO_XP[code], chapters: [] }; total += DEMO_XP[code]; });
       return { total, byCourse: by };
     }
     function fullOwned(s) {
@@ -2246,10 +2283,12 @@ const Battle = (() => {
     const p = S.player, t = S.mode.camTarget ? S.mode.camTarget() : target(p);
     const cam = S.cam;
     if (t) { const want = Math.atan2(p.pos.x - t.pos.x, p.pos.z - t.pos.z); if (t.pos.distanceTo(p.pos) > 1.2) S.camYaw = turn(S.camYaw, want, raw * 1.6); }
-    const dist = S.mode.camDist || 5.4, hgt = S.mode.camH || 2.7;
+    /* มือถือแนวตั้ง: ถอยกล้องออกและยกสูงขึ้น ให้เห็นทั้งสองฝ่าย และดันฉากต่อสู้ขึ้นเหนือปุ่มควบคุม */
+    const port = innerHeight > innerWidth * 1.1;
+    const dist = (S.mode.camDist || 5.4) * (port ? 1.5 : 1), hgt = (S.mode.camH || 2.7) * (port ? 1.45 : 1);
     const want = tmp.set(p.pos.x + Math.sin(S.camYaw) * dist, hgt + p.pos.y * 0.5, p.pos.z + Math.cos(S.camYaw) * dist);
     cam.position.lerp(want, Math.min(1, raw * 6));
-    const look = tmp2.copy(p.pos); if (t) look.lerp(t.pos, S.mode.lookMix || 0.38); look.y = 1.1 + (t ? (t.scale - 1) * 0.8 : 0);
+    const look = tmp2.copy(p.pos); if (t) look.lerp(t.pos, Math.max(S.mode.lookMix || 0.38, port ? 0.5 : 0)); look.y = (port ? 0.15 : 1.1) + (t ? (t.scale - 1) * 0.8 : 0);
     S.look.lerp(look, Math.min(1, raw * 8));
     if (S.shake > 0) { S.shake = Math.max(0, S.shake - raw * 1.6); cam.position.x += (Math.random() - 0.5) * S.shake; cam.position.y += (Math.random() - 0.5) * S.shake; }
     cam.lookAt(S.look);
@@ -2626,7 +2665,7 @@ const UI = (() => {
     U.clear();
     let pick = 'shibu';
     Stage.pad = { r: 0, b: Math.min(330, innerHeight * 0.46), l: 0, t: 0 };
-    const el = U.mount(`<div class="cr-head"><div class="h-title">เลือกฮีโร่ของเธอ</div><div class="h-sub">เลือกได้ 1 ตัว ได้ทรงผมและชุดของตัวนั้นทั้งชุด ชุดของตัวอื่นซื้อเพิ่มด้วยแต้ม TP ภายหลังได้ ลากที่ตัวละครเพื่อหมุนดู</div></div>
+    const el = U.mount(`<div class="cr-head"><div class="h-title">เลือกฮีโร่ของเธอ</div><div class="h-sub">เลือกตัวที่ชอบ ได้ทรงผมและชุดของตัวนั้นทั้งชุด เปลี่ยนตัวละครได้ฟรีทุกเมื่อในตู้แต่งตัว ลากที่ตัวละครเพื่อหมุนดู</div></div>
       <div class="create"><div class="set-row">${Catalog.chars.map(c => `<button class="set-card ${c.id === pick ? 'on' : ''}" data-id="${c.id}">${U.portrait(c.id)}<b>${esc(c.th)}</b><small>${esc(c.note || '')}</small></button>`).join('')}</div>
       <div class="cr-row"><input class="inp nm" maxlength="16" placeholder="ตั้งชื่อฮีโร่ (2–16 ตัวอักษร)" value="${esc(me.hero && me.hero.heroName || '')}"><button class="btn pk go">ยืนยันฮีโร่ ›</button></div><div class="err"></div></div>`);
     const show = () => Stage.setLook({ base: pick, weapon: 'Dagger' }, { pose: 'Yes' });
@@ -2669,6 +2708,7 @@ const UI = (() => {
         <button class="mbtn" data-a="raid"><span class="ic">👾</span><b>บอสห้องเรียน</b><small>ตอบถูกเพื่อล้มบอสด้วยกัน</small><span class="live" hidden>LIVE</span></button>
         <button class="mbtn" data-a="swarm"><span class="ic">💥</span><b>กลิตช์บุก</b><small>มินิเกมเอาตัวรอด</small></button>
         <button class="mbtn" data-a="train"><span class="ic">🎯</span><b>ซ้อมกับบอท</b><small>ฝึกคอมโบ ไม่เสียแต้ม</small></button>
+        <button class="mbtn" data-a="char"><span class="ic">🔄</span><b>เปลี่ยนตัวละคร</b><small>ฟรี เลือกใหม่ได้ทุกเมื่อ</small></button>
         <button class="mbtn" data-a="ward"><span class="ic">👗</span><b>แต่งตัว/อาวุธ</b><small>ใช้แต้ม TP ซื้อของ</small></button>
         <button class="mbtn" data-a="ranks"><span class="ic">🏆</span><b>อันดับ</b><small>คะแนนสัปดาห์นี้</small></button>
       </div>`);
@@ -2679,13 +2719,14 @@ const UI = (() => {
   };
 
   /* ---------- ตู้แต่งตัว / คลังอาวุธ ---------- */
-  U.ward = function (me, onClose) {
+  U.ward = function (me, onClose, startTab) {
     U.clear();
     const narrow = innerWidth <= 760;
-    Stage.pad = narrow ? { r: 0, b: innerHeight * 0.58, l: 0, t: 10 } : { r: Math.min(520, innerWidth), b: 0, l: 0, t: 0 };
-    let draft = Models.normLook(me.hero.look), skills = (me.hero.skills || []).slice(), tab = 'base', dirty = false;
+    Stage.pad = narrow ? { r: 0, b: innerHeight * 0.64, l: 0, t: 10 } : { r: Math.min(520, innerWidth), b: 0, l: 0, t: 0 };
+    let draft = Models.normLook(me.hero.look), skills = (me.hero.skills || []).slice(), tab = startTab || 'base', dirty = false;
     const owned = () => me.hero.owned;
-    const hasPart = (id, slot) => owned().part.includes(id + ':' + slot);
+    /* ร่างทุกตัวฟรี และชุดของตัวละครใส่กับร่างของตัวเองได้ฟรี (เหมือนฝั่งเซิร์ฟเวอร์) */
+    const hasPart = (id, slot) => (slot === 'base') || (id === draft.base && (charOf(id).parts || []).includes(slot)) || owned().part.includes(id + ':' + slot);
     const has = (kind, id) => (owned()[kind] || []).includes(id);
     const base = () => charOf(draft.base);
     const TABS = [['base', 'ตัวละคร'], ['hair', 'ทรงผม'], ['top', 'เสื้อ/ชุด'], ['bottom', 'ท่อนล่าง'], ['shoes', 'รองเท้า'], ['acc', 'เครื่องประดับ'], ['dye', 'ย้อมสี'], ['finish', 'ผิวชุด'], ['weapon', 'อาวุธ'], ['offhand', 'มือรอง'], ['forge', 'ตีบวก'], ['aura', 'ออร่า'], ['trail', 'แสงตามดาบ'], ['skills', 'สกิล']];
@@ -2704,9 +2745,9 @@ const UI = (() => {
       const m = await U.run('กำลังซื้อ', () => Api.call('buy', slot ? { kind, id, slot } : { kind, id }));
       Object.assign(me, m); Sfx.play('buy'); UI.toast('ได้ ' + label + ' แล้ว'); stat(); return true;
     }
-    function card(o) { return `<button class="item ${o.on ? 'on' : ''} ${o.lock ? 'lock' : ''}" data-k="${esc(o.key)}">${o.vis}<div class="nm">${esc(o.name)}</div><div class="pr">${o.own ? '<span class="own">มีแล้ว</span>' : (o.price ? `<span class="tp">${o.price}</span>` : 'ฟรี')}</div></button>`; }
+    function card(o) { return `<button class="item ${o.on ? 'on' : ''} ${o.lock ? 'lock' : ''}" data-k="${esc(o.key)}">${o.vis}<div class="nm">${esc(o.name)}</div><div class="pr">${o.own ? '<span class="own">' + (o.ownLabel || 'มีแล้ว') + '</span>' : (o.price ? `<span class="tp">${o.price}</span>` : 'ฟรี')}</div></button>`; }
     function draw() {
-      el.querySelectorAll('.ward-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+      el.querySelectorAll('.ward-tabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === tab); if (b.dataset.t === tab && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
       const b = base(); let html = '', bind = {}; info.textContent = '';
       const slotTab = ['base', 'hair', 'top', 'bottom', 'shoes', 'acc'].includes(tab);
       if (slotTab) {
@@ -2714,13 +2755,13 @@ const UI = (() => {
         let list = Catalog.chars.filter(c => c.parts.includes(slot) && (slot === 'hair' || slot === 'base' || !!c.male === !!b.male));
         if (slot === 'bottom') { const top = charOf(draft.top); if (top && top.dress) info.textContent = 'ชุดที่ใส่อยู่เป็นชุดเดรส จึงไม่มีท่อนล่าง เปลี่ยนเสื้อเป็นแบบอื่นก่อนจึงจะเลือกท่อนล่างได้'; }
         if (slot === 'acc') html += card({ key: 'none', name: 'ไม่ใส่', vis: '<div class="sw">∅</div>', on: draft.acc === 'none', own: true });
-        if (slot === 'base') info.textContent = 'เปลี่ยนร่าง = เปลี่ยนหน้าและรูปร่าง ถ้าเปลี่ยนเป็นร่างต่างเพศ ระบบจะใช้ชุดเริ่มต้นของร่างนั้น';
-        list.forEach(c => { const own = hasPart(c.id, slot); html += card({ key: c.id, name: c.th, vis: U.portrait(c.id), on: draft[slot] === c.id, own, price: own ? 0 : Catalog.partPrice[slot], lock: !own }); });
+        if (slot === 'base') info.textContent = 'เปลี่ยนตัวละครได้ฟรีทุกเมื่อ เลือกแล้วจะได้ชุดของตัวนั้นทั้งชุด อาวุธและของที่ซื้อไว้ยังอยู่ครบ กดบันทึกเพื่อใช้ตัวละครนี้';
+        list.forEach(c => { const own = hasPart(c.id, slot); html += card({ key: c.id, name: c.th, vis: U.portrait(c.id), on: draft[slot] === c.id, own, ownLabel: slot === 'base' ? 'ฟรี' : (c.id === draft.base && !owned().part.includes(c.id + ':' + slot) ? 'ชุดของร่างนี้' : ''), price: own ? 0 : Catalog.partPrice[slot], lock: !own }); });
         bind = (k) => {
           if (k === 'none') return setDraft('acc', 'none');
           const c = charOf(k);
           if (!hasPart(k, slot)) { draft[slot] = k; draft = Models.normLook(draft); preview(); draw(); showBuy('part', k, slot, (Catalog.slots.find(s => s.id === slot) || {}).th + ' ของ' + c.th, Catalog.partPrice[slot]); return; }
-          if (slot === 'base' && !!c.male !== !!b.male) { draft = Models.normLook({ base: k, hair: k, top: k, shoes: k, bottom: k, acc: c.parts.includes('acc') ? k : 'none', weapon: draft.weapon, offhand: draft.offhand, finish: draft.finish, aura: draft.aura, trail: draft.trail }); dirty = true; preview('Yes'); draw(); return; }
+          if (slot === 'base') { draft = Models.normLook({ base: k, hair: k, top: k, shoes: k, bottom: k, acc: c.parts.includes('acc') ? k : 'none', weapon: draft.weapon, offhand: draft.offhand, finish: draft.finish, aura: draft.aura, trail: draft.trail }); dirty = true; preview('Yes'); draw(); return; }
           setDraft(slot, k);
         };
       } else if (tab === 'dye') {
@@ -2941,6 +2982,7 @@ const App = (() => {
     const me = A.me;
     if (a === 'logout') return logout();
     if (a === 'ward') return UI.ward(me, () => hub());
+    if (a === 'char') return UI.ward(me, () => hub(), 'base');
     if (a === 'ranks') return UI.ranks(() => hub());
     if (a === 'duel') {
       const r = await UI.run('กำลังหาคู่ดวล', () => Api.call('opponents'));
@@ -3058,7 +3100,7 @@ const Board = (() => {
       <div class="rb-join">นักเรียน ${UI.esc(raid.room)} เข้าเกม › กด <b>บอสห้องเรียน</b> › ตอบคำถามถูกเพื่อโจมตีบอส</div></div>`);
     const $ = (s) => el.querySelector(s);
     $('.back').onclick = () => { Bd.stop(); onBack(); };
-    $('.fs').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); };
+    $('.fs').onclick = () => FS.toggle();
     $('.stop').onclick = async () => { if (!(await UI.confirm('ปิดศึกบอสตอนนี้เลยไหม', 'ปิดศึก'))) return; try { const r = await UI.run('กำลังปิดศึก', () => Api.call('tRaidStop', { id: raid.id })); apply(r); } catch (e) { } };
     function apply(r) {
       if (!st) return;
@@ -3158,6 +3200,7 @@ window.ArenaTest = async function (what) {
   const fill = document.getElementById('boot-fill'), msg = document.getElementById('boot-msg');
   const setP = (p, m) => { fill.style.width = Math.round(p * 100) + '%'; if (m) msg.textContent = m; };
   try {
+    FS.init();
     Engine.init(document.getElementById('gl'));
     Engine.loops.add((dt) => { Mats.time.value += dt; });
     setP(0.08, 'กำลังโหลดฮีโร่ 3D');

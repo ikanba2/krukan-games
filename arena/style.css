@@ -107,7 +107,7 @@ input, select { font-family: inherit; }
 .sk-tag { font-size: 11.5px; padding: 1px 7px; background: rgba(255, 255, 255, .07); clip-path: var(--cut-s); color: var(--dim); }
 .sk-tag.on { color: #071022; }
 .hub-menu { position: fixed; left: 50%; bottom: calc(14px + var(--safe-b)); transform: translateX(-50%); display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; width: min(980px, 96vw); }
-.mbtn { position: relative; flex: 1 1 140px; max-width: 190px; min-height: 86px; padding: 12px 14px; text-align: left; background: var(--panel); clip-path: var(--cut); transition: transform .15s, filter .15s; }
+.mbtn { position: relative; flex: 1 1 120px; max-width: 170px; min-height: 86px; padding: 12px 14px; text-align: left; background: var(--panel); clip-path: var(--cut); transition: transform .15s, filter .15s; }
 .mbtn:hover { transform: translateY(-3px); filter: brightness(1.15); }
 .mbtn .ic { font-size: 22px; }
 .mbtn b { display: block; font-size: 18px; font-weight: 900; font-style: italic; letter-spacing: .02em; }
@@ -225,7 +225,7 @@ input, select { font-family: inherit; }
 .opp { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 14px; margin-bottom: 6px; background: rgba(255, 255, 255, .05); clip-path: var(--cut-s); }
 .opp b { font-size: 17px; }
 .opp small { color: var(--dim); display: block; font-size: 13.5px; }
-.close-x { position: absolute; right: 12px; top: 10px; width: 40px; height: 40px; font-size: 20px; background: rgba(255, 255, 255, .07); clip-path: var(--cut-s); }
+.close-x { position: absolute; z-index: 5; right: 12px; top: 10px; width: 40px; height: 40px; font-size: 20px; background: rgba(255, 255, 255, .07); clip-path: var(--cut-s); }
 
 /* ---------- ครู / จอบอส ---------- */
 .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -308,4 +308,39 @@ input, select { font-family: inherit; }
   .timer { font-size: 24px; min-width: 44px; }
   .ctl { transform: scale(.86); transform-origin: right bottom; }
   .battle-ui .quit { top: 64px; }
+}
+
+/* ---------- ปุ่มเต็มจอ (ทุกหน้า) ---------- */
+#fsbtn { position: fixed; z-index: 40; right: calc(10px + env(safe-area-inset-right, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); width: 40px; height: 40px; display: grid; place-items: center; color: #fff; background: rgba(5, 8, 22, .72); }
+#fsbtn .i-out { display: none; }
+#fsbtn.on .i-in { display: none; }
+#fsbtn.on .i-out { display: inline; }
+body.has-fs .hud-top { right: 58px; }
+body.has-fs .cr-head { max-width: min(560px, calc(100vw - 80px)); }
+body.has-fs .ward-head { padding-right: 46px; }
+body.has-fs .battle-ui .quit { top: 58px; }
+@media (max-width: 760px) {
+  .hub-menu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: calc(100vw - 12px); }
+  .hub-menu .mbtn { max-width: none; min-height: 58px; padding: 7px 6px; text-align: center; }
+  .hub-menu .mbtn .ic { font-size: 18px; display: block; line-height: 1.1; }
+  .hub-menu .mbtn b { font-size: 12.5px; line-height: 1.2; letter-spacing: 0; }
+  .subj { bottom: calc(150px + var(--safe-b)); max-height: 30vh; }
+}
+@media (max-width: 420px) { .top-r .chip { display: none; } }
+@media (max-width: 760px) {
+  .ward { top: 36vh; }
+  .ward-tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  .ward-tabs::-webkit-scrollbar { display: none; }
+  .ward-tabs button { flex: 0 0 auto; }
+  .ward-info { font-size: 12.5px; line-height: 1.35; }
+}
+body.has-fs .bhud { padding-right: 58px; }
+/* มือถือแนวนอน (จอเตี้ย): ตัวเลือก 2 คอลัมน์ ตัวอักษรเล็กลง ให้คำถามพอดีจอโดยไม่ต้องเลื่อน */
+@media (max-height: 520px) and (orientation: landscape) {
+  .surge { max-height: 94vh; padding: 10px 14px; width: min(760px, 96vw); }
+  .surge .tag { margin-bottom: 4px; font-size: 12.5px; }
+  .surge .q { font-size: 16px; line-height: 1.4; margin-bottom: 8px; }
+  .surge .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .surge .opts button { padding: 7px 10px 7px 40px; font-size: 14.5px; min-height: 0; }
+  .surge .why { font-size: 13.5px; margin-top: 6px; }
 }
