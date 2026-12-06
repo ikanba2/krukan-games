@@ -169,6 +169,7 @@ input, select { font-family: inherit; }
 .ctl .s2 { right: 76px; bottom: 136px; }
 .ctl .s3 { right: 150px; bottom: 128px; }
 .ctl .ul { width: 66px; height: 66px; right: 168px; bottom: 34px; font-size: 12px; background: radial-gradient(circle at 35% 30%, #fff3b0, #ffb52e 60%, #8a5200); color: #241400; }
+.ctl .cs { width: 60px; height: 60px; right: 8px; bottom: 166px; font-size: 11.5px; line-height: 1.05; text-align: center; padding: 4px; background: radial-gradient(circle at 35% 30%, #c4fbff, #1fc3e3 60%, #0a5876); text-shadow: 0 1px 2px rgba(0, 40, 60, .6); }
 .ctl button .cd { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(rgba(5, 8, 22, .78) var(--p, 0%), transparent 0); }
 .ctl button[disabled] { filter: grayscale(.85) brightness(.55); }
 .joy { position: fixed; left: calc(22px + env(safe-area-inset-left, 0px)); bottom: calc(22px + var(--safe-b)); width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); touch-action: none; }
