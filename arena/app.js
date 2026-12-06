@@ -4939,6 +4939,9 @@ const UI = (() => {
     mute: svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/>'),
     out: svg('<path d="M12 3v8"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/>')
   };
+  /* มือถือแนวนอน: จอเตี้ย (สูงไม่เกิน 560) และกว้างกว่าสูง › ใช้แผงด้านข้างแทนแผงล่าง ไม่งั้นแผงล่างเหลือที่ให้เลือกของแค่ไม่กี่สิบพิกเซล */
+  U.short = () => innerHeight <= 560 && innerWidth > innerHeight;
+  U.sideLayout = () => innerWidth > 760 || U.short();
   U.portrait = (id) => `<img class="pt" src="assets/portraits/${id}.webp" alt="" onerror="this.style.visibility='hidden'">`;
 
   /* ---------- เข้าสู่ระบบ ---------- */
@@ -5092,8 +5095,9 @@ const UI = (() => {
   /* ---------- ตู้แต่งตัว / คลังอาวุธ ---------- */
   U.ward = function (me, onClose, startTab) {
     U.clear();
-    const narrow = innerWidth <= 760;
-    Stage.pad = narrow ? { r: 0, b: innerHeight * 0.64, l: 0, t: 10 } : { r: Math.min(520, innerWidth), b: 0, l: 0, t: 0 };
+    // จอแคบแนวตั้ง = แผงล่าง · จอกว้างหรือมือถือแนวนอน (จอเตี้ย) = แผงขวา (ขนาดต้องตรงกับ .ward ใน style.css)
+    const narrow = !U.sideLayout();
+    Stage.pad = narrow ? { r: 0, b: innerHeight * 0.64, l: 0, t: 10 } : { r: U.short() ? Math.min(600, innerWidth * 0.64) : Math.min(520, innerWidth), b: 0, l: 0, t: 0 };
     let draft = Models.normLook(me.hero.look), skills = (me.hero.skills || []).slice(), tab = startTab || 'base', dirty = false;
     const owned = () => me.hero.owned;
     /* ร่างทุกตัวฟรี และชุดของตัวละครใส่กับร่างของตัวเองได้ฟรี (เหมือนฝั่งเซิร์ฟเวอร์) */
@@ -5191,7 +5195,7 @@ const UI = (() => {
   /* ---------- เลือกคู่ดวล ---------- */
   U.opponents = function (list, me, onPick, onBack) {
     U.clear();
-    Stage.pad = innerWidth <= 760 ? { r: 0, b: innerHeight * 0.6, l: 0, t: 0 } : { r: 0, b: 0, l: Math.min(560, innerWidth * 0.55), t: 0 };
+    Stage.pad = !U.sideLayout() ? { r: 0, b: innerHeight * 0.6, l: 0, t: 0 } : { r: 0, b: 0, l: U.short() ? Math.min(480, innerWidth * 0.58) : Math.min(560, innerWidth * 0.55), t: 0 };
     const d = me.duel;
     const el = U.mount(`<div class="panel list side-l"><button class="close-x">✕</button><div class="h-title">ดวลจัดอันดับ</div>
       <p class="h-sub">คู่ต่อสู้คือร่างเงาของเพื่อนชั้นเดียวกัน (ควบคุมด้วย AI ตามฝีมือ) · วันนี้ดวลไปแล้ว ${d.today}/${d.perDay} ครั้ง ${d.today >= d.perDay ? '(ครบโควตาวันนี้แล้ว ดวลได้แต่ไม่นับคะแนน)' : ''}</p>

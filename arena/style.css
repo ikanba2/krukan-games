@@ -499,3 +499,39 @@ html, body { color: var(--ink); }
 .hcard.lock { filter: grayscale(.85); opacity: .7; cursor: not-allowed; }
 .hcard.lock img { filter: brightness(.25); }
 @media (max-width: 760px) { .hcard { grid-template-columns: 64px 1fr; } .hcard img { width: 64px; height: 64px; } .hcard .btn { grid-column: span 2; justify-self: stretch; } }
+
+/* มือถือแนวนอน (จอเตี้ย ≤560): ตู้แต่งตัวเป็นแผงขวา หัวบรรทัดเดียว แท็บแถวเดียวเลื่อนข้าง คำอธิบายไม่เกิน 3 บรรทัด (เลื่อนอ่านได้)
+   เพื่อให้ช่องของมีที่อย่างน้อย 2 แถว (ผู้ใช้แจ้ง 6 ธ.ค. 69: ตู้แต่งตัวเต็มจนเลือกอะไรไม่ได้) */
+@media (max-height: 560px) and (orientation: landscape) {
+  .ward { top: 0; bottom: 0; right: 0; width: min(600px, 64vw); padding: 6px 10px calc(6px + var(--safe-b)) 22px; background: linear-gradient(90deg, transparent, rgba(250, 252, 255, .93) 5%, rgba(250, 252, 255, .97)); }
+  .ward-head { margin-bottom: 4px; }
+  .ward-head > div:first-child { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .ward-head .h-title { font-size: 18px !important; }
+  .ward-head .stat-line { margin-bottom: 0; font-size: 13px; }
+  .ward-head .icon-btn { width: 36px; height: 36px; }
+  .ward-tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin-bottom: 6px; padding-bottom: 2px; flex: 0 0 auto; }
+  .ward-tabs::-webkit-scrollbar { display: none; }
+  .ward-tabs button { flex: 0 0 auto; padding: 6px 11px; font-size: 13.5px; }
+  .items { min-height: 96px; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); grid-auto-rows: max-content; gap: 6px; padding-bottom: 4px; }
+  .item { min-height: 0; padding: 5px 4px; gap: 2px; }
+  .item canvas, .item .sw, .item .pt { width: 54px; height: 54px; }
+  .item .sw { font-size: 22px; }
+  .wsw small { font-size: 10px; }
+  .item .nm, .item .pr { font-size: 11.5px; }
+  .ward-info { flex: 0 0 auto; font-size: 12px; line-height: 1.32; max-height: 3.96em; overflow-y: auto; margin: 3px 0 !important; min-height: 0; }
+  .ward-foot { padding-top: 4px; flex: 0 0 auto; }
+  .ward-foot .btn { min-height: 38px; font-size: 15px; }
+  .skill-card { padding: 6px 10px; }
+  .skill-card .si { width: 34px; height: 34px; flex: 0 0 34px; }
+  .dye-row { padding: 3px 2px; }
+  .dye-row b { margin-bottom: 3px; font-size: 13px; }
+  .dy { width: 32px; height: 32px; }
+  .side-l { top: 6px; bottom: 6px; left: 6px; right: auto; width: min(480px, 58vw); }
+  /* ล่าบอส: การ์ดแถวเดียว ปุ่มอยู่ขวา คำอธิบายบนสุดสั้นลง ให้เห็นมอนสเตอร์อย่างน้อย 2 ตัว */
+  .hunt .h-sub { font-size: 12.5px; line-height: 1.35; margin: 2px 0 6px; }
+  .hcard { grid-template-columns: 58px 1fr auto; gap: 10px; padding: 6px 10px 6px 6px; margin-bottom: 6px; }
+  .hcard img { width: 58px; height: 58px; }
+  .hcard .t b { font-size: 16px; }
+  .hcard small { font-size: 12px; line-height: 1.3; }
+  .hcard .btn { grid-column: auto; justify-self: end; min-height: 38px; padding: 0 14px; font-size: 14px; }
+}
