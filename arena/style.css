@@ -657,3 +657,18 @@ body.rot-gate #fsbtn { display: none; }
   font: 900 11.5px/19px system-ui, sans-serif; color: #1d2840; text-shadow: none; background: linear-gradient(#ffffff, #dfe6f5); box-shadow: 0 2px 0 #8d9abb, 0 3px 7px rgba(0, 0, 0, .35); pointer-events: none; }
 .ctl .atk .kb { top: -4px; }
 @media (hover: none) and (pointer: coarse) { .ctl button .kb { display: none; } }
+
+/* ปุ่มต่อสู้ใช้ไอคอนภาพเจน (assets/skill-icons) เมื่อมีไฟล์ · วงแหวนบางสีตามชนิดปุ่ม ไม่ใช้ขอบหนา */
+.ctl button.has-ic { background: var(--ic) center / cover no-repeat !important; color: transparent; text-shadow: none; }
+.ctl button.has-ic .lb { display: none; }
+.ctl button.has-ic::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .55), inset 0 -10px 18px rgba(0, 0, 0, .35); pointer-events: none; }
+.ctl .ul.has-ic::after { box-shadow: inset 0 0 0 1.5px rgba(255, 220, 120, .9), inset 0 -10px 18px rgba(0, 0, 0, .35); }
+.ctl .cs.has-ic::after { box-shadow: inset 0 0 0 1.5px rgba(140, 240, 255, .9), inset 0 -10px 18px rgba(0, 0, 0, .35); }
+/* คลังอาวุธ: สกิลประจำอาวุธ */
+.wcard .wsk { font-size: 10.5px; font-weight: 800; color: #3a5bd9; margin-top: 2px; line-height: 1.2; }
+.ars-wsk { display: flex; gap: 10px; align-items: center; padding: 8px 10px; background: linear-gradient(90deg, rgba(56, 232, 255, .14), rgba(167, 123, 255, .1)); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+.ars-wsk .ski, .ars-wsk .ski-ph { width: 52px; height: 52px; border-radius: 50%; flex: none; object-fit: cover; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .8), 0 3px 10px rgba(30, 40, 90, .3); }
+.ars-wsk .ski-ph { display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #c4fbff, #1fc3e3 60%, #0a5876); color: #fff; font-weight: 900; font-size: 18px; }
+.ars-wsk b { display: block; font-size: 14px; }
+.ars-wsk small { display: block; font-size: 12px; line-height: 1.35; opacity: .85; }
+.skill-card .ski { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .8); }
