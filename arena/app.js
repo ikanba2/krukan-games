@@ -279,58 +279,308 @@ const FS = (() => {
 })();
 
 /* ---- 15-sfx.js ---- */
-/* ===== Sfx: เสียงประกอบสังเคราะห์ด้วย WebAudio (ไม่ต้องโหลดไฟล์) ===== */
+/* ===== Sfx: เสียงประกอบสมจริง (6 ธ.ค. 69)
+   - เสียงจริงจากไฟล์ assets/sfx/*.mp3 (Mixkit + CC0 ดู assets/sfx/README.txt) ผสมเสียงสังเคราะห์เป็นชั้นเนื้อเสียง (แรงกระแทกต่ำ ๆ)
+   - เสียงมีตำแหน่ง: ดังซ้าย/ขวาตามทิศที่เกิดเมื่อเทียบกับกล้อง ไกลแล้วเบาและทุ้มลง + เสียงก้องสนามกลางแจ้ง (convolver สร้างเอง)
+   - สุ่มระดับเสียงและความดังทุกครั้ง ไม่ให้ซ้ำแบบเครื่องจักร · จำกัดจำนวนเสียงพร้อมกัน · บรรยากาศป่าวนต่อเนื่อง
+   - ไฟล์ยังโหลดไม่เสร็จ: ใช้เสียงสังเคราะห์แทน เกมไม่ต้องรอ ===== */
 const Sfx = (() => {
   const S = {};
-  let ctx = null, master = null, noiseBuf = null, muted = false;
+  S.base = 'assets/sfx/';
+  let ctx = null, out = null, bus = null, revIn = null, noiseBuf = null, muted = false, voices = 0;
   try { muted = localStorage.getItem('arena_mute') === '1'; } catch (e) { }
+  const bufs = {};
+  const IDS = ['swish1', 'swish2', 'swish3', 'swish4', 'heavyswing', 'swoosh', 'slash1', 'slash2', 'pierce', 'clash1', 'clash2', 'clash3', 'ring', 'shieldhit',
+    'thunk1', 'thunk2', 'spell1', 'spell2', 'zap', 'shatter', 'thunder', 'boom1', 'boom2', 'stomp', 'rock1', 'rock2', 'rock3', 'rock4', 'fire1', 'fire2', 'fire3',
+    'incoming', 'slime1', 'slime2', 'gem1', 'gem2', 'coins', 'howl', 'bark1', 'bark2', 'growl1', 'growl2', 'growl3', 'growl4', 'roar1', 'roar2', 'roar3',
+    'roar4', 'roar5', 'roar6', 'mgrowl1', 'mgrowl2', 'breath', 'hurt1', 'hurt2', 'hurt3', 'die'];
   S.muted = () => muted;
+  S.debug = () => ({ state: ctx && ctx.state, loaded: Object.keys(bufs).length, of: IDS.length, voices, amb: !!ambSrc, ambLoaded: !!ambBuf });
+  S.level = () => { if (!S.meter) return 0; const a = new Float32Array(S.meter.fftSize); S.meter.getFloatTimeDomainData(a); let m = 0; for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i])); return m; };
+  S.ready = () => Object.keys(bufs).length;
+
+  /* เสียงก้อง: ลานหินกลางแจ้ง (สั้น สะท้อนเบา ไม่ก้องแบบห้องปิด) */
+  function makeIR(dur, decay) {
+    const sr = ctx.sampleRate, n = Math.floor(sr * dur), b = ctx.createBuffer(2, n, sr);
+    for (let c = 0; c < 2; c++) {
+      const d = b.getChannelData(c); let lp = 0;
+      for (let i = 0; i < n; i++) {
+        const t = i / n, w = Math.random() * 2 - 1;
+        lp += (w - lp) * (0.12 + 0.5 * (1 - t)); // ยิ่งท้ายยิ่งทุ้ม
+        d[i] = (i < sr * 0.012 ? 0 : lp) * Math.pow(1 - t, decay);
+      }
+    }
+    return b;
+  }
+  function decode(ab) { return new Promise((ok, bad) => { const p = ctx.decodeAudioData(ab, ok, bad); if (p && p.then) p.then(ok, bad); }); }
+  function loadAll() {
+    let i = 0;
+    const next = () => {
+      if (i >= IDS.length) return;
+      const id = IDS[i++];
+      fetch(S.base + id + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(decode).then(b => { bufs[id] = b; }).catch(() => { }).then(next);
+    };
+    for (let k = 0; k < 4; k++) next(); // โหลดขนาน 4 ไฟล์
+  }
   function init() {
     if (ctx) return true;
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-    ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : 0.5; master.connect(ctx.destination);
-    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.6, ctx.sampleRate);
+    try { ctx = new AC(); } catch (e) { return false; }
+    out = ctx.createGain(); out.gain.value = muted ? 0 : 1;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.2;
+    bus = ctx.createGain(); bus.gain.value = 0.8;
+    bus.connect(comp); comp.connect(out); out.connect(ctx.destination);
+    S.meter = ctx.createAnalyser(); S.meter.fftSize = 2048; out.connect(S.meter); // ใช้ตรวจว่ามีเสียงออกจริง (ทดสอบ)
+    const rev = ctx.createConvolver(); rev.buffer = makeIR(1.5, 3.2);
+    revIn = ctx.createGain(); revIn.gain.value = 1; revIn.connect(rev); const rg = ctx.createGain(); rg.gain.value = 0.32; rev.connect(rg); rg.connect(comp);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    loadAll();
+    if (ambWant) ambStart();
     return true;
   }
-  addEventListener('pointerdown', () => { init(); ctx && ctx.state === 'suspended' && ctx.resume(); }, { capture: true });
-  addEventListener('keydown', () => { init(); ctx && ctx.state === 'suspended' && ctx.resume(); }, { capture: true });
-  S.mute = (m) => { muted = m; try { localStorage.setItem('arena_mute', m ? '1' : '0'); } catch (e) { } if (master) master.gain.value = m ? 0 : 0.5; };
-  function env(g, t, a, peak, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); }
-  function tone(type, f0, f1, dur, vol, delay) {
-    const t = ctx.currentTime + (delay || 0); const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    env(g, t, 0.005, vol, dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+  const wake = () => { if (init() && ctx.state === 'suspended') ctx.resume(); };
+  addEventListener('pointerdown', wake, { capture: true });
+  addEventListener('keydown', wake, { capture: true });
+  S.mute = (m) => {
+    muted = m; try { localStorage.setItem('arena_mute', m ? '1' : '0'); } catch (e) { }
+    if (out) out.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.05);
+  };
+
+  /* ---------- ตำแหน่งเสียงเทียบกับกล้อง ---------- */
+  const camP = { x: 0, y: 0, z: 0 }, camR = { x: 1, y: 0, z: 0 };
+  function space(at) {
+    if (!at || typeof Engine === 'undefined' || !Engine.camera || !Engine.camera()) return { g: 1, pan: 0, lp: 22000, send: 0.18 };
+    const cam = Engine.camera(); const e = cam.matrixWorld.elements;
+    camP.x = e[12]; camP.y = e[13]; camP.z = e[14]; camR.x = e[0]; camR.y = e[1]; camR.z = e[2];
+    const dx = at.x - camP.x, dy = (at.y || 0) - camP.y, dz = at.z - camP.z, d = Math.hypot(dx, dy, dz) || 1;
+    const ref = 9; // ระยะกล้องถึงตัวผู้เล่น: ดังเต็มที่
+    const g = Math.max(0.06, Math.min(1, ref / Math.max(ref, d)));
+    const pan = Math.max(-1, Math.min(1, (dx * camR.x + dy * camR.y + dz * camR.z) / d)) * 0.8;
+    return { g, pan, lp: Math.max(1400, 22000 * Math.pow(g, 1.6)), send: 0.16 + (1 - g) * 0.45 };
   }
-  function noise(dur, vol, fType, f0, f1, delay) {
-    const t = ctx.currentTime + (delay || 0); const s = ctx.createBufferSource(); s.buffer = noiseBuf;
-    const fl = ctx.createBiquadFilter(); fl.type = fType || 'bandpass'; fl.frequency.setValueAtTime(f0 || 2000, t); if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t + dur); fl.Q.value = 0.9;
-    const g = ctx.createGain(); env(g, t, 0.004, vol, dur); s.connect(fl); fl.connect(g); g.connect(master); s.start(t); s.stop(t + dur + 0.05);
+  /* ปลายทางของเสียงหนึ่งเสียง: gain › (lowpass) › pan › bus + ส่งเข้าเสียงก้อง */
+  function chain(vol, sp, o, t, life) {
+    const g = ctx.createGain(); g.gain.value = vol;
+    let node = g;
+    const lpF = Math.min(sp.lp, o.lp || 22000);
+    if (lpF < 20000) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lpF; f.Q.value = 0.5; node.connect(f); node = f; }
+    if (o.hp) { const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = o.hp; node.connect(f); node = f; }
+    let p = node;
+    if (ctx.createStereoPanner && sp.pan) { p = ctx.createStereoPanner(); p.pan.value = sp.pan; node.connect(p); }
+    p.connect(bus);
+    const s = ctx.createGain(); s.gain.value = (o.wet != null ? o.wet : sp.send); p.connect(s); s.connect(revIn);
+    voices++; setTimeout(() => { voices--; }, (t - ctx.currentTime + life) * 1000 + 50);
+    return g;
   }
   const last = {};
-  S.play = function (name) {
-    if (muted || !init()) return;
-    const now = performance.now(); if (last[name] && now - last[name] < 45) return; last[name] = now;
-    switch (name) {
-      case 'swing': noise(0.16, 0.25, 'bandpass', 900, 3800); break;
-      case 'hit': noise(0.09, 0.5, 'lowpass', 2600, 300); tone('square', 180, 60, 0.1, 0.18); break;
-      case 'crit': noise(0.14, 0.6, 'lowpass', 4000, 300); tone('sawtooth', 320, 80, 0.18, 0.2); tone('sine', 1200, 1800, 0.12, 0.12, 0.02); break;
-      case 'block': tone('triangle', 900, 700, 0.12, 0.25); noise(0.06, 0.25, 'highpass', 3000); break;
-      case 'shoot': tone('sine', 700, 1500, 0.14, 0.18); noise(0.08, 0.12, 'highpass', 4000); break;
-      case 'dodge': noise(0.22, 0.18, 'bandpass', 500, 1400); break;
-      case 'skill': tone('sawtooth', 220, 880, 0.3, 0.15); tone('sine', 660, 1320, 0.25, 0.12, 0.05); break;
-      case 'ult': tone('sawtooth', 110, 440, 0.6, 0.22); noise(0.7, 0.3, 'lowpass', 600, 4000); tone('sine', 880, 1760, 0.4, 0.15, 0.25); break;
-      case 'boom': noise(0.5, 0.6, 'lowpass', 1200, 80); tone('sine', 90, 35, 0.5, 0.4); break;
-      case 'heal': [523, 659, 784].forEach((f, i) => tone('sine', f, 0, 0.25, 0.14, i * 0.07)); break;
-      case 'right': [660, 880, 1320].forEach((f, i) => tone('triangle', f, 0, 0.18, 0.18, i * 0.08)); break;
-      case 'wrong': tone('square', 220, 150, 0.3, 0.13); break;
-      case 'crystal': [1046, 1568, 2093].forEach((f, i) => tone('sine', f, 0, 0.3, 0.1, i * 0.06)); break;
-      case 'buy': [784, 988, 1175, 1568].forEach((f, i) => tone('triangle', f, 0, 0.16, 0.15, i * 0.06)); break;
-      case 'win': [523, 659, 784, 1046].forEach((f, i) => tone('triangle', f, 0, 0.35, 0.18, i * 0.12)); break;
-      case 'lose': [392, 330, 262].forEach((f, i) => tone('sine', f, 0, 0.4, 0.15, i * 0.16)); break;
-      case 'ko': noise(0.8, 0.5, 'lowpass', 2000, 60); tone('sine', 140, 40, 0.8, 0.35); break;
-      case 'click': tone('sine', 1200, 900, 0.05, 0.08); break;
+  const pickId = (ids) => {
+    if (typeof ids === 'string') return ids;
+    const ok = ids.filter(i => bufs[i]); if (!ok.length) return null;
+    const key = ids.join(); let i = Math.floor(Math.random() * ok.length);
+    if (ok.length > 1 && ok[i] === last[key]) i = (i + 1) % ok.length;
+    return (last[key] = ok[i]);
+  };
+  /* เล่นไฟล์เสียง: คืน false ถ้ายังไม่มีไฟล์ (ให้ผู้เรียกใช้เสียงสังเคราะห์แทน) */
+  function smp(ids, o) {
+    o = o || {};
+    const id = pickId(ids), b = id && bufs[id]; if (!b) return false;
+    if (voices > 28 && !o.must) return true;
+    const sp = o.sp || space(o.at);
+    const t = ctx.currentTime + (o.delay || 0);
+    const src = ctx.createBufferSource(); src.buffer = b;
+    const vary = o.vary != null ? o.vary : 0.07;
+    src.playbackRate.value = (o.rate || 1) * (1 + (Math.random() * 2 - 1) * vary);
+    const vol = (o.vol != null ? o.vol : 1) * (0.88 + Math.random() * 0.24) * sp.g;
+    const life = Math.min(b.duration, o.dur || 99) / src.playbackRate.value;
+    const g = chain(vol, sp, o, t, life);
+    if (o.dur) { g.gain.setValueAtTime(vol, t + Math.max(0, life - 0.12)); g.gain.linearRampToValueAtTime(0.0001, t + life); }
+    src.connect(g); src.start(t, o.off || 0, o.dur ? o.dur : undefined);
+    return true;
+  }
+  /* เสียงสังเคราะห์ (ชั้นเนื้อเสียง/สำรอง) */
+  function env(g, t, a, peak, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); }
+  function tone(type, f0, f1, dur, vol, o) {
+    o = o || {}; const sp = o.sp || space(o.at);
+    const t = ctx.currentTime + (o.delay || 0); const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(f0, t); if (f1) osc.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    env(g, t, o.a || 0.005, vol * sp.g, dur); osc.connect(g); g.connect(chain(1, sp, o, t, dur + 0.1)); osc.start(t); osc.stop(t + dur + 0.05);
+  }
+  function noise(dur, vol, fType, f0, f1, o) {
+    o = o || {}; const sp = o.sp || space(o.at);
+    const t = ctx.currentTime + (o.delay || 0); const s = ctx.createBufferSource(); s.buffer = noiseBuf;
+    const fl = ctx.createBiquadFilter(); fl.type = fType || 'bandpass'; fl.frequency.setValueAtTime(f0 || 2000, t); if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t + dur); fl.Q.value = o.q || 0.9;
+    const g = ctx.createGain(); env(g, t, o.a || 0.004, vol * sp.g, dur); s.connect(fl); fl.connect(g); g.connect(chain(1, sp, o, t, dur + 0.1));
+    s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+  }
+  /* แรงกระแทกต่ำ ๆ (เนื้อเสียงหนัก) */
+  const thump = (vol, o, f0) => tone('sine', f0 || 110, 38, 0.22, vol, o);
+  /* สายธนูดีด: Karplus-Strong (สายสั่นจริงทางฟิสิกส์ ไม่ใช่เสียงบี๊บ) */
+  let bowBuf = null;
+  function bowString() {
+    if (!bowBuf) {
+      const sr = ctx.sampleRate, n = Math.floor(sr * 0.32), P = Math.floor(sr / 128); bowBuf = ctx.createBuffer(1, n, sr);
+      const d = bowBuf.getChannelData(0), ring = new Float32Array(P); for (let i = 0; i < P; i++) ring[i] = Math.random() * 2 - 1;
+      for (let i = 0; i < n; i++) { const j = i % P, nx = (j + 1) % P; const v = ring[j]; ring[j] = (ring[j] + ring[nx]) * 0.496; d[i] = v * (1 - i / n); }
     }
+    return bowBuf;
+  }
+
+  /* ---------- เสียงมอนสเตอร์แต่ละตัว: [ไฟล์], อัตราเร็ว (ต่ำ = ทุ้มใหญ่), ความดัง ---------- */
+  const MV = {
+    wolf: { growl: [['growl1', 'growl4'], 1.05, 0.7], roar: [['howl'], 0.92, 0.95], bite: [['bark1', 'bark2'], 0.82, 0.85], hurt: [['hurt2', 'hurt1'], 1.05, 0.7], die: [['die'], 1.35, 0.9] },
+    bull: { growl: [['breath', 'growl2'], 0.7, 0.8], roar: [['roar2', 'roar1'], 0.95, 1], bite: [['growl2'], 0.75, 0.7], hurt: [['hurt1'], 0.78, 0.8], die: [['die'], 1.0, 1] },
+    mush: { growl: [['growl3', 'growl4'], 0.82, 0.7], roar: [['roar6', 'roar5'], 0.8, 1], bite: [['growl3'], 0.9, 0.6], hurt: [['hurt3'], 0.85, 0.8], die: [['die'], 0.9, 1] },
+    ogre: { growl: [['growl1', 'growl2'], 0.68, 0.85], roar: [['roar3', 'roar5'], 0.72, 1], bite: [['growl2'], 0.7, 0.75], hurt: [['hurt1', 'hurt3'], 0.68, 0.85], die: [['die'], 0.75, 1] },
+    dragon: { growl: [['mgrowl1', 'mgrowl2'], 0.72, 0.85], roar: [['roar4', 'roar2', 'roar5'], 0.66, 1], bite: [['roar4'], 0.85, 0.8], hurt: [['hurt3'], 0.62, 0.9], die: [['die', 'roar2'], 0.6, 1] }
+  };
+  function mvoice(o) {
+    const v = (MV[o.mon] || MV.ogre)[o.kind] || MV.ogre.growl;
+    const sp = space(o.at);
+    const ok = smp(v[0], { sp, rate: v[1], vol: v[2] * (o.vol || 1), vary: 0.05, wet: sp.send + 0.12, must: true });
+    // ตัวใหญ่: ซ้อนเสียงคำรามอีกชั้นต่ำลงหนึ่งช่วง ให้ฟังหนักแน่น
+    if (ok && o.kind === 'roar' && o.mon !== 'wolf') smp(v[0], { sp, rate: v[1] * 0.62, vol: v[2] * 0.55, delay: 0.03, vary: 0.02 });
+    if (ok && o.kind === 'roar' && o.mon === 'wolf') smp(['howl'], { sp, rate: 0.78, vol: 0.5, delay: 0.42 });
+    if (!ok) { tone('sawtooth', 95, 62, o.kind === 'roar' ? 1.0 : 0.45, 0.16, { sp }); noise(o.kind === 'roar' ? 1.0 : 0.45, 0.25, 'bandpass', 520, 260, { sp, q: 2 }); }
+    if (o.kind === 'roar') thump(0.35, { sp }, 70);
+  }
+
+  /* ---------- ตัวเลือกเสียงตามเหตุการณ์ ---------- */
+  S.play = function (name, o) {
+    if (muted || !init()) return;
+    o = o || {};
+    const key = name + (o.kind || o.style || o.mon || '');
+    const now = performance.now(); if (last['t' + key] && now - last['t' + key] < (o.gap || 45)) return; last['t' + key] = now;
+    const at = o.at, sp = space(at), q = o.quiet ? 0.45 : 1;
+    switch (name) {
+      case 'swing': {
+        if (o.style === 'great' || o.heavy) { smp('heavyswing', { sp, rate: o.style === 'great' ? 0.8 : 1.05, vol: 0.75 * q }) || noise(0.3, 0.3 * q, 'bandpass', 500, 1600, { sp }); noise(0.25, 0.08 * q, 'lowpass', 300, 120, { sp }); }
+        else smp(['swish1', 'swish2', 'swish3', 'swish4'], { sp, rate: o.style === 'dual' ? 1.18 : 1, vol: 0.6 * q }) || noise(0.16, 0.25 * q, 'bandpass', 900, 3800, { sp });
+        break;
+      }
+      case 'bow': {
+        const t = ctx.currentTime, src = ctx.createBufferSource(); src.buffer = bowString(); src.playbackRate.value = 0.9 + Math.random() * 0.2;
+        const g = chain(0.5 * sp.g * q, sp, { lp: 3800 }, t, 0.35); src.connect(g); src.start(t);
+        smp(['swish2', 'swish3'], { sp, rate: 1.55, vol: 0.45 * q, delay: 0.015 }) || noise(0.1, 0.15 * q, 'highpass', 3000, 0, { sp });
+        break;
+      }
+      case 'cast': smp(['spell1', 'spell2'], { sp, rate: o.big ? 0.78 : 1.05, vol: 0.55 * q }) || tone('sine', 700, 1500, 0.14, 0.18 * q, { sp }); break;
+      case 'shoot': smp(['spell2'], { sp, vol: 0.5 * q }) || tone('sine', 700, 1500, 0.14, 0.18 * q, { sp }); break;
+      case 'hit': {
+        const big = o.big ? 1 : 0;
+        if (o.style === 'boss') { smp('stomp', { sp, vol: 0.7, rate: 1.35, dur: 0.4 }) || noise(0.15, 0.5, 'lowpass', 1800, 200, { sp }); smp(['thunk1', 'thunk2'], { sp, vol: 0.5, rate: 0.6 }); }
+        else if (o.proj === 'arrow') { smp(['thunk1', 'thunk2'], { sp, vol: 0.85, rate: 1 - big * 0.2 }); smp('pierce', { sp, vol: 0.35, rate: 1.25 }); }
+        else if (o.proj) { smp('zap', { sp, vol: 0.4, rate: 0.85 }); smp('spell2', { sp, vol: 0.45, rate: 0.62 }) || noise(0.12, 0.35, 'lowpass', 2600, 300, { sp }); }
+        else if (o.style === 'great' || o.heavy) { smp(['slash1', 'slash2'], { sp, vol: 0.85, rate: 0.78 }) || noise(0.12, 0.5, 'lowpass', 2600, 300, { sp }); smp('rock4', { sp, vol: 0.3, rate: 0.7 }); }
+        else smp(['slash1', 'slash2', 'pierce'], { sp, vol: 0.72, rate: o.style === 'dual' ? 1.12 : 1 }) || noise(0.09, 0.5, 'lowpass', 2600, 300, { sp });
+        thump((o.heavy || big ? 0.42 : 0.26) * (o.style === 'boss' ? 1.4 : 1), { sp }, big ? 85 : 120);
+        if (o.crit) { smp('ring', { sp, vol: 0.5, rate: 1 + Math.random() * 0.25 }) || tone('sine', 1200, 1800, 0.12, 0.12, { sp }); }
+        break;
+      }
+      case 'crit': S.play('hit', Object.assign({}, o, { crit: true })); break;
+      case 'block': (o.shield ? smp(['shieldhit', 'clash2', 'clash3'], { sp, vol: 0.85, rate: 0.82 }) : smp(['clash1', 'clash2'], { sp, vol: 0.8 })) || tone('triangle', 900, 700, 0.12, 0.25, { sp }); thump(0.18, { sp }, 160); break;
+      case 'dodge': smp('swoosh', { sp, rate: 1.7, vol: 0.32, dur: 0.5 }) || noise(0.22, 0.18, 'bandpass', 500, 1400, { sp }); noise(0.16, 0.08, 'bandpass', 700, 300, { sp, delay: 0.12 }); break;
+      case 'step': { // รองเท้าบนลานหิน
+        noise(0.045, 0.07 * (o.vol || 1), 'bandpass', 1500 + Math.random() * 1600, 0, { sp, q: 1.4, wet: 0.06 });
+        tone('sine', 95 + Math.random() * 20, 60, 0.05, 0.05 * (o.vol || 1), { sp, wet: 0 });
+        break;
+      }
+      case 'skill': skill(o.kind, sp); break;
+      case 'ult': smp('thunder', { sp, vol: 0.75, dur: 2.4 }) || noise(0.7, 0.3, 'lowpass', 600, 4000, { sp }); tone('sawtooth', 110, 440, 0.6, 0.12, { sp }); smp('swoosh', { sp, vol: 0.5, rate: 0.8 }); break;
+      case 'boom': smp(['boom1', 'boom2'], { sp, vol: 0.9 * (o.vol || 1), dur: o.short ? 1.3 : 2.4 }) || noise(0.5, 0.6, 'lowpass', 1200, 80, { sp }); thump(0.5 * (o.vol || 1), { sp }, 80); break;
+      case 'heal': [523, 659, 784].forEach((f, i) => tone('sine', f, 0, 0.3, 0.11, { sp, delay: i * 0.07 })); smp('gem1', { sp, rate: 1.3, vol: 0.35 }); break;
+      case 'right': smp('gem2', { rate: 1.25, vol: 0.55 }); [660, 880, 1320].forEach((f, i) => tone('triangle', f, 0, 0.2, 0.15, { delay: i * 0.08 })); break;
+      case 'wrong': tone('square', 220, 150, 0.3, 0.16); tone('square', 165, 120, 0.32, 0.12, { delay: 0.05 }); break;
+      case 'crystal': smp(['gem1', 'gem2'], { sp, vol: 0.7 }); [1046, 1568, 2093].forEach((f, i) => tone('sine', f, 0, 0.35, 0.07, { sp, delay: i * 0.06 })); break;
+      case 'buy': smp('coins', { vol: 0.8 }) || [784, 988, 1175, 1568].forEach((f, i) => tone('triangle', f, 0, 0.16, 0.15, { delay: i * 0.06 })); break;
+      case 'win': [523, 659, 784, 1046].forEach((f, i) => { tone('triangle', f, 0, 0.45, 0.34, { delay: i * 0.12 }); tone('sine', f * 2, 0, 0.3, 0.1, { delay: i * 0.12 }); }); smp('coins', { vol: 0.5, delay: 0.5 }); break;
+      case 'lose': [392, 330, 262].forEach((f, i) => { tone('sine', f, 0, 0.5, 0.3, { delay: i * 0.18 }); tone('triangle', f / 2, 0, 0.5, 0.12, { delay: i * 0.18 }); }); break;
+      case 'ko': smp(['thunk1', 'thunk2'], { sp, rate: 0.55, vol: 0.75 }); thump(0.45, { sp, delay: 0.05 }, 90); smp('rock4', { sp, rate: 0.6, vol: 0.25, delay: 0.08 }); break;
+      case 'click': tone('sine', 1200, 900, 0.05, 0.07); break;
+      // ---------- มอนสเตอร์ ----------
+      case 'mvoice': mvoice(o); break;
+      case 'mstep': { // เท้าตัวใหญ่กระทบพื้น (ยิ่งใหญ่ยิ่งทุ้ม)
+        const s = o.size || 3;
+        smp('stomp', { sp, rate: 2.1 - s * 0.28, vol: (0.12 + s * 0.05) * (o.vol || 1), dur: 0.45, wet: 0.08 }) || thump(0.12 + s * 0.04, { sp }, 70);
+        if (s > 3.2) thump(0.08 * s, { sp }, 60);
+        break;
+      }
+      case 'wing': smp('heavyswing', { sp, rate: 0.48, vol: 0.3, vary: 0.04 }) || noise(0.4, 0.2, 'lowpass', 500, 150, { sp }); break;
+      case 'mswing': smp('heavyswing', { sp, rate: 0.62, vol: 0.85 }) || noise(0.35, 0.3, 'bandpass', 400, 1200, { sp }); noise(0.3, 0.1, 'lowpass', 260, 100, { sp }); break;
+      case 'mimpact': {
+        const fx = o.fx || '';
+        if (fx === 'fireRing') { smp(['boom1', 'boom2'], { sp, vol: 1, dur: 2.0 }); smp(['fire1', 'fire2'], { sp, vol: 0.9, rate: 0.7 }); thump(0.6, { sp }, 65); break; }
+        if (o.kind === 'claw') { smp(['slash1', 'slash2'], { sp, rate: 0.62, vol: 0.85 }); break; }
+        smp('stomp', { sp, vol: o.heavy ? 1 : 0.75, rate: o.heavy ? 0.85 : 1.1 }) || noise(0.4, 0.6, 'lowpass', 900, 80, { sp });
+        smp(['rock1', 'rock2', 'rock3'], { sp, vol: fx ? 0.8 : 0.45, delay: 0.03 });
+        if (fx === 'spikes' || fx === 'spikesLine') smp(['rock2', 'rock3'], { sp, vol: 0.7, rate: 1.2, delay: 0.12 });
+        thump(o.heavy ? 0.55 : 0.35, { sp }, 70);
+        break;
+      }
+      case 'rockhit': smp('rock1', { sp, vol: 0.95 }); smp('stomp', { sp, vol: 0.8, rate: 0.95 }); thump(0.5, { sp }, 70); break;
+      case 'firehit': smp(['boom1', 'boom2'], { sp, vol: 0.7, dur: 1.3, rate: 1.15 }); smp('fire3', { sp, vol: 0.7 }); thump(0.4, { sp }, 80); break;
+      case 'throw': smp('heavyswing', { sp, rate: 0.7, vol: 0.7 }); break;
+      case 'firecast': smp(['fire1', 'fire2'], { sp, vol: 0.9, rate: 0.85 }) || noise(0.8, 0.35, 'lowpass', 1600, 300, { sp }); noise(0.6, 0.12, 'lowpass', 400, 120, { sp }); break;
+      case 'incoming': smp('incoming', { sp, vol: 0.5, rate: o.rate || 1 }); break;
+      case 'spore': smp(['slime1', 'slime2'], { sp, vol: 0.7, rate: 0.85 }); noise(0.7, 0.12, 'highpass', 3500, 0, { sp, a: 0.1 }); break;
+      case 'topple': smp('stomp', { sp, vol: 1, rate: 0.7 }); smp(['rock1', 'rock3'], { sp, vol: 0.7, delay: 0.06 }); thump(0.7, { sp }, 55); break;
+      case 'charge': smp('swoosh', { sp, rate: 0.6, vol: 0.6 }); break;
+    }
+  };
+  /* สกิลแต่ละชนิดมีเสียงของตัวเอง */
+  function skill(kind, sp) {
+    switch (kind) {
+      case 'dash3': case 'flash': smp('swoosh', { sp, rate: 1.4, vol: 0.6, dur: 0.6 }); smp(['swish2', 'swish3'], { sp, vol: 0.5, delay: 0.08 }); break;
+      case 'reflect': smp(['shieldhit', 'clash2'], { sp, vol: 0.7 }); smp('ring', { sp, vol: 0.5, rate: 1.2, delay: 0.05 }); break;
+      case 'turret': smp('clash3', { sp, vol: 0.6, rate: 0.7 }); smp('zap', { sp, vol: 0.35, delay: 0.15 }); break;
+      case 'wall': smp('stomp', { sp, vol: 0.8 }); smp(['rock1', 'rock3'], { sp, vol: 0.7, delay: 0.04 }); break;
+      case 'ring': case 'nova': smp('spell1', { sp, vol: 0.7, rate: 0.75 }); smp('swoosh', { sp, rate: 0.9, vol: 0.4, dur: 0.8 }); break;
+      case 'homing': [0, 0.09, 0.18].forEach(d => smp('spell2', { sp, vol: 0.45, rate: 1.1 + d, delay: d })); break;
+      case 'beam': smp('zap', { sp, vol: 0.5, rate: 0.7 }); tone('sawtooth', 110, 90, 0.8, 0.07, { sp, a: 0.05 }); noise(0.8, 0.15, 'bandpass', 2200, 1200, { sp, a: 0.05 }); break;
+      case 'crit3': smp('ring', { sp, vol: 0.55, rate: 1.3 }); smp('spell2', { sp, vol: 0.4, rate: 1.35 }); break;
+      case 'heal': [523, 659, 784].forEach((f, i) => tone('sine', f, 0, 0.3, 0.1, { sp, delay: i * 0.07 })); break;
+      case 'shadow': smp('swoosh', { sp, rate: 0.7, vol: 0.55, dur: 0.8 }); smp('spell1', { sp, vol: 0.4, rate: 0.6 }); break;
+      case 'charge': smp('swoosh', { sp, rate: 1.0, vol: 0.6, dur: 0.8 }); thump(0.3, { sp }, 90); break;
+      case 'leapshot': smp('swoosh', { sp, rate: 1.3, vol: 0.5, dur: 0.6 }); break;
+      case 'frost': smp('shatter', { sp, vol: 0.75, rate: 0.9 }); noise(0.5, 0.1, 'highpass', 5000, 0, { sp }); break;
+      default: smp(['spell1', 'spell2'], { sp, vol: 0.6 }) || tone('sawtooth', 220, 880, 0.3, 0.12, { sp });
+    }
+  }
+
+  /* ---------- บรรยากาศป่า (วนต่อเนื่อง ทำรอยต่อให้กลืนด้วยการซ้อนเสียงท้ายเข้าหัว) ---------- */
+  let ambWant = false, ambSrc = null, ambG = null, ambF = null, ambBuf = null, ambLoading = false, ambDusk = false;
+  function loopable(b) {
+    const sr = b.sampleRate, skip = Math.floor(sr * 0.06), X = Math.floor(sr * 1.5), N = b.length - skip, L = N - X;
+    const o = ctx.createBuffer(b.numberOfChannels, L, sr);
+    for (let c = 0; c < b.numberOfChannels; c++) {
+      const s = b.getChannelData(c), d = o.getChannelData(c);
+      for (let i = 0; i < L; i++) d[i] = s[i + skip];
+      for (let i = 0; i < X; i++) { const t = i / X; d[i] = s[i + skip] * Math.sin(t * Math.PI / 2) + s[L + i + skip] * Math.cos(t * Math.PI / 2); }
+    }
+    return o;
+  }
+  function ambStart() {
+    if (!ctx || ambSrc) return;
+    if (!ambBuf) {
+      if (ambLoading) return; ambLoading = true;
+      fetch(S.base + 'amb_forest.mp3').then(r => r.arrayBuffer()).then(decode).then(b => { ambBuf = loopable(b); ambLoading = false; if (ambWant) ambStart(); }).catch(() => { ambLoading = false; });
+      return;
+    }
+    ambSrc = ctx.createBufferSource(); ambSrc.buffer = ambBuf; ambSrc.loop = true;
+    ambF = ctx.createBiquadFilter(); ambF.type = 'lowpass'; ambF.frequency.value = ambDusk ? 1500 : 12000;
+    ambG = ctx.createGain(); ambG.gain.value = 0.0001;
+    ambSrc.connect(ambF); ambF.connect(ambG); ambG.connect(out);
+    ambSrc.start(ctx.currentTime, Math.random() * 30);
+    ambG.gain.setTargetAtTime(ambDusk ? 0.32 : 0.6, ctx.currentTime, 1.2);
+  }
+  /* on: เปิด/ปิด · dusk: ฉากพลบค่ำ (เบาลง ทุ้มลง) */
+  S.ambient = function (on, o) {
+    ambWant = !!on; ambDusk = !!(o && o.dusk);
+    if (!ctx) return;
+    if (!on) { if (ambSrc) { const s = ambSrc; ambG.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.4); setTimeout(() => { try { s.stop(); } catch (e) { } }, 1600); ambSrc = null; } return; }
+    if (ambSrc) { ambF.frequency.setTargetAtTime(ambDusk ? 1500 : 12000, ctx.currentTime, 0.5); ambG.gain.setTargetAtTime(ambDusk ? 0.32 : 0.6, ctx.currentTime, 0.8); return; }
+    ambStart();
   };
   return S;
 })();
@@ -3059,7 +3309,7 @@ const Battle = (() => {
     if (f.cls.atkArmor && a.heavy) f.armor = Math.max(f.armor, f.hitAt + 0.05); // ไม่สะดุ้งเฉพาะตอนง้างท่าหนัก
     if (a.lunge) { const t = target(f); const d = t ? t.pos.distanceTo(f.pos) : 9; if (d > f.range * 0.7) f.kb.addScaledVector(fwd(f), Math.min(a.lunge, (d - f.range * 0.6) * 4)); }
     f.trail && f.trail.set(1);
-    if (!a.proj && (f.isPlayer || target(f) === S.player)) Sfx.play('swing');
+    if (!a.proj) Sfx.play('swing', { style: f.style, heavy: a.heavy, at: f.pos, quiet: !(f.isPlayer || target(f) === S.player) });
   }
 
   function doHit(f, a) {
@@ -3075,9 +3325,9 @@ const Battle = (() => {
       const fromC = from.clone();
       Vfx.shoot({
         from, to: aim, hitTo: tg ? () => chest(tg) : null, speed: spd, color: f.color, size: a.big ? 0.26 : 0.17, kind: a.proj, homing: a.proj === 'orb' ? 1.0 : 0, hitR: tg ? (tg.hitR || 0.7 * tg.scale) : 0.7, maxT: a.proj === 'arrow' ? 0.9 : 1.5,
-        onHit: (p) => { if (!tg || !S || S.over) return; if (wallBlocks(fromC, p, f.team)) { wallChip(p); return; } damage(f, tg, a.mult, { heavy: a.big, fromAtk: true, at: p, proj: true }); Vfx.burst(p, { n: a.big ? 26 : 14, color: f.color, color2: '#ffffff', speed: 5 }); }
+        onHit: (p) => { if (!tg || !S || S.over) return; if (wallBlocks(fromC, p, f.team)) { wallChip(p); return; } damage(f, tg, a.mult, { heavy: a.big, fromAtk: true, at: p, proj: a.proj }); Vfx.burst(p, { n: a.big ? 26 : 14, color: f.color, color2: '#ffffff', speed: 5 }); }
       });
-      Vfx.burst(from, { n: 8, color: f.color, speed: 2.5, grav: 0 }); Sfx.play('shoot');
+      Vfx.burst(from, { n: 8, color: f.color, speed: 2.5, grav: 0 }); Sfx.play(a.proj === 'arrow' ? 'bow' : 'cast', { at: from, big: a.big, quiet: !(f.isPlayer || tg === S.player) });
       return;
     }
     const yaw = f.yaw;
@@ -3102,7 +3352,7 @@ const Battle = (() => {
     if (f.cls.dodgeCd) f.buffs.counter = 1.3; // คู่มีด: หลบแล้วตีสวนแรงขึ้น
     f.hero.play('Roll', { speed: 1.5, restart: true, fade: 0.05 });
     f.trail && f.trail.set(0);
-    Vfx.burst(f.pos.clone().setY(0.2), { n: 4, color: f.color, speed: 2, flat: true, grav: 0 }); Phys.dust(f.pos, { n: 4, size: 0.55, out: 1.6, spread: 0.3, up: 0.4 }); if (f.isPlayer) Sfx.play('dodge');
+    Vfx.burst(f.pos.clone().setY(0.2), { n: 4, color: f.color, speed: 2, flat: true, grav: 0 }); Phys.dust(f.pos, { n: 4, size: 0.55, out: 1.6, spread: 0.3, up: 0.4 }); if (f.isPlayer) Sfx.play('dodge', { at: f.pos });
   }
 
   function setBlock(f, on) {
@@ -3162,7 +3412,7 @@ const Battle = (() => {
     const cls = crit ? 'crit' : (dst.isPlayer ? 'me' : '');
     Vfx.num(at, (blocked ? '🛡 ' : '') + dmg, cls);
     Vfx.burst(at, { n: crit ? 30 : 16, color: blocked ? '#ffd34f' : src.color, color2: '#ffffff', speed: crit ? 7 : 5, size: 0.24 });
-    if (src.isPlayer || dst.isPlayer) { Sfx.play(blocked ? 'block' : crit ? 'crit' : 'hit'); Engine.hitstop(crit || o.heavy ? 0.09 : 0.045); S.shake = Math.max(S.shake, crit || o.heavy ? 0.22 : 0.1); if (crit) Engine.kick(0.012); }
+    if (src.isPlayer || dst.isPlayer) { Sfx.play(blocked ? 'block' : 'hit', { at, crit, heavy: o.heavy, style: src.style, proj: o.proj, big: !!dst.boss, shield: dst.shield }); Engine.hitstop(crit || o.heavy ? 0.09 : 0.045); S.shake = Math.max(S.shake, crit || o.heavy ? 0.22 : 0.1); if (crit) Engine.kick(0.012); }
     if (dst.isPlayer && dmg > dst.maxHp * 0.06) Engine.flash('#ff2e63', 0.18);
     tmp.subVectors(dst.pos, src.pos).setY(0); if (tmp.lengthSq() < 1e-4) tmp.set(0, 0, 1); tmp.normalize();
     if (!blocked) {
@@ -3186,11 +3436,11 @@ const Battle = (() => {
   }
   function heal(f, amt) {
     amt = Math.round(amt); f.hp = Math.min(f.maxHp, f.hp + amt);
-    Vfx.num(chest(f), '+' + amt, 'heal'); Sfx.play('heal'); Vfx.pillar(f.pos, { color: '#6dff8e', h: 4, r: 0.8, dur: 0.9 });
+    Vfx.num(chest(f), '+' + amt, 'heal'); Sfx.play('heal', { at: f.pos }); Vfx.pillar(f.pos, { color: '#6dff8e', h: 4, r: 0.8, dur: 0.9 });
   }
   function die(f, by) {
     f.alive = false; f.state = 'dead'; f.st = 0; f.trail && f.trail.set(0); f.bubble.set(0);
-    f.hero.play('Death01', { speed: 1, restart: true, fade: 0.08 }); Sfx.play('ko'); f.hero.setExpr('Sorrow', 0.9);
+    f.hero.play('Death01', { speed: 1, restart: true, fade: 0.08 }); if (!f.boss) Sfx.play('ko', { at: f.pos }); f.hero.setExpr('Sorrow', 0.9);
     Vfx.burst(chest(f), { n: 26, color: f.spec.glitch ? '#ff2e63' : by.color, color2: '#ffffff', speed: 7 });
     later(0.55, () => { if (S) Phys.dust(f.pos, { n: 6, size: 0.8, out: 1.6, spread: 0.6 }); });
     if (by && by.isPlayer) { Engine.slowmo(0.25); setTimeout(() => S && !S.over && Engine.slowmo(1), 450); }
@@ -3203,7 +3453,7 @@ const Battle = (() => {
     f.cds[sk.id] = sk.cd;
     const fn = SK[sk.kind]; if (!fn) return false;
     f.bubble.set(0);
-    if (f.isPlayer) Vfx.num(chest(f).add(UP), sk.th, 'info'); Sfx.play('skill');
+    if (f.isPlayer) Vfx.num(chest(f).add(UP), sk.th, 'info'); Sfx.play('skill', { kind: sk.kind, at: f.pos, quiet: !f.isPlayer });
     fn(f, sk);
     return true;
   }
@@ -3563,7 +3813,7 @@ const Battle = (() => {
     f.ult = 0; f.state = 'ult'; f.st = 0; f.armor = 99; f.iframe = 0; f.bubble.set(0);
     const u = Catalog.ults[f.style] || Catalog.ults.blade;
     if (f.isPlayer || S.mode.id === 'raid') Vfx.cutin(u.th, u.desc, f.color);
-    Engine.slowmo(0.35); Engine.flash(f.color, 0.22); Sfx.play('ult');
+    Engine.slowmo(0.35); Engine.flash(f.color, 0.22); Sfx.play('ult', { at: f.pos });
     f.hero.setExpr('Joy', 0.7); f.exprT = 1.5;
     const end = (L) => later(L, () => { if (f.state === 'ult') { f.state = 'idle'; f.armor = 0; } if (S && !S.over) Engine.slowmo(1); });
     const ultDmg = (e, m, heavy) => { if (S.mode.ultHit) S.mode.ultHit(f, e, m); else damage(f, e, m, { heavy }); };
@@ -3601,7 +3851,7 @@ const Battle = (() => {
         const to = t.pos.clone().add(V().set(Math.cos(ang) * r, 0.05, Math.sin(ang) * r));
         const from = to.clone().add(V().set(-3 + Math.random() * 6, 14, -3));
         Vfx.shoot({ from, to, speed: 30, color: k % 2 ? '#a77bff' : f.color, size: 0.5, kind: 'meteor', ground: true, hitR: 0.6, maxT: 2,
-          onHit: (p) => { Sfx.play('boom'); Vfx.ring(p, { color: f.color, radius: 2.8, k: 2.4 }); Vfx.burst(p.setY(0.3), { n: 14, color: '#ff9a3c', color2: '#ffffff', speed: 8, up: 3 }); S.shake = 0.3; if (t.alive && t.pos.distanceTo(p) < 2.3 + t.radius) ultDmg(t, 1.0, k === 4); } });
+          onHit: (p) => { Sfx.play('boom', { at: p }); Vfx.ring(p, { color: f.color, radius: 2.8, k: 2.4 }); Vfx.burst(p.setY(0.3), { n: 14, color: '#ff9a3c', color2: '#ffffff', speed: 8, up: 3 }); S.shake = 0.3; if (t.alive && t.pos.distanceTo(p) < 2.3 + t.radius) ultDmg(t, 1.0, k === 4); } });
       });
       end(1.6);
     } else if (style === 'ranged') {
@@ -3725,6 +3975,8 @@ const Battle = (() => {
     f.st += dt; f.comboT -= dt; f.iframe -= dt; f.armor -= dt; f.freezeT -= dt;
     // ความเร็วเคลื่อนที่จริง (ใช้เล็งธนูดักทาง)
     if (dt > 0) { tmp.subVectors(f.pos, f.lastPos).setY(0).divideScalar(dt); if (tmp.length() > 12) tmp.setLength(12); f.vel.lerp(tmp, Math.min(1, dt * 10)); f.lastPos.copy(f.pos); }
+    // เสียงฝีเท้าบนลานหิน (ผู้เล่นและคนที่อยู่ใกล้กล้อง) ตามระยะทางที่เดินจริง
+    if (f.alive && (f.state === 'move' || f.state === 'atk') && !S.frozen) { const v = f.vel.length(); if (v > 1.2) { f.stepD = (f.stepD || 0) + v * dt; if (f.stepD > 1.15 * f.scale) { f.stepD = 0; Sfx.play('step', { at: f.pos, vol: f.isPlayer ? 1 : 0.6, gap: 0 }); } } }
     Object.keys(f.cds).forEach(k => f.cds[k] -= dt);
     ['reflect', 'atkUp', 'counter', 'guard', 'slow'].forEach(k => { if (f.buffs[k] > 0) { f.buffs[k] -= dt; if (k === 'reflect' && f.buffs[k] <= 0 && f.state !== 'block') f.bubble.set(0); } });
     // ท่าครึ่งบนใช้ได้เฉพาะตอนยิง ยกโล่ หรือใช้สกิล นอกนั้นปิด และคลายการบิดเอว
@@ -3834,7 +4086,7 @@ const Battle = (() => {
     if (!pos) { const a = Math.random() * 6.283, r = Math.random() * 4; pos = V().set(Math.cos(a) * r, 0, Math.sin(a) * r); }
     g.position.copy(pos).setY(1.1); S.scene.add(g);
     Vfx.pillar(pos, { color: '#5ef2d6', h: 8, r: 0.6, dur: 1 });
-    S.crystal = { g, pos: pos.clone(), t: 0 }; Sfx.play('crystal');
+    S.crystal = { g, pos: pos.clone(), t: 0 }; Sfx.play('crystal', { at: pos });
     if (S.hud) S.hud.crystalHint(true);
   }
   function updCrystal(dt) {
@@ -4029,6 +4281,7 @@ const Battle = (() => {
     B.stop();
     const mode = MODES[o.mode](o);
     const world = World.arena(o.theme || 'CS', mode.R || 15);
+    Sfx.ambient(true, { dusk: o.theme === 'RAID' });
     const cam = new THREE.PerspectiveCamera(48, 1, 0.1, 1200);
     S = { o, mode, world, scene: world.scene, cam, R: world.R, fighters: [], props: [], walls: [], timers: [], dealt: {}, input: { joy: { x: 0, y: 0 }, press: {} },
       time: mode.time || 99, shake: 0, camYaw: 0, look: V().set(0, 1, 0), crystal: null, nextCrystal: mode.firstCrystal || 9, onEnd: o.onEnd, t0: performance.now() };
@@ -4058,6 +4311,7 @@ const Battle = (() => {
     document.querySelectorAll('.surge').forEach(e => e.remove());
     Vfx.clear(); Engine.slowmo(1);
     S.mode.dispose && S.mode.dispose();
+    Sfx.ambient(true); // กลับเสียงป่ากลางวัน
     S = null;
   };
   B.state = () => S;
@@ -4366,10 +4620,11 @@ const Hunt = (() => {
       if (b.nStg % 3 === 0) {
         b.st = 'down'; b.t = 0; f.hero.play('death', { restart: true, speed: 1.3, fade: 0.1 });
         label(b, 'ล้มแล้ว! บุกเลย', 'crit'); Engine.flash('#ffd34f', 0.18); S.shake = Math.max(S.shake, 0.35);
+        Sfx.play('mvoice', { mon: b.def.id, kind: 'hurt', at: f.pos }); setTimeout(() => Sfx.play('topple', { at: f.pos }), 380);
         Phys.dust(f.pos, { n: 8, size: 1.2, out: 2.4, spread: f.radius }); Phys.rocks(f.pos, { n: 8, speed: 4, up: 4, size: 0.18, ring: f.radius });
       } else {
         b.st = 'stag'; b.t = 0; f.hero.play(Math.random() < 0.5 || !b.def ? 'hit' : 'hit2', { restart: true, speed: 0.9, fade: 0.06 });
-        label(b, 'เซ!', 'info');
+        label(b, 'เซ!', 'info'); Sfx.play('mvoice', { mon: b.def.id, kind: 'hurt', at: f.pos });
       }
     }
   }
@@ -4411,6 +4666,8 @@ const Hunt = (() => {
     } else if (m.kind === 'leap') f.hero.play(m.clip, { restart: true, speed: 0.25, fade: 0.12 });
     else f.hero.play(m.windClip || 'idle', { loop: true, speed: m.windClip ? 1.6 : 0.6, fade: 0.15 });
     label(b, m.th, 'info');
+    // เสียงขู่ก่อนออกท่า (ไม่ทุกครั้ง ท่าหนักขู่บ่อยกว่า) ช่วยให้ฟังจังหวะได้
+    if (m.kind !== 'hit' || Math.random() < (m.heavy ? 0.75 : 0.35)) Sfx.play('mvoice', { mon: b.def.id, kind: 'growl', at: f.pos, vol: 0.8 });
     // วงเตือน
     const color = m.kind === 'zone' ? '#b45cff' : (m.ball === 'fire' || m.fx === 'fireRing') ? '#ff7a1a' : '#ff3d2e';
     if (m.kind === 'proj' || m.kind === 'zone') {
@@ -4467,7 +4724,9 @@ const Hunt = (() => {
         if (m.fx === 'crack') Phys.decal(c, { r: r * 1.1, kind: 0, hot: 0.6, glow: b.def.color, life: 4 });
       }
     }
-    if (p.isPlayer && c.distanceTo(p.pos) < 9) Sfx.play('boom');
+    if (m.ball === 'rock') Sfx.play('rockhit', { at: c });
+    else if (m.ball === 'fire') Sfx.play('firehit', { at: c, gap: 0 });
+    else Sfx.play('mimpact', { at: c, fx: m.fx, heavy: m.heavy, kind: (m.id === 'claw' || m.id === 'bite') ? 'claw' : '' });
   }
 
   /* ลูกที่ขว้าง/พ่น: หินก้อนใหญ่หรือลูกไฟ ลอยโค้งไปตกกลางวง */
@@ -4479,7 +4738,7 @@ const Hunt = (() => {
     const ball = m.ball === 'fire' ? Phys.meteor(0.42) : Phys.meteor(0.55);
     if (m.ball === 'rock') ball.children[1].visible = false; // หินล้วน ไม่มีแกนลาวา
     ball.position.copy(from); S.scene.add(ball);
-    let t = -(delay || 0); const L = m.fly;
+    let t = -(delay || 0), whooshed = false; const L = m.fly;
     T.dur = L + (delay || 0); T.t0 = 0;
     S.props.push({
       update(dt) {
@@ -4487,6 +4746,7 @@ const Hunt = (() => {
         if (!S.props || Battle.state() !== S) { S.scene.remove(ball); return false; }
         if (t < 0) { ball.position.copy(from); T.set(Math.max(0, (t + delay) / (L + delay))); return true; }
         const k = Math.min(1, t / L);
+        if (!whooshed && k > 0.32) { whooshed = true; Sfx.play('incoming', { at: to, gap: 0, rate: m.ball === 'fire' ? 1 : 0.8 }); }
         ball.position.lerpVectors(from, to, k); ball.position.y += Math.sin(k * Math.PI) * (2.5 + from.distanceTo(to) * 0.18) - (from.y * k - from.y) * 0 ;
         ball.rotation.x += dt * 5; ball.rotation.z += dt * 3;
         T.set((t + delay) / (L + delay));
@@ -4509,6 +4769,7 @@ const Hunt = (() => {
     const props = []; for (let i = 0; i < 6; i++) { const a = rnd(0, 6.283), r = Math.sqrt(Math.random()) * m.r * 0.85; props.push(mushProp(S, c.clone().add(V().set(Math.cos(a) * r, 0, Math.sin(a) * r)), i % 2 ? '#b45cff' : '#8a3fd0')); }
     Phys.dust(c, { n: 8, size: 1.1, out: 2, spread: m.r * 0.6, color: '#b98cff', light: 0.2, alpha: 0.7 });
     const z = { t: 0, tick: 0, dead: false };
+    Sfx.play('spore', { at: c, gap: 0 });
     b.zones.push(z);
     S.props.push({
       update(dt) {
@@ -4547,14 +4808,14 @@ const Hunt = (() => {
     b.frozeCd -= dt;
     Object.keys(b.cds).forEach(k => b.cds[k] -= dt);
     if (!f.alive) {
-      if (b.st !== 'dead') { b.st = 'dead'; clearAct(S, b); b.zones.forEach(z => z.dead = true); }
+      if (b.st !== 'dead') { b.st = 'dead'; clearAct(S, b); b.zones.forEach(z => z.dead = true); Sfx.play('mvoice', { mon: b.def.id, kind: 'die', at: f.pos }); setTimeout(() => Sfx.play('topple', { at: f.pos }), 750); }
       if (f.pos.y > 0) f.pos.y = Math.max(0, f.pos.y - dt * 9);
       h.root.rotation.y = f.yaw; h.update(dt); return;
     }
     if (b.frozenT > 0) { b.frozenT -= dt; h.root.rotation.y = f.yaw; h.update(0); return; }
     const spd = (b.rage ? 1.16 : 1) * (f.buffs.slow > 0 ? 0.8 : 1);
     const bdt = (S.frozen || S.over) ? 0 : dt * spd;
-    if (bdt > 0) think(S, b, bdt);
+    if (bdt > 0) { think(S, b, bdt); stepSound(b, bdt); }
     // แรงกระเด็น (ตัวใหญ่ขยับนิดเดียว)
     if (f.kb.lengthSq() > 1e-4) { f.pos.addScaledVector(f.kb, dt); f.kb.multiplyScalar(Math.exp(-dt * 8)); }
     const R = S.R - f.radius * 0.6, r = Math.hypot(f.pos.x, f.pos.z);
@@ -4578,12 +4839,13 @@ const Hunt = (() => {
     switch (b.st) {
       case 'intro':
         face(b, dt, 2);
+        if (!b.introRoar && b.t > 0.45) { b.introRoar = true; Sfx.play('mvoice', { mon: b.def.id, kind: 'roar', at: f.pos }); }
         if (b.t > 1.4) { b.st = 'idle'; b.t = 0; }
         break;
       case 'idle': {
         face(b, dt);
         if (b.roarQ) { b.roarQ = false; startRoar(S, b); break; }
-        if (b.nAct >= b.restAt) { b.st = 'rest'; b.t = 0; b.nAct = 0; b.restAt = Math.round(rnd(6, 9)); h.play('idle', { loop: true, speed: 0.45, fade: 0.3 }); label(b, 'หอบเหนื่อย! โอกาสโจมตี', 'info'); break; }
+        if (b.nAct >= b.restAt) { b.st = 'rest'; b.t = 0; b.nAct = 0; b.restAt = Math.round(rnd(6, 9)); h.play('idle', { loop: true, speed: 0.45, fade: 0.3 }); label(b, 'หอบเหนื่อย! โอกาสโจมตี', 'info'); Sfx.play('mvoice', { mon: b.def.id, kind: 'growl', at: f.pos, vol: 0.55 }); break; }
         if (!p.alive) { if (h.curName !== 'idle') h.play('idle', { loop: true, fade: 0.3 }); break; }
         if (b.t < (b.rage ? 0.25 : 0.5)) { if (h.curName !== 'idle') h.play('idle', { loop: true, fade: 0.25 }); break; }
         b.next = pick(b, d, ang); b.st = 'move'; b.t = 0;
@@ -4673,7 +4935,7 @@ const Hunt = (() => {
         break;
       case 'roar':
         if (b.t > 0.35 && !b.roared) {
-          b.roared = true; S.shake = 0.5; Engine.flash('#ff2e63', 0.18); Sfx.play('boom');
+          b.roared = true; S.shake = 0.5; Engine.flash('#ff2e63', 0.18); Sfx.play('mimpact', { at: f.pos, heavy: true });
           Vfx.ring(f.pos, { color: '#ff4f7a', radius: 7, dur: 0.6, k: 2 });
           Phys.dustRing(f.pos, f.radius, { n: 18, out: 7, size: 1.2 });
           Phys.rocks(f.pos, { n: 14, speed: 7, up: 5, size: 0.18, ring: f.radius });
@@ -4690,12 +4952,14 @@ const Hunt = (() => {
     b.st = 'roar'; b.t = 0; b.roared = false;
     b.f.hero.play(b.f.hero.def.clips.idle2 ? 'idle2' : 'hit', { restart: true, speed: 0.7, fade: 0.1 });
     label(b, b.def.th + ' คลั่งแล้ว!', 'crit');
+    Sfx.play('mvoice', { mon: b.def.id, kind: 'roar', at: b.f.pos });
   }
 
   function beginAct(S, b) {
     const f = b.f, m = b.mv, kit = K(), p = P();
     b.st = 'act'; b.t = 0;
     b.nAct++; b.cds[m.id] = m.cd || 0;
+    actSound(b, m);
     if (m.kind === 'hit') { b.tele.forEach(T => { T.set(1); strike(S, b, m, T); T.kill(); }); b.tele = []; b.actL = 0.12; }
     else if (m.kind === 'dash') {
       const dir = kit.fwd(f);
@@ -4718,6 +4982,30 @@ const Hunt = (() => {
       b.actL = 0.3;
     }
     if (b.rage && m.chainRage) b.chain = Math.max(b.chain, m.chainRage);
+  }
+  /* เสียงตอนออกท่าจริง (เสียงกระแทกอยู่ใน strike) */
+  function actSound(b, m) {
+    const f = b.f, at = f.pos, mon = b.def.id;
+    if (m.id === 'bite' || (mon === 'wolf' && m.kind !== 'hit')) Sfx.play('mvoice', { mon, kind: 'bite', at });
+    if (m.kind === 'hit') { if (m.fx === 'fireRing') Sfx.play('firecast', { at }); else Sfx.play('mswing', { at }); }
+    else if (m.kind === 'dash') { Sfx.play('charge', { at }); if (mon !== 'wolf') Sfx.play('mvoice', { mon, kind: 'roar', at, vol: 0.6 }); }
+    else if (m.kind === 'leap') Sfx.play('mswing', { at });
+    else if (m.kind === 'proj') Sfx.play(m.ball === 'fire' ? 'firecast' : 'throw', { at });
+    else if (m.kind === 'zone') Sfx.play('mswing', { at });
+  }
+  /* ฝีเท้าตามระยะทางที่เดินจริง · มังกรบิน: เสียงกระพือปีกเป็นจังหวะ */
+  function stepSound(b, dt) {
+    const f = b.f, h = f.hero.height;
+    if (!b.lp) b.lp = f.pos.clone();
+    const mv = Math.hypot(f.pos.x - b.lp.x, f.pos.z - b.lp.z); b.lp.copy(f.pos);
+    if (b.def.id === 'dragon' || f.hero.def.fly) {
+      b.wingT = (b.wingT || 0) - dt * (b.st === 'act' ? 2.2 : 1);
+      if (b.wingT <= 0 && b.st !== 'down') { b.wingT = 0.72; Sfx.play('wing', { at: f.pos }); }
+      return;
+    }
+    if (f.pos.y > 0.15 || mv > 2) return;
+    b.stepD = (b.stepD || 0) + mv;
+    if (b.stepD > h * 0.55) { b.stepD = 0; Sfx.play('mstep', { at: f.pos, size: h, vol: b.def.id === 'wolf' ? 0.55 : 1, gap: 0 }); }
   }
   function endAct(S, b) {
     const m = b.mv;
@@ -5652,7 +5940,7 @@ window.ArenaTest = async function (what) {
     setP(0.92, 'กำลังจัดฉาก');
     const test = new URLSearchParams(location.search).get('test');
     if (test && window.ArenaTest) { await ArenaTest(test); }
-    else await App.start();
+    else { Sfx.ambient(true); await App.start(); } // เสียงป่าเริ่มเมื่อผู้เล่นแตะจอครั้งแรก (เบราว์เซอร์ห้ามเล่นเสียงเองก่อน)
     setP(1, 'พร้อมลุย');
     setTimeout(() => document.getElementById('boot').classList.add('out'), 250);
   } catch (e) {
