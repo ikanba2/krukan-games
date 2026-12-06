@@ -477,6 +477,7 @@ const Models = (() => {
   const chars = {};      // id › {gltf, vrm, mats}
   const loading = {};
   let clips = {};
+  const footLift = {};   // ชื่อท่า › ความสูงเท้าจากพื้นทีละเฟรม (30 fps) หน่วย = เท่าของความสูงสะโพก
   let manifest = {};
   let baseUrl = 'assets/';
   Mo.ready = false;
@@ -571,7 +572,7 @@ const Models = (() => {
     const order = []; (function walk(o) { if (o.isBone) order.push(o); o.children.forEach(walk); })(tScene);
     const tRefW = {}; order.forEach(b => { tRefW[b.name] = b.getWorldQuaternion(new THREE.Quaternion()); });
     const tHips = tB.J_Bip_C_Hips, tHipsRestPos = tHips.position.clone(), tHipsH = tHips.getWorldPosition(new THREE.Vector3()).y;
-    const tmpQ = new THREE.Quaternion(), tmpQ2 = new THREE.Quaternion();
+    const tmpQ = new THREE.Quaternion(), tmpQ2 = new THREE.Quaternion(), tmpV = new THREE.Vector3();
     anims.forEach(g => {
       const src = g.scene; const sB = {}; src.traverse(o => { sB[o.name] = o; });
       const mixer = new THREE.AnimationMixer(src);
@@ -581,12 +582,15 @@ const Models = (() => {
       const sRefW = {}; Object.keys(MAP).forEach(k => { if (sB[k]) sRefW[k] = sB[k].getWorldQuaternion(new THREE.Quaternion()); });
       const sHipsRef = sB.pelvis.getWorldPosition(new THREE.Vector3());
       const scale = tHipsH / Math.max(0.01, sHipsRef.y);
+      // ความสูงข้อเท้า/โคนนิ้วเท้าตอนยืนตรง ใช้วัดว่าแต่ละเฟรมเท้ายกจากพื้นเท่าไร
+      const sFeet = ['foot_l', 'ball_l', 'foot_r', 'ball_r'].filter(n => sB[n]);
+      const sFeetRest = sFeet.map(n => sB[n].getWorldPosition(new THREE.Vector3()).y);
       ref.stop();
       g.animations.forEach(clip => {
         if (clip.name === 'A_TPose') return;
         const act = mixer.clipAction(clip); act.play();
         const fps = 30, n = Math.max(2, Math.ceil(clip.duration * fps) + 1);
-        const times = new Float32Array(n), qs = {}, hp = new Float32Array(n * 3);
+        const times = new Float32Array(n), qs = {}, hp = new Float32Array(n * 3), fh = new Float32Array(n);
         order.forEach(b => { if (inv[b.name] && sB[inv[b.name]]) qs[b.name] = new Float32Array(n * 4); });
         const curW = {};
         for (let i = 0; i < n; i++) {
@@ -610,7 +614,12 @@ const Models = (() => {
           const p = sB.pelvis.getWorldPosition(new THREE.Vector3());
           const dy = (p.y - sHipsRef.y) * scale;
           hp[i * 3] = tHipsRestPos.x; hp[i * 3 + 1] = tHipsRestPos.y + dy; hp[i * 3 + 2] = tHipsRestPos.z;
+          // เท้าข้างที่ต่ำสุดลอยจากพื้นเท่าไร (เทียบกับความสูงสะโพก) ตอนเล่นจะยกตัวให้เท้าตรงค่านี้ เท้าไม่จมดิน
+          let lift = Infinity;
+          sFeet.forEach((nm, k) => { lift = Math.min(lift, sB[nm].getWorldPosition(tmpV).y - sFeetRest[k]); });
+          fh[i] = sFeet.length ? Math.max(0, lift) / Math.max(0.01, sHipsRef.y) : 0;
         }
+        footLift[clip.name] = fh;
         const tracks = [new THREE.VectorKeyframeTrack('J_Bip_C_Hips.position', times, hp)];
         Object.keys(qs).forEach(nm => tracks.push(new THREE.QuaternionKeyframeTrack(nm + '.quaternion', times, qs[nm])));
         clips[clip.name] = new THREE.AnimationClip(clip.name, clip.duration, tracks);
@@ -734,6 +743,55 @@ const Models = (() => {
     hero.root.add(base);
     hero.root.scale.setScalar(opts.scale || 1);
     hero.height = 1.55;
+    /* ตรึงเท้าแตะพื้น: ท่าทางแปลงมาจากหุ่นตัวเดียว ตัวที่ขายาว/สั้นกว่าจะจมดินหรือลอย
+       จึงวัดความสูงข้อเท้า/โคนนิ้วตอนยืนตรงของตัวนี้ไว้ แล้วทุกเฟรมเลื่อนสะโพกขึ้นลงให้เท้าข้างที่ต่ำสุดลอยเท่าท่าต้นฉบับ */
+    const hipsB = bones.J_Bip_C_Hips;
+    const feetB = ['J_Bip_L_Foot', 'J_Bip_L_ToeBase', 'J_Bip_R_Foot', 'J_Bip_R_ToeBase'].map(n => bones[n]).filter(Boolean);
+    const invB = new THREE.Matrix4(), gv = new THREE.Vector3();
+    base.updateMatrixWorld(true); invB.copy(base.matrixWorld).invert();
+    const feetRest = feetB.map(b => gv.setFromMatrixPosition(b.matrixWorld).applyMatrix4(invB).y);
+    const hipH = hipsB ? gv.setFromMatrixPosition(hipsB.matrixWorld).applyMatrix4(invB).y : 0.9;
+    // จุดพื้นรองเท้าจริง (ส้น ปลายเท้า ขอบซ้ายขวา) ผูกกับกระดูกเท้า ใช้จับตอนเท้าเอียง/จิกปลายเท้า
+    const soles = [];
+    (() => {
+      const pts = new Map(feetB.map(b => [b, []]));
+      hero.meshes.forEach(m => {
+        const g = m.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, bs = m.skeleton.bones;
+        if (!si || !sw) return;
+        for (let i = 0; i < si.count; i++) {
+          let bi = -1;
+          for (let c = 0; c < 4; c++) if (sw.getComponent(i, c) > 0.5) { bi = si.getComponent(i, c); break; }
+          const arr = bi >= 0 && pts.get(bs[bi]); if (!arr) continue;
+          m.getVertexPosition(i, gv); gv.applyMatrix4(m.matrixWorld).applyMatrix4(invB);
+          if (gv.y < 0.03) arr.push(gv.clone());
+        }
+      });
+      const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [0.7, -0.7], [-0.7, 0.7], [-0.7, -0.7]];
+      const bl = new THREE.Matrix4();
+      pts.forEach((arr, b) => {
+        if (!arr.length) return;
+        bl.copy(invB).multiply(b.matrixWorld).invert();
+        const pick = new Set(dirs.map(([dx, dz]) => arr.reduce((best, p) => (p.x * dx + p.z * dz > best.x * dx + best.z * dz ? p : best), arr[0])));
+        pick.forEach(p => soles.push({ b, p: p.clone().applyMatrix4(bl), y0: p.y }));
+      });
+    })();
+    const ground = () => {
+      if (!hipsB || feetB.length < 2) return;
+      let s = 0, ws = 0;
+      for (const k in hero.actions) {
+        const a = hero.actions[k], fl = footLift[k];
+        if (!fl || !a.enabled || !hero.mixer._isActiveAction(a)) continue;
+        const w = a.getEffectiveWeight(); if (w < 1e-3) continue;
+        const f = Math.min(fl.length - 1, Math.max(0, a.time * 30)), i0 = Math.floor(f), i1 = Math.min(fl.length - 1, i0 + 1);
+        s += w * (fl[i0] + (fl[i1] - fl[i0]) * (f - i0)); ws += w;
+      }
+      if (ws < 1e-3) return;
+      base.updateMatrixWorld(true); invB.copy(base.matrixWorld).invert();
+      let lift = Infinity;
+      feetB.forEach((b, k) => { lift = Math.min(lift, gv.setFromMatrixPosition(b.matrixWorld).applyMatrix4(invB).y - feetRest[k]); });
+      soles.forEach(s => { lift = Math.min(lift, gv.copy(s.p).applyMatrix4(s.b.matrixWorld).applyMatrix4(invB).y - s.y0); });
+      hipsB.position.y += (s / ws) * hipH - lift;
+    };
     // ท่าทาง
     hero.mixer = new THREE.AnimationMixer(base);
     hero.actions = {};
@@ -742,6 +800,7 @@ const Models = (() => {
     hero.setExpr = (name, v) => { expr = name; exprV = v == null ? 1 : v; };
     hero.update = (dt) => {
       hero.mixer.update(dt);
+      ground();
       hero.weaponMeshes.forEach(w => Weapons.tick(w, Engine.clock.t));
       base.updateMatrixWorld(true);
       hero.spring && hero.spring.update(Math.min(dt, 0.033));
@@ -1357,7 +1416,7 @@ const World = (() => {
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += plEm;');
     };
     m.customProgramCacheKey = () => 'arplaza';
-    const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.position.y = 0.02;
+    const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.position.y = 0; // ผิวลาน = ระดับเท้าฮีโร่พอดี
     // ขอบลาน: ขั้นหินยกสูง
     const curbM = new THREE.MeshStandardMaterial({ color: C(th.stone2), roughness: 0.9, flatShading: true, envMapIntensity: 0.5 });
     const top = new THREE.Mesh(new THREE.RingGeometry(R + 0.55, R + 1.25, 128, 1), curbM); top.rotation.x = -Math.PI / 2; top.position.y = 0.17; top.receiveShadow = true;
@@ -1511,7 +1570,7 @@ const World = (() => {
     const inlay = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.022, 6, 96), new THREE.MeshStandardMaterial({ color: C(th.inlay), roughness: 0.35, metalness: 0.8, emissive: C(th.accent), emissiveIntensity: 0.35 }));
     inlay.rotation.x = Math.PI / 2; inlay.position.y = 0.005; ped.add(inlay);
     const ring2 = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.1, 64, 1, 0, Math.PI * 1.4), Mats.glow(th.accent, 1.6, { side: THREE.DoubleSide })); ring2.rotation.x = -Math.PI / 2; ring2.position.y = 0.012; ped.add(ring2);
-    ped.position.y = 0.05;
+    ped.position.y = 0; // ผิวแท่น = ระดับเท้าฮีโร่พอดี
     scene.add(ped);
     const pe = petals(th, 110, 7, 6); pe.position.y = -0.5; scene.add(pe);
     return { scene, theme: th, ped, tick: (t) => { ring2.rotation.z = t * 0.4; ld.ticks.forEach(f => f(t)); } };
