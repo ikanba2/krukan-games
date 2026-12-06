@@ -3284,11 +3284,11 @@ const Battle = (() => {
      hp = คูณเลือด · move = ความเร็วเดิน (ม./วิ.) · projDef = ลดความเสียหายจากกระสุน · walk = เดินขณะยิงได้ (สัดส่วนความเร็ว)
      sk = สกิลประจำอาวุธ (ปุ่ม E หรือ 4 / ปุ่มสีฟ้าบนจอสัมผัส) */
   const CLASS = {
-    blade: { th: 'นักดาบ', hp: 1.15, move: 4.8, projDef: 0.3, trait: 'รับดาเมจจากกระสุนลดลง 30% · ถือโล่แล้วเดินป้องกันฝ่ากระสุนได้ · มือรองว่างตีแรงขึ้น 12%',
+    blade: { th: 'นักดาบ', hp: 1.15, move: 4.8, projPoise: true, projDef: 0.3, trait: 'ไม่สะดุ้งจากลูกธนูและลูกเวทธรรมดา รับดาเมจจากกระสุนลดลง 30% · ถือโล่แล้วเดินป้องกันฝ่ากระสุนได้ · มือรองว่างตีแรงขึ้น 12%',
       sk: { id: 'flash', th: 'ก้าวสายฟ้า', desc: 'พุ่งประชิดเป้าในระยะ 10 เมตรแล้วฟันทันที ระหว่างพุ่งไม่โดนโจมตี', cd: 5, power: 1.5, ai: [3.5, 10] } },
-    dual: { th: 'นักฆ่าคู่มีด', hp: 1.1, move: 5.0, projDef: 0.25, dodgeCd: 0.55, evade: 0.18, rangeAdd: 0.25, trait: 'เดินเร็วที่สุด หลบการโจมตีได้เอง 18% หลบแล้วตีสวนแรงขึ้น 50%',
+    dual: { th: 'นักฆ่าคู่มีด', hp: 1.1, move: 5.0, projPoise: true, projDef: 0.25, dodgeCd: 0.55, evade: 0.18, rangeAdd: 0.25, trait: 'เดินเร็วที่สุด ไม่สะดุ้งจากลูกธนูและลูกเวทธรรมดา หลบการโจมตีได้เอง 18% หลบแล้วตีสวนแรงขึ้น 50%',
       sk: { id: 'shadow', th: 'เงาสลับร่าง', desc: 'ทิ้งระเบิดควันแล้วโผล่หลังเป้าในระยะ 10 เมตร แทงสองครั้ง', cd: 7, power: 0.85, ai: [3.5, 10] } },
-    great: { th: 'นักรบอาวุธหนัก', hp: 1.25, move: 4.4, projDef: 0.45, atkArmor: true, trait: 'เลือดมากที่สุด กระสุนเจ็บน้อยลง 45% ง้างท่าหนักอยู่ไม่สะดุ้ง',
+    great: { th: 'นักรบอาวุธหนัก', hp: 1.25, move: 4.4, projPoise: true, projDef: 0.45, atkArmor: true, trait: 'เลือดมากที่สุด ไม่สะดุ้งจากลูกธนูและลูกเวทธรรมดา กระสุนเจ็บน้อยลง 45% ง้างท่าหนักอยู่ไม่สะดุ้ง',
       sk: { id: 'charge', th: 'พุ่งทะลวง', desc: 'วิ่งชนไปข้างหน้าสูงสุด 9 เมตร ไม่สะดุ้งและรับดาเมจลดลง ชนแล้วเป้ากระเด็นมึน', cd: 7, power: 1.3, ai: [3, 8.5] } },
     ranged: { th: 'พลธนู', hp: 0.85, move: 4.6, projDef: 0, walk: 0.55, trait: 'เดินไปยิงไปได้ ระยะยิงไกล แต่เลือดน้อยและลูกธนูหลบได้',
       sk: { id: 'leapshot', th: 'กระโดดถอยยิง', desc: 'ตีลังกาถอยหลัง 5 เมตร ยิงธนูเถาวัลย์ เป้าเดินช้าลง 1.5 วินาที', cd: 7, power: 1.1, ai: [0, 3.3] } },
@@ -3515,8 +3515,10 @@ const Battle = (() => {
     if (dst.isPlayer && dmg > dst.maxHp * 0.06) Engine.flash('#ff2e63', 0.18);
     tmp.subVectors(dst.pos, src.pos).setY(0); if (tmp.lengthSq() < 1e-4) tmp.set(0, 0, 1); tmp.normalize();
     if (!blocked) {
-      dst.kb.addScaledVector(tmp, (o.kb || (o.heavy ? 7 : 2.4)) * (dst.kbMul != null ? dst.kbMul : 1));
-      if (dst.armor <= 0 && dst.state !== 'ult' && dst.state !== 'skill' && !o.noReact) hitReact(dst, o.heavy);
+      dst.kb.addScaledVector(tmp, (o.kb || (o.heavy ? 7 : 2.4)) * (dst.kbMul != null ? dst.kbMul : 1) * (o.proj && !o.heavy && dst.cls && dst.cls.projPoise ? 0.35 : 1));
+      // สายประชิดไม่สะดุ้งจากลูกธนู/ลูกเวทธรรมดา (ลูกใหญ่ยังสะดุ้ง) จึงเดินฝ่ากระสุนเข้าไปได้
+      const poise = o.proj && !o.heavy && dst.cls && dst.cls.projPoise;
+      if (dst.armor <= 0 && dst.state !== 'ult' && dst.state !== 'skill' && !o.noReact && !poise) hitReact(dst, o.heavy);
       dst.hero.setExpr(o.heavy ? 'Surprised' : 'Angry', 0.8); dst.exprT = 0.6;
     } else dst.kb.addScaledVector(tmp, (o.kb ? o.kb * 0.3 : 1.2) * (dst.kbMul != null ? dst.kbMul : 1));
     S.dealt[src.team] = (S.dealt[src.team] || 0) + dmg;
