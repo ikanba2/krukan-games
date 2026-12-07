@@ -1,5 +1,5 @@
 /* Techno Arena · KruKan.in.th · สร้างด้วย tools/arena/build.py */
-const Catalog = {"version":2,"note":"แหล่งข้อมูลเดียวของไอเทม ราคา สกิล และสูตรแต้ม ใช้ทั้งเกม (build.py ฝังลงหน้าเว็บ) และเซิร์ฟเวอร์ (build.py เขียน Catalog.gs)","xp":{"perCourse":1000,"chapter":{"prac":40,"battle":30,"pre":10,"postPass":30,"postScore":20,"workGraded":50,"workPending":20},"final":150,"postPassAt":60},"level":{"div":25,"max":60},"duel":{"start":1000,"k":28,"perDay":10,"tpWin":12,"tpLose":4,"weekWin":3,"weekLose":1},"leagues":[{"id":"bronze","name":"Bronze","th":"บรอนซ์","min":0,"color":"#d08a52"},{"id":"silver","name":"Silver","th":"ซิลเวอร์","min":1050,"color":"#c8d4e6"},{"id":"gold","name":"Gold","th":"โกลด์","min":1150,"color":"#ffd34f"},{"id":"platinum","name":"Platinum","th":"แพลทินัม","min":1250,"color":"#5ef2d6"},{"id":"diamond","name":"Diamond","th":"ไดมอนด์","min":1350,"color":"#7fb4ff"},{"id":"legend","name":"Legend","th":"ตำนาน","min":1450,"color":"#ff5cc8"}],"slots":[{"id":"base","th":"ร่างและใบหน้า"},{"id":"hair","th":"ทรงผม"},{"id":"top","th":"เสื้อ/ชุด"},{"id":"bottom","th":"ท่อนล่าง"},{"id":"shoes","th":"รองเท้า"},{"id":"acc","th":"เครื่องประดับคอ"}],"partPrice":{"base":300,"hair":80,"top":120,"bottom":90,"shoes":60,"acc":50},"weapons":[{"id":"Dagger","th":"มีดสั้นไบต์","hand":"main","style":"blade","price":0,"atk":0.95,"spd":1.15,"range":1.9},{"id":"Bow_Wooden","th":"ธนูไม้สัญญาณ","hand":"both","style":"ranged","price":0,"atk":0.9,"spd":1.0,"range":9},{"id":"Orb_Data","th":"คทาข้อมูล","hand":"both","style":"magic","price":0,"atk":0.92,"spd":1.0,"range":8,"code":true},{"id":"Axe_Small","th":"ขวานพิกเซล","hand":"main","style":"blade","price":120,"atk":1.05,"spd":1.0,"range":2.0},{"id":"Dagger_2","th":"มีดทองคำ","hand":"main","style":"blade","price":140,"atk":1.02,"spd":1.2,"range":1.9},{"id":"Hammer_Small","th":"ค้อนดีบัก","hand":"main","style":"blade","price":150,"atk":1.12,"spd":0.92,"range":2.0},{"id":"Axe","th":"ขวานศึกเซิร์ฟเวอร์","hand":"main","style":"blade","price":200,"atk":1.19,"spd":0.9,"range":2.2},{"id":"Bow_Wooden2","th":"ธนูพรานแบนด์วิดท์","hand":"both","style":"ranged","price":120,"atk":0.98,"spd":1.05,"range":9.5},{"id":"Staff_Crystal","th":"คทาคริสตัลควอนตัม","hand":"both","style":"magic","price":180,"atk":1.03,"spd":0.95,"range":9,"code":true},{"id":"Claymore","th":"ดาบใหญ่ไบนารี","hand":"both","style":"great","price":220,"atk":1.35,"spd":0.8,"range":2.7},{"id":"Bow_Golden","th":"ธนูทองเฟิร์มแวร์","hand":"both","style":"ranged","price":240,"atk":1.1,"spd":1.05,"range":10},{"id":"Axe_Double","th":"ขวานคู่โอเวอร์คล็อก","hand":"both","style":"great","price":260,"atk":1.48,"spd":0.76,"range":2.6},{"id":"Hammer_Double","th":"ค้อนยักษ์คอมไพล์","hand":"both","style":"great","price":280,"atk":1.54,"spd":0.72,"range":2.6},{"id":"Staff_Nova","th":"คทาโนวาซูเปอร์โนวา","hand":"both","style":"magic","price":300,"atk":1.07,"spd":0.95,"range":10,"code":true},{"id":"Bow_Evil","th":"ธนูไวรัสสีเลือด","hand":"both","style":"ranged","price":300,"atk":1.2,"spd":1.0,"range":10},{"id":"Scythe","th":"เคียวคอมไพเลอร์","hand":"both","style":"great","price":320,"atk":1.38,"spd":0.85,"range":2.9}],"offhands":[{"id":"none","th":"มือว่าง","price":0,"def":0,"block":false},{"id":"Shield_Round","th":"โล่กลมพิทักษ์","price":0,"def":0.1,"block":true},{"id":"Shield_Round_2","th":"โล่กลมขาวไฟร์วอลล์","price":140,"def":0.13,"block":true},{"id":"Shield_Heater","th":"โล่หยดน้ำแอนตี้ไวรัส","price":160,"def":0.16,"block":true},{"id":"Shield_Heater_2","th":"โล่เหล็กเข้ารหัส","price":180,"def":0.18,"block":true},{"id":"Shield_Celtic_Golden","th":"โล่ทองเคลติก","price":260,"def":0.22,"block":true},{"id":"Dagger_Off","th":"มีดมือรอง","mesh":"Dagger","price":150,"atk":0.1,"def":0,"block":false,"dual":true},{"id":"Orb_Off","th":"ลูกแก้วเสริมพลัง","code":true,"price":160,"atk":0.06,"def":0.06,"block":false}],"forge":{"max":5,"price":[80,140,220,320,450],"atk":0.05,"names":["มาตรฐาน","นีออน","พลาสมา","ทองคำ","ควอนตัม","ตำนาน"],"glow":["#9fb3c8","#38e8ff","#7b6cff","#ffd34f","#ff4fd8","#ffffff"]},"dyes":[{"id":"none","th":"สีเดิม","hex":"","price":0},{"id":"cyan","th":"ฟ้านีออน","hex":"#29d9ff","price":40},{"id":"pink","th":"ชมพูไรเดอร์","hex":"#ff3fa4","price":40},{"id":"violet","th":"ม่วงจักรวาล","hex":"#8b5cff","price":40},{"id":"lime","th":"เขียวไบต์","hex":"#7dff5a","price":40},{"id":"amber","th":"ส้มอำพัน","hex":"#ffab2e","price":40},{"id":"crimson","th":"แดงเพลิง","hex":"#ff3b4e","price":40},{"id":"ice","th":"ขาวน้ำแข็ง","hex":"#dff6ff","price":50},{"id":"night","th":"ดำราตรี","hex":"#2a2f45","price":50},{"id":"teal","th":"เขียวทะเล","hex":"#19c9a6","price":40},{"id":"sky","th":"น้ำเงินฟ้า","hex":"#3d7bff","price":40},{"id":"rose","th":"ทองชมพู","hex":"#ffb3c8","price":50}],"finishes":[{"id":"matte","th":"การ์ตูนมาตรฐาน","price":0},{"id":"chrome","th":"โครเมียม","price":160},{"id":"gold","th":"ทองคำ","price":260},{"id":"holo","th":"โฮโลแกรม","price":320},{"id":"obsidian","th":"หินออบซิเดียน","price":300},{"id":"crystal","th":"คริสตัล","price":380}],"auras":[{"id":"none","th":"ไม่มี","price":0},{"id":"frost","th":"เกล็ดน้ำแข็ง","color":"#9fe8ff","price":150},{"id":"flame","th":"เปลวเพลิง","color":"#ff7a2e","price":150},{"id":"volt","th":"สายฟ้า","color":"#fff06a","price":170},{"id":"leaf","th":"ใบไม้ผลิ","color":"#7dff8a","price":150},{"id":"void","th":"ความว่างเปล่า","color":"#b26bff","price":220},{"id":"star","th":"ฝุ่นดาว","color":"#ffe9a8","price":260}],"trails":[{"id":"cyan","th":"ฟ้า","color":"#38e8ff","price":0},{"id":"pink","th":"ชมพู","color":"#ff4fb8","price":60},{"id":"gold","th":"ทอง","color":"#ffd34f","price":60},{"id":"green","th":"เขียว","color":"#6dff8e","price":60},{"id":"violet","th":"ม่วง","color":"#a77bff","price":60},{"id":"white","th":"ขาวแสง","color":"#ffffff","price":90}],"families":[{"id":"CS","th":"วิทยาการคำนวณ","match":["วิทยาการคำนวณ","CS-"],"color":"#38e8ff","icon":"</>"},{"id":"DT","th":"ออกแบบและเทคโนโลยี","match":["ออกแบบ","DT-"],"color":"#ffab2e","icon":"DT"},{"id":"IT","th":"เทคโนโลยีสารสนเทศ","match":["สารสนเทศ","โปรแกรม","เว็บ","โครงงาน","IT-"],"color":"#6dff8e","icon":"IT"},{"id":"MATH","th":"คณิตศาสตร์","match":["คณิต","MATH"],"color":"#ff4fb8","icon":"Σ"},{"id":"GEN","th":"วิชาอื่น","match":[],"color":"#a77bff","icon":"★"}],"skills":[{"id":"loop_strike","family":"CS","th":"Loop Strike","desc":"พุ่งฟันวนซ้ำ 3 รอบ เหมือนลูปที่ทำงานซ้ำ","unlock":150,"cd":9,"kind":"dash3","power":0.75},{"id":"if_shield","family":"CS","th":"If Shield","desc":"ถ้าโดนโจมตีภายใน 3 วินาที สะท้อนความเสียหายกลับ","unlock":500,"cd":13,"kind":"reflect","power":1.2},{"id":"maker_turret","family":"DT","th":"Maker Turret","desc":"สร้างป้อมยิงอัตโนมัติ 7 วินาที","unlock":150,"cd":14,"kind":"turret","power":0.35},{"id":"proto_wall","family":"DT","th":"Prototype Wall","desc":"ตั้งกำแพงต้นแบบกันกระสุนและดันศัตรูออก","unlock":500,"cd":12,"kind":"wall","power":0.4},{"id":"firewall","family":"IT","th":"Firewall","desc":"วงไฟร์วอลล์เผาผู้บุกรุกรอบตัว","unlock":150,"cd":11,"kind":"ring","power":0.22},{"id":"packet_storm","family":"IT","th":"Packet Storm","desc":"ยิงแพ็กเก็ตข้อมูลติดตามเป้า 6 ลูก","unlock":500,"cd":12,"kind":"homing","power":0.38},{"id":"vector_lance","family":"MATH","th":"Vector Lance","desc":"ลำแสงเวกเตอร์พุ่งตรงทะลุทุกอย่าง","unlock":150,"cd":10,"kind":"beam","power":1.5},{"id":"prime_crit","family":"MATH","th":"Prime Crit","desc":"3 การโจมตีถัดไปติดคริติคอลแน่นอน","unlock":500,"cd":14,"kind":"crit3","power":1.0},{"id":"nova","family":"GEN","th":"Nova Burst","desc":"ระเบิดพลังรอบตัว ผลักศัตรูกระเด็น","unlock":150,"cd":10,"kind":"nova","power":1.1},{"id":"recover","family":"GEN","th":"Recover","desc":"ฟื้นพลังชีวิต 18%","unlock":500,"cd":16,"kind":"heal","power":0.18}],"ults":{"blade":{"th":"Rider Finisher","desc":"กระโดดฟันลงพื้นเกิดคลื่นกระแทก"},"great":{"th":"Quake Breaker","desc":"ทุบพื้นแตก ศัตรูรอบตัวลอยขึ้น"},"magic":{"th":"Meteor Code","desc":"เรียกอุกกาบาตข้อมูลถล่ม 5 ลูก"},"ranged":{"th":"Arrow Rain","desc":"ห่าธนูแสงตกลงรอบเป้าหมาย"},"dual":{"th":"Phantom Dance","desc":"หายตัวฟันรอบเป้า 6 ครั้ง"}},"names":{"bad":["ควย","เหี้ย","สัส","มึง","กู","ส้นตีน","หี","แตด","fuck","shit","bitch"]},"chars":[{"id":"shibu","th":"ชิบุ","en":"Shibu","male":false,"parts":["base","hair","top","bottom","shoes","acc"],"note":"เสื้อนักเรียนเท่ ๆ กับกระโปรงพลีต"},{"id":"shino","th":"ชิโนะ","en":"Shino","male":false,"parts":["base","hair","top","bottom","shoes","acc"],"note":"ผมยาวมัดสูง พร้อมลุยทุกด่าน"},{"id":"vita","th":"วีต้า","en":"Vita","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"ชุดกระโปรงยาวสายเวท"},{"id":"vivi","th":"วีวี่","en":"Vivi","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"เดรสสดใส ผมทวินเทล"},{"id":"rubin","th":"รูบิน","en":"Rubin","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"สง่างามสายอัศวินหญิง"},{"id":"dshibu","th":"ชิบุดาร์ก","en":"Dark Shibu","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"โหมดมืดของชิบุ"},{"id":"hairf","th":"ฮานะ","en":"Hana","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"ผมสั้นคล่องแคล่ว"},{"id":"fumiriya","th":"ฟุมิริยะ","en":"Fumiriya","male":true,"parts":["base","hair","top","bottom","shoes","acc"],"note":"หนุ่มนักเรียนสายบู๊"},{"id":"hairm","th":"เคนตะ","en":"Kenta","male":true,"parts":["base","hair","top","bottom","shoes"],"note":"หนุ่มเสื้อฮู้ดสายเทค"}],"dyeSlots":["hair","top","bottom","shoes","acc"]};
+const Catalog = {"version":2,"note":"แหล่งข้อมูลเดียวของไอเทม ราคา สกิล และสูตรแต้ม ใช้ทั้งเกม (build.py ฝังลงหน้าเว็บ) และเซิร์ฟเวอร์ (build.py เขียน Catalog.gs)","xp":{"perCourse":1000,"chapter":{"prac":40,"battle":30,"pre":10,"postPass":30,"postScore":20,"workGraded":50,"workPending":20},"final":150,"postPassAt":60},"level":{"div":25,"max":60},"duel":{"start":1000,"k":28,"perDay":10,"tpWin":12,"tpLose":4,"weekWin":3,"weekLose":1},"leagues":[{"id":"bronze","name":"Bronze","th":"บรอนซ์","min":0,"color":"#d08a52"},{"id":"silver","name":"Silver","th":"ซิลเวอร์","min":1050,"color":"#c8d4e6"},{"id":"gold","name":"Gold","th":"โกลด์","min":1150,"color":"#ffd34f"},{"id":"platinum","name":"Platinum","th":"แพลทินัม","min":1250,"color":"#5ef2d6"},{"id":"diamond","name":"Diamond","th":"ไดมอนด์","min":1350,"color":"#7fb4ff"},{"id":"legend","name":"Legend","th":"ตำนาน","min":1450,"color":"#ff5cc8"}],"slots":[{"id":"base","th":"ร่างและใบหน้า"},{"id":"hair","th":"ทรงผม"},{"id":"top","th":"เสื้อ/ชุด"},{"id":"bottom","th":"ท่อนล่าง"},{"id":"shoes","th":"รองเท้า"},{"id":"acc","th":"เครื่องประดับคอ"}],"partPrice":{"base":300,"hair":80,"top":120,"bottom":90,"shoes":60,"acc":50},"weapons":[{"id":"Dagger","th":"มีดสั้นไบต์","hand":"main","style":"blade","price":0,"atk":0.95,"spd":1.15,"range":1.9},{"id":"Bow_Wooden","th":"ธนูไม้สัญญาณ","hand":"both","style":"ranged","price":0,"atk":0.9,"spd":1.0,"range":9},{"id":"Orb_Data","th":"คทาข้อมูล","hand":"both","style":"magic","price":0,"atk":0.92,"spd":1.0,"range":8,"code":true},{"id":"Axe_Small","th":"ขวานพิกเซล","hand":"main","style":"blade","price":120,"atk":1.05,"spd":1.0,"range":2.0},{"id":"Dagger_2","th":"มีดทองคำ","hand":"main","style":"blade","price":140,"atk":1.02,"spd":1.2,"range":1.9},{"id":"Hammer_Small","th":"ค้อนดีบัก","hand":"main","style":"blade","price":150,"atk":1.12,"spd":0.92,"range":2.0},{"id":"Axe","th":"ขวานศึกเซิร์ฟเวอร์","hand":"main","style":"blade","price":200,"atk":1.19,"spd":0.9,"range":2.2},{"id":"Bow_Wooden2","th":"ธนูพรานแบนด์วิดท์","hand":"both","style":"ranged","price":120,"atk":0.98,"spd":1.05,"range":9.5},{"id":"Staff_Crystal","th":"คทาคริสตัลควอนตัม","hand":"both","style":"magic","price":180,"atk":1.03,"spd":0.95,"range":9,"code":true},{"id":"Claymore","th":"ดาบใหญ่ไบนารี","hand":"both","style":"great","price":220,"atk":1.35,"spd":0.8,"range":2.7},{"id":"Bow_Golden","th":"ธนูทองเฟิร์มแวร์","hand":"both","style":"ranged","price":240,"atk":1.1,"spd":1.05,"range":10},{"id":"Axe_Double","th":"ขวานคู่โอเวอร์คล็อก","hand":"both","style":"great","price":260,"atk":1.48,"spd":0.76,"range":2.6},{"id":"Hammer_Double","th":"ค้อนยักษ์คอมไพล์","hand":"both","style":"great","price":280,"atk":1.54,"spd":0.72,"range":2.6},{"id":"Staff_Nova","th":"คทาโนวาซูเปอร์โนวา","hand":"both","style":"magic","price":300,"atk":1.07,"spd":0.95,"range":10,"code":true},{"id":"Bow_Evil","th":"ธนูไวรัสสีเลือด","hand":"both","style":"ranged","price":300,"atk":1.2,"spd":1.0,"range":10},{"id":"Scythe","th":"เคียวคอมไพเลอร์","hand":"both","style":"great","price":320,"atk":1.38,"spd":0.85,"range":2.9}],"offhands":[{"id":"none","th":"มือว่าง","price":0,"def":0,"block":false},{"id":"Shield_Round","th":"โล่กลมพิทักษ์","price":0,"def":0.1,"block":true},{"id":"Shield_Round_2","th":"โล่กลมขาวไฟร์วอลล์","price":140,"def":0.13,"block":true},{"id":"Shield_Heater","th":"โล่หยดน้ำแอนตี้ไวรัส","price":160,"def":0.16,"block":true},{"id":"Shield_Heater_2","th":"โล่เหล็กเข้ารหัส","price":180,"def":0.18,"block":true},{"id":"Shield_Celtic_Golden","th":"โล่ทองเคลติก","price":260,"def":0.22,"block":true},{"id":"Dagger_Off","th":"มีดมือรอง","mesh":"Dagger","price":150,"atk":0.1,"def":0,"block":false,"dual":true},{"id":"Orb_Off","th":"ลูกแก้วเสริมพลัง","code":true,"price":160,"atk":0.06,"def":0.06,"block":false}],"forge":{"max":5,"price":[80,140,220,320,450],"atk":0.05,"names":["มาตรฐาน","นีออน","พลาสมา","ทองคำ","ควอนตัม","ตำนาน"],"glow":["#9fb3c8","#38e8ff","#7b6cff","#ffd34f","#ff4fd8","#ffffff"]},"dyes":[{"id":"none","th":"สีเดิม","hex":"","price":0},{"id":"cyan","th":"ฟ้านีออน","hex":"#29d9ff","price":40},{"id":"pink","th":"ชมพูไรเดอร์","hex":"#ff3fa4","price":40},{"id":"violet","th":"ม่วงจักรวาล","hex":"#8b5cff","price":40},{"id":"lime","th":"เขียวไบต์","hex":"#7dff5a","price":40},{"id":"amber","th":"ส้มอำพัน","hex":"#ffab2e","price":40},{"id":"crimson","th":"แดงเพลิง","hex":"#ff3b4e","price":40},{"id":"ice","th":"ขาวน้ำแข็ง","hex":"#dff6ff","price":50},{"id":"night","th":"ดำราตรี","hex":"#2a2f45","price":50},{"id":"teal","th":"เขียวทะเล","hex":"#19c9a6","price":40},{"id":"sky","th":"น้ำเงินฟ้า","hex":"#3d7bff","price":40},{"id":"rose","th":"ทองชมพู","hex":"#ffb3c8","price":50}],"finishes":[{"id":"matte","th":"การ์ตูนมาตรฐาน","price":0},{"id":"chrome","th":"โครเมียม","price":160},{"id":"gold","th":"ทองคำ","price":260},{"id":"holo","th":"โฮโลแกรม","price":320},{"id":"obsidian","th":"หินออบซิเดียน","price":300},{"id":"crystal","th":"คริสตัล","price":380}],"auras":[{"id":"none","th":"ไม่มี","price":0},{"id":"frost","th":"เกล็ดน้ำแข็ง","color":"#9fe8ff","price":150},{"id":"flame","th":"เปลวเพลิง","color":"#ff7a2e","price":150},{"id":"volt","th":"สายฟ้า","color":"#fff06a","price":170},{"id":"leaf","th":"ใบไม้ผลิ","color":"#7dff8a","price":150},{"id":"void","th":"ความว่างเปล่า","color":"#b26bff","price":220},{"id":"star","th":"ฝุ่นดาว","color":"#ffe9a8","price":260}],"trails":[{"id":"cyan","th":"ฟ้า","color":"#38e8ff","price":0},{"id":"pink","th":"ชมพู","color":"#ff4fb8","price":60},{"id":"gold","th":"ทอง","color":"#ffd34f","price":60},{"id":"green","th":"เขียว","color":"#6dff8e","price":60},{"id":"violet","th":"ม่วง","color":"#a77bff","price":60},{"id":"white","th":"ขาวแสง","color":"#ffffff","price":90}],"families":[{"id":"CS","th":"วิทยาการคำนวณ","match":["วิทยาการคำนวณ","CS-"],"color":"#38e8ff","icon":"</>"},{"id":"DT","th":"ออกแบบและเทคโนโลยี","match":["ออกแบบ","DT-"],"color":"#ffab2e","icon":"DT"},{"id":"IT","th":"เทคโนโลยีสารสนเทศ","match":["สารสนเทศ","โปรแกรม","เว็บ","โครงงาน","IT-"],"color":"#6dff8e","icon":"IT"},{"id":"MATH","th":"คณิตศาสตร์","match":["คณิต","MATH"],"color":"#ff4fb8","icon":"Σ"},{"id":"GEN","th":"วิชาอื่น","match":[],"color":"#a77bff","icon":"★"}],"skills":[{"id":"loop_strike","family":"CS","th":"Loop Strike","desc":"พุ่งฟันวนซ้ำ 3 รอบ เหมือนลูปที่ทำงานซ้ำ","unlock":150,"cd":9,"kind":"dash3","power":0.75},{"id":"if_shield","family":"CS","th":"If Shield","desc":"ถ้าโดนโจมตีภายใน 3 วินาที สะท้อนความเสียหายกลับ","unlock":500,"cd":13,"kind":"reflect","power":1.2},{"id":"maker_turret","family":"DT","th":"Maker Turret","desc":"สร้างป้อมยิงอัตโนมัติ 7 วินาที","unlock":150,"cd":14,"kind":"turret","power":0.35},{"id":"proto_wall","family":"DT","th":"Prototype Wall","desc":"ตั้งกำแพงต้นแบบกันกระสุนและดันศัตรูออก","unlock":500,"cd":12,"kind":"wall","power":0.4},{"id":"firewall","family":"IT","th":"Firewall","desc":"วงไฟร์วอลล์เผาผู้บุกรุกรอบตัว","unlock":150,"cd":11,"kind":"ring","power":0.22},{"id":"packet_storm","family":"IT","th":"Packet Storm","desc":"ยิงแพ็กเก็ตข้อมูลติดตามเป้า 6 ลูก","unlock":500,"cd":12,"kind":"homing","power":0.38},{"id":"vector_lance","family":"MATH","th":"Vector Lance","desc":"ลำแสงเวกเตอร์พุ่งตรงทะลุทุกอย่าง","unlock":150,"cd":10,"kind":"beam","power":1.5},{"id":"prime_crit","family":"MATH","th":"Prime Crit","desc":"3 การโจมตีถัดไปติดคริติคอลแน่นอน","unlock":500,"cd":14,"kind":"crit3","power":1.0},{"id":"nova","family":"GEN","th":"Nova Burst","desc":"ระเบิดพลังรอบตัว ผลักศัตรูกระเด็น","unlock":150,"cd":10,"kind":"nova","power":1.1},{"id":"recover","family":"GEN","th":"Recover","desc":"ฟื้นพลังชีวิต 18%","unlock":500,"cd":16,"kind":"heal","power":0.18}],"ults":{"blade":{"th":"Rider Finisher","desc":"กระโดดฟันลงพื้นเกิดคลื่นกระแทก"},"great":{"th":"Quake Breaker","desc":"ทุบพื้นแตก ศัตรูรอบตัวลอยขึ้น"},"magic":{"th":"Meteor Code","desc":"เรียกอุกกาบาตข้อมูลถล่ม 5 ลูก"},"ranged":{"th":"Arrow Rain","desc":"ห่าธนูแสงตกลงรอบเป้าหมาย"},"dual":{"th":"Phantom Dance","desc":"หายตัวฟันรอบเป้า 6 ครั้ง"}},"names":{"bad":["ควย","เหี้ย","สัส","มึง","กู","ส้นตีน","หี","แตด","fuck","shit","bitch"]},"chars":[{"id":"shibu","th":"ชิบุ","en":"Shibu","male":false,"parts":["base","hair","top","bottom","shoes","acc"],"note":"เสื้อนักเรียนเท่ ๆ กับกระโปรงพลีต"},{"id":"shino","th":"ชิโนะ","en":"Shino","male":false,"parts":["base","hair","top","bottom","shoes","acc"],"note":"ผมยาวมัดสูง พร้อมลุยทุกด่าน"},{"id":"vita","th":"วีต้า","en":"Vita","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"ชุดกระโปรงยาวสายเวท"},{"id":"vivi","th":"วีวี่","en":"Vivi","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"เดรสสดใส ผมทวินเทล"},{"id":"rubin","th":"รูบิน","en":"Rubin","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"สง่างามสายอัศวินหญิง"},{"id":"dshibu","th":"ชิบุดาร์ก","en":"Dark Shibu","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"โหมดมืดของชิบุ"},{"id":"hairf","th":"ฮานะ","en":"Hana","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"ผมสั้นคล่องแคล่ว"},{"id":"fumiriya","th":"ฟุมิริยะ","en":"Fumiriya","male":true,"parts":["base","hair","top","bottom","shoes","acc"],"note":"หนุ่มนักเรียนสายบู๊"},{"id":"hairm","th":"เคนตะ","en":"Kenta","male":true,"parts":["base","hair","top","bottom","shoes"],"note":"หนุ่มเสื้อฮู้ดสายเทค"}],"dyeSlots":["hair","top","bottom","shoes","acc"],"starter":[{"code":"CS-M1","title":"วิทยาการคำนวณ","family":"CS","xp":420},{"code":"DT-M1","title":"การออกแบบฯ","family":"DT","xp":260},{"code":"IT-M1-1","title":"คอมพิวเตอร์ซอฟต์แวร์","family":"IT","xp":180},{"code":"MATH-M2-ADD","title":"คณิตศาสตร์เพิ่มเติม","family":"MATH","xp":140}]};
 const ArenaCfg = {"url": "https://script.google.com/macros/s/AKfycbzc0MyPQ_eiHeQAs_jV6373tYxpou37iRrisu9VRALQdSFkpoa_UTkZMOD4ug-bGxqK8Q/exec"};
 /* ---- 10-engine.js ---- */
 /* ===== Engine: ตัววาด 3D + แสงเรือง (bloom) + โทนสีภาพยนตร์ + มุมมืด + ภาพสั่นตอนโดนตี =====
@@ -3455,9 +3455,36 @@ const Api = (() => {
     return j.data;
   }
   A.call = call;
-  A.setToken = (t) => { token = t; try { t ? sessionStorage.setItem('arena_tok', t) : sessionStorage.removeItem('arena_tok'); } catch (e) { } };
+  A.setToken = (t) => { token = t; if (t) A.setMember(null, false, true); try { t ? sessionStorage.setItem('arena_tok', t) : sessionStorage.removeItem('arena_tok'); } catch (e) { } };
   A.restore = () => { try { token = sessionStorage.getItem('arena_tok'); } catch (e) { } return token; };
-  A.logout = () => { A.setToken(null); A.guest = false; A.teacherPlay = false; };
+  A.logout = () => { A.setToken(null); A.setMember(null); A.guest = false; A.teacherPlay = false; };
+
+  /* ---------- สมาชิกภายนอก (คนนอกโรงเรียนสมัครเอง) ----------
+     เครื่องเก็บเฉพาะโทเค็นที่มีวันหมดอายุจากเซิร์ฟเวอร์ ไม่เก็บรหัสผ่าน
+     เลือก "จำฉันไว้" = เก็บใน localStorage (อยู่ได้ 30 วัน) ไม่เลือก = sessionStorage (ปิดแท็บแล้วหาย) */
+  A.member = false;
+  const MK = 'arena_mtok';
+  const tokExp = (t) => { const m = /^m1\.[a-z0-9]+\.\d+\.(\d+)\.[a-f0-9]+$/.exec(t || ''); return m ? +m[1] : 0; };
+  // keepToken: เปลี่ยนไปใช้บัญชีอื่น (นักเรียน/ครู) ล้างแค่โทเค็นสมาชิก ไม่แตะโทเค็นที่เพิ่งตั้ง
+  A.setMember = (t, remember, keepToken) => {
+    try { localStorage.removeItem(MK); sessionStorage.removeItem(MK); if (t) (remember ? localStorage : sessionStorage).setItem(MK, t); } catch (e) { }
+    if (t) { token = t; A.guest = false; A.teacherPlay = false; } else if (A.member && !keepToken) token = null;
+    A.member = !!t;
+  };
+  A.remembered = () => { try { return !!localStorage.getItem(MK); } catch (e) { return false; } };
+  /* เปิดเกมใหม่: ใช้โทเค็นที่ยังไม่หมดอายุ (หมดแล้วลบทิ้ง) */
+  A.memberRestore = () => {
+    let t = null; try { t = sessionStorage.getItem(MK) || localStorage.getItem(MK); } catch (e) { }
+    if (t && tokExp(t) > Date.now() + 60000) { token = t; A.member = true; return true; }
+    if (t) A.setMember(null);
+    return false;
+  };
+  // ต่อเซิร์ฟเวอร์ไม่ได้ตอนเปิดเกม: ปล่อยโทเค็นไว้ในเครื่อง (ครั้งหน้าเข้าได้ต่อ) แต่หน้านี้ไม่ใช้
+  A.memberPause = () => { token = null; A.member = false; };
+  /* ข้อมูลโหมดทดลองเล่นในเครื่อง (ย้ายเข้าบัญชีตอนสมัครได้) มีเฉพาะเมื่อเคยสร้างฮีโร่แล้ว */
+  const GK = 'techno_arena_guest_v2';
+  A.guestData = () => { try { const g = JSON.parse(localStorage.getItem(GK) || 'null'); return g && g.starter ? g : null; } catch (e) { return null; } };
+  A.clearGuest = () => { try { localStorage.removeItem(GK); } catch (e) { } };
   A.raidState = async (id) => {
     const r = await fetch(URL_ + (URL_.includes('?') ? '&' : '?') + 'fn=raidState&id=' + encodeURIComponent(id));
     const j = await r.json(); if (!j.ok) throw new Error(j.error); return j.data;
@@ -3476,12 +3503,11 @@ const Api = (() => {
       if (!s) { s = { heroName: A.teacherPlay ? 'ครูเทคโน' : 'ผู้มาเยือน', look: null, skills: [], owned: { part: [] }, forge: {}, spent: 0, bonus: 0, rating: 1000, wins: 0, losses: 0, starter: null, weekPts: 0 }; save(s); }
       return s;
     }
-    const DEMO_XP = { 'CS-M1': 420, 'DT-M1': 260, 'IT-M1-1': 180, 'MATH-M2-ADD': 140 };
-    // ครู: ทุกกลุ่มวิชาเกิน 500 XP เพื่อปลดล็อกสกิลครบทุกตัว
-    const TEACHER_XP = { 'CS-M1': 600, 'DT-M1': 600, 'IT-M1-1': 600, 'MATH-M2-ADD': 600 };
+    /* XP ตัวอย่าง: ชุดเดียวกับ XP เริ่มต้นของสมาชิก (catalog.json "starter" เซิร์ฟเวอร์ใช้ชุดเดียวกัน)
+       ครู: ทุกกลุ่มวิชา 600 XP (เกิน 500) เพื่อปลดล็อกสกิลครบทุกตัว */
     function xp() {
-      const by = {}; let total = 0; const src = A.teacherPlay ? TEACHER_XP : DEMO_XP;
-      Object.keys(src).forEach(code => { const fam = code.split('-')[0] === 'MATH' ? 'MATH' : code.split('-')[0]; by[code] = { title: 'ตัวอย่าง ' + ({ 'CS-M1': 'วิทยาการคำนวณ', 'DT-M1': 'การออกแบบฯ', 'IT-M1-1': 'คอมพิวเตอร์ซอฟต์แวร์', 'MATH-M2-ADD': 'คณิตศาสตร์เพิ่มเติม' }[code] || code), family: fam, xp: src[code], chapters: [] }; total += src[code]; });
+      const by = {}; let total = 0;
+      (Catalog.starter || []).forEach(c => { const v = A.teacherPlay ? 600 : c.xp; by[c.code] = { title: 'ตัวอย่าง ' + c.title, family: c.family, xp: v, chapters: [] }; total += v; });
       return { total, byCourse: by };
     }
     function fullOwned(s) {
@@ -3536,7 +3562,7 @@ const Api = (() => {
       if (fn === 'raidCurrent') return null;
       fail('ฟังก์ชันนี้ใช้ได้เมื่อเข้าสู่ระบบด้วยบัญชีนักเรียน');
     };
-    L.reset = () => { try { localStorage.removeItem(KEY); } catch (e) { } };
+    L.reset = () => { try { localStorage.removeItem(KEY()); } catch (e) { } };
     return L;
   })();
   A.resetGuest = () => Local.reset();
@@ -6461,24 +6487,85 @@ const UI = (() => {
     ranged: svg('<path d="M7 3c8 4 8 14 0 18"/><path d="M7 3v18"/><path d="M3 12h17"/><path d="M17 9l3 3-3 3"/>'),
     magic: svg('<path d="M5 21l9-12"/><circle cx="16.5" cy="6.5" r="3"/><path d="M21 2.5l-1 1M22 7h-1.5M17 1.5V3"/>')
   };
+  ICON.user = svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5"/>');
   /* มือถือแนวนอน: จอเตี้ย (สูงไม่เกิน 560) และกว้างกว่าสูง › ใช้แผงด้านข้างแทนแผงล่าง ไม่งั้นแผงล่างเหลือที่ให้เลือกของแค่ไม่กี่สิบพิกเซล */
   U.short = () => innerHeight <= 560 && innerWidth > innerHeight;
   U.sideLayout = () => innerWidth > 760 || U.short();
   U.portrait = (id) => `<img class="pt" src="assets/portraits/${id}.webp" alt="" onerror="this.style.visibility='hidden'">`;
 
   /* ---------- เข้าสู่ระบบ ---------- */
-  U.login = function (cfgIn, onStudent, onTeacher, onGuest) {
+  U.login = function (cfgIn, onStudent, onTeacher, onGuest, onMember) {
     U.clear();
     const el = U.mount(`<div class="scr dim"><div class="panel login">
       <div class="lg-logo"><span>TECHNO</span><b>ARENA</b></div>
       <p class="h-sub">ฮีโร่ของเธอเก่งขึ้นจากคะแนนเรียนทุกวิชา ม.1–3 ดวลกับร่างเงาของเพื่อน ตอบคำถามชาร์จท่าไม้ตาย และร่วมกันล้มบอสทั้งห้อง</p>
-      <div class="tabs"><button data-t="st" class="on">นักเรียน</button><button data-t="tc">ครู</button><button data-t="gu">ทดลองเล่น</button></div>
-      <div class="tb tb-st"></div><div class="tb tb-tc" hidden></div>
-      <div class="tb tb-gu" hidden><p class="h-sub">เล่นได้ทันทีโดยไม่ต้องเข้าสู่ระบบ ข้อมูลเก็บในเครื่องนี้เท่านั้น คะแนนไม่ขึ้นอันดับและไม่นับเป็นคะแนนเรียน</p><button class="btn pk gu-go" style="width:100%">เข้าเล่นแบบทดลอง ›</button></div>
+      <div class="tabs"><button data-t="st" class="on">นักเรียน</button><button data-t="mb">สมาชิก</button><button data-t="gu">ทดลองเล่น</button><button data-t="tc">ครู</button></div>
+      <div class="tb tb-st"></div><div class="tb tb-tc" hidden></div><div class="tb tb-mb" hidden></div>
+      <div class="tb tb-gu" hidden><p class="h-sub">เล่นได้ทันทีโดยไม่ต้องเข้าสู่ระบบ ข้อมูลเก็บในเครื่องนี้เท่านั้น คะแนนไม่ขึ้นอันดับและไม่นับเป็นคะแนนเรียน</p><button class="btn pk gu-go" style="width:100%">เข้าเล่นแบบทดลอง ›</button>
+        <p class="h-sub" style="margin:12px 0 0">อยากเก็บฮีโร่ไว้เล่นต่อได้ทุกเครื่อง <button class="lnk gu-reg">สมัครสมาชิกฟรี ›</button></p></div>
       <div class="err"></div></div></div>`);
     const $ = (s) => el.querySelector(s), err = $('.err');
-    el.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { el.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); el.querySelectorAll('.tb').forEach(t => t.hidden = !t.classList.contains('tb-' + b.dataset.t)); err.textContent = ''; });
+    const showTab = (t) => { el.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); el.querySelectorAll('.tb').forEach(x => x.hidden = !x.classList.contains('tb-' + t)); err.textContent = ''; };
+    el.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.t));
     $('.gu-go').onclick = onGuest;
+    $('.gu-reg').onclick = () => { drawMb('reg'); showTab('mb'); };
+    /* สมาชิกภายนอก: ไม่ต้องรอรายชื่อห้องจากเซิร์ฟเวอร์ · เคยเข้าเป็นสมาชิกในเครื่องนี้ = เปิดแท็บสมาชิกพร้อมชื่อผู้ใช้เดิม */
+    let mbMode = 'in';
+    const lastMember = (() => { try { return localStorage.getItem('arena_mlast') || ''; } catch (e) { return ''; } })();
+    function drawMb(mode) {
+      if (mode) mbMode = mode;
+      const box = $('.tb-mb');
+      if (!Api.online()) { box.innerHTML = '<p class="h-sub">ระบบสมาชิกต้องใช้เซิร์ฟเวอร์ของเกม ตอนนี้ยังไม่เปิด เล่นแบบทดลองได้เลย</p>'; return; }
+      const g = Api.guestData();
+      box.innerHTML = `<div class="seg"><button data-m="in" class="${mbMode === 'in' ? 'on' : ''}">เข้าสู่ระบบสมาชิก</button><button data-m="reg" class="${mbMode === 'reg' ? 'on' : ''}">สมัครสมาชิก</button></div>` + (mbMode === 'in' ? `
+        <p class="h-sub">สำหรับผู้เล่นนอกโรงเรียน ฮีโร่และคะแนนเก็บไว้บนเซิร์ฟเวอร์ เข้าเล่นต่อได้ทุกเครื่อง</p>
+        <div class="lbl">ชื่อผู้ใช้</div><input class="inp tx m-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" value="${esc(lastMember)}">
+        <div class="lbl">รหัสผ่าน</div><input class="inp tx m-pw" type="password" autocomplete="current-password" maxlength="40">
+        <label class="chk"><input type="checkbox" class="m-rem"><span>จำฉันไว้ในเครื่องนี้ 30 วัน (ไม่ควรเลือกถ้าใช้เครื่องร่วมกับคนอื่น)</span></label>
+        <button class="btn pk m-go" style="width:100%;margin-top:10px">เข้าสู่ระบบ ›</button>
+        <p class="h-sub mb-note">ลืมรหัสผ่าน: แจ้งชื่อผู้ใช้กับครูผู้ดูแลเกมทาง<a href="https://www.krukan.in.th/contact" target="_blank" rel="noopener">หน้าติดต่อเรา</a> ครูจะตั้งรหัสชั่วคราวให้ แล้วเธอตั้งรหัสใหม่เองหลังเข้าสู่ระบบ</p>` : `
+        <p class="h-sub">สมัครฟรี สำหรับผู้เล่นนอกโรงเรียน กรอก 6 ช่อง อีเมลไม่บังคับ</p>
+        <div class="lbl">ชื่อผู้ใช้ <small>a-z ตัวเลข _ . ยาว 4 ถึง 20 ตัว ขึ้นต้นด้วยตัวอักษร</small></div><input class="inp tx r-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20">
+        <div class="f2"><div><div class="lbl">รหัสผ่าน <small>6 ตัวขึ้นไป</small></div><input class="inp tx r-pw" type="password" autocomplete="new-password" maxlength="40"></div>
+          <div><div class="lbl">ยืนยันรหัสผ่าน</div><input class="inp tx r-pw2" type="password" autocomplete="new-password" maxlength="40"></div></div>
+        <div class="f2"><div><div class="lbl">ชื่อ</div><input class="inp tx r-first" autocomplete="given-name" maxlength="40"></div>
+          <div><div class="lbl">นามสกุล</div><input class="inp tx r-last" autocomplete="family-name" maxlength="40"></div></div>
+        <div class="lbl">โรงเรียน</div><input class="inp tx r-school" autocomplete="organization" maxlength="80">
+        <div class="lbl">อีเมล (ไม่บังคับ)</div><input class="inp tx r-email" type="email" autocomplete="email" maxlength="80">
+        <div class="pdpa"><b>ข้อมูลที่เก็บและเหตุผล</b> เก็บเฉพาะ 6 ช่องนี้กับข้อมูลการเล่นในเกม เพื่อให้เธอเข้าสู่ระบบ บันทึกฮีโร่และคะแนน และให้ครูผู้ดูแลเกมช่วยตั้งรหัสใหม่เมื่อลืม ผู้เล่นคนอื่นเห็นแค่ชื่อฮีโร่ ไม่เห็นชื่อจริง โรงเรียน หรืออีเมล รหัสผ่านเก็บแบบแฮชที่ถอดกลับไม่ได้ ลบบัญชีและข้อมูลทั้งหมดได้เองทุกเมื่อที่หน้าบัญชีของฉัน ถ้าอายุต่ำกว่า 10 ปี ให้ผู้ปกครองอ่านและกดยินยอม</div>
+        <label class="chk"><input type="checkbox" class="r-ok"><span>อ่านแล้ว และยินยอมให้เก็บข้อมูลตามข้างบน</span></label>
+        ${g ? `<label class="chk"><input type="checkbox" class="r-imp" checked><span>ย้ายฮีโร่ "${esc(g.heroName)}" จากโหมดทดลองเล่นในเครื่องนี้เข้าบัญชีใหม่ (ชุด อาวุธ และแต้มที่หาได้ เรตติ้งเริ่มใหม่)</span></label>` : ''}
+        <label class="chk"><input type="checkbox" class="r-rem"><span>จำฉันไว้ในเครื่องนี้ 30 วัน</span></label>
+        <button class="btn pk r-go" style="width:100%;margin-top:10px">สมัครสมาชิกและเข้าเล่น ›</button>`);
+      box.querySelectorAll('.seg button').forEach(b => b.onclick = () => { err.textContent = ''; drawMb(b.dataset.m); });
+      const v = (c) => { const x = box.querySelector(c); return x ? x.value.trim() : ''; }, ck = (c) => { const x = box.querySelector(c); return !!(x && x.checked); };
+      // ตรวจรหัสแบบแฮชหลายรอบบนเซิร์ฟเวอร์ใช้เวลาราว 3 ถึง 7 วินาที บอกให้รอบนปุ่ม
+      const send = async (btn, f) => {
+        err.textContent = ''; btn.disabled = true; const label = btn.textContent;
+        btn.textContent = f.register ? 'กำลังสมัครสมาชิก รอสักครู่' : 'กำลังตรวจรหัสผ่าน รอสักครู่';
+        try { await onMember(f); } catch (e) { err.textContent = e.message; btn.disabled = false; btn.textContent = label; }
+      };
+      if (mbMode === 'in') {
+        const go = box.querySelector('.m-go'), pw = box.querySelector('.m-pw');
+        const submit = () => {
+          if (!v('.m-user') || !pw.value) { err.textContent = 'กรอกชื่อผู้ใช้และรหัสผ่านก่อน'; return; }
+          send(go, { register: false, args: { username: v('.m-user'), password: pw.value, remember: ck('.m-rem') } });
+        };
+        go.onclick = submit; pw.onkeydown = (e) => { if (e.key === 'Enter') submit(); };
+      } else {
+        const go = box.querySelector('.r-go');
+        go.onclick = () => {
+          const pw = box.querySelector('.r-pw').value;
+          if (!v('.r-user') || !pw || !v('.r-first') || !v('.r-last') || !v('.r-school')) { err.textContent = 'กรอกชื่อผู้ใช้ รหัสผ่าน ชื่อ นามสกุล และโรงเรียนให้ครบ (อีเมลเว้นได้)'; return; }
+          if (pw !== box.querySelector('.r-pw2').value) { err.textContent = 'รหัสผ่านสองช่องไม่ตรงกัน พิมพ์ใหม่อีกครั้ง'; return; }
+          if (!ck('.r-ok')) { err.textContent = 'อ่านข้อความการเก็บข้อมูลแล้วกดยินยอมก่อนสมัคร'; return; }
+          send(go, { register: true, args: { username: v('.r-user'), password: pw, firstName: v('.r-first'), lastName: v('.r-last'), school: v('.r-school'), email: v('.r-email'),
+            consent: true, remember: ck('.r-rem'), guest: g && ck('.r-imp') ? g : null } });
+        };
+      }
+    }
+    drawMb();
+    if (lastMember) showTab('mb');
     /* ยังรอเซิร์ฟเวอร์อยู่: แสดงหน้าเข้าเกมทันที แล้วเติมรายชื่อห้องเมื่อเชื่อมต่อได้ */
     if (cfgIn && typeof cfgIn.then === 'function') {
       const m = 'กำลังเชื่อมต่อเซิร์ฟเวอร์โรงเรียน ครั้งแรกของวันอาจใช้เวลาราว 20 วินาที ระหว่างรอ กด "ทดลองเล่น" ได้เลย';
@@ -6577,9 +6664,9 @@ const UI = (() => {
     const el = U.mount(`<div class="hud-top">
         <div class="prof"><div class="lvl-ring">${ring(lvlProgress(me), '#38e8ff')}<span>${me.lvl}</span><small>LV</small></div>
           <div><div class="nm">${esc(h.heroName)}</div><div class="sub">${U.leagueChip(d.league)} <span class="rt">${d.rating || 1000} · ชนะ ${d.wins || 0} แพ้ ${d.losses || 0}</span></div><div class="sub"><span class="tp">${U.tpText(me)}</span> TP · พลัง ${me.power}</div></div></div>
-        <div class="top-r">${me.teacherPlay ? '<span class="chip t-chip">โหมดครู · TP ไม่จำกัด</span>' : me.guest ? '<span class="chip">โหมดทดลอง</span>' : `<span class="chip">${esc(me.room)} เลขที่ ${me.number}</span>`}<button class="icon-btn gfx" title="คุณภาพภาพ">${ICON.gfx}</button><button class="icon-btn snd" title="เสียง">${Sfx.muted() ? ICON.mute : ICON.snd}</button><button class="icon-btn out" title="${me.teacherPlay ? 'กลับหน้าครู' : 'ออกจากระบบ'}">${ICON.out}</button></div>
+        <div class="top-r${me.member ? ' mem' : ''}">${me.teacherPlay ? '<span class="chip t-chip">โหมดครู · TP ไม่จำกัด</span>' : me.guest ? '<span class="chip">โหมดทดลอง</span>' : me.member ? `<span class="chip">สมาชิก · ${esc(me.username)}</span><button class="icon-btn acct" title="บัญชีของฉัน">${ICON.user}</button>` : `<span class="chip">${esc(me.room)} เลขที่ ${me.number}</span>`}<button class="icon-btn gfx" title="คุณภาพภาพ">${ICON.gfx}</button><button class="icon-btn snd" title="เสียง">${Sfx.muted() ? ICON.mute : ICON.snd}</button><button class="icon-btn out" title="${me.teacherPlay ? 'กลับหน้าครู' : 'ออกจากระบบ'}">${ICON.out}</button></div>
       </div>
-      <div class="panel subj"><h4>XP จากการเรียน (รวม ${me.xp.total})</h4>${subj || '<p class="h-sub">ยังไม่มีคะแนนจากบทเรียน เรียนและทำแบบฝึกในบทเรียนแต่ละวิชาเพื่อเพิ่ม XP ทุกวิชานับรวมกันเป็นพลังของฮีโร่ตัวเดียว</p>'}
+      <div class="panel subj"><h4>${me.member ? 'XP เริ่มต้นของสมาชิก' : 'XP จากการเรียน'} (รวม ${me.xp.total})</h4>${me.member ? '<p class="h-sub" style="margin:0 0 8px">สมาชิกทุกคนเริ่มที่ XP เท่ากัน ดวลจัดอันดับเพื่อรับแต้ม TP ไปซื้อชุดและอาวุธ</p>' : ''}${subj || '<p class="h-sub">ยังไม่มีคะแนนจากบทเรียน เรียนและทำแบบฝึกในบทเรียนแต่ละวิชาเพื่อเพิ่ม XP ทุกวิชานับรวมกันเป็นพลังของฮีโร่ตัวเดียว</p>'}
         <h4 style="margin-top:12px">สกิล (ปลดล็อกจาก XP ตามกลุ่มวิชา)</h4><div class="sk-tags">${skills}</div></div>
       <div class="hub-menu">
         <button class="mbtn main" data-a="duel"><span class="ic">${ICON.duel}</span><b>ดวลจัดอันดับ</b><small>สู้ร่างเงาของเพื่อน วันนี้ ${d.today || 0}/${d.perDay || Catalog.duel.perDay}</small></button>
@@ -6594,6 +6681,7 @@ const UI = (() => {
       </div>`);
     el.querySelectorAll('.mbtn').forEach(b => b.onclick = () => act(b.dataset.a));
     el.querySelector('.out').onclick = () => act('logout');
+    const acct = el.querySelector('.acct'); if (acct) acct.onclick = () => act('account');
     el.querySelector('.snd').onclick = (e) => { Sfx.mute(!Sfx.muted()); e.currentTarget.innerHTML = Sfx.muted() ? ICON.mute : ICON.snd; };
     el.querySelector('.gfx').onclick = () => U.gfx();
     return { setRaidLive(on) { const t = el.querySelector('[data-a=raid] .live'); if (t) t.hidden = !on; } };
@@ -6828,7 +6916,7 @@ const UI = (() => {
     Stage.pad = () => !U.sideLayout() ? { r: 0, b: innerHeight * 0.6, l: 0, t: 0 } : { r: 0, b: 0, l: U.short() ? Math.min(480, innerWidth * 0.58) : Math.min(560, innerWidth * 0.55), t: 0 };
     const d = me.duel;
     const el = U.mount(`<div class="panel list side-l"><button class="close-x">✕</button><div class="h-title">ดวลจัดอันดับ</div>
-      <p class="h-sub">คู่ต่อสู้คือร่างเงาของเพื่อนชั้นเดียวกัน (ควบคุมด้วย AI ตามฝีมือ) · วันนี้ดวลไปแล้ว ${d.today}/${d.perDay} ครั้ง ${d.today >= d.perDay ? '(ครบโควตาวันนี้แล้ว ดวลได้แต่ไม่นับคะแนน)' : ''}</p>
+      <p class="h-sub">${me.member ? 'คู่ต่อสู้คือร่างเงาของสมาชิกคนอื่น (ควบคุมด้วย AI ตามฝีมือ) ถ้าสมาชิกยังน้อยจะมีร่างเงาฝึกซ้อมมาเติม' : 'คู่ต่อสู้คือร่างเงาของเพื่อนชั้นเดียวกัน (ควบคุมด้วย AI ตามฝีมือ)'} · วันนี้ดวลไปแล้ว ${d.today}/${d.perDay} ครั้ง ${d.today >= d.perDay ? '(ครบโควตาวันนี้แล้ว ดวลได้แต่ไม่นับคะแนน)' : ''}</p>
       <div class="body">${list.map((o, i) => `<button class="opp" data-i="${i}" style="width:100%;text-align:left"><span>${U.portrait(o.look && o.look.base)}<b>${esc(o.heroName)}</b><small>${esc(o.room)} · Lv.${o.lvl} · พลัง ${o.power} · ${U.leagueChip(o.league)} ${o.rating}</small></span><span class="btn sm pk">ท้าดวล</span></button>`).join('') || '<p class="h-sub">ยังไม่มีเพื่อนสร้างฮีโร่ ลองซ้อมกับบอทก่อน</p>'}</div></div>`);
     el.querySelector('.close-x').onclick = onBack;
     el.querySelectorAll('.opp').forEach(b => { b.onclick = () => onPick(list[+b.dataset.i]); b.onmouseenter = () => Stage.setLook(list[+b.dataset.i].look); });
@@ -6879,7 +6967,7 @@ const UI = (() => {
     U.clear();
     let scope = 'room';
     const el = U.mount(`<div class="scr dim"><div class="panel list"><button class="close-x">✕</button><div class="h-title">อันดับสัปดาห์นี้</div>
-      <div class="tabs"><button data-s="room" class="on">ในห้อง</button><button data-s="level">ทั้งชั้น</button></div><p class="h-sub">เรียงตามแต้มสัปดาห์ (ดวลชนะ ${Catalog.duel.weekWin} แต้ม แพ้ ${Catalog.duel.weekLose} แต้ม) แล้วตามเรตติ้ง เริ่มนับใหม่ทุกวันจันทร์</p><div class="body"></div></div></div>`);
+      ${Api.member ? '<p class="h-sub" style="margin-bottom:4px">อันดับของสมาชิก (แยกจากอันดับนักเรียนของโรงเรียน)</p>' : '<div class="tabs"><button data-s="room" class="on">ในห้อง</button><button data-s="level">ทั้งชั้น</button></div>'}<p class="h-sub">เรียงตามแต้มสัปดาห์ (ดวลชนะ ${Catalog.duel.weekWin} แต้ม แพ้ ${Catalog.duel.weekLose} แต้ม) แล้วตามเรตติ้ง เริ่มนับใหม่ทุกวันจันทร์</p><div class="body"></div></div></div>`);
     el.querySelector('.close-x').onclick = onBack;
     const body = el.querySelector('.body');
     async function load() {
@@ -6901,7 +6989,7 @@ const UI = (() => {
     const lv = (cfg.levels || []).find(l => l.level === t.level) || { courses: [], open: true };
     const el = U.mount(`<div class="scr dim"><div class="panel list teach"><div class="ward-head"><div><div class="h-title">หน้าครู · ${esc(t.level)}</div><div class="h-sub" style="margin:0">ดูพลังฮีโร่ของนักเรียน เปิดศึกบอสห้องเรียน และตั้งค่าเกมของชั้นนี้</div></div><button class="icon-btn out" title="ออกจากระบบ">⏻</button></div>
       <div class="pick-row rooms">${t.rooms.map(r => `<button data-r="${esc(r)}" class="${r === room ? 'on' : ''}">${esc(r)}</button>`).join('')}</div>
-      <div class="t-act" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn yl sm play" title="ครูสร้างฮีโร่ของตัวเองและเล่นได้ทุกโหมด แต้ม TP ไม่จำกัด ไม่ขึ้นอันดับนักเรียน">เล่นเกม (TP ไม่จำกัด)</button><button class="btn pk sm raid">เปิดศึกบอสห้องนี้</button><button class="btn sm board">จอบอส (ฉายหน้าห้อง)</button><button class="btn gh sm open"></button><button class="btn gh sm refresh">ดึงคะแนนใหม่</button><button class="btn gh sm subj">วิชาที่นับแต้ม</button></div>
+      <div class="t-act" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn yl sm play" title="ครูสร้างฮีโร่ของตัวเองและเล่นได้ทุกโหมด แต้ม TP ไม่จำกัด ไม่ขึ้นอันดับนักเรียน">เล่นเกม (TP ไม่จำกัด)</button><button class="btn pk sm raid">เปิดศึกบอสห้องนี้</button><button class="btn sm board">จอบอส (ฉายหน้าห้อง)</button><button class="btn gh sm open"></button><button class="btn gh sm refresh">ดึงคะแนนใหม่</button><button class="btn gh sm subj">วิชาที่นับแต้ม</button><button class="btn gh sm mem" title="ดูรายชื่อผู้เล่นนอกโรงเรียนที่สมัครเอง ตั้งรหัสชั่วคราวเมื่อลืมรหัส และลบบัญชี">สมาชิกภายนอก</button></div>
       <div class="body"><div class="spin" style="margin:20px auto"></div></div></div></div>`);
     const $ = (s) => el.querySelector(s), body = $('.body');
     let open = lv.open !== false;
@@ -6922,6 +7010,7 @@ const UI = (() => {
     $('.open').onclick = async () => { const r = await U.run('กำลังตั้งค่า', () => Api.call('tSetOpen', { open: !open })); open = r.open; drawOpen(); UI.toast(open ? 'เปิดสนามแล้ว นักเรียนดวลและสู้บอสได้' : 'ปิดสนามแล้ว นักเรียนยังเข้ามาแต่งตัวได้'); };
     $('.refresh').onclick = async () => { const r = await U.run('กำลังดึงคะแนนจากทุกวิชา (อาจใช้เวลาสักครู่)', () => Api.call('tRefresh')); lv.courses = r.courses; UI.toast('ดึงคะแนนใหม่แล้ว พบ ' + r.courses.length + ' วิชา'); load(); };
     $('.subj').onclick = () => U.courseToggle(data ? data.courses : lv.courses, load);
+    $('.mem').onclick = () => U.memberAdmin();
     $('.raid').onclick = () => U.raidSetup(t, room, data ? data.courses.filter(c => c.enabled) : lv.courses, (raid) => act('board', raid));
     $('.board').onclick = () => { let id = null; try { id = (JSON.parse(localStorage.getItem('arena_raid_t') || '{}'))[room]; } catch (e) { } if (!id) { UI.toast('ห้องนี้ยังไม่มีศึกบอสที่ครูเปิดจากเครื่องนี้ กดเปิดศึกบอสก่อน', true); return; } act('board', { id, room }); };
     load();
@@ -6947,6 +7036,117 @@ const UI = (() => {
       try { const m = JSON.parse(localStorage.getItem('arena_raid_t') || '{}'); m[room] = raid.id; localStorage.setItem('arena_raid_t', JSON.stringify(m)); } catch (e) { }
       el.remove(); onStart(raid);
     };
+  };
+
+  /* ---------- สมาชิกภายนอก: บัญชีของฉัน ---------- */
+  const thDate = (s) => s ? new Date(s).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }) : '–';
+  U.account = async function (me, onGone) {
+    const el = U.mount(`<div class="scr dim" style="z-index:40"><div class="panel res acc"><button class="close-x">✕</button><div class="h-title">บัญชีของฉัน</div><div class="body"><div class="spin" style="margin:20px auto"></div></div><div class="err"></div></div></div>`);
+    const $ = (s) => el.querySelector(s), body = $('.body'), err = $('.err'), close = () => el.remove();
+    $('.close-x').onclick = close;
+    el.onclick = (e) => { if (e.target === el) close(); };
+    let a;
+    try { a = await Api.call('mAccount'); } catch (e) { close(); U.toast(e.message, true); if (e.relogin) App.toLogin(); return; }
+    body.innerHTML = `<div class="rows"><div><span>ชื่อผู้ใช้</span><b>${esc(a.username)}</b></div><div><span>ชื่อ นามสกุล</span><b>${esc(a.firstName + ' ' + a.lastName)}</b></div>
+        <div><span>โรงเรียน</span><b>${esc(a.school)}</b></div><div><span>อีเมล</span><b>${esc(a.email || 'ไม่ได้ใส่')}</b></div><div><span>สมัครเมื่อ</span><b>${thDate(a.createdAt)}</b></div></div>
+      <p class="h-sub" style="margin:0 0 6px">ผู้เล่นคนอื่นเห็นแค่ชื่อฮีโร่ "${esc(me.hero.heroName)}" ไม่เห็นข้อมูลในกรอบนี้</p>
+      <details class="acc-sec"><summary>เปลี่ยนรหัสผ่าน</summary>
+        <div class="lbl">รหัสผ่านปัจจุบัน</div><input class="inp tx a-old" type="password" autocomplete="current-password" maxlength="40">
+        <div class="f2"><div><div class="lbl">รหัสผ่านใหม่ <small>6 ตัวขึ้นไป</small></div><input class="inp tx a-new" type="password" autocomplete="new-password" maxlength="40"></div>
+          <div><div class="lbl">ยืนยันรหัสผ่านใหม่</div><input class="inp tx a-new2" type="password" autocomplete="new-password" maxlength="40"></div></div>
+        <button class="btn pk sm a-pw" style="margin-top:10px">บันทึกรหัสผ่านใหม่</button></details>
+      <details class="acc-sec"><summary>ออกจากระบบทุกเครื่อง</summary><p class="h-sub">ใช้เมื่อเคยเข้าเกมจากเครื่องอื่นแล้วลืมออก ทุกเครื่องรวมทั้งเครื่องนี้ต้องเข้าสู่ระบบใหม่</p><button class="btn gh sm a-all">ออกจากระบบทุกเครื่อง</button></details>
+      <details class="acc-sec"><summary>ลบบัญชี</summary><p class="h-sub">ลบชื่อ โรงเรียน อีเมล ฮีโร่ และคะแนนทั้งหมดออกจากระบบถาวร กู้คืนไม่ได้ ใส่รหัสผ่านเพื่อยืนยัน</p>
+        <input class="inp tx a-delpw" type="password" autocomplete="current-password" maxlength="40" placeholder="รหัสผ่าน"><button class="btn sm danger a-del" style="margin-top:10px">ลบบัญชีถาวร</button></details>`;
+    const val = (c) => $(c).value;
+    // ข้อผิดพลาดแสดงในแผงนี้ที่เดียว (ไม่ขึ้นป้ายซ้ำ) · โทเค็นหมดอายุ › กลับหน้าเข้าเกม
+    const call = async (msg, fn, args) => { const done = U.busy(msg); try { return await Api.call(fn, args); } catch (e) { if (e.relogin) { close(); App.toLogin(); } throw e; } finally { done(); } };
+    $('.a-pw').onclick = async () => {
+      err.textContent = '';
+      if (!val('.a-old') || !val('.a-new')) { err.textContent = 'กรอกรหัสผ่านปัจจุบันและรหัสผ่านใหม่ก่อน'; return; }
+      if (val('.a-new') !== val('.a-new2')) { err.textContent = 'รหัสผ่านใหม่สองช่องไม่ตรงกัน'; return; }
+      const rem = Api.remembered();
+      try {
+        const r = await call('กำลังเปลี่ยนรหัสผ่าน', 'mPassword', { password: val('.a-old'), newPassword: val('.a-new'), remember: rem });
+        Api.setMember(r.token, rem); Object.assign(me, r.me); close(); U.toast('เปลี่ยนรหัสผ่านแล้ว เครื่องอื่นที่เคยเข้าไว้ต้องเข้าสู่ระบบใหม่');
+      } catch (e) { err.textContent = e.message; }
+    };
+    $('.a-all').onclick = async () => {
+      if (!(await U.confirm('ออกจากระบบทุกเครื่อง รวมทั้งเครื่องนี้ใช่ไหม', 'ออกทุกเครื่อง'))) return;
+      try { await call('กำลังออกจากระบบทุกเครื่อง', 'mLogoutAll'); } catch (e) { err.textContent = e.message; return; }
+      close(); onGone('ออกจากระบบทุกเครื่องแล้ว เข้าสู่ระบบใหม่ได้ทุกเมื่อ');
+    };
+    $('.a-del').onclick = async () => {
+      err.textContent = '';
+      if (!val('.a-delpw')) { err.textContent = 'ใส่รหัสผ่านเพื่อยืนยันการลบบัญชี'; return; }
+      if (!(await U.confirm('ลบบัญชี ' + a.username + ' ถาวร ฮีโร่ คะแนน และข้อมูลส่วนตัวหายทั้งหมด กู้คืนไม่ได้ ลบเลยไหม', 'ลบบัญชีถาวร', 'ไม่ลบ'))) return;
+      try { await call('กำลังลบบัญชี', 'mDelete', { password: val('.a-delpw') }); } catch (e) { err.textContent = e.message; return; }
+      try { localStorage.removeItem('arena_mlast'); } catch (e) { }
+      close(); onGone('ลบบัญชีและข้อมูลทั้งหมดแล้ว');
+    };
+  };
+  /* เข้าสู่ระบบด้วยรหัสชั่วคราวที่ครูตั้งให้ › ต้องตั้งรหัสใหม่ก่อนเล่น (รหัสชั่วคราวอยู่ในหน่วยความจำเท่านั้น ไม่เก็บลงเครื่อง) */
+  U.mustChange = function (tempPw, remember, onDone) {
+    U.clear();
+    const el = U.mount(`<div class="scr dim"><div class="panel login"><div class="h-title">ตั้งรหัสผ่านใหม่</div>
+      <p class="h-sub">เธอเข้าสู่ระบบด้วยรหัสชั่วคราวที่ครูตั้งให้ ตั้งรหัสผ่านใหม่ของเธอเองก่อนเล่นต่อ</p>
+      <div class="lbl">รหัสผ่านใหม่ <small>6 ตัวขึ้นไป</small></div><input class="inp tx n1" type="password" autocomplete="new-password" maxlength="40">
+      <div class="lbl">ยืนยันรหัสผ่านใหม่</div><input class="inp tx n2" type="password" autocomplete="new-password" maxlength="40">
+      <button class="btn pk go" style="width:100%;margin-top:12px">บันทึกรหัสใหม่และเข้าเล่น ›</button><div class="err"></div></div></div>`);
+    const $ = (s) => el.querySelector(s), err = $('.err'), go = $('.go');
+    const submit = async () => {
+      err.textContent = '';
+      if (!$('.n1').value) { err.textContent = 'ใส่รหัสผ่านใหม่ก่อน'; return; }
+      if ($('.n1').value !== $('.n2').value) { err.textContent = 'รหัสผ่านสองช่องไม่ตรงกัน'; return; }
+      go.disabled = true; go.textContent = 'กำลังบันทึกรหัสใหม่ รอสักครู่';
+      try { const r = await Api.call('mPassword', { password: tempPw, newPassword: $('.n1').value, remember }); Api.setMember(r.token, remember); tempPw = null; U.toast('ตั้งรหัสผ่านใหม่แล้ว'); onDone(r.me); }
+      catch (e) { err.textContent = e.message; go.disabled = false; go.textContent = 'บันทึกรหัสใหม่และเข้าเล่น ›'; if (e.relogin) App.toLogin(); }
+    };
+    go.onclick = submit; $('.n2').onkeydown = (e) => { if (e.key === 'Enter') submit(); };
+    setTimeout(() => $('.n1').focus(), 30);
+  };
+
+  /* ---------- หน้าครู: สมาชิกภายนอก (ดูรายชื่อ ตั้งรหัสชั่วคราว ลบบัญชี) ---------- */
+  U.memberAdmin = function () {
+    const el = U.mount(`<div class="scr dim" style="z-index:40"><div class="panel list teach madm"><button class="close-x">✕</button><div class="h-title">สมาชิกภายนอก</div>
+      <p class="h-sub">ผู้เล่นนอกโรงเรียนที่สมัครเอง แยกจากนักเรียน ไม่อยู่ในห้องเรียนหรืออันดับของโรงเรียน · สมาชิกลืมรหัสผ่าน: กด "ตั้งรหัสชั่วคราว" แล้วแจ้งรหัสให้เจ้าของบัญชี ระบบจะให้ตั้งรหัสใหม่ทันทีที่เข้าสู่ระบบ</p>
+      <div class="cr-row" style="margin-bottom:10px"><input class="inp tx q" placeholder="ค้นหาชื่อผู้ใช้ ชื่อ โรงเรียน หรืออีเมล" maxlength="40"><button class="btn sm go">ค้นหา</button></div>
+      <div class="body"></div></div></div>`);
+    const $ = (s) => el.querySelector(s), body = $('.body');
+    $('.close-x').onclick = () => el.remove();
+    let rows = [];
+    async function load() {
+      body.innerHTML = '<div class="spin" style="margin:20px auto"></div>';
+      const q = $('.q').value.trim();
+      try {
+        const r = await Api.call('tMembers', { q });
+        rows = r.rows;
+        body.innerHTML = `<p class="h-sub" style="margin:0 0 6px">สมาชิกทั้งหมด ${r.total} คน${q ? ' · ตรงกับคำค้น ' + r.found + ' คน' : ''}${r.found > rows.length ? ' · แสดง ' + rows.length + ' คนล่าสุด' : ''}</p>`
+          + (rows.length ? `<div class="tscroll"><table class="tbl"><tr><th>ชื่อผู้ใช้</th><th>ชื่อ นามสกุล</th><th>โรงเรียน</th><th>อีเมล</th><th>ฮีโร่</th><th>เรตติ้ง</th><th>ชนะ/แพ้</th><th>สมัคร</th><th>เข้าล่าสุด</th><th></th></tr>
+            ${rows.map((x, i) => `<tr><td><b>${esc(x.username)}</b>${x.mustChange ? ' <span class="tag">รอตั้งรหัสใหม่</span>' : ''}</td><td>${esc(x.firstName + ' ' + x.lastName)}</td><td>${esc(x.school)}</td><td>${esc(x.email || '–')}</td><td>${esc(x.heroName || '–')}</td><td>${x.rating}</td><td>${x.wins}/${x.losses}</td><td>${thDate(x.createdAt)}</td><td>${thDate(x.lastSeen)}</td>
+              <td><button class="btn gh sm rs" data-i="${i}">ตั้งรหัสชั่วคราว</button> <button class="btn sm danger dl" data-i="${i}">ลบ</button></td></tr>`).join('')}</table></div>`
+            : `<p class="h-sub">${q ? 'ไม่พบสมาชิกที่ตรงกับคำค้น' : 'ยังไม่มีสมาชิกภายนอก'}</p>`);
+        body.querySelectorAll('.rs').forEach(b => b.onclick = () => reset(rows[+b.dataset.i]));
+        body.querySelectorAll('.dl').forEach(b => b.onclick = () => del(rows[+b.dataset.i]));
+      } catch (e) { body.innerHTML = `<p class="err">${esc(e.message)}</p>`; if (e.relogin) { el.remove(); App.toLogin(); } }
+    }
+    async function reset(x) {
+      if (!(await U.confirm('ตั้งรหัสชั่วคราวให้ ' + x.username + ' ใช่ไหม รหัสเดิมจะใช้ไม่ได้ทันที และทุกเครื่องที่เข้าไว้ต้องเข้าสู่ระบบใหม่', 'ตั้งรหัสชั่วคราว'))) return;
+      let r; try { r = await U.run('กำลังตั้งรหัสชั่วคราว', () => Api.call('tMemberReset', { id: x.id })); } catch (e) { return; }
+      const box = document.createElement('div'); box.className = 'scr dim'; box.style.zIndex = 60;
+      box.innerHTML = `<div class="panel res"><div class="h-title">รหัสชั่วคราว</div><p class="h-sub">ของชื่อผู้ใช้ <b>${esc(r.username)}</b> แจ้งเจ้าของบัญชีโดยตรง รหัสนี้แสดงครั้งเดียว เมื่อเข้าสู่ระบบแล้วต้องตั้งรหัสใหม่ทันที</p>
+        <div class="temp-pw">${esc(r.temp)}</div><div style="display:flex;gap:8px;justify-content:center"><button class="btn gh cp">คัดลอก</button><button class="btn pk ok">เสร็จแล้ว</button></div></div>`;
+      document.body.appendChild(box);
+      box.querySelector('.cp').onclick = () => { navigator.clipboard.writeText(r.temp).then(() => U.toast('คัดลอกแล้ว')).catch(() => U.toast('คัดลอกไม่ได้ จดรหัสจากหน้าจอแทน', true)); };
+      box.querySelector('.ok').onclick = () => { box.remove(); load(); };
+    }
+    async function del(x) {
+      if (!(await U.confirm('ลบบัญชี ' + x.username + ' (' + x.firstName + ') ถาวร ฮีโร่และคะแนนหายทั้งหมด กู้คืนไม่ได้ ลบเลยไหม', 'ลบบัญชีถาวร', 'ไม่ลบ'))) return;
+      try { await U.run('กำลังลบบัญชี', () => Api.call('tMemberDelete', { id: x.id })); } catch (e) { return; }
+      U.toast('ลบบัญชี ' + x.username + ' แล้ว'); load();
+    }
+    $('.go').onclick = load; $('.q').onkeydown = (e) => { if (e.key === 'Enter') load(); };
+    load();
   };
   return U;
 })();
@@ -6980,6 +7180,11 @@ const App = (() => {
     const tok = Api.restore(), role = sessionStorage.getItem('arena_role');
     if (tok && role === 'student') { try { const me = await Api.call('me'); return enter(me); } catch (e) { Api.logout(); } }
     if (tok && role === 'teacher') { try { A.teacher = JSON.parse(sessionStorage.getItem('arena_t')); if (A.teacher) return sessionStorage.getItem('arena_play') === '1' ? teacherPlay() : teacherHome(); } catch (e) { Api.logout(); } }
+    // สมาชิกภายนอก: โทเค็นที่ยังไม่หมดอายุ (จำไว้ 30 วัน หรือเฉพาะแท็บนี้) · ยังค้างรหัสชั่วคราว = ต้องเข้าสู่ระบบใหม่
+    if (role !== 'student' && role !== 'teacher' && Api.memberRestore()) {
+      try { const me = await Api.call('me'); if (!me.mustChange) return enter(me); Api.logout(); }
+      catch (e) { if (!e.relogin) Api.memberPause(); }
+    }
     if (sessionStorage.getItem('arena_role') === 'guest') { Api.guest = true; return enter(await Api.call('me')); }
     A.toLogin();
   };
@@ -6990,8 +7195,22 @@ const App = (() => {
     UI.login(A.cfg || A.cfgP || null,
       async (cred) => { const r = await Api.call('login', cred); Api.setToken(r.token); sessionStorage.setItem('arena_role', 'student'); enter(r.me); },
       async (cred) => { const r = await Api.call('tLogin', cred); Api.setToken(r.token); A.teacher = r; sessionStorage.setItem('arena_role', 'teacher'); sessionStorage.setItem('arena_t', JSON.stringify(r)); teacherHome(); },
-      async () => { Api.guest = true; sessionStorage.setItem('arena_role', 'guest'); enter(await Api.call('me')); });
+      async () => { Api.setMember(null); Api.guest = true; sessionStorage.setItem('arena_role', 'guest'); enter(await Api.call('me')); },
+      memberIn);
   };
+  /* สมาชิกภายนอก: สมัครหรือเข้าสู่ระบบ (รหัสผ่านส่งใน POST body ไม่เก็บลงเครื่อง เครื่องเก็บแค่โทเค็น) */
+  async function memberIn(f) {
+    const rem = !!f.args.remember;
+    const r = await Api.call(f.register ? 'mRegister' : 'mLogin', f.args);
+    Api.setMember(r.token, rem); sessionStorage.removeItem('arena_role'); sessionStorage.removeItem('arena_tok');
+    try { localStorage.setItem('arena_mlast', r.me.username); } catch (e) { }
+    if (f.register) {
+      if (r.imported) Api.clearGuest(); // ย้ายเข้าบัญชีแล้ว ไม่เก็บซ้ำในเครื่อง
+      UI.toast(r.importNote || ('สมัครสมาชิกสำเร็จ ยินดีต้อนรับ ' + r.me.name), !!r.importNote);
+    }
+    if (r.mustChange) return UI.mustChange(f.args.password, rem, (m) => enter(m));
+    enter(r.me);
+  }
   function logout() { Api.logout(); sessionStorage.removeItem('arena_role'); sessionStorage.removeItem('arena_t'); sessionStorage.removeItem('arena_play'); A.me = null; A.teacher = null; A.toLogin(); }
 
   async function enter(me) {
@@ -7009,26 +7228,30 @@ const App = (() => {
     Stage.setTheme(topFamily(me));
     const h = UI.hub(me, act);
     Stage.setLook(me.hero.look, { forge: forgeOf(me) });
-    if (!me.guest) Api.call('raidCurrent').then(r => h.setRaidLive(!!(r && r.status === 'live'))).catch(() => { });
+    if (!me.guest && !me.member) Api.call('raidCurrent').then(r => h.setRaidLive(!!(r && r.status === 'live'))).catch(() => { });
   }
   async function refreshMe() { try { A.me = await Api.call('me'); } catch (e) { if (e.relogin) return A.toLogin(); } }
 
   async function act(a) {
     const me = A.me;
     if (a === 'logout') return me.teacherPlay ? teacherHome() : logout();
+    if (a === 'account') return UI.account(me, (msg) => { logout(); UI.toast(msg); });
     if (a === 'ward') return UI.ward(me, () => hub());
     if (a === 'arms') return UI.arsenal(me, () => hub());
     if (a === 'char') return UI.ward(me, () => hub(), 'base');
     if (a === 'ranks') return UI.ranks(() => hub());
     if (a === 'duel') {
       const r = await UI.run('กำลังหาคู่ดวล', () => Api.call('opponents'));
-      return UI.opponents(r.list, me, (opp) => duel(opp), () => hub());
+      // สมาชิกยังน้อย: เติมร่างเงาฝึกซ้อม (bot0 ถึง bot7 เซิร์ฟเวอร์รู้จักเรตติ้งเดียวกัน) ให้มีคู่ดวลครบ 8
+      const list = me.member && r.list.length < 8 ? r.list.concat(Bots.list(me).slice(0, 8 - r.list.length)) : r.list;
+      return UI.opponents(list, me, (opp) => duel(opp), () => hub());
     }
     if (a === 'train') return UI.trainPick((skill) => train(skill), () => hub());
     if (a === 'swarm') return swarm();
     if (a === 'hunt') return UI.huntPick((id) => hunt(id), () => hub());
     if (a === 'raid') {
       if (me.teacherPlay) { UI.toast('บอสห้องเรียนเป็นศึกของนักเรียน ครูเปิดศึกและฉายจอบอสได้จากหน้าครู', true); return; }
+      if (me.member) { UI.toast('บอสห้องเรียนเป็นศึกของนักเรียนในโรงเรียน สมาชิกเล่นดวลจัดอันดับ ล่าบอส และโหมดอื่นได้ทุกโหมด', true); return; }
       if (me.guest) { UI.toast('บอสห้องเรียนใช้ได้เมื่อเข้าสู่ระบบด้วยบัญชีนักเรียน และครูเปิดศึกในคาบเรียน', true); return; }
       const r = await UI.run('กำลังตรวจหาบอสของห้อง', () => Api.call('raidCurrent'));
       if (!r || r.status !== 'live') { UI.toast('ตอนนี้ห้องของเธอยังไม่มีบอส ครูจะเปิดศึกบอสในคาบเรียน', true); return; }

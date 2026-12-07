@@ -707,3 +707,48 @@ body.rot-gate #fsbtn { display: none; }
   .joy { transform: scale(.8); transform-origin: left bottom; }
   .timer { font-size: 26px; }
 }
+
+/* ---------- สมาชิกภายนอก (7 ธ.ค. 69): ฟอร์มสมัคร/เข้าสู่ระบบ บัญชีของฉัน และหน้าครูดูสมาชิก ---------- */
+.inp.tx { height: 46px; font-size: 17px; font-weight: 600; letter-spacing: 0; padding: 0 14px; }
+.lbl small { font-size: 12.5px; font-weight: 500; margin-left: 4px; opacity: .85; }
+.f2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.seg { display: flex; gap: 6px; margin: 0 0 10px; }
+.seg button { flex: 1; padding: 8px 6px; font-weight: 800; font-size: 14.5px; background: var(--soft); clip-path: var(--cut-s); color: var(--dim); }
+.seg button.on { background: linear-gradient(135deg, rgba(42, 184, 230, .22), rgba(118, 86, 240, .22)); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(16, 159, 208, .35); }
+.chk { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 0; font-size: 14.5px; line-height: 1.45; cursor: pointer; }
+.chk input { width: 20px; height: 20px; flex: 0 0 20px; margin: 1px 0 0; accent-color: var(--cy); cursor: pointer; }
+.pdpa { margin: 12px 0 0; padding: 10px 12px; font-size: 13.5px; line-height: 1.55; background: var(--soft); clip-path: var(--cut-s); }
+.pdpa b { display: block; margin-bottom: 2px; }
+.lnk { background: none; padding: 0; color: var(--cy); font-weight: 800; font-size: inherit; text-decoration: underline; cursor: pointer; }
+.mb-note { margin: 12px 0 0; font-size: 13.5px; }
+.mb-note a { color: var(--cy); font-weight: 700; margin: 0 2px; }
+.btn.danger { background: linear-gradient(135deg, #ff7a8c, #e3405c); color: #fff; }
+.acc { text-align: left; }
+.acc .rows b { text-align: right; overflow-wrap: anywhere; }
+.acc-sec { margin-top: 8px; }
+.acc-sec summary { cursor: pointer; padding: 10px 12px; font-weight: 800; background: var(--soft); clip-path: var(--cut-s); list-style: none; display: flex; justify-content: space-between; }
+.acc-sec summary::-webkit-details-marker { display: none; }
+.acc-sec summary::after { content: '›'; transition: transform .2s; }
+.acc-sec[open] summary::after { transform: rotate(90deg); }
+.acc-sec[open] { padding-bottom: 4px; }
+.acc-sec .h-sub { margin: 8px 0; }
+.temp-pw { font: 800 34px/1.2 ui-monospace, Consolas, monospace; letter-spacing: .12em; text-align: center; margin: 8px 0 16px; padding: 12px; background: var(--soft); clip-path: var(--cut-s); user-select: all; }
+.tag { font-size: 11.5px; font-weight: 700; padding: 1px 7px; background: rgba(224, 154, 14, .22); clip-path: var(--cut-s); }
+.madm td .btn.sm { min-height: 32px; font-size: 13px; padding: 0 10px; }
+/* สมาชิกมีปุ่มบนขวา 4 ปุ่ม (บัญชี ภาพ เสียง ออก) จอแคบเรียงเป็น 2 แถว ไม่ให้ล้นไปใต้ปุ่มเต็มจอ ชื่อผู้ใช้ดูได้ในหน้าบัญชี */
+@media (max-width: 640px) {
+  .top-r.mem { display: grid; grid-template-columns: repeat(2, 40px); gap: 5px; }
+  .top-r.mem .chip { display: none; }
+  .top-r.mem .icon-btn { width: 40px; height: 40px; }
+}
+@media (max-width: 420px) {
+  .login .tabs button { font-size: 14px; padding: 9px 2px; }
+  .f2 { grid-template-columns: 1fr; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .login .inp.tx { height: 38px; font-size: 15px; }
+  .login .lbl { font-size: 13px; }
+  .login .seg button { padding: 6px 4px; font-size: 13.5px; }
+  .login .chk { font-size: 12.5px; margin-top: 6px; }
+  .login .pdpa { font-size: 12px; line-height: 1.45; padding: 8px 10px; }
+}
