@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="kg-build" content="42d503e218">
+<meta name="kg-build" content="2ba46de32a">
 <meta name="theme-color" content="#2f45e0">
 <title>รวมเกม · GAME HUB | KruKan.in.th</title>
 <script>try{var t=localStorage.getItem('kk-theme');if(t==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
@@ -481,18 +481,28 @@ function pickOne(){
   return lastPick=g;
 }
 const pv=g=>g.img?'<img src="'+esc(g.img)+'" alt="">':'<span class="em">'+esc(g.e||'🎮')+'</span>';
+/* ปกที่โหลดเสร็จแล้ว (การ์ดในหน้า + ที่โหลดล่วงหน้า) · ตอนหมุนสลับเฉพาะปกที่โหลดแล้ว ไม่งั้นกรอบเป็นสีทึบว่าง ๆ (เห็นในคลิปทัวร์ 7 ธ.ค. 69) */
+const LOADED=new Set();
+document.addEventListener('load',e=>{const t=e.target;if(t.tagName==='IMG'&&t.naturalWidth)LOADED.add(t.getAttribute('src'))},true);
+function warm(g){if(g&&g.img&&!LOADED.has(g.img)){const i=new Image();i.onload=()=>LOADED.add(g.img);i.src=g.img}}
 function roll(){
   const pk=$('#pk'),final=pickOne(),pool=GAMES.filter(g=>g.img);
   pk.classList.add('spin');$('#pk-go').href=final.url;$('#pk-clip').hidden=true;
-  let k=0;const steps=reduce?0:9;
+  let k=0,extra=0;const steps=reduce?0:9;
+  const seq=Array.from({length:steps},()=>pool[Math.floor(Math.random()*pool.length)]);seq.forEach(warm);warm(final);
+  const ready=()=>pool.filter(x=>LOADED.has(x.img));
   const tick=()=>{
-    if(k<steps){$('#pk-pv').innerHTML=pv(pool[Math.floor(Math.random()*pool.length)]);k++;setTimeout(tick,55+k*16);return}
+    const busy=k<steps||(!reduce&&final.img&&!LOADED.has(final.img)&&extra<1500);
+    if(busy){let g=seq[k];if(!g||!LOADED.has(g.img)){const ok=ready();g=ok.length?ok[Math.floor(Math.random()*ok.length)]:null}
+      if(g)$('#pk-pv').innerHTML=pv(g);
+      if(k<steps){k++;setTimeout(tick,55+k*16)}else{extra+=120;setTimeout(tick,120)}return}
     $('#pk-pv').innerHTML=pv(final);$('#pk-t').textContent=final.t+(final.en?' ('+final.en+')':'');
     $('#pk-d').textContent=[final.a?'👥 '+final.a:'',final.b].filter(Boolean).join(' · ');$('#pk-clip').hidden=!clipsOf(final).length;pk.classList.remove('spin');$('#pk-go').focus();
   };tick();
 }
 let lastFocus=null;
-$$('[data-dice]').forEach(b=>b.addEventListener('click',()=>{lastFocus=b;$('#pick').hidden=false;roll()}));
+$$('[data-dice]').forEach(b=>{b.addEventListener('click',()=>{lastFocus=b;$('#pick').hidden=false;roll()});
+  b.addEventListener('pointerenter',()=>GAMES.filter(g=>g.img).sort(()=>Math.random()-.5).slice(0,10).forEach(warm),{once:true})});
 $('#pk-again').addEventListener('click',roll);
 const closePick=()=>{$('#pick').hidden=true;if(lastFocus)lastFocus.focus()};
 $('#pk-x').addEventListener('click',closePick);
