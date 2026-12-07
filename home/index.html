@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lite-build" content="c14ccadea7">
+<meta name="lite-build" content="1bdee5710e">
 <meta name="theme-color" content="#f3f5fb">
 <meta name="description" content="Krukan Online พื้นที่การเรียนรู้ดิจิทัล บทเรียน กิจกรรม การประเมิน และเครื่องมือสำหรับผู้เรียน">
 <title>Krukan Online | DATA CORE</title>
@@ -2206,6 +2206,20 @@ footer.site{overflow-x:clip}
 #domain.zone{--zm:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 300 300%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%229%22 stroke-linejoin=%22miter%22 stroke-linecap=%22square%22%3E%3Ccircle cx=%22150%22 cy=%22150%22 r=%22124%22/%3E%3Cellipse cx=%22150%22 cy=%22150%22 rx=%2254%22 ry=%22124%22/%3E%3Cpath d=%22M26 150h248M46 88h208M46 212h208%22/%3E%3C/svg%3E")}
 #news.zone{--zm:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 300 300%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%229%22 stroke-linejoin=%22miter%22 stroke-linecap=%22square%22%3E%3Cpath d=%22M62 22h124l56 56v200H62z%22/%3E%3Cpath d=%22M186 22v56h56%22/%3E%3Cpath d=%22M96 126h112M96 164h112M96 202h70%22/%3E%3C/svg%3E")}
 
+/* ป้ายอัปเดต + เลขรุ่นเกม (7 ธ.ค. 2569, ข้อมูลจาก versions.json): ป้ายเฉียงคมสีฟ้า มีแสงวิ่งผ่าน ไม่มีเส้นขอบหนา · เลขรุ่นชิปเล็กมุมซ้ายบนของปก */
+.game .upd{position:absolute;right:6px;top:8px;z-index:3;display:block;padding:6px 12px 7px;color:#fff;font:900 13px/1 var(--display);letter-spacing:.04em;background:linear-gradient(100deg,#00a8ff 0%,#3b5bff 55%,#8b3dff 100%);clip-path:polygon(9% 0,100% 0,91% 100%,0 100%);transform:rotate(6deg);overflow:hidden}
+.game .upd::after,.qc-new.star.upd::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.9) 50%,transparent 70%);transform:translateX(-130%);animation:updShine 2.6s ease-in-out infinite;pointer-events:none}
+@keyframes updShine{55%,100%{transform:translateX(130%)}}
+.qc-new.star.upd{background:linear-gradient(100deg,#00a8ff 0%,#3b5bff 55%,#8b3dff 100%);overflow:hidden;letter-spacing:.04em}
+.game .gver{position:absolute;left:6px;top:6px;z-index:2;padding:3px 9px 4px 8px;background:rgba(14,21,48,.78);color:#e8f1ff;font:800 11px/1 ui-monospace,SFMono-Regular,Consolas,monospace;clip-path:polygon(0 0,100% 0,90% 100%,0 100%)}
+.game .gver.up{background:linear-gradient(100deg,rgba(0,120,220,.92),rgba(80,60,220,.92));color:#fff}
+.qc-ver{position:absolute;right:12px;top:26px;z-index:3;padding:3px 10px 4px 8px;background:rgba(14,21,48,.78);color:#e8f1ff;font:800 11.5px/1 ui-monospace,SFMono-Regular,Consolas,monospace;clip-path:polygon(0 0,100% 0,90% 100%,0 100%)}
+.qc-ver.up{background:linear-gradient(100deg,rgba(0,120,220,.92),rgba(80,60,220,.92));color:#fff}
+.shelf .game .upd{padding:6px 11px 7px;font-size:12.5px;right:4px;top:6px}
+.shelf .game .gver{font-size:10px;padding:3px 8px 3px 6px}
+@media (max-width:560px){.game .upd{font-size:10.5px;padding:4px 8px 5px}.game .gver,.qc-ver{font-size:9.5px}.qc-ver{top:20px;right:8px}}
+@media (prefers-reduced-motion:reduce){.game .upd::after,.qc-new.star.upd::after{animation:none;opacity:0}}
+
 
 </style>
 </head>
@@ -2445,13 +2459,22 @@ const QUESTS={
   ORIGIN:{no:'05',en:'ORIGIN · TECHNO QUEST',t:'ที่มาของเว็บ',d:'แนวคิดและเส้นทางเบื้องหลังเว็บนี้ สรุปไว้ในภาพเดียว',b:'ดูที่มา'},
   CONTACT:{no:'06',en:'CONTACT · ครูการ',t:'ติดต่อครู',d:'ทักทาย สอบถาม หรือส่งความคิดเห็นถึงครูการได้ทุกช่องทาง',b:'ติดต่อเลย'}
 };
-$('#q-grid').innerHTML=QUICK.map(q=>{const Q=QUESTS[q.k]||{no:'',en:q.k,t:q.t,d:'',b:'เปิด'},im=(ASSETS.quests||{})[q.k]||'';
+/* เลขรุ่นเกม + ป้าย "อัปเดต" (7 ธ.ค. 2569 ผู้ใช้สั่ง): versions.json สร้างโดย tools/github-games/versions.py ทุกครั้งที่เผยแพร่เกม
+   อัปเดตภายใน window วันหลังวันแรกที่ขึ้นเว็บ = ป้ายอัปเดตแทน NEW · หน้านี้ไม่ต้อง build ใหม่เมื่อเกมอัปเดต */
+let VER=null;
+const vkey=u=>{u=String(u||'');let m=u.match(/krukan-games\/([^\/?#]+)/);if(m)return m[1];m=u.match(/krukan\.in\.th\/etc\/([^\/?#]+)/);if(!m)return '';const s=decodeURIComponent(m[1]);return (VER&&VER.alias&&VER.alias[s])||s};
+const vinfo=u=>{const g=VER&&VER.games&&VER.games[vkey(u)];if(!g)return null;const age=g.d?(Date.now()-new Date(g.d+'T00:00:00+07:00'))/864e5:999;return {v:g.v,n:g.n||'',d:g.d||'',upd:!!g.d&&g.d!==g.first&&age<(VER.window||14)}};
+const vdate=d=>d?fmt(d,{day:'numeric',month:'short',year:'2-digit'}):'';
+const vtip=V=>'รุ่น '+V.v+(V.d?' · อัปเดต '+vdate(V.d):'')+(V.n?' · '+V.n:'');
+fetch('https://ikanba2.github.io/krukan-games/versions.json?d='+new Date().toISOString().slice(0,13),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.games)return;VER=j;renderGames();renderQuick()}).catch(()=>{});
+function renderQuick(){$('#q-grid').innerHTML=QUICK.map(q=>{const Q=QUESTS[q.k]||{no:'',en:q.k,t:q.t,d:'',b:'เปิด'},im=(ASSETS.quests||{})[q.k]||'',V=vinfo(q.url),tag=V&&V.upd?'<span class="qc-new star upd" title="'+esc(vtip(V))+'" aria-label="อัปเดต">อัปเดต</span>':Q.isNew?'<span class="qc-new star" aria-label="ใหม่">NEW</span>':'',vc=V?'<span class="qc-ver'+(V.upd?' up':'')+'" title="'+esc(vtip(V))+'">v'+esc(V.v)+'</span>':'';
   if(q.url2)return '<div class="qc qc2" style="--c:'+q.c+'"><a class="qc-img" href="'+esc(q.url)+'" '+ext+' aria-label="'+esc(Q.t)+' อ่านบนเว็บ">'+img(im,'',720,405)+'<i class="qc-ht" aria-hidden="true"></i><span class="qc-title"><small>'+esc(Q.en)+'</small><b>'+esc(Q.t)+'</b></span></a>'
-    +'<span class="qc-no" aria-hidden="true">'+Q.no+'</span>'+(Q.isNew?'<span class="qc-new star" aria-label="ใหม่">NEW</span>':'')
+    +'<span class="qc-no" aria-hidden="true">'+Q.no+'</span>'+tag+vc
     +'<span class="qc-body"><p>'+esc(Q.d)+'</p><span class="qc-btns"><a class="b3d sm qc-go" href="'+esc(q.url)+'" '+ext+' aria-label="อ่านนิยายบนเว็บ">'+esc(Q.b)+' '+IC.next+'</a><a class="b3d sm qc-go" href="'+esc(q.url2)+'" '+ext+' aria-label="ฟังนิยายบน YouTube">'+esc(Q.b2)+' '+IC.next+'</a></span></span></div>';
   return '<a class="qc" style="--c:'+q.c+'" href="'+esc(q.url)+'" '+ext+'><span class="qc-img">'+img(im,'',720,405)+'<i class="qc-ht" aria-hidden="true"></i><span class="qc-title"><small>'+esc(Q.en)+'</small><b>'+esc(Q.t)+'</b></span></span>'
-    +'<span class="qc-no" aria-hidden="true">'+Q.no+'</span>'+(Q.isNew?'<span class="qc-new star" aria-label="ใหม่">NEW</span>':'')
-    +'<span class="qc-body"><p>'+esc(Q.d)+'</p><span class="b3d sm qc-go">'+esc(Q.b)+' '+IC.next+'</span></span></a>'}).join('');
+    +'<span class="qc-no" aria-hidden="true">'+Q.no+'</span>'+tag+vc
+    +'<span class="qc-body"><p>'+esc(Q.d)+'</p><span class="b3d sm qc-go">'+esc(Q.b)+' '+IC.next+'</span></span></a>'}).join('');}
+renderQuick();
 $('#ticker').innerHTML=(t=>t+t)(TICKER.map(x=>'<span>'+esc(x)+'</span>').join(''));
 const t1=TICKER.map(x=>'★ '+x).join('  ')+'  ',t2=('CYBER RIDER TECHNO ◆ READY ◆ PLAYER 1 ◆ PRESS START ◆ ').repeat(3);
 $('#tape1').textContent=t1+t1;$('#tape2').textContent=t2+t2;
@@ -2486,8 +2509,8 @@ const shelfOpen=new Set();let SHELF_N=4;const shelfN=()=>innerWidth>=1100?4:inne
 const grpOf=x=>(ACTIVITY_INFO[x.title]||{}).group||'digital';
 /* เกมแนะนำ: ป้าย 'แนะนำ' บนการ์ด + เรียงขึ้นก่อนในหมวดของตัวเอง (ผู้ใช้ 1 พ.ย. 2569 ไม่ให้สร้างหมวดแนะนำใหม่) · รายการอยู่ที่ RECOMMENDED ใน tools/build-home-lite.py */
 const slugOf=x=>x.url.replace(/\/+$/,'').split('/').pop(),recIdx=x=>{const i=RECOMMENDED.indexOf(slugOf(x));return i<0?99:i};
-function gameCard(x){const inf=ACTIVITY_INFO[x.title]||{},t=TONES[DATA.activities.indexOf(x)%TONES.length],cov=ASSETS.covers[x.url]||x.image||'';
-  return '<a class="card game" style="--t:'+t+'" href="'+esc(x.url)+'" '+ext+'><span class="cover"><span class="em" aria-hidden="true">'+(GEMO[inf.group]||'🎮')+'</span>'+img(cov,'',480,270)+'<span class="genre">'+gico(inf.group||'all',GEMO[inf.group]||'🎮')+' '+esc(GROUP_LABELS[inf.group]||'เกม')+'</span><span class="aud" title="ชั้นเรียนที่เหมาะกับเกมนี้">👥 '+esc(inf.audience||'ทุกระดับ')+'</span>'+(recIdx(x)<99?'<span class="rec-b">⭐ แนะนำ</span>':'')+(x.new?'<span class="rib">NEW</span>':'')+'</span><span class="body"><h3 title="'+esc(x.title)+'">'+esc(gname(x.title).th)+(gname(x.title).en?'<small>('+esc(gname(x.title).en)+')</small>':'')+'</h3><p class="pf">'+esc(inf.desc||'')+'</p><p class="pb">'+esc(inf.tag||inf.brief||inf.desc||'')+'</p><span class="foot"><span class="b3d sm go">'+IC.play+' เล่น</span></span></span></a>'}
+function gameCard(x){const V=vinfo(x.url),inf=ACTIVITY_INFO[x.title]||{},t=TONES[DATA.activities.indexOf(x)%TONES.length],cov=ASSETS.covers[x.url]||x.image||'';
+  return '<a class="card game" style="--t:'+t+'" href="'+esc(x.url)+'" '+ext+'><span class="cover"><span class="em" aria-hidden="true">'+(GEMO[inf.group]||'🎮')+'</span>'+img(cov,'',480,270)+'<span class="genre">'+gico(inf.group||'all',GEMO[inf.group]||'🎮')+' '+esc(GROUP_LABELS[inf.group]||'เกม')+'</span><span class="aud" title="ชั้นเรียนที่เหมาะกับเกมนี้">👥 '+esc(inf.audience||'ทุกระดับ')+'</span>'+(recIdx(x)<99?'<span class="rec-b">⭐ แนะนำ</span>':'')+(V&&V.upd?'<span class="upd" title="'+esc(vtip(V))+'">อัปเดต</span>':x.new?'<span class="rib">NEW</span>':'')+(V?'<span class="gver'+(V.upd?' up':'')+'" title="'+esc(vtip(V))+'">v'+esc(V.v)+'</span>':'')+'</span><span class="body"><h3 title="'+esc(x.title)+'">'+esc(gname(x.title).th)+(gname(x.title).en?'<small>('+esc(gname(x.title).en)+')</small>':'')+'</h3><p class="pf">'+esc(inf.desc||'')+'</p><p class="pb">'+esc(inf.tag||inf.brief||inf.desc||'')+'</p><span class="foot"><span class="b3d sm go">'+IC.play+' เล่น</span></span></span></a>'}
 let gQ='';const hay=x=>{const i=ACTIVITY_INFO[x.title]||{};return (x.title+' '+(i.tag||'')+' '+(i.brief||'')+' '+(i.audience||'')+' '+(GROUP_LABELS[i.group]||'')).toLowerCase()};
 function renderGames(){
   const q=gQ.trim().toLowerCase(),match=x=>!q||q.split(/\s+/).every(w=>hay(x).includes(w));
