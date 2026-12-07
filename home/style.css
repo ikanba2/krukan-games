@@ -790,3 +790,13 @@ body:not(.portrait) #hud { top: calc(var(--dcb, 150px) + 24px); transform: none;
 .portrait .dc-cls { justify-content: start; margin-top: 7px; gap: 5px; }
 .portrait .dc-cls i { min-width: 42px; font-size: 10px; padding: 2px 8px 2px 9px; }
 .portrait .cp-t { font-size: 10.5px; } .portrait .cp-l { font-size: 10px; } .portrait .cp-w { max-width: calc(100vw - 140px); font-size: 12px; }
+
+/* ---------- ตัวบอกความคืบหน้าตอนโหลด (8 ธ.ค. 69) แผ่นขาวมุมตัด + แถบเฉียง สีร่างแรก ---------- */
+#ld { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: radial-gradient(120% 90% at 50% 42%, #f8fafd 0%, #e4e9f0 100%); transition: opacity .45s ease, visibility .45s; }
+body:not(.boot) #ld { opacity: 0; visibility: hidden; pointer-events: none; }
+.ld-in { display: grid; justify-items: center; gap: 10px; padding: 24px 40px 20px; background: #fff; clip-path: var(--slant); --cut: 16px; }
+.ld-k { font-family: var(--head); font-weight: 600; font-size: 12px; letter-spacing: .28em; color: #8b94a3; }
+.ld-t { font-family: var(--head); font-weight: 700; font-size: 20px; color: #1a1c22; }
+.ld-bar { width: min(300px, 64vw); height: 10px; margin-top: 4px; background: #e2e7ee; transform: skewX(-24deg); overflow: hidden; }
+.ld-bar i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #ff2d8f, #ff86bf); transition: width .35s ease; }
+.ld-p { font-family: var(--head); font-weight: 600; font-size: 14px; color: #5b6473; font-variant-numeric: tabular-nums; }

@@ -33,7 +33,14 @@ function warnMissing(k) { if (!ART[k] && !missing.has(k)) { missing.add(k); cons
 
 /* ---------- เลือกเครื่องยนต์ ---------- */
 let eng = null, mode = '3d', liteEng = null;
-const heroTex = {};
+const heroTex = {}, heroP = {};
+const ld = p => { try { window.__ld && window.__ld(p); } catch (e) { } };
+/* โหลดภาพร่างครั้งเดียวต่อเครื่องยนต์ 3D (สลับโหมดแล้วสร้างใหม่ start3d ล้างค่า) */
+function heroLoad(f) {
+  if (!heroUrl(f)) return Promise.resolve(null);
+  if (!heroP[f]) { const e = eng; heroP[f] = e.texture(heroUrl(f)).then(t => { if (e === eng) heroTex[f] = t; return t; }); }
+  return heroP[f];
+}
 function want3d() {
   if (store.get('mode', '') === 'lite') return false;
   if (!window.Engine || !Engine.supported()) return false;
@@ -55,8 +62,12 @@ async function start3d(imgs) {
   mode = '3d'; body.classList.remove('lite');
   eng = Engine.create($('#gl'), handlers);
   if (/debug/.test(location.search)) window.__eng = eng;
-  eng.setRooms(ROOMS, imgs);
-  for (const f of Object.keys(FORMS)) { if (heroUrl(f)) heroTex[f] = await eng.texture(heroUrl(f)); else warnMissing(heroKey(f)); }
+  eng.setRooms(ROOMS, imgs); ld(82);
+  // ภาพร่าง: โหลดร่างที่ต้องใช้ก่อน ร่างอื่นโหลดพร้อมกันเบื้องหลัง (8 ธ.ค. 69 เดิมโหลดทีละภาพครบ 9 ร่างก่อนเปิด เว็บจริงรอนาน)
+  for (const k of Object.keys(heroP)) delete heroP[k];
+  for (const k of Object.keys(heroTex)) delete heroTex[k];
+  const first = nowForm(); await heroLoad(first); ld(96);
+  for (const f of Object.keys(FORMS)) { if (!heroUrl(f)) warnMissing(heroKey(f)); else heroLoad(f); }
   eng.setFront(st.front, true);
   curForm = null; await showForm(nowForm(), .6);
 }
@@ -93,7 +104,9 @@ const nowForm = () => st.room ? ROOMS[roomIdx(st.room)].form : HOME_FORM;
 function showForm(key, belt) {
   if (!eng || curForm === key) return Promise.resolve();
   curForm = key;
-  return mode === '3d' ? eng.setForm(FORMS[key], heroTex[key], belt) : eng.setForm(FORMS[key], heroUrl(key));
+  if (mode !== '3d') return eng.setForm(FORMS[key], heroUrl(key));
+  const e = eng;   // ภาพร่างอาจยังโหลดไม่เสร็จ รอก่อน แล้วเปลี่ยนเฉพาะถ้ายังเป็นร่างที่ต้องการ
+  return heroLoad(key).then(t => (e === eng && curForm === key) ? eng.setForm(FORMS[key], t, belt) : undefined);
 }
 /* หัวข้อป้ายห้อง 1 บรรทัดเสมอ: ย่อขนาดตัวอักษรเมื่อยาวเกิน (ผู้ใช้ 7 ธ.ค. 69 "ทำให้หัวข้อเพียงพอใน 1 บรรทัด")
    ความสูงบรรทัดคงที่ (CSS --fs) ป้ายห้องจึงสูงเท่าเดิมทุกห้อง ปุ่มไม่ขยับ ("เมนูนี้ต้อง lock ตำแหน่ง") */
@@ -643,10 +656,14 @@ function bind() {
   // เฟืองครึ่งวงขวาหมุนตามลูกกลิ้งเมาส์ (หน้าที่เนื้อหาไม่ยาวพอให้เลื่อนก็ยังหมุน) · ลงหมุนตามเข็ม ขึ้นหมุนทวน
   room.addEventListener('wheel', ev => { const k = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1; gearSr += Math.max(-60, Math.min(60, ev.deltaY * k * .12)); $('.rd-gear', room).style.setProperty('--sr', gearSr.toFixed(1) + 'deg'); }, { passive: true });
   $('#hud').insertAdjacentHTML('afterbegin', soc());
+  ld(40);
   try { await Promise.race([document.fonts.load('700 40px Kanit'), wait(1500)]); } catch (e) { }
-  const cardImgs = {}, cardUrl = {};
-  await Promise.all(ROOMS.map(async r => { cardUrl[r.id] = ART['card-' + r.id] || ''; cardImgs[r.id] = await loadImg(cardUrl[r.id]); if (!cardUrl[r.id]) warnMissing('card-' + r.id); }));
-  IMGS = { cards: cardImgs, cardUrl, emblem: await loadImg(ART.emblem) };
+  ld(46);
+  const cardImgs = {}, cardUrl = {}; let nImg = 0;
+  const tick = x => { nImg++; ld(46 + nImg / (ROOMS.length + 1) * 32); return x; };   // การ์ด 9 ใบ + ตรา = 46% › 78%
+  const embP = loadImg(ART.emblem).then(tick);
+  await Promise.all(ROOMS.map(async r => { cardUrl[r.id] = ART['card-' + r.id] || ''; cardImgs[r.id] = tick(await loadImg(cardUrl[r.id])); if (!cardUrl[r.id]) warnMissing('card-' + r.id); }));
+  IMGS = { cards: cardImgs, cardUrl, emblem: await embP };
   const m = /^#\/([a-z]+)/.exec(location.hash), startRoom = m && roomIdx(m[1]) >= 0 ? m[1] : null;
   if (startRoom) st.front = roomIdx(startRoom);
   const go3d = want3d();
@@ -655,6 +672,7 @@ function bind() {
   $('#mode b').textContent = mode === 'lite' ? '2D' : '3D';
   onFront(st.front); curForm = ROOMS[st.front].form;
   fitLeft(); eng.relayout && eng.relayout();   // ป้ายห้องมีตัวหนังสือครบแล้ว วัดคอลัมน์ซ้ายแล้ววางฉากใหม่
+  ld(100);
   body.classList.remove('boot');
   { const vm = /\/v\/([\w-]+)/.exec(location.hash); if (vm && VIEWK[vm[1]] && !startRoom) showView(vm[1]); }   // รีโหลดตอนเปิดหน้าอยู่ = เปิดหน้าเดิมต่อ
   if (startRoom) { await openRoom(startRoom, true); return; }
