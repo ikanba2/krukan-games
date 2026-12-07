@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="kg-build" content="fb9e3022ba">
+<meta name="kg-build" content="b905b33419">
 <meta name="theme-color" content="#2f45e0">
 <title>รวมเกม · GAME HUB | KruKan.in.th</title>
 <script>try{var t=localStorage.getItem('kk-theme');if(t==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
@@ -556,7 +556,7 @@ function openVid(g,k){
     /* เครื่องเล่นวิดีโอของ Facebook (plugins/video.php) · คลิปแนวตั้งวางกลางกล่องแบบ 9:16 · ตรวจในกรอบ Sites แล้วกดเล่นได้ */
     const href='https://www.facebook.com/reel/'+id+'/';
     const w=Math.max(220,Math.round(c.v?box.clientHeight*9/16:box.clientWidth));
-    box.innerHTML='<iframe src="https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(href)+'&show_text=false&autoplay=true&width='+w+'" title="คลิปเกมเพลย์ '+esc(g.t)+'" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>';
+    box.innerHTML='<iframe src="https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(href)+'&show_text=false&width='+w+'" title="คลิปเกมเพลย์ '+esc(g.t)+'" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>';
     $('#vd-yt').href=href;$('#vd-yt').textContent='ดูบน Facebook ›';
   }else{
     const org=/^https?:/.test(location.origin)?'&origin='+encodeURIComponent(location.origin):'';
