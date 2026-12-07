@@ -3434,6 +3434,9 @@ const Api = (() => {
   const URL_ = (ArenaCfg && ArenaCfg.url) || '';
   let token = null;
   A.guest = false;
+  /* โหมดครูเล่นเกม (7 ธ.ค. 2569 ผู้ใช้: 'ทำให้userครู สามารถเล่นได้ด้วย เงินไม่จำกัด')
+     ครูที่เข้าสู่ระบบแล้วกด "เล่นเกม" ในหน้าครู › ใช้ตัวจำลองในเครื่อง (ไม่ขึ้นอันดับนักเรียน) แต้ม TP ไม่จำกัด สกิลปลดล็อกครบ */
+  A.teacherPlay = false; A.playLevel = null;
   A.online = () => !!URL_;
 
   async function call(fn, args, tries) {
@@ -3454,7 +3457,7 @@ const Api = (() => {
   A.call = call;
   A.setToken = (t) => { token = t; try { t ? sessionStorage.setItem('arena_tok', t) : sessionStorage.removeItem('arena_tok'); } catch (e) { } };
   A.restore = () => { try { token = sessionStorage.getItem('arena_tok'); } catch (e) { } return token; };
-  A.logout = () => { A.setToken(null); A.guest = false; };
+  A.logout = () => { A.setToken(null); A.guest = false; A.teacherPlay = false; };
   A.raidState = async (id) => {
     const r = await fetch(URL_ + (URL_.includes('?') ? '&' : '?') + 'fn=raidState&id=' + encodeURIComponent(id));
     const j = await r.json(); if (!j.ok) throw new Error(j.error); return j.data;
@@ -3463,18 +3466,22 @@ const Api = (() => {
   /* ---------- โหมดผู้เยี่ยมชม (จำลองฝั่งเซิร์ฟเวอร์อย่างย่อ) ---------- */
   const Local = (() => {
     const L = {};
-    const KEY = 'techno_arena_guest_v2';
-    const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
-    const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } };
+    // ครูกับผู้เยี่ยมชมเก็บฮีโร่แยกกันคนละช่อง
+    const KEY = () => A.teacherPlay ? 'techno_arena_teacher_v1' : 'techno_arena_guest_v2';
+    const TP_INF = 999999;
+    const load = () => { try { return JSON.parse(localStorage.getItem(KEY())) || null; } catch (e) { return null; } };
+    const save = (s) => { try { localStorage.setItem(KEY(), JSON.stringify(s)); } catch (e) { } };
     function state() {
       let s = load();
-      if (!s) { s = { heroName: 'ผู้มาเยือน', look: null, skills: [], owned: { part: [] }, forge: {}, spent: 0, bonus: 0, rating: 1000, wins: 0, losses: 0, starter: null, weekPts: 0 }; save(s); }
+      if (!s) { s = { heroName: A.teacherPlay ? 'ครูเทคโน' : 'ผู้มาเยือน', look: null, skills: [], owned: { part: [] }, forge: {}, spent: 0, bonus: 0, rating: 1000, wins: 0, losses: 0, starter: null, weekPts: 0 }; save(s); }
       return s;
     }
     const DEMO_XP = { 'CS-M1': 420, 'DT-M1': 260, 'IT-M1-1': 180, 'MATH-M2-ADD': 140 };
+    // ครู: ทุกกลุ่มวิชาเกิน 500 XP เพื่อปลดล็อกสกิลครบทุกตัว
+    const TEACHER_XP = { 'CS-M1': 600, 'DT-M1': 600, 'IT-M1-1': 600, 'MATH-M2-ADD': 600 };
     function xp() {
-      const by = {}; let total = 0;
-      Object.keys(DEMO_XP).forEach(code => { const fam = code.split('-')[0] === 'MATH' ? 'MATH' : code.split('-')[0]; by[code] = { title: 'ตัวอย่าง ' + ({ 'CS-M1': 'วิทยาการคำนวณ', 'DT-M1': 'การออกแบบฯ', 'IT-M1-1': 'คอมพิวเตอร์ซอฟต์แวร์', 'MATH-M2-ADD': 'คณิตศาสตร์เพิ่มเติม' }[code] || code), family: fam, xp: DEMO_XP[code], chapters: [] }; total += DEMO_XP[code]; });
+      const by = {}; let total = 0; const src = A.teacherPlay ? TEACHER_XP : DEMO_XP;
+      Object.keys(src).forEach(code => { const fam = code.split('-')[0] === 'MATH' ? 'MATH' : code.split('-')[0]; by[code] = { title: 'ตัวอย่าง ' + ({ 'CS-M1': 'วิทยาการคำนวณ', 'DT-M1': 'การออกแบบฯ', 'IT-M1-1': 'คอมพิวเตอร์ซอฟต์แวร์', 'MATH-M2-ADD': 'คณิตศาสตร์เพิ่มเติม' }[code] || code), family: fam, xp: src[code], chapters: [] }; total += src[code]; });
       return { total, byCourse: by };
     }
     function fullOwned(s) {
@@ -3490,8 +3497,9 @@ const Api = (() => {
     }
     function league(r) { let l = Catalog.leagues[0]; Catalog.leagues.forEach(x => { if (r >= x.min) l = x; }); return l.id; }
     function me() {
-      const s = state(), x = xp(), lvl = Math.min(Catalog.level.max, Math.floor(Math.sqrt(x.total / Catalog.level.div)) + 1);
-      return { key: 'guest', name: 'ผู้เยี่ยมชม', level: 'ม.1', room: 'ทดลองเล่น', number: 0, year: '', xp: x, lvl, tp: x.total + s.bonus - s.spent, spent: s.spent, bonus: s.bonus,
+      const s = state(), x = xp(), lvl = Math.min(Catalog.level.max, Math.floor(Math.sqrt(x.total / Catalog.level.div)) + 1), t = A.teacherPlay;
+      return { key: t ? 'teacher' : 'guest', name: t ? 'ครู' : 'ผู้เยี่ยมชม', level: (t && A.playLevel) || 'ม.1', room: t ? 'โหมดครู' : 'ทดลองเล่น', number: 0, year: '', xp: x, lvl,
+        tp: t ? TP_INF : x.total + s.bonus - s.spent, spent: s.spent, bonus: s.bonus, tpInf: t, teacherPlay: t,
         hero: { heroName: s.heroName, look: s.look, skills: s.skills, owned: fullOwned(s), forge: s.forge, starter: s.starter }, unlocked: unlocked(x), power: 100 + lvl * 8,
         duel: { rating: s.rating, league: league(s.rating), wins: s.wins, losses: s.losses, today: 0, perDay: Catalog.duel.perDay, weekPts: s.weekPts }, guest: true };
     }
@@ -3515,7 +3523,7 @@ const Api = (() => {
         if (a.kind === 'part') { const [id, slot] = a.id.includes(':') ? a.id.split(':') : [a.id, a.slot]; if (full.part.includes(id + ':' + slot)) fail('มีชิ้นส่วนนี้แล้ว ซื้อซ้ำไม่ได้'); price = Catalog.partPrice[slot]; if (me().tp < price) fail('แต้ม TP ไม่พอ'); s.owned.part.push(id + ':' + slot); }
         else if (a.kind === 'forge') { const lv = s.forge[a.id] || 0; if (lv >= Catalog.forge.max) fail('ตีบวกอาวุธนี้ถึงขั้นสูงสุดแล้ว'); price = Catalog.forge.price[lv]; if (me().tp < price) fail('แต้ม TP ไม่พอ'); s.forge[a.id] = lv + 1; }
         else { const list = { weapon: Catalog.weapons, offhand: Catalog.offhands, dye: Catalog.dyes, finish: Catalog.finishes, aura: Catalog.auras, trail: Catalog.trails }[a.kind]; const it = list && list.find(x => x.id === a.id); if (!it) fail('ไม่พบของชิ้นนี้ในร้าน'); if (full[a.kind].includes(it.id)) fail('มีของชิ้นนี้แล้ว ซื้อซ้ำไม่ได้'); price = it.price; if (me().tp < price) fail('แต้ม TP ไม่พอ'); (s.owned[a.kind] = s.owned[a.kind] || []).push(it.id); }
-        s.spent += price; save(s); return me();
+        if (!A.teacherPlay) s.spent += price; save(s); return me();
       }
       if (fn === 'opponents') return { list: Bots.list(me()) };
       if (fn === 'duel') {
@@ -3524,7 +3532,7 @@ const Api = (() => {
         s.rating += d; a.win ? s.wins++ : s.losses++; const tp = a.win ? Catalog.duel.tpWin : Catalog.duel.tpLose; s.bonus += tp; s.weekPts += a.win ? Catalog.duel.weekWin : Catalog.duel.weekLose; save(s);
         return { counted: true, ratingDelta: d, rating: s.rating, tpGain: tp, weekPts: s.weekPts, today: 0 };
       }
-      if (fn === 'ranks') { const m = me(); const rows = Bots.list(m).map(b => ({ heroName: b.heroName, room: b.room, lvl: b.lvl, rating: b.rating, league: b.league, weekPts: Math.max(0, Math.round((b.rating - 950) / 12)), xp: b.lvl * b.lvl * 25 })); rows.push({ heroName: s.heroName, room: 'ทดลองเล่น', lvl: m.lvl, rating: s.rating, league: m.duel.league, weekPts: s.weekPts, xp: m.xp.total, me: true }); rows.sort((x, y) => y.weekPts - x.weekPts || y.rating - x.rating); rows.forEach((r, i) => r.rank = i + 1); return { rows, mine: rows.find(r => r.me) }; }
+      if (fn === 'ranks') { const m = me(); const rows = Bots.list(m).map(b => ({ heroName: b.heroName, room: b.room, lvl: b.lvl, rating: b.rating, league: b.league, weekPts: Math.max(0, Math.round((b.rating - 950) / 12)), xp: b.lvl * b.lvl * 25 })); rows.push({ heroName: s.heroName, room: A.teacherPlay ? 'โหมดครู' : 'ทดลองเล่น', lvl: m.lvl, rating: s.rating, league: m.duel.league, weekPts: s.weekPts, xp: m.xp.total, me: true }); rows.sort((x, y) => y.weekPts - x.weekPts || y.rating - x.rating); rows.forEach((r, i) => r.rank = i + 1); return { rows, mine: rows.find(r => r.me) }; }
       if (fn === 'raidCurrent') return null;
       fail('ฟังก์ชันนี้ใช้ได้เมื่อเข้าสู่ระบบด้วยบัญชีนักเรียน');
     };
@@ -6568,8 +6576,8 @@ const UI = (() => {
     const skills = Catalog.skills.map(s => { const on = me.unlocked.includes(s.id), f = fam(s.family); return `<span class="sk-tag ${on ? 'on' : ''}" style="${on ? 'background:' + f.color : ''}" title="${esc(s.desc)}">${esc(s.th)}</span>`; }).join('');
     const el = U.mount(`<div class="hud-top">
         <div class="prof"><div class="lvl-ring">${ring(lvlProgress(me), '#38e8ff')}<span>${me.lvl}</span><small>LV</small></div>
-          <div><div class="nm">${esc(h.heroName)}</div><div class="sub">${U.leagueChip(d.league)} <span class="rt">${d.rating || 1000} · ชนะ ${d.wins || 0} แพ้ ${d.losses || 0}</span></div><div class="sub"><span class="tp">${me.tp}</span> TP · พลัง ${me.power}</div></div></div>
-        <div class="top-r">${me.guest ? '<span class="chip">โหมดทดลอง</span>' : `<span class="chip">${esc(me.room)} เลขที่ ${me.number}</span>`}<button class="icon-btn gfx" title="คุณภาพภาพ">${ICON.gfx}</button><button class="icon-btn snd" title="เสียง">${Sfx.muted() ? ICON.mute : ICON.snd}</button><button class="icon-btn out" title="ออกจากระบบ">${ICON.out}</button></div>
+          <div><div class="nm">${esc(h.heroName)}</div><div class="sub">${U.leagueChip(d.league)} <span class="rt">${d.rating || 1000} · ชนะ ${d.wins || 0} แพ้ ${d.losses || 0}</span></div><div class="sub"><span class="tp">${U.tpText(me)}</span> TP · พลัง ${me.power}</div></div></div>
+        <div class="top-r">${me.teacherPlay ? '<span class="chip t-chip">โหมดครู · TP ไม่จำกัด</span>' : me.guest ? '<span class="chip">โหมดทดลอง</span>' : `<span class="chip">${esc(me.room)} เลขที่ ${me.number}</span>`}<button class="icon-btn gfx" title="คุณภาพภาพ">${ICON.gfx}</button><button class="icon-btn snd" title="เสียง">${Sfx.muted() ? ICON.mute : ICON.snd}</button><button class="icon-btn out" title="${me.teacherPlay ? 'กลับหน้าครู' : 'ออกจากระบบ'}">${ICON.out}</button></div>
       </div>
       <div class="panel subj"><h4>XP จากการเรียน (รวม ${me.xp.total})</h4>${subj || '<p class="h-sub">ยังไม่มีคะแนนจากบทเรียน เรียนและทำแบบฝึกในบทเรียนแต่ละวิชาเพื่อเพิ่ม XP ทุกวิชานับรวมกันเป็นพลังของฮีโร่ตัวเดียว</p>'}
         <h4 style="margin-top:12px">สกิล (ปลดล็อกจาก XP ตามกลุ่มวิชา)</h4><div class="sk-tags">${skills}</div></div>
@@ -6612,7 +6620,13 @@ const UI = (() => {
     el.onclick = (e) => { if (e.target === el) el.remove(); };
   };
 
+  /* ครูเล่น: แต้ม TP ไม่จำกัด แสดงเป็น ∞ ซื้อของได้ทันทีโดยไม่หักแต้ม */
+  U.tpText = (me) => me.tpInf ? '∞' : me.tp;
   U.buy = async function (me, kind, id, slot, label, price) {
+    if (me.tpInf) {
+      const m = await U.run('กำลังรับของ', () => Api.call('buy', slot ? { kind, id, slot } : { kind, id }));
+      Object.assign(me, m); Sfx.play('buy'); UI.toast('ได้ ' + label + ' แล้ว (โหมดครูไม่หักแต้ม)'); return true;
+    }
     if (me.tp < price) { UI.toast('แต้ม TP ไม่พอ ต้องใช้ ' + price + ' TP (มี ' + me.tp + ') เรียนและทำแบบฝึกเพิ่มเพื่อรับ TP', true); return false; }
     if (!(await U.confirm('ซื้อ ' + label + ' ราคา ' + price + ' TP ใช่ไหม', 'ซื้อเลย'))) return false;
     const m = await U.run('กำลังซื้อ', () => Api.call('buy', slot ? { kind, id, slot } : { kind, id }));
@@ -6640,7 +6654,7 @@ const UI = (() => {
       <div class="ward-foot"><button class="btn gh sm undo">ยกเลิก</button><button class="btn pk save" style="flex:1">บันทึกชุดนี้</button></div></div>`);
     const $ = (s) => el.querySelector(s);
     const items = $('.items'), info = $('.ward-info');
-    function stat() { $('.t-tp').textContent = me.tp; $('.t-pw').textContent = me.power; }
+    function stat() { $('.t-tp').textContent = U.tpText(me); $('.t-pw').textContent = me.power; }
     const preview = (pose) => Stage.setLook(draft, { forge: (me.hero.forge || {})[draft.weapon] || 0, pose });
     function setDraft(k, v, sub) { if (sub) { draft.dye = Object.assign({}, draft.dye, { [sub]: v }); } else draft[k] = v; draft = Models.normLook(draft); dirty = true; preview(); draw(); }
     async function buy(kind, id, slot, label, price) { const ok = await U.buy(me, kind, id, slot, label, price); if (ok) stat(); return ok; }
@@ -6727,7 +6741,7 @@ const UI = (() => {
       <div class="ward-foot"><button class="btn gh sm undo">ยกเลิก</button><button class="btn pk save" style="flex:1">ใช้อาวุธนี้</button></div></div>`);
     const $ = (q) => el.querySelector(q);
     const body = $('.ars-body'), info = $('.ars-info');
-    const stat = () => { $('.t-tp').textContent = me.tp; $('.t-pw').textContent = me.power; };
+    const stat = () => { $('.t-tp').textContent = U.tpText(me); $('.t-pw').textContent = me.power; };
     const preview = (pose) => Stage.setLook(draft, { forge: flv(draft.weapon), pose });
     function setLook(patch, pose) { Object.assign(draft, patch); draft = Models.normLook(draft); dirty = true; preview(pose); draw(); }
     /* สลับสาย: ใช้อาวุธสายนั้นที่มีอยู่ (แพงสุด) ถ้ายังไม่มีเลยให้ลองถือชิ้นถูกสุดดูก่อน */
@@ -6887,7 +6901,7 @@ const UI = (() => {
     const lv = (cfg.levels || []).find(l => l.level === t.level) || { courses: [], open: true };
     const el = U.mount(`<div class="scr dim"><div class="panel list teach"><div class="ward-head"><div><div class="h-title">หน้าครู · ${esc(t.level)}</div><div class="h-sub" style="margin:0">ดูพลังฮีโร่ของนักเรียน เปิดศึกบอสห้องเรียน และตั้งค่าเกมของชั้นนี้</div></div><button class="icon-btn out" title="ออกจากระบบ">⏻</button></div>
       <div class="pick-row rooms">${t.rooms.map(r => `<button data-r="${esc(r)}" class="${r === room ? 'on' : ''}">${esc(r)}</button>`).join('')}</div>
-      <div class="t-act" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn pk sm raid">เปิดศึกบอสห้องนี้</button><button class="btn sm board">จอบอส (ฉายหน้าห้อง)</button><button class="btn gh sm open"></button><button class="btn gh sm refresh">ดึงคะแนนใหม่</button><button class="btn gh sm subj">วิชาที่นับแต้ม</button></div>
+      <div class="t-act" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn yl sm play" title="ครูสร้างฮีโร่ของตัวเองและเล่นได้ทุกโหมด แต้ม TP ไม่จำกัด ไม่ขึ้นอันดับนักเรียน">เล่นเกม (TP ไม่จำกัด)</button><button class="btn pk sm raid">เปิดศึกบอสห้องนี้</button><button class="btn sm board">จอบอส (ฉายหน้าห้อง)</button><button class="btn gh sm open"></button><button class="btn gh sm refresh">ดึงคะแนนใหม่</button><button class="btn gh sm subj">วิชาที่นับแต้ม</button></div>
       <div class="body"><div class="spin" style="margin:20px auto"></div></div></div></div>`);
     const $ = (s) => el.querySelector(s), body = $('.body');
     let open = lv.open !== false;
@@ -6904,6 +6918,7 @@ const UI = (() => {
     }
     el.querySelectorAll('.rooms button').forEach(b => b.onclick = () => { room = b.dataset.r; el.querySelectorAll('.rooms button').forEach(x => x.classList.toggle('on', x === b)); load(); });
     $('.out').onclick = () => act('logout');
+    $('.play').onclick = () => act('play');
     $('.open').onclick = async () => { const r = await U.run('กำลังตั้งค่า', () => Api.call('tSetOpen', { open: !open })); open = r.open; drawOpen(); UI.toast(open ? 'เปิดสนามแล้ว นักเรียนดวลและสู้บอสได้' : 'ปิดสนามแล้ว นักเรียนยังเข้ามาแต่งตัวได้'); };
     $('.refresh').onclick = async () => { const r = await U.run('กำลังดึงคะแนนจากทุกวิชา (อาจใช้เวลาสักครู่)', () => Api.call('tRefresh')); lv.courses = r.courses; UI.toast('ดึงคะแนนใหม่แล้ว พบ ' + r.courses.length + ' วิชา'); load(); };
     $('.subj').onclick = () => U.courseToggle(data ? data.courses : lv.courses, load);
@@ -6964,7 +6979,7 @@ const App = (() => {
     // ต่อจากครั้งก่อนในแท็บเดิม
     const tok = Api.restore(), role = sessionStorage.getItem('arena_role');
     if (tok && role === 'student') { try { const me = await Api.call('me'); return enter(me); } catch (e) { Api.logout(); } }
-    if (tok && role === 'teacher') { try { A.teacher = JSON.parse(sessionStorage.getItem('arena_t')); if (A.teacher) return teacherHome(); } catch (e) { Api.logout(); } }
+    if (tok && role === 'teacher') { try { A.teacher = JSON.parse(sessionStorage.getItem('arena_t')); if (A.teacher) return sessionStorage.getItem('arena_play') === '1' ? teacherPlay() : teacherHome(); } catch (e) { Api.logout(); } }
     if (sessionStorage.getItem('arena_role') === 'guest') { Api.guest = true; return enter(await Api.call('me')); }
     A.toLogin();
   };
@@ -6977,7 +6992,7 @@ const App = (() => {
       async (cred) => { const r = await Api.call('tLogin', cred); Api.setToken(r.token); A.teacher = r; sessionStorage.setItem('arena_role', 'teacher'); sessionStorage.setItem('arena_t', JSON.stringify(r)); teacherHome(); },
       async () => { Api.guest = true; sessionStorage.setItem('arena_role', 'guest'); enter(await Api.call('me')); });
   };
-  function logout() { Api.logout(); sessionStorage.removeItem('arena_role'); sessionStorage.removeItem('arena_t'); A.me = null; A.teacher = null; A.toLogin(); }
+  function logout() { Api.logout(); sessionStorage.removeItem('arena_role'); sessionStorage.removeItem('arena_t'); sessionStorage.removeItem('arena_play'); A.me = null; A.teacher = null; A.toLogin(); }
 
   async function enter(me) {
     A.me = me;
@@ -7000,7 +7015,7 @@ const App = (() => {
 
   async function act(a) {
     const me = A.me;
-    if (a === 'logout') return logout();
+    if (a === 'logout') return me.teacherPlay ? teacherHome() : logout();
     if (a === 'ward') return UI.ward(me, () => hub());
     if (a === 'arms') return UI.arsenal(me, () => hub());
     if (a === 'char') return UI.ward(me, () => hub(), 'base');
@@ -7013,6 +7028,7 @@ const App = (() => {
     if (a === 'swarm') return swarm();
     if (a === 'hunt') return UI.huntPick((id) => hunt(id), () => hub());
     if (a === 'raid') {
+      if (me.teacherPlay) { UI.toast('บอสห้องเรียนเป็นศึกของนักเรียน ครูเปิดศึกและฉายจอบอสได้จากหน้าครู', true); return; }
       if (me.guest) { UI.toast('บอสห้องเรียนใช้ได้เมื่อเข้าสู่ระบบด้วยบัญชีนักเรียน และครูเปิดศึกในคาบเรียน', true); return; }
       const r = await UI.run('กำลังตรวจหาบอสของห้อง', () => Api.call('raidCurrent'));
       if (!r || r.status !== 'live') { UI.toast('ตอนนี้ห้องของเธอยังไม่มีบอส ครูจะเปิดศึกบอสในคาบเรียน', true); return; }
@@ -7121,8 +7137,16 @@ const App = (() => {
 
   /* ---------- ครู ---------- */
   function teacherHome() {
+    // ออกจากโหมดเล่นเกมของครู (ถ้าอยู่) กลับไปใช้เซิร์ฟเวอร์ด้วยโทเค็นครูเดิม
+    Api.guest = false; Api.teacherPlay = false; A.me = null; sessionStorage.removeItem('arena_play');
     Battle.stop(); Board.stop(); Stage.show(null); Stage.pad = { r: 0, b: 0, l: 0, t: 0 };
-    UI.teacher(A.teacher, A.cfg || {}, (a, x) => { if (a === 'logout') logout(); if (a === 'board') Board.start(x, () => teacherHome()); });
+    UI.teacher(A.teacher, A.cfg || {}, (a, x) => { if (a === 'logout') logout(); if (a === 'board') Board.start(x, () => teacherHome()); if (a === 'play') teacherPlay(); });
+  }
+  /* ครูเล่นเกม: ฮีโร่ของครูเก็บในเครื่องนี้ แต้ม TP ไม่จำกัด สกิลครบ ไม่ส่งคะแนนขึ้นเซิร์ฟเวอร์ */
+  async function teacherPlay() {
+    Api.guest = true; Api.teacherPlay = true; Api.playLevel = (A.teacher && A.teacher.level) || null;
+    sessionStorage.setItem('arena_play', '1');
+    enter(await Api.call('me'));
   }
   return A;
 })();
