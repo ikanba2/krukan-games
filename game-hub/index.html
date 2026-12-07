@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="kg-build" content="6c63a61894">
+<meta name="kg-build" content="42d503e218">
 <meta name="theme-color" content="#2f45e0">
 <title>รวมเกม · GAME HUB | KruKan.in.th</title>
 <script>try{var t=localStorage.getItem('kk-theme');if(t==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
@@ -205,7 +205,7 @@ footer a.lic{text-decoration:underline}
 .ai-box dt{font-weight:800;margin-top:6px}.ai-box dd{margin:2px 0 0}
 
 /* ===== หน้าต่างสุ่มเกม ===== */
-.pick{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(8,10,30,.72)}
+.pick{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;overflow:auto;background:rgba(8,10,30,.72)}
 .pick[hidden]{display:none}
 .pk{position:relative;width:min(560px,100%);background:var(--paper);border:4px solid #0e1530;box-shadow:12px 12px 0 var(--pink);padding:22px 22px 24px;animation:pop .22s ease-out}
 @keyframes pop{from{transform:scale(.9) rotate(-2deg);opacity:0}}
@@ -220,7 +220,7 @@ footer a.lic{text-decoration:underline}
 .pk .acts .go{--c:var(--pink);--fg:#fff}
 .pk.spin h3,.pk.spin p,.pk.spin .acts{opacity:.35}
 .pk .acts .clipgo{--c:#ff1f3d;--fg:#fff}
-.vk{width:min(980px,100%);box-shadow:12px 12px 0 #ff1f3d}
+.vk{width:min(980px,100%,calc((100vh - 250px) * 16 / 9 + 52px));min-width:min(320px,100%);box-shadow:12px 12px 0 #ff1f3d}
 .vk .tt{background:#ff1f3d;color:#fff}
 .vk .vf{margin-top:14px;aspect-ratio:16/9;background:#000}
 .vk .vf iframe{display:block;width:100%;height:100%;border:0}
@@ -503,6 +503,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pick').hidden)closePick
    g.yt = รหัสคลิปของเกม (build.py) · บางคลิปตั้งเวลาเผยแพร่ไว้ ยังเปิดไม่ได้ › ลองโหลดภาพย่อ default.jpg (คลิปส่วนตัว/ตั้งเวลาได้ 404)
    โหลดได้ = คลิปสาธารณะแล้ว ปุ่มดูคลิปจึงขึ้นเองเมื่อถึงวันลง ไม่ต้องสร้างหน้าใหม่ · เล่นผ่าน youtube-nocookie.com */
 const YT={};
+/* หน้านี้ฝังอยู่ใน Google Sites (krukan.in.th/etc) = กรอบซ้อนหลายชั้นที่ Sites ใส่ sandbox › เครื่องเล่น YouTube ในกรอบนั้นไม่ทำงาน (จอดำ ตรวจ 7 ธ.ค. 69 ทั้ง Chrome และ youtube.com/youtube-nocookie)
+   จึงเปิดหน้ารวมเกมตัวจริง (github.io) ในแท็บใหม่พร้อมเปิดคลิปให้เลย (?clip=<p>) เครื่องเล่นอยู่ชั้นบนสุดจึงเล่นได้ และไม่มีคลิปแนะนำ/คอมเมนต์ของ YouTube */
+const EMB=(()=>{try{return window.top!==window.self}catch(e){return true}})();
+const HUB_URL='https://ikanba2.github.io/krukan-games/game-hub/';
+const WANT=new URLSearchParams(location.search).get('clip');
+let wantDone=false;
+function showClip(g){if(!g)return;if(EMB){window.open(HUB_URL+'?clip='+encodeURIComponent(g.p),'_blank','noopener');return}openVid(g)}
 const clipsOf=g=>(g&&g.yt||[]).filter(id=>YT[id]===1);
 const PLAY_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 function clipDeco(){
@@ -512,7 +519,7 @@ function clipDeco(){
 [...new Set(GAMES.flatMap(g=>g.yt||[]))].forEach(id=>{
   if(YTFROM[id]&&Date.now()<Date.parse(YTFROM[id]))return;   // ยังไม่ถึงเวลาลงที่ตั้งไว้ (build.py อ่านจาก schedule.json) ไม่ตรวจ คอนโซลจึงไม่มี 404
   const im=new Image();
-  im.onload=()=>{YT[id]=im.naturalWidth>0?1:0;clipDeco()};
+  im.onload=()=>{YT[id]=im.naturalWidth>0?1:0;clipDeco();if(WANT&&!wantDone&&!EMB&&clipsOf(byP[WANT]).length){wantDone=true;openVid(byP[WANT])}};
   im.onerror=()=>{YT[id]=0};
   im.src='https://i.ytimg.com/vi/'+id+'/default.jpg';
 });
@@ -527,12 +534,12 @@ function openVid(g,k){
   $('#vd-x').focus();
 }
 const closeVid=()=>{$('#vid').hidden=true;$('#vd-f').innerHTML='';if(vidFocus&&vidFocus.focus)vidFocus.focus()};
-document.addEventListener('click',e=>{const b=e.target.closest('.clip');if(b){e.preventDefault();openVid(byP[b.dataset.p])}});
+document.addEventListener('click',e=>{const b=e.target.closest('.clip');if(b){e.preventDefault();showClip(byP[b.dataset.p])}});
 $('#vd-alt').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)openVid(vidG,+b.dataset.k)});
 $('#vd-x').addEventListener('click',closeVid);
 $('#vid').addEventListener('click',e=>{if(e.target.id==='vid')closeVid()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#vid').hidden)closeVid()});
-$('#pk-clip').addEventListener('click',()=>{const g=lastPick;closePick();openVid(g)});
+$('#pk-clip').addEventListener('click',()=>{const g=lastPick;closePick();showClip(g)});
 
 /* ---------- แถวเพิ่งอัปเดต: ปุ่ม ‹ › แทนแถบเลื่อน (ขึ้นเฉพาะตอนเกมเกินแถว) ---------- */
 function freshNav(){
