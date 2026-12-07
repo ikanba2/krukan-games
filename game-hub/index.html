@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="kg-build" content="2ba46de32a">
+<meta name="kg-build" content="273a276214">
 <meta name="theme-color" content="#2f45e0">
 <title>รวมเกม · GAME HUB | KruKan.in.th</title>
 <script>try{var t=localStorage.getItem('kk-theme');if(t==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
@@ -224,6 +224,15 @@ footer a.lic{text-decoration:underline}
 .vk .tt{background:#ff1f3d;color:#fff}
 .vk .vf{margin-top:14px;aspect-ratio:16/9;background:#000}
 .vk .vf iframe{display:block;width:100%;height:100%;border:0}
+.vk .vf{position:relative}
+.vcov{position:absolute;inset:0;display:none;place-items:center;pointer-events:none;background:#000}
+.vcov.on{display:grid}
+.vcov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vcov .vplay{position:relative;display:grid;place-items:center;width:112px;height:78px;background:#ff1f3d;clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+.vcov .vplay svg{width:44px;height:44px;fill:#fff}
+.vcov .vtip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%) skewX(-8deg);background:#0e1530;color:#fff;font:700 16px/1 var(--body);padding:10px 16px;white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.vcov.on .vplay{animation:vpulse 1.6s ease-in-out infinite}}
+@keyframes vpulse{50%{transform:scale(1.08)}}
 .vk .acts{align-items:center}
 .vk .alt{--c:#fff;min-height:44px;padding:6px 16px;font-size:15px}
 .vk .alt[aria-pressed=true]{--c:#0e1530;--fg:#fff}
@@ -513,13 +522,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pick').hidden)closePick
    g.yt = รหัสคลิปของเกม (build.py) · บางคลิปตั้งเวลาเผยแพร่ไว้ ยังเปิดไม่ได้ › ลองโหลดภาพย่อ default.jpg (คลิปส่วนตัว/ตั้งเวลาได้ 404)
    โหลดได้ = คลิปสาธารณะแล้ว ปุ่มดูคลิปจึงขึ้นเองเมื่อถึงวันลง ไม่ต้องสร้างหน้าใหม่ · เล่นผ่าน youtube-nocookie.com */
 const YT={};
-/* หน้านี้ฝังอยู่ใน Google Sites (krukan.in.th/etc) = กรอบซ้อนหลายชั้นที่ Sites ใส่ sandbox › เครื่องเล่น YouTube ในกรอบนั้นไม่ทำงาน (จอดำ ตรวจ 7 ธ.ค. 69 ทั้ง Chrome และ youtube.com/youtube-nocookie)
-   จึงเปิดหน้ารวมเกมตัวจริง (github.io) ในแท็บใหม่พร้อมเปิดคลิปให้เลย (?clip=<p>) เครื่องเล่นอยู่ชั้นบนสุดจึงเล่นได้ และไม่มีคลิปแนะนำ/คอมเมนต์ของ YouTube */
+/* หน้านี้ฝังอยู่ใน Google Sites (krukan.in.th/etc) = กรอบซ้อนหลายชั้นที่ไม่ส่งสิทธิ์ autoplay ต่อ › คลิปไม่เล่นเองและ YouTube แสดงเป็นกล่องดำไม่มีปุ่มเล่น
+   แต่กดที่เครื่องเล่น 1 ครั้งก็เล่นพร้อมเสียง (ตรวจ Chrome จริงแท็บอยู่หน้า 7 ธ.ค. 69) จึงวางปก+ปุ่มเล่นทับไว้ (pointer-events:none ให้คลิกทะลุถึงเครื่องเล่น)
+   แล้วซ่อนเมื่อคลิปเริ่มเล่น (ข้อความ infoDelivery จาก enablejsapi) หรือเมื่อผู้ใช้กดเข้าเครื่องเล่น (window blur) · หน้าเดี่ยว (github.io) เล่นเองได้ ปกขึ้นเฉพาะถ้า 2.5 วิแล้วยังไม่เล่น */
 const EMB=(()=>{try{return window.top!==window.self}catch(e){return true}})();
-const HUB_URL='https://ikanba2.github.io/krukan-games/game-hub/';
 const WANT=new URLSearchParams(location.search).get('clip');
 let wantDone=false;
-function showClip(g){if(!g)return;if(EMB){window.open(HUB_URL+'?clip='+encodeURIComponent(g.p),'_blank','noopener');return}openVid(g)}
+function showClip(g){if(g)openVid(g)}
 const clipsOf=g=>(g&&g.yt||[]).filter(id=>YT[id]===1);
 const PLAY_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 function clipDeco(){
@@ -533,17 +542,28 @@ function clipDeco(){
   im.onerror=()=>{YT[id]=0};
   im.src='https://i.ytimg.com/vi/'+id+'/default.jpg';
 });
-let vidFocus=null,vidG=null;
+let vidFocus=null,vidG=null,covT=0;
+const hideCov=()=>{clearTimeout(covT);const c=$('#vd-cov');if(c)c.classList.remove('on')};
 function openVid(g,k){
   const ids=clipsOf(g);if(!ids.length)return;k=Math.min(k||0,ids.length-1);const id=ids[k];vidG=g;
-  $('#vd-f').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1" title="คลิปเกมเพลย์ '+esc(g.t)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+  const org=/^https?:/.test(location.origin)?'&origin='+encodeURIComponent(location.origin):'';
+  $('#vd-f').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1'+org+'" title="คลิปเกมเพลย์ '+esc(g.t)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'+
+    '<div class="vcov" id="vd-cov" aria-hidden="true"><img src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" alt=""><span class="vplay">'+PLAY_SVG+'</span><span class="vtip">กดที่ภาพเพื่อเล่นคลิป</span></div>';
+  const fr=$('#vd-f iframe');
+  fr.addEventListener('load',()=>{try{fr.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(e){}});
+  clearTimeout(covT);
+  if(EMB)$('#vd-cov').classList.add('on');else covT=setTimeout(()=>{const c=$('#vd-cov');if(c)c.classList.add('on')},2500);
   $('#vd-t').textContent=g.t+(g.en?' ('+g.en+')':'');
   $('#vd-go').href=g.url;$('#vd-yt').href='https://www.youtube.com/watch?v='+id;
   $('#vd-alt').innerHTML=ids.length>1?ids.map((x,j)=>'<button type="button" class="b3d alt" data-k="'+j+'" aria-pressed="'+(j===k)+'">คลิป '+(j+1)+'</button>').join(''):'';
   if($('#vid').hidden){vidFocus=document.activeElement;$('#vid').hidden=false}
   $('#vd-x').focus();
 }
-const closeVid=()=>{$('#vid').hidden=true;$('#vd-f').innerHTML='';if(vidFocus&&vidFocus.focus)vidFocus.focus()};
+const closeVid=()=>{clearTimeout(covT);$('#vid').hidden=true;$('#vd-f').innerHTML='';if(vidFocus&&vidFocus.focus)vidFocus.focus()};
+addEventListener('message',e=>{let h='';try{h=new URL(e.origin).hostname}catch(x){}if(!/(^|\.)youtube(-nocookie)?\.com$/.test(h))return;
+  let d=e.data;try{if(typeof d==='string')d=JSON.parse(d)}catch(x){return}
+  const s=d&&(d.event==='onStateChange'?d.info:d.info&&d.info.playerState);if(s===1||s===3)hideCov()});
+addEventListener('blur',()=>setTimeout(()=>{const a=document.activeElement;if(a&&a.tagName==='IFRAME'&&a.closest('#vd-f'))hideCov()},0));
 document.addEventListener('click',e=>{const b=e.target.closest('.clip');if(b){e.preventDefault();showClip(byP[b.dataset.p])}});
 $('#vd-alt').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)openVid(vidG,+b.dataset.k)});
 $('#vd-x').addEventListener('click',closeVid);
