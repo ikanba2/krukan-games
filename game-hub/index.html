@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="kg-build" content="41de5c5560">
+<meta name="theme-color" content="#2f45e0">
+<title>รวมเกม · GAME HUB | KruKan.in.th</title>
+<script>try{var t=localStorage.getItem('kk-theme');if(t==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Kanit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== โทเค็นชุดเดียวกับหน้า home (COMIC STRIKE) ===== */
+:root{--display:'Chakra Petch','Kanit',sans-serif;--body:'Kanit',sans-serif;
+  --ink:#0e1530;--line:#0e1530;--paper:#fff;--paper2:#fff8dc;--muted:#3f4a66;--soft:#eef1ff;
+  --pink:#ff2e88;--yellow:#ffd400;--cyan:#00cdb8;--blue:#3b5bff;--violet:#7c4dff;--red:#ff3b3b;--orange:#ff8a1f;--green:#10b26c;
+  --bg:#2f45e0;--bg2:#2338c9;--on:#fff}
+:root[data-theme=dark]{--ink:#f5f7ff;--line:#05081a;--paper:#141936;--paper2:#1d2347;--muted:#b9c2dd;--soft:#1b2146;--bg:#0b1030;--bg2:#080c26}
+*{box-sizing:border-box}
+html{overflow-x:clip}
+body{margin:0;min-width:300px;color:var(--ink);font:500 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background:linear-gradient(115deg,transparent 0 62%,rgba(255,255,255,.07) 62% 70%,transparent 70% 76%,rgba(255,255,255,.05) 76% 79%,transparent 79%) fixed,
+             linear-gradient(160deg,var(--bg),var(--bg2)) fixed}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button,input{font:inherit;color:inherit}
+:where(a,button,input,[tabindex]):focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 22px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ===== ปุ่มนูนแบบหน้า home ===== */
+.b3d{--c:var(--yellow);--fg:#0e1530;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 22px;border:3px solid #0e1530;background:var(--c);color:var(--fg);
+  font:800 18px/1.1 var(--body);cursor:pointer;box-shadow:5px 5px 0 #0e1530;transition:transform .12s,box-shadow .12s;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.b3d:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #0e1530}
+.b3d:active{transform:translate(4px,4px);box-shadow:1px 1px 0 #0e1530}
+.b3d small{display:block;font:700 11px/1 var(--display);letter-spacing:.14em;opacity:.8}
+
+/* ===== แถบบน ===== */
+.top{display:flex;align-items:center;gap:14px;padding-top:18px;padding-bottom:4px}
+.brand{display:flex;align-items:center;gap:12px;color:#fff}
+.brand img{width:52px;height:52px;filter:drop-shadow(3px 3px 0 #0e1530)}
+.brand b{display:block;font:700 23px/1 var(--display);letter-spacing:.02em}
+.brand i{display:inline-block;margin-top:5px;padding:3px 10px 4px;font:700 12px/1 var(--display);font-style:normal;letter-spacing:.16em;background:var(--pink);color:#fff;transform:skewX(-10deg)}
+.top .back{margin-left:auto;--c:#fff;min-height:44px;padding:6px 18px;font-size:16px}
+
+/* ===== ส่วนหัว: ชื่อหน้า + เกมเด่น ===== */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:28px;margin-top:18px;padding:30px 30px 30px 34px;background:var(--paper);border:4px solid var(--line);box-shadow:12px 12px 0 var(--pink);position:relative}
+.kick{display:flex;flex-wrap:wrap;gap:8px}
+.kick span{padding:6px 14px 7px;font:700 13px/1 var(--display);letter-spacing:.14em;background:#0e1530;color:#fff;transform:skewX(-10deg)}
+.kick span:first-child{background:var(--yellow);color:#0e1530}
+h1{margin:14px 0 0;font:900 clamp(64px,8.4vw,128px)/.92 var(--body);letter-spacing:-.01em;color:var(--ink);text-shadow:6px 6px 0 var(--yellow)}
+:root[data-theme=dark] h1{text-shadow:6px 6px 0 #b8306f}
+.sub{display:inline-block;margin-top:12px;padding:8px 26px 10px 18px;font:800 clamp(20px,2.4vw,30px)/1.15 var(--body);background:var(--pink);color:#fff;clip-path:polygon(0 0,100% 0,96% 100%,0 100%)}
+.lead{max-width:44ch;margin:18px 0 0;font-size:17.5px;color:var(--muted)}
+.lead b{color:var(--ink);background:linear-gradient(transparent 60%,color-mix(in srgb,var(--yellow) 75%,transparent) 60%)}
+:root[data-theme=dark] .lead b{background:none;color:var(--yellow)}
+.counters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px;max-width:560px}
+.ct{padding:8px 10px 9px;background:var(--soft);border:3px solid var(--line);box-shadow:4px 4px 0 var(--line)}
+.ct b{display:block;font:700 26px/1.05 var(--display);color:var(--ink)}
+.ct span{font-size:13px;font-weight:600;color:var(--muted)}
+.ct:nth-child(4) b{color:var(--pink)}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:22px}
+.cta .dice{--c:var(--pink);--fg:#fff;transform:rotate(-1.5deg)}
+.cta .gopick{--c:var(--yellow);transform:rotate(1deg)}
+
+/* เกมเด่น: แผงเฉียงใหญ่ + ภาพย่อ 5 เกม */
+.spot{display:flex;flex-direction:column;gap:14px;min-width:0}
+.stage{position:relative;aspect-ratio:16/9;background:#0e1530;clip-path:polygon(5% 0,100% 0,100% 100%,0 100%);filter:drop-shadow(0 0 0 #000)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .45s,transform 6s linear}
+.stage img.out{opacity:0}
+.stage .shade{position:absolute;inset:auto 0 0 0;height:62%;background:linear-gradient(transparent,rgba(9,12,34,.94) 70%)}
+.burst{position:absolute;left:7%;top:-2px;z-index:3;padding:10px 18px 12px;font:900 18px/1 var(--body);color:#0e1530;background:var(--yellow);clip-path:polygon(0 0,100% 0,92% 100%,8% 100%)}
+.burst small{display:block;font:700 10px/1 var(--display);letter-spacing:.2em;margin-bottom:3px}
+.sinfo{position:absolute;left:6%;right:4%;bottom:16px;z-index:2;color:#fff}
+.sinfo h2{margin:0;font:800 clamp(24px,2.6vw,36px)/1.1 var(--body);text-shadow:0 3px 0 rgba(0,0,0,.4)}
+.sinfo h2 small{font:600 15px/1 var(--body);opacity:.85;margin-left:8px}
+.sinfo p{margin:6px 0 10px;max-width:52ch;font-size:15px;line-height:1.45;color:#e6e9ff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.srow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.chipA{display:inline-block;padding:4px 12px 5px;font:800 14px/1.2 var(--body);background:#fff;color:#0e1530;transform:skewX(-10deg)}
+.sinfo .b3d{min-height:46px;padding:8px 20px;font-size:17px}
+.bar{height:6px;background:rgba(14,21,48,.12);overflow:hidden}
+:root[data-theme=dark] .bar{background:rgba(255,255,255,.12)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--yellow))}
+.bar i.run{animation:fill 6.5s linear forwards}
+@keyframes fill{to{width:100%}}
+.thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.thumbs button{position:relative;padding:0;border:0;cursor:pointer;aspect-ratio:16/9;background:#0e1530;clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);transition:transform .15s,filter .15s;filter:saturate(.55) brightness(.8)}
+.thumbs button img{width:100%;height:100%;object-fit:cover}
+.thumbs button:hover{filter:none}
+.thumbs button[aria-current=true]{filter:none;transform:translateY(-5px)}
+.thumbs button[aria-current=true]::after{content:'';position:absolute;inset:auto 0 0 0;height:7px;background:linear-gradient(90deg,var(--pink),var(--yellow))}
+
+/* ===== เลือกชั้น ===== */
+.grade{position:relative;margin-top:34px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;align-items:end}
+.akari{width:120px;height:144px;background:url(art/akari-idle.webp) 0 0/960px 144px no-repeat;animation:ak 1.7s steps(8) infinite}
+@keyframes ak{to{background-position:-960px 0}}
+.bub{position:relative;align-self:center;justify-self:start;padding:12px 20px;background:#fff;color:#0e1530;border:3px solid #0e1530;box-shadow:5px 5px 0 #0e1530;font:700 18px/1.35 var(--body)}
+.bub::before{content:'';position:absolute;left:-16px;bottom:18px;border:9px solid transparent;border-right:14px solid #0e1530;border-left:0}
+.bub b{color:var(--pink)}
+.gtiles{grid-column:1/-1;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}
+.gt{--c:var(--blue);position:relative;min-height:70px;padding:8px 4px 9px;border:0;cursor:pointer;color:#0e1530;background:#fff;
+  clip-path:polygon(9% 0,100% 0,91% 100%,0 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .14s,background .14s,color .14s}
+.gt small{font:700 10.5px/1 var(--display);letter-spacing:.16em;color:var(--c)}
+.gt b{font:800 24px/1.1 var(--body)}
+.gt em{font:600 12px/1 var(--body);font-style:normal;color:var(--muted)}
+.gt::after{content:'';position:absolute;inset:auto 9% 0 0;height:6px;background:var(--c)}
+.gt:hover{transform:translateY(-3px)}
+.gt[aria-pressed=true]{background:var(--c);color:#fff;transform:translateY(-6px);filter:drop-shadow(0 8px 14px color-mix(in srgb,var(--c) 70%,transparent))}
+.gt[aria-pressed=true] small,.gt[aria-pressed=true] em{color:#fff}
+.gt[aria-pressed=true]::after{background:var(--yellow)}
+
+/* ===== แถบตัวกรอง (ติดบนจอ) ===== */
+.tools{position:sticky;top:0;z-index:20;margin-top:22px;padding:12px 0;background:var(--paper);border-top:4px solid var(--line);border-bottom:4px solid var(--line);box-shadow:0 8px 0 rgba(14,21,48,.25)}
+.tools .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;flex:0 1 auto}
+.tab{--c:var(--blue);--f:#fff;display:inline-flex;align-items:center;gap:4px;height:44px;padding:0 10px 0 5px;border:0;cursor:pointer;background:var(--soft);color:var(--ink);font:700 14px/1 var(--body);clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);transition:background .14s,color .14s,transform .14s}
+.tab img{width:25px;height:25px}
+.tab em{font:700 12px/1 var(--display);font-style:normal;opacity:.65}
+.tab:hover{transform:translateY(-2px)}
+.tab[aria-pressed=true]{background:var(--c);color:var(--f)}
+.tab[aria-pressed=true] em{opacity:.9}
+.find{display:flex;align-items:center;gap:8px;flex:1 1 200px;height:46px;padding:0 14px;background:var(--soft);border:3px solid var(--line)}
+.find input{flex:1;width:100%;min-width:0;height:100%;border:0;outline:0;background:none;font-size:16px}
+.find input::placeholder{color:var(--muted)}
+.tools .dice2{--c:var(--pink);--fg:#fff;min-height:46px;padding:6px 16px;font-size:16px;box-shadow:4px 4px 0 #0e1530}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:22px 0 0;color:#fff;font:600 17px/1.4 var(--body)}
+.status b{color:var(--yellow)}
+.status button{padding:5px 14px;border:2px solid #fff;background:transparent;color:#fff;font:700 14px/1.2 var(--body);cursor:pointer}
+.status button:hover{background:#fff;color:#0e1530}
+
+/* ===== หัวหมวด ===== */
+.zone{margin-top:30px;scroll-margin-top:96px}
+.zone[hidden]{display:none}
+.zh{--k:var(--blue);--kf:#fff;display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.zh .lab{display:flex;align-items:center;gap:10px;padding:6px 30px 8px 10px;background:var(--k);color:var(--kf);clip-path:polygon(0 0,100% 0,95% 100%,0 100%);box-shadow:none}
+.zh .lab img{width:56px;height:56px;margin:-14px 0 -12px;filter:drop-shadow(2px 2px 0 rgba(14,21,48,.6))}
+.zh h2{margin:0;font:800 27px/1.1 var(--body)}
+.zh h2 small{display:block;font:700 11px/1 var(--display);letter-spacing:.2em;opacity:.85;margin-top:2px}
+.zh .cnt{padding:5px 12px;background:#0e1530;color:#fff;font:700 14px/1 var(--display);transform:skewX(-10deg)}
+.zh .line{flex:1;height:4px;background:linear-gradient(90deg,var(--k),transparent)}
+
+/* ===== การ์ดเกม ===== */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.g{--k:var(--blue);--kf:#fff;position:relative;display:flex;flex-direction:column;min-width:0;background:var(--paper);border:3px solid var(--line);box-shadow:6px 6px 0 var(--line);transition:transform .15s,box-shadow .15s}
+.g[hidden]{display:none}
+.g:hover{transform:translate(-3px,-3px);box-shadow:10px 10px 0 var(--k)}
+.cv{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:var(--k);border-bottom:3px solid var(--line)}
+.cv img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.g:hover .cv img{transform:scale(1.06)}
+.cv .em{position:absolute;inset:0;display:grid;place-items:center;font-size:48px}
+.aud{position:absolute;left:8px;bottom:8px;z-index:2;padding:3px 10px 4px;font:800 13px/1.2 var(--body);font-style:normal;background:#fff;color:#0e1530;transform:skewX(-10deg);box-shadow:3px 3px 0 #0e1530}
+.ver{position:absolute;left:8px;top:8px;z-index:2;padding:3px 9px 4px 7px;font:800 11px/1 ui-monospace,Consolas,monospace;font-style:normal;color:#e8f1ff;background:rgba(8,11,32,.84);clip-path:polygon(0 0,100% 0,88% 100%,0 100%)}
+.ver.up{background:linear-gradient(100deg,#0078dc,#6e3ce6)}
+.upd{position:absolute;right:6px;top:8px;z-index:3;overflow:hidden;padding:5px 13px 6px;font:800 13px/1 var(--body);font-style:normal;color:#fff;background:linear-gradient(100deg,#00a8ff,#3b5bff 55%,#8b3dff);clip-path:polygon(9% 0,100% 0,91% 100%,0 100%);transform:rotate(5deg)}
+.upd::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.9) 50%,transparent 70%);transform:translateX(-130%);animation:shine 2.6s ease-in-out infinite}
+@keyframes shine{55%,100%{transform:translateX(130%)}}
+.nw{position:absolute;right:6px;top:6px;z-index:3;padding:5px 12px 6px;font:900 13px/1 var(--display);font-style:normal;color:#0e1530;background:var(--yellow);clip-path:polygon(9% 0,100% 0,91% 100%,0 100%);transform:rotate(5deg)}
+.bd{display:flex;flex-direction:column;flex:1;padding:11px 13px 13px}
+.bd b{font:800 19px/1.25 var(--body);overflow-wrap:anywhere}
+.bd .en{font:600 13px/1.3 var(--body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd .br{margin-top:5px;font-size:14px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
+.ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:11px}
+.cat{display:inline-flex;align-items:center;gap:4px;min-width:0;font:700 13px/1.2 var(--body);color:var(--muted)}
+.cat img{width:24px;height:24px;flex:none}
+.play{flex:none;padding:7px 18px 8px 14px;font:800 15px/1 var(--body);background:var(--k);color:var(--kf);clip-path:polygon(0 0,100% 0,90% 100%,0 100%);transition:padding .15s}
+.g:hover .play{padding-left:20px;padding-right:22px}
+.note{margin-top:7px;padding:7px 10px;font-size:13px;line-height:1.4;background:var(--paper2);color:var(--ink);border-left:5px solid #6e3ce6}
+
+/* ===== แถวอัปเดตล่าสุด ===== */
+.fresh .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(270px,calc((100% - 66px) / 4));gap:22px;overflow-x:auto;padding:4px 12px 16px 2px;scroll-snap-type:x mandatory}
+.fresh .row .g{scroll-snap-align:start}
+
+/* ===== ภารกิจคลาสสิก (หน้าเก่าไม่มีปก) ===== */
+.olds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.o{--k:var(--blue);display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;background:var(--paper);border:3px solid var(--line);box-shadow:5px 5px 0 var(--line);transition:transform .15s,box-shadow .15s}
+.o[hidden]{display:none}
+.o:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--k)}
+.o .oe{flex:none;width:48px;height:48px;display:grid;place-items:center;font-size:26px;background:var(--k);clip-path:polygon(12% 0,100% 0,88% 100%,0 100%)}
+.o b{flex:1;min-width:0;font:700 16px/1.3 var(--body)}
+.o i{font-style:normal;font-weight:800;color:var(--k)}
+
+.empty{display:none;margin:34px auto 0;max-width:560px;padding:22px 26px;text-align:center;background:var(--paper);border:4px solid var(--line);box-shadow:8px 8px 0 var(--yellow);font:600 18px/1.5 var(--body)}
+.empty.show{display:block}
+.empty .b3d{margin-top:12px}
+
+footer{margin:46px 0 0;padding:26px 0 34px;color:#dfe5ff;text-align:center;font-size:14px}
+footer .b3d{--c:#fff;margin-bottom:16px}
+footer a.lic{text-decoration:underline}
+.ai-btn{margin-top:10px;padding:5px 16px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font:600 13px/1.4 var(--body);cursor:pointer}
+.ai-btn:hover{background:#fff;color:#0e1530}
+.ai-box{max-width:620px;margin:12px auto 0;padding:14px 18px;text-align:left;background:var(--paper);color:var(--ink);border:3px solid var(--line);font-size:14px}
+.ai-box dt{font-weight:800;margin-top:6px}.ai-box dd{margin:2px 0 0}
+
+/* ===== หน้าต่างสุ่มเกม ===== */
+.pick{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(8,10,30,.72)}
+.pick[hidden]{display:none}
+.pk{position:relative;width:min(560px,100%);background:var(--paper);border:4px solid #0e1530;box-shadow:12px 12px 0 var(--pink);padding:22px 22px 24px;animation:pop .22s ease-out}
+@keyframes pop{from{transform:scale(.9) rotate(-2deg);opacity:0}}
+.pk .tt{display:inline-block;padding:6px 16px 7px;font:800 17px/1 var(--body);background:var(--yellow);color:#0e1530;transform:skewX(-10deg)}
+.pk .x{position:absolute;right:10px;top:10px;width:42px;height:42px;border:3px solid #0e1530;background:#fff;color:#0e1530;font:800 22px/1 var(--body);cursor:pointer}
+.pk .pv{margin-top:14px;aspect-ratio:16/9;background:#0e1530;overflow:hidden;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%)}
+.pk .pv img{width:100%;height:100%;object-fit:cover}
+.pk .pv .em{display:grid;place-items:center;height:100%;font-size:70px}
+.pk h3{margin:14px 0 0;font:800 26px/1.2 var(--body)}
+.pk p{margin:4px 0 0;color:var(--muted)}
+.pk .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.pk .acts .go{--c:var(--pink);--fg:#fff}
+.pk.spin h3,.pk.spin p,.pk.spin .acts{opacity:.35}
+
+@media (max-width:1180px){.grid,.olds{grid-template-columns:repeat(3,minmax(0,1fr))}.gtiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (max-width:980px){.hero{grid-template-columns:1fr}.counters{max-width:none}}
+@media (max-width:860px){.grid,.olds{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media (max-width:640px){
+  .wrap{padding:0 12px}
+  .brand b{font-size:18px}.brand img{width:42px;height:42px}
+  .top .back{padding:6px 12px;font-size:14px;min-height:40px}
+  .hero{padding:20px 16px 22px;box-shadow:7px 7px 0 var(--pink)}
+  .counters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cta .b3d{flex:1 1 100%}
+  .thumbs{gap:6px}
+  .grade{grid-template-columns:auto minmax(0,1fr)}
+  .akari{width:90px;height:108px;background-size:720px 108px}
+  @keyframes ak{to{background-position:-720px 0}}
+  .bub{font-size:15px;padding:9px 12px}
+  .gtiles{display:flex;overflow-x:auto;padding:8px 2px 10px}
+  .gt{flex:0 0 86px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;flex-basis:100%;padding-bottom:4px}
+  .tab{flex:none}
+  .grid,.olds{grid-template-columns:1fr}
+  .fresh .row{grid-auto-columns:82%}
+  .zh h2{font-size:22px}.zh .lab img{width:46px;height:46px}
+  .tools{padding:8px 0}
+  .find{flex:1 1 120px;min-width:0}
+  .stage .shade{height:55%}
+  .tools .dice2{padding:6px 12px}
+  .burst{padding:6px 12px 8px;font-size:14px}.burst small{font-size:8px}
+  .sinfo{bottom:10px}.sinfo h2{font-size:21px}.sinfo h2 small,.sinfo p{display:none}
+  .sinfo .srow{margin-top:6px;gap:8px}.sinfo .b3d{min-height:36px;padding:4px 14px;font-size:15px;box-shadow:3px 3px 0 #0e1530}
+  .chipA{font-size:12.5px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="https://www.krukan.in.th/home" target="_top"><img src="art/logo.webp" alt="" width="52" height="52"><span><b>KRUKAN ONLINE</b><i>GAME HUB</i></span></a>
+  <a class="b3d back" href="https://www.krukan.in.th/home" target="_top">‹ กลับหน้าแรก</a>
+</header>
+
+<div class="wrap">
+  <section class="hero" aria-labelledby="hub-title">
+    <div class="intro">
+      <div class="kick"><span>KRUKAN ARCADE</span><span>GAME HUB · รวมทุกเกม</span></div>
+      <h1 id="hub-title">รวมเกม</h1>
+      <div class="sub">เกมการเรียนรู้ ครบทุกชั้น</div>
+      <p class="lead">เกมฝึกคิด ฝึกอ่าน ฝึกพิมพ์ และฝึกเขียนโค้ด ตั้งแต่<b>อนุบาลถึง ม.3</b> อยู่ในหน้านี้ทั้งหมด เล่นฟรี ไม่ต้องสมัคร และไม่ต้องติดตั้ง</p>
+      <div class="counters">
+        <div class="ct"><b id="n-all">0</b><span>เกมทั้งหมด</span></div>
+        <div class="ct"><b id="n-cat">0</b><span>หมวด</span></div>
+        <div class="ct"><b>12</b><span>ชั้น อ.1 ถึง ม.3</span></div>
+        <div class="ct"><b id="n-up">–</b><span>เพิ่งอัปเดต</span></div>
+      </div>
+      <div class="cta">
+        <button class="b3d dice" type="button" data-dice>🎲 สุ่มเกมให้หน่อย</button>
+        <a class="b3d gopick" href="#grade">🎯 เลือกชั้นของฉัน</a>
+      </div>
+    </div>
+    <div class="spot" aria-label="เกมเด่น">
+      <a class="stage" id="stage" target="_blank" rel="noopener">
+        <img id="s-img" alt="">
+        <span class="shade"></span>
+        <span class="burst"><small>SPOTLIGHT</small>เกมเด่น</span>
+        <span class="sinfo"><h2 id="s-t"></h2><p id="s-b"></p><span class="srow"><span class="chipA" id="s-a"></span><span class="b3d" id="s-go">▶ เล่นเลย</span></span></span>
+      </a>
+      <div class="bar"><i id="s-bar"></i></div>
+      <div class="thumbs" id="thumbs" role="group" aria-label="เลือกเกมเด่น"></div>
+    </div>
+  </section>
+
+  <section class="grade" id="grade" aria-label="เลือกชั้นเรียน">
+    <div class="akari" role="img" aria-label="อาการิ"></div>
+    <div class="bub" id="bub">เลือก<b>ชั้นของเรา</b>ก่อนนะ เกมที่เหมาะจะขึ้นมาให้เลย!</div>
+    <div class="gtiles" id="gtiles" role="group" aria-label="ชั้นเรียน"></div>
+  </section>
+</div>
+
+<div class="tools" id="tools">
+  <div class="wrap">
+    <div class="tabs" id="tabs" role="group" aria-label="หมวดเกม"></div>
+    <label class="find"><span aria-hidden="true">🔍</span><input id="q" type="search" placeholder="ค้นหาเกม เช่น คณิต พิมพ์ โค้ด" autocomplete="off" aria-label="ค้นหาเกม"></label>
+    <button class="b3d dice2" type="button" data-dice>🎲 สุ่มเกม</button>
+  </div>
+</div>
+
+<main class="wrap">
+  <p class="status" id="status" aria-live="polite"></p>
+  <section class="zone fresh" id="fresh" hidden aria-labelledby="h-fresh">
+    <div class="zh" style="--k:#6e3ce6"><span class="lab"><img src="art/cat-all.webp" alt=""><h2 id="h-fresh">เพิ่งอัปเดต<small>JUST UPDATED</small></h2></span><span class="cnt" id="fresh-n"></span><span class="line"></span></div>
+    <div class="row" id="fresh-row"></div>
+  </section>
+  <div id="zones"></div>
+  <section class="zone" id="classic" aria-labelledby="h-classic">
+    <div class="zh" style="--k:#0e1530"><span class="lab"><img src="art/cat-exam.webp" alt=""><h2 id="h-classic">ภารกิจคลาสสิก<small>CLASSIC QUESTS</small></h2></span><span class="cnt" id="classic-n"></span><span class="line"></span></div>
+    <div class="olds" id="olds"></div>
+  </section>
+  <div class="empty" id="empty">ยังไม่มีเกมที่ตรงกับที่เลือก ลองเปลี่ยนหมวดหรือคำค้นดูนะ<br><button class="b3d" type="button" id="reset">ดูเกมทั้งหมด</button></div>
+</main>
+
+<footer class="wrap">
+  <a class="b3d" href="https://www.krukan.in.th/home" target="_top">‹ กลับหน้าแรก KruKan.in.th</a>
+  <div>หน้ารวมเกม KruKan.in.th · อัปเดตหน้า 2026-12-07 · <a class="lic" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="license noopener noreferrer">CC BY-NC-SA 4.0</a></div>
+  <button class="ai-btn" type="button" id="ai-btn" aria-expanded="false">🤖 การใช้ AI · AI Disclosure</button>
+  <dl class="ai-box" id="ai-box" hidden>
+    <dt>เครื่องมือ AI ที่ใช้</dt><dd>Claude (Anthropic) เขียนโค้ดหน้านี้ · ภาพปกเกม ไอคอนหมวด และภาพอาการิ สร้างด้วย AI</dd>
+    <dt>ระดับการช่วยเหลือ</dt><dd>ผู้จัดทำกำหนดแนวคิด เนื้อหา การจัดหมวดหมู่ และทิศทางการออกแบบทั้งหมด ใช้ AI เป็นเครื่องมือช่วยสร้างงาน</dd>
+  </dl>
+</footer>
+
+<div class="pick" id="pick" hidden role="dialog" aria-modal="true" aria-labelledby="pk-t">
+  <div class="pk" id="pk">
+    <span class="tt">🎲 สุ่มได้เกมนี้!</span>
+    <button class="x" type="button" id="pk-x" aria-label="ปิด">×</button>
+    <div class="pv" id="pk-pv"></div>
+    <h3 id="pk-t"></h3>
+    <p id="pk-d"></p>
+    <div class="acts"><a class="b3d go" id="pk-go" target="_blank" rel="noopener">▶ เล่นเลย</a><button class="b3d" type="button" id="pk-again">🎲 สุ่มใหม่</button></div>
+  </div>
+</div>
+
+<script>
+/* ข้อมูลเกม: สร้างโดย tools/game-hub/build.py (ห้ามแก้ตรงนี้)
+   p=path ใต้ /etc (ใช้จับคู่เลขรุ่น) url=ลิงก์ t=ชื่อไทย en=ชื่ออังกฤษ g=หมวด a=ชั้นที่เหมาะ r=[ดัชนีชั้นต่ำ, สูง] ใน GRADES b=คำอธิบาย img=ปก nw=เกมใหม่ old=หน้าเก่าไม่มีปก e=อีโมจิ */
+const GAMES=[{"p":"arena","url":"https://ikanba2.github.io/krukan-games/arena/","t":"TECHNO ARENA","en":"เกมฮีโร่ 3 มิติ","g":"adventure","a":"ม.1–ม.3","b":"สร้างฮีโร่ของตัวเอง เรียนครบทุกวิชาแล้วฮีโร่เก่งขึ้น ดวลกับเพื่อน และออกล่าบอส","img":"covers/arena.webp","r":[9,11]},{"p":"little-numbers","url":"https://www.krukan.in.th/etc/little-numbers","t":"หนูน้อยนับเลข","en":"Little Numbers","g":"math","a":"อนุบาล 1–2","b":"13 ด่าน เลขอารบิก เลขไทย บวกลบง่าย ฟัง พูดตาม อ่าน และลากนิ้วเขียนตามรอย","nw":1,"img":"covers/little-numbers.webp","r":[0,1]},{"p":"little-thai","url":"https://www.krukan.in.th/etc/little-thai","t":"หนูน้อยอ่านไทย","en":"Little Thai","g":"reading","a":"อนุบาล 1–2","b":"17 ด่าน พยัญชนะ สระ คำง่าย เขียนตามรอยด้วยเส้นสีรุ้ง","nw":1,"img":"covers/little-thai.webp","r":[0,1]},{"p":"little-abc","url":"https://www.krukan.in.th/etc/little-abc","t":"หนูน้อย ABC","en":"Little ABC","g":"english","a":"อนุบาล 1–2","b":"11 ด่าน ตัวอักษร A ถึง Z และคำศัพท์ง่าย เขียนตามรอยด้วยเส้นสีรุ้ง","nw":1,"img":"covers/little-abc.webp","r":[0,1]},{"p":"techno-lane","url":"https://www.krukan.in.th/etc/techno-lane","t":"ศึกเลนเทคโน","en":"Techno Lane","g":"adventure","a":"ป.4–ม.3","b":"เกมทีมแบบ MOBA 1 เลนหรือ 3 เลน ฮีโร่ 14 ตัว ตอบคำถาม ป.4–ป.6 รับการ์ดพลัง","nw":1,"img":"covers/techno-lane.webp","r":[6,11]},{"p":"rider-race","url":"https://www.krukan.in.th/etc/rider-race","t":"แข่งวิ่งไรเดอร์","en":"Rider Race","g":"computer","a":"ป.4–ม.3","b":"วิ่ง กระโดด ตอบคำถามคอม ปลดล็อกตัวละคร 23 ตัว","img":"covers/rider-race.webp","r":[6,11]},{"p":"math-clash","url":"https://www.krukan.in.th/etc/math-clash","t":"กองทัพเลขเร็ว","en":"Math Clash","g":"math","a":"ป.1–ม.3","b":"คิดเลขเร็วหาเหรียญ ซื้อหุ่นตัวเลขสู้กันเอง จอแนวตั้ง","img":"covers/math-clash.webp","r":[3,11]},{"p":"techno-defense","url":"https://www.krukan.in.th/etc/techno-defense","t":"ฐานทัพเทคโน","en":"Techno Defense","g":"adventure","a":"ป.3–ม.3","b":"วางปืน อัปเกรด สู้บอส 24 แผนที่ เล่นเพื่อความสนุก","img":"covers/techno-defense.webp","r":[5,11]},{"p":"thai-detective","url":"https://www.krukan.in.th/etc/thai-detective","t":"นักสืบคำไทย","en":"Thai Word Detective","g":"reading","a":"ป.3–ม.3","b":"ไขคดี 48 คดี หาเบาะแส แยกข้อเท็จจริง เรียงเหตุการณ์ จับข่าวลวง","img":"covers/thai-detective.webp","r":[5,11]},{"p":"techno-tactics","url":"https://www.krukan.in.th/etc/techno-tactics","t":"ศึกทีมเทคโน","en":"Techno Tactics","g":"adventure","a":"ป.4–ม.3","b":"จัดทีม 5 ตัว วางแผนธาตุ สุ่มการ์ด ตีบวก หอคอย ภารกิจรายวัน","img":"covers/techno-tactics.webp","r":[6,11]},{"p":"techno-saga","url":"https://www.krukan.in.th/etc/techno-saga","t":"ตำนานไซเบอร์ไรเดอร์เทคโน","en":"Techno Saga","g":"adventure","a":"ป.4–ม.3","b":"24 ตอนตามนิยาย คุยกับตัวละคร ตอบคำถาม บังคับไรเดอร์สู้จริงแบบเรียลไทม์ ตีคอมโบ ท่าหนัก ป้องกัน พุ่งหลบ เปลี่ยนการ์ดอาวุธให้ตรงจุดอ่อน","img":"covers/techno-saga.webp","r":[6,11]},{"p":"techno-math","url":"https://www.krukan.in.th/etc/techno-math","t":"สมรภูมิคณิต","en":"Techno Math","g":"math","a":"ป.1–ป.4","b":"ตั้งเลขบนกระดาษทด หารยาว เศษส่วน ทศนิยม คิดเลขเร็ว สู้มอนสเตอร์ คีย์ลัดครบ","img":"covers/techno-math.webp","r":[3,6]},{"p":"techno-aksorn","url":"https://www.krukan.in.th/etc/techno-aksorn","t":"ตะลุยเมืองอักษร","en":"Techno Aksorn","g":"reading","a":"อนุบาล–ป.3","b":"พยัญชนะ สระ วรรณยุกต์ มาตราตัวสะกด สะกดคำ เรียงประโยค มินิเกม ร้านค้า บันทึกในเครื่อง","img":"covers/techno-aksorn.webp","r":[0,5]},{"p":"techno-talk","url":"https://www.krukan.in.th/etc/techno-talk","t":"ประโยคอังกฤษ","en":"Techno Talk","g":"english","a":"อนุบาล–ป.3","b":"เสียงอ่าน 3 ระดับ 15 หน่วย เขียนคำศัพท์ 9 หมวด คอมโบ ไรเดอร์เทคโนเป็นโค้ช","img":"covers/techno-talk.webp","r":[0,5]},{"p":"techno-slice","url":"https://www.krukan.in.th/etc/techno-slice","t":"ช่างแบ่งพิซซ่า","en":"Techno Slice","g":"math","a":"ป.4","b":"ตัดพิซซ่าตามออเดอร์ จับคู่ เรียงลำดับ แปลงเศษเกิน และบวกลบเศษส่วน","img":"covers/techno-slice.webp","r":[6,6]},{"p":"techno-parts","url":"https://www.krukan.in.th/etc/techno-parts","t":"ช่างประกอบคอม","en":"Techno Parts","g":"computer","a":"ป.2–ป.4","b":"จัดอุปกรณ์เข้ากลุ่ม เสียบสาย ประกอบเครื่อง และซ่อมคอมของลูกค้า","img":"covers/techno-parts.webp","r":[4,6]},{"p":"techno-folder","url":"https://www.krukan.in.th/etc/techno-folder","t":"นักจัดแฟ้ม","en":"Techno Folder","g":"computer","a":"ป.2–ป.3","b":"จัดไฟล์เข้าโฟลเดอร์ ย้าย คัดลอก ลบ กู้คืน แบบหน้าต่าง Windows","img":"covers/techno-folder.webp","r":[4,5]},{"p":"techno-steps","url":"https://www.krukan.in.th/etc/techno-steps","t":"ก้าวคำสั่ง","en":"Techno Steps","g":"coding","a":"ป.1–ป.6","b":"เรียงการ์ดคำสั่งพาไรเดอร์ไปถึงธง 6 โลก 60 ด่านฝึกซ้ำ","img":"covers/techno-steps.webp","r":[3,8]},{"p":"net-patrol","url":"https://www.krukan.in.th/etc/net-patrol","t":"สายตรวจเน็ต","en":"Net Patrol","g":"digital","a":"ป.5–ม.3","b":"ตัดสินข้อความ ลิงก์ และป๊อปอัปว่าหลอกลวงหรือปลอดภัย","img":"covers/net-patrol.webp","r":[7,11]},{"p":"packet-express","url":"https://www.krukan.in.th/etc/packet-express","t":"ไปรษณีย์ข้อมูล","en":"Packet Express","g":"digital","a":"ป.6–ม.3","b":"สลับสวิตช์เราเตอร์ ส่งแพ็กเก็ตข้อมูลให้ถึงเซิร์ฟเวอร์","img":"covers/packet-express.webp","r":[8,11]},{"p":"bug-buster","url":"https://www.krukan.in.th/etc/bug-buster","t":"จับผิดโปรแกรม","en":"Bug Buster","g":"coding","a":"ม.1–ม.3","b":"หาบรรทัดโค้ดไพทอนที่ผิด แล้วเลือกวิธีแก้ที่ถูก","img":"covers/bug-buster.webp","r":[9,11]},{"p":"code-runner","url":"https://www.krukan.in.th/etc/code-runner","t":"วิ่งตามคำสั่ง","en":"Code Runner","g":"coding","a":"ป.4–ม.1","b":"ต่อการ์ดคำสั่ง ลูป เงื่อนไข พา Techno ผ่านด่าน","img":"covers/code-runner.webp","r":[6,9]},{"p":"techno-grid","url":"https://www.krukan.in.th/etc/techno-grid","t":"เขาวงกตคำสั่ง","en":"Techno Grid","g":"coding","a":"ป.5–ม.3","b":"เขียนโปรแกรมบล็อกพา Techno ฝ่าเขาวงกต 16 ด่าน","img":"covers/techno-grid.webp","r":[7,11]},{"p":"cipher-breaker","url":"https://www.krukan.in.th/etc/cipher-breaker","t":"แกะรหัสซีซาร์","en":"Cipher Breaker","g":"digital","a":"ม.1–ม.3","b":"หมุนวงล้อถอดรหัสซีซาร์ แล้วป้องกันรหัสศัตรู","img":"covers/cipher-breaker.webp","r":[9,11]},{"p":"type-hero","url":"https://www.krukan.in.th/etc/type-hero","t":"จอมพิมพ์","en":"Type Hero","g":"computer","a":"ป.2–ม.3","b":"ฝึกพิมพ์ไทยและอังกฤษ สะสมคอมโบตามจังหวะ","img":"covers/type-hero.webp","r":[4,11]},{"p":"math2","url":"https://www.krukan.in.th/etc/math2","t":"สงครามตัวเลข","en":"Number War","g":"math","a":"ป.1–ป.4","b":"ประลองคิดเลขเร็วและวางแผนโจมตี","img":"covers/math2.webp","r":[3,6]},{"p":"technorun","url":"https://www.krukan.in.th/etc/technorun","t":"วิ่งเก็บคำตอบ","en":"TechnoRun","g":"math","a":"ป.3–ป.6","b":"วิ่งเก็บคำตอบที่ถูก ฝึกสูตรคูณและบวกลบ","img":"covers/technorun.webp","r":[5,8]},{"p":"techno-story","url":"https://www.krukan.in.th/etc/techno-story","t":"ผจญภัยข้ามมิติ","en":"Dimension Quest","g":"adventure","a":"ป.4–ม.3","b":"ผจญภัยข้ามมิติ ฟันมอนสเตอร์ ค้นหาสมบัติ (ใช้คีย์บอร์ด)","img":"covers/techno-story.webp","r":[6,11]},{"p":"rainbow-city-techno","url":"https://www.krukan.in.th/etc/rainbow-city-techno","t":"เมืองสีรุ้ง","en":"Rainbow City","g":"computer","a":"อนุบาล 3–ป.1","b":"ฝึกสี รูปทรง นับเลข เรียงลำดับ ต่อแบบ และจัดหมวด 48 ด่าน","img":"covers/rainbow-city-techno.webp","r":[2,3]},{"p":"beat-hero","url":"https://www.krukan.in.th/etc/beat-hero","t":"จอมจังหวะ","en":"Beat Hero","g":"computer","a":"อนุบาล 3–ป.3","b":"ฝึกกดปุ่ม 1–4 เลน กดพร้อมกัน และกดค้างตามจังหวะเพลง 48 เพลง","img":"covers/beat-hero.webp","r":[2,5]},{"p":"techno-keyboard-quest","url":"https://www.krukan.in.th/etc/techno-keyboard-quest","t":"ภารกิจแป้นพิมพ์","en":"Keyboard Quest","g":"computer","a":"อนุบาล 3–ป.2","b":"ฝึกลูกศร ตัวอักษร ตัวเลข ปุ่มพิเศษ พิมพ์คำสั้น และคีย์ลัด 48 ด่าน","img":"covers/techno-keyboard-quest.webp","r":[2,4]},{"p":"techno-mouse-adventure","url":"https://www.krukan.in.th/etc/techno-mouse-adventure","t":"ผจญภัยเมาส์","en":"Mouse Adventure","g":"computer","a":"อนุบาล 2–ป.1","b":"ฝึกเลื่อนเมาส์ คลิก ลากวาง ลากตามทาง และลูกกลิ้ง 48 ด่าน","img":"covers/techno-mouse-adventure.webp","r":[1,3]},{"p":"Hanuman","url":"https://www.krukan.in.th/etc/Hanuman","t":"หนุมานพิชิตเส้นทาง","en":"Hanuman Path Quest","g":"coding","a":"ป.4–ป.5","b":"พาหนุมานเรียนลำดับคำสั่งและการทำซ้ำ","img":"covers/hanuman.webp","r":[6,7]},{"p":"DIGITAL-CITIZEN-MISSION","url":"https://www.krukan.in.th/etc/DIGITAL-CITIZEN-MISSION","t":"นักสืบโลกเน็ต","en":"Cyber Detective","g":"digital","a":"ป.4–ม.1","b":"48 ด่าน 8 โลก แตะหาหลักฐานน่าสงสัย ตัดสินใจ และทำภารกิจภาคสนาม มีบอสทวนคดี","img":"covers/digital-citizen-mission.webp","r":[6,9]},{"p":"number-garden","url":"https://www.krukan.in.th/etc/number-garden","t":"สวนตัวเลข","en":"Number Garden","g":"math","a":"อนุบาล 3","b":"8 โลก 48 ด่าน ทุกโลกเริ่มด้วยด่านเรียนที่ได้ลงมือแตะนับเอง แป้นตัวเลขใหญ่ กระดาษตั้งบวกลบ โหมดไต่ระดับ 6 เรื่อง 12 ระดับ ตอบผิดไม่มีแพ้","img":"covers/number-garden.webp","r":[2,2]},{"p":"hello-friends","url":"https://www.krukan.in.th/etc/hello-friends","t":"Hello Friends","en":"สวัสดีเพื่อน","g":"english","a":"อนุบาล 3","b":"9 โลก 54 ด่าน แผงตัวอักษร เขียนตามรอย ฟังแล้วแตะ จับคู่ นับของ ตอบ Yes/No เรียงประโยค มีปุ่มลำโพงและปุ่มฟังช้า ตอบผิดไม่มีแพ้","img":"covers/hello-friends.webp","r":[2,2]},{"p":"read-steps","url":"https://www.krukan.in.th/etc/read-steps","t":"บันไดอ่านได้","en":"Read Steps","g":"reading","a":"อนุบาล 3","b":"10 โลก 60 ด่าน คำแยกสีพยัญชนะ สระ วรรณยุกต์ ตัวสะกด ฟังสะกดแบบ กอ-อา-กา เขียนตามรอย อ่านประโยคแบ่งคำ สติกเกอร์สะสม ตอบผิดไม่มีแพ้","img":"covers/read-steps.webp","r":[2,2]},{"p":"korkai","url":"https://www.krukan.in.th/etc/korkai","t":"ฝึกอ่าน ก.ไก่","en":"Thai Alphabet","g":"reading","a":"อนุบาล 3–ป.2","b":"48 ด่าน 8 โลก มีบอสท้ายโลก ฟังแล้วแตะ ภาพกับตัวอักษร เขียนด้วยนิ้ว เรียง ก–ฮ และอักษรกลาง สูง ต่ำ","img":"covers/korkai.webp","r":[2,4]},{"p":"reading2","url":"https://www.krukan.in.th/etc/reading2","t":"ฝึกอ่านอังกฤษ 2","en":"Reading 2","g":"english","a":"ป.1–ป.3","b":"ฟังเสียง อ่านคำ สะกดคำ Phonics ตัวเลข สี 48 ด่าน","img":"covers/reading2.webp","r":[3,5]},{"p":"secreat","url":"https://www.krukan.in.th/etc/secreat","t":"ผู้พิทักษ์โลกเน็ต","en":"CyberGuardian","g":"digital","a":"ป.4–ม.3","b":"48 ด่าน 8 โลก มีแบบประเมินรวม 20 ข้อ และใบรายงานผลให้ครู (ข้อมูลเก็บในเครื่องนี้เท่านั้น)","img":"covers/secreat.webp","r":[6,11]},{"p":"plussnake","url":"https://www.krukan.in.th/etc/plussnake","t":"บันไดงูบวกลบเลข","en":"Snakes and Ladders Math","g":"math","a":"ป.1–ป.3","b":"48 ด่าน 8 โลก กระดานเล็กถึงร้อยช่อง มีบอสและโหมดเล่นกับเพื่อน 2–4 คน","img":"covers/plussnake.webp","r":[3,5]},{"p":"sortnumber","url":"https://www.krukan.in.th/etc/sortnumber","t":"เรียงลำดับตัวเลข","en":"Number Order","g":"math","a":"ป.1–ป.3","b":"48 ด่าน 8 โลก แตะหรือลากเรียงเลข > < = นับข้ามทีละ 2 5 10 มีบอส","img":"covers/sortnumber.webp","r":[3,5]},{"p":"readthai","url":"https://www.krukan.in.th/etc/readthai","t":"ฝึกอ่านภาษาไทย","en":"Thai Reading","g":"reading","a":"อนุบาล 3–ป.2","b":"48 ด่าน 8 โลก มีบอสท้ายโลก คำแยกสีพยัญชนะ สระ ตัวสะกด วรรณยุกต์ ฟังคำ จับคู่ภาพ เติมคำ เรียงประโยค","img":"covers/readthai.webp","r":[2,4]},{"p":"marioplus","url":"https://www.krukan.in.th/etc/marioplus","t":"สมบัติพลังบวก","en":"Plus Power Treasure","g":"math","a":"ป.1–ป.3","b":"เกมวิ่งกระโดด 48 ด่าน 8 โลก โจทย์บวกลบ มีทดมียืม ถึงเลขสามหลัก มีบอส","img":"covers/marioplus.webp","r":[3,5]},{"p":"wordfamily","url":"https://www.krukan.in.th/etc/wordfamily","t":"ครอบครัวคำ","en":"Word Family","g":"english","a":"ป.1–ป.3","b":"ครอบครัวคำ 60 คำ ฟัง สะกด คำคล้องจอง เรียงประโยค","img":"covers/wordfamily.webp","r":[3,5]},{"p":"funmath","url":"https://www.krukan.in.th/etc/funmath","t":"คิดเลขแสนสนุก","en":"Fun Math","g":"math","a":"ป.1–ป.4","b":"48 ด่าน 8 โลก เขียนคำตอบทีละหลัก เขียนตัวทดเอง โจทย์เรื่องสั้น มีบอส","img":"covers/funmath.webp","r":[3,6]},{"p":"Reading-Adventure","url":"https://www.krukan.in.th/etc/Reading-Adventure","t":"ผจญภัยการอ่าน","en":"Reading Adventure","g":"english","a":"ป.1–ป.3","b":"คำหลัก 12 คำ อ่านประโยค แตะฟังเสียง เติมคำ เรียงประโยค","img":"covers/reading-adventure.webp","r":[3,5]},{"p":"roman","url":"https://www.krukan.in.th/etc/roman","t":"เลขโรมัน","en":"Roman Numerals","g":"math","a":"ป.4–ม.1","b":"คลังความรู้ 4 แท็บ และ 48 ด่าน 8 โลก อ่าน เขียน ประกอบ บวกลบเลขโรมัน มีบอส","img":"covers/roman.webp","r":[6,9]},{"p":"base-number","url":"https://www.krukan.in.th/etc/base-number","t":"เลขฐาน 2","en":"Binary Numbers","g":"digital","a":"ม.1–ม.3","b":"คลังความรู้ 4 แท็บ และ 48 ด่าน 8 โลก สวิตช์บิต หารสอง บวกเลขฐานสอง มีบอส","img":"covers/base-number.webp","r":[9,11]},{"p":"plusto10","url":"https://www.krukan.in.th/etc/plusto10","t":"คู่ซี้บวกสิบ","en":"","g":"math","a":"ป.1","b":"","e":"🔟","old":1,"r":[3,3]},{"p":"koon","url":"https://www.krukan.in.th/etc/koon","t":"บันไดงูการคูณ","en":"","g":"math","a":"ป.2–ป.4","b":"","e":"🐍","old":1,"r":[4,6]},{"p":"sankeM1-1","url":"https://www.krukan.in.th/etc/sankeM1-1","t":"บันไดงูบวกลบพหุนาม","en":"","g":"math","a":"ม.1–ม.2","b":"","e":"🐍","old":1,"r":[9,10]},{"p":"sankefaction","url":"https://www.krukan.in.th/etc/sankefaction","t":"เกมเศษส่วนที่เท่ากัน","en":"","g":"math","a":"ป.4–ป.5","b":"","e":"🍕","old":1,"r":[6,7]},{"p":"quickmathmic","url":"https://www.krukan.in.th/etc/quickmathmic","t":"QuickMathMic","en":"","g":"math","a":"","b":"","e":"🎤","old":1},{"p":"pamarn","url":"https://www.krukan.in.th/etc/pamarn","t":"การประมาณ","en":"","g":"math","a":"ป.3–ป.5","b":"","e":"🎯","old":1,"r":[5,7]},{"p":"time","url":"https://www.krukan.in.th/etc/time","t":"เวลา","en":"","g":"math","a":"ป.1–ป.3","b":"","e":"⏰","old":1,"r":[3,5]},{"p":"อานไทย-อ-2","url":"https://www.krukan.in.th/etc/อานไทย-อ-2","t":"อ่านไทย อ.2","en":"","g":"reading","a":"อนุบาล 2","b":"","e":"🔡","old":1,"r":[1,1]}];
+const SPOT=["arena", "techno-lane", "math-clash", "techno-defense", "rider-race", "little-thai", "techno-saga"];
+const GRADES=["อ.1", "อ.2", "อ.3", "ป.1", "ป.2", "ป.3", "ป.4", "ป.5", "ป.6", "ม.1", "ม.2", "ม.3"];
+const CATS={
+  coding:{n:'เขียนโค้ด',en:'CODING',c:'#3b5bff',f:'#fff'},
+  computer:{n:'ฝึกใช้คอม',en:'COMPUTER SKILLS',c:'#7c4dff',f:'#fff'},
+  digital:{n:'ดิจิทัล',en:'DIGITAL CITIZEN',c:'#00b8a6',f:'#0e1530'},
+  math:{n:'คณิตศาสตร์',en:'MATH',c:'#ff2e88',f:'#fff'},
+  reading:{n:'ภาษาไทย',en:'THAI',c:'#ffb000',f:'#0e1530'},
+  english:{n:'ภาษาอังกฤษ',en:'ENGLISH',c:'#10b26c',f:'#fff'},
+  adventure:{n:'ผจญภัย',en:'ADVENTURE',c:'#ff5a1f',f:'#fff'},
+  exam:{n:'เตรียมสอบ',en:'EXAM',c:'#ff3b3b',f:'#fff'}
+};
+/* ปุ่มชั้น: ทุกชั้น · อนุบาล (อ.1–อ.3) · ป.1–ม.3 (ดัชนีใน GRADES) */
+const GT=[['all','ทุกชั้น','ALL','#0e1530'],['k','อนุบาล','KIDS','#ff5a1f'],[3,'ป.1','P1','#00a7c8'],[4,'ป.2','P2','#3b5bff'],[5,'ป.3','P3','#0f9d76'],[6,'ป.4','P4','#ff8a1f'],[7,'ป.5','P5','#f26a1b'],[8,'ป.6','P6','#c98a00'],[9,'ม.1','M1','#e0247a'],[10,'ม.2','M2','#7c4dff'],[11,'ม.3','M3','#b03adf']];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NEWGAMES=GAMES.filter(g=>!g.old),OLDS=GAMES.filter(g=>g.old);
+const order=Object.keys(CATS).filter(k=>NEWGAMES.some(g=>g.g===k));
+let st={grade:'all',cat:'all',q:''},V={};
+try{const s=localStorage.getItem('kk-hub-grade');if(s&&GT.some(t=>String(t[0])===s))st.grade=s==='all'||s==='k'?s:+s}catch(e){}
+
+$('#n-all').textContent=GAMES.length;
+$('#n-cat').textContent=order.length;
+
+/* ---------- การ์ด ---------- */
+const cico=k=>'art/cat-'+k+'.webp';
+function card(g,i,note){
+  const c=CATS[g.g]||CATS.adventure,d=Math.min(i,20)*25;
+  return '<a class="g" data-p="'+esc(g.p)+'" href="'+esc(g.url)+'" target="_blank" rel="noopener" style="--k:'+c.c+';--kf:'+c.f+'">'+
+    '<span class="cv">'+(g.img?'<img src="'+esc(g.img)+'" alt="" width="640" height="360" loading="lazy" decoding="async">':'<span class="em">'+esc(g.e||'🎮')+'</span>')+
+    (g.a?'<i class="aud">👥 '+esc(g.a)+'</i>':'')+(g.nw?'<i class="nw">NEW</i>':'')+'</span>'+
+    '<span class="bd"><b>'+esc(g.t)+'</b>'+(g.en?'<span class="en">'+esc(g.en)+'</span>':'')+'<span class="br">'+esc(g.b||c.n)+'</span>'+(note?'<span class="note">'+esc(note)+'</span>':'')+
+    '<span class="ft"><span class="cat"><img src="'+cico(g.g)+'" alt="" width="24" height="24">'+esc(c.n)+'</span><span class="play">เล่น ›</span></span></span></a>';
+}
+function build(){
+  $('#zones').innerHTML=order.map(k=>{
+    const c=CATS[k],list=NEWGAMES.filter(g=>g.g===k).sort((a,b)=>(b.nw||0)-(a.nw||0));
+    return '<section class="zone" data-cat="'+k+'" id="z-'+k+'" aria-labelledby="h-'+k+'"><div class="zh" style="--k:'+c.c+';--kf:'+c.f+'"><span class="lab"><img src="'+cico(k)+'" alt="" width="56" height="56"><h2 id="h-'+k+'">'+esc(c.n)+'<small>'+c.en+'</small></h2></span><span class="cnt" data-n></span><span class="line"></span></div>'+
+      '<div class="grid">'+list.map((g,i)=>card(g,i)).join('')+'</div></section>';
+  }).join('');
+  $('#olds').innerHTML=OLDS.map(g=>{const c=CATS[g.g]||CATS.adventure;return '<a class="o" data-p="'+esc(g.p)+'" href="'+esc(g.url)+'" target="_blank" rel="noopener" style="--k:'+c.c+'"><span class="oe" aria-hidden="true">'+esc(g.e||'🎮')+'</span><b>'+esc(g.t)+'</b><i aria-hidden="true">›</i></a>'}).join('');
+  $('#gtiles').innerHTML=GT.map(([v,n,en,col])=>'<button type="button" class="gt" data-g="'+v+'" style="--c:'+col+'" aria-pressed="false"><small>'+en+'</small><b>'+n+'</b><em data-gn></em></button>').join('');
+  $('#tabs').innerHTML='<button type="button" class="tab" data-c="all" style="--c:#0e1530;--f:#fff" aria-pressed="true"><img src="'+cico('all')+'" alt="">ทั้งหมด<em data-tn></em></button>'+
+    order.map(k=>'<button type="button" class="tab" data-c="'+k+'" style="--c:'+CATS[k].c+';--f:'+CATS[k].f+'" aria-pressed="false"><img src="'+cico(k)+'" alt="">'+esc(CATS[k].n)+'<em data-tn></em></button>').join('');
+}
+build();
+const byP={};GAMES.forEach(g=>byP[g.p]=g);
+
+/* ---------- ตัวกรอง ---------- */
+const gradeOk=(g,gr)=>gr==='all'||!g.r||(gr==='k'?g.r[0]<=2:g.r[0]<=gr&&gr<=g.r[1]);
+const hay=g=>((g.t||'')+' '+(g.en||'')+' '+(g.b||'')+' '+(g.a||'')+' '+((CATS[g.g]||{}).n||'')).toLowerCase();
+const qOk=g=>!st.q||st.q.split(/\s+/).every(w=>hay(g).includes(w));
+const vis=g=>gradeOk(g,st.grade)&&(st.cat==='all'||g.g===st.cat)&&qOk(g);
+const gname=v=>(GT.find(t=>t[0]===v)||GT[0])[1];
+function apply(){
+  let n=0;
+  $$('#zones .g, #olds .o').forEach(el=>{const g=byP[el.dataset.p],ok=!!g&&vis(g);el.hidden=!ok;if(ok)n++});
+  $$('#zones .zone').forEach(z=>{const k=z.querySelectorAll('.g:not([hidden])').length;z.hidden=!k;z.querySelector('[data-n]').textContent=k+' เกม'});
+  const ko=$$('#olds .o:not([hidden])').length;$('#classic').hidden=!ko;$('#classic-n').textContent=ko+' ภารกิจ';
+  $$('#fresh-row .g').forEach(el=>{const g=byP[el.dataset.p];el.hidden=!(g&&vis(g))});
+  const kf=$$('#fresh-row .g:not([hidden])').length;$('#fresh').hidden=!kf||!!st.q;$('#fresh-n').textContent=kf+' เกม';
+  $$('.gt').forEach(b=>{const v=b.dataset.g==='all'||b.dataset.g==='k'?b.dataset.g:+b.dataset.g;b.setAttribute('aria-pressed',v===st.grade);b.querySelector('[data-gn]').textContent=GAMES.filter(g=>gradeOk(g,v)).length+' เกม'});
+  $$('.tab').forEach(b=>{const c=b.dataset.c;b.setAttribute('aria-pressed',c===st.cat);b.querySelector('[data-tn]').textContent=GAMES.filter(g=>gradeOk(g,st.grade)&&(c==='all'||g.g===c)).length});
+  $('#empty').classList.toggle('show',n===0);
+  const filt=st.grade!=='all'||st.cat!=='all'||st.q;
+  $('#status').innerHTML='แสดง <b>'+n+'</b> เกม'+(st.grade!=='all'?' สำหรับ <b>'+esc(gname(st.grade))+'</b>':' ทุกชั้น')+(st.cat!=='all'?' · หมวด<b>'+esc(CATS[st.cat].n)+'</b>':'')+(st.q?' · ค้นหา "'+esc(st.q)+'"':'')+(filt?' <button type="button" id="clr">ล้างตัวกรอง</button>':'');
+  $('#bub').innerHTML=st.grade==='all'?'เลือก<b>ชั้นของเรา</b>ก่อนนะ เกมที่เหมาะจะขึ้นมาให้เลย!':'เกมสำหรับ <b>'+esc(gname(st.grade))+'</b> มี '+GAMES.filter(g=>gradeOk(g,st.grade)).length+' เกม เลื่อนลงไปเลือกได้เลย!';
+}
+$('#gtiles').addEventListener('click',e=>{const b=e.target.closest('.gt');if(!b)return;const v=b.dataset.g;st.grade=v==='all'||v==='k'?v:+v;try{localStorage.setItem('kk-hub-grade',String(st.grade))}catch(x){}apply()});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;st.cat=b.dataset.c;apply();const top=$('#status').getBoundingClientRect().top+scrollY-90;if(scrollY>top)scrollTo({top,behavior:reduce?'auto':'smooth'})});
+$('#q').addEventListener('input',e=>{st.q=e.target.value.trim().toLowerCase();apply()});
+const clear=()=>{st={grade:'all',cat:'all',q:''};$('#q').value='';try{localStorage.setItem('kk-hub-grade','all')}catch(x){}apply()};
+document.addEventListener('click',e=>{if(e.target.id==='clr'||e.target.id==='reset')clear()});
+
+/* ---------- เกมเด่น ---------- */
+let spot=[],si=0,stimer=0;
+function spotList(){
+  const up=Object.keys(V).filter(p=>byP[p]&&byP[p].img&&V[p].up).sort((a,b)=>V[b].d<V[a].d?-1:1);
+  const ids=[...new Set(up.concat(SPOT).concat(NEWGAMES.filter(g=>g.nw).map(g=>g.p)))].filter(p=>byP[p]&&byP[p].img);
+  return ids.slice(0,5).map(p=>byP[p]);
+}
+function showSpot(i,auto){
+  si=(i+spot.length)%spot.length;const g=spot[si],im=$('#s-img');
+  im.classList.add('out');
+  setTimeout(()=>{im.src=g.img;im.onload=()=>im.classList.remove('out');if(im.complete)im.classList.remove('out')},auto?220:0);
+  $('#stage').href=g.url;$('#stage').setAttribute('aria-label','เกมเด่น '+g.t+' กดเพื่อเล่น');
+  $('#s-t').innerHTML=esc(g.t)+(g.en?'<small>'+esc(g.en)+'</small>':'');
+  $('#s-b').textContent=(V[g.p]&&V[g.p].up&&V[g.p].n)?'อัปเดตใหม่: '+V[g.p].n:(g.b||'');
+  $('#s-a').textContent='👥 '+(g.a||'ทุกชั้น');
+  $$('#thumbs button').forEach((b,k)=>b.setAttribute('aria-current',k===si));
+  const bar=$('#s-bar');bar.classList.remove('run');void bar.offsetWidth;if(!reduce)bar.classList.add('run');
+  clearTimeout(stimer);if(!reduce)stimer=setTimeout(()=>showSpot(si+1,true),6500);
+}
+function buildSpot(){
+  spot=spotList();if(!spot.length)return;
+  $('#thumbs').innerHTML=spot.map((g,k)=>'<button type="button" aria-label="'+esc(g.t)+'" title="'+esc(g.t)+'"><img src="'+esc(g.img)+'" alt="" width="160" height="90"></button>').join('');
+  showSpot(Math.min(si,spot.length-1));
+}
+$('#thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showSpot([...b.parentNode.children].indexOf(b))});
+const sp=$('.spot');sp.addEventListener('mouseenter',()=>{clearTimeout(stimer);$('#s-bar').classList.remove('run')});
+sp.addEventListener('mouseleave',()=>showSpot(si));
+buildSpot();
+
+/* ---------- สุ่มเกม ---------- */
+let lastPick=null;
+function pickOne(){
+  let pool=GAMES.filter(vis);if(!pool.length)pool=GAMES.filter(g=>gradeOk(g,st.grade));if(!pool.length)pool=GAMES;
+  const withImg=pool.filter(g=>g.img);if(withImg.length>2)pool=withImg;
+  let g;do{g=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&g===lastPick);
+  return lastPick=g;
+}
+const pv=g=>g.img?'<img src="'+esc(g.img)+'" alt="">':'<span class="em">'+esc(g.e||'🎮')+'</span>';
+function roll(){
+  const pk=$('#pk'),final=pickOne(),pool=GAMES.filter(g=>g.img);
+  pk.classList.add('spin');$('#pk-go').href=final.url;
+  let k=0;const steps=reduce?0:9;
+  const tick=()=>{
+    if(k<steps){$('#pk-pv').innerHTML=pv(pool[Math.floor(Math.random()*pool.length)]);k++;setTimeout(tick,55+k*16);return}
+    $('#pk-pv').innerHTML=pv(final);$('#pk-t').textContent=final.t+(final.en?' ('+final.en+')':'');
+    $('#pk-d').textContent=[final.a?'👥 '+final.a:'',final.b].filter(Boolean).join(' · ');pk.classList.remove('spin');$('#pk-go').focus();
+  };tick();
+}
+let lastFocus=null;
+$$('[data-dice]').forEach(b=>b.addEventListener('click',()=>{lastFocus=b;$('#pick').hidden=false;roll()}));
+$('#pk-again').addEventListener('click',roll);
+const closePick=()=>{$('#pick').hidden=true;if(lastFocus)lastFocus.focus()};
+$('#pk-x').addEventListener('click',closePick);
+$('#pick').addEventListener('click',e=>{if(e.target.id==='pick')closePick()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pick').hidden)closePick()});
+
+/* ---------- AI disclosure ---------- */
+$('#ai-btn').addEventListener('click',e=>{const b=$('#ai-box');b.hidden=!b.hidden;e.currentTarget.setAttribute('aria-expanded',!b.hidden)});
+
+/* ---------- เลขรุ่น + ป้ายอัปเดต (versions.json สร้างใหม่ทุกครั้งที่เผยแพร่เกม · tools/github-games/versions.py) ---------- */
+apply();
+fetch('../versions.json?d='+new Date().toISOString().slice(0,13),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(J=>{
+  if(!J||!J.games)return;
+  const fmt=d=>new Date(d+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});
+  GAMES.forEach(g=>{const v=J.games[(J.alias||{})[g.p]||g.p];if(!v)return;
+    const age=v.d?(Date.now()-new Date(v.d+'T00:00:00+07:00'))/864e5:999;
+    V[g.p]={v:v.v,d:v.d||'',n:v.n||'',up:!!v.d&&v.d!==v.first&&age<(J.window||14),tip:'รุ่น '+v.v+(v.d?' · อัปเดต '+fmt(v.d):'')+(v.n?' · '+v.n:'')}});
+  const deco=root=>root.querySelectorAll('.g').forEach(el=>{const x=V[el.dataset.p];if(!x)return;const cv=el.querySelector('.cv');
+    cv.insertAdjacentHTML('beforeend','<i class="ver'+(x.up?' up':'')+'" title="'+esc(x.tip)+'">v'+esc(x.v)+'</i>');
+    if(x.up){const nw=cv.querySelector('.nw');if(nw)nw.remove();cv.insertAdjacentHTML('beforeend','<i class="upd" title="'+esc(x.tip)+'">อัปเดต</i>')}
+    el.title=x.tip});
+  const ups=Object.keys(V).filter(p=>V[p].up&&byP[p]&&!byP[p].old).sort((a,b)=>V[b].d<V[a].d?-1:V[b].d>V[a].d?1:0);
+  $('#fresh-row').innerHTML=ups.map((p,i)=>card(byP[p],i,V[p].n?'ใหม่ '+fmt(V[p].d)+' · '+V[p].n:'อัปเดต '+fmt(V[p].d))).join('');
+  deco(document);
+  $('#n-up').textContent=ups.length;
+  buildSpot();apply();
+}).catch(()=>{$('#n-up').textContent='0'});
+</script>
+</body>
+</html>
