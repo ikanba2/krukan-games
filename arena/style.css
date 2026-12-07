@@ -505,6 +505,13 @@ html, body { color: var(--ink); }
 .hcard .rc { color: var(--ink); font-weight: 700; opacity: .75; }
 .hcard.lock { filter: grayscale(.85); opacity: .7; cursor: not-allowed; }
 .hcard.lock img { filter: brightness(.25); }
+/* หัวข้อขั้นความยาก + ป้ายขั้นบนการ์ด (โหมดล่า 15 ตัว) */
+.hrank { display: flex; align-items: baseline; gap: 10px; margin: 14px 0 8px; padding: 6px 14px; clip-path: var(--cut-s); color: #fff; background: linear-gradient(100deg, var(--rc, #2fa8ff), color-mix(in srgb, var(--rc, #2fa8ff) 30%, transparent) 75%); }
+.hrank:first-child { margin-top: 0; }
+.hrank b { font-size: 17px; font-weight: 900; font-style: italic; letter-spacing: .5px; }
+.hrank small { font-size: 13px; opacity: .92; }
+.hrank.r1, .rk.r1 { --rc: #2fa8ff; } .hrank.r2, .rk.r2 { --rc: #ff8a2e; } .hrank.r3, .rk.r3 { --rc: #e8335a; }
+.hcard .st .rk { display: inline-block; margin-left: 8px; padding: 1px 8px; font-size: 11.5px; font-style: normal; font-weight: 800; letter-spacing: 0; color: #fff; background: var(--rc); clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); vertical-align: 2px; }
 @media (max-width: 760px) { .hcard { grid-template-columns: 64px 1fr; } .hcard img { width: 64px; height: 64px; } .hcard .btn { grid-column: span 2; justify-self: stretch; } }
 
 /* มือถือแนวนอน (จอเตี้ย ≤560): ตู้แต่งตัวเป็นแผงขวา หัวบรรทัดเดียว แท็บแถวเดียวเลื่อนข้าง คำอธิบายไม่เกิน 3 บรรทัด (เลื่อนอ่านได้)

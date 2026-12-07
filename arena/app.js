@@ -461,7 +461,18 @@ const Sfx = (() => {
     bull: { growl: [['breath', 'growl2'], 0.7, 0.8], roar: [['roar2', 'roar1'], 0.95, 1], bite: [['growl2'], 0.75, 0.7], hurt: [['hurt1'], 0.78, 0.8], die: [['die'], 1.0, 1] },
     mush: { growl: [['growl3', 'growl4'], 0.82, 0.7], roar: [['roar6', 'roar5'], 0.8, 1], bite: [['growl3'], 0.9, 0.6], hurt: [['hurt3'], 0.85, 0.8], die: [['die'], 0.9, 1] },
     ogre: { growl: [['growl1', 'growl2'], 0.68, 0.85], roar: [['roar3', 'roar5'], 0.72, 1], bite: [['growl2'], 0.7, 0.75], hurt: [['hurt1', 'hurt3'], 0.68, 0.85], die: [['die'], 0.75, 1] },
-    dragon: { growl: [['mgrowl1', 'mgrowl2'], 0.72, 0.85], roar: [['roar4', 'roar2', 'roar5'], 0.66, 1], bite: [['roar4'], 0.85, 0.8], hurt: [['hurt3'], 0.62, 0.9], die: [['die', 'roar2'], 0.6, 1] }
+    dragon: { growl: [['mgrowl1', 'mgrowl2'], 0.72, 0.85], roar: [['roar4', 'roar2', 'roar5'], 0.66, 1], bite: [['roar4'], 0.85, 0.8], hurt: [['hurt3'], 0.62, 0.9], die: [['die', 'roar2'], 0.6, 1] },
+    // บอสเพิ่ม 7 ธ.ค. 69: ใช้เสียงชุดเดิม ปรับระดับเสียงตามขนาดและชนิดตัว (หุ่นยนต์ใช้เสียงไฟฟ้า/โลหะ)
+    spider: { growl: [['slime1', 'growl3'], 1.5, 0.6], roar: [['roar6', 'growl4'], 1.45, 0.85], bite: [['slime2'], 1.3, 0.7], hurt: [['hurt3'], 1.5, 0.7], die: [['die'], 1.5, 0.8] },
+    raptor: { growl: [['growl1', 'growl4'], 1.35, 0.7], roar: [['roar4', 'roar2'], 1.4, 0.95], bite: [['bark1', 'bark2'], 1.1, 0.8], hurt: [['hurt2'], 1.3, 0.7], die: [['die'], 1.4, 0.9] },
+    snake: { growl: [['breath'], 1.7, 0.75], roar: [['breath', 'roar6'], 1.35, 0.85], bite: [['slime2'], 1.2, 0.7], hurt: [['hurt3'], 1.4, 0.7], die: [['die'], 1.3, 0.8] },
+    orc: { growl: [['growl1', 'growl2'], 0.85, 0.85], roar: [['roar3', 'roar5'], 0.88, 1], bite: [['growl2'], 0.85, 0.75], hurt: [['hurt1', 'hurt3'], 0.85, 0.85], die: [['die'], 0.9, 1] },
+    stego: { growl: [['breath', 'growl2'], 0.62, 0.85], roar: [['roar2', 'roar1'], 0.74, 1], bite: [['growl2'], 0.66, 0.7], hurt: [['hurt1'], 0.66, 0.8], die: [['die'], 0.8, 1] },
+    skel: { growl: [['mgrowl1', 'mgrowl2'], 1.25, 0.6], roar: [['roar5'], 1.15, 0.85], bite: [['growl3'], 1.3, 0.6], hurt: [['hurt3'], 1.25, 0.7], die: [['die'], 1.2, 0.9] },
+    trice: { growl: [['breath', 'growl2'], 0.56, 0.9], roar: [['roar1', 'roar2'], 0.7, 1], bite: [['growl2'], 0.6, 0.75], hurt: [['hurt1'], 0.6, 0.85], die: [['die'], 0.7, 1] },
+    leela: { growl: [['zap'], 0.7, 0.45], roar: [['zap', 'spell2'], 0.55, 0.8], bite: [['zap'], 0.9, 0.5], hurt: [['ring'], 0.75, 0.5], die: [['thunder'], 1.2, 0.8] },
+    titan: { growl: [['zap'], 0.5, 0.5], roar: [['zap', 'spell2'], 0.42, 0.9], bite: [['zap'], 0.7, 0.55], hurt: [['ring'], 0.55, 0.55], die: [['thunder'], 0.9, 0.9] },
+    trex: { growl: [['mgrowl1', 'mgrowl2'], 0.6, 0.95], roar: [['roar4', 'roar2', 'roar5'], 0.55, 1], bite: [['roar4'], 0.75, 0.85], hurt: [['hurt3'], 0.55, 0.9], die: [['die', 'roar2'], 0.5, 1] }
   };
   function mvoice(o) {
     const v = (MV[o.mon] || MV.ogre)[o.kind] || MV.ogre.growl;
@@ -1257,6 +1268,7 @@ const Monsters = (() => {
   M.base = 'assets/';
   /* ชื่อท่าในไฟล์ › ชื่อกลางที่โหมดล่าใช้ · h = ความสูงในเกม (เมตร) · tint = ย้อมสีตามชื่อวัสดุ */
   const CA = (n) => 'CharacterArmature|' + n;
+  const UP = new THREE.Vector3(0, 1, 0);
   M.DEFS = {
     wolf: { file: 'Wolf', h: 2.4, rim: '#cfe2ff',
       clips: { idle: 'Idle', idle2: 'Idle_2', walk: 'Walk', run: 'Gallop', hit: 'Idle_HitReact_Left', hit2: 'Idle_HitReact_Right', death: 'Death', bite: 'Attack' },
@@ -1297,15 +1309,23 @@ const Monsters = (() => {
     const box = new THREE.Box3().setFromObject(base, true);
     const k = d.h / Math.max(0.1, box.max.y - (d.fly ? 0 : Math.min(0, box.min.y)));
     base.scale.multiplyScalar(k);
-    root.add(base);
+    // ตัวยาว (ไดโนเสาร์): ตัวไม่ได้อยู่กลางจุดหมุน › เลื่อนให้กลางลำตัวอยู่ที่จุดยืน · rotY = โมเดลที่หันคนละทางกับเกม
+    const pivot = new THREE.Group(); pivot.add(base);
+    if (d.rotY) pivot.rotation.y = d.rotY;
+    if (d.center) { const c = box.getCenter(new THREE.Vector3()); base.position.x -= c.x * k; base.position.z -= c.z * k; }
+    if (d.shiftZ) base.position.z += d.shiftZ * d.h;
+    root.add(pivot);
     root.updateMatrixWorld(true);
-    const hero = { root, base, meshes: [], mats: [], outlines: [], sockets: {}, weaponMeshes: [], tip: null, twist: 0, height: d.h, curName: null, def: d, id };
+    const hero = { root, base, pivot, meshes: [], mats: [], outlines: [], sockets: {}, weaponMeshes: [], tip: null, twist: 0, height: d.h, curName: null, def: d, id };
     const list = []; base.traverse(o => { if (o.isSkinnedMesh || o.isMesh) list.push(o); });
     list.forEach(src => {
       const mats = Array.isArray(src.material) ? src.material : [src.material];
       const nm = mats.map(m => {
         const tint = d.tint && d.tint[m.name];
-        const mat = Mats.hero(null, { base: tint ? new THREE.Color(tint) : m.color, rim: d.rim, rimAmt: 0.32 });
+        // โมเดลที่ใช้ภาพลายผิว (หุ่นยนต์ โครงกระดูก) เก็บภาพเดิมไว้ · ที่เหลือใช้สีเรียบตามชื่อวัสดุ
+        const map = d.map && m.map ? m.map : null;
+        const mat = Mats.hero(map, { base: tint ? new THREE.Color(tint) : map ? new THREE.Color('#ffffff') : m.color, rim: d.rim, rimAmt: 0.32 });
+        if (d.glow && d.glow[m.name]) { mat.emissive = new THREE.Color(d.glow[m.name]); mat.emissiveIntensity = 1; }
         mat.name = m.name; mat.side = m.side; // บางชิ้น (หมวกเห็ด) เป็นแผ่นสองหน้า ต้องวาดทั้งสองด้าน
         hero.mats.push(mat); return mat;
       });
@@ -1328,6 +1348,19 @@ const Monsters = (() => {
     hero.sockets.head = bones[find(/^Head$|Head$/) || find(/Head/i) || find(/Neck/i)] || base;
     hero.sockets.r = bones[find(/(Hand|Fist|Wrist).*R$|R.*(Hand|Fist)|Hand\.R|HandR/i) || ''] || hero.sockets.head;
     hero.sockets.chest = bones[find(/Chest|Spine|Body/i) || ''] || base;
+    const neck = bones[find(/^Neck$|^Neck2$|^Neck1$/) || ''] || null;
+    // อาวุธในมือ (โครงกระดูกไม่มีอาวุธในไฟล์) ใช้อาวุธชุดเดียวกับฮีโร่ ขยายตามตัว
+    if (d.weapon && typeof Weapons !== 'undefined') {
+      const wp = Weapons.build(d.weapon.id, d.weapon.forge || 0, d.weapon.finish || 'matte', {});
+      const hand = bones[find(/handslot\.r/i) || ''] || hero.sockets.r;
+      if (wp && hand) {
+        const ws = new THREE.Vector3(); hand.getWorldScale(ws);
+        wp.obj.scale.setScalar((d.weapon.scale || 1) / Math.max(1e-4, ws.y));
+        if (d.weapon.rot) wp.obj.rotation.set(d.weapon.rot[0], d.weapon.rot[1], d.weapon.rot[2]);
+        hand.add(wp.obj); hero.weapon = wp; hero.tip = wp.tip;
+        wp.mats.forEach(m => hero.mats.push(m)); wp.outlines.forEach(o => hero.outlines.push(o));
+      }
+    }
 
     // ท่าทาง
     hero.mixer = new THREE.AnimationMixer(base);
@@ -1344,7 +1377,10 @@ const Monsters = (() => {
     hero.clipDur = (key) => { const c = clipBy[d.clips[keyOf(key)]]; return c ? c.duration : 0.6; };
     hero.play = (name, o) => {
       o = o || {};
-      const key = keyOf(name), clip = clipBy[d.clips[key]]; if (!clip) return null;
+      const key = keyOf(name), clip = clipBy[d.clips[key]];
+      // ไม่มีท่าล้มในไฟล์ (งู): ล้มตัวลงด้วยการเอียงทั้งตัว · เล่นท่าอื่นเมื่อไรก็ลุกขึ้น
+      if (!clip) { if (key === 'death') hero.lean.topT = 1; return null; }
+      if (key !== 'death') hero.lean.topT = 0;
       let a = hero.actions[key];
       if (!a) { a = hero.mixer.clipAction(clip); hero.actions[key] = a; }
       const prev = hero.cur;
@@ -1361,7 +1397,38 @@ const Monsters = (() => {
     };
     /* ค้างท่าไว้ที่ช่วงหนึ่งของท่า (เช่น ล้มนอนอยู่) */
     hero.hold = (frac) => { const a = hero.cur; if (!a) return; a.time = a.getClip().duration * frac; a.timeScale = 0; };
-    hero.update = (dt) => { hero.mixer.update(dt); };
+    hero.has = (name) => !!clipBy[d.clips[name]];
+    /* ท่าทางเสริมด้วยโค้ด (ทุกตัว แม้ตัวที่ไม่มีท่าสะดุ้งในไฟล์):
+       lean = เอียงตัวเข้าโค้ง/โน้มไปหน้าตอนวิ่ง · flinch = สะดุ้งถอยตอนโดนตี (สปริง) · look = หันหัวมองเป้าหมาย */
+    const L = hero.lean = { roll: 0, pitch: 0, rollT: 0, pitchT: 0, fl: 0, flv: 0, look: 0, lookT: 0, tp: 0, topT: 0 };
+    const head = hero.sockets.head !== base ? hero.sockets.head : null;
+    const hq0 = new THREE.Quaternion(), nq0 = new THREE.Quaternion(), pq = new THREE.Quaternion(), qw = new THREE.Quaternion(), qd = new THREE.Quaternion();
+    let looked = false;
+    const turnBone = (bone, a) => {
+      bone.parent.getWorldQuaternion(pq);
+      qw.setFromAxisAngle(UP, a);
+      qd.copy(pq).invert().multiply(qw).multiply(pq);
+      bone.quaternion.premultiply(qd);
+    };
+    hero.update = (dt) => {
+      // คืนค่ากระดูกก่อนเล่นท่า (กันหมุนสะสมถ้าท่านั้นไม่ได้ขยับกระดูกหัว)
+      if (looked) { head.quaternion.copy(hq0); if (neck) neck.quaternion.copy(nq0); looked = false; }
+      hero.mixer.update(dt);
+      const e = Math.min(1, dt * 7);
+      L.roll += (L.rollT - L.roll) * e; L.pitch += (L.pitchT - L.pitch) * e;
+      L.flv += (-L.fl * 160 - L.flv * 15) * dt; L.fl += L.flv * dt;
+      if (Math.abs(L.fl) < 1e-4 && Math.abs(L.flv) < 1e-3) { L.fl = 0; L.flv = 0; }
+      L.tp += (L.topT - L.tp) * Math.min(1, dt * 3.2);
+      pivot.rotation.x = L.pitch + L.fl; pivot.rotation.z = L.roll + L.tp * 1.45;
+      L.look += (L.lookT - L.look) * Math.min(1, dt * 5);
+      if (head && dt > 0 && Math.abs(L.look) > 0.003) {
+        hq0.copy(head.quaternion); if (neck) nq0.copy(neck.quaternion); looked = true;
+        root.updateMatrixWorld(true);
+        if (neck) { turnBone(neck, L.look * 0.45); neck.updateMatrixWorld(true); turnBone(head, L.look * 0.55); }
+        else turnBone(head, L.look);
+      }
+    };
+    hero.flinch = (k) => { L.flv -= 2.6 * Math.min(1.4, k || 1); };
     hero.setHit = (v) => hero.mats.forEach(m => m.userData.u && (m.userData.u.uHit.value = v));
     hero.setRim = (hex, amt) => hero.mats.forEach(m => { const u = m.userData.u; if (!u) return; u.uRim.value.set(hex); u.uRimAmt.value = amt; });
     hero.setFade = (v) => { hero.mats.forEach(m => { m.transparent = true; m.userData.u && (m.userData.u.uFade.value = v); }); hero.outlines.forEach(o => { o.material.transparent = true; o.material.userData.u.uFade.value = v; }); };
@@ -2861,6 +2928,35 @@ const Vfx = (() => {
     const mesh = new THREE.Mesh(g, m); mesh.position.copy(pos); mesh.position.y = 0; root.add(mesh);
     let t = 0; const dur = o.dur || 0.8;
     live.push({ update(dt) { t += dt; const k = t / dur; mesh.scale.set(1 + k * 0.4, Math.min(1, k * 5), 1 + k * 0.4); m.uniforms.uA.value = Math.max(0, 1 - k); mesh.rotation.y += dt * 2; if (k >= 1) { root.remove(mesh); g.dispose(); m.dispose(); return false; } return true; } });
+  };
+
+  /* ลำแสงหนา (เลเซอร์บอส): ท่อแสงจากจุดยิงถึงปลาย แกนสว่างขาว ขอบจางตามมุมมอง ริ้วแสงไหลตามลำ พองออกเร็วแล้วหดหาย (ไม่มีเส้นขอบ)
+     o: {color, dark, r รัศมีลำ, dur} */
+  V.beam = function (from, to, o) {
+    o = o || {};
+    const L = from.distanceTo(to), rad = o.r || 0.45;
+    if (L < 0.05) return;
+    const g = new THREE.CylinderGeometry(rad, rad, L, 24, 1, true); g.translate(0, L / 2, 0); g.rotateX(Math.PI / 2);
+    const col = new THREE.Color(o.color || '#38e8ff');
+    const m = new THREE.ShaderMaterial(Object.assign({
+      side: THREE.DoubleSide,
+      uniforms: { uC: { value: col.clone().multiplyScalar(1.8) }, uD: { value: new THREE.Color(o.dark || col.clone().multiplyScalar(0.4)) }, uA: { value: 1 }, uL: { value: L }, uTime: Mats.time, uSeed: { value: Math.random() * 40 } },
+      vertexShader: `varying vec2 vUv; varying float vF; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vF = abs(dot(normalize(normalMatrix * normal), normalize(-mv.xyz))); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform vec3 uC; uniform vec3 uD; uniform float uA; uniform float uL; uniform float uTime; uniform float uSeed; varying vec2 vUv; varying float vF;` + NOISE + `
+        void main(){ float y = clamp(vUv.y, 0.0, 1.0), an = vUv.x * 6.2832;
+          float prof = smoothstep(0.0, 0.03, y) * (1.0 - smoothstep(0.82, 1.0, y));
+          float face = clamp(vF, 0.0, 1.0);
+          float str = n3(vec3(cos(an) * 1.4 + uSeed, sin(an) * 1.4, y * uL * 0.35 - uTime * 9.0));
+          float I = prof * (0.3 + 0.7 * pow(face, 1.2)) * (0.55 + 0.6 * smoothstep(0.3, 0.85, str)) * uA;
+          vec3 c = mix(uD, uC, smoothstep(0.1, 0.5, I)) + pow(face, 5.0) * 0.9 * uA;
+          gl_FragColor = vec4(c * I, I * 0.72); }`
+    }, PREMUL));
+    const mesh = new THREE.Mesh(g, m); mesh.position.copy(from); mesh.lookAt(to); mesh.renderOrder = 7; mesh.frustumCulled = false; root.add(mesh);
+    let t = 0; const dur = o.dur || 0.5;
+    live.push({ update(dt) { t += dt; const k = t / dur;
+      const w = k < 0.15 ? 0.35 + k / 0.15 * 0.9 : 1.25 * Math.max(0, 1 - (k - 0.15) / 0.85) + 0.05;
+      mesh.scale.set(w, w, 1); m.uniforms.uA.value = Math.max(0, 1 - Math.max(0, k - 0.3) / 0.7);
+      if (k >= 1) { root.remove(mesh); g.dispose(); m.dispose(); return false; } return true; } });
   };
 
   /* โดมกันโจมตี (block / if_shield) ติดตัวฮีโร่ */
@@ -5245,6 +5341,15 @@ const Hunt = (() => {
       desc: 'พ่นลูกไฟตกเป็นวง โฉบพุ่งต่ำ ตอนคลั่งปล่อยเปลวไฟรอบตัว' }
   ];
   H.get = (id) => H.LIST.find(m => m.id === id);
+  /* ระดับความยาก (rank): 1 = 5 ตัวแรก · 2 = ยาก · 3 = โหด
+     wind = เวลาง้าง (คูณ) · hp = เลือด · move = ความเร็วเดิน · idle = เวลาคิดก่อนออกท่า · rest = ออกกี่ท่าแล้วหอบ
+     extraN = ลูกขว้างเพิ่ม · rageAt = คลั่งเมื่อเลือดต่ำกว่า · stalk = โอกาสเดินวนดูเชิงก่อนบุก · hop = กระโดดถอยเมื่อโดนรุมใกล้ */
+  H.RANKS = {
+    1: { th: 'ขั้นต้น', wind: 1, hp: 1, move: 1, idle: 0.5, rest: [6, 9], extraN: 0, rageAt: 0.4, stalk: 0.35, hop: 0 },
+    2: { th: 'ขั้นยาก', wind: 0.9, hp: 1.1, move: 1.08, idle: 0.42, rest: [7, 10], extraN: 0, rageAt: 0.45, stalk: 0.45, hop: 0.35 },
+    3: { th: 'ขั้นโหด', wind: 0.84, hp: 1.15, move: 1.15, idle: 0.36, rest: [8, 11], extraN: 1, rageAt: 0.5, stalk: 0.5, hop: 0.5 }
+  };
+  H.rank = (def) => H.RANKS[def.rank || 1] || H.RANKS[1];
 
   /* ---------- ท่าของแต่ละตัว ----------
      kind: hit (ตีทันทีเมื่อครบเวลาง้าง) · leap (กระโดดไปตกที่เป้า) · dash (พุ่งเป็นเส้น) · proj (ขว้าง/พ่นของตกเป็นวง) · zone (วงพิษค้างบนพื้น)
@@ -5280,6 +5385,24 @@ const Hunt = (() => {
       { id: 'dive', th: 'โฉบพุ่ง!', kind: 'dash', clip: 'run', shape: 'rect', len: 14, w2: 3.0, wind: 1.0, spd: 15, rec: 0.8, dmg: 1.9, heavy: true, kb: 11, minD: 4, maxD: 15, cd: 4, w: 2 },
       { id: 'inferno', th: 'เปลวไฟรอบตัว!', kind: 'hit', clip: 'butt', hitF: 0.5, shape: 'circle', at: 'self', r: 5.6, wind: 1.3, rec: 1.0, dmg: 2.2, heavy: true, kb: 10, maxD: 6, cd: 8, w: 2.2, rage: true, fx: 'fireRing' }
     ]
+  };
+  H.MOVES = MOVES; // บอสเพิ่มเติมเติมท่าจากไฟล์ 63-bosses.js
+
+  /* ลูกที่ขว้าง/พ่น แต่ละชนิด: ขนาด สี ควันตาม รอยบนพื้น เสียง */
+  const BALLS = {
+    rock: { size: 0.55, col: '#8a7f74', halo: false, sock: 'r' },
+    fire: { size: 0.42, col: '#ff7a1a', puff: ['#ff7a1a', '#3a3336'], decal: { kind: 1, hot: 1, glow: '#ff7a1a' }, sock: 'head', sfx: 'fire' },
+    venom: { size: 0.4, col: '#5dff7a', puff: ['#5dff7a', '#2a6a3a'], decal: { kind: 1, hot: 0.5, glow: '#5dff7a' }, sock: 'head', sfx: 'spit' },
+    missile: { size: 0.3, col: '#ffb020', puff: ['#d8dde6', '#ffb020'], decal: { kind: 0, hot: 0.9, glow: '#ff8a3a' }, sock: 'r', arc: 0.45, sfx: 'fire' },
+    bone: { size: 0.36, col: '#b48cff', puff: ['#b48cff', '#2a1f40'], decal: { kind: 1, hot: 0.6, glow: '#a77bff' }, sock: 'r', sfx: 'spit' },
+    ice: { size: 0.45, col: '#9fe8ff', puff: ['#dff6ff', '#7fc8ff'], decal: { kind: 0, hot: 0.4, glow: '#9fe8ff' }, sock: 'head', sfx: 'spit' }
+  };
+  /* วงค้างบนพื้น: สปอร์เห็ด ใยแมงมุม บ่อพิษ วงสาป */
+  const ZONES = {
+    spore: { col: '#b45cff', puff: '#a66bff', props: true },
+    web: { col: '#6fa8ff', puff: '#ffffff', decal: { kind: 0, glow: '#ffffff', hot: 0.2 }, slow: 1.6 },
+    venom: { col: '#5dff7a', puff: '#5dff7a', decal: { kind: 1, glow: '#5dff7a', hot: 0.5 } },
+    curse: { col: '#a77bff', puff: '#4b1fa8', decal: { kind: 1, glow: '#a77bff', hot: 0.6 } }
   };
 
   /* ---------- วงเตือนบนพื้น: สีจางทั้งพื้นที่ + สีเข้มไล่เต็มตามเวลาที่เหลือ (ไม่มีเส้นขอบหนา) ---------- */
@@ -5362,8 +5485,9 @@ const Hunt = (() => {
     const hero = Monsters.build(def.id);
     S.scene.add(hero.root);
     const lvl = Math.max(1, o.me.lvl || 1);
+    const RK = H.rank(def);
     const refAtk = 34 + lvl * 1.7, refHp = 1300 + lvl * 32;
-    const maxHp = Math.round(refAtk * def.hpK * (o.hpMul || 1));
+    const maxHp = Math.round(refAtk * def.hpK * RK.hp * (o.hpMul || 1));
     const h = hero.height;
     const f = {
       id: 'boss', hero, team: 1, name: def.th, look: null, lvl, maxHp, hp: maxHp, lagHp: maxHp, atk: refHp * 0.1 * def.pow * (o.atkMul || 1), def: 0, shield: false,
@@ -5375,8 +5499,11 @@ const Hunt = (() => {
     hero.root.add(kit.footRing('#ff4f7a', def.radius * 1.15));
     S.fighters.push(f);
     const moves = MOVES[def.id].map(m => Object.assign({}, m));
-    const b = { f, def, moves, st: 'intro', t: 0, mv: null, cds: {}, nAct: 0, restAt: Math.round(rnd(6, 9)), stg: 0, stgMax: maxHp * 0.085, nStg: 0,
-      rage: false, roarQ: false, tele: [], zones: [], props: [], spdK: 1, frozenT: 0, frozeCd: 0, chain: 0, label: 0 };
+    const b = { f, def, moves, st: 'intro', t: 0, mv: null, cds: {}, nAct: 0, restAt: Math.round(rnd(RK.rest[0], RK.rest[1])), stg: 0, stgMax: maxHp * 0.085, nStg: 0,
+      rage: false, roarQ: false, tele: [], zones: [], props: [], spdK: 1, frozenT: 0, frozeCd: 0, chain: 0, label: 0, rk: RK, v: 0, closeT: 0 };
+    // ท่าเปิดตัว (เช่น โครงกระดูกลุกจากพื้น) ยืดเวลาเปิดฉากตามท่า
+    b.introL = hero.has('awaken') ? Math.max(1.4, hero.clipDur('awaken') * 0.85) : 1.4;
+    if (hero.has('awaken')) hero.play('awaken', { restart: true, fade: 0 });
     f.brain = b;
     f.takeMul = () => (b.st === 'down' ? 1.3 : 1);
     f.onDamaged = (dmg, od, src) => onDamaged(S, b, dmg, od, src);
@@ -5388,7 +5515,7 @@ const Hunt = (() => {
       return true;
     };
     f.upd = (ff, dt) => updBoss(S, b, dt);
-    hero.play('idle', { loop: true });
+    if (!hero.has('awaken')) hero.play('idle', { loop: true });
     return b;
   }
 
@@ -5399,6 +5526,8 @@ const Hunt = (() => {
     const f = b.f;
     if (src && src.isPlayer) src.ult = Math.min(100, src.ult + dmg / f.maxHp * 340); // ตีบอสชาร์จท่าไม้ตายได้ทันใช้
     if (!f.alive || b.st === 'dead') return;
+    // สะดุ้งตามแรงตี (ทุกตัว รวมตัวที่ไม่มีท่าโดนตีในไฟล์)
+    if (b.st !== 'down') f.hero.flinch(Math.min(1, 0.25 + dmg / f.maxHp * 22) * (o.heavy ? 1.3 : 1));
     b.stg += dmg * (o.heavy ? 1.6 : 1);
     if (b.stg >= b.stgMax && b.st !== 'down' && b.st !== 'stag' && b.st !== 'roar') {
       b.stg = 0; b.stgMax *= 1.15; b.nStg++;
@@ -5409,7 +5538,10 @@ const Hunt = (() => {
         Sfx.play('mvoice', { mon: b.def.id, kind: 'hurt', at: f.pos }); setTimeout(() => Sfx.play('topple', { at: f.pos }), 380);
         Phys.dust(f.pos, { n: 8, size: 1.2, out: 2.4, spread: f.radius }); Phys.rocks(f.pos, { n: 8, speed: 4, up: 4, size: 0.18, ring: f.radius });
       } else {
-        b.st = 'stag'; b.t = 0; f.hero.play(Math.random() < 0.5 || !b.def ? 'hit' : 'hit2', { restart: true, speed: 0.9, fade: 0.06 });
+        b.st = 'stag'; b.t = 0;
+        const hc = Math.random() < 0.5 && f.hero.has('hit2') ? 'hit2' : 'hit';
+        if (f.hero.has(hc)) f.hero.play(hc, { restart: true, speed: 0.9, fade: 0.06 });
+        else { f.hero.play('idle', { loop: true, speed: 0.4, fade: 0.1 }); f.hero.flinch(1.4); f.hero.lean.rollT = rnd(-0.12, 0.12); }
         label(b, 'เซ!', 'info'); Sfx.play('mvoice', { mon: b.def.id, kind: 'hurt', at: f.pos });
       }
     }
@@ -5417,7 +5549,7 @@ const Hunt = (() => {
 
   function clearAct(S, b) {
     b.tele.forEach(t => t.kill()); b.tele = [];
-    b.mv = null; b.dash = null; b.leap = null; b.chain = 0;
+    b.mv = null; b.dash = null; b.leap = null; b.spin = null; b.chain = 0; b.chained = false;
     if (b.f.pos.y > 0 && !b.def.fly) b.fallY = b.f.pos.y;
   }
 
@@ -5444,25 +5576,32 @@ const Hunt = (() => {
   function startMove(S, b, m) {
     const f = b.f, p = P(), kit = K();
     const k = b.rage ? 0.84 : 1;
-    b.mv = m; b.st = 'wind'; b.t = 0; b.wind = m.wind * k * (b.chainK || 1); b.chainK = 1;
+    b.mv = m; b.st = 'wind'; b.t = 0;
+    // เวลาง้างตามระดับความยาก · ท่าแรกของชุดไม่ต่ำกว่า 0.4 วินาที (ยังหลบทันเสมอ) · ท่าต่อเนื่องในชุดเร็วขึ้น
+    b.wind = m.wind * k * b.rk.wind * (b.chainK || 1);
+    if ((b.chainK || 1) >= 1) b.wind = Math.max(b.wind, Math.min(m.wind, 0.4));
+    b.chainK = 1;
+    f.hero.lean.pitchT = 0; f.hero.lean.rollT = 0;
+    if (m.kind === 'hop') { f.hero.play(m.clip || 'jump', { restart: true, speed: 0.3, fade: 0.1 }); return; }
     const hd = f.hero.clipDur(m.windClip || m.clip);
     if (m.kind === 'hit' || m.kind === 'proj' || m.kind === 'zone') {
       const sp = kit.clamp((m.hitF || 0.5) * hd / b.wind, 0.3, 2.6);
       f.hero.play(m.clip, { restart: true, speed: sp, fade: 0.12, at: Math.max(0, (m.hitF || 0.5) - b.wind * sp / hd) });
     } else if (m.kind === 'leap') f.hero.play(m.clip, { restart: true, speed: 0.25, fade: 0.12 });
+    else if (m.kind === 'spin') { f.hero.play(m.clip, { restart: true, speed: 0.22, fade: 0.12 }); f.hero.lean.pitchT = 0.06; }
     else f.hero.play(m.windClip || 'idle', { loop: true, speed: m.windClip ? 1.6 : 0.6, fade: 0.15 });
     label(b, m.th, 'info');
     // เสียงขู่ก่อนออกท่า (ไม่ทุกครั้ง ท่าหนักขู่บ่อยกว่า) ช่วยให้ฟังจังหวะได้
     if (m.kind !== 'hit' || Math.random() < (m.heavy ? 0.75 : 0.35)) Sfx.play('mvoice', { mon: b.def.id, kind: 'growl', at: f.pos, vol: 0.8 });
     // วงเตือน
-    const color = m.kind === 'zone' ? '#b45cff' : (m.ball === 'fire' || m.fx === 'fireRing') ? '#ff7a1a' : '#ff3d2e';
+    const color = m.kind === 'zone' ? (ZONES[m.zfx || 'spore'] || ZONES.spore).col : (m.ball === 'fire' || m.fx === 'fireRing') ? '#ff7a1a' : '#ff3d2e';
     if (m.kind === 'proj' || m.kind === 'zone') {
-      const n = b.rage && m.nRage ? m.nRage : (m.n || 1);
+      const n = (b.rage && m.nRage ? m.nRage : (m.n || 1)) + ((m.n || 1) > 1 || m.nRage ? b.rk.extraN : 0);
       for (let i = 0; i < n; i++) {
         const c = p.pos.clone();
         if (i > 0) { const a = rnd(0, 6.283), r = rnd(2.2, 5); c.x += Math.cos(a) * r; c.z += Math.sin(a) * r; }
         const R = S.R - 1.5, rr = Math.hypot(c.x, c.z); if (rr > R) { c.x *= R / rr; c.z *= R / rr; }
-        const T = makeTele(S, 'circle', { r: m.r, color }); T.place(c, 0); T.off = i ? c.clone().sub(p.pos) : null; T.delay = i * 0.14;
+        const T = makeTele(S, 'circle', { r: m.r, color }); T.place(c, 0); T.off = i ? c.clone().sub(p.pos) : null; T.delay = i * (m.gap || 0.14);
         b.tele.push(T);
       }
     } else {
@@ -5484,10 +5623,43 @@ const Hunt = (() => {
   function strike(S, b, m, T) {
     const f = b.f, p = P(), kit = K();
     const c = T.center().clone();
-    if (p.alive && T.hit(p.pos, p.radius)) kit.damage(f, p, m.dmg * (b.rage ? 1.1 : 1), { heavy: m.heavy, kb: m.kb, proj: m.kind === 'proj', at: kit.chest(p) });
+    const dmg = m.kind === 'spin' ? (m.tickDmg || m.dmg / (m.ticks || 3)) : m.dmg;
+    if (p.alive && T.hit(p.pos, p.radius)) kit.damage(f, p, dmg * (b.rage ? 1.1 : 1), { heavy: m.heavy, kb: m.kb, proj: m.kind === 'proj', at: kit.chest(p) });
     S.shake = Math.max(S.shake, m.heavy ? 0.32 : 0.16);
     // ของจริงกระเด็นตามชนิดท่า
     const fw = kit.fwd(f);
+    const col = m.color || b.def.color;
+    if (m.kind === 'spin') {
+      // หมุนกวาดรอบตัว: แสงคมเป็นวงรอบตัว + ฝุ่นกระจายเป็นวง (ไม่ระเบิดหินทุกจังหวะ)
+      Vfx.slash(f.pos, f.yaw + rnd(0, 6.28), { radius: T.r * 0.92, width: 1.3, color: col, tilt: 0.0001, y: f.hero.height * 0.3, arc: 5.6, k: 1.6, dur: 0.24 });
+      Phys.dustRing(f.pos, f.radius, { n: 8, out: T.r * 0.9, size: 0.9 });
+      Sfx.play('mswing', { at: f.pos, gap: 0 });
+      return;
+    }
+    if (m.fx === 'laser') {
+      // ลำแสงเลเซอร์ยิงตามแนววงเตือน: ลำหนา (สีเข้มรอบนอก แกนสว่าง) + รอยไหม้ตามพื้น + ประกายปลายทาง
+      const from = V(); (f.hero.sockets[m.sock || 'r'] || f.hero.root).getWorldPosition(from);
+      if (from.y < 1) from.y = f.hero.height * 0.6;
+      const end = c.clone().addScaledVector(V().set(Math.sin(T.yaw), 0, Math.cos(T.yaw)), T.len || T.r).setY(0.4);
+      Vfx.beam(from, end, { color: col, dark: m.dark || '#7a0f2a', r: Math.max(0.35, (T.w2 || m.w2 || 1.6) * 0.24), dur: 0.55 });
+      Vfx.streak(from, end, { color: '#fff3e8', width: 0.16, dur: 0.3, rev: true });
+      Vfx.burst(from, { n: 10, color: col, color2: '#ffffff', speed: 5, up: 1.5 });
+      Phys.decal(c, { kind: 2, len: (T.len || T.r) * 0.95, yaw: T.yaw, w: 1.2, hot: 1, glow: col, life: 3.5 });
+      for (let k = 0; k < 5; k++) Vfx.burst(c.clone().addScaledVector(V().set(Math.sin(T.yaw), 0, Math.cos(T.yaw)), (T.len || T.r) * (0.2 + k * 0.18)).setY(0.3), { n: 4, color: col, color2: '#ffffff', speed: 4, up: 3 });
+      Sfx.play('firehit', { at: end, gap: 0 });
+      return;
+    }
+    if (m.fx === 'roar' || m.fx === 'shock') {
+      // คลื่นเสียงคำราม / คลื่นไฟฟ้า: วงแสงซ้อนขยายออก ฝุ่นวงนอก (ไม่มีเส้นขอบหนา)
+      const shock = m.fx === 'shock';
+      for (let k = 0; k < 3; k++) setTimeout(() => Vfx.ring(f.pos, { color: shock ? '#38e8ff' : col, radius: T.r * (0.55 + k * 0.25), dur: 0.5, k: 1.6 }), k * 90);
+      Phys.dustRing(f.pos, f.radius, { n: 16, out: T.r, size: 1.2 });
+      if (shock) for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283 + rnd(-0.3, 0.3), q = f.pos.clone().add(V().set(Math.cos(a) * T.r * 0.9, 0.3, Math.sin(a) * T.r * 0.9)); Vfx.streak(f.pos.clone().setY(f.hero.height * 0.5), q, { color: '#9ff6ff', dark: '#0b5f9a', width: 0.12, dur: 0.3, jit: 0.4 }); }
+      else Phys.rocks(f.pos, { n: 12, speed: 7, up: 5, size: 0.16, ring: f.radius });
+      Engine.flash(shock ? '#38e8ff' : col, 0.12);
+      Sfx.play('mimpact', { at: f.pos, heavy: true });
+      return;
+    }
     if (m.shape === 'cone') {
       const yaw = T.yaw, mid = c.clone().add(V().set(Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar(T.r * 0.6));
       Vfx.slash(f.pos, yaw, { radius: T.r * 0.9, width: 1.2, color: b.def.color, tilt: 0.3, y: f.hero.height * 0.35, arc: T.a * 2 + 0.4, k: 2 });
@@ -5511,20 +5683,24 @@ const Hunt = (() => {
       }
     }
     if (m.ball === 'rock') Sfx.play('rockhit', { at: c });
-    else if (m.ball === 'fire') Sfx.play('firehit', { at: c, gap: 0 });
+    else if (m.ball === 'fire' || m.ball === 'missile') Sfx.play('firehit', { at: c, gap: 0 });
     else Sfx.play('mimpact', { at: c, fx: m.fx, heavy: m.heavy, kind: (m.id === 'claw' || m.id === 'bite') ? 'claw' : '' });
   }
 
   /* ลูกที่ขว้าง/พ่น: หินก้อนใหญ่หรือลูกไฟ ลอยโค้งไปตกกลางวง */
   function throwBall(S, b, m, T, delay) {
     const f = b.f, kit = K();
-    const from = V(); (f.hero.sockets[m.ball === 'fire' ? 'head' : 'r'] || f.hero.root).getWorldPosition(from);
+    const B = BALLS[m.ball] || BALLS.rock;
+    const from = V(); (f.hero.sockets[m.sock || B.sock] || f.hero.root).getWorldPosition(from);
     if (from.y < 1) from.y = f.hero.height * 0.7;
     const to = T.center().clone().setY(0);
-    const ball = m.ball === 'fire' ? Phys.meteor(0.42) : Phys.meteor(0.55);
-    if (m.ball === 'rock') ball.userData.halo.visible = false; // หินล้วน ไม่มีแสงลาวา
+    if (m.sky) from.copy(to).add(V().set(rnd(-4, 4), 15, rnd(-4, 4))); // ตกจากฟ้า (อุกกาบาต)
+    const ball = m.ball === 'rock' ? Phys.meteor(B.size) : Phys.meteor(B.size, B.col);
+    if (B.halo === false) ball.userData.halo.visible = false; // หินล้วน ไม่มีแสงลาวา
+    if (m.ball === 'missile') ball.scale.set(0.7, 0.7, 1.6);
     ball.position.copy(from); S.scene.add(ball);
     let t = -(delay || 0), whooshed = false; const L = m.fly;
+    const arc = m.sky ? 0.15 : (B.arc || 1), prev = from.clone();
     T.dur = L + (delay || 0); T.t0 = 0;
     S.props.push({
       update(dt) {
@@ -5533,15 +5709,18 @@ const Hunt = (() => {
         if (t < 0) { ball.position.copy(from); T.set(Math.max(0, (t + delay) / (L + delay))); return true; }
         const k = Math.min(1, t / L);
         if (!whooshed && k > 0.32) { whooshed = true; Sfx.play('incoming', { at: to, gap: 0, rate: m.ball === 'fire' ? 1 : 0.8 }); }
-        ball.position.lerpVectors(from, to, k); ball.position.y += Math.sin(k * Math.PI) * (2.5 + from.distanceTo(to) * 0.18) - (from.y * k - from.y) * 0 ;
-        ball.rotation.x += dt * 5; ball.rotation.z += dt * 3;
+        prev.copy(ball.position);
+        ball.position.lerpVectors(from, to, k); ball.position.y += Math.sin(k * Math.PI) * (2.5 + from.distanceTo(to) * 0.18) * arc;
+        if (m.ball === 'missile') { ball.lookAt(ball.position.clone().multiplyScalar(2).sub(prev)); }
+        else { ball.rotation.x += dt * 5; ball.rotation.z += dt * 3; }
         T.set((t + delay) / (L + delay));
-        if (m.ball === 'fire' && Math.random() < 0.8) Phys.puff(ball.position, { size: 0.6, grow: 1.2, life: 0.6, alpha: 0.6, color: Math.random() < 0.5 ? '#ff7a1a' : '#3a3336', light: 0.1, rise: 0.5 });
+        if (B.puff && Math.random() < 0.8) Phys.puff(ball.position, { size: m.ball === 'missile' ? 0.45 : 0.6, grow: 1.2, life: 0.6, alpha: 0.6, color: Math.random() < 0.5 ? B.puff[0] : B.puff[1], light: 0.1, rise: 0.5 });
         if (k >= 1) {
           S.scene.remove(ball); T.kill();
           strike(S, b, m, T);
-          if (m.ball === 'fire') Phys.decal(to, { kind: 1, r: m.r, hot: 1, glow: '#ff7a1a', life: 4 });
-          else { Phys.rocks(to, { n: 10, speed: 5, up: 5, size: 0.28, dark: true }); }
+          if (B.decal) Phys.decal(to, Object.assign({ r: m.r, life: 4 }, B.decal));
+          if (m.ball === 'rock') Phys.rocks(to, { n: 10, speed: 5, up: 5, size: 0.28, dark: true });
+          else if (m.ball !== 'fire') Vfx.burst(to.clone().setY(0.4), { n: 10, color: B.col, color2: '#ffffff', speed: 6, up: 4 });
           return false;
         }
         return true;
@@ -5552,8 +5731,10 @@ const Hunt = (() => {
   /* วงสปอร์พิษ: เห็ดงอก ควันพิษลอย อยู่ในวงโดนพิษทุก 0.5 วินาที + เดินช้า */
   function sporeZone(S, b, m, T) {
     const c = T.center().clone(), kit = K(), f = b.f;
-    const props = []; for (let i = 0; i < 6; i++) { const a = rnd(0, 6.283), r = Math.sqrt(Math.random()) * m.r * 0.85; props.push(mushProp(S, c.clone().add(V().set(Math.cos(a) * r, 0, Math.sin(a) * r)), i % 2 ? '#b45cff' : '#8a3fd0')); }
-    Phys.dust(c, { n: 8, size: 1.1, out: 2, spread: m.r * 0.6, color: '#b98cff', light: 0.2, alpha: 0.7 });
+    const Z = ZONES[m.zfx || 'spore'] || ZONES.spore;
+    const props = []; if (Z.props) for (let i = 0; i < 6; i++) { const a = rnd(0, 6.283), r = Math.sqrt(Math.random()) * m.r * 0.85; props.push(mushProp(S, c.clone().add(V().set(Math.cos(a) * r, 0, Math.sin(a) * r)), i % 2 ? '#b45cff' : '#8a3fd0')); }
+    if (Z.decal) Phys.decal(c, Object.assign({ r: m.r * 1.05, life: m.life + 0.5 }, Z.decal));
+    Phys.dust(c, { n: 8, size: 1.1, out: 2, spread: m.r * 0.6, color: Z.puff, light: 0.2, alpha: 0.7 });
     const z = { t: 0, tick: 0, dead: false };
     Sfx.play('spore', { at: c, gap: 0 });
     b.zones.push(z);
@@ -5563,13 +5744,14 @@ const Hunt = (() => {
         if (Battle.state() !== S || z.dead) { T.kill(); props.forEach(p => p.dispose()); return false; }
         const left = m.life - z.t;
         props.forEach(p => { const g = Math.min(1, z.t / 0.35), e = left < 0.6 ? Math.max(0.001, left / 0.6) : 1; p.g.scale.setScalar(p.s * (1 - Math.pow(1 - g, 3)) * e + 0.001); });
-        if (Math.random() < 0.5) { const a = rnd(0, 6.283), r = Math.sqrt(Math.random()) * m.r; Phys.puff(c.clone().add(V().set(Math.cos(a) * r, 0.2, Math.sin(a) * r)), { vy: 0.5, size: 0.9, grow: 0.8, life: 1.4, alpha: 0.42, color: '#a66bff', light: 0.25, rise: 0.4, drag: 1 }); }
+        if (Math.random() < (Z.props ? 0.5 : 0.35)) { const a = rnd(0, 6.283), r = Math.sqrt(Math.random()) * m.r; Phys.puff(c.clone().add(V().set(Math.cos(a) * r, 0.2, Math.sin(a) * r)), { vy: 0.5, size: 0.9, grow: 0.8, life: 1.4, alpha: m.zfx === 'web' ? 0.22 : 0.42, color: Z.puff, light: 0.25, rise: 0.4, drag: 1 }); }
         z.tick -= dt;
         const p = P();
         if (z.tick <= 0 && p.alive && !Battle.state().over) {
           z.tick = 0.5;
           tmp.subVectors(p.pos, c).setY(0);
-          if (tmp.length() < m.r + p.radius * 0.4) { kit.damage(f, p, m.tick, {}); p.buffs.slow = Math.max(p.buffs.slow || 0, 1.0); }
+          // ใยแมงมุม: เจ็บน้อยแต่ติดใยเดินช้านาน
+          if (tmp.length() < m.r + p.radius * 0.4) { kit.damage(f, p, m.tick, {}); p.buffs.slow = Math.max(p.buffs.slow || 0, Z.slow || 1.0); }
         }
         if (left <= 0) { T.kill(); props.forEach(p => p.dispose()); z.dead = true; return false; }
         return true;
@@ -5618,51 +5800,102 @@ const Hunt = (() => {
     f.yaw = K().turn(f.yaw, want, Math.min(1, dt * (rate || b.def.turn)));
   }
 
+  /* เดินแบบมีน้ำหนัก: เร่ง/ผ่อนความเร็วทีละน้อย · ท่าเดินเร็วตามความเร็วจริง (เท้าไม่ไถล) · ก้าวเท้าตอนหมุนตัวอยู่กับที่
+     เอียงตัวเข้าโค้ง โน้มตัวไปหน้าตอนวิ่ง */
+  function loco(b, dt, wantYaw, target, run) {
+    const f = b.f, h = f.hero, kit = K();
+    b.v += (target - b.v) * Math.min(1, dt * (target > b.v ? 3.2 : 6));
+    const y0 = f.yaw;
+    f.yaw = kit.turn(f.yaw, wantYaw, Math.min(1, dt * b.def.turn * (run ? 0.8 : 1)));
+    const av = kit.wrapA(f.yaw - y0) / Math.max(1e-4, dt);
+    if (b.v > 0.02) f.pos.addScaledVector(kit.fwd(f), b.v * dt);
+    const key = run ? 'run' : 'walk';
+    const nom = (run && !b.def.runIsWalk ? b.def.run : b.def.walk) * (b.def.stride || 1);
+    const ts = kit.clamp(Math.max(b.v, Math.abs(av) * f.radius * 0.6) / nom, 0.4, b.def.runIsWalk ? 2.6 : 1.8);
+    h.play(key, { loop: true, fade: 0.28 });
+    if (h.cur && h.curName === key) h.cur.timeScale = ts;
+    h.lean.rollT = kit.clamp(-av * (run ? 0.07 : 0.04), -0.16, 0.16);
+    h.lean.pitchT = run ? 0.06 * Math.min(1, b.v / b.def.run) : 0;
+  }
+  /* หยุดเดินแบบค่อย ๆ ช้าลง แล้วยืนนิ่ง */
+  function settle(b, dt) {
+    const f = b.f, h = f.hero;
+    if (b.v > 0.05) { f.pos.addScaledVector(K().fwd(f), b.v * dt); b.v *= Math.exp(-dt * 6); }
+    else b.v = 0;
+    if (b.v < 0.7 && h.curName !== 'idle') h.play('idle', { loop: true, fade: 0.32 });
+  }
+  /* กระโดดถอย (ไม่ทำดาเมจ) เมื่อผู้เล่นมุดใต้ท้อง/หลังนานเกินไป */
+  const HOP = { id: 'hop', kind: 'hop', clip: 'jump', wind: 0.28, air: 0.5, h: 1.4, dist: 5, rec: 0.25, cd: 5 };
+
   function think(S, b, dt) {
     const f = b.f, p = P(), kit = K(), h = f.hero;
     b.t += dt;
     const d = tmp.subVectors(p.pos, f.pos).setY(0).length() - f.radius;
     const ang = kit.wrapA(kit.yawTo(f.pos, p.pos) - f.yaw);
+    // หันหัวมองผู้เล่นตลอด (ยกเว้นตอนพุ่ง หมุน ล้ม) · ค่าเอียงตัวเริ่มที่ 0 ทุกเฟรม แล้วการเดินค่อยใส่ค่า
+    const lookOn = p.alive && !(b.st === 'act' && b.mv && (b.mv.kind === 'dash' || b.mv.kind === 'spin')) && b.st !== 'down' && b.st !== 'getup' && b.st !== 'stag';
+    h.lean.lookT = lookOn ? kit.clamp(ang, -0.85, 0.85) : 0;
+    h.lean.rollT = 0; h.lean.pitchT = 0;
+    // ผู้เล่นมุดอยู่ใต้ท้อง/ข้างหลังนาน › นับไว้ให้กระโดดถอย
+    if (d < 1.2 && Math.abs(ang) > 1.4) b.closeT += dt; else b.closeT = Math.max(0, b.closeT - dt * 0.5);
     switch (b.st) {
       case 'intro':
-        face(b, dt, 2);
-        if (!b.introRoar && b.t > 0.45) { b.introRoar = true; Sfx.play('mvoice', { mon: b.def.id, kind: 'roar', at: f.pos }); }
-        if (b.t > 1.4) { b.st = 'idle'; b.t = 0; }
+        if (b.t > b.introL - 1.0) face(b, dt, 2);
+        if (!b.introRoar && b.t > b.introL - 0.95) { b.introRoar = true; Sfx.play('mvoice', { mon: b.def.id, kind: 'roar', at: f.pos }); }
+        if (b.t > b.introL) { b.st = 'idle'; b.t = 0; if (h.curName !== 'idle') h.play('idle', { loop: true, fade: 0.4 }); }
         break;
       case 'idle': {
         face(b, dt);
+        settle(b, dt);
         if (b.roarQ) { b.roarQ = false; startRoar(S, b); break; }
-        if (b.nAct >= b.restAt) { b.st = 'rest'; b.t = 0; b.nAct = 0; b.restAt = Math.round(rnd(6, 9)); h.play('idle', { loop: true, speed: 0.45, fade: 0.3 }); label(b, 'หอบเหนื่อย! โอกาสโจมตี', 'info'); Sfx.play('mvoice', { mon: b.def.id, kind: 'growl', at: f.pos, vol: 0.55 }); break; }
-        if (!p.alive) { if (h.curName !== 'idle') h.play('idle', { loop: true, fade: 0.3 }); break; }
-        if (b.t < (b.rage ? 0.25 : 0.5)) { if (h.curName !== 'idle') h.play('idle', { loop: true, fade: 0.25 }); break; }
-        b.next = pick(b, d, ang); b.st = 'move'; b.t = 0;
+        if (b.nAct >= b.restAt) { b.st = 'rest'; b.t = 0; b.nAct = 0; b.restAt = Math.round(rnd(b.rk.rest[0], b.rk.rest[1])); h.play('idle', { loop: true, speed: 0.45, fade: 0.3 }); label(b, 'หอบเหนื่อย! โอกาสโจมตี', 'info'); Sfx.play('mvoice', { mon: b.def.id, kind: 'growl', at: f.pos, vol: 0.55 }); break; }
+        if (!p.alive) break;
+        if (b.t < (b.rage ? 0.5 : 1) * b.rk.idle) break;
+        b.next = pick(b, d, ang);
+        if (b.rk.hop && b.closeT > 1.1 && h.has('jump') && !(b.cds.hop > 0) && Math.random() < b.rk.hop) { b.closeT = 0; startMove(S, b, HOP); break; }
+        // เดินวนดูเชิงรอบตัวผู้เล่นก่อนบุก (บางครั้ง) แทนการยืนนิ่งแล้วพุ่งเข้าหา
+        if (d < 10 && d > 1.5 && Math.random() < b.rk.stalk * (b.rage ? 0.6 : 1)) { b.st = 'stalk'; b.t = 0; b.stalkL = rnd(0.7, 1.4) * (b.rage ? 0.6 : 1); b.side = Math.random() < 0.5 ? -1 : 1; break; }
+        b.st = 'move'; b.t = 0;
+        break;
+      }
+      case 'stalk': {
+        if (!p.alive) { b.st = 'idle'; b.t = 0; break; }
+        const toP = kit.yawTo(f.pos, p.pos);
+        const pref = kit.clamp((b.next.maxD || 4) * 0.85, 3, 8);
+        const inOut = kit.clamp((d - pref) * 0.22, -0.5, 0.6);
+        loco(b, dt, toP + b.side * (Math.PI / 2 - 0.3 - inOut), b.def.walk * 0.7 * b.rk.move, false);
+        if (b.t > b.stalkL || d < 1.0) { b.st = 'move'; b.t = 0; }
         break;
       }
       case 'move': {
         const m = b.next;
         if (!p.alive) { b.st = 'idle'; b.t = 0; break; }
         const inRange = d <= m.maxD && (!m.minD || d >= m.minD * 0.7);
-        const facing = Math.abs(ang) < (m.rear ? 9 : m.at === 'target' ? 1.2 : 0.45);
+        const facing = Math.abs(ang) < (m.rear ? 9 : m.at === 'target' ? 1.2 : m.kind === 'spin' ? 9 : 0.45);
         if (m.rear || (inRange && facing) || b.t > 4) {
           if (!inRange && b.t > 4) { b.next = b.moves.find(x => x.kind === 'leap' || x.kind === 'dash' || x.kind === 'proj') || b.next; }
           startMove(S, b, b.next); break;
         }
-        face(b, dt);
+        const toP = kit.yawTo(f.pos, p.pos);
         if (!inRange && d > m.maxD) {
           const run = d > 7 && b.def.run > b.def.walk;
-          const sp = (run ? b.def.run : b.def.walk);
-          if (Math.abs(ang) < 1.3) f.pos.addScaledVector(kit.fwd(f), sp * dt * Math.max(0.3, Math.cos(ang)));
-          h.play(run ? 'run' : 'walk', { loop: true, speed: run ? 1.0 : 1.0, fade: 0.2 });
+          const sp = (run ? b.def.run : b.def.walk) * b.rk.move * Math.max(0.25, Math.cos(Math.min(1.5, Math.abs(ang))));
+          loco(b, dt, toP, sp, run);
         } else if (m.minD && d < m.minD * 0.7) {
-          // ใกล้เกินสำหรับท่านี้: ถอยหลังเล็กน้อย
-          f.pos.addScaledVector(kit.fwd(f), -b.def.walk * 0.8 * dt); h.play('walk', { loop: true, speed: -0.8, fade: 0.2 });
-        } else h.play('walk', { loop: true, speed: 0.8, fade: 0.2 });
+          // ใกล้เกินสำหรับท่านี้: เปลี่ยนเป็นท่าระยะประชิด (ไม่เดินถอยหลัง)
+          const near = b.moves.find(x => (x.kind === 'hit' || x.kind === 'spin') && !x.rage && !x.behind && !(b.cds[x.id] > 0) && d <= x.maxD);
+          if (near) b.next = near;
+          else loco(b, dt, toP + (b.side || 1) * 1.6, b.def.walk * 0.7, false);
+        } else loco(b, dt, toP, 0, false); // อยู่ในระยะแต่ยังไม่หันหน้า: ก้าวเท้าหมุนตัว
         break;
       }
       case 'wind': {
         const m = b.mv;
         const k = Math.min(1, b.t / b.wind);
         const track = k < lockT(b);
+        if (b.v > 0.05) { f.pos.addScaledVector(kit.fwd(f), b.v * dt); b.v *= Math.exp(-dt * 8); }
+        if (m.kind === 'spin') h.lean.pitchT = 0.1 * k;
+        if (m.kind === 'hop') { if (b.t >= b.wind) beginAct(S, b); break; }
         if (track && !m.rear) face(b, dt, b.def.turn * (m.kind === 'dash' ? 1.6 : 1));
         b.tele.forEach(T => {
           if (m.kind === 'proj' || m.kind === 'zone') { if (track) T.place(T.off ? p.pos.clone().add(T.off) : p.pos, 0); }
@@ -5681,6 +5914,8 @@ const Hunt = (() => {
           f.pos.addScaledVector(D.dir, step); D.left -= step;
           if (Math.random() < 0.6) { Phys.dust(f.pos.clone(), { n: 1, size: 1.0, out: 1.0, spread: 0.6, up: 0.6 }); }
           if (m.fx === 'furrow' && Math.random() < 0.4) Phys.rocks(f.pos, { n: 1, speed: 3, up: 4, size: 0.14 });
+          if (m.fx === 'spark' && Math.random() < 0.7) Vfx.burst(f.pos.clone().setY(f.hero.height * 0.4), { n: 3, color: '#9ff6ff', color2: '#38e8ff', speed: 3, up: 2, size: 0.18 });
+          h.lean.pitchT = 0.09;
           if (!D.hitDone && p.alive) {
             tmp.subVectors(p.pos, f.pos).setY(0);
             if (tmp.length() < f.radius + p.radius + 0.35) { D.hitDone = true; kit.damage(f, p, m.dmg * (b.rage ? 1.1 : 1), { heavy: m.heavy, kb: m.kb }); S.shake = 0.35; Phys.impact(p.pos.clone(), { r: 1.6, rocks: 8, dust: 6, hot: 0.4, size: 0.16 }); }
@@ -5699,22 +5934,49 @@ const Hunt = (() => {
             f.pos.y = 0;
             b.tele.forEach(T => { strike(S, b, m, T); T.kill(); }); b.tele = [];
             h.play('idle', { loop: true, fade: 0.2 });
+            h.flinch(-0.9); // ย่อตัวรับแรงตอนลงพื้น
             endAct(S, b);
           }
+        } else if (m.kind === 'hop') {
+          const L = b.leap; L.t += dt;
+          const k = Math.min(1, L.t / L.L);
+          f.pos.lerpVectors(L.from, L.to, k); f.pos.y = Math.sin(k * Math.PI) * m.h;
+          face(b, dt, 4);
+          if (k >= 1) { f.pos.y = 0; Phys.dust(f.pos, { n: 5, size: 1.0, out: 1.8, spread: f.radius * 0.6 }); h.play('idle', { loop: true, fade: 0.2 }); h.flinch(-0.7); endAct(S, b); }
+        } else if (m.kind === 'spin') {
+          // หมุนตัวกวาด: ตัวหมุนจริงรอบทิศ ตีโดนเป็นจังหวะ วงเตือนติดตัวจนจบท่า
+          const Sp = b.spin; Sp.t += dt;
+          f.yaw = Sp.y0 + Math.min(1, Sp.t / Sp.L) * Math.PI * 2 * (m.turns || 1) * Sp.dir;
+          if (m.drift && p.alive) { tmp.subVectors(p.pos, f.pos).setY(0); if (tmp.length() > 1) f.pos.addScaledVector(tmp.normalize(), m.drift * dt); }
+          b.tele.forEach(T => { T.place(f.pos, 0); T.set(1); });
+          while (Sp.done < Sp.n && Sp.t >= (Sp.done + 0.5) * Sp.L / Sp.n) { Sp.done++; b.tele.forEach(T => strike(S, b, m, T)); }
+          if (Sp.t >= Sp.L) { b.tele.forEach(T => T.kill()); b.tele = []; b.spin = null; h.play('idle', { loop: true, fade: 0.25 }); endAct(S, b); }
         } else if (b.t >= (b.actL || 0.2)) endAct(S, b);
         break;
       }
       case 'rec':
         if (b.t >= b.recL) {
-          if (b.chain > 0) { b.chain--; b.chainK = 0.6; b.st = 'wind'; startMove(S, b, b.mv); break; }
-          b.st = 'idle'; b.t = 0; b.mv = null;
+          // ท่าชุด: ออกท่าเดิมซ้ำทันที (ง้างสั้นลง) · ท่าที่มีชุดสลับท่า (combo) ใช้ท่าถัดไปในชุด
+          if (b.chain > 0) {
+            b.chain--; b.chainK = 0.6; b.chained = true; b.st = 'wind';
+            const nx = b.mv.combo ? Object.assign({}, b.mv, b.mv.combo[(b.comboI = (b.comboI || 0) + 1) % b.mv.combo.length]) : b.mv;
+            startMove(S, b, nx); break;
+          }
+          b.st = 'idle'; b.t = 0; b.mv = null; b.chained = false; b.comboI = 0;
         }
         break;
       case 'stag': if (b.t > 0.95) { b.st = 'idle'; b.t = 0; } break;
       case 'down':
         if (b.t > 0.75 && h.cur && h.cur.timeScale !== 0) h.hold(0.82);
         if (Math.random() < 0.05) Phys.dust(f.pos.clone().add(V().set(rnd(-1, 1), 0, rnd(-1, 1))), { n: 1, size: 0.6, out: 0.4, spread: 0.3 });
-        if (b.t > 3.6) { b.st = 'idle'; b.t = 0; h.play('idle', { loop: true, fade: 0.7, restart: true }); }
+        if (b.t > 3.6) {
+          // ลุกขึ้น: เล่นท่าล้มย้อนกลับ (ไม่วาร์ปจากนอนเป็นยืน)
+          if (h.cur && h.curName === 'death' && h.cur.time > 0.1) { b.getL = h.cur.time / 1.7; h.cur.paused = false; h.cur.timeScale = -1.7; b.st = 'getup'; b.t = 0; }
+          else { b.st = 'idle'; b.t = 0; h.play('idle', { loop: true, fade: 0.7, restart: true }); }
+        }
+        break;
+      case 'getup':
+        if (b.t >= b.getL * 0.9) { b.st = 'idle'; b.t = 0; h.play('idle', { loop: true, fade: 0.35, restart: true }); Phys.dust(f.pos, { n: 4, size: 1, out: 1.6, spread: f.radius * 0.6 }); }
         break;
       case 'rest':
         if (Math.random() < 0.08) Vfx.burst(f.pos.clone().setY(f.hero.height * 0.85), { n: 2, color: '#bfe9ff', speed: 1.5, size: 0.16 });
@@ -5731,13 +5993,14 @@ const Hunt = (() => {
         if (b.t > 1.7) { b.st = 'idle'; b.t = 0; h.play('idle', { loop: true, fade: 0.3 }); }
         break;
     }
-    // เลือดต่ำ: คลั่ง (คำรามก่อน 1 ครั้ง)
-    if (!b.rage && f.hp < f.maxHp * 0.4) { b.rage = true; b.roarQ = true; h.setRim('#ff3355', 0.9); }
+    // เลือดต่ำ: คลั่ง (คำรามก่อน 1 ครั้ง) · ขั้นยากคลั่งเร็วกว่า
+    if (!b.rage && f.hp < f.maxHp * b.rk.rageAt) { b.rage = true; b.roarQ = true; h.setRim('#ff3355', 0.9); }
   }
 
   function startRoar(S, b) {
     b.st = 'roar'; b.t = 0; b.roared = false;
-    b.f.hero.play(b.f.hero.def.clips.idle2 ? 'idle2' : 'hit', { restart: true, speed: 0.7, fade: 0.1 });
+    const h = b.f.hero, rc = ['roar', 'idle2', 'hit'].find(k => h.has(k));
+    if (rc) h.play(rc, { restart: true, speed: 0.7, fade: 0.1 }); else { h.play('idle', { loop: true, speed: 2.2, fade: 0.1 }); h.flinch(-1.2); }
     label(b, b.def.th + ' คลั่งแล้ว!', 'crit');
     Sfx.play('mvoice', { mon: b.def.id, kind: 'roar', at: b.f.pos });
   }
@@ -5745,9 +6008,23 @@ const Hunt = (() => {
   function beginAct(S, b) {
     const f = b.f, m = b.mv, kit = K(), p = P();
     b.st = 'act'; b.t = 0;
-    b.nAct++; b.cds[m.id] = m.cd || 0;
+    if (m.kind !== 'hop') b.nAct++;
+    b.cds[m.id] = m.cd || 0;
+    if (m.kind === 'hop') {
+      // กระโดดถอยหลังออกจากผู้เล่น หน้ายังหันหาผู้เล่น
+      const back = kit.fwd(f).multiplyScalar(-m.dist), to = f.pos.clone().add(back).setY(0);
+      const R = S.R - f.radius, rr = Math.hypot(to.x, to.z); if (rr > R) { to.x *= R / rr; to.z *= R / rr; }
+      b.leap = { from: f.pos.clone(), to, t: 0, L: m.air };
+      f.hero.play('jump', { restart: true, speed: f.hero.clipDur('jump') / m.air * 0.9, fade: 0.06 });
+      Phys.dust(f.pos, { n: 5, size: 1, out: 1.8, spread: f.radius * 0.6 }); Sfx.play('mswing', { at: f.pos });
+      return;
+    }
     actSound(b, m);
     if (m.kind === 'hit') { b.tele.forEach(T => { T.set(1); strike(S, b, m, T); T.kill(); }); b.tele = []; b.actL = 0.12; }
+    else if (m.kind === 'spin') {
+      b.spin = { t: 0, L: m.spinT || 0.8, n: m.ticks || 3, done: 0, y0: f.yaw, dir: m.dir || (Math.random() < 0.5 ? -1 : 1) };
+      f.hero.play(m.clip, { restart: true, loop: !!m.loopClip, speed: m.clipSpeed || f.hero.clipDur(m.clip) / (m.spinT || 0.8), fade: 0.06 });
+    }
     else if (m.kind === 'dash') {
       const dir = kit.fwd(f);
       b.dash = { dir, left: m.len, from: f.pos.clone(), hitDone: false };
@@ -5768,7 +6045,11 @@ const Hunt = (() => {
       b.tele.forEach(T => sporeZone(S, b, m, T)); b.tele = [];
       b.actL = 0.3;
     }
-    if (b.rage && m.chainRage) b.chain = Math.max(b.chain, m.chainRage);
+    // ตั้งจำนวนท่าชุดครั้งเดียวตอนเริ่มชุด (เดิมตั้งซ้ำทุกครั้งที่ออกท่า ทำให้ตอนคลั่งตีวนไม่หยุด)
+    if (!b.chained) {
+      const n = (m.chainN || 0) + (b.rage && m.chainRage ? m.chainRage : 0);
+      if (n > 0) b.chain = Math.max(b.chain, n);
+    }
   }
   /* เสียงตอนออกท่าจริง (เสียงกระแทกอยู่ใน strike) */
   function actSound(b, m) {
@@ -5792,7 +6073,8 @@ const Hunt = (() => {
     }
     if (f.pos.y > 0.15 || mv > 2) return;
     b.stepD = (b.stepD || 0) + mv;
-    if (b.stepD > h * 0.55) { b.stepD = 0; Sfx.play('mstep', { at: f.pos, size: h, vol: b.def.id === 'wolf' ? 0.55 : 1, gap: 0 }); }
+    const sv = b.def.stepVol != null ? b.def.stepVol : b.def.id === 'wolf' ? 0.55 : 1;
+    if (b.stepD > h * 0.55) { b.stepD = 0; if (sv > 0) Sfx.play('mstep', { at: f.pos, size: h, vol: sv, gap: 0 }); }
   }
   function endAct(S, b) {
     const m = b.mv;
@@ -5882,6 +6164,152 @@ const Hunt = (() => {
   return H;
 })();
 Battle.modes.hunt = (o) => Hunt.mode(o);
+
+/* ---- 63-bosses.js ---- */
+/* ===== บอสโหมดล่าเพิ่มเติม 10 ตัว (7 ธ.ค. 2569) · โมเดล Quaternius CC0 (Animated Dinosaur / Easy Enemy / Animated Mech / Ultimate Monsters)
+   + KayKit Skeletons (CC0) · ชื่อ ท่า และสีคิดขึ้นเอง
+   rank 2 = ขั้นยาก (5 ตัว) · rank 3 = ขั้นโหด (5 ตัว) · ความยากตามขั้นอยู่ใน Hunt.RANKS (62-hunt.js)
+   ท่าใช้ระบบเดียวกับบอสเดิม: hit / leap / dash / proj / zone + spin (หมุนกวาด) + combo (ท่าชุดสลับท่า) ===== */
+(() => {
+  const D = Monsters.DEFS;
+  const pre = (p) => (n) => p + n;
+  const SP = pre('SpiderArmature|Spider_'), SN = pre('SnakeArmature|Snake_'), CA = pre('CharacterArmature|');
+  const DINO = (n) => { const A = pre('Armature|' + n + '_'); return { idle: A('Idle'), walk: A('Walk'), run: A('Run'), attack: A('Attack'), jump: A('Jump'), death: A('Death') }; };
+  const MECH = { idle: 'Idle', walk: 'Walk', run: 'Run', hit: 'HitRecieve_1', hit2: 'HitRecieve_2', death: 'Death', jump: 'Jump', punch: 'Punch', kick: 'Kick', shoot: 'Shoot', slash: 'SwordSlash' };
+
+  /* ---------- โมเดล ---------- */
+  Object.assign(D, {
+    spider: { file: 'Spider', h: 1.8, rim: '#ffc0d0', center: true, runIsWalk: true, stepVol: 0.45,
+      clips: { idle: SP('Idle'), walk: SP('Walk'), run: SP('Walk'), attack: SP('Attack'), jump: SP('Jump'), death: SP('Death') },
+      tint: { Material: '#3a3552', 'Material.001': '#ff2e63' }, glow: { 'Material.001': '#c0103a' } },
+    raptor: { file: 'Velociraptor', h: 2.4, rim: '#bff6ff', center: true, stepVol: 0.6,
+      clips: DINO('Velociraptor'),
+      tint: { LightBrown: '#8fc4e8', Brown: '#2f5f8f', Black: '#14182a' } },
+    snake: { file: 'Snake_angry', h: 4.0, rim: '#d8ffd0', center: true, stepVol: 0, runIsWalk: true,
+      clips: { idle: SN('Idle'), walk: SN('Walk'), run: SN('Walk'), attack: SN('Attack'), jump: SN('Jump') },
+      tint: { DarkGreen: '#2f9a5a', LightGreen: '#b8ecb0', Red: '#e8475f', Teeth: '#fff3e0', Purple: '#5a2f7a', Yellow: '#ffd34f', DarkRed: '#8a1f2e' } },
+    orc: { file: 'Orc', h: 3.7, rim: '#e8ffc8',
+      clips: { idle: CA('Idle'), walk: CA('Walk'), run: CA('Run'), hit: CA('HitReact'), death: CA('Death'), jump: CA('Jump'), punch: CA('Punch'), swing: CA('Weapon') },
+      tint: { Orc_Main: '#7fae3a', Orc_Secondary: '#3f7a3a', Orc_Hair: '#2f7fd1', Gold: '#ffc93a' } },
+    stego: { file: 'Stegosaurus', h: 3.3, rim: '#ffe6b8', center: true,
+      clips: DINO('Stegosaurus'),
+      tint: { LightBrown: '#ecdcb0', DarkBrown: '#5f8f45', Brown: '#e8603a' } },
+    skel: { file: 'Skeleton_Warrior', h: 3.8, rim: '#e0d0ff', map: true,
+      clips: { idle: 'Idle_Combat', idle2: 'Taunt', roar: 'Taunt', walk: 'Walking_A', run: 'Running_A', hit: 'Hit_A', hit2: 'Hit_B', death: 'Death_A',
+        chop: '1H_Melee_Attack_Chop', slice: '1H_Melee_Attack_Slice_Diagonal', stab: '1H_Melee_Attack_Stab', chop2: '2H_Melee_Attack_Chop', spin: '2H_Melee_Attack_Spin',
+        cast: 'Spellcast_Shoot', raise: 'Spellcast_Raise', awaken: 'Skeletons_Awaken_Floor' },
+      glow: { Glow: '#b48cff' }, weapon: { id: 'Claymore', forge: 0, scale: 3.0, rot: [Math.PI, 0, 0] } },
+    trice: { file: 'Triceratops', h: 3.0, rim: '#fff0c8', center: true,
+      clips: DINO('Triceratops'),
+      tint: { LightBrown: '#f2e6c8', Purple: '#5a4fb0', Brown: '#c98a3a' } },
+    leela: { file: 'Leela', h: 4.6, rim: '#ffd6f0', map: true, clips: MECH },
+    titan: { file: 'Stan', h: 5.2, rim: '#c8f0ff', map: true, clips: MECH },
+    trex: { file: 'Trex', h: 4.6, rim: '#ffe0a0', center: true,
+      clips: DINO('TRex'),
+      tint: { LightYellow: '#e8cf8a', LightGreen: '#9aae5a', Green: '#4f6f3a', Black: '#1a1a1a', Red: '#c8323c' } }
+  });
+
+  /* ---------- รายชื่อในหน้าเลือกบอส (ต่อจาก 5 ตัวเดิม ปลดล็อกทีละตัว) ---------- */
+  Hunt.LIST.push(
+    { id: 'spider', th: 'แมงมุมพิษไซเบอร์', rank: 2, star: 1, theme: 'IT', hpK: 136, pow: 0.86, radius: 1.9, walk: 3.4, run: 8.5, turn: 4.0, color: '#ff2e63',
+      desc: 'ยิงใยให้เดินช้า พ่นพิษเป็นชุด กระโดดตะครุบ อย่ายืนในวงใยนาน' },
+    { id: 'raptor', th: 'แร็พเตอร์สายฟ้า', rank: 2, star: 2, theme: 'CS', hpK: 165, pow: 1.3, radius: 1.3, walk: 3.8, run: 10, turn: 5.0, color: '#38e8ff',
+      desc: 'เร็วที่สุด ข่วนสามจังหวะติดกัน พุ่งสายฟ้าไกล หลบให้ครบทุกจังหวะ' },
+    { id: 'snake', th: 'พญางูมรกต', rank: 2, star: 3, theme: 'MATH', hpK: 140, pow: 0.84, radius: 1.25, walk: 2.8, run: 6.5, turn: 3.6, color: '#5dff7a',
+      desc: 'ฉกพุ่งไกลเป็นแนวยาว พ่นกรด บ่อพิษค้างบนพื้น ตอนคลั่งพ่นฝนพิษ' },
+    { id: 'orc', th: 'ขุนศึกออร์คหมัดเหล็ก', rank: 2, star: 4, theme: 'GEN', hpK: 178, pow: 1.2, radius: 1.45, walk: 2.8, run: 6.5, turn: 3.2, color: '#8fd14f',
+      desc: 'ฟันกระบองสองจังหวะ คำรามผลักกระเด็น ตอนคลั่งหมุนกระบองไล่ตาม' },
+    { id: 'stego', th: 'สเตโกหนามผา', rank: 2, star: 5, theme: 'DT', hpK: 188, pow: 1.24, radius: 1.9, walk: 2.3, run: 6.5, turn: 2.4, color: '#ffab2e',
+      desc: 'หางหนามฟาดทั้งข้างหลังและรอบตัว พุ่งชนไกล หินร่วงจากการกระทืบ' },
+    { id: 'skel', th: 'อัศวินกระดูกทมิฬ', rank: 3, star: 1, theme: 'RAID', hpK: 140, pow: 0.8, radius: 1.3, walk: 2.7, run: 7, turn: 3.8, color: '#a77bff',
+      desc: 'ลุกจากพื้นมาฟันสามจังหวะ แทงทะลวงยาว หมุนดาบพายุ วงสาปมืดบนพื้น' },
+    { id: 'trice', th: 'ไทรเซราท็อปส์เขาเหล็ก', rank: 3, star: 2, theme: 'DT', hpK: 168, pow: 1.1, radius: 1.9, walk: 2.4, run: 8, turn: 2.4, color: '#ffd34f',
+      desc: 'พุ่งชนสามรอบติดกัน ขวิดแรงมาก กระทืบหนามผุด ดูวงแดงแต่ละรอบให้ดี' },
+    { id: 'leela', th: 'หุ่นรบเลล่า', rank: 3, star: 3, theme: 'CS', hpK: 162, pow: 1.1, radius: 1.4, walk: 3.0, run: 8, turn: 3.8, color: '#ff4fb8',
+      desc: 'ดาบพลาสมา เลเซอร์ยิงเป็นแนวยาว มิสไซล์ตกเป็นชุด บูสต์กระโดดถึงตัว' },
+    { id: 'titan', th: 'ไททันเหล็กกล้า', rank: 3, star: 4, theme: 'GEN', hpK: 178, pow: 1.08, radius: 1.9, walk: 2.2, run: 5.2, turn: 2.2, color: '#4fc3ff',
+      desc: 'หุ่นยักษ์ ทุบเหล็กหนามผุด จรวดถล่ม ลำแสงยาวทั้งสนาม ตอนคลั่งปล่อยไฟฟ้ารอบตัว' },
+    { id: 'trex', th: 'ทีเร็กซ์ราชันย์', rank: 3, star: 5, theme: 'RAID', hpK: 176, pow: 1.04, radius: 2.1, walk: 2.8, run: 9, turn: 2.4, color: '#ff5a1f',
+      desc: 'บอสสุดท้าย งับขย้ำ ฟาดหางรอบตัว คำรามผลักกระเด็น ตอนคลั่งเรียกอุกกาบาต' }
+  );
+
+  /* ---------- ท่าของแต่ละตัว (รูปแบบเดียวกับ MOVES ใน 62-hunt.js) ---------- */
+  Object.assign(Hunt.MOVES, {
+    spider: [
+      { id: 'fang', th: 'เขี้ยวพิษ!', kind: 'hit', clip: 'attack', hitF: 0.45, shape: 'cone', r: 3.4, a: 0.75, wind: 0.5, rec: 0.55, dmg: 1.25, maxD: 3.2, w: 3, chainRage: 1 },
+      { id: 'pounce', th: 'กระโดดตะครุบ!', kind: 'leap', clip: 'jump', shape: 'circle', at: 'target', r: 2.6, wind: 0.7, air: 0.6, h: 3.2, rec: 0.6, dmg: 1.6, heavy: true, minD: 4.5, maxD: 13, cd: 4, w: 2.2, fx: 'crack' },
+      { id: 'web', th: 'ยิงใยเหนียว!', kind: 'zone', zfx: 'web', clip: 'attack', hitF: 0.45, shape: 'circle', at: 'target', r: 2.7, n: 2, nRage: 3, wind: 0.85, rec: 0.6, life: 6, tick: 0.15, maxD: 15, cd: 8, w: 1.8 },
+      { id: 'venom', th: 'พ่นพิษ!', kind: 'proj', ball: 'venom', clip: 'attack', hitF: 0.45, shape: 'circle', at: 'target', r: 2.1, n: 2, nRage: 3, wind: 0.8, fly: 0.75, rec: 0.6, dmg: 1.2, minD: 4, maxD: 17, cd: 5, w: 1.8 },
+      { id: 'skitter', th: 'วิ่งพุ่งชน!', kind: 'dash', clip: 'run', shape: 'rect', len: 12, w2: 3.2, wind: 0.7, spd: 18, rec: 0.6, dmg: 1.4, kb: 8, minD: 3, maxD: 12, cd: 4, w: 1.4, rage: true }
+    ],
+    raptor: [
+      { id: 'claw', th: 'กรงเล็บสามจังหวะ!', kind: 'hit', clip: 'attack', hitF: 0.5, shape: 'cone', r: 3.1, a: 0.85, wind: 0.45, rec: 0.45, dmg: 1.2, maxD: 3.0, w: 3, chainN: 2 },
+      { id: 'pounce', th: 'กระโจนจู่โจม!', kind: 'leap', clip: 'jump', shape: 'circle', at: 'target', r: 2.2, wind: 0.6, air: 0.5, h: 2.8, rec: 0.55, dmg: 1.5, heavy: true, minD: 4, maxD: 14, cd: 3.5, w: 2.4 },
+      { id: 'bolt', th: 'พุ่งสายฟ้า!', kind: 'dash', clip: 'run', shape: 'rect', len: 13, w2: 2.1, wind: 0.6, spd: 26, rec: 0.5, dmg: 1.35, kb: 9, minD: 3.5, maxD: 13, cd: 3, w: 2, fx: 'spark', chainRage: 1 },
+      { id: 'tail', th: 'สะบัดหาง!', kind: 'spin', clip: 'run', loopClip: true, clipSpeed: 2, shape: 'circle', at: 'self', r: 3.3, wind: 0.55, spinT: 0.55, ticks: 1, rec: 0.5, dmg: 1.2, kb: 8, maxD: 3.2, cd: 5, w: 1.4 }
+    ],
+    snake: [
+      { id: 'strike', th: 'ฉกพุ่ง!', kind: 'hit', clip: 'attack', hitF: 0.5, shape: 'rect', len: 6.5, w2: 2.0, wind: 0.6, rec: 0.65, dmg: 1.1, maxD: 6, w: 3, chainRage: 1 },
+      { id: 'spit', th: 'พ่นกรด!', kind: 'proj', ball: 'venom', clip: 'attack', hitF: 0.5, shape: 'circle', at: 'target', r: 2.3, n: 1, nRage: 3, wind: 0.75, fly: 0.8, rec: 0.6, dmg: 1.3, minD: 5, maxD: 18, cd: 4.5, w: 2 },
+      { id: 'acid', th: 'บ่อกรดพิษ!', kind: 'zone', zfx: 'venom', clip: 'attack', hitF: 0.5, shape: 'circle', at: 'target', r: 2.9, n: 2, nRage: 3, wind: 0.9, rec: 0.7, life: 6, tick: 0.24, maxD: 16, cd: 8, w: 1.6 },
+      { id: 'coil', th: 'ฟาดหางรอบตัว!', kind: 'spin', clip: 'walk', loopClip: true, clipSpeed: 2.5, shape: 'circle', at: 'self', r: 4.2, wind: 0.8, spinT: 0.7, ticks: 2, rec: 0.7, dmg: 1.5, heavy: true, kb: 10, maxD: 4, cd: 5, w: 2 },
+      { id: 'rain', th: 'ฝนพิษ!', kind: 'proj', ball: 'venom', clip: 'jump', hitF: 0.5, shape: 'circle', at: 'target', r: 2.0, n: 5, wind: 1.0, fly: 0.9, gap: 0.12, rec: 0.8, dmg: 1.1, maxD: 22, cd: 9, w: 2, rage: true, sky: true }
+    ],
+    orc: [
+      { id: 'chop', th: 'ฟันกระบองสองจังหวะ!', kind: 'hit', clip: 'swing', hitF: 0.5, shape: 'cone', r: 3.8, a: 0.95, wind: 0.6, rec: 0.6, dmg: 1.35, maxD: 3.6, w: 3, chainN: 1, chainRage: 1 },
+      { id: 'punch', th: 'หมัดเหล็ก!', kind: 'hit', clip: 'punch', hitF: 0.45, shape: 'cone', r: 3.0, a: 0.6, wind: 0.42, rec: 0.45, dmg: 1.1, maxD: 2.9, w: 2 },
+      { id: 'slam', th: 'กระโดดทุบพื้น!', kind: 'leap', clip: 'jump', shape: 'circle', at: 'target', r: 3.3, wind: 0.8, air: 0.75, h: 3.8, rec: 0.8, dmg: 1.9, heavy: true, kb: 9, minD: 4, maxD: 13, cd: 5, w: 2, fx: 'crack' },
+      { id: 'warcry', th: 'คำรามศึก!', kind: 'hit', clip: 'punch', hitF: 0.5, shape: 'circle', at: 'self', r: 5.2, wind: 0.85, rec: 0.7, dmg: 0.8, kb: 13, maxD: 5, cd: 9, w: 1.4, fx: 'roar' },
+      { id: 'whirl', th: 'หมุนกระบองพายุ!', kind: 'spin', clip: 'swing', shape: 'circle', at: 'self', r: 3.9, wind: 0.7, spinT: 1.0, turns: 2, ticks: 4, rec: 0.8, dmg: 2.0, kb: 7, maxD: 3.8, cd: 6, w: 2, rage: true, drift: 2.0 }
+    ],
+    stego: [
+      { id: 'tail', th: 'ฟาดหางหนาม!', kind: 'hit', clip: 'attack', hitF: 0.55, shape: 'cone', rear: true, r: 5.2, a: 1.0, wind: 0.6, rec: 0.7, dmg: 1.7, heavy: true, kb: 11, maxD: 5.2, w: 0, behind: 9 },
+      { id: 'sweep', th: 'กวาดหางรอบตัว!', kind: 'spin', clip: 'walk', loopClip: true, clipSpeed: 3, shape: 'circle', at: 'self', r: 5.0, wind: 0.8, spinT: 0.75, ticks: 1, rec: 0.8, dmg: 1.8, heavy: true, kb: 11, maxD: 4.8, cd: 5, w: 2.6 },
+      { id: 'spikes', th: 'หนามผาผุดรอบตัว!', kind: 'hit', clip: 'jump', hitF: 0.6, shape: 'circle', at: 'self', r: 4.6, wind: 0.95, rec: 0.8, dmg: 1.5, heavy: true, maxD: 4.5, cd: 6, w: 2, fx: 'spikes' },
+      { id: 'charge', th: 'พุ่งชนหัวเกราะ!', kind: 'dash', clip: 'run', shape: 'rect', len: 14, w2: 2.9, wind: 1.0, spd: 14, rec: 0.8, dmg: 1.8, heavy: true, kb: 11, minD: 4, maxD: 15, cd: 4, w: 2.4, fx: 'furrow' },
+      { id: 'rockfall', th: 'กระทืบหินร่วง!', kind: 'proj', ball: 'rock', clip: 'jump', hitF: 0.6, shape: 'circle', at: 'target', r: 2.4, n: 3, nRage: 5, wind: 0.9, fly: 0.85, rec: 0.7, dmg: 1.5, heavy: true, minD: 3, maxD: 18, cd: 6, w: 1.6, sky: true }
+    ],
+    skel: [
+      { id: 'combo', th: 'ฟันสามจังหวะ!', kind: 'hit', clip: 'slice', hitF: 0.45, shape: 'cone', r: 3.6, a: 1.0, wind: 0.55, rec: 0.5, dmg: 0.85, maxD: 3.4, w: 3, chainN: 2,
+        combo: [{}, { clip: 'chop', hitF: 0.5 }, { clip: 'chop2', hitF: 0.55, dmg: 1.5, heavy: true, kb: 9, shape: 'rect', len: 5.2, w2: 2.0 }] },
+      { id: 'stab', th: 'แทงทะลวง!', kind: 'hit', clip: 'stab', hitF: 0.5, shape: 'rect', len: 6.5, w2: 1.6, wind: 0.55, rec: 0.55, dmg: 1.5, maxD: 6, cd: 3, w: 2 },
+      { id: 'spin', th: 'ดาบพายุหมุน!', kind: 'spin', clip: 'spin', shape: 'circle', at: 'self', r: 3.9, wind: 0.75, spinT: 1.0, turns: 2, ticks: 3, rec: 0.8, dmg: 1.6, kb: 8, maxD: 3.8, cd: 6, w: 2, drift: 2.4 },
+      { id: 'curse', th: 'วงสาปมืด!', kind: 'zone', zfx: 'curse', clip: 'cast', hitF: 0.5, shape: 'circle', at: 'target', r: 2.6, n: 2, nRage: 4, wind: 0.9, rec: 0.6, life: 5, tick: 0.2, maxD: 16, cd: 8, w: 1.6 },
+      { id: 'bones', th: 'ลูกไฟวิญญาณ!', kind: 'proj', ball: 'bone', clip: 'cast', hitF: 0.5, shape: 'circle', at: 'target', r: 2.1, n: 3, nRage: 5, wind: 0.8, fly: 0.8, rec: 0.6, dmg: 1.05, minD: 5, maxD: 18, cd: 4.5, w: 1.8 }
+    ],
+    trice: [
+      { id: 'gore', th: 'ขวิดเขาสามเขา!', kind: 'hit', clip: 'attack', hitF: 0.5, shape: 'cone', r: 3.9, a: 0.7, wind: 0.6, rec: 0.65, dmg: 1.7, heavy: true, kb: 11, maxD: 3.6, w: 3, chainRage: 1 },
+      { id: 'rampage', th: 'พุ่งชนสามรอบ!', kind: 'dash', clip: 'run', shape: 'rect', len: 15, w2: 3.0, wind: 1.0, spd: 17, rec: 0.6, dmg: 1.55, heavy: true, kb: 12, minD: 4, maxD: 16, cd: 8, w: 2.6, fx: 'furrow', chainN: 2 },
+      { id: 'stomp', th: 'กระทืบแผ่นดิน!', kind: 'hit', clip: 'jump', hitF: 0.6, shape: 'circle', at: 'self', r: 4.6, wind: 0.9, rec: 0.8, dmg: 1.5, heavy: true, maxD: 4.5, cd: 6, w: 2, fx: 'spikes' },
+      { id: 'toss', th: 'ตักหินปา!', kind: 'proj', ball: 'rock', clip: 'attack', hitF: 0.5, shape: 'circle', at: 'target', r: 2.4, n: 2, nRage: 3, wind: 0.85, fly: 0.85, rec: 0.7, dmg: 1.6, heavy: true, minD: 5, maxD: 18, cd: 5, w: 1.6, sock: 'head' },
+      { id: 'quake', th: 'กระโดดถล่ม!', kind: 'leap', clip: 'jump', shape: 'circle', at: 'target', r: 3.6, wind: 0.9, air: 0.8, h: 3.4, rec: 0.9, dmg: 2.0, heavy: true, kb: 10, minD: 4, maxD: 13, cd: 6, w: 1.6, fx: 'crack', rage: true }
+    ],
+    leela: [
+      { id: 'blade', th: 'ดาบพลาสมาสองจังหวะ!', kind: 'hit', clip: 'slash', hitF: 0.5, shape: 'cone', r: 3.9, a: 1.05, wind: 0.5, rec: 0.5, dmg: 1.25, maxD: 3.6, w: 3, chainN: 1,
+        combo: [{}, { clip: 'kick', hitF: 0.5, a: 1.4, r: 3.4, kb: 9 }] },
+      { id: 'laser', th: 'เลเซอร์!', kind: 'hit', clip: 'shoot', hitF: 0.6, shape: 'rect', len: 16, w2: 1.7, wind: 0.9, rec: 0.6, dmg: 1.7, minD: 3, maxD: 16, cd: 4, w: 2.2, fx: 'laser', color: '#ff4fb8', dark: '#7a0f4a' },
+      { id: 'missile', th: 'มิสไซล์ไล่ล่า!', kind: 'proj', ball: 'missile', clip: 'shoot', hitF: 0.6, shape: 'circle', at: 'target', r: 2.0, n: 3, nRage: 5, gap: 0.12, wind: 0.9, fly: 0.75, rec: 0.6, dmg: 1.1, minD: 4, maxD: 19, cd: 6, w: 1.8 },
+      { id: 'boost', th: 'บูสต์กระแทก!', kind: 'leap', clip: 'jump', shape: 'circle', at: 'target', r: 2.8, wind: 0.6, air: 0.55, h: 3.2, rec: 0.6, dmg: 1.6, heavy: true, kb: 9, minD: 4, maxD: 14, cd: 4, w: 1.8, fx: 'crack' },
+      { id: 'shock', th: 'คลื่นไฟฟ้า!', kind: 'hit', clip: 'punch', hitF: 0.6, shape: 'circle', at: 'self', r: 5.2, wind: 1.0, rec: 0.8, dmg: 1.5, kb: 10, maxD: 5, cd: 8, w: 1.5, fx: 'shock', rage: true }
+    ],
+    titan: [
+      { id: 'smash', th: 'ทุบเหล็ก!', kind: 'hit', clip: 'punch', hitF: 0.55, shape: 'rect', len: 6.2, w2: 2.4, wind: 0.75, rec: 0.8, dmg: 2.0, heavy: true, kb: 9, maxD: 5.6, w: 3, fx: 'spikesLine', chainRage: 1 },
+      { id: 'sweep', th: 'กวาดแขนเหล็ก!', kind: 'hit', clip: 'slash', hitF: 0.5, shape: 'cone', r: 4.8, a: 1.5, wind: 0.65, rec: 0.65, dmg: 1.5, kb: 10, maxD: 4.5, w: 2 },
+      { id: 'rockets', th: 'จรวดถล่ม!', kind: 'proj', ball: 'missile', clip: 'shoot', hitF: 0.6, shape: 'circle', at: 'target', r: 2.2, n: 4, nRage: 6, gap: 0.12, wind: 1.0, fly: 0.85, rec: 0.7, dmg: 1.15, minD: 4, maxD: 20, cd: 7, w: 2 },
+      { id: 'beam', th: 'ลำแสงไททัน!', kind: 'hit', clip: 'shoot', hitF: 0.6, shape: 'rect', len: 18, w2: 2.4, wind: 1.05, rec: 0.8, dmg: 1.9, heavy: true, minD: 3, maxD: 18, cd: 5, w: 1.8, fx: 'laser', color: '#38e8ff', dark: '#0b3a8f' },
+      { id: 'quake', th: 'กระโดดถล่มพื้น!', kind: 'leap', clip: 'jump', shape: 'circle', at: 'target', r: 4.0, wind: 0.9, air: 0.85, h: 4.2, rec: 0.9, dmg: 2.1, heavy: true, kb: 10, minD: 4, maxD: 14, cd: 6, w: 1.6, fx: 'spikes' },
+      { id: 'overload', th: 'โอเวอร์โหลด!', kind: 'hit', clip: 'shoot', hitF: 0.6, shape: 'circle', at: 'self', r: 6.2, wind: 1.25, rec: 1.0, dmg: 2.1, heavy: true, kb: 12, maxD: 6, cd: 9, w: 2, fx: 'shock', rage: true }
+    ],
+    trex: [
+      { id: 'bite', th: 'งับขย้ำ!', kind: 'hit', clip: 'attack', hitF: 0.5, shape: 'cone', r: 4.4, a: 0.75, wind: 0.55, rec: 0.6, dmg: 1.8, heavy: true, maxD: 4.2, w: 3, chainN: 1, chainRage: 1 },
+      { id: 'tail', th: 'ฟาดหางยักษ์!', kind: 'spin', clip: 'walk', loopClip: true, clipSpeed: 3, shape: 'circle', at: 'self', r: 5.6, wind: 0.75, spinT: 0.7, ticks: 1, rec: 0.8, dmg: 1.9, heavy: true, kb: 12, maxD: 5.4, cd: 5, w: 2.2 },
+      { id: 'charge', th: 'พุ่งขย้ำ!', kind: 'dash', clip: 'run', shape: 'rect', len: 16, w2: 3.2, wind: 0.95, spd: 18, rec: 0.75, dmg: 2.0, heavy: true, kb: 12, minD: 4, maxD: 17, cd: 4.5, w: 2.4, fx: 'furrow', chainRage: 1 },
+      { id: 'roar', th: 'คำรามสะท้านพื้น!', kind: 'hit', clip: 'attack', hitF: 0.6, shape: 'circle', at: 'self', r: 7.0, wind: 1.0, rec: 0.9, dmg: 0.9, kb: 15, maxD: 6.5, cd: 10, w: 1.4, fx: 'roar' },
+      { id: 'stomp', th: 'ย่ำแผ่นดิน!', kind: 'leap', clip: 'jump', shape: 'circle', at: 'target', r: 3.8, wind: 0.85, air: 0.8, h: 3.3, rec: 0.9, dmg: 2.1, heavy: true, kb: 10, minD: 4, maxD: 13, cd: 6, w: 1.6, fx: 'spikes' },
+      { id: 'meteor', th: 'อุกกาบาตยุคดึกดำบรรพ์!', kind: 'proj', ball: 'fire', clip: 'attack', hitF: 0.6, shape: 'circle', at: 'target', r: 2.4, n: 5, gap: 0.16, wind: 1.1, fly: 1.0, rec: 0.9, dmg: 1.5, maxD: 22, cd: 10, w: 2.2, rage: true, sky: true }
+    ]
+  });
+})();
 
 /* ---- 65-stage.js ---- */
 /* ===== Stage: ห้องโชว์ฮีโร่ (หน้าหลัก/ตู้แต่งตัว/สร้างฮีโร่) แท่นหมุน ลากหมุนตัวได้
@@ -6412,7 +6840,10 @@ const UI = (() => {
       <p class="h-sub">ทุกท่าของบอสมีวงสีแดงขึ้นบนพื้นก่อนตีจริง เดินออกจากวงหรือกดหลบให้ทัน ตีสะสมจนบอสล้มแล้วรีบบุก · หมดสติได้ 2 ครั้ง · เวลา 8 นาที · แตะคริสตัลแล้วตอบถูกฟื้นเลือด</p>
       <div class="body">${Hunt.LIST.map((m, i) => {
         const r = rec[m.id] || {}, lock = !Hunt.unlocked(m.id), prev = Hunt.LIST[i - 1];
-        return `<button class="hcard ${lock ? 'lock' : ''}" data-id="${m.id}" ${lock ? 'disabled' : ''} style="--mc:${m.color}"><img src="assets/portraits/mon_${m.id}.webp" alt="" loading="lazy"><span class="t"><b>${esc(m.th)}</b><span class="st">${'★'.repeat(m.star)}<i>${'★'.repeat(5 - m.star)}</i></span><small>${esc(m.desc)}</small><small class="rc">${lock ? 'ล่า' + esc(prev.th) + 'สำเร็จก่อนจึงปลดล็อก' : r.wins ? 'ล่าสำเร็จ ' + r.wins + ' ครั้ง · เร็วที่สุด ' + mmss(r.best) : 'ยังไม่เคยล่า'}</small></span><span class="btn sm ${lock ? 'gh' : 'pk'}">${lock ? 'ล็อก' : 'ออกล่า'}</span></button>`;
+        const rk = m.rank || 1, st = Math.max(1, Math.min(5, m.star || 1));
+        // หัวข้อแบ่งขั้นความยาก (ขั้นต้น / ขั้นยาก / ขั้นโหด) ก่อนตัวแรกของแต่ละขั้น
+        const head = (!prev || (prev.rank || 1) !== rk) ? `<div class="hrank r${rk}"><b>${esc(Hunt.RANKS[rk].th)}</b><small>${rk === 1 ? 'เริ่มที่นี่ ท่าช้า วงเตือนนาน' : rk === 2 ? 'ง้างเร็วขึ้น ลูกขว้างมากขึ้น บอสกระโดดถอยเมื่อโดนรุมใกล้' : 'ง้างเร็วที่สุด ท่าชุดยาว คลั่งตั้งแต่เลือดเหลือครึ่ง'}</small></div>` : '';
+        return head + `<button class="hcard ${lock ? 'lock' : ''}" data-id="${m.id}" ${lock ? 'disabled' : ''} style="--mc:${m.color}"><img src="assets/portraits/mon_${m.id}.webp" alt="" loading="lazy"><span class="t"><b>${esc(m.th)}</b><span class="st">${'★'.repeat(st)}<i>${'★'.repeat(5 - st)}</i><em class="rk r${rk}">${esc(Hunt.RANKS[rk].th)}</em></span><small>${esc(m.desc)}</small><small class="rc">${lock ? 'ล่า' + esc(prev.th) + 'สำเร็จก่อนจึงปลดล็อก' : r.wins ? 'ล่าสำเร็จ ' + r.wins + ' ครั้ง · เร็วที่สุด ' + mmss(r.best) : 'ยังไม่เคยล่า'}</small></span><span class="btn sm ${lock ? 'gh' : 'pk'}">${lock ? 'ล็อก' : 'ออกล่า'}</span></button>`;
       }).join('')}</div></div></div>`);
     el.querySelector('.close-x').onclick = onBack;
     el.querySelectorAll('.hcard:not(.lock)').forEach(b => b.onclick = () => onPick(b.dataset.id));
