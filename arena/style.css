@@ -180,13 +180,20 @@ input, select { font-family: inherit; }
 .dmg.heal { color: var(--gn); text-shadow: 0 2px 0 #053a1c, 0 0 12px rgba(109, 255, 142, .8); }
 .dmg.me { color: #ffb3c4; font-size: 22px; }
 .dmg.info { font-size: 19px; color: var(--cy); }
-.cutin { position: fixed; left: 0; right: 0; top: 38%; height: 120px; z-index: 30; pointer-events: none; display: flex; align-items: center; background: linear-gradient(90deg, transparent, rgba(5, 8, 22, .92) 15%, rgba(5, 8, 22, .92) 85%, transparent); clip-path: polygon(0 18%, 100% 0, 100% 82%, 0 100%); animation: ci 1.2s ease-out forwards; }
-.cutin .ln { position: absolute; inset: 0; background: repeating-linear-gradient(100deg, transparent 0 22px, rgba(255, 255, 255, .06) 22px 24px); animation: cil .4s linear infinite; }
-.cutin .tx { position: relative; margin-left: 12vw; font-weight: 900; font-style: italic; font-size: clamp(30px, 6vw, 64px); letter-spacing: .04em; transform: skewX(-10deg); background: linear-gradient(90deg, #fff, var(--yl)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 18px rgba(255, 211, 79, .7)); }
-.cutin .tx small { display: block; font-size: .38em; color: var(--cy); -webkit-text-fill-color: var(--cy); }
-.cutin img { position: absolute; right: 8vw; height: 160px; bottom: -10px; filter: drop-shadow(0 0 18px rgba(56, 232, 255, .6)); }
+/* ป้ายท่าไม้ตาย: ย้ายขึ้นบนใต้แถบเลือด บางลง โปร่งขึ้น สั้นลง ไม่บังฉากต่อสู้ตรงกลางจอ */
+.cutin { --uc: #ffd34f; position: fixed; left: 0; right: 0; top: max(68px, 12%); min-height: 112px; padding: 12px 0 18px; box-sizing: border-box; z-index: 30; pointer-events: none; display: flex; align-items: center; overflow: hidden; background: linear-gradient(90deg, transparent, rgba(5, 8, 22, .8) 10%, rgba(5, 8, 22, .55) 72%, transparent); background: linear-gradient(90deg, transparent, rgba(5, 8, 22, .8) 10%, rgba(5, 8, 22, .55) 72%, transparent), linear-gradient(90deg, transparent 5%, color-mix(in srgb, var(--uc) 30%, transparent) 30%, transparent 85%); clip-path: polygon(0 14%, 100% 0, 100% 86%, 0 100%); animation: ci 0.95s ease-out forwards; }
+.cutin .sw { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 40%, rgba(255, 255, 255, .35) 50%, transparent 60%); background-size: 250% 100%; animation: cisw .7s ease-out .08s both; }
+.cutin .cic { position: relative; width: 96px; height: 96px; margin-left: 6vw; flex: none; border-radius: 22%; filter: drop-shadow(0 0 16px var(--uc)); animation: cic .5s cubic-bezier(.2, 1.5, .4, 1) both; }
+.cutin .tx { position: relative; margin-left: 2.4vw; font-weight: 900; font-style: italic; font-size: clamp(26px, 4.6vw, 52px); line-height: 1.05; letter-spacing: .04em; transform: skewX(-10deg); background: linear-gradient(90deg, #fff 35%, var(--uc)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 16px var(--uc)); filter: drop-shadow(0 0 16px color-mix(in srgb, var(--uc) 70%, transparent)); }
+.cutin .cic + .tx { margin-left: 1.6vw; }
+.cutin .sw + .tx { margin-left: 8vw; }
+.cutin .tx small { display: block; margin-top: 4px; font-size: .38em; line-height: 1.35; letter-spacing: .02em; color: #e9f6ff; -webkit-text-fill-color: #e9f6ff; }
+.cutin img:not(.cic) { position: absolute; right: 8vw; height: 160px; bottom: -10px; filter: drop-shadow(0 0 18px rgba(56, 232, 255, .6)); }
+.cutin-edge { --uc: #ffd34f; position: fixed; inset: 0; z-index: 29; pointer-events: none; box-shadow: inset 0 0 90px 10px var(--uc); box-shadow: inset 0 0 90px 10px color-mix(in srgb, var(--uc) 55%, transparent); animation: cie .55s ease-out forwards; }
 @keyframes ci { 0% { transform: translateX(-100%); opacity: 0; } 15% { transform: none; opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(8%); } }
-@keyframes cil { to { background-position: 48px 0; } }
+@keyframes cisw { from { background-position: 120% 0; } to { background-position: -20% 0; } }
+@keyframes cic { from { transform: scale(.4) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes cie { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
 .banner { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%) skewX(-8deg); z-index: 30; font-weight: 900; font-style: italic; font-size: clamp(48px, 11vw, 120px); letter-spacing: .05em; pointer-events: none; text-align: center; line-height: 1; animation: bn 1.4s ease-out forwards; }
 .banner.win { background: linear-gradient(180deg, #fff, var(--yl)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 24px rgba(255, 211, 79, .75)); }
 .banner.lose { color: #c8d0ea; filter: drop-shadow(0 0 18px rgba(130, 150, 220, .6)); }
