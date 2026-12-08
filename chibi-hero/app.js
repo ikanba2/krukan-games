@@ -3799,34 +3799,32 @@ const Battle = (() => {
      ai = ระยะห่างจากเป้าที่บอทจะใช้สกิลนี้ [ต่ำสุด, สูงสุด] · ไอคอน = assets/skill-icons/<id>.webp
      ท่าในตาราง SK คิดดาเมจ power × 2 (ของเดิม) · ท่าในตาราง CSK คิด power ตรง ๆ */
   const KIT_LV = [1, 3, 5];
-  const MELEE_REACH = 0.9; // ระยะตีเพิ่มของอาวุธตีใกล้ทุกชนิด (เมตร)
-  /* เกมประถม (ผู้ใช้สั่ง 8 ธ.ค. 69): เหลือ 4 สกิล = U I O ของสาย + F ท่าไม้ตาย ไม่มีสกิลอาวุธปุ่ม E
-     คัดสกิลที่เห็นผลชัดและกดสนุก: ท่าพุ่ง 1 ท่าตีหมู่ 1 ท่าเด่นของสาย 1 ไม่ใส่สกิลบัฟที่มองไม่เห็นผล */
+  const MELEE_REACH = 0.9; // ระยะตีเพิ่มของอาวุธตีใกล้ทุกชนิด (เมตร) ผู้ใช้สั่ง 8 ธ.ค. 69
   const KIT = {
     blade: [
-      { id: 'flash', th: 'ก้าวสายฟ้า', desc: 'พุ่งประชิดเป้าในระยะ 10 เมตรแล้วฟันทันที ระหว่างพุ่งไม่โดนโจมตี', cd: 6, power: 1.5, ai: [3.2, 9.5] },
-      { id: 'firewall', kind: 'ring', th: 'วงไฟหมุน', desc: 'วงไฟลุกรอบตัว 4 วินาที เผาศัตรูทุกตัวที่อยู่ในวง', cd: 11, power: 0.24, ai: [0, 3.2] },
-      { id: 'if_shield', kind: 'reflect', th: 'โล่สะท้อน', desc: 'กางโดมโล่ 2 วินาที การโจมตีที่โดนช่วงนี้ไม่เข้าและสะท้อนกลับไปหาคนตี', cd: 15, power: 1.0, dur: 2, ai: [0, 5] }
+      { id: 'flash', th: 'ก้าวสายฟ้า', desc: 'พุ่งประชิดเป้าในระยะ 10 เมตรแล้วฟันทันที ระหว่างพุ่งไม่โดนโจมตี (สกิลพุ่งเข้าหาเป้าสกิลเดียวของสายนี้)', cd: 6, power: 1.6, ai: [3.5, 10] },
+      { id: 'firewall', kind: 'ring', th: 'วงไฟหมุน', desc: 'วงไฟร์วอลล์ลุกรอบตัว 4 วินาที เผาศัตรูทุกตัวที่อยู่ในวง', cd: 11, power: 0.24, ai: [0, 3.2] },
+      { id: 'if_shield', kind: 'reflect', th: 'โล่สะท้อน', desc: 'กางโดมโล่ 2 วินาที ทุกการโจมตีที่โดนในช่วงนี้ไม่เข้าและสะท้อนกลับไปหาคนตี', cd: 15, power: 1.0, dur: 2, ai: [0, 5] }
     ],
     dual: [
-      { id: 'loop_strike', kind: 'dash3', th: 'ฟันวนสามรอบ', desc: 'พุ่งฟันวนซ้ำ 3 รอบใส่เป้าในระยะ 12 เมตร เหมือนคำสั่งทำซ้ำ', cd: 8, power: 0.55, ai: [0, 11] },
-      { id: 'flurry', th: 'ระบำใบมีด', desc: 'ฟันรัว 6 ครั้งใส่ศัตรูตรงหน้า ครั้งสุดท้ายแรงขึ้นและเป้ากระเด็น', cd: 8, power: 0.52, ai: [0, 4.6] },
-      { id: 'shadow', th: 'เงาสลับร่าง', desc: 'ทิ้งระเบิดควันแล้วโผล่หลังเป้าในระยะ 10 เมตร แทงสองครั้ง', cd: 7, power: 0.9, ai: [3, 10] }
+      { id: 'loop_strike', kind: 'dash3', th: 'ฟันวนสามรอบ', desc: 'พุ่งฟันวนซ้ำ 3 รอบใส่เป้าในระยะ 12 เมตร เหมือนลูปที่ทำงานซ้ำ', cd: 8, power: 0.55, ai: [0, 11] },
+      { id: 'shadow', th: 'เงาสลับร่าง', desc: 'ทิ้งระเบิดควันแล้วโผล่หลังเป้าในระยะ 10 เมตร แทงสองครั้ง', cd: 7, power: 0.9, ai: [3, 10] },
+      { id: 'prime_crit', kind: 'crit3', th: 'คมแม่นยำ', desc: '4 การโจมตีถัดไปติดคริติคอลแน่นอน', cd: 12, power: 1, n: 4, ai: [0, 6] }
     ],
     great: [
-      { id: 'charge', th: 'พุ่งทะลวง', desc: 'วิ่งชนไปข้างหน้าสูงสุด 9 เมตร ชนแล้วเป้ากระเด็นและมึน', cd: 7, power: 1.75, ai: [3, 8.5] },
-      { id: 'slam', th: 'ทุบแผ่นดิน', desc: 'ทุบพื้นตรงหน้า หนามหินผุดเป็นรูปพัด 5 เมตร ศัตรูลอยขึ้นและมึน', cd: 9, power: 2.2, ai: [0, 4.6] },
-      { id: 'whirl', th: 'พายุหมุน', desc: 'หมุนตัวเป็นพายุ 1.8 วินาที เดินบังคับทิศได้ ตีทุกคนรอบตัว', cd: 10, power: 0.5, ai: [0, 3.6] }
+      { id: 'charge', th: 'พุ่งทะลวง', desc: 'วิ่งชนไปข้างหน้าสูงสุด 9 เมตร ไม่สะดุ้งและรับดาเมจลดลง ชนแล้วเป้ากระเด็นมึน', cd: 7, power: 1.75, ai: [3, 8.5] },
+      { id: 'slam', th: 'ทุบแผ่นดิน', desc: 'ทุบพื้นตรงหน้า หนามหินผุดเป็นรูปพัด 5 เมตร ศัตรูในแนวลอยขึ้นและมึน 0.7 วินาที', cd: 9, power: 2.2, ai: [0, 4.6] },
+      { id: 'recover', kind: 'heal', th: 'ฮึดสู้', desc: 'ฮึดสู้ ฟื้นพลังชีวิต 18%', cd: 16, power: 0.18, ai: [0, 30] }
     ],
     ranged: [
-      { id: 'spread', th: 'ยิงพัดห้าดอก', desc: 'ยิงลูกธนู 5 ดอกเป็นรูปพัด ยิ่งใกล้ยิ่งโดนครบทุกดอก', cd: 6, power: 0.6, ai: [0, 7] },
-      { id: 'snare', th: 'ธนูตรึงเงา', desc: 'ยิงลูกธนูตรึง 3 ดอก ดอกแรกที่โดนทำให้เป้าขยับไม่ได้ 1.6 วินาที', cd: 10, power: 0.6, hold: 1.6, ai: [0, 13] },
-      { id: 'leapshot', esc: true, th: 'กระโดดถอยยิง', desc: 'ตีลังกาถอยหลัง 5 เมตรแล้วยิง เป้าเดินช้าลง 1.5 วินาที', cd: 7, power: 1.5, ai: [0, 3.3] }
+      { id: 'rapid', th: 'เร่งสายธนู', desc: '6 วินาที ยิงธรรมดาเร็วขึ้น 30% และทุกครั้งยิงลูกธนูเพิ่มอีก 2 ดอก', cd: 12, power: 0.32, dur: 6, ai: [0, 12] },
+      { id: 'snare', th: 'ธนูตรึงเงา', desc: 'ยิงลูกธนูตรึง 3 ดอกติดกัน ดอกแรกที่โดนทำให้เป้าหยุดขยับไม่ได้ 1.6 วินาที (ยกโล่กันได้)', cd: 10, power: 0.6, hold: 1.6, ai: [0, 13] },
+      { id: 'leapshot', esc: true, th: 'กระโดดถอยยิง', desc: 'ตีลังกาถอยหลัง 5 เมตร ยิงธนูเถาวัลย์ เป้าเดินช้าลง 1.5 วินาที', cd: 7, power: 1.5, ai: [0, 3.3] }
     ],
     magic: [
-      { id: 'packet_storm', kind: 'homing', th: 'ลูกพลังตามเป้า', desc: 'ยิงลูกพลังติดตามเป้า 4 ลูก คูลดาวน์สั้น ใช้ได้เรื่อย ๆ', cd: 4, power: 0.45, n: 4, ai: [0, 12] },
-      { id: 'frost', th: 'น้ำแข็งตรึง', desc: 'ปล่อยไอเย็นรอบตัว ศัตรูในวงถูกแช่แข็ง ขยับไม่ได้ 1.5 วินาที', cd: 11, power: 1.6, hold: 1.5, ai: [0, 3.3] },
-      { id: 'blackhole', th: 'หลุมดำ', desc: 'สร้างหลุมดำที่เป้าในระยะ 12 เมตร ดูดศัตรูเข้ากลาง 2 วินาทีแล้วระเบิด', cd: 12, power: 2.5, ai: [3, 12] }
+      { id: 'packet_storm', kind: 'homing', th: 'ลูกพลังตามเป้า', desc: 'ยิงแพ็กเก็ตข้อมูลติดตามเป้า 4 ลูก คูลดาวน์สั้น ใช้ได้เรื่อย ๆ', cd: 4, power: 0.45, n: 4, ai: [0, 12] },
+      { id: 'frost', th: 'น้ำแข็งตรึง', desc: 'ปล่อยไอเย็นรอบตัว 3.6 เมตร ศัตรูในวงติดสถานะแช่แข็ง ขยับไม่ได้ 1.5 วินาที', cd: 11, power: 1.6, hold: 1.5, ai: [0, 3.3] },
+      { id: 'warp', esc: true, th: 'วาร์ปควอนตัม', desc: 'วาร์ปถอยหลัง 6 เมตร ทิ้งคริสตัล 3 ก้อนไว้ที่จุดเดิม ระเบิดหลัง 0.7 วินาที', cd: 9, power: 2.5, ai: [0, 3.4] }
     ]
   };
   Object.keys(KIT).forEach(c => KIT[c].forEach((s, i) => { s.lv = KIT_LV[i]; }));
@@ -3836,8 +3834,8 @@ const Battle = (() => {
   /* สกิลประจำอาวุธ (ปุ่ม E) แต่ละอาวุธมีของตัวเอง (ผู้ใช้สั่ง 6 ธ.ค. 69) และไม่ซ้ำกับชุดสกิลประจำสาย (8 ธ.ค. 69) */
   const WSK = {
     // ดาบโล่: ของช่วยคุมสนามและตีหมู่ (ไม่มีท่าพุ่ง ท่าพุ่งมีแค่ก้าวสายฟ้าในชุดประจำสาย)
-    Dagger: { id: 'maker_turret', kind: 'turret', th: 'Maker Turret', desc: 'สร้างป้อมยิงอัตโนมัติ 7 วินาที ช่วยยิงระหว่างที่เราตั้งรับ', cd: 14, power: 0.16, ai: [0, 12] },
-    Dagger_2: { id: 'proto_wall', kind: 'wall', th: 'Prototype Wall', desc: 'กำแพงหินผุดจากพื้นตรงหน้า กระแทกศัตรูทุกตัวในระยะ 2.6 เมตรรอบกำแพงให้กระเด็น แล้วตั้งกันกระสุนอยู่ 5 วินาที', cd: 10, power: 0.7, ai: [0, 4.5] },
+    Dagger: { id: 'maker_turret', kind: 'turret', th: 'ป้อมยิงอัตโนมัติ', desc: 'สร้างป้อมยิงอัตโนมัติ 7 วินาที ช่วยยิงระหว่างที่เราตั้งรับ', cd: 14, power: 0.16, ai: [0, 12] },
+    Dagger_2: { id: 'proto_wall', kind: 'wall', th: 'กำแพงหิน', desc: 'กำแพงหินผุดจากพื้นตรงหน้า กระแทกศัตรูทุกตัวในระยะ 2.6 เมตรรอบกำแพงให้กระเด็น แล้วตั้งกันกระสุนอยู่ 5 วินาที', cd: 10, power: 0.7, ai: [0, 4.5] },
     Axe_Small: { id: 'axethrow', th: 'ขวานบูมเมอแรง', desc: 'ขว้างขวานหมุนออกไป 9 เมตรแล้วบินกลับเข้ามือ โดนได้ทั้งขาไปและขากลับ', cd: 7, power: 0.85, ai: [2.5, 8.5] },
     Hammer_Small: { id: 'bash', th: 'ทุบหยุดบั๊ก', desc: 'ก้าวเข้าไปทุบหัวเป้าตรงหน้า เป้ามึนขยับไม่ได้ 0.8 วินาที', cd: 8, power: 1.2, ai: [0, 3.4] },
     Axe: { id: 'fissure', th: 'ขวานผ่าแผ่นดิน', desc: 'จามขวานลงพื้น รอยแยกวิ่งไล่ตามเป้า 10 เมตร หนามหินผุดตามทาง เป้าลอยกระเด็น (กลิ้งหลบได้)', cd: 8, power: 1.5, ai: [2, 9.5] },
@@ -3856,8 +3854,8 @@ const Battle = (() => {
     Bow_Golden: { id: 'pierce', th: 'ธนูทะลวงทองคำ', desc: 'ง้างสาย 0.5 วินาทีแล้วยิงลูกศรทองทะลุทุกตัวในแนว 18 เมตร เป้ากระเด็นถอยหลัง', cd: 10, power: 1.0, ai: [4, 16] },
     Bow_Evil: { id: 'virus', th: 'ธนูไวรัส', desc: 'ยิงลูกศรไวรัส เป้าติดเชื้อ เสียเลือดต่อเนื่อง 5 วินาที และเดินช้าลง 2 วินาทีแรก', cd: 9, power: 0.34, ai: [3, 14] },
     // เวท: สกิลแรงเป็นวงกว้าง
-    Orb_Data: { id: 'vector_lance', kind: 'beam', th: 'Vector Lance', desc: 'ลำแสงเวกเตอร์พุ่งตรง 14 เมตร ทะลุทุกตัวในแนว แรงมาก', cd: 9, power: 2.3, ai: [2, 13] },
-    Staff_Crystal: { id: 'nova', kind: 'nova', th: 'Nova Burst', desc: 'ระเบิดพลังรอบตัว 4 เมตร แรงมาก ผลักศัตรูกระเด็น', cd: 10, power: 2.3, ai: [0, 3.8] },
+    Orb_Data: { id: 'vector_lance', kind: 'beam', th: 'ลำแสงพุ่งตรง', desc: 'ลำแสงเวกเตอร์พุ่งตรง 14 เมตร ทะลุทุกตัวในแนว แรงมาก', cd: 9, power: 2.3, ai: [2, 13] },
+    Staff_Crystal: { id: 'nova', kind: 'nova', th: 'ระเบิดพลังรอบตัว', desc: 'ระเบิดพลังรอบตัว 4 เมตร แรงมาก ผลักศัตรูกระเด็น', cd: 10, power: 2.3, ai: [0, 3.8] },
     Staff_Nova: { id: 'blackhole', th: 'หลุมดำโนวา', desc: 'สร้างหลุมดำที่เป้าในระยะ 12 เมตร ดูดศัตรูเข้ากลาง 2 วินาทีแล้วระเบิด', cd: 12, power: 2.5, ai: [3, 12] }
   };
   // สกิลสำรองของสาย (กรณีอาวุธไม่มีในตาราง) = สกิลของอาวุธเริ่มต้นสายนั้น
@@ -3885,7 +3883,7 @@ const Battle = (() => {
       kit: KIT[hero.style] || KIT.blade,
       skills: spec.rawSkills ? spec.rawSkills.map(id => Catalog.skills.find(s => s.id === id)).filter(Boolean).slice(0, 3) : spec.noKit ? [] : kitFor(hero.style, lvl),
       isPlayer: !!spec.isPlayer, ai: spec.ai || null, radius: 0.45 * (spec.scale || 1), scale: spec.scale || 1, spec, immortal: !!spec.immortal,
-      cls, wsk: null, vel: V(), lastPos: hero.root.position.clone(), freezeT: 0
+      cls, wsk: WSK[wp.id] || cls.sk, vel: V(), lastPos: hero.root.position.clone(), freezeT: 0
     };
     const tr = Catalog.trails.find(t => t.id === look.trail) || Catalog.trails[0];
     f.color = tr.color;
@@ -5379,10 +5377,10 @@ const Battle = (() => {
       <div class="ctl">
         <button class="atk" data-ic="attack" title="โจมตี"><span class="lb">โจมตี</span>${kb('J')}</button><button class="dg" data-ic="dodge" title="หลบ"><span class="lb">หลบ</span>${kb('K')}</button><button class="bl" data-ic="block" title="ป้องกัน"><span class="lb">ป้องกัน</span>${kb('L')}</button>
         ${[0, 1, 2].map(i => { const s = sk[i], k = (me.kit || [])[i]; return `<button class="s${i + 1}${s ? '' : ' lk'}" ${s ? `data-ic="${s.id}" title="${Vfx.esc(s.th + ' · ' + s.desc)}"` : k ? `disabled data-ic="locked" title="${Vfx.esc(k.th + ' · ปลดล็อกที่ Lv.' + k.lv)}"` : 'disabled'}><span class="lb">${s ? Vfx.esc(s.th) : k ? 'Lv.' + k.lv : '–'}</span><span class="cd"></span>${s ? kb(kcap[i]) : k ? `<b class="lkv">Lv.${k.lv}</b>` : ''}</button>`; }).join('')}
-        ${me.wsk ? `<button class="cs" data-ic="${me.wsk.id}"><span class="lb">${Vfx.esc(me.wsk.th)}</span><span class="cd"></span>${kb('E')}</button>` : ''}
+        <button class="cs" data-ic="${me.wsk.id}" title="${Vfx.esc(me.wsk.th + ' · ' + me.wsk.desc)}"><span class="lb">${Vfx.esc(me.wsk.th)}</span><span class="cd"></span>${kb('E')}</button>
         <button class="ul" data-ic="ult_${me.style}" title="ท่าไม้ตาย"><span class="lb">ท่าไม้ตาย</span><span class="cd"></span>${kb('F')}</button>
       </div>
-      <div class="keys-hint">WASD เดิน · J โจมตี · K หลบ · ค้าง L ป้องกัน${me.shield ? ' (ถือโล่เดินได้)' : ''}${me.cls.walk ? ' · เดินขณะยิงได้' : ''}<br>${sk.map((s, i) => s ? kcap[i] + ' ' + Vfx.esc(s.th) : '').filter(Boolean).join(' · ') || 'ยังไม่มีสกิลประจำสาย'} · F ท่าไม้ตาย</div>`;
+      <div class="keys-hint">WASD เดิน · J โจมตี · K หลบ · ค้าง L ป้องกัน${me.shield ? ' (ถือโล่เดินได้)' : ''}${me.cls.walk ? ' · เดินขณะยิงได้' : ''}<br>E ${Vfx.esc(me.wsk.th)} (สกิลอาวุธ) · ${sk.map((s, i) => s ? kcap[i] + ' ' + Vfx.esc(s.th) : '').filter(Boolean).join(' · ') || 'ยังไม่มีสกิลประจำสาย'} · F ท่าไม้ตาย</div>`;
     ui.appendChild(el);
     // ไอคอนปุ่ม (ภาพเจน assets/skill-icons) โหลดได้จึงแทนตัวหนังสือ ยังไม่มีไฟล์ก็แสดงชื่อเหมือนเดิม
     el.querySelectorAll('.ctl [data-ic]').forEach(b => { if (!SKILL_ICONS.has(b.dataset.ic)) return; const src = 'assets/skill-icons/' + b.dataset.ic + '.webp', im = new Image(); im.onload = () => { b.style.setProperty('--ic', 'url(' + src + ')'); b.classList.add('has-ic'); }; im.src = src; });
@@ -5397,7 +5395,7 @@ const Battle = (() => {
     $('.bl').addEventListener('pointerdown', (e) => { e.preventDefault(); S.input.blockTouch = true; });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('.bl').addEventListener(ev, () => S.input.blockTouch = false));
     sBtns.forEach((b, i) => tap(b, () => S.input.press['s' + i] = 1));
-    const csB = $('.cs'); if (csB) tap(csB, () => S.input.press.cls = 1);
+    const csB = $('.cs'); tap(csB, () => S.input.press.cls = 1);
     tap(ulB, () => S.input.press.ult = 1);
     $('.quit').onclick = () => o.onQuit && o.onQuit();
     /* ออโต้: ให้สมองบอทบังคับฮีโร่ของเรา (ฝีมือปานกลาง เล่นเองเก่งกว่า) คำถามยังต้องตอบเองเสมอ */
@@ -5434,7 +5432,7 @@ const Battle = (() => {
         if (S.mode.hudSub) RS.textContent = S.mode.hudSub();
         T.textContent = S.mode.timerText ? S.mode.timerText() : Math.max(0, Math.ceil(S.time));
         sBtns.forEach((b, i) => { const s = me.skills[i]; if (!s) return; const left = Math.max(0, me.cds[s.id] || 0); b.querySelector('.cd').style.setProperty('--p', (left / s.cd * 100) + '%'); });
-        if (csB) csB.querySelector('.cd').style.setProperty('--p', (Math.max(0, me.cds.cls || 0) / me.wsk.cd * 100) + '%');
+        csB.querySelector('.cd').style.setProperty('--p', (Math.max(0, me.cds.cls || 0) / me.wsk.cd * 100) + '%');
         ulB.querySelector('.cd').style.setProperty('--p', (100 - me.ult) + '%'); ulB.classList.toggle('ready', me.ult >= 100);
         const bf = []; if (me.buffs.atkUp > 0) bf.push('พลังโจมตี +25%'); if (me.buffs.crit > 0) bf.push('คริติคอล ×' + me.buffs.crit); if (me.buffs.reflect > 0) bf.push('สะท้อน'); if (me.buffs.slow > 0) bf.push('เดินช้า'); if (me.buffs.counter > 0) bf.push('พร้อมสวนกลับ'); if (me.buffs.rapid > 0) bf.push('เร่งสายธนู ' + Math.ceil(me.buffs.rapid) + ' วิ');
         const s = bf.join(' · '); if (BF.textContent !== s) BF.textContent = s;
@@ -8830,7 +8828,7 @@ const UI = (() => {
       if (tab === 'skills') return drawSkills();
       const c = tab, C = Battle.classes[c], w = WP(draft.weapon), o = OH(draft.offhand), mine = clsOf(draft) === c;
       const cards = listOf(c).map(x => { const own = has('weapon', x.id), on = mine && draft.weapon === x.id, l = flv(x.id);
-        return `<button class="item wcard ${on ? 'on' : ''} ${own ? '' : 'lock'}" data-w="${x.id}">${wpIc(x.id)}${l ? `<span class="fgb" style="color:${Catalog.forge.glow[l]}">+${l}</span>` : ''}<div class="nm">${esc(x.th)}</div><div class="ws"><span>แรง ${pct(x.atk)}</span><span>เร็ว ${pct(x.spd)}</span><span>ไกล ${x.range} ม.</span></div><div class="pr">${own ? '<span class="own">มีแล้ว</span>' : x.price ? `<span class="tp">${x.price}</span>` : 'ฟรี'}</div></button>`; }).join('');
+        return `<button class="item wcard ${on ? 'on' : ''} ${own ? '' : 'lock'}" data-w="${x.id}">${wpIc(x.id)}${l ? `<span class="fgb" style="color:${Catalog.forge.glow[l]}">+${l}</span>` : ''}<div class="nm">${esc(x.th)}</div><div class="ws"><span>แรง ${pct(x.atk)}</span><span>เร็ว ${pct(x.spd)}</span><span>ไกล ${x.range} ม.</span></div><div class="wsk">E ${esc((Battle.weaponSkill(x.id) || C.sk).th)}</div><div class="pr">${own ? '<span class="own">มีแล้ว</span>' : x.price ? `<span class="tp">${x.price}</span>` : 'ฟรี'}</div></button>`; }).join('');
       let offHtml = '';
       if (c === 'blade') {
         const offs = Catalog.offhands.filter(x => !x.dual);
@@ -8846,7 +8844,7 @@ const UI = (() => {
       }
       // สกิลประจำอาวุธ (ปุ่ม E) ของอาวุธที่เลือกอยู่ แต่ละอาวุธมีของตัวเอง
       const sw = mine ? w : listOf(c)[0], wk = Battle.weaponSkill(sw.id) || C.sk;
-      const wskHtml = '';
+      const wskHtml = `<div class="sec-t">สกิลของ${esc(sw.th)} <small>ปุ่ม E · เปลี่ยนอาวุธ สกิลก็เปลี่ยน</small></div><div class="ars-wsk">${skIc(wk.id)}<div><b>${esc(wk.th)}</b><small>${esc(wk.desc)} · คูลดาวน์ ${wk.cd} วินาที</small></div></div>`;
       // อาวุธขึ้นก่อน (มือถือแนวนอนเห็นการ์ดทันที) แล้วจึงสกิลอาวุธ มือรอง จุดเด่นของสาย และตีบวก
       body.innerHTML = `<div class="sec-t" style="margin-top:2px">อาวุธ${mine ? '' : ' <small>แตะอาวุธเพื่อเปลี่ยนเป็นสายนี้</small>'}</div><div class="igrid">${cards}</div>${wskHtml}${offHtml}
         <div class="sec-t">จุดเด่นของสาย${esc(C.th)}</div><div class="ars-cls"><span class="ic">${CLS_IC[c]}</span><div><b>${esc(C.th)}</b><small>${esc(C.trait)}</small></div></div>${fg}`;
@@ -8867,7 +8865,7 @@ const UI = (() => {
       const row = (key, s, lock, note, ic) => `<div class="skill-card kitc ${lock ? 'lock' : ''}"><span class="si" style="position:relative;overflow:hidden;background:linear-gradient(135deg,#38e8ff,#a77bff)">${esc(key)}${SKILL_ICONS.has(ic || s.id) ? `<img src="assets/skill-icons/${ic || s.id}.webp" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : ''}</span><span><b><i class="kkey">${esc(key)}</i> ${esc(s.th)}</b><small>${esc(s.desc)}${s.cd ? ' · คูลดาวน์ ' + s.cd + ' วิ' : ''}</small><small>${note}</small></span></div>`;
       body.innerHTML = `<p class="h-sub" style="margin:2px 0 8px">ชุดสกิลของสาย <b>${esc(C.th)}</b> · แต่ละสายอาวุธมีสกิลของตัวเองไม่ซ้ำกัน เปลี่ยนสายที่แท็บด้านบน สกิลจะเปลี่ยนทั้งชุด</p><div class="igrid">${
         kit.map((s, i) => row(['U', 'I', 'O'][i], s, me.lvl < s.lv, me.lvl < s.lv ? 'ปลดล็อกเมื่อฮีโร่ถึง Lv.' + s.lv + ' (ตอนนี้ Lv.' + me.lvl + ') เรียนเก็บ XP เพิ่มเพื่อเลื่อนเลเวล' : 'ปลดล็อกแล้ว')).join('')
-        }${row('F', { id: 'ult_' + c, th: u.th || 'ท่าไม้ตาย', desc: u.desc || '' }, false, 'ท่าไม้ตายของสาย ใช้ได้เมื่อเกจเต็ม (ตอบคำถามถูกช่วยชาร์จ)')}</div>`;
+        }${row('E', wk, false, 'สกิลของ' + esc(w.th) + ' · เปลี่ยนอาวุธ สกิลช่องนี้ก็เปลี่ยน')}${row('F', { id: 'ult_' + c, th: u.th || 'ท่าไม้ตาย', desc: u.desc || '' }, false, 'ท่าไม้ตายของสาย ใช้ได้เมื่อเกจเต็ม (ตอบคำถามถูกช่วยชาร์จ)')}</div>`;
       buyLine();
     }
     el.querySelectorAll('.ars-tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; body.scrollTop = 0; if (tab !== 'skills' && clsOf(draft) !== tab) pickClass(tab); else draw(); });

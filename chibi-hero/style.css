@@ -999,16 +999,16 @@ html, body { background: #bfe4ff; color: var(--ink); }
 .crys-hint { transform: translateX(-50%); background: #ffd95e; color: #4a3200; box-shadow: 0 3px 0 #d99a00; padding: 8px 22px; }
 .joy { background: rgba(255, 253, 246, .38); box-shadow: 0 0 0 3px rgba(255, 255, 255, .7); }
 .joy i { background: var(--paper); box-shadow: 0 4px 0 var(--lip), 0 8px 16px rgba(42, 47, 82, .2); }
-/* ปุ่มต่อสู้ชุดใหม่: ถาดสกิล 4 ช่องเรียงแถว (U I O F) ปุ่มโจมตีใหญ่มุมขวาล่าง หลบและป้องกันอยู่ข้างปุ่มโจมตี */
-.ctl { width: 270px; height: 190px; }
-.ctl::before { content: ''; position: absolute; right: -8px; bottom: 106px; width: 274px; height: 74px; border-radius: 40px; background: rgba(255, 253, 246, .5); box-shadow: 0 4px 0 rgba(42, 47, 82, .14); }
+/* ปุ่มต่อสู้ชุดใหม่: ถาดสกิล 5 ช่องเรียงแถว (U I O E F) ปุ่มโจมตีใหญ่มุมขวาล่าง หลบและป้องกันอยู่ข้างปุ่มโจมตี */
+.ctl { width: 312px; height: 190px; }
+.ctl::before { content: ''; position: absolute; right: -8px; bottom: 106px; width: 322px; height: 72px; border-radius: 40px; background: rgba(255, 253, 246, .5); box-shadow: 0 4px 0 rgba(42, 47, 82, .14); }
 .ctl button { background: radial-gradient(circle at 35% 28%, #8fa0d8, #4a5596 70%); box-shadow: 0 0 0 3px #fff, 0 5px 0 rgba(42, 47, 82, .4); }
 .ctl button:active { transform: translateY(3px); box-shadow: 0 0 0 3px #fff, 0 2px 0 rgba(42, 47, 82, .4); }
 .ctl .atk { width: 98px; height: 98px; right: 0; bottom: 0; background: radial-gradient(circle at 35% 28%, #ffb0c8, #ff5d8f 62%, #d6336a); }
 .ctl .dg { width: 64px; height: 64px; right: 110px; bottom: 4px; }
 .ctl .bl { width: 64px; height: 64px; right: 184px; bottom: 4px; }
-.ctl .s1, .ctl .s2, .ctl .s3, .ctl .ul { width: 58px; height: 58px; bottom: 114px; }
-.ctl .s1 { right: 198px; } .ctl .s2 { right: 132px; } .ctl .s3 { right: 66px; } .ctl .ul { right: 0; font-size: 11.5px; }
+.ctl .s1, .ctl .s2, .ctl .s3, .ctl .cs, .ctl .ul { width: 56px; height: 56px; bottom: 114px; }
+.ctl .s1 { right: 250px; } .ctl .s2 { right: 187px; } .ctl .s3 { right: 125px; } .ctl .cs { right: 62px; } .ctl .ul { right: 0; font-size: 11.5px; }
 .ctl button.has-ic::after { box-shadow: inset 0 -8px 14px rgba(0, 0, 0, .28); }
 .ctl .ul.has-ic::after, .ctl .cs.has-ic::after { box-shadow: inset 0 -8px 14px rgba(0, 0, 0, .28); }
 .ctl .ul.ready { box-shadow: 0 0 0 3px #ffd95e, 0 0 0 6px #fff, 0 5px 0 6px rgba(42, 47, 82, .3); }
