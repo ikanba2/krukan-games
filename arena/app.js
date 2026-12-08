@@ -1047,9 +1047,9 @@ const Models = (() => {
     hero.sockets.l = Weapons.socket(bones.J_Bip_L_Hand, 'l');
     hero.sockets.head = bones.J_Bip_C_Head; hero.sockets.chest = bones.J_Bip_C_UpperChest || bones.J_Bip_C_Chest;
     hero.weaponMeshes = [];
-    const wm = Weapons.build(wp.id, forge, look.finish, opts);
+    const wm = Weapons.build(wp.id, forge, look.finish, Object.assign({}, opts, { rig: true }));
     // สายเวทถือคทามือซ้าย เพราะท่าร่ายเวท (Spell_Simple_Shoot) ยื่นมือซ้ายออกไป ลูกเวทจึงออกจากคทาในมือที่ยื่นจริง
-    hero.wpSide = wp.style === 'magic' ? 'l' : 'r';
+    hero.wpSide = wp.style === 'magic' || (wm && wm.bow) ? 'l' : 'r'; // ธนูถือมือซ้าย มือขวาง้างสาย
     if (wm) { hero.sockets[hero.wpSide].add(wm.obj); hero.weaponMeshes.push(wm.obj); hero.mats.push(...wm.mats); hero.outlines.push(...wm.outlines); hero.tip = wm.tip; }
     hero.staff = wm && wp.style === 'magic' ? wm.obj : null;
     // อาวุธดาบคู่: ชิ้นเดียวกันอีกเล่มในมือซ้าย
@@ -1168,12 +1168,127 @@ const Models = (() => {
       st.quaternion.setFromUnitVectors(_sy, _sd);
       st.updateMatrixWorld(true);
     }
+    /* ===== จัดมือจับอาวุธ (ทำทับท่าทางทุกเฟรม) =====
+       อาวุธหนัก: ยืน/วิ่ง = ตั้งการ์ดจับสองมือ · ตอนฟัน = มือซ้ายตามไปจับด้ามเท่าที่เอื้อมถึง
+       ธนู: ถือคันมือซ้าย · ตอนยิง = หันข้าง เหยียดแขนซ้าย มือขวาง้างสายถึงแก้มแล้วปล่อย */
+    const RIG = (() => {
+      const st = wp.style, gp = Weapons.grip(wp.id), bow = wm && wm.bow;
+      if (!(st === 'great' && gp) && !bow) return null;
+      const arm = (s) => ({ u: bones['J_Bip_' + s + '_UpperArm'], l: bones['J_Bip_' + s + '_LowerArm'], h: bones['J_Bip_' + s + '_Hand'], s: hero.sockets[s.toLowerCase()] });
+      const R = arm('R'), L = arm('L'); if (!R.u || !R.l || !R.h || !L.u || !L.l || !L.h) return null;
+      const chest = hero.sockets.chest, neckB = [bones.J_Bip_C_Neck, bones.J_Bip_C_Head].filter(Boolean);
+      const fing = []; Object.keys(bones).forEach(n => { const m = /^J_Bip_L_((Thumb|Index|Middle|Ring|Little)\d)$/.exec(n); if (m && bones['J_Bip_R_' + m[1]]) fing.push([bones[n], bones['J_Bip_R_' + m[1]]]); });
+      const V3 = THREE.Vector3, Q = THREE.Quaternion;
+      const a = new V3(), b = new V3(), c = new V3(), t = new V3(), e = new V3(), n = new V3(), x = new V3(), y = new V3(), z = new V3(), o = new V3(), p0 = new V3(), tg = new V3(), ax = new V3(), up3 = new V3(), aim = new V3(), rt = new V3(), ch = new V3();
+      const q = new Q(), qp = new Q(), qr = new Q(), qs = new Q(), rootQ = new Q(), SOCK_INV = new Q().setFromAxisAngle(new V3(1, 0, 0), Math.PI / 2), mB = new THREE.Matrix4();
+      const sv = [R.u, R.l, R.h, L.u, L.l, L.h].map(() => new Q());
+      const rotW = (bone, qd) => { bone.parent.getWorldQuaternion(qp); bone.quaternion.premultiply(qr.copy(qp).invert().multiply(qd).multiply(qp)); bone.updateWorldMatrix(false, true); };
+      const setW = (bone, qw) => { bone.parent.getWorldQuaternion(qp); bone.quaternion.copy(qp.invert().multiply(qw)); bone.updateWorldMatrix(false, true); };
+      const ik = (A, target, pole) => {
+        A.u.getWorldPosition(a); A.l.getWorldPosition(b); A.h.getWorldPosition(c);
+        const l1 = a.distanceTo(b), l2 = b.distanceTo(c);
+        t.copy(target).sub(a); let d = t.length(); t.normalize();
+        d = Math.max(Math.abs(l1 - l2) + 0.01, Math.min(d, (l1 + l2) * 0.998));
+        const k = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - k * k));
+        n.copy(pole).addScaledVector(t, -pole.dot(t)); if (n.lengthSq() < 1e-6) n.set(0, -1, 0); n.normalize();
+        e.copy(a).addScaledVector(t, k).addScaledVector(n, h); tg.copy(a).addScaledVector(t, d);
+        rotW(A.u, q.setFromUnitVectors(x.copy(b).sub(a).normalize(), y.copy(e).sub(a).normalize()));
+        A.l.getWorldPosition(b); A.h.getWorldPosition(c);
+        rotW(A.l, q.setFromUnitVectors(x.copy(c).sub(b).normalize(), y.copy(tg).sub(b).normalize()));
+      };
+      /* วางฝ่ามือ (ซ็อกเก็ต) ที่ pos · แกนอาวุธ = dir · หลังมือหันไปทาง back · pole = ทิศศอก */
+      const place = (A, pos, dir, back, pole, sc) => {
+        y.copy(dir).normalize(); x.crossVectors(y, back); if (x.lengthSq() < 1e-6) x.set(1, 0, 0); x.normalize(); z.crossVectors(x, y);
+        qs.setFromRotationMatrix(mB.makeBasis(x, y, z)).multiply(SOCK_INV);
+        o.copy(A.s.position).multiplyScalar(sc).applyQuaternion(qs);
+        p0.copy(pos).sub(o);
+        const qh = qs.clone(); ik(A, p0, pole); setW(A.h, qh);
+      };
+      const keep = (i0) => { for (let i = 0; i < 3; i++) sv[i0 + i].copy([R.u, R.l, R.h, L.u, L.l, L.h][i0 + i].quaternion); };
+      const mix = (i0, w) => { if (w >= 0.999) return; const bs = [R.u, R.l, R.h, L.u, L.l, L.h]; for (let i = 0; i < 3; i++) { const bn = bs[i0 + i]; q.copy(bn.quaternion); bn.quaternion.copy(sv[i0 + i]).slerp(q, w); } bs[i0].updateWorldMatrix(false, true); };
+      const fist = (w) => { if (w > 0.01) fing.forEach(([l, r]) => { q.set(r.quaternion.x, -r.quaternion.y, -r.quaternion.z, r.quaternion.w); l.quaternion.slerp(q, w); }); };
+      const loc = (v, X, Y, Z) => v.set(X, Y, Z).applyQuaternion(rootQ);
+      const sm = (v, to, dt, k) => v + (to - v) * Math.min(1, dt * k);
+      const ease = (v) => v * v * (3 - 2 * v);
+      let wR = 0, wL = 0, run = 0, wD = 0, wH = 0, hold = 0, snap = false;
+      const d1 = new V3(), d2 = new V3(), pR = new V3(), pL = new V3(), bk = new V3(), pl = new V3();
+      const PULL = 0.3;
+      function great(dt) {
+        const nm = hero.curName || '', upn = hero.upperName();
+        const loco = /Jog|Walk|Sprint|Run/.test(nm), idle = /Idle/.test(nm);
+        const guard = (idle || loco) && !upn;
+        const K = snap ? 1e6 : 1;
+        wR = sm(wR, guard ? 1 : 0, dt, 13 * K); wL = sm(wL, guard || /^Sword_/.test(nm) ? 1 : 0, dt, 13 * K); run = sm(run, loco ? 1 : 0, dt, 9 * K);
+        const sc = hero.root.scale.x;
+        chest.getWorldPosition(ch);
+        if (wR > 0.002) {
+          if (gp.pole) { loc(pR, -0.17 + 0.0 * run, -0.27 + 0.02 * run, 0.10 - 0.03 * run); loc(d1, 0.42, 0.62 - 0.12 * run, 0.62 + 0.1 * run); loc(bk, -0.85, -0.3, 0.3); }
+          else { loc(pR, -0.05 - 0.08 * run, -0.22 + 0.12 * run, 0.27 - 0.09 * run); loc(d1, 0.12 - 0.44 * run, 0.82 + 0.06 * run, 0.55 - 0.8 * run); loc(bk, -1, 0, 0.25); }
+          pR.multiplyScalar(sc).add(ch);
+          keep(0); place(R, pR, d1, bk, loc(pl, -0.5, -0.75, -0.35), sc); mix(0, wR);
+        }
+        if (wL > 0.002) {
+          R.s.getWorldPosition(pR); R.s.getWorldQuaternion(q); ax.set(0, 1, 0).applyQuaternion(q);
+          pL.copy(pR).addScaledVector(ax, gp.lh * sc);
+          L.u.getWorldPosition(a); L.l.getWorldPosition(b); L.h.getWorldPosition(c);
+          const reach = a.distanceTo(b) + b.distanceTo(c), dist = a.distanceTo(pL);
+          const wr = Math.max(0, Math.min(1, (reach * 1.12 - dist) / (reach * 0.14)));
+          if (gp.pole) loc(bk, 0.45, 0.75, 0.35); else loc(bk, 1, 0, 0.25);
+          keep(3); place(L, pL, ax, bk, loc(pl, 0.55, -0.75, -0.3), sc); mix(3, wL * wr); fist(wL * wr);
+        }
+      }
+      function ranged(dt) {
+        const nm = hero.curName || '', upn = hero.upperName();
+        const drawing = upn === 'Pistol_Shoot' || /^Pistol_(Shoot|Aim)/.test(nm);
+        const relax = /Idle|Jog|Walk|Sprint|Run/.test(nm);
+        hold = drawing ? 0.45 : Math.max(0, hold - dt);
+        const K = snap ? 1e6 : 1, dOn = drawing || (hold > 0 && relax);
+        wD = sm(wD, dOn ? 1 : 0, dt, (dOn ? 22 : 7) * K); wH = sm(wH, relax || dOn ? 1 : 0, dt, 12 * K);
+        const sc = hero.root.scale.x;
+        let f = null;
+        if (upn === 'Pistol_Shoot' && up) f = up.a.time / Math.max(1e-3, up.a.getClip().duration);
+        else if (nm === 'Pistol_Shoot' && hero.cur) f = hero.cur.time / Math.max(1e-3, hero.cur.getClip().duration);
+        up3.set(0, 1, 0).applyQuaternion(rootQ);
+        // ถือคันธนูข้างตัวแบบผ่อนคลาย
+        if (wH > 0.002 && wD < 0.999) {
+          chest.getWorldPosition(ch);
+          loc(pL, 0.2, -0.31, 0.13).multiplyScalar(sc).add(ch);
+          keep(3); place(L, pL, loc(d1, 0.12, 0.5, 0.85), loc(bk, 1, 0.1, 0), loc(pl, 0.5, -0.4, -0.75), sc); mix(3, wH); fist(wH);
+        }
+        if (wD > 0.002) {
+          // หันข้างให้ไหล่ซ้ายนำ แล้วหันหน้ากลับไปทางเป้า
+          const th = -1.0 * wD;
+          spineB.forEach(bn => rotW(bn, q.setFromAxisAngle(up3, th / spineB.length)));
+          neckB.forEach(bn => rotW(bn, q.setFromAxisAngle(up3, -th * 0.85 / neckB.length)));
+          aim.set(Math.sin(twistV), 0, Math.cos(twistV)).applyQuaternion(rootQ);
+          rt.crossVectors(up3, aim).normalize(); // ซ้ายมือของตัวละคร
+          L.u.getWorldPosition(a);
+          pL.copy(a).addScaledVector(aim, 0.415 * sc).addScaledVector(up3, 0.02 * sc);
+          y.copy(up3).addScaledVector(rt, -0.14).normalize(); d1.copy(y); bk.copy(rt);
+          keep(3); place(L, pL, d1, bk, d2.copy(rt).addScaledVector(up3, -0.5), sc); mix(3, wD); fist(wD);
+          // มือขวาที่สาย
+          let p, ph, show;
+          if (f == null) { p = ph = PULL * 0.6; show = true; }
+          else if (f < 0.22) { p = ph = PULL * (0.4 + 0.6 * ease(f / 0.22)); show = true; }
+          else { p = 0; ph = f < 0.42 ? PULL : PULL * (1 - ease(Math.min(1, (f - 0.42) / 0.3))) + 0.02; show = f > 0.66; }
+          bow.set(wD > 0.5 ? p : 0, show && wD > 0.6);
+          wm.obj.updateWorldMatrix(true, false);
+          pR.set(bow.sx + ph, 0.012, 0).applyMatrix4(wm.obj.matrixWorld);
+          keep(0); ik(R, pR, d2.copy(aim).multiplyScalar(-1).addScaledVector(rt, -0.7).addScaledVector(up3, 0.25)); mix(0, wD);
+        } else bow.set(0, false);
+      }
+      const step = (dt) => { hero.root.getWorldQuaternion(rootQ); if (bow) ranged(dt); else great(dt); snap = false; base.updateMatrixWorld(true); };
+      hero.rigSnap = () => { snap = true; };
+      return step;
+    })();
+    hero.rigSnap = hero.rigSnap || (() => {});
     hero.update = (dt) => {
       hero.mixer.update(dt);
       ground();
       applyUpper(dt);
       hero.weaponMeshes.forEach(w => Weapons.tick(w, Engine.clock.t));
       base.updateMatrixWorld(true);
+      if (RIG) RIG(dt);
       holdStaff();
       hero.spring && hero.spring.update(Math.min(dt, 0.033));
       // กะพริบตา + สีหน้า
@@ -1196,12 +1311,13 @@ const Models = (() => {
 
   function dyeHex(id) { const d = Catalog.dyes.find(x => x.id === id); return d ? d.hex : ''; }
 
-  const IDLE = { blade: 'Sword_Idle', great: 'Sword_Idle', dual: 'Sword_Idle', magic: 'Spell_Simple_Idle_Loop', ranged: 'Pistol_Idle_Loop', fist: 'Idle_Loop' };
+  const IDLE = { blade: 'Sword_Idle', great: 'Sword_Idle', dual: 'Sword_Idle', magic: 'Spell_Simple_Idle_Loop', ranged: 'Idle_Loop', fist: 'Idle_Loop' };
   function idleFor(style) { return IDLE[style] || 'Idle_Loop'; }
   Mo.idleFor = idleFor;
 
   function playAnim(hero, name, o) {
     const clip = clips[name]; if (!clip) return null;
+    if (o.loop && clip.duration < 1e-3) o = Object.assign({}, o, { loop: false }); // ท่านิ่งเฟรมเดียว วนซ้ำแล้วค่ากระดูกพัง
     let a = hero.actions[name];
     if (!a) { a = hero.mixer.clipAction(clip); hero.actions[name] = a; }
     const prev = hero.cur;
@@ -1502,6 +1618,23 @@ const Weapons = (() => {
     return s;
   };
 
+  /* จุดจับของอาวุธสองมือ (ใช้เมื่อ opts.rig): dx dy = เลื่อนโมเดลในมือ (เมตร) · lh = ระยะมือซ้ายจากมือขวาตามแนวด้าม (+ ไปทางหัวอาวุธ) · pole = อาวุธด้ามยาว */
+  const GRIP = { Claymore: { dy: -0.2, lh: -0.115 }, Axe_Double: { dx: -0.125, dy: 0.34, lh: 0.3, pole: 1 }, Hammer_Double: { dy: 0.2, lh: 0.28, pole: 1 }, Scythe: { dy: 0, lh: 0.28, pole: 1 } };
+  W.grip = (id) => GRIP[id] || null;
+  /* ธนูที่ง้างได้: สายเป็นเส้น 3 จุด (ปลายคันบน จุดพาดลูก ปลายคันล่าง) + ลูกธนูพาดสาย (ของประกอบ วาดด้วยโค้ดได้) */
+  function makeBow(grp, sb, K) {
+    const sx = (sb.min.x + sb.max.x) / 2 * K, sy = sb.max.y * K;
+    const pos = new Float32Array([sx, sy, 0, sx, 0, 0, sx, -sy, 0]);
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const line = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0xf4f1e6 })); line.frustumCulled = false; grp.add(line);
+    const arrow = new THREE.Group(), L = 0.62;
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, L, 6), new THREE.MeshBasicMaterial({ color: 0xe6d6b0 })); shaft.rotation.z = Math.PI / 2; shaft.position.x = -L / 2; arrow.add(shaft);
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.017, 0.07, 6), new THREE.MeshBasicMaterial({ color: 0xdfe6f2 })); head.rotation.z = Math.PI / 2; head.position.x = -L - 0.03; arrow.add(head);
+    [0, 1, 2].forEach(i => { const f = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.022), new THREE.MeshBasicMaterial({ color: 0xff5a6a, side: THREE.DoubleSide })); f.position.set(-0.06, 0, 0); f.rotation.x = i * Math.PI / 3; arrow.add(f); });
+    arrow.position.x = sx; arrow.visible = false; grp.add(arrow);
+    return { sx, set(p, show) { pos[3] = sx + p; lg.attributes.position.needsUpdate = true; arrow.position.x = sx + p; arrow.visible = !!show; } };
+  }
+
   function glowOf(forge) { return Catalog.forge.glow[Math.min(forge || 0, 5)]; }
 
   /* สร้างอาวุธ · isOff = ของมือรอง */
@@ -1512,7 +1645,7 @@ const Weapons = (() => {
     const grp = new THREE.Group(); grp.name = 'wp_' + id;
     const mats = [], outlines = [];
     const glowHex = glowOf(forge);
-    let tip = new THREE.Object3D();
+    let tip = new THREE.Object3D(), bow = null;
     if (def.code) {
       buildMagic(id, grp, mats, glowHex, forge, finish);
       // คทา: จับตรงใกล้หัวคทา (ใต้หัวราว 0.3 ม.) ไม่ใช่ปลายล่าง (ผู้ใช้สั่ง 6 ธ.ค. 69) › เลื่อนทั้งคทาลงให้มือตรงจุดนั้น
@@ -1524,7 +1657,11 @@ const Weapons = (() => {
       const inner = new THREE.Group();
       const isShield = /^Shield/.test(id), isBow = /^Bow/.test(id);
       const K = SCALE * (def.scale || 1), tint = def.tint ? new THREE.Color(def.tint) : null; // scale/tint: อาวุธที่ใช้โมเดลร่วมกันแต่ขนาดและสีของตัวเอง
+      const gp = opts.rig ? GRIP[id] : null;
+      let strBox = null;
       s.meshes.forEach(m => {
+        // ธนูของฮีโร่: ตัดสายแข็งของโมเดลออก (เส้นบางยาว) แล้วใช้สายที่ง้างได้แทน
+        if (isBow && opts.rig) { const bb = m.geo.boundingBox; if (bb && (bb.max.x - bb.min.x) < (bb.max.y - bb.min.y) * 0.02) { strBox = bb; return; } }
         const mat = Mats.weapon(tint ? m.color.clone().lerp(tint, def.tintK != null ? def.tintK : 0.65) : m.color, glowHex, forge || 0, finish);
         if (isShield) mat.side = THREE.DoubleSide; // โมเดลโล่มีผิวด้านเดียว มองจากหลังจะทะลุ
         const mesh = new THREE.Mesh(m.geo, mat); mesh.castShadow = true; inner.add(mesh); mats.push(mat);
@@ -1535,15 +1672,16 @@ const Weapons = (() => {
       /* โล่: หน้าโล่ = แกน +Z ของโมเดล ให้ตรงแกน +Z ของซ็อกเก็ต (ด้านหลังมือ/นอกแขน ท่าตั้งโล่ชี้ไปหาศัตรู)
          ด้านบนโล่ = +Y · เลื่อนศูนย์กลางไปทางข้อศอก (+X) ให้ด้ามจับอยู่ในกำมือ */
       if (isShield) { inner.rotation.set(0, 0, 0); inner.position.set(0.04, 0, 0.08); }
-      if (isBow) { inner.rotation.set(0, Math.PI, 0); }
+      if (isBow) { if (opts.rig && strBox) { bow = makeBow(grp, strBox, K); } else inner.rotation.set(0, Math.PI, 0); }
+      if (gp) inner.position.set(gp.dx || 0, gp.dy || 0, 0);
       grp.add(inner);
       // ธนู: ลูกออกจากกลางคัน (ตรงด้ามจับที่วางลูกธนู) ไม่ใช่ปลายคันด้านบน · อาวุธอื่นใช้ปลายใบ
       if (isBow) { tip.position.set(0, (s.box.min.y + s.box.max.y) / 2 * K, 0); tip.userData.bow = true; }
-      else tip.position.set(0, s.box.max.y * K * 0.92, 0);
+      else tip.position.set(0, s.box.max.y * K * 0.92 + (gp ? gp.dy || 0 : 0), 0);
     }
     grp.add(tip);
     if (opts.glitch) mats.forEach(m => m.userData.u && (m.userData.u.uGlitch.value = opts.glitch));
-    return { obj: grp, mats, outlines, tip };
+    return { obj: grp, mats, outlines, tip, bow };
   };
 
   /* อาวุธเวท (คทาสองมือทุกชิ้น): คทาข้อมูล (ตัวเริ่มต้น) / คทาคริสตัล / คทาโนวา · ลูกแก้วเสริมพลัง = ของมือรองของสายดาบ */
@@ -5461,14 +5599,24 @@ const Battle = (() => {
     const a = S.camYaw; const fx = -Math.sin(a), fz = -Math.cos(a), rx = Math.cos(a), rz = -Math.sin(a);
     f.intent.set(fx * y + rx * x, 0, fz * y + rz * x); if (f.intent.lengthSq() > 1) f.intent.normalize();
     if (m < 0.12) f.intent.set(0, 0, 0);
-    if (S.frozen) { f.intent.set(0, 0, 0); I.press = {}; return; }
+    if (S.frozen) { f.intent.set(0, 0, 0); I.press = {}; I.buf = {}; return; }
     const blk = keys.KeyL || I.blockTouch;
     setBlock(f, !!blk && f.state !== 'atk');
     if (I.press.atk) startAttack(f);
-    if (I.press.dodge) dodge(f);
-    for (let i = 0; i < 3; i++) if (I.press['s' + i]) useSkill(f, i);
-    if (I.press.cls) useClassSkill(f);
-    if (I.press.ult) useUlt(f);
+    /* จำปุ่มสกิลไว้ 0.7 วินาที (8 ธ.ค. 69 ผู้ใช้แจ้งว่ากดสกิลไม่ค่อยติด): กดตอนกำลังฟัน กลิ้ง หรือสะดุ้งอยู่ ปุ่มไม่หาย
+       พอขยับได้สกิลออกทันที · สกิลตัดท่าตีธรรมดาได้เลย ไม่ต้องรอท่าจบ */
+    const buf = I.buf || (I.buf = {});
+    ['dodge', 's0', 's1', 's2', 'cls', 'ult'].forEach(k => { if (I.press[k]) buf[k] = 0.7; });
+    const cdOf = (k) => k === 'dodge' ? (f.cds.dodge || 0) : k === 'cls' ? (f.wsk ? f.cds.cls || 0 : 99) : k === 'ult' ? (f.ult >= 100 ? 0 : 99) : (f.skills[+k[1]] ? f.cds[f.skills[+k[1]].id] || 0 : 99);
+    for (const k in buf) {
+      if (!(buf[k] > 0)) continue;
+      if (cdOf(k) > buf[k]) { buf[k] = 0; continue; } // ยังติดคูลดาวน์นานกว่าที่จำไว้ ทิ้งปุ่ม
+      if (k !== 'dodge' && f.state === 'atk' && f.alive && !S.over && cdOf(k) <= 0) { f.trail && f.trail.set(0); f.state = 'idle'; f.queued = false; if (f.cls.walk) f.hero.upperOff(0.08); }
+      let ok;
+      if (k === 'dodge') { const st0 = f.state; dodge(f); ok = f.state !== st0 || (f.cds.dodge || 0) > 0; }
+      else ok = k === 'cls' ? useClassSkill(f) : k === 'ult' ? useUlt(f) : useSkill(f, +k[1]);
+      buf[k] = ok ? 0 : buf[k] - dt;
+    }
     I.press = {};
   }
 
@@ -5725,9 +5873,11 @@ const Hunt = (() => {
      wind = เวลาง้าง (คูณ) · hp = เลือด · move = ความเร็วเดิน · idle = เวลาคิดก่อนออกท่า · rest = ออกกี่ท่าแล้วหอบ
      extraN = ลูกขว้างเพิ่ม · rageAt = คลั่งเมื่อเลือดต่ำกว่า · stalk = โอกาสเดินวนดูเชิงก่อนบุก · hop = กระโดดถอยเมื่อโดนรุมใกล้ */
   H.RANKS = {
-    1: { th: 'ขั้นต้น', wind: 1, hp: 1, move: 1, idle: 0.5, rest: [6, 9], extraN: 0, rageAt: 0.4, stalk: 0.35, hop: 0 },
-    2: { th: 'ขั้นยาก', wind: 0.9, hp: 1.1, move: 1.08, idle: 0.42, rest: [7, 10], extraN: 0, rageAt: 0.45, stalk: 0.45, hop: 0.35 },
-    3: { th: 'ขั้นโหด', wind: 0.84, hp: 1.15, move: 1.15, idle: 0.36, rest: [8, 11], extraN: 1, rageAt: 0.5, stalk: 0.5, hop: 0.5 }
+    /* 8 ธ.ค. 69 ผู้ใช้แจ้งว่าบอสง่ายไป ให้เดือดขึ้น: ง้างเร็วขึ้น พักระหว่างท่าสั้นลง หอบน้อยลงและสั้นลง ตีแรงขึ้น
+       ท่าชุดต่อเนื่องเพิ่ม (chain) ลูกขว้างเพิ่ม คลั่งเร็วขึ้น · dmg = คูณความเสียหาย · restL = เวลาหอบ (วินาที) */
+    1: { th: 'ขั้นต้น', wind: 0.9, hp: 1.12, move: 1.1, idle: 0.36, rest: [8, 11], extraN: 0, rageAt: 0.5, stalk: 0.3, hop: 0.2, dmg: 1.1, chain: 0, restL: 3.0 },
+    2: { th: 'ขั้นยาก', wind: 0.8, hp: 1.28, move: 1.2, idle: 0.27, rest: [10, 13], extraN: 1, rageAt: 0.55, stalk: 0.36, hop: 0.45, dmg: 1.2, chain: 1, restL: 2.5 },
+    3: { th: 'ขั้นโหด', wind: 0.72, hp: 1.4, move: 1.3, idle: 0.2, rest: [12, 16], extraN: 2, rageAt: 0.6, stalk: 0.4, hop: 0.6, dmg: 1.3, chain: 1, restL: 2.1 }
   };
   H.rank = (def) => H.RANKS[def.rank || 1] || H.RANKS[1];
 
@@ -5957,7 +6107,7 @@ const Hunt = (() => {
   /* เริ่มง้างท่า: เล่นท่าให้จังหวะตีตรงกับเวลาง้างพอดี + วางวงเตือน */
   function startMove(S, b, m) {
     const f = b.f, p = AIM(), kit = K();
-    const k = b.rage ? 0.84 : 1;
+    const k = b.rage ? 0.76 : 1;
     b.mv = m; b.st = 'wind'; b.t = 0; b.seq = (b.seq || 0) + 1;
     // เวลาง้างตามระดับความยาก · ท่าแรกของชุดไม่ต่ำกว่า 0.4 วินาที (ยังหลบทันเสมอ) · ท่าต่อเนื่องในชุดเร็วขึ้น
     b.wind = m.wind * k * b.rk.wind * (b.chainK || 1);
@@ -6007,7 +6157,7 @@ const Hunt = (() => {
     S.mode.onStrike && S.mode.onStrike(b, m, T);
     const c = T.center().clone();
     const dmg = m.kind === 'spin' ? (m.tickDmg || m.dmg / (m.ticks || 3)) : m.dmg;
-    if (p.alive && T.hit(p.pos, p.radius)) kit.damage(f, p, dmg * (b.rage ? 1.1 : 1), { heavy: m.heavy, kb: m.kb, proj: m.kind === 'proj', at: kit.chest(p) });
+    if (p.alive && T.hit(p.pos, p.radius)) kit.damage(f, p, dmg * (b.rage ? 1.2 : 1) * (b.rk.dmg || 1), { heavy: m.heavy, kb: m.kb, proj: m.kind === 'proj', at: kit.chest(p) });
     S.shake = Math.max(S.shake, m.heavy ? 0.32 : 0.16);
     // ของจริงกระเด็นตามชนิดท่า
     const fw = kit.fwd(f);
@@ -6167,7 +6317,7 @@ const Hunt = (() => {
       h.root.rotation.y = f.yaw; h.update(dt); return;
     }
     if (b.frozenT > 0) { b.frozenT -= dt; h.root.rotation.y = f.yaw; h.update(0); return; }
-    const spd = (b.rage ? 1.16 : 1) * (f.buffs.slow > 0 ? 0.8 : 1);
+    const spd = (b.rage ? 1.26 : 1) * (f.buffs.slow > 0 ? 0.8 : 1);
     const bdt = (S.frozen || S.over) ? 0 : dt * spd;
     if (bdt > 0) { think(S, b, bdt); stepSound(b, bdt); }
     // แรงกระเด็น (ตัวใหญ่ขยับนิดเดียว)
@@ -6303,7 +6453,7 @@ const Hunt = (() => {
           h.lean.pitchT = 0.09;
           if (!D.hitDone && me.alive) {
             tmp.subVectors(me.pos, f.pos).setY(0);
-            if (tmp.length() < f.radius + me.radius + 0.35) { D.hitDone = true; kit.damage(f, me, m.dmg * (b.rage ? 1.1 : 1), { heavy: m.heavy, kb: m.kb }); S.shake = 0.35; Phys.impact(me.pos.clone(), { r: 1.6, rocks: 8, dust: 6, hot: 0.4, size: 0.16 }); }
+            if (tmp.length() < f.radius + me.radius + 0.35) { D.hitDone = true; kit.damage(f, me, m.dmg * (b.rage ? 1.2 : 1) * (b.rk.dmg || 1), { heavy: m.heavy, kb: m.kb }); S.shake = 0.35; Phys.impact(me.pos.clone(), { r: 1.6, rocks: 8, dust: 6, hot: 0.4, size: 0.16 }); }
           }
           if (D.left <= 0 || D.stop) {
             if (m.fx === 'furrow') Phys.decal(D.from, { kind: 2, len: D.from.distanceTo(f.pos), yaw: Math.atan2(D.dir.x, D.dir.z), w: 1.6, hot: 0.5, life: 3.5 });
@@ -6365,7 +6515,7 @@ const Hunt = (() => {
         break;
       case 'rest':
         if (Math.random() < 0.08) Vfx.burst(f.pos.clone().setY(f.hero.height * 0.85), { n: 2, color: '#bfe9ff', speed: 1.5, size: 0.16 });
-        if (b.t > 3.4) { b.st = 'idle'; b.t = 0; h.play('idle', { loop: true, fade: 0.3 }); }
+        if (b.t > (b.rk.restL || 3.4) * (b.rage ? 0.8 : 1)) { b.st = 'idle'; b.t = 0; h.play('idle', { loop: true, fade: 0.3 }); }
         break;
       case 'roar':
         if (b.t > 0.35 && !b.roared) {
@@ -6432,7 +6582,7 @@ const Hunt = (() => {
     }
     // ตั้งจำนวนท่าชุดครั้งเดียวตอนเริ่มชุด (เดิมตั้งซ้ำทุกครั้งที่ออกท่า ทำให้ตอนคลั่งตีวนไม่หยุด)
     if (!b.chained) {
-      const n = (m.chainN || 0) + (b.rage && m.chainRage ? m.chainRage : 0);
+      const n = (m.chainN || 0) + (m.chainRage ? (b.rk.chain || 0) + (b.rage ? m.chainRage : 0) : 0);
       if (n > 0) b.chain = Math.max(b.chain, n);
     }
   }
@@ -6463,7 +6613,7 @@ const Hunt = (() => {
   }
   function endAct(S, b) {
     const m = b.mv;
-    b.st = 'rec'; b.t = 0; b.recL = (m.rec || 0.6) * (b.rage ? 0.85 : 1);
+    b.st = 'rec'; b.t = 0; b.recL = (m.rec || 0.6) * (b.rage ? 0.7 : 0.92);
     b.dash = null; b.leap = null;
   }
 
