@@ -752,3 +752,14 @@ body.rot-gate #fsbtn { display: none; }
   .login .chk { font-size: 12.5px; margin-top: 6px; }
   .login .pdpa { font-size: 12px; line-height: 1.45; padding: 8px 10px; }
 }
+
+/* จอสัมผัส: ขยับจอยและกลุ่มปุ่มเข้ามาจากขอบจอ ไม่ให้นิ้วเริ่มแตะในแถบ "ปัดย้อนกลับ" ของระบบ (ปัดจากขอบ = หลุดเต็มจอ · 8 ธ.ค. 69) */
+@media (hover: none) and (pointer: coarse) {
+  .joy { left: calc(40px + env(safe-area-inset-left, 0px)); }
+  .ctl { right: calc(34px + env(safe-area-inset-right, 0px)); }
+}
+
+/* ชุดสกิลแยกสาย (8 ธ.ค. 69): ช่องสกิลที่ยังล็อกบอกเลเวลที่ปลดล็อก · การ์ดสกิลประจำสายในคลังอาวุธ */
+.ctl button .lkv { position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%); padding: 0 5px; font-size: 10.5px; line-height: 15px; font-weight: 800; color: #ffd34f; background: rgba(5, 8, 22, .88); clip-path: var(--cut-s); white-space: nowrap; z-index: 2; }
+.skill-card.kitc { cursor: default; }
+.skill-card .kkey { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; margin-right: 3px; font-style: normal; font-size: 12px; font-weight: 900; color: #071022; background: #ffd34f; clip-path: var(--cut-s); vertical-align: 1px; }
