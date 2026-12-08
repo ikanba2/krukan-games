@@ -53,7 +53,7 @@ function want3d() {
 const ARW = 24;   // ที่ว่างข้างปลายวงการ์ดสำหรับปุ่มหมุน ‹ › (ปุ่มเกยปลายวงเล็กน้อยเหมือนมือจับ จึงกันที่ไว้แค่ครึ่งปุ่ม)
 function safeArea(W, H, pt) {
   const box = s => { const el = $(s); if (!el) return null; const r = el.getBoundingClientRect(); return r.width && r.height && r.right > 0 && r.left < W && r.bottom > 0 && r.top < H ? r : null; };
-  if (pt) { const f = box('#front'); return { l: 44, r: W - 44, t: 20, b: (f ? f.top : H) - 22 }; }   // จอตั้ง: ขอบข้าง 44 (ปุ่ม ‹ › ยังห่างขอบจอ) ไรเดอร์ใหญ่ขึ้น
+  if (pt) { const f = box('#front'); return { l: 44, r: W - 44, t: 20, b: (f ? f.top : H) - 22, cut: f ? f.top : null }; }   // จอตั้ง: ขอบข้าง 44 (ปุ่ม ‹ › ยังห่างขอบจอ) ไรเดอร์ใหญ่ขึ้น · cut = ขอบบนแผงห้อง แท่นลอดใต้แผงครึ่งหนึ่ง (8 ธ.ค. 69)
   const fr = box('#front'), fe = box('#feat'), rw = box('#row'), hd = box('#hud');
   return { l: Math.max(fr ? fr.right : 0, fe && fe.height < H * .9 ? fe.right : 0) + 24 + ARW, r: (hd ? hd.left : W) - 24 - ARW, t: 22, b: (rw ? rw.top : H) - 16, cut: rw ? rw.top : null };
 }
