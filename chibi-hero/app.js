@@ -883,6 +883,36 @@ const Models = (() => {
     const wp = (o) => o.getWorldPosition(new THREE.Vector3());
     const tHips = tB.hips, tHipsRestPos = tHips.position.clone(), tHipsH = wp(tHips).y;
     const tmpQ = new THREE.Quaternion(), tmpQ2 = new THREE.Quaternion(), tmpV = new THREE.Vector3();
+    /* กันมือและศอกจมลำตัว: ตัวจิ๋วลำตัวอ้วนกว่าหุ่นต้นทาง ท่าที่แขนแนบตัวหรือไพล่หลังจะทำให้มือและอาวุธทะลุอก
+       จึงหมุนต้นแขนออกจนมือพ้นทรงรีของลำตัว (คิดในแกนของลำตัว ณ เฟรมนั้น) */
+    const rest = order.map(b => [b, b.quaternion.clone()]);
+    const spRestInv = tB.spine ? tRefW.spine.clone().invert() : null;
+    const RX = 0.228, RZ = 0.235, Y0 = -0.16, Y1 = 0.17;
+    function armClear(qs, i) {
+      if (!tB.spine) return;
+      ['L', 'R'].forEach(S => {
+        const ua = tB['upperArm' + S], la = tB['lowerArm' + S], hd = tB['hand' + S]; if (!ua || !la || !hd || !qs[ua.name]) return;
+        const side = S === 'L' ? 1 : -1; let moved = false;
+        for (let k = 0; k < 8; k++) {
+          tScene.updateMatrixWorld(true);
+          const bodyQ = tB.spine.getWorldQuaternion(new THREE.Quaternion()).multiply(spRestInv), bodyI = bodyQ.clone().invert(), org = wp(tB.spine);
+          let worst = null;
+          [[hd, 1], [la, 0.68]].forEach(([b, sc]) => {
+            const q = wp(b).sub(org).applyQuaternion(bodyI); if (q.y < Y0 || q.y > Y1) return;
+            const e = Math.hypot(q.x / (RX * sc), q.z / (RZ * sc)); if (e < 1 && (!worst || e < worst.e)) worst = { e, q, sc, b };
+          });
+          if (!worst) break;
+          const gdir = new THREE.Vector3(worst.q.x / (RX * RX), 0, worst.q.z / (RZ * RZ)); if (gdir.lengthSq() < 1e-6) gdir.set(side, 0, 0);
+          gdir.normalize(); gdir.x += side * 0.7; gdir.normalize().applyQuaternion(bodyQ);
+          const arm = wp(worst.b).sub(wp(ua)), len = Math.max(0.05, arm.length());
+          const axis = arm.cross(gdir); if (axis.lengthSq() < 1e-8) break; axis.normalize();
+          const ang = Math.min(0.3, ((1 - worst.e) * Math.min(RX, RZ) * worst.sc + 0.004) / len);
+          const wq = ua.getWorldQuaternion(new THREE.Quaternion()).premultiply(new THREE.Quaternion().setFromAxisAngle(axis, ang));
+          ua.quaternion.copy(ua.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(wq)); moved = true;
+        }
+        if (moved) ua.quaternion.toArray(qs[ua.name], i * 4);
+      });
+    }
     anims.forEach((g, gi) => {
       const src = g.scene; const sB = {}; src.traverse(o => { sB[o.name] = o; });
       const mixer = new THREE.AnimationMixer(src);
@@ -935,6 +965,9 @@ const Models = (() => {
           });
           const p = wp(sB.pelvis);
           hp[i * 3] = tHipsRestPos.x; hp[i * 3 + 1] = tHipsRestPos.y + (p.y - sHipsRef.y) * scale; hp[i * 3 + 2] = tHipsRestPos.z;
+          order.forEach(b => { if (qs[b.name]) b.quaternion.fromArray(qs[b.name], i * 4); });
+          tHips.position.set(hp[i * 3], hp[i * 3 + 1], hp[i * 3 + 2]);
+          armClear(qs, i);
           let lift = Infinity;
           sFeet.forEach((nm, k) => { lift = Math.min(lift, sB[nm].getWorldPosition(tmpV).y - sFeetRest[k]); });
           fh[i] = sFeet.length ? Math.max(0, lift) / Math.max(0.01, sHipsRef.y) : 0;
@@ -947,6 +980,7 @@ const Models = (() => {
       });
       mixer.stopAllAction();
     });
+    rest.forEach(([b, q]) => b.quaternion.copy(q)); tHips.position.copy(tHipsRestPos); tScene.updateMatrixWorld(true);
   }
   Mo.clips = () => clips;
 
@@ -1042,7 +1076,8 @@ const Models = (() => {
         mesh.bind(sk, src.bindMatrix);
         mesh.name = w.slot + ':' + n; mesh.castShadow = true; mesh.frustumCulled = false;
         holder.add(mesh); hero.meshes.push(mesh); hero.mats.push(mat);
-        if (opts.outline !== false && n !== 'eyes') {
+        /* ชิ้นแปะบนหน้า (ตา คิ้ว ปาก แก้ม) ไม่ใส่เส้นขอบ: เส้นขอบดำจะบวมออกนอกดวงตาและทำให้ตาดำดูเบี้ยว */
+        if (opts.outline !== false && !(w.slot === 'head' && n !== 'skin')) {
           const om = Mats.outline(opts.outlineW || 0.0036, opts.outlineC);
           const o = new THREE.SkinnedMesh(src.geo, om);
           if (src.morphDict) { o.morphTargetDictionary = src.morphDict; o.morphTargetInfluences = mesh.morphTargetInfluences; }
