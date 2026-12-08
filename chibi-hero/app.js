@@ -8388,7 +8388,7 @@ const UI = (() => {
     el.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.t));
     $('.gu-go').onclick = onGuest;
     el.querySelectorAll('.gr-seg button').forEach(b => b.onclick = () => { Api.grade(b.dataset.g); el.querySelectorAll('.gr-seg button').forEach(x => x.classList.toggle('on', x === b)); });
-    if (!Api.online()) { el.querySelector('.tabs').hidden = true; const gr = $('.gu-reg'); if (gr && gr.parentNode) gr.parentNode.hidden = true; setTimeout(() => showTab('gu'), 0); }
+    if (!Api.online()) { el.querySelector('.tabs').style.display = 'none'; const gr = $('.gu-reg'); if (gr && gr.parentNode) gr.parentNode.style.display = 'none'; setTimeout(() => showTab('gu'), 0); }
     $('.gu-reg').onclick = () => { drawMb('reg'); showTab('mb'); };
     /* สมาชิกภายนอก: ไม่ต้องรอรายชื่อห้องจากเซิร์ฟเวอร์ · เคยเข้าเป็นสมาชิกในเครื่องนี้ = เปิดแท็บสมาชิกพร้อมชื่อผู้ใช้เดิม */
     let mbMode = 'in';
@@ -8559,7 +8559,7 @@ const UI = (() => {
         <button class="mbtn main" data-a="duel"><span class="ic">${ICON.duel}</span><b>ดวลจัดอันดับ</b><small>สู้ร่างเงาของเพื่อน วันนี้ ${d.today || 0}/${d.perDay || Catalog.duel.perDay}</small></button>
         <button class="mbtn half" data-a="team2"><span class="ic">${ICON.party}</span><b>ดวลทีม 2 ต่อ 2</b><small>จับคู่กับเพื่อนบอท</small></button>
         <button class="mbtn half" data-a="team3"><span class="ic">${ICON.party}</span><b>ดวลทีม 3 ต่อ 3</b><small>ศึกทีมใหญ่</small></button>
-        <button class="mbtn" data-a="raid" ${Api.online() ? '' : 'hidden'}><span class="ic">${ICON.raid}</span><b>บอสห้องเรียน</b><small>ตอบถูกเพื่อล้มบอสด้วยกัน</small><span class="live" hidden>LIVE</span></button>
+        <button class="mbtn" data-a="raid" ${Api.online() ? '' : 'style="display:none"'}><span class="ic">${ICON.raid}</span><b>บอสห้องเรียน</b><small>ตอบถูกเพื่อล้มบอสด้วยกัน</small><span class="live" hidden>LIVE</span></button>
         <button class="mbtn" data-a="hunt"><span class="ic">${ICON.hunt}</span><b>ล่าบอส</b><small>ล่ามอนสเตอร์ตัวใหญ่ ${Hunt.LIST.filter(m => (Hunt.records()[m.id] || {}).wins).length}/${Hunt.LIST.length} ตัว</small></button>
         <button class="mbtn" data-a="party"><span class="ic">${ICON.party}</span><b>เล่นกับเพื่อน</b><small>ล่าบอส เก็บเลเวล หรือดวลกัน ได้ถึง 4 คน Wi-Fi วงเดียวกัน</small></button>
         <button class="mbtn half" data-a="swarm"><span class="ic">${ICON.swarm}</span><b>กลิตช์บุก</b><small>มินิเกมเอาตัวรอด</small></button>
