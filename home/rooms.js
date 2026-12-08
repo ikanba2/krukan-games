@@ -108,7 +108,7 @@ function gameList(st) {
 }
 
 /* ---------- วิดีโอ: ป้ายหัวข้อเป็นสีของแต่ละคลิป ---------- */
-const FEAT = [{ id: 'zy89HkRB1p8', t: 'ทัวร์เว็บครูการ ครบทุกเมนู', topic: 'แนะนำเว็บ', c: '#ff7a2f' }, { id: 'I3ZYp_r4qE4', t: 'MV ไซเบอร์ไรเดอร์เทคโน', topic: 'MV', c: '#ff2d8f' }];
+const FEAT = [{ id: 'VAtTcKVff1Q', t: 'ทัวร์หน้าแรกโฉมใหม่ ครบ 9 ห้อง', topic: 'แนะนำเว็บ', c: '#ff7a2f' }, { id: 'I3ZYp_r4qE4', t: 'MV ไซเบอร์ไรเดอร์เทคโน', topic: 'MV', c: '#ff2d8f' }];
 function rVideo(r) {
   const card = v => `<button type="button" class="vid" data-v="${esc(v.id)}" aria-label="เล่นคลิป ${esc(v.t)}" style="--vc:${esc(v.c || '#ff7a2f')}">
       <span class="vid-img"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt=""><i class="play"></i></span>
