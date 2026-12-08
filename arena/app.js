@@ -7260,7 +7260,7 @@ const Party = (() => {
     screen = 'choose'; roomEl = null;
     UI.clear();
     const el = UI.mount(`<div class="scr dim"><div class="panel list pty"><button class="close-x">✕</button><div class="h-title">เล่นกับเพื่อน</div>
-      <p class="h-sub">เล่นด้วยกันได้ถึง 4 คน ทุกเครื่องต้องต่อ Wi-Fi วงเดียวกัน นักเรียน สมาชิก ผู้เยี่ยมชม และครู เข้าห้องเดียวกันได้ คนหนึ่งกดสร้างห้องแล้วบอกรหัส 4 หลักให้เพื่อน เพื่อนพิมพ์รหัสแล้วกดเข้าห้อง หัวหน้าห้องเลือกได้ว่าจะล่าบอสด้วยกัน เก็บเลเวลด้วยกัน หรือดวลกันเองทุกคน</p>
+      <p class="h-sub tip">เล่นด้วยกันได้ถึง 4 คน ทุกเครื่องต้องต่อ Wi-Fi วงเดียวกัน นักเรียน สมาชิก ผู้เยี่ยมชม และครู เข้าห้องเดียวกันได้ คนหนึ่งกดสร้างห้องแล้วบอกรหัส 4 หลักให้เพื่อน เพื่อนพิมพ์รหัสแล้วกดเข้าห้อง หัวหน้าห้องเลือกได้ว่าจะล่าบอสด้วยกัน เก็บเลเวลด้วยกัน หรือดวลกันเองทุกคน</p>
       <div class="body">
         <button class="btn pk mk">สร้างห้องใหม่</button>
         <div class="pty-or">หรือเข้าห้องของเพื่อน</div>
@@ -8371,6 +8371,7 @@ const UI = (() => {
   const ui = () => document.getElementById('ui');
   const esc = (s) => Vfx.esc(s == null ? '' : s);
   U.esc = esc;
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.h-sub.tip'); if (t) t.classList.toggle('open'); });   // คำอธิบายยาวบนจอเตี้ยย่อเหลือ 1 บรรทัด แตะเพื่ออ่านเต็ม
   U.clear = () => { ui().innerHTML = ''; };
   U.mount = (html, cls) => { const el = document.createElement('div'); if (cls) el.className = cls; el.innerHTML = html; ui().appendChild(el); return el; };
   U.toast = function (msg, bad) {
@@ -8612,19 +8613,22 @@ const UI = (() => {
       <div class="panel subj"><h4>${me.member ? 'XP เริ่มต้นของสมาชิก' : 'XP จากการเรียน'} (รวม ${me.xp.total})</h4>${me.member ? '<p class="h-sub" style="margin:0 0 8px">สมาชิกทุกคนเริ่มที่ XP เท่ากัน ดวลจัดอันดับเพื่อรับแต้ม TP ไปซื้อชุดและอาวุธ</p>' : ''}${subj || '<p class="h-sub">ยังไม่มีคะแนนจากบทเรียน เรียนและทำแบบฝึกในบทเรียนแต่ละวิชาเพื่อเพิ่ม XP ทุกวิชานับรวมกันเป็นพลังของฮีโร่ตัวเดียว</p>'}
         ${bxpRow}
         <h4 style="margin-top:12px">สกิลสาย${esc((Battle.classes[kCls] || {}).th || '')} (ปลดล็อกตามเลเวล)</h4><div class="sk-tags">${skills}</div></div>
-      <div class="hub-menu">
-        <button class="mbtn main" data-a="duel"><span class="ic">${ICON.duel}</span><b>ดวลจัดอันดับ</b><small>สู้ร่างเงาของเพื่อน วันนี้ ${d.today || 0}/${d.perDay || Catalog.duel.perDay}</small></button>
-        <button class="mbtn" data-a="raid"><span class="ic">${ICON.raid}</span><b>บอสห้องเรียน</b><small>ตอบถูกเพื่อล้มบอสด้วยกัน</small><span class="live" hidden>LIVE</span></button>
-        <button class="mbtn" data-a="hunt"><span class="ic">${ICON.hunt}</span><b>ล่าบอส</b><small>ล่ามอนสเตอร์ตัวใหญ่ ${Hunt.LIST.filter(m => (Hunt.records()[m.id] || {}).wins).length}/${Hunt.LIST.length} ตัว</small></button>
-        <button class="mbtn" data-a="party"><span class="ic">${ICON.party}</span><b>เล่นกับเพื่อน</b><small>ล่าบอส เก็บเลเวล หรือดวลกัน ได้ถึง 4 คน Wi-Fi วงเดียวกัน</small></button>
-        <button class="mbtn half" data-a="swarm"><span class="ic">${ICON.swarm}</span><b>กลิตช์บุก</b><small>มินิเกมเอาตัวรอด</small></button>
-        <button class="mbtn half" data-a="train"><span class="ic">${ICON.train}</span><b>ซ้อมกับบอท</b><small>ฝึกคอมโบ ไม่เสียแต้ม</small></button>
-        <button class="mbtn half arms" data-a="arms"><span class="ic">${CLS_IC[armsCls(me)] || ICON.arms}</span><b>คลังอาวุธ</b><small>${esc(armsLabel(me))}</small></button>
-        <button class="mbtn half" data-a="ward"><span class="ic">${ICON.ward}</span><b>แต่งตัว</b><small>ชุด สี ออร่า</small></button>
-        <button class="mbtn half" data-a="char"><span class="ic">${ICON.char}</span><b>เปลี่ยนตัวละคร</b><small>ฟรี เลือกใหม่ได้ทุกเมื่อ</small></button>
-        <button class="mbtn half" data-a="ranks"><span class="ic">${ICON.ranks}</span><b>อันดับ</b><small>คะแนนสัปดาห์นี้</small></button>
+      <div class="hubm">
+        <div class="mg g-fight"><h5>ต่อสู้</h5>
+          <button class="hb main" data-a="duel"><span class="ic">${ICON.duel}</span><b>ดวลจัดอันดับ</b><small>สู้ร่างเงาของเพื่อน วันนี้ ${d.today || 0}/${d.perDay || Catalog.duel.perDay}</small></button>
+          <button class="hb s4" data-a="hunt"><span class="ic">${ICON.hunt}</span><b>ล่าบอส</b><small>${Hunt.LIST.filter(m => (Hunt.records()[m.id] || {}).wins).length}/${Hunt.LIST.length} ตัว</small></button>
+          <button class="hb s4" data-a="swarm"><span class="ic">${ICON.swarm}</span><b>กลิตช์บุก</b><small>เอาตัวรอด</small></button>
+          <button class="hb s4" data-a="train"><span class="ic">${ICON.train}</span><b>ซ้อมกับบอท</b><small>ไม่เสียแต้ม</small></button></div>
+        <div class="mg g-team"><h5>เล่นกับเพื่อน</h5>
+          <button class="hb s6" data-a="party"><span class="ic">${ICON.party}</span><b>เล่นวงแลน</b><small>เล่นได้ถึง 4 คน</small></button>
+          <button class="hb s6" data-a="raid"><span class="ic">${ICON.raid}</span><b>บอสห้องเรียน</b><small>ตอบถูกล้มบอส</small><span class="live" hidden>LIVE</span></button></div>
+        <div class="mg g-hero"><h5>ฮีโร่ของฉัน</h5>
+          <button class="hb s3 arms" data-a="arms"><span class="ic">${CLS_IC[armsCls(me)] || ICON.arms}</span><b>อาวุธ</b><small>${esc(lookWp(me).th)}</small></button>
+          <button class="hb s3" data-a="ward"><span class="ic">${ICON.ward}</span><b>แต่งตัว</b><small>ชุด สี ออร่า</small></button>
+          <button class="hb s3" data-a="char"><span class="ic">${ICON.char}</span><b>ตัวละคร</b><small>เปลี่ยนฟรี</small></button>
+          <button class="hb s3" data-a="ranks"><span class="ic">${ICON.ranks}</span><b>อันดับ</b><small>สัปดาห์นี้</small></button></div>
       </div>`);
-    el.querySelectorAll('.mbtn').forEach(b => b.onclick = () => act(b.dataset.a));
+    el.querySelectorAll('.hb').forEach(b => b.onclick = () => act(b.dataset.a));
     el.querySelector('.out').onclick = () => act('logout');
     const acct = el.querySelector('.acct'); if (acct) acct.onclick = () => act('account');
     el.querySelector('.snd').onclick = (e) => { Sfx.mute(!Sfx.muted()); e.currentTarget.innerHTML = Sfx.muted() ? ICON.mute : ICON.snd; };
@@ -8862,7 +8866,7 @@ const UI = (() => {
     Stage.pad = () => !U.sideLayout() ? { r: 0, b: innerHeight * 0.6, l: 0, t: 0 } : { r: 0, b: 0, l: U.short() ? Math.min(480, innerWidth * 0.58) : Math.min(560, innerWidth * 0.55), t: 0 };
     const d = me.duel;
     const el = U.mount(`<div class="panel list side-l"><button class="close-x">✕</button><div class="h-title">ดวลจัดอันดับ</div>
-      <p class="h-sub">${me.member ? 'คู่ต่อสู้คือร่างเงาของสมาชิกคนอื่น (ควบคุมด้วย AI ตามฝีมือ) ถ้าสมาชิกยังน้อยจะมีร่างเงาฝึกซ้อมมาเติม' : 'คู่ต่อสู้คือร่างเงาของเพื่อนชั้นเดียวกัน (ควบคุมด้วย AI ตามฝีมือ)'} · วันนี้ดวลไปแล้ว ${d.today}/${d.perDay} ครั้ง ${d.today >= d.perDay ? '(ครบโควตาวันนี้แล้ว ดวลได้แต่ไม่นับคะแนน)' : ''}</p>
+      <p class="h-sub tip">${me.member ? 'คู่ต่อสู้คือร่างเงาของสมาชิกคนอื่น (ควบคุมด้วย AI ตามฝีมือ) ถ้าสมาชิกยังน้อยจะมีร่างเงาฝึกซ้อมมาเติม' : 'คู่ต่อสู้คือร่างเงาของเพื่อนชั้นเดียวกัน (ควบคุมด้วย AI ตามฝีมือ)'} · วันนี้ดวลไปแล้ว ${d.today}/${d.perDay} ครั้ง ${d.today >= d.perDay ? '(ครบโควตาวันนี้แล้ว ดวลได้แต่ไม่นับคะแนน)' : ''}</p>
       <div class="body">${list.map((o, i) => `<button class="opp" data-i="${i}" style="width:100%;text-align:left"><span>${U.portrait(o.look && o.look.base)}<b>${esc(o.heroName)}</b><small>${esc(o.room)} · Lv.${o.lvl} · พลัง ${o.power} · ${U.leagueChip(o.league)} ${o.rating}</small></span><span class="btn sm pk">ท้าดวล</span></button>`).join('') || '<p class="h-sub">ยังไม่มีเพื่อนสร้างฮีโร่ ลองซ้อมกับบอทก่อน</p>'}</div></div>`);
     el.querySelector('.close-x').onclick = onBack;
     el.querySelectorAll('.opp').forEach(b => { b.onclick = () => onPick(list[+b.dataset.i]); b.onmouseenter = () => Stage.setLook(list[+b.dataset.i].look); });
@@ -8885,7 +8889,7 @@ const UI = (() => {
     U.clear();
     const rec = Hunt.records();
     const el = U.mount(`<div class="scr dim"><div class="panel list hunt"><button class="close-x">✕</button><div class="h-title">ล่าบอส</div>
-      <p class="h-sub">ทุกท่าของบอสมีวงสีแดงขึ้นบนพื้นก่อนตีจริง เดินออกจากวงหรือกดหลบให้ทัน ตีสะสมจนบอสล้มแล้วรีบบุก · หมดสติได้ 2 ครั้ง · เวลา 8 นาที · แตะคริสตัลแล้วตอบถูกฟื้นเลือด</p>
+      <p class="h-sub tip">ทุกท่าของบอสมีวงสีแดงขึ้นบนพื้นก่อนตีจริง เดินออกจากวงหรือกดหลบให้ทัน ตีสะสมจนบอสล้มแล้วรีบบุก · หมดสติได้ 2 ครั้ง · เวลา 8 นาที · แตะคริสตัลแล้วตอบถูกฟื้นเลือด</p>
       <div class="body">${Hunt.LIST.map((m, i) => {
         const r = rec[m.id] || {}, lock = !Hunt.unlocked(m.id), prev = Hunt.LIST[i - 1];
         const rk = m.rank || 1, st = Math.max(1, Math.min(5, m.star || 1));

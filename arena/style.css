@@ -763,3 +763,61 @@ body.rot-gate #fsbtn { display: none; }
 .ctl button .lkv { position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%); padding: 0 5px; font-size: 10.5px; line-height: 15px; font-weight: 800; color: #ffd34f; background: rgba(5, 8, 22, .88); clip-path: var(--cut-s); white-space: nowrap; z-index: 2; }
 .skill-card.kitc { cursor: default; }
 .skill-card .kkey { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; margin-right: 3px; font-style: normal; font-size: 12px; font-weight: 900; color: #071022; background: #ffd34f; clip-path: var(--cut-s); vertical-align: 1px; }
+
+/* ---------- เมนูหน้าหลักแบบจัดหมวด (8 ธ.ค. 2569): ต่อสู้ · เล่นกับเพื่อน · ฮีโร่ของฉัน ---------- */
+.hubm { position: fixed; left: 14px; top: 92px; width: 300px; display: flex; flex-direction: column; gap: 10px; }
+.mg { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; }
+.g-fight { --gc: #ec3f8a; } .g-team { --gc: #1791d6; } .g-hero { --gc: #7656f0; }
+.mg h5 { grid-column: 1 / -1; justify-self: start; margin: 0; display: flex; align-items: center; gap: 7px; padding: 2px 12px 2px 8px; font-size: 13.5px; font-weight: 900; letter-spacing: .05em; color: var(--ink); background: var(--panel); clip-path: var(--cut-s); }
+.mg h5::before { content: ""; width: 9px; height: 13px; background: var(--gc); transform: skewX(-14deg); }
+.hb { position: relative; min-width: 0; display: grid; justify-items: center; align-content: center; text-align: center; row-gap: 2px; padding: 9px 4px 8px; color: var(--ink); background: var(--panel); clip-path: var(--cut-s); box-shadow: inset 0 0 0 1px rgba(29, 40, 64, .07); transition: transform .15s, filter .15s; }
+.hb:hover { transform: translateY(-2px); filter: brightness(1.06); }
+.hb:active { transform: scale(.97); }
+.hb .ic { display: block; width: 27px; height: 27px; color: var(--gc); }
+.hb .ic svg { width: 100%; height: 100%; display: block; }
+.hb b { font-size: 14.5px; font-weight: 900; line-height: 1.2; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb small { font-size: 11.5px; line-height: 1.25; color: var(--dim); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb.s3 { grid-column: span 3; } .hb.s4 { grid-column: span 4; } .hb.s6 { grid-column: span 6; }
+.hb.s6 { grid-template-columns: 30px 1fr; justify-items: start; text-align: left; column-gap: 9px; padding: 10px 10px; }
+.hb.s6 .ic { grid-row: span 2; width: 30px; height: 30px; }
+.hb.main { grid-column: 1 / -1; grid-template-columns: 46px 1fr; justify-items: start; text-align: left; column-gap: 12px; padding: 13px 16px; color: #fff; background: linear-gradient(120deg, #ff6fa8 0%, #ec3f8a 45%, #8a5cff 100%); clip-path: var(--cut); box-shadow: 0 8px 22px rgba(236, 63, 138, .25); }
+.hb.main .ic { grid-row: span 2; width: 44px; height: 44px; color: #fff; }
+.hb.main b { font-size: 24px; font-style: italic; letter-spacing: .02em; }
+.hb.main small { font-size: 13px; color: rgba(255, 255, 255, .9); }
+.hb .live { position: absolute; right: 6px; top: 5px; font-size: 10.5px; font-weight: 900; padding: 0 6px; background: var(--rd); color: #fff; clip-path: var(--cut-s); animation: blink 1.2s infinite; }
+@media (min-width: 761px) and (max-height: 640px) {
+  .hubm { top: 88px; gap: 7px; width: 290px; } .mg { gap: 5px; }
+  .hb { padding: 6px 4px; } .hb small { display: none; } .hb.main small { display: block; }
+  .hb.main { padding: 9px 14px; } .hb.main b { font-size: 21px; } .hb.main .ic { width: 36px; height: 36px; }
+  .hb.s6 { padding: 7px 10px; } .hb.s6 .ic { grid-row: auto; width: 26px; height: 26px; }
+}
+@media (max-width: 760px) and (min-height: 561px) {
+  .hubm { left: 8px; right: 8px; top: auto; bottom: calc(10px + var(--safe-b)); width: auto; gap: 6px; }
+  .mg { gap: 5px; } .mg h5 { font-size: 12.5px; }
+  .hb { padding: 6px 3px; } .hb b { font-size: 13px; } .hb small { display: none; } .hb .ic { width: 23px; height: 23px; }
+  .hb.main { padding: 8px 12px; grid-template-columns: 34px 1fr; } .hb.main b { font-size: 19px; } .hb.main .ic { width: 32px; height: 32px; } .hb.main small { display: block; font-size: 12px; }
+  .hb.s6 { padding: 7px 8px; grid-template-columns: 24px 1fr; } .hb.s6 .ic { grid-row: auto; width: 24px; height: 24px; }
+  .subj { bottom: calc(318px + var(--safe-b)); max-height: 22vh; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .hubm { left: calc(8px + var(--safe-l, 0px)); right: auto; top: 76px; bottom: auto; width: min(288px, 36vw); gap: 4px; }
+  .mg { gap: 4px; } .mg h5 { font-size: 11.5px; padding: 0 9px 0 6px; line-height: 16px; } .mg h5::before { width: 7px; height: 10px; }
+  .hb { padding: 4px 2px; row-gap: 1px; } .hb .ic { width: 20px; height: 20px; } .hb b { font-size: 12px; } .hb small { display: none; }
+  .hb.main { padding: 6px 10px; grid-template-columns: 26px 1fr; column-gap: 8px; } .hb.main .ic { width: 26px; height: 26px; grid-row: span 2; } .hb.main b { font-size: 16.5px; } .hb.main small { display: block; font-size: 11px; line-height: 1.15; }
+  .hb.s6 { padding: 6px 8px; grid-template-columns: 20px 1fr; column-gap: 6px; } .hb.s6 .ic { grid-row: auto; width: 20px; height: 20px; }
+  .subj .sj { margin-bottom: 6px; } .subj h4 { margin-bottom: 5px; }
+}
+@media (max-height: 330px) and (orientation: landscape) { .hubm { top: 72px; gap: 3px; } .hb { padding: 3px 2px; } .hb.main small { display: none; } .hb.main .ic { grid-row: auto; } }
+@media (max-height: 560px) and (orientation: landscape) {
+  .subj .sj { margin-bottom: 4px; } .subj h4 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .subj .sj .t b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .subj .sj .t span { white-space: nowrap; flex: none; }
+}
+@media (max-width: 640px) and (max-height: 560px) and (orientation: landscape) {
+  .hb.s6 { grid-template-columns: 18px 1fr; column-gap: 4px; padding: 6px 5px; } .hb.s6 .ic { width: 18px; height: 18px; } .hb.s6 b { font-size: 11.5px; } .hb b { font-size: 11.5px; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .h-sub.tip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; cursor: pointer; }
+  .h-sub.tip.open { display: block; }
+  body.has-fs .scr .panel > .close-x { right: 56px; }
+}
+@media (max-height: 560px) and (orientation: landscape) { .h-sub.tip { flex: none; min-height: 1.35em; } }
