@@ -3467,7 +3467,8 @@ const Api = (() => {
   A.grade = (g) => { try { if (g) localStorage.setItem('kkhero_grade', g); return localStorage.getItem('kkhero_grade') || 'ป.4'; } catch (e) { return g || 'ป.4'; } };
 
   async function call(fn, args, tries) {
-    if (A.guest) return Local.call(fn, args || {});
+    /* โหมดครูเล่น: ฮีโร่อยู่ในเครื่อง แต่คำสั่งดูแลสมาชิก (tMembers ฯลฯ) ยังส่งไปเซิร์ฟเวอร์ด้วยโทเค็นครู */
+    if (A.guest && !(A.teacherPlay && /^t[A-Z]/.test(fn))) return Local.call(fn, args || {});
     if (!URL_) throw new Error('ยังไม่ได้ตั้งค่าเซิร์ฟเวอร์ของเกม ลองเล่นแบบผู้เยี่ยมชมได้');
     let res;
     try {
@@ -3543,7 +3544,7 @@ const Api = (() => {
        ครู: ทุกกลุ่มวิชา 600 XP (เกิน 500) เพื่อปลดล็อกสกิลครบทุกตัว */
     function xp() {
       const by = {}; let total = 0;
-      (Catalog.starter || []).forEach(c => { const v = A.teacherPlay ? 600 : c.xp; by[c.code] = { title: 'ตัวอย่าง ' + c.title, family: c.family, xp: v, chapters: [] }; total += v; });
+      (Catalog.starter || []).forEach(c => { const v = A.teacherPlay ? 2000 : c.xp; /* ครู: XP เกินเกณฑ์ทุกชุดและทุกสกิล */ by[c.code] = { title: 'ตัวอย่าง ' + c.title, family: c.family, xp: v, chapters: [] }; total += v; });
       return { total, byCourse: by };
     }
     function fullOwned(s) {
@@ -3680,7 +3681,7 @@ const Quiz = (() => {
   /* เตรียมคลังตามผู้เล่น: ชั้นเดียวกัน · วิชาที่มีคะแนนได้น้ำหนักมากกว่า · course = เจาะจงวิชาเดียว (บอสห้อง) */
   Q.prepare = async function (me, onlyCourse) {
     await Q.index();
-    const grade = (me && me.level) || 'ป.4';
+    const grade = (me && me.member ? Api.grade() : me && me.level) || 'ป.4'; /* สมาชิกเลือกชั้นเองที่หน้าเข้าเกม */
     let codes;
     if (onlyCourse) codes = [onlyCourse];
     else {
@@ -8472,6 +8473,7 @@ const UI = (() => {
         <div class="lbl">ชื่อผู้ใช้</div><input class="inp tx m-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" value="${esc(lastMember)}">
         <div class="lbl">รหัสผ่าน</div><input class="inp tx m-pw" type="password" autocomplete="current-password" maxlength="40">
         <label class="chk"><input type="checkbox" class="m-rem"><span>จำฉันไว้ในเครื่องนี้ 30 วัน (ไม่ควรเลือกถ้าใช้เครื่องร่วมกับคนอื่น)</span></label>
+        <div class="lbl">ชั้นของคำถามในเกม</div><div class="seg gr-seg mb-gr">${[1, 2, 3, 4, 5, 6].map(x => `<button data-g="ป.${x}" class="${Api.grade() === 'ป.' + x ? 'on' : ''}">ป.${x}</button>`).join('')}</div>
         <button class="btn pk m-go" style="width:100%;margin-top:10px">เข้าสู่ระบบ ›</button>
         <p class="h-sub mb-note">ลืมรหัสผ่าน: แจ้งชื่อผู้ใช้กับครูผู้ดูแลเกมทาง<a href="https://www.krukan.in.th/contact" target="_blank" rel="noopener">หน้าติดต่อเรา</a> ครูจะตั้งรหัสชั่วคราวให้ แล้วเธอตั้งรหัสใหม่เองหลังเข้าสู่ระบบ</p>` : `
         <p class="h-sub">สมัครฟรี สำหรับผู้เล่นนอกโรงเรียน กรอก 6 ช่อง อีเมลไม่บังคับ</p>
@@ -8486,8 +8488,10 @@ const UI = (() => {
         <label class="chk"><input type="checkbox" class="r-ok"><span>อ่านแล้ว และยินยอมให้เก็บข้อมูลตามข้างบน</span></label>
         ${g ? `<label class="chk"><input type="checkbox" class="r-imp" checked><span>ย้ายฮีโร่ "${esc(g.heroName)}" จากโหมดทดลองเล่นในเครื่องนี้เข้าบัญชีใหม่ (ชุด อาวุธ และแต้มที่หาได้ เรตติ้งเริ่มใหม่)</span></label>` : ''}
         <label class="chk"><input type="checkbox" class="r-rem"><span>จำฉันไว้ในเครื่องนี้ 30 วัน</span></label>
+        <div class="lbl">ชั้นของคำถามในเกม</div><div class="seg gr-seg mb-gr">${[1, 2, 3, 4, 5, 6].map(x => `<button data-g="ป.${x}" class="${Api.grade() === 'ป.' + x ? 'on' : ''}">ป.${x}</button>`).join('')}</div>
         <button class="btn pk r-go" style="width:100%;margin-top:10px">สมัครสมาชิกและเข้าเล่น ›</button>`);
-      box.querySelectorAll('.seg button').forEach(b => b.onclick = () => { err.textContent = ''; drawMb(b.dataset.m); });
+      box.querySelectorAll('.seg:not(.mb-gr) button').forEach(b => b.onclick = () => { err.textContent = ''; drawMb(b.dataset.m); });
+      box.querySelectorAll('.mb-gr button').forEach(b => b.onclick = () => { Api.grade(b.dataset.g); box.querySelectorAll('.mb-gr button').forEach(x => x.classList.toggle('on', x === b)); });
       const v = (c) => { const x = box.querySelector(c); return x ? x.value.trim() : ''; }, ck = (c) => { const x = box.querySelector(c); return !!(x && x.checked); };
       // ตรวจรหัสแบบแฮชหลายรอบบนเซิร์ฟเวอร์ใช้เวลาราว 3 ถึง 7 วินาที บอกให้รอบนปุ่ม
       const send = async (btn, f) => {
@@ -8563,7 +8567,7 @@ const UI = (() => {
     let tl = cfg.levels[0].level;
     function drawTc() {
       $('.tb-tc').innerHTML = `<div class="lbl">ชั้นที่สอน</div><div class="pick-row">${cfg.levels.map(l => `<button data-v="${esc(l.level)}" class="${l.level === tl ? 'on' : ''}">${esc(l.level)}</button>`).join('')}</div>
-        <div class="lbl">รหัสครู (รหัสเดียวกับหน้าครูของบทเรียน)</div><input class="inp tpw" type="password" autocomplete="current-password" maxlength="30"><button class="btn yl tgo" style="width:100%;margin-top:12px">เข้าหน้าครู ›</button>`;
+        ${cfg.teacherPlayOnly ? '<p class="h-sub">ครูเข้าเล่นกับนักเรียนได้ทุกโหมด แต้ม TP ไม่จำกัด ปลดล็อกชุดและสกิลครบ ฮีโร่ของครูเก็บในเครื่องนี้และไม่ขึ้นอันดับนักเรียน</p>' : ''}<div class="lbl">PIN ครู (PIN เดียวกับหน้าครูของบทเรียนชั้นนั้น)</div><input class="inp tpw" type="password" autocomplete="current-password" maxlength="30"><button class="btn yl tgo" style="width:100%;margin-top:12px">${cfg.teacherPlayOnly ? 'เข้าเล่นแบบครู ›' : 'เข้าหน้าครู ›'}</button>`;
       $('.tb-tc').querySelectorAll('.pick-row button').forEach(b => b.onclick = () => { tl = b.dataset.v; drawTc(); });
       const go = $('.tgo'), pw = $('.tpw');
       const submit = async () => { err.textContent = ''; go.disabled = true; try { await onTeacher({ level: tl, password: pw.value }); } catch (e) { err.textContent = e.message; go.disabled = false; } };
@@ -8622,7 +8626,7 @@ const UI = (() => {
     const el = U.mount(`<div class="hud-top">
         <div class="prof"><div class="lvl-ring">${ring(lvlProgress(me), '#38e8ff')}<span>${me.lvl}</span><small>LV</small></div>
           <div><div class="nm">${esc(h.heroName)}</div><div class="sub">${U.leagueChip(d.league)} <span class="rt">${d.rating || 1000} · ชนะ ${d.wins || 0} แพ้ ${d.losses || 0}</span></div><div class="sub"><span class="tp">${U.tpText(me)}</span> TP · พลัง ${me.power}</div></div></div>
-        <div class="top-r${me.member ? ' mem' : ''}">${me.teacherPlay ? '<span class="chip t-chip">โหมดครู · TP ไม่จำกัด</span>' : me.guest ? '<span class="chip">โหมดทดลอง</span>' : me.member ? `<span class="chip">สมาชิก · ${esc(me.username)}</span><button class="icon-btn acct" title="บัญชีของฉัน">${ICON.user}</button>` : `<span class="chip">${esc(me.room)} เลขที่ ${me.number}</span>`}<button class="icon-btn gfx" title="คุณภาพภาพ">${ICON.gfx}</button><button class="icon-btn snd" title="เสียง">${Sfx.muted() ? ICON.mute : ICON.snd}</button><button class="icon-btn out" title="${me.teacherPlay ? 'กลับหน้าครู' : 'ออกจากระบบ'}">${ICON.out}</button></div>
+        <div class="top-r${me.member ? ' mem' : ''}">${me.teacherPlay ? '<span class="chip t-chip">โหมดครู · TP ไม่จำกัด</span>' + (Api.online() && App.teacher && App.teacher.playOnly ? `<button class="icon-btn madm-btn" title="ดูแลสมาชิกภายนอก (รีเซ็ตรหัส ลบบัญชี)">${ICON.user}</button>` : '') : me.guest ? '<span class="chip">โหมดทดลอง</span>' : me.member ? `<span class="chip">สมาชิก · ${esc(me.username)}</span><button class="icon-btn acct" title="บัญชีของฉัน">${ICON.user}</button>` : `<span class="chip">${esc(me.room)} เลขที่ ${me.number}</span>`}<button class="icon-btn gfx" title="คุณภาพภาพ">${ICON.gfx}</button><button class="icon-btn snd" title="เสียง">${Sfx.muted() ? ICON.mute : ICON.snd}</button><button class="icon-btn out" title="${me.teacherPlay && !(App.teacher && App.teacher.playOnly) ? 'กลับหน้าครู' : 'ออกจากระบบ'}">${ICON.out}</button></div>
       </div>
       <div class="panel subj"><h4>${me.member ? 'XP เริ่มต้นของสมาชิก' : 'XP จากการเรียน'} (รวม ${me.xp.total})</h4>${me.member ? '<p class="h-sub" style="margin:0 0 8px">สมาชิกทุกคนเริ่มที่ XP เท่ากัน ดวลจัดอันดับเพื่อรับแต้ม TP ไปซื้อชุดและอาวุธ</p>' : ''}${subj || '<p class="h-sub">ยังไม่มีคะแนนจากบทเรียน เรียนและทำแบบฝึกในบทเรียนแต่ละวิชาเพื่อเพิ่ม XP ทุกวิชานับรวมกันเป็นพลังของฮีโร่ตัวเดียว</p>'}
         ${bxpRow}
@@ -8648,6 +8652,7 @@ const UI = (() => {
     el.querySelectorAll('.mbtn').forEach(b => b.onclick = () => act(b.dataset.a));
     el.querySelector('.out').onclick = () => act('logout');
     const acct = el.querySelector('.acct'); if (acct) acct.onclick = () => act('account');
+    const madm = el.querySelector('.madm-btn'); if (madm) madm.onclick = () => act('members');
     el.querySelector('.snd').onclick = (e) => { Sfx.mute(!Sfx.muted()); e.currentTarget.innerHTML = Sfx.muted() ? ICON.mute : ICON.snd; };
     el.querySelector('.gfx').onclick = () => U.gfx();
     return { setRaidLive(on) { const t = el.querySelector('[data-a=raid] .live'); if (t) t.hidden = !on; } };
@@ -9197,7 +9202,7 @@ const App = (() => {
     // ต่อจากครั้งก่อนในแท็บเดิม
     const tok = Api.restore(), role = sessionStorage.getItem('kkhero_role');
     if (tok && role === 'student') { try { const me = await Api.call('me'); return enter(me); } catch (e) { Api.logout(); } }
-    if (tok && role === 'teacher') { try { A.teacher = JSON.parse(sessionStorage.getItem('kkhero_t')); if (A.teacher) return sessionStorage.getItem('kkhero_play') === '1' ? teacherPlay() : teacherHome(); } catch (e) { Api.logout(); } }
+    if (tok && role === 'teacher') { try { A.teacher = JSON.parse(sessionStorage.getItem('kkhero_t')); if (A.teacher) return A.teacher.playOnly || sessionStorage.getItem('kkhero_play') === '1' ? teacherPlay() : teacherHome(); } catch (e) { Api.logout(); } }
     // สมาชิกภายนอก: โทเค็นที่ยังไม่หมดอายุ (จำไว้ 30 วัน หรือเฉพาะแท็บนี้) · ยังค้างรหัสชั่วคราว = ต้องเข้าสู่ระบบใหม่
     if (role !== 'student' && role !== 'teacher' && Api.memberRestore()) {
       try { const me = await Api.call('me'); if (!me.mustChange) return enter(me); Api.logout(); }
@@ -9212,7 +9217,7 @@ const App = (() => {
     Stage.pad = loginPad;
     UI.login(A.cfg || A.cfgP || null,
       async (cred) => { const r = await Api.call('login', cred); Api.setToken(r.token); sessionStorage.setItem('kkhero_role', 'student'); enter(r.me); },
-      async (cred) => { const r = await Api.call('tLogin', cred); Api.setToken(r.token); A.teacher = r; sessionStorage.setItem('kkhero_role', 'teacher'); sessionStorage.setItem('kkhero_t', JSON.stringify(r)); teacherHome(); },
+      async (cred) => { const r = await Api.call('tLogin', cred); Api.setToken(r.token); A.teacher = r; sessionStorage.setItem('kkhero_role', 'teacher'); sessionStorage.setItem('kkhero_t', JSON.stringify(r)); r.playOnly ? teacherPlay() : teacherHome(); },
       async () => { Api.setMember(null); Api.guest = true; sessionStorage.setItem('kkhero_role', 'guest'); enter(await Api.call('me')); },
       memberIn);
   };
@@ -9252,7 +9257,8 @@ const App = (() => {
 
   async function act(a) {
     const me = A.me;
-    if (a === 'logout') return me.teacherPlay ? teacherHome() : logout();
+    if (a === 'logout') return me.teacherPlay && !(A.teacher && A.teacher.playOnly) ? teacherHome() : logout();
+    if (a === 'members') return UI.memberAdmin();
     if (a === 'account') return UI.account(me, (msg) => { logout(); UI.toast(msg); });
     if (a === 'ward') return UI.ward(me, () => hub());
     if (a === 'arms') return UI.arsenal(me, () => hub());
@@ -9278,7 +9284,7 @@ const App = (() => {
       grind: async (a) => { const lvl0 = A.me.lvl, r = await Api.call('grind', a); await refreshMe(); return Object.assign({}, r, { lvl0, lvl: A.me.lvl, me: A.me, spec: mySpec() }); }
     });
     if (a === 'raid') {
-      if (me.teacherPlay) { UI.toast('บอสห้องเรียนเป็นศึกของนักเรียน ครูเปิดศึกและฉายจอบอสได้จากหน้าครู', true); return; }
+      if (me.teacherPlay) { UI.toast('บอสห้องเรียนเป็นศึกของนักเรียน ครูชวนนักเรียนเล่นด้วยกันได้ที่ปุ่มเล่นกับเพื่อน', true); return; }
       if (me.member) { UI.toast('บอสห้องเรียนเป็นศึกของนักเรียนในโรงเรียน สมาชิกเล่นดวลจัดอันดับ ล่าบอส และโหมดอื่นได้ทุกโหมด', true); return; }
       if (me.guest) { UI.toast('บอสห้องเรียนใช้ได้เมื่อเข้าสู่ระบบด้วยบัญชีนักเรียน และครูเปิดศึกในคาบเรียน', true); return; }
       const r = await UI.run('กำลังตรวจหาบอสของห้อง', () => Api.call('raidCurrent'));
