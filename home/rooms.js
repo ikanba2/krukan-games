@@ -4,7 +4,7 @@
 const K = window.KK;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const link = u => !u ? '#' : /^https?:/.test(u) ? u : K.SITE + u;
-const A = (u, cls, inner, extra) => `<a class="${cls}" href="${esc(link(u))}" target="_top" rel="noopener"${extra || ''}>${inner}</a>`;
+const A = (u, cls, inner, extra) => `<a class="${cls}" href="${esc(link(u))}" target="_blank" rel="noopener"${extra || ''}>${inner}</a>`;
 
 /* ฟอร์มตามสีในเรื่อง (COLOR_RULES_v4) · 9 ห้อง 9 ร่างไม่ซ้ำ (ผู้ใช้ 7 ธ.ค. 69):
    Omni = แปลงร่างการเรียนรู้ · Twin ผสานดาบ–หอก (แคนอน) = นิยายมังงะ · ผสานดาบ–ปืนสั้น = อัปเดตล่าสุด · ยูโตะ (ไม่แปลงร่าง) = ที่มา ติดต่อ
@@ -174,7 +174,7 @@ function rDomain(r) {
     `<div class="dom-main"><div class="dom-lay"><div class="dom-hero">${im('dom-hero', 'dom-img', 'รู้จัก .th และ .ไทย โดเมนของประเทศไทย')}</div>
     <div class="grid grid-pc dom-pts">${DOMAINS.map(([p, k, t, d], i) => PC('', p, im(k), 'POINT 0' + (i + 1), t, d)).join('')}</div></div>
     <div class="dom-plates">
-      <a class="dp" style="${pv('blue')}" href="https://www.krukan.in.th" target="_top" rel="noopener"><small>ชื่อภาษาอังกฤษ</small><b>krukan.in.th</b><i>›</i></a>
+      <a class="dp" style="${pv('blue')}" href="https://www.krukan.in.th" target="_blank" rel="noopener"><small>ชื่อภาษาอังกฤษ</small><b>krukan.in.th</b><i>›</i></a>
       <a class="dp" style="${pv('gold')}" href="https://www.ครูการ.ไทย" target="_blank" rel="noopener noreferrer"><small>ชื่อภาษาไทย</small><b>ครูการ.ไทย</b><i>›</i></a>
       ${A('/domain-th', 'dp dp-go', '<small>บทเรียน + เกม</small><b>เรียนรู้ .th และ .ไทย</b><i>›</i>', ` style="${pv('teal')}"`)}
     </div></div>`;
