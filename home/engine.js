@@ -287,6 +287,9 @@ function create(canvas, opts) {
 
   /* ไรเดอร์ */
   const riderMat = new T.MeshBasicMaterial({ transparent: true, alphaTest: .04, toneMapped: false, depthWrite: true, fog: false });
+  /* จอตั้งครึ่งตัว (8 ธ.ค. 69): ตัดภาพไรเดอร์ใต้ระดับ clipY (ขาที่อยู่ใต้แผงห้อง ไม่ให้โผล่ใต้แผง/แถวเมนูลัด) · จอนอน clipY ต่ำมาก = ไม่ตัด */
+  let clipY = -1e3; const clipPl = new T.Plane(new T.Vector3(0, 1, 0), 1e3);
+  renderer.localClippingEnabled = true; riderMat.clippingPlanes = [clipPl];
   /* แนวฝ่าเท้าในภาพ (สัดส่วนจากขอบล่าง): แถวทึบต่ำสุดในช่วงกลางภาพ 30–72% (ไม่นับปลายหอก/ดาบที่ยื่นข้าง) · เก็บไว้ในเทกซ์เจอร์ */
   function footOf(tex) {
     if (!tex || !tex.image) return 0;
@@ -447,28 +450,44 @@ function create(canvas, opts) {
     const S = (opts.safe && opts.safe(W, Hh, portrait)) || { l: 0, r: W, t: 0, b: Hh };
     ringScale = portrait ? .6 : 1; haloScale = portrait ? .56 : .66;   // จอตั้ง: วงการ์ดแคบลงเทียบตัวไรเดอร์ ไรเดอร์จึงใหญ่ขึ้น (ผู้ใช้ 7 ธ.ค. 69 "ในมือถือ...ขยายไรเดอร์ให้ใหญ่อีก")
     const ss = portrait ? .7 : .88; stage.scale.setScalar(ss); floorY = .1 * ss;   // จอตั้ง: แท่นเท่าวงการ์ด · จอนอนเล็กลงเล็กน้อย (แท่นเคยชนขอบล่างจอ 1920)
-    // ยอดมงกุฎ (ลึก 3 หน่วย ภาพย่อราว .76) · เฟืองใหญ่ข้างล้นจอได้ ไม่นับ · จอตั้งนับแค่หัวไรเดอร์ นาฬิกาหลังล้นขอบบนได้ (เป็นฉากหลัง)
-    /* จอตั้ง 8 ธ.ค. 69 (ผู้ใช้ "ในมือถือซูมตัวละครเข้ามาอีก"): นับแค่ยอดเขาหมวก (ขอบบนภาพไรเดอร์) ไม่เผื่อหัวเพิ่ม
-       · แท่นลอดใต้แผงห้องครึ่งหนึ่ง (ดู S.cut ด้านล่าง) ไรเดอร์จึงใหญ่ขึ้นราว 1.2 เท่า · วงการ์ดหดตามจอ (.5–.6) ให้ปุ่ม ‹ › ห่างขอบจอเกิน 16px */
-    const yt = portrait ? H + .1 : Math.max(H + .25, H * .62 + (halo.position.y + CROWN_TOP * haloScale - H * .62) * .76);
-    const xw = 2.08 * (portrait ? .5 : ringScale);   // ครึ่งความกว้างวงการ์ดทั้งวง (จอ 4:3 ปลายวงเคยแตะขอบแผงซ้าย/ลอดใต้ไอคอนลอย) · จอตั้งนับที่วงเล็กสุด
-    const fh = Math.max(.25, (S.b - S.t) / Hh), fw = portrait ? Math.max(.25, (W - 108) / W) : Math.max(.25, (S.r - S.l) / W);
-    /* ขอบหน้าแท่นอยู่ใกล้กล้อง บนจอจึงต่ำกว่าระดับพื้นที่ z 0 มาก (เคยชนขอบล่างจอ 1920) › ฉายขอบหน้าแท่นลงระนาบ z 0 หาเส้นล่างจริง วนซ้ำให้ลู่เข้า */
-    /* จอนอน: ฉากเดินหน้าเข้ามา ให้แท่นเฟืองที่เท้าลอดใต้แถวเมนูลัดราว 20% ของความสูงแท่นบนจอ (ผู้ใช้ 7 ธ.ค. 69 "ให้เฟืองที่เท้าโดนกรอบด้านล่างทับสัก 20เปอเซน")
-       S.cut = ขอบบนแถวเมนูลัด › ยึดเส้น 20% จากล่างของแท่นไว้ที่เส้นนี้ (ไม่จัดกลาง)
-       จอตั้ง (8 ธ.ค. 69): S.cut = ขอบบนแผงห้อง › แท่นลอดใต้แผง 50% เท้ายังอยู่เหนือแผง */
-    const anch = S.cut != null, cutPx = anch ? S.cut : S.b, fhc = Math.max(.25, (cutPx - S.t) / Hh);
-    const cf = portrait ? .5 : .2, fill = portrait ? .97 : .94;
-    let yb = -.05, yc = -.05, dd = 7.2, ym = 0;
-    for (let k = 0; k < 6; k++) {
-      dd = Math.max(portrait ? 5.5 : 7.2, (yt - yc) / (2 * tanH * fhc * fill), xw / (tanH * camera.aspect * fw * .96));
-      ym = anch ? yc + (cutPx - (S.t + S.b) / 2) * (2 * dd * tanH) / Hh : (yt + yb) / 2;
-      const cy = ym + .3, pr = (y, z) => cy + (y * ss - cy) * dd / (dd - z * ss);   // ฉายจุดของแท่นลงระนาบ z 0
-      yb = Math.min(-.05, pr(-.39, 2.22));   // ขอบล่างวงพื้น (ลดลงไปใต้ชั้นล่าง 7 ธ.ค. 69)
-      yc = anch ? yb + cf * (Math.max(pr(.1, -1.45), pr(0, -1.9), pr(-.1, -2.22)) - yb) : yb;
+    stage.visible = !portrait;   // จอตั้งครึ่งตัว: แท่นอยู่ใต้แผงห้องทั้งหมด ไม่ต้องวาด
+    let dd = 7.2, ym = 0;
+    if (portrait) {
+      /* จอตั้ง "ครึ่งตัว" (ผู้ใช้ 8 ธ.ค. 69 "ในมือถือซูมตัวละครเข้ามาอีก" › "ซูมแบบครึ่งตัวเลยก็ได้นะ"):
+         ขอบบนแผงห้อง (S.cut) อยู่กลางต้นขา (.41H) หรือต่ำลงจนการ์ดหน้าสุดของวงพ้นขอบแผง .1 หน่วย · ยอดภาพไรเดอร์ + .1 ชิดขอบบน S.t
+         วงการ์ดหดตามจอ (.36–.48) ปลายวงห่างขอบจอ 30px · ขาใต้แผงตัดด้วย clipY ต่ำกว่าขอบแผง 30px (ไม่โผล่ใต้แผง/แถวเมนูลัด)
+         ขอบล่างการ์ดหน้าสุด: การ์ดยื่น .26 ขยาย 1.08 วงเอียง pivot.rotation.x (ด้านหน้าต่ำลง) · นาฬิกาหลังย่อให้รัศมีราว 46% ของความกว้างจอ */
+      const cutPx = S.cut != null ? S.cut : S.b, fhc = Math.max(.25, (cutPx - S.t) / Hh), yt = H + .1, RW = R + .13;
+      let yc = H * .41;
+      for (let k = 0; k < 8; k++) {
+        ringScale = Math.max(.36, Math.min(.48, (W / 2 - 30) * 2 * dd * tanH / (Hh * RW)));
+        dd = Math.max(4.2, (yt - yc) / (2 * tanH * fhc * .97), RW * .36 / (tanH * camera.aspect * Math.max(.25, (W - 40) / W)));
+        ym = yc + (cutPx - (S.t + S.b) / 2) * (2 * dd * tanH) / Hh;
+        const cy = ym + .3, rr = (R + .36) * ringScale, tl = pivot.rotation.x;
+        const ry = beltY - .12 - rr * Math.sin(tl) - CH / 2 * 1.08 * ringScale, rz = rr * Math.cos(tl);
+        yc = Math.min(H * .41, cy + (ry - cy) * dd / (dd - rz) - .08);
+      }
+      clipY = yc - 30 * 2 * dd * tanH / Hh;
+      haloScale = Math.max(.3, Math.min(.56, W * .46 / (2.94 * Hh / (2 * dd * tanH) * dd / (dd + 3))));
+    } else {
+      // ยอดมงกุฎ (ลึก 3 หน่วย ภาพย่อราว .76) · เฟืองใหญ่ข้างล้นจอได้ ไม่นับ
+      const yt = Math.max(H + .25, H * .62 + (halo.position.y + CROWN_TOP * haloScale - H * .62) * .76);
+      const xw = 2.08 * ringScale;   // ครึ่งความกว้างวงการ์ดทั้งวง (จอ 4:3 ปลายวงเคยแตะขอบแผงซ้าย/ลอดใต้ไอคอนลอย)
+      const fw = Math.max(.25, (S.r - S.l) / W);
+      /* ขอบหน้าแท่นอยู่ใกล้กล้อง บนจอจึงต่ำกว่าระดับพื้นที่ z 0 มาก (เคยชนขอบล่างจอ 1920) › ฉายขอบหน้าแท่นลงระนาบ z 0 หาเส้นล่างจริง วนซ้ำให้ลู่เข้า */
+      /* จอนอน: ฉากเดินหน้าเข้ามา ให้แท่นเฟืองที่เท้าลอดใต้แถวเมนูลัดราว 20% ของความสูงแท่นบนจอ (ผู้ใช้ 7 ธ.ค. 69 "ให้เฟืองที่เท้าโดนกรอบด้านล่างทับสัก 20เปอเซน")
+         S.cut = ขอบบนแถวเมนูลัด › ยึดเส้น 20% จากล่างของแท่นไว้ที่เส้นนี้ (ไม่จัดกลาง) */
+      const anch = S.cut != null, cutPx = anch ? S.cut : S.b, fhc = Math.max(.25, (cutPx - S.t) / Hh);
+      let yb = -.05, yc = -.05;
+      for (let k = 0; k < 6; k++) {
+        dd = Math.max(7.2, (yt - yc) / (2 * tanH * fhc * .94), xw / (tanH * camera.aspect * fw * .96));
+        ym = anch ? yc + (cutPx - (S.t + S.b) / 2) * (2 * dd * tanH) / Hh : (yt + yb) / 2;
+        const cy = ym + .3, pr = (y, z) => cy + (y * ss - cy) * dd / (dd - z * ss);   // ฉายจุดของแท่นลงระนาบ z 0
+        yb = Math.min(-.05, pr(-.39, 2.22));   // ขอบล่างวงพื้น (ลดลงไปใต้ชั้นล่าง 7 ธ.ค. 69)
+        yc = anch ? yb + .2 * (Math.max(pr(.1, -1.45), pr(0, -1.9), pr(-.1, -2.22)) - yb) : yb;
+      }
+      clipY = -1e3;
     }
-    // จอตั้ง: ปลายวงห่างขอบจอ 54px (ปุ่ม ‹ › เกยปลายวงครึ่งปุ่ม จึงห่างขอบจอราว 18px)
-    if (portrait) ringScale = Math.max(.5, Math.min(.6, (W / 2 - 54) * 2 * dd * tanH / (Hh * 2.08)));
     look.set(0, ym, 0); camBase.set(0, ym + .3, dd);
     offX = W / 2 - (S.l + S.r) / 2; offY = Hh / 2 - (S.t + S.b) / 2; zbSet = -1;
     scene.fog.near = dd + .6; scene.fog.far = dd + 8;   // เฟืองฉากหลังลึก 3 หน่วย จางราว 1 ใน 3
@@ -653,6 +672,7 @@ function create(canvas, opts) {
     // กล้อง: ลอยตามเมาส์เล็กน้อย + ซูมเข้าเข็มขัดตอนเข้าห้อง
     cp.copy(camBase); cp.x += par.x * .7; cp.y -= par.y * .35;
     const zb = ease(zoom);
+    clipPl.constant = -(clipY - zb * 30);   // ซูมเข้าเข็มขัด (เข้าห้อง) เลิกตัดขา
     if (zb !== zbSet) { zbSet = zb; camera.setViewOffset(W, Hh, offX * (1 - zb), offY * (1 - zb), W, Hh); }   // ซูมเข้าเข็มขัด: กลับมากลางจอ
     cp.lerp(new T.Vector3(0, beltY + .25, 3.1), zb);
     camera.position.copy(cp);

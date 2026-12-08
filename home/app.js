@@ -579,7 +579,7 @@ function placeArrows() {
   const L = $('#rarL'), Rb = $('#rarR');
   if (!L || document.hidden || st.room || !eng || !eng.ringEnds) return;
   const e = eng.ringEnds(); if (!e || !isFinite(e.l) || !isFinite(e.y)) return;
-  const w = L.offsetWidth || 56, h = L.offsetHeight || 74, W = innerWidth, cl = x => Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, x));
+  const w = L.offsetWidth || 56, h = L.offsetHeight || 74, W = innerWidth, cl = x => Math.max(w / 2 + 18, Math.min(W - w / 2 - 18, x));   // ห่างขอบจอ 18px (จอตั้งครึ่งตัว ปลายวงชิดขอบจอ 8 ธ.ค. 69)
   const xl = cl(e.l + 4 - w / 2), xr = cl(e.r - 4 + w / 2); let ay = e.y;
   // จอตั้ง: ไอคอนลอยขวา (#hud) ยาวลงมาถึงระดับปลายวง ปุ่ม › จะโดนบัง › เลื่อนปุ่มทั้งคู่ลงมาใต้ไอคอน (ยังอยู่ข้างฉาก ไม่ทับป้ายห้อง)
   const hr = $('#hud') && $('#hud').getBoundingClientRect();
@@ -614,12 +614,21 @@ function bind() {
     const g = ev.target.closest('[data-g]'); if (g) { st.gameGrade = +g.dataset.g; $$('#gg .chip-f').forEach(x => x.classList.toggle('on', x === g)); $('#glist').innerHTML = gameList(st); return; }
     const c = ev.target.closest('[data-c]'); if (c) { st.gameCat = c.dataset.c; $$('#gc .chip-f').forEach(x => x.classList.toggle('on', x === c)); $('#glist').innerHTML = gameList(st); return; }
     const v = ev.target.closest('[data-v]');
-    if (v) {
-      const p = $('#player'); p.hidden = false;
-      p.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.dataset.v)}?autoplay=1&rel=0&playsinline=1" title="เครื่องเล่นวิดีโอ" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
-      p.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    if (v) vidPlay(v);
   });
+  /* คลิปเล่นตรงที่การ์ดนั้นอยู่ (ผู้ใช้ 8 ธ.ค. 69 "แทนที่จะเล่นตำแหน่งของมัน มันดันไปสร้างตัวเล่นด้านบนแทน")
+     การ์ดที่กดกลายเป็นตัวเล่นกว้างเต็มแถวในตำแหน่งเดิม · กดคลิปอื่น การ์ดเดิมกลับเป็นภาพปก (หยุดเสียงทันที) */
+  let vidOn = null;
+  function vidStop() { if (vidOn && vidOn.box.isConnected) vidOn.box.replaceWith(vidOn.btn); vidOn = null; }
+  function vidPlay(v) {
+    vidStop();
+    const box = document.createElement('div');
+    box.className = 'vid vid-on'; box.style.cssText = v.style.cssText;
+    box.innerHTML = `<span class="vid-img"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.dataset.v)}?autoplay=1&rel=0&playsinline=1" title="เครื่องเล่นวิดีโอ" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></span>`
+      + ($('.vid-k', v) ? $('.vid-k', v).outerHTML : '') + ($('.vid-t', v) ? $('.vid-t', v).outerHTML : '');
+    v.replaceWith(box); vidOn = { btn: v, box };
+    requestAnimationFrame(() => box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+  }
   rb.addEventListener('input', ev => { if (ev.target.id === 'gq') { st.gameQ = ev.target.value; $('#glist').innerHTML = gameList(st); } });
   addEventListener('keydown', ev => {
     if ($('#opening') && !$('#opening').hidden) return;

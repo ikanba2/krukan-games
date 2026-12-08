@@ -113,8 +113,7 @@ function rVideo(r) {
   const card = v => `<button type="button" class="vid" data-v="${esc(v.id)}" aria-label="เล่นคลิป ${esc(v.t)}" style="--vc:${esc(v.c || '#ff7a2f')}">
       <span class="vid-img"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt=""><i class="play"></i></span>
       <span class="vid-k">${esc(v.topic || '')}</span><span class="vid-t">${esc(v.t)}</span></button>`;
-  return head(r, 'แตะคลิปเพื่อเล่นในหน้านี้') + `<div class="player" id="player" hidden></div>
-    <h3 class="sub">แนะนำ <small>FEATURED</small></h3><div class="grid grid-vid grid-vid-big">${FEAT.map(card).join('')}</div>
+  return head(r, 'แตะคลิปเพื่อเล่นในหน้านี้') + `<h3 class="sub">แนะนำ <small>FEATURED</small></h3><div class="grid grid-vid grid-vid-big">${FEAT.map(card).join('')}</div>
     <h3 class="sub">คลิปสอน <small>LESSONS</small></h3><div class="grid grid-vid">${K.VIDEOS.map(card).join('')}</div>
     <p class="more"><a class="si si-yt" href="https://www.youtube.com/@krukan-th" target="_blank" rel="noopener noreferrer"><i>${((K.SOC || []).find(s => s.k === 'yt') || {}).svg || ''}</i><span>ดูทุกคลิปบนช่อง YouTube</span></a></p>`;
 }
