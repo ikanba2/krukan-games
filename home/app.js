@@ -132,9 +132,9 @@ function fitLeft() {
   const fr = $('#front'), fe = $('#feat'), stg = $('#feat .ft-stage');
   [fr, fe].forEach(e => { e.style.top = e.style.paddingTop = e.style.paddingBottom = ''; }); fe.style.bottom = ''; fe.classList.remove('th3'); if (stg) stg.style.height = '';
   fitDesc();
-  if (body.classList.contains('portrait') || innerHeight < 560 || fe.hidden || !stg) return;
+  if (body.classList.contains('portrait') || effH() < 560 || fe.hidden || !stg) return;
   const top = fr.getBoundingClientRect().top, rw = $('#row').getBoundingClientRect();
-  const avail = (rw.height ? rw.bottom : innerHeight - 16) - top, total = () => fr.offsetHeight + GAP_L + fe.offsetHeight;
+  const avail = (rw.height ? rw.bottom : effH() - 16) - top, total = () => fr.offsetHeight + GAP_L + fe.offsetHeight;
   fe.classList.add('th3'); if (total() > avail) fe.classList.remove('th3');
   const sw = stg.clientWidth, h0 = stg.clientHeight;
   stg.style.height = Math.max(sw / 2.4, Math.min(sw / 1.45, h0 + avail - total())).toFixed(1) + 'px';
@@ -350,6 +350,7 @@ function route() {
    ประวัติเบราว์เซอร์: #/v/ชื่อ (ในห้อง #/ห้อง/v/ชื่อ) ปุ่มย้อนกลับ/Esc/ปุ่มกลับ = ปิดชั้น กลับที่เดิม */
 const VIEW = K.VIEW || {}, VIEWK = Object.fromEntries(Object.values(VIEW).map(([k, u]) => [k, u]));
 const framed = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
+const effH = () => document.body.clientHeight || innerHeight;   // ความสูงที่ใช้จริง (body ถูกย่อเหลือส่วนที่เห็น ดู fitVisible)
 const viewOf = href => { try { const u = new URL(href, location.href); if (!/(^|\.)krukan\.in\.th$/i.test(u.hostname)) return null; const e = VIEW[decodeURI(u.pathname).replace(/\/+$/, '').toLowerCase()]; return e ? e[0] : null; } catch (e) { return null; } };
 const viewer = $('#viewer');
 function showView(k) {
@@ -646,7 +647,23 @@ function bind() {
   addEventListener('pointerdown', ev => { if (body.classList.contains('feat-open') && !ev.target.closest('#feat, #featBtn')) featOpen(false); }, true);
   addEventListener('popstate', route);
   addEventListener('hashchange', route);
-  const mq = () => body.classList.toggle('portrait', innerWidth / innerHeight < .82);
+  const mq = () => body.classList.toggle('portrait', innerWidth / effH() < .88);   // เกณฑ์ตรงกับ engine.js
+  /* พอดีส่วนที่เห็นจริง (ผู้ใช้ 8 ธ.ค. 69 iPad "มันเห็นแค่นี้แล้วเวลาเลื่อนขึ้นมันก็เด้ง"): Google Sites ตั้งความสูงกรอบฝังเท่าจอตอนแถบเครื่องมือเบราว์เซอร์หุบ
+     กรอบจึงยาวเลยขอบล่างจอที่เห็น แถวเมนูล่างจมหาย และหน้านี้เลื่อนไม่ได้ (เด้งกลับ)
+     › IntersectionObserver บอกได้ว่ากรอบนี้เห็นถึงตรงไหน (ใช้ได้แม้อยู่ในกรอบต่างโดเมน) ถ้าล่างจมเกิน 6px ย่อ body ให้สูงเท่าส่วนที่เห็น
+       body.vfit มี transform ทุกชิ้นที่ position:fixed จึงยึด body แทนกรอบ ฉาก 3D ก็ย่อตาม (ResizeObserver ของ canvas)
+       ไม่ย่อถ้าเห็นน้อยกว่า 55% (เช่น ผู้ใช้เลื่อนหน้า Sites ลงไปเอง) · แถบเครื่องมือหุบ/กาง IO แจ้งใหม่แล้วปรับตาม */
+  (function fitVisible() {
+    if (!framed || !('IntersectionObserver' in window)) return;
+    let cur = 0;
+    const apply = vb => {
+      const H = innerHeight, h = vb > H * .55 && vb < H - 6 ? Math.round(vb) : 0;
+      if (Math.abs(h - cur) < 3) return;
+      cur = h; body.style.height = h ? h + 'px' : ''; body.classList.toggle('vfit', !!h);
+      dispatchEvent(new Event('resize'));
+    };
+    new IntersectionObserver(es => apply(es[es.length - 1].intersectionRect.bottom), { threshold: Array.from({ length: 201 }, (_, i) => i / 200) }).observe(document.documentElement);
+  })();
   // แผงต่าง ๆ เลื่อนตำแหน่งแบบมี transition หลังเปลี่ยนขนาดจอ › วัดกรอบว่างของฉาก 3D ใหม่หลังแผงหยุดนิ่ง
   addEventListener('resize', () => { mq(); fitOvf(); fitTitle(); fitLeft(); if (st.room) balSoon(); clearTimeout(relT); relT = setTimeout(() => eng && eng.relayout && eng.relayout(), 480); }); mq(); setTimeout(fitOvf, 300);
   new MutationObserver(balSoon).observe($('.rm-body'), { childList: true, subtree: true });

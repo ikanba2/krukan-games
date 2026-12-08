@@ -77,7 +77,7 @@ function create(root, opts) {
      เนื้อหาสูง 1.32h (ยอดมงกุฎเกินหัวราว .24h ใต้เท้า .08h ที่เงา) กว้าง 2(รัศมีวง + ครึ่งการ์ด) · เฟืองใหญ่ข้างล้นจอได้ ไม่นับ */
   let fitT = 0;
   function fit() {
-    const W = innerWidth, Hh = innerHeight, pt = W / Hh < .82;
+    const W = innerWidth, Hh = document.body.clientHeight || innerHeight, pt = W / Hh < .88;   // ความสูงจริงของ body (ย่อเมื่อกรอบ Sites สูงเกินจอ) · เกณฑ์ตรงกับ engine.js
     const S = (opts.safe && opts.safe(W, Hh, pt)) || { l: 0, r: W, t: 0, b: Hh };
     const lr = pt ? .37 : .6;   // รัศมีวงการ์ดเทียบความสูงไรเดอร์ เท่าฉาก 3D
     const ch = pt ? 1.14 : 1.32;   // จอตั้ง: นับแค่หัวไรเดอร์ นาฬิกาหลังล้นขอบบนได้ ไรเดอร์จึงใหญ่ขึ้น (ผู้ใช้ 7 ธ.ค. 69)
@@ -129,7 +129,7 @@ function create(root, opts) {
   // ปลายวงการ์ดซ้าย/ขวาบนจอ (วงอยู่ 40% จากหัวของกล่องไรเดอร์) ใช้วางปุ่มหมุน ‹ ›
   function ringEnds() {
     const cs = root.style, h = parseFloat(cs.getPropertyValue('--sh')), lr = parseFloat(cs.getPropertyValue('--lr')), sx = parseFloat(cs.getPropertyValue('--sx')), sb = parseFloat(cs.getPropertyValue('--sb'));
-    return h ? { l: sx - lr, r: sx + lr, y: innerHeight - sb - h * .6 } : null;
+    return h ? { l: sx - lr, r: sx + lr, y: (document.body.clientHeight || innerHeight) - sb - h * .6 } : null;
   }
   function headPos() { const r = img.getBoundingClientRect(); return { x: r.left + r.width * .68, y: r.top + r.height * .1 }; }
 
@@ -152,7 +152,7 @@ function create(root, opts) {
 
   return {
     setRooms, setFront, stepBy, setForm, enter, leave, intro, headPos, ringEnds, measureFps() {}, relayout: fit,
-    get front() { return front; }, get locked() { return locked; }, set locked(v) { locked = v; }, get portrait() { return innerWidth / innerHeight < .82; },
+    get front() { return front; }, get locked() { return locked; }, set locked(v) { locked = v; }, get portrait() { return innerWidth / (document.body.clientHeight || innerHeight) < .88; },
     dispose() { alive = false; clearInterval(handT); ro.disconnect(); root.hidden = true; spin.innerHTML = ''; img.removeAttribute('src'); }
   };
 }

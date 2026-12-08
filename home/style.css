@@ -806,3 +806,5 @@ body:not(.boot) #ld { opacity: 0; visibility: hidden; pointer-events: none; }
 .vid-on:hover { transform: none; }
 .vid-on .vid-img { background: #000; }
 .vid-on .vid-img iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+/* กรอบ Sites สูงเกินส่วนที่เห็น (iPad) › app.js fitVisible ย่อ body เหลือส่วนที่เห็น ทุกชิ้น fixed ยึด body (8 ธ.ค. 69) */
+body.vfit { position: relative; transform: translateZ(0); }

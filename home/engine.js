@@ -445,7 +445,7 @@ function create(canvas, opts) {
   function layout() {
     W = canvas.clientWidth || window.innerWidth; Hh = canvas.clientHeight || window.innerHeight;
     renderer.setSize(W, Hh, false); camera.aspect = W / Hh;
-    portrait = W / Hh < .82;
+    portrait = W / Hh < .88;   // 8 ธ.ค. 69 เดิม .82: iPad แนวตั้งหลังย่อให้พอดีส่วนที่เห็น (820×990 = .83) ต้องยังเป็นจอตั้ง · ต้องตรงกับ app.js mq() และ lite.js
     const tanH = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
     const S = (opts.safe && opts.safe(W, Hh, portrait)) || { l: 0, r: W, t: 0, b: Hh };
     ringScale = portrait ? .6 : 1; haloScale = portrait ? .56 : .66;   // จอตั้ง: วงการ์ดแคบลงเทียบตัวไรเดอร์ ไรเดอร์จึงใหญ่ขึ้น (ผู้ใช้ 7 ธ.ค. 69 "ในมือถือ...ขยายไรเดอร์ให้ใหญ่อีก")
