@@ -686,18 +686,23 @@ const Mats = (() => {
       uRimAmt: { value: opts.rimAmt != null ? opts.rimAmt : 0.4 },
       uGlitch: { value: opts.glitch || 0 },
       uHit: { value: 0 },
-      uFade: { value: 1 }
+      uFade: { value: 1 },
+      uPuff: { value: opts.puff || 0 },
+      uBack: { value: opts.back || 0 }
     };
     mat.userData.u = u;
     if (opts.finish === 'holo' || opts.finish === 'crystal' || opts.glitch) { mat.transparent = true; mat.depthWrite = true; }
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, u);
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vArW; uniform float uTime; uniform float uGlitch;')
+        .replace('#include <common>', '#include <common>\nvarying vec3 vArW; uniform float uTime; uniform float uGlitch; uniform float uPuff; uniform float uBack;')
         .replace('#include <skinning_vertex>', `#include <skinning_vertex>
+          if (uPuff > 0.0) transformed += normalize(objectNormal) * uPuff; // ผมข้ามร่าง: พองออกเล็กน้อยกันหัวทะลุ
           if (uGlitch > 0.0) { float band = step(0.93, fract(sin(floor(transformed.y * 9.0 + uTime * 13.0) * 91.7) * 4375.5));
             transformed.x += band * 0.12 * uGlitch * sin(uTime * 60.0); }`)
-        .replace('#include <project_vertex>', '#include <project_vertex>\nvArW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+        .replace('#include <project_vertex>', `#include <project_vertex>
+vArW = (modelMatrix * vec4(transformed, 1.0)).xyz;
+          if (uBack > 0.0) { vec4 mvB = mvPosition; mvB.xyz += normalize(mvB.xyz) * uBack; vec4 cB = projectionMatrix * mvB; gl_Position.z = cB.z / cB.w * gl_Position.w; } // ผิวใต้ชุดข้ามร่าง: ถอยความลึกกันผิวทะลุผ้า`);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vArW; uniform float uTime; uniform vec3 uDye; uniform float uDyeOn; uniform float uFin; uniform vec3 uRim; uniform float uRimAmt; uniform float uGlitch; uniform float uHit; uniform float uFade;' + GLSL_HSV)
         .replace('#include <map_fragment>', `#include <map_fragment>
@@ -737,14 +742,16 @@ const Mats = (() => {
   };
 
   /* เส้นขอบการ์ตูน: วาดด้านหลังของโมเดลที่ดันออกตามแนวตั้งฉากเล็กน้อย */
-  M.outline = function (width, color) {
+  M.outline = function (width, color, back) {
     const mat = new THREE.MeshBasicMaterial({ color: color || 0x0a0a1a, side: THREE.BackSide });
-    const u = { uOut: { value: width }, uFade: { value: 1 } };
+    const u = { uOut: { value: width }, uFade: { value: 1 }, uBack: { value: back || 0 } };
     mat.userData.u = u;
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, u);
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nuniform float uOut;')
+        .replace('#include <common>', '#include <common>\nuniform float uOut; uniform float uBack;')
+        .replace('#include <project_vertex>', `#include <project_vertex>
+          if (uBack > 0.0) { vec4 mvB = mvPosition; mvB.xyz += normalize(mvB.xyz) * uBack; vec4 cB = projectionMatrix * mvB; gl_Position.z = cB.z / cB.w * gl_Position.w; } // ผิวใต้ชุดข้ามร่าง: ถอยความลึกกันผิวทะลุผ้า`)
         .replace('#include <skinning_vertex>', `#include <skinning_vertex>
           #ifdef USE_SKINNING
             transformed += normalize(objectNormal) * uOut;
@@ -936,6 +943,9 @@ const Models = (() => {
   }
   Mo.clips = () => clips;
 
+  const SKIN_BACK = 0.035; // ใส่เสื้อ/ท่อนล่างของร่างอื่น: ผิวตัวถอยความลึก 3.5 ซม. กันผิวทะลุผ้า (เช่นร่างรูบินใส่เสื้อชิบุ)
+  const HAIR_PUFF = 0.007; // ผมของร่างอื่น: พองออก 7 มม. กันหัวของร่างที่ใหญ่กว่าทะลุ
+
   /* ---------- ประกอบฮีโร่ ---------- */
   function normLook(l) {
     l = JSON.parse(JSON.stringify(l || {}));
@@ -994,12 +1004,15 @@ const Models = (() => {
     const addPart = (src, srcChar, slot) => {
       const mn = src.material.name || '';
       const dye = slot && look.dye && look.dye[slot] ? dyeHex(look.dye[slot]) : '';
+      const isBack = /HairBack/.test(mn);
+      const back = slot === 'body' && (look.top !== look.base || (look.bottom !== 'none' && look.bottom !== look.base)) ? SKIN_BACK : 0;
+      const puff = slot === 'hair' && !isBack && srcChar !== B ? HAIR_PUFF : 0;
       const isFace = slot === 'face';
       const fin = (slot === 'top' || slot === 'bottom' || slot === 'shoes' || slot === 'acc') ? look.finish : 'matte';
       const mt = srcChar.mt[mn] || {};
       const mat = Mats.hero(src.material.map, {
         dye, dyeOn: !!dye, finish: fin, glitch: opts.glitch, rim: opts.rim, rimAmt: isFace ? 0.12 : 0.3,
-        base: src.material.color, shade: mt.shade, src: src.material, face: isFace
+        base: src.material.color, shade: mt.shade, src: src.material, face: isFace, puff, back
       });
       const sk = src.skeleton;
       const sb = sk.bones.map(b => ensureBone(b));
@@ -1015,7 +1028,7 @@ const Models = (() => {
       // เส้นขอบการ์ตูนเฉพาะผิว/ผ้า/ผม (ไม่ใส่ตา ขนตา คิ้ว)
       const outlineOk = opts.outline !== false && !/_EYE|Eyeline|Eyelash|Brow|Mouth|EyeExtra/.test(mn) && !mat.transparent;
       if (outlineOk) {
-        const om = Mats.outline(opts.outlineW || (slot === 'hair' ? 0.0045 : 0.0032), opts.outlineC);
+        const om = Mats.outline((opts.outlineW || (slot === 'hair' ? 0.0045 : 0.0032)) + puff, opts.outlineC, back);
         const o = new THREE.SkinnedMesh(src.geometry, om);
         o.bind(m.skeleton, m.bindMatrix);
         o.position.copy(m.position); o.quaternion.copy(m.quaternion); o.scale.copy(m.scale);
@@ -3919,9 +3932,9 @@ const Battle = (() => {
      steady = โดนตีเบาจนสะดุ้งแล้ว ไม่สะดุ้งจากการตีเบาซ้ำอีกกี่วินาที (กันสายยิงโดนรัวจนขยับไม่ได้) · aiChain = บอทตีต่อเนื่องเพิ่มอีกกี่ครั้งต่อชุด
      ค่าชุดนี้จูนด้วยบอทดวลกัน 320 เกม (8 ธ.ค. 69) อาวุธเริ่มต้นทุกสายชนะ 44 ถึง 62% */
   const CLASS = {
-    blade: { th: 'นักดาบโล่', hp: 1.23, move: 4.5, projPoise: true, projDef: 0.26, freeHand: 1.24, trait: 'ถึกที่สุด ตีช้าแต่หนัก ไม่สะดุ้งจากลูกธนูและลูกเวทธรรมดา กระสุนเจ็บน้อยลง 26% · ถือโล่แล้วเดินป้องกันฝ่ากระสุนได้ · มือรองว่างตีแรงขึ้น 24% · มีสกิลพุ่งเข้าหาเป้า 1 สกิล ที่เหลือเป็นสกิลตีหมู่และป้องกัน' },
-    dual: { th: 'นักดาบคู่', hp: 1.0, move: 5.4, projPoise: true, projDef: 0.15, aiChain: [1, 2], dodgeCd: 0.5, evade: 0.15, rangeAdd: 0.25, crit: 0.25, cancel: true, trait: 'ตีรัวที่สุด คริติคอล 25% เดินเร็วที่สุด กลิ้งหลบตัดท่าโจมตีได้ทุกจังหวะ เบี่ยงตัวหลบเอง 15% หลบแล้วตีสวนแรงขึ้น 50% · สกิลเป็นท่าพุ่งฟันหลายท่า แต่เลือดน้อยกว่าสายดาบอื่น' },
-    great: { th: 'นักรบอาวุธหนัก', hp: 1.28, move: 4.4, projPoise: true, projDef: 0.15, atkArmor: true, trait: 'ตีช้าที่สุดแต่แรงที่สุดต่อครั้ง เลือดมาก ไม่สะดุ้งจากลูกธนูและลูกเวทธรรมดา กระสุนเจ็บน้อยลง 15% ง้างท่าหนักอยู่ไม่สะดุ้ง · สกิลกวาดเป็นวงกว้างและฟื้นเลือดเองได้' },
+    blade: { th: 'นักดาบโล่', hp: 1.23, move: 4.5, rangeAdd: 0.5, passBlock: 0.22, projPoise: true, projDef: 0.26, freeHand: 1.24, trait: 'ถึกที่สุด ตีช้าแต่หนัก ไม่สะดุ้งจากลูกธนูและลูกเวทธรรมดา กระสุนเจ็บน้อยลง 26% · ถือโล่แล้วโล่กันให้เอง 22% ของการโจมตีจากด้านหน้า (ขึ้น BLOCK เจ็บเหลือ 1 ใน 4 ไม่สะดุ้ง) และเดินป้องกันฝ่ากระสุนได้ · มือรองว่างตีแรงขึ้น 24% · มีสกิลพุ่งเข้าหาเป้า 1 สกิล ที่เหลือเป็นสกิลตีหมู่และป้องกัน' },
+    dual: { th: 'นักดาบคู่', hp: 1.0, move: 5.4, projPoise: true, projDef: 0.15, aiChain: [1, 2], dodgeCd: 0.5, evade: 0.2, rangeAdd: 0.6, crit: 0.25, cancel: true, trait: 'ตีรัวที่สุด คริติคอล 25% เดินเร็วที่สุด กลิ้งหลบตัดท่าโจมตีได้ทุกจังหวะ เบี่ยงตัวหลบเอง 20% (ขึ้น MISS) หลบแล้วตีสวนแรงขึ้น 50% · สกิลเป็นท่าพุ่งฟันหลายท่า แต่เลือดน้อยกว่าสายดาบอื่น' },
+    great: { th: 'นักรบอาวุธหนัก', hp: 1.36, move: 4.4, rangeAdd: 0.5, projPoise: true, projDef: 0.15, atkArmor: true, trait: 'ตีช้าที่สุดแต่แรงที่สุดต่อครั้ง เลือดมาก ไม่สะดุ้งจากลูกธนูและลูกเวทธรรมดา กระสุนเจ็บน้อยลง 15% ง้างท่าหนักอยู่ไม่สะดุ้ง · สกิลกวาดเป็นวงกว้างและฟื้นเลือดเองได้' },
     ranged: { th: 'พลธนู', hp: 0.95, move: 4.7, projDef: 0, walk: 0.6, crit: 0.25, steady: 1.1, aiChain: [2, 4], trait: 'สายตีธรรมดา ยิงรัว คริติคอล 25% เดินไปยิงไปได้ ระยะยิงไกล · สกิลยิงทีละหลายดอก มีลูกธนูตรึงให้เป้าหยุด และกระโดดถอยหนี · โดนตีแล้วตั้งหลักไว ไม่สะดุ้งซ้ำติดกัน แต่เลือดน้อย' },
     magic: { th: 'จอมเวท', hp: 0.9, move: 4.3, projDef: 0, walk: 0.35, steady: 1.1, trait: 'ตีธรรมดาช้าแต่หนัก สกิลแรงที่สุดและโดนเป็นวงกว้าง ลูกเวทเลี้ยวตามเป้าได้ · มีสกิลคูลดาวน์สั้นไว้ใช้เรื่อย ๆ มีแช่แข็ง และวาร์ปหนี · โดนตีแล้วตั้งหลักไว ไม่สะดุ้งซ้ำติดกัน แต่เลือดน้อย' }
   };
@@ -4168,7 +4181,8 @@ const Battle = (() => {
     if (dst.iframe > 0 && !o.dot) { if (dst.isPlayer || src.isPlayer) Vfx.num(at, 'หลบได้!', 'info'); return 0; }
     // คู่มีด: เบี่ยงตัวหลบเองตามโอกาส (ไม่หลบตอนโดนมึน/แช่แข็ง)
     if (dst.cls && dst.cls.evade && !o.reflected && !o.dot && dst.state !== 'hit' && Math.random() < dst.cls.evade) {
-      if (dst.isPlayer || src.isPlayer) Vfx.num(at, 'หลบได้!', 'info');
+      if (dst.isPlayer || src.isPlayer ) { Vfx.num(at, 'MISS', 'miss'); Sfx.play('dodge', { at }); }
+      if (dst.cls.dodgeCd) dst.buffs.counter = Math.max(dst.buffs.counter || 0, 1.3); // หลบเองก็ได้ตีสวน
       tmp.subVectors(dst.pos, src.pos).setY(0); dst.kb.add(V().set(tmp.z, 0, -tmp.x).normalize().multiplyScalar(Math.random() < 0.5 ? 3 : -3));
       return 0;
     }
@@ -4185,7 +4199,12 @@ const Battle = (() => {
     if (dst.buffs.guard > 0) dmg *= 0.6;                                       // ระหว่างพุ่งทะลวง
     if (dst.takeMul) dmg *= dst.takeMul(o, src);                              // บอสล่า: ล้มอยู่โดนแรงขึ้น
     if (o.fromAtk && src.buffs.counter > 0) { dmg *= 1.5; src.buffs.counter = 0; if (src.isPlayer || dst.isPlayer) Vfx.num(chest(dst).add(UP), 'สวนกลับ!', 'info'); }
-    let blocked = false;
+    let blocked = false, auto = false;
+    // โล่กันเอง: ถือโล่อยู่ ไม่ได้มึน/ล้ม/กำลังออกท่า และโดนจากด้านหน้า มีโอกาสกันให้เองโดยไม่ต้องกดป้องกัน (ท่าหนักกันได้ครึ่งโอกาส)
+    if (dst.shield && dst.cls && dst.cls.passBlock && !o.dot && !o.reflected && dst.state !== 'block' && dst.state !== 'hit' && dst.state !== 'stun' && dst.state !== 'down' && dst.state !== 'dead') {
+      tmp.subVectors(src.pos, dst.pos).setY(0).normalize();
+      if (tmp.dot(fwd(dst, tmp2)) > 0 && Math.random() < dst.cls.passBlock * (o.heavy ? 0.5 : 1)) { dmg *= o.heavy ? 0.45 : 0.25; blocked = auto = true; }
+    }
     if (dst.state === 'block' && !o.dot) {
       tmp.subVectors(src.pos, dst.pos).setY(0).normalize();
       if (tmp.dot(fwd(dst, tmp2)) > -0.2) {
@@ -4205,6 +4224,7 @@ const Battle = (() => {
     dst.flash = 1;
     const cls = crit ? 'crit' : (dst.isPlayer ? 'me' : '');
     Vfx.num(at, (blocked ? '🛡 ' : '') + dmg, cls);
+    if (auto && (dst.isPlayer || src.isPlayer)) { Vfx.num(chest(dst).add(UP), 'BLOCK', 'blk'); if (dst.state === 'idle' || dst.state === 'move') { dst.hero.upper('Idle_Shield_Loop', { loop: true, speed: 1.4, fade: 0.05 }); later(0.38, () => { if (dst.alive && dst.state !== 'block') dst.hero.upperOff(0.15); }); } }
     Vfx.burst(at, { n: crit ? 30 : 16, color: blocked ? '#ffd34f' : src.color, color2: '#ffffff', speed: crit ? 7 : 5, size: 0.24 });
     if (src.isPlayer || dst.isPlayer) { Sfx.play(blocked ? 'block' : 'hit', { at, crit, heavy: o.heavy, style: src.style, proj: o.proj, big: !!dst.boss, shield: dst.shield }); Engine.hitstop(crit || o.heavy ? 0.09 : 0.045); S.shake = Math.max(S.shake, crit || o.heavy ? 0.22 : 0.1); if (crit) Engine.kick(0.012); }
     if (dst.isPlayer && dmg > dst.maxHp * 0.06) Engine.flash('#ff2e63', 0.18);

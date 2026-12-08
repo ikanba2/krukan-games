@@ -821,3 +821,7 @@ body.rot-gate #fsbtn { display: none; }
   body.has-fs .scr .panel > .close-x { right: 56px; }
 }
 @media (max-height: 560px) and (orientation: landscape) { .h-sub.tip { flex: none; min-height: 1.35em; } }
+
+/* ป้ายโล่กันเอง / เบี่ยงตัวหลบ (8 ธ.ค. 69) */
+.dmg.blk { font-size: 24px; letter-spacing: .06em; color: #ffe27a; text-shadow: 0 2px 0 #4a2a00, 0 0 14px rgba(255, 211, 79, .85); }
+.dmg.miss { font-size: 24px; letter-spacing: .06em; color: #c9f4ff; text-shadow: 0 2px 0 #06324a, 0 0 14px rgba(90, 220, 255, .85); }
