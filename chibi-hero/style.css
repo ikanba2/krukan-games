@@ -778,3 +778,289 @@ body.rot-gate #fsbtn { display: none; }
 .set-card.lock img, .item.lock .pt.part { filter: grayscale(.7) opacity(.75); }
 .item .pr .need { font-weight: 900; color: #b0562a; }
 .item .pt.part { width: 100%; aspect-ratio: 1; object-fit: contain; background: linear-gradient(160deg, #eef5ff, #dfeafa); }
+
+
+/* =====================================================================
+   CHIBI HERO · หน้าตาชุด "สติกเกอร์ป๊อป" (8 ธ.ค. 69 ผู้ใช้สั่งเปลี่ยนรูปแบบ UI ใหม่ทั้งหมด)
+   ภาษารูปทรงเดียวทั้งเกม: แผ่นกระดาษครีมมุมมน ปุ่มนูนมีฐานสีเข้มด้านล่าง ไอคอนในวงกลมสี
+   ไม่มีแผ่นเฉียง ไม่มีตัวเอียง ไม่มีเส้นขอบหนา ใช้เงาฐานแทนขอบ
+   ไฟล์นี้ต่อท้าย style.css ตอน build (build.py) จึงชนะกฎเดิมทุกข้อ
+   ===================================================================== */
+:root {
+  --cut: none; --cut-s: none;
+  --ink: #2a2f52; --dim: #6a7194; --cy: #1b9fe0; --pk: #ff5287; --yl: #e89b00; --vi: #8a63f5; --gn: #17a868; --rd: #ef4460;
+  --paper: #fffdf6; --lip: rgba(42, 47, 82, .17);
+  --panel: #fffdf6; --soft: rgba(42, 47, 82, .06); --soft2: rgba(42, 47, 82, .11);
+  --r: 24px; --r-s: 14px;
+  --sh: 0 5px 0 var(--lip), 0 14px 30px rgba(42, 47, 82, .16);
+  --sh-s: 0 3px 0 var(--lip);
+}
+#ui *, #boot *, #rotgate *, #fx-layer * { font-style: normal !important; }
+html, body { background: #bfe4ff; color: var(--ink); }
+
+/* ---------- รูปทรงพื้นฐาน: มุมมนทุกชิ้น ---------- */
+.panel, .cr-head, .qrun, #rotgate .rg-in { border-radius: var(--r); }
+.set-card, .item, .skill-card, .opts button, .res .rows div, .rk, .opp, .wsw, .gfx-opts button, .toast, .inp, .pdpa, .acc-sec summary, .temp-pw,
+.two-h, .ars-forge, .ars-cls, .ars-wsk, .hcard, .pt, .item .wi, .item .sw, .keys-hint, .fd, .rb-join, .qr-o div, .surge pre, .num-grid button, .hcard img, .skill-card .si { border-radius: var(--r-s); }
+.chip, .tabs button, .pick-row button, .ward-tabs button, .seg button, .sk-tag, .league, .live, .tag, .hrank, .lkv, .kkey, .auto-btn, .crys-hint, .hcard .st .rk { border-radius: 999px; clip-path: none; }
+.icon-btn, #fsbtn, .close-x, .dy { border-radius: 50%; }
+.bar, .hp, .ult, .boot-bar, .raidboard .rb-hp, .surge .tbar { clip-path: none; border-radius: 999px; overflow: hidden; }
+.pty-mem, .pty-mon, .pty-mon img, .pty-pvp, .pty-ar, .pty-hud .pm { border-radius: var(--r-s) !important; }
+.pty-tab, .pty-tag, .pty-hud .kf, .pty-hud .pm em, .pty-mon.on::after { border-radius: 999px !important; }
+.pty-hud .bar { clip-path: none !important; border-radius: 999px; overflow: hidden; }
+.pty-sec { transform: none !important; }
+.pty-go { background: linear-gradient(rgba(255, 253, 246, 0), #fffdf6 10px) !important; box-shadow: 0 14px 0 #fffdf6 !important; }
+.pty-tab.on, .pty-ar.on { box-shadow: var(--sh-s) !important; }
+.pty-code b { text-shadow: none !important; }
+
+/* ---------- แผ่นกระดาษ + หัวข้อ ---------- */
+.panel { background: var(--paper); box-shadow: var(--sh); padding: 18px 20px; }
+.panel::before { display: none; }
+.h-title { transform: none; width: fit-content; max-width: 100%; font-size: 25px; letter-spacing: 0; padding: 0 6px; margin: 0 0 6px -6px; background: linear-gradient(transparent 58%, #ffe27a 58%, #ffe27a 92%, transparent 92%); }
+.h-sub { color: var(--dim); }
+.scr.dim { background: rgba(255, 246, 222, .42); }
+@media (min-width: 901px) { .scr.dim:has(.login) { background: linear-gradient(90deg, rgba(255, 246, 222, .7) 0%, rgba(255, 246, 222, .25) 48%, transparent 72%); } }
+.loading { background: rgba(255, 250, 236, .55); }
+.toast { background: var(--paper); color: var(--ink); box-shadow: var(--sh); border-radius: 999px; padding: 12px 24px; font-weight: 700; }
+.toast.bad { background: #ffe3e7; color: #a11a33; box-shadow: var(--sh); }
+
+/* ---------- ปุ่มนูน ---------- */
+.btn { clip-path: none; border-radius: 999px; min-height: 48px; padding: 0 24px; color: #fff; letter-spacing: 0; background: #2fb0f5; box-shadow: 0 4px 0 #1783c4, 0 9px 16px rgba(23, 131, 196, .25); text-shadow: 0 1px 0 rgba(0, 40, 80, .22); transition: transform .1s, box-shadow .1s, filter .1s; }
+.btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #1783c4; }
+.btn.pk { background: #ff5d8f; color: #fff; box-shadow: 0 4px 0 #d6336a, 0 9px 16px rgba(214, 51, 106, .25); }
+.btn.pk:active { box-shadow: 0 1px 0 #d6336a; }
+.btn.yl { background: #ffc934; color: #4a3200; text-shadow: none; box-shadow: 0 4px 0 #d99a00, 0 9px 16px rgba(217, 154, 0, .25); }
+.btn.yl:active { box-shadow: 0 1px 0 #d99a00; }
+.btn.gh { background: #fff; color: var(--ink); text-shadow: none; box-shadow: 0 4px 0 var(--lip), 0 0 0 1px rgba(42, 47, 82, .06); }
+.btn.gh:active { box-shadow: 0 1px 0 var(--lip); }
+.btn.danger { background: #f25a72; color: #fff; box-shadow: 0 4px 0 #c22f49; }
+.btn.sm { min-height: 38px; padding: 0 16px; font-size: 15px; }
+.btn[disabled] { filter: grayscale(.9); opacity: .55; }
+.icon-btn, #fsbtn { background: var(--paper); color: var(--ink); box-shadow: var(--sh-s), 0 8px 16px rgba(42, 47, 82, .12); transition: transform .1s; }
+.icon-btn:hover, #fsbtn:hover { color: var(--cy); transform: translateY(-1px); }
+.icon-btn:active, #fsbtn:active { transform: translateY(2px); }
+.close-x { background: #ffe3e7; color: #c22f49; font-weight: 900; box-shadow: 0 3px 0 rgba(194, 47, 73, .25); }
+.chip { background: var(--paper); box-shadow: var(--sh-s); padding: 5px 14px; }
+.tp { color: #d18a00; }
+
+/* ---------- แท็บ ตัวเลือก ช่องกรอก ---------- */
+.tabs button, .ward-tabs button, .seg button, .pick-row button, .num-grid button { background: #f1ede0; color: var(--dim); box-shadow: none; transition: transform .1s; }
+.tabs button.on, .ward-tabs button.on, .pick-row button.on, .seg button.on { background: #2fb0f5; color: #fff; box-shadow: 0 3px 0 #1783c4; }
+.num-grid button.on { background: #ff5d8f; color: #fff; box-shadow: 0 3px 0 #d6336a; }
+.inp { background: #fff; color: var(--ink); box-shadow: inset 0 2px 0 rgba(42, 47, 82, .08), 0 0 0 2px #e6e0cf; }
+.inp:focus { box-shadow: inset 0 2px 0 rgba(42, 47, 82, .08), 0 0 0 3px #7fd0fa; }
+.pdpa, .two-h, .temp-pw, .acc-sec summary { background: #f4f0e3; }
+.lg-logo { transform: none; }
+.lg-logo span { color: #ff5d8f; text-shadow: none; -webkit-text-stroke: 8px #fff; paint-order: stroke fill; filter: drop-shadow(0 3px 0 rgba(42, 47, 82, .2)); }
+.lg-logo b { background: none; color: #ffb400; -webkit-text-stroke: 8px #fff; paint-order: stroke fill; filter: drop-shadow(0 3px 0 rgba(42, 47, 82, .2)); }
+
+/* ---------- บูต ---------- */
+#boot { background: linear-gradient(180deg, #7cc8ff 0%, #c9ecff 55%, #fff4d6 100%); }
+.boot-logo { transform: none; letter-spacing: .02em; }
+.boot-logo .bl-a { color: #ff5d8f; text-shadow: none; -webkit-text-stroke: 12px #fff; paint-order: stroke fill; filter: drop-shadow(0 5px 0 rgba(42, 47, 82, .22)); }
+.boot-logo .bl-b { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #ffb400; -webkit-text-stroke: 12px #fff; paint-order: stroke fill; filter: drop-shadow(0 5px 0 rgba(42, 47, 82, .22)); }
+.boot-sub { display: inline-block; padding: 4px 18px; border-radius: 999px; background: var(--paper); color: var(--ink); box-shadow: var(--sh-s); font-weight: 700; }
+.boot-bar { height: 14px; background: rgba(255, 255, 255, .7); box-shadow: 0 3px 0 var(--lip); }
+.boot-bar i { background: linear-gradient(180deg, #ffd95e, #ffb400); box-shadow: none; border-radius: 999px; }
+.boot-msg { color: var(--ink); font-weight: 700; }
+.spin { border-width: 5px; border-color: rgba(42, 47, 82, .12); border-top-color: #ff5d8f; }
+
+/* ---------- หน้าหลัก: การ์ดโปรไฟล์ รางซ้าย แถบโหมดด้านล่าง แผงการเรียนขวา ---------- */
+.prof { background: var(--paper); border-radius: 44px; padding: 8px 24px 8px 10px; box-shadow: var(--sh); }
+.lvl-ring { background: #fff3c4; border-radius: 50%; }
+.league { color: #3a2a00; }
+.subj { background: var(--paper); border-radius: var(--r); box-shadow: var(--sh); }
+.subj h4 { font-size: 16px; letter-spacing: 0; }
+.bar { height: 10px; background: #ece7d8; }
+.bar i { box-shadow: none; border-radius: 999px; }
+.sk-tag { background: #f1ede0; padding: 2px 10px; font-weight: 700; }
+.sk-tag.on { background: #ffd95e !important; color: #4a3200; }
+
+.mbtn.kt, .mbtn.kr { flex: none; max-width: none; min-height: 0; text-align: center; color: var(--ink); background: var(--paper); clip-path: none; box-shadow: var(--sh); transition: transform .12s, box-shadow .12s; filter: none; }
+.mbtn.kt:hover, .mbtn.kr:hover { transform: translateY(-4px); filter: none; }
+.mbtn.kt:active, .mbtn.kr:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--lip); }
+.mbtn.kt .ic, .mbtn.kr .ic { display: grid; place-items: center; flex: none; border-radius: 50%; color: #fff; background: var(--c, #2fb0f5); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .14); }
+.mbtn.kt .ic svg, .mbtn.kr .ic svg { width: 58%; height: 58%; }
+.mbtn.kt b, .mbtn.kr b { font-weight: 800; letter-spacing: 0; }
+.mbtn[data-a=duel] { --c: #ff5d8f; } .mbtn[data-a=team2] { --c: #2fb0f5; } .mbtn[data-a=team3] { --c: #8a63f5; } .mbtn[data-a=raid] { --c: #ef4460; }
+.mbtn[data-a=hunt] { --c: #ff8a2e; } .mbtn[data-a=party] { --c: #17b877; } .mbtn[data-a=swarm] { --c: #a45cf0; } .mbtn[data-a=quizrun] { --c: #f2a900; }
+.mbtn[data-a=train] { --c: #3fbf6a; } .mbtn[data-a=arms] { --c: #7b6cf6; } .mbtn[data-a=ward] { --c: #ff6fa5; } .mbtn[data-a=char] { --c: #22b5c8; } .mbtn[data-a=ranks] { --c: #f2a900; }
+
+.kdock { position: fixed; left: 50%; bottom: calc(14px + var(--safe-b)); transform: translateX(-50%); display: flex; align-items: flex-end; justify-content: center; gap: 10px; width: min(1180px, calc(100vw - 20px)); pointer-events: none; }
+.kdock > * { pointer-events: auto; }
+.kdock .ksep { flex: 0 0 6px; }
+.mbtn.kt { position: relative; flex: 1 1 0; min-width: 0; max-width: 112px; height: 108px; padding: 10px 4px 8px; border-radius: 26px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.mbtn.kt .ic { width: 50px; height: 50px; }
+.mbtn.kt b { display: block; font-size: 14.5px; line-height: 1.15; }
+.mbtn.kt small { display: block; font-size: 11.5px; line-height: 1.1; color: var(--dim); font-weight: 700; white-space: nowrap; }
+.mbtn.kt.big { flex: 1.5 1 0; max-width: 170px; height: 124px; background: #ff5d8f; color: #fff; box-shadow: 0 6px 0 #d6336a, 0 14px 28px rgba(214, 51, 106, .3); }
+.mbtn.kt.big:active { box-shadow: 0 1px 0 #d6336a; }
+.mbtn.kt.big .ic { width: 58px; height: 58px; background: #fff; color: #ff5d8f; box-shadow: inset 0 -4px 0 rgba(214, 51, 106, .16); }
+.mbtn.kt.big b { font-size: 18px; }
+.mbtn.kt.big small { color: rgba(255, 255, 255, .92); font-size: 12.5px; }
+.mbtn.kt.mini { height: 96px; max-width: 100px; }
+.mbtn.kt.mini .ic { width: 42px; height: 42px; }
+.mbtn.kt.mini b { font-size: 13.5px; }
+.mbtn .live { border-radius: 999px; right: 6px; top: 6px; }
+
+.krail { position: fixed; left: 14px; top: 96px; display: grid; gap: 10px; justify-items: start; pointer-events: none; }
+.krail > * { pointer-events: auto; }
+.mbtn.kr { display: flex; align-items: center; gap: 10px; padding: 6px 20px 6px 6px; border-radius: 999px; text-align: left; }
+.mbtn.kr .ic { width: 44px; height: 44px; }
+.mbtn.kr b { font-size: 16px; white-space: nowrap; }
+.mbtn.kr.arms { background: var(--paper); box-shadow: var(--sh); }
+@media (min-width: 761px) { .subj { max-height: calc(100vh - 250px); } }
+@media (max-width: 900px) {
+  .kdock { gap: 6px; }
+  .mbtn.kt { height: 92px; border-radius: 20px; padding: 8px 2px 6px; }
+  .mbtn.kt .ic { width: 40px; height: 40px; }
+  .mbtn.kt b { font-size: 12.5px; }
+  .mbtn.kt.big { height: 104px; } .mbtn.kt.big .ic { width: 46px; height: 46px; } .mbtn.kt.big b { font-size: 14.5px; }
+  .mbtn.kt.mini { height: 84px; } .mbtn.kt.mini .ic { width: 36px; height: 36px; } .mbtn.kt.mini b { font-size: 12px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .kdock { flex-wrap: wrap; }
+  .mbtn.kt, .mbtn.kt.big, .mbtn.kt.mini { flex: 0 0 22%; max-width: none; height: 86px; }
+  .kdock .ksep { display: none; }
+  .krail { top: 84px; gap: 6px; }
+  .subj { bottom: calc(300px + var(--safe-b)); }
+}
+/* มือถือแนวนอน (จอเตี้ย): แถบโหมดเตี้ยลง รางซ้ายเล็กลง แผงการเรียนไม่ทับแถบโหมด */
+@media (max-height: 560px) and (orientation: landscape) {
+  .kdock { bottom: calc(6px + var(--safe-b)); gap: 5px; width: calc(100vw - 16px); }
+  .mbtn.kt { height: 66px; border-radius: 18px; padding: 5px 2px 4px; gap: 2px; max-width: 96px; box-shadow: var(--sh-s), 0 8px 16px rgba(42, 47, 82, .12); }
+  .mbtn.kt .ic { width: 30px; height: 30px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .14); }
+  .mbtn.kt b { font-size: 11.5px; }
+  .mbtn.kt small { display: none; }
+  .mbtn.kt.big { height: 74px; max-width: 130px; box-shadow: 0 4px 0 #d6336a; } .mbtn.kt.big .ic { width: 34px; height: 34px; } .mbtn.kt.big b { font-size: 13.5px; }
+  .mbtn.kt.mini { height: 60px; max-width: 86px; } .mbtn.kt.mini .ic { width: 26px; height: 26px; } .mbtn.kt.mini b { font-size: 11px; }
+  .krail { left: calc(8px + env(safe-area-inset-left, 0px)); top: 62px; gap: 5px; }
+  .mbtn.kr { padding: 4px 14px 4px 4px; gap: 7px; box-shadow: var(--sh-s); }
+  .mbtn.kr .ic { width: 30px; height: 30px; }
+  .mbtn.kr b { font-size: 13px; }
+  .subj { max-height: calc(100vh - 168px); border-radius: 18px; overflow: auto; }
+  .prof { border-radius: 30px; padding: 4px 16px 4px 6px; }
+}
+
+/* ---------- ตู้แต่งตัว คลังอาวุธ การ์ดของ ---------- */
+.ward { background: linear-gradient(90deg, transparent, rgba(255, 253, 246, .92) 7%, #fffdf6 16%); }
+.create { background: linear-gradient(0deg, #fffdf6 62%, transparent); }
+.cr-head { background: var(--paper); box-shadow: var(--sh); }
+.set-card, .item { background: #fff; box-shadow: var(--sh-s), 0 0 0 1px rgba(42, 47, 82, .05); transition: transform .1s; }
+.set-card:active, .item:active { transform: translateY(2px); }
+.set-card.on, .item.on, .rk.me { background: #fff0b3; box-shadow: 0 3px 0 #e6b520; }
+.item.lock { filter: saturate(.55); }
+.item .own { color: #fff; background: var(--gn); border-radius: 999px; padding: 0 7px; font-weight: 800; top: 5px; right: 5px; }
+.item .pt.part { background: #f4f0e3; }
+.item .sw.nh, .wsw { background: #f4f0e3; }
+.pt { background: #e9f5ff; }
+.skill-card { background: #fff; box-shadow: var(--sh-s), 0 0 0 1px rgba(42, 47, 82, .05); }
+.skill-card.on { background: #fff0b3; box-shadow: 0 3px 0 #e6b520; }
+.skill-card .si { border-radius: 50%; }
+.skill-card .kkey { background: #ffd95e; color: #4a3200; }
+.ars-cls { background: #eaf6ff; }
+.ars-cls b, .ars-forge .fl { letter-spacing: 0; }
+.ars-forge { background: #f4f0e3; }
+.ars-forge .fl { text-shadow: none; }
+.dy { box-shadow: 0 3px 0 rgba(42, 47, 82, .22); transition: transform .1s; }
+.dy.on { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ink); transform: scale(.9); }
+.stat-line b { color: var(--ink); }
+.ward-info { color: var(--ink); }
+
+/* ---------- รายการ อันดับ ผลการแข่ง ---------- */
+.res .big { letter-spacing: 0; }
+.res .rows div, .rk, .opp, .gfx-opts button { background: #f6f2e6; }
+.rk .no { color: var(--pk); }
+.gfx-opts button.on { background: #fff0b3; box-shadow: 0 3px 0 #e6b520; }
+.tbl th { background: #f6f2e6; }
+.hcard { background: linear-gradient(100deg, color-mix(in srgb, var(--mc) 20%, #fff), #fff 62%); box-shadow: var(--sh-s), 0 0 0 1px rgba(42, 47, 82, .05); padding: 10px 14px 12px 10px; }
+.hcard:not(.lock):hover { transform: translateY(-2px); filter: none; }
+.hcard img { border-radius: 20px; }
+.hcard .t b { letter-spacing: 0; }
+.hrank { padding: 6px 18px; background: var(--rc, #2fa8ff); box-shadow: 0 3px 0 rgba(42, 47, 82, .2); }
+.hrank b { letter-spacing: 0; }
+.hrank.r1, .rk.r1 { --rc: #2fb0f5; } .hrank.r2, .rk.r2 { --rc: #ff8a2e; } .hrank.r3, .rk.r3 { --rc: #ef4460; }
+
+/* ---------- การต่อสู้ ---------- */
+.hp { height: 20px; background: rgba(42, 47, 82, .55); box-shadow: 0 0 0 3px rgba(255, 255, 255, .92), 0 5px 0 rgba(42, 47, 82, .28); }
+.hp i { border-radius: 999px; }
+.hp i.cur { background: linear-gradient(180deg, #8df2b0, #22c777); box-shadow: none; }
+.hpbox.r .hp i.cur { background: linear-gradient(180deg, #ff9db5, #f04a6e); }
+.hp i.lag { background: rgba(255, 255, 255, .7); }
+.ult { height: 9px; margin-top: 8px; background: rgba(42, 47, 82, .45); box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
+.ult i { background: linear-gradient(180deg, #ffe27a, #ffb400); border-radius: 999px; }
+.hpbox .nm, .hpbox .lv { text-shadow: 0 2px 0 rgba(42, 47, 82, .55), 0 0 8px rgba(42, 47, 82, .35); }
+.hpbox .nm { margin-bottom: 6px; }
+.timer { color: var(--ink); text-shadow: none; background: var(--paper); border-radius: 999px; padding: 0 18px; font-size: 30px; line-height: 46px; min-width: 96px; box-shadow: var(--sh-s), 0 8px 16px rgba(42, 47, 82, .15); }
+.keys-hint { background: rgba(255, 253, 246, .9); color: var(--dim); box-shadow: var(--sh-s); }
+.auto-btn { background: var(--paper); box-shadow: var(--sh-s), 0 8px 16px rgba(42, 47, 82, .12); padding: 6px 18px; color: var(--ink); }
+.auto-btn.on { background: #3ddc97; box-shadow: 0 3px 0 #17a868; }
+.crys-hint { transform: translateX(-50%); background: #ffd95e; color: #4a3200; box-shadow: 0 3px 0 #d99a00; padding: 8px 22px; }
+.joy { background: rgba(255, 253, 246, .38); box-shadow: 0 0 0 3px rgba(255, 255, 255, .7); }
+.joy i { background: var(--paper); box-shadow: 0 4px 0 var(--lip), 0 8px 16px rgba(42, 47, 82, .2); }
+/* ปุ่มต่อสู้ชุดใหม่: ถาดสกิล 4 ช่องเรียงแถว (U I O F) ปุ่มโจมตีใหญ่มุมขวาล่าง หลบและป้องกันอยู่ข้างปุ่มโจมตี */
+.ctl { width: 270px; height: 190px; }
+.ctl::before { content: ''; position: absolute; right: -8px; bottom: 106px; width: 274px; height: 74px; border-radius: 40px; background: rgba(255, 253, 246, .5); box-shadow: 0 4px 0 rgba(42, 47, 82, .14); }
+.ctl button { background: radial-gradient(circle at 35% 28%, #8fa0d8, #4a5596 70%); box-shadow: 0 0 0 3px #fff, 0 5px 0 rgba(42, 47, 82, .4); }
+.ctl button:active { transform: translateY(3px); box-shadow: 0 0 0 3px #fff, 0 2px 0 rgba(42, 47, 82, .4); }
+.ctl .atk { width: 98px; height: 98px; right: 0; bottom: 0; background: radial-gradient(circle at 35% 28%, #ffb0c8, #ff5d8f 62%, #d6336a); }
+.ctl .dg { width: 64px; height: 64px; right: 110px; bottom: 4px; }
+.ctl .bl { width: 64px; height: 64px; right: 184px; bottom: 4px; }
+.ctl .s1, .ctl .s2, .ctl .s3, .ctl .ul { width: 58px; height: 58px; bottom: 114px; }
+.ctl .s1 { right: 198px; } .ctl .s2 { right: 132px; } .ctl .s3 { right: 66px; } .ctl .ul { right: 0; font-size: 11.5px; }
+.ctl button.has-ic::after { box-shadow: inset 0 -8px 14px rgba(0, 0, 0, .28); }
+.ctl .ul.has-ic::after, .ctl .cs.has-ic::after { box-shadow: inset 0 -8px 14px rgba(0, 0, 0, .28); }
+.ctl .ul.ready { box-shadow: 0 0 0 3px #ffd95e, 0 0 0 6px #fff, 0 5px 0 6px rgba(42, 47, 82, .3); }
+.ctl button .kb { border-radius: 7px; top: -10px; }
+.ctl .atk .kb { top: -6px; }
+.ctl button .lkv { border-radius: 999px; background: var(--ink); color: #ffd95e; }
+.dmg { text-shadow: 0 2px 0 rgba(42, 47, 82, .85), 0 0 8px rgba(42, 47, 82, .4); }
+.dmg.crit { text-shadow: 0 3px 0 #7a4a00, 0 0 10px rgba(255, 200, 60, .7); }
+.banner { transform: translate(-50%, -50%); letter-spacing: 0; -webkit-text-stroke: 14px #fff; paint-order: stroke fill; animation: kbn 1.4s ease-out forwards; }
+.banner.win { background: none; color: #ffb400; filter: drop-shadow(0 7px 0 rgba(42, 47, 82, .3)); }
+.banner.lose { color: #7c86ad; filter: drop-shadow(0 7px 0 rgba(42, 47, 82, .3)); }
+.banner.go { background: none; color: #ff5d8f; filter: drop-shadow(0 7px 0 rgba(42, 47, 82, .3)); }
+@keyframes kbn { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3) rotate(-8deg); } 16% { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(2deg); } 26% { transform: translate(-50%, -50%) scale(1) rotate(0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); } }
+.cutin { clip-path: none; min-height: 104px; background: linear-gradient(90deg, transparent, rgba(255, 253, 246, .95) 9%, rgba(255, 253, 246, .9) 60%, transparent), linear-gradient(90deg, transparent 5%, color-mix(in srgb, var(--uc) 45%, transparent) 40%, transparent 92%); }
+.cutin .sw { display: none; }
+.cutin .cic { border-radius: 50%; filter: none; box-shadow: 0 0 0 4px #fff, 0 6px 0 rgba(42, 47, 82, .25); }
+.cutin .tx { transform: none; letter-spacing: 0; background: none; color: color-mix(in srgb, var(--uc) 55%, #2a2f52); -webkit-text-fill-color: currentColor; filter: none; }
+.cutin .tx small { color: var(--ink); -webkit-text-fill-color: var(--ink); }
+.cutin-edge { box-shadow: inset 0 0 70px 6px color-mix(in srgb, var(--uc) 40%, transparent); }
+.qrun { background: var(--paper); box-shadow: var(--sh); }
+.qr-o div { background: color-mix(in srgb, var(--c) 22%, #fff); box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 55%, #9aa); }
+.raidboard .fd, .raidboard .rb-join { background: var(--paper); box-shadow: var(--sh-s); }
+.raidboard .rb-hp { box-shadow: 0 0 0 3px rgba(255, 255, 255, .92); }
+.raidboard .rb-hp i { box-shadow: none; }
+.raidboard .rb-name { letter-spacing: 0; }
+
+/* ---------- คำถามชาร์จพลัง: ตัวเลือกเป็นปุ่มนูน วงตัวอักษรคนละสี ---------- */
+.surge .tag { background: none; color: var(--cy); }
+.surge .q { color: var(--ink); }
+.opts { gap: 12px 10px; padding-bottom: 4px; }
+.opts button { background: #fff; box-shadow: 0 4px 0 var(--lip), 0 0 0 1px rgba(42, 47, 82, .06); padding-left: 54px; transition: transform .1s; }
+.opts button:hover { background: #f4fbff; transform: translateY(-1px); }
+.opts button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--lip); }
+.opts button i { left: 10px; width: 34px; height: 34px; border-radius: 50%; clip-path: none; color: #fff; font-size: 16px; background: #2fb0f5; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .14); }
+.opts button:nth-child(2) i { background: #ff5d8f; } .opts button:nth-child(3) i { background: #f2a900; } .opts button:nth-child(4) i { background: #17b877; }
+.opts button.ok { background: #c9f5d9; box-shadow: 0 4px 0 #3fbf6a; }
+.opts button.no { background: #ffd3da; box-shadow: 0 4px 0 #f0667e; }
+.surge .tbar { height: 9px; background: #ece7d8; }
+.surge .tbar i { background: linear-gradient(180deg, #ffd95e, #ffb400); border-radius: 999px; }
+.surge pre { background: var(--ink); }
+@media (max-height: 520px) and (orientation: landscape) {
+  .surge .opts button { padding-left: 46px; }
+  .opts button i { width: 28px; height: 28px; font-size: 14px; }
+  .timer { font-size: 22px; line-height: 34px; min-width: 70px; }
+  .btn { min-height: 38px; }
+}
+@media (max-width: 760px) { .timer { font-size: 22px; line-height: 34px; min-width: 66px; padding: 0 12px; } .hp { height: 16px; } }
+
+/* ---------- แผ่นบอกให้หมุนเครื่อง ---------- */
+#rotgate { background: linear-gradient(180deg, #7cc8ff 0%, #c9ecff 55%, #fff4d6 100%); }
+#rotgate .rg-in { background: var(--paper); padding: 24px; box-shadow: var(--sh); }
+#rotgate .rg-ph { color: #ff5d8f; }
+.auto-btn { top: 104px; }
+@media (max-height: 520px) { .auto-btn { top: 92px; padding: 3px 14px; } body.has-fs .battle-ui .quit, .battle-ui .quit { top: 92px; width: 36px; height: 36px; } }
+.pty-join .inp { background: #fff !important; }

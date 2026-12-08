@@ -3799,31 +3799,34 @@ const Battle = (() => {
      ai = ระยะห่างจากเป้าที่บอทจะใช้สกิลนี้ [ต่ำสุด, สูงสุด] · ไอคอน = assets/skill-icons/<id>.webp
      ท่าในตาราง SK คิดดาเมจ power × 2 (ของเดิม) · ท่าในตาราง CSK คิด power ตรง ๆ */
   const KIT_LV = [1, 3, 5];
+  const MELEE_REACH = 0.9; // ระยะตีเพิ่มของอาวุธตีใกล้ทุกชนิด (เมตร)
+  /* เกมประถม (ผู้ใช้สั่ง 8 ธ.ค. 69): เหลือ 4 สกิล = U I O ของสาย + F ท่าไม้ตาย ไม่มีสกิลอาวุธปุ่ม E
+     คัดสกิลที่เห็นผลชัดและกดสนุก: ท่าพุ่ง 1 ท่าตีหมู่ 1 ท่าเด่นของสาย 1 ไม่ใส่สกิลบัฟที่มองไม่เห็นผล */
   const KIT = {
     blade: [
-      { id: 'flash', th: 'ก้าวสายฟ้า', desc: 'พุ่งประชิดเป้าในระยะ 10 เมตรแล้วฟันทันที ระหว่างพุ่งไม่โดนโจมตี (สกิลพุ่งเข้าหาเป้าสกิลเดียวของสายนี้)', cd: 6, power: 1.6, ai: [3.5, 10] },
-      { id: 'firewall', kind: 'ring', th: 'Firewall', desc: 'วงไฟร์วอลล์ลุกรอบตัว 4 วินาที เผาศัตรูทุกตัวที่อยู่ในวง', cd: 11, power: 0.24, ai: [0, 3.2] },
-      { id: 'if_shield', kind: 'reflect', th: 'If Shield', desc: 'กางโดมโล่ 2 วินาที ทุกการโจมตีที่โดนในช่วงนี้ไม่เข้าและสะท้อนกลับไปหาคนตี', cd: 15, power: 1.0, dur: 2, ai: [0, 5] }
+      { id: 'flash', th: 'ก้าวสายฟ้า', desc: 'พุ่งประชิดเป้าในระยะ 10 เมตรแล้วฟันทันที ระหว่างพุ่งไม่โดนโจมตี', cd: 6, power: 1.5, ai: [3.2, 9.5] },
+      { id: 'firewall', kind: 'ring', th: 'วงไฟหมุน', desc: 'วงไฟลุกรอบตัว 4 วินาที เผาศัตรูทุกตัวที่อยู่ในวง', cd: 11, power: 0.24, ai: [0, 3.2] },
+      { id: 'if_shield', kind: 'reflect', th: 'โล่สะท้อน', desc: 'กางโดมโล่ 2 วินาที การโจมตีที่โดนช่วงนี้ไม่เข้าและสะท้อนกลับไปหาคนตี', cd: 15, power: 1.0, dur: 2, ai: [0, 5] }
     ],
     dual: [
-      { id: 'loop_strike', kind: 'dash3', th: 'Loop Strike', desc: 'พุ่งฟันวนซ้ำ 3 รอบใส่เป้าในระยะ 12 เมตร เหมือนลูปที่ทำงานซ้ำ', cd: 8, power: 0.55, ai: [0, 11] },
-      { id: 'shadow', th: 'เงาสลับร่าง', desc: 'ทิ้งระเบิดควันแล้วโผล่หลังเป้าในระยะ 10 เมตร แทงสองครั้ง', cd: 7, power: 0.9, ai: [3, 10] },
-      { id: 'prime_crit', kind: 'crit3', th: 'Prime Crit', desc: '4 การโจมตีถัดไปติดคริติคอลแน่นอน', cd: 12, power: 1, n: 4, ai: [0, 6] }
+      { id: 'loop_strike', kind: 'dash3', th: 'ฟันวนสามรอบ', desc: 'พุ่งฟันวนซ้ำ 3 รอบใส่เป้าในระยะ 12 เมตร เหมือนคำสั่งทำซ้ำ', cd: 8, power: 0.55, ai: [0, 11] },
+      { id: 'flurry', th: 'ระบำใบมีด', desc: 'ฟันรัว 6 ครั้งใส่ศัตรูตรงหน้า ครั้งสุดท้ายแรงขึ้นและเป้ากระเด็น', cd: 8, power: 0.52, ai: [0, 4.6] },
+      { id: 'shadow', th: 'เงาสลับร่าง', desc: 'ทิ้งระเบิดควันแล้วโผล่หลังเป้าในระยะ 10 เมตร แทงสองครั้ง', cd: 7, power: 0.9, ai: [3, 10] }
     ],
     great: [
-      { id: 'charge', th: 'พุ่งทะลวง', desc: 'วิ่งชนไปข้างหน้าสูงสุด 9 เมตร ไม่สะดุ้งและรับดาเมจลดลง ชนแล้วเป้ากระเด็นมึน', cd: 7, power: 1.75, ai: [3, 8.5] },
-      { id: 'slam', th: 'ทุบแผ่นดิน', desc: 'ทุบพื้นตรงหน้า หนามหินผุดเป็นรูปพัด 5 เมตร ศัตรูในแนวลอยขึ้นและมึน 0.7 วินาที', cd: 9, power: 2.2, ai: [0, 4.6] },
-      { id: 'recover', kind: 'heal', th: 'Recover', desc: 'ฮึดสู้ ฟื้นพลังชีวิต 18%', cd: 16, power: 0.18, ai: [0, 30] }
+      { id: 'charge', th: 'พุ่งทะลวง', desc: 'วิ่งชนไปข้างหน้าสูงสุด 9 เมตร ชนแล้วเป้ากระเด็นและมึน', cd: 7, power: 1.75, ai: [3, 8.5] },
+      { id: 'slam', th: 'ทุบแผ่นดิน', desc: 'ทุบพื้นตรงหน้า หนามหินผุดเป็นรูปพัด 5 เมตร ศัตรูลอยขึ้นและมึน', cd: 9, power: 2.2, ai: [0, 4.6] },
+      { id: 'whirl', th: 'พายุหมุน', desc: 'หมุนตัวเป็นพายุ 1.8 วินาที เดินบังคับทิศได้ ตีทุกคนรอบตัว', cd: 10, power: 0.5, ai: [0, 3.6] }
     ],
     ranged: [
-      { id: 'rapid', th: 'เร่งสายธนู', desc: '6 วินาที ยิงธรรมดาเร็วขึ้น 30% และทุกครั้งยิงลูกธนูเพิ่มอีก 2 ดอก', cd: 12, power: 0.32, dur: 6, ai: [0, 12] },
-      { id: 'snare', th: 'ธนูตรึงเงา', desc: 'ยิงลูกธนูตรึง 3 ดอกติดกัน ดอกแรกที่โดนทำให้เป้าหยุดขยับไม่ได้ 1.6 วินาที (ยกโล่กันได้)', cd: 10, power: 0.6, hold: 1.6, ai: [0, 13] },
-      { id: 'leapshot', esc: true, th: 'กระโดดถอยยิง', desc: 'ตีลังกาถอยหลัง 5 เมตร ยิงธนูเถาวัลย์ เป้าเดินช้าลง 1.5 วินาที', cd: 7, power: 1.5, ai: [0, 3.3] }
+      { id: 'spread', th: 'ยิงพัดห้าดอก', desc: 'ยิงลูกธนู 5 ดอกเป็นรูปพัด ยิ่งใกล้ยิ่งโดนครบทุกดอก', cd: 6, power: 0.6, ai: [0, 7] },
+      { id: 'snare', th: 'ธนูตรึงเงา', desc: 'ยิงลูกธนูตรึง 3 ดอก ดอกแรกที่โดนทำให้เป้าขยับไม่ได้ 1.6 วินาที', cd: 10, power: 0.6, hold: 1.6, ai: [0, 13] },
+      { id: 'leapshot', esc: true, th: 'กระโดดถอยยิง', desc: 'ตีลังกาถอยหลัง 5 เมตรแล้วยิง เป้าเดินช้าลง 1.5 วินาที', cd: 7, power: 1.5, ai: [0, 3.3] }
     ],
     magic: [
-      { id: 'packet_storm', kind: 'homing', th: 'Packet Storm', desc: 'ยิงแพ็กเก็ตข้อมูลติดตามเป้า 4 ลูก คูลดาวน์สั้น ใช้ได้เรื่อย ๆ', cd: 4, power: 0.45, n: 4, ai: [0, 12] },
-      { id: 'frost', th: 'น้ำแข็งตรึง', desc: 'ปล่อยไอเย็นรอบตัว 3.6 เมตร ศัตรูในวงติดสถานะแช่แข็ง ขยับไม่ได้ 1.5 วินาที', cd: 11, power: 1.6, hold: 1.5, ai: [0, 3.3] },
-      { id: 'warp', esc: true, th: 'วาร์ปควอนตัม', desc: 'วาร์ปถอยหลัง 6 เมตร ทิ้งคริสตัล 3 ก้อนไว้ที่จุดเดิม ระเบิดหลัง 0.7 วินาที', cd: 9, power: 2.5, ai: [0, 3.4] }
+      { id: 'packet_storm', kind: 'homing', th: 'ลูกพลังตามเป้า', desc: 'ยิงลูกพลังติดตามเป้า 4 ลูก คูลดาวน์สั้น ใช้ได้เรื่อย ๆ', cd: 4, power: 0.45, n: 4, ai: [0, 12] },
+      { id: 'frost', th: 'น้ำแข็งตรึง', desc: 'ปล่อยไอเย็นรอบตัว ศัตรูในวงถูกแช่แข็ง ขยับไม่ได้ 1.5 วินาที', cd: 11, power: 1.6, hold: 1.5, ai: [0, 3.3] },
+      { id: 'blackhole', th: 'หลุมดำ', desc: 'สร้างหลุมดำที่เป้าในระยะ 12 เมตร ดูดศัตรูเข้ากลาง 2 วินาทีแล้วระเบิด', cd: 12, power: 2.5, ai: [3, 12] }
     ]
   };
   Object.keys(KIT).forEach(c => KIT[c].forEach((s, i) => { s.lv = KIT_LV[i]; }));
@@ -3876,13 +3879,13 @@ const Battle = (() => {
     const atk = (34 + lvl * 1.7) * wp.atk * (1 + forge * Catalog.forge.atk) * (1 + (oh.atk || 0)) * (spec.atkMul || 1) * (hero.style === 'blade' && oh.id === 'none' ? (cls.freeHand || 1.12) : 1); // ดาบมือรองว่าง ตีแรงขึ้น
     const f = {
       id: spec.id || ('f' + Math.random().toString(36).slice(2, 7)), hero, team, name: spec.name || 'ฮีโร่', look, lvl, maxHp, hp: maxHp, lagHp: maxHp, atk, def: oh.def || 0, shield: !!oh.block,
-      spd: wp.spd, range: (wp.range + (cls.rangeAdd || 0)) * (spec.scale || 1), style: hero.style, pos: hero.root.position, yaw: team ? Math.PI : 0, kb: V(), intent: V(),
+      spd: wp.spd, range: (wp.range + (cls.rangeAdd || 0) + (hero.style === 'magic' || hero.style === 'ranged' ? 0 : MELEE_REACH)) * (spec.scale || 1), style: hero.style, pos: hero.root.position, yaw: team ? Math.PI : 0, kb: V(), intent: V(),
       state: 'idle', st: 0, combo: 0, comboT: 0, iframe: 0, armor: 0, cds: {}, ult: 0, buffs: {}, alive: true, flash: 0,
       // ชุดสกิลประจำสายตามเลเวล (ช่องที่ยังล็อก = null) · noKit = ลูกสมุน ไม่มีสกิล · rawSkills = ระบุสกิลรุ่นเก่าเอง (บอสห้องเรียน)
       kit: KIT[hero.style] || KIT.blade,
       skills: spec.rawSkills ? spec.rawSkills.map(id => Catalog.skills.find(s => s.id === id)).filter(Boolean).slice(0, 3) : spec.noKit ? [] : kitFor(hero.style, lvl),
       isPlayer: !!spec.isPlayer, ai: spec.ai || null, radius: 0.45 * (spec.scale || 1), scale: spec.scale || 1, spec, immortal: !!spec.immortal,
-      cls, wsk: WSK[wp.id] || cls.sk, vel: V(), lastPos: hero.root.position.clone(), freezeT: 0
+      cls, wsk: null, vel: V(), lastPos: hero.root.position.clone(), freezeT: 0
     };
     const tr = Catalog.trails.find(t => t.id === look.trail) || Catalog.trails[0];
     f.color = tr.color;
@@ -5376,10 +5379,10 @@ const Battle = (() => {
       <div class="ctl">
         <button class="atk" data-ic="attack" title="โจมตี"><span class="lb">โจมตี</span>${kb('J')}</button><button class="dg" data-ic="dodge" title="หลบ"><span class="lb">หลบ</span>${kb('K')}</button><button class="bl" data-ic="block" title="ป้องกัน"><span class="lb">ป้องกัน</span>${kb('L')}</button>
         ${[0, 1, 2].map(i => { const s = sk[i], k = (me.kit || [])[i]; return `<button class="s${i + 1}${s ? '' : ' lk'}" ${s ? `data-ic="${s.id}" title="${Vfx.esc(s.th + ' · ' + s.desc)}"` : k ? `disabled data-ic="locked" title="${Vfx.esc(k.th + ' · ปลดล็อกที่ Lv.' + k.lv)}"` : 'disabled'}><span class="lb">${s ? Vfx.esc(s.th) : k ? 'Lv.' + k.lv : '–'}</span><span class="cd"></span>${s ? kb(kcap[i]) : k ? `<b class="lkv">Lv.${k.lv}</b>` : ''}</button>`; }).join('')}
-        <button class="cs" data-ic="${me.wsk.id}" title="${Vfx.esc(me.wsk.th + ' · ' + me.wsk.desc)}"><span class="lb">${Vfx.esc(me.wsk.th)}</span><span class="cd"></span>${kb('E')}</button>
+        ${me.wsk ? `<button class="cs" data-ic="${me.wsk.id}"><span class="lb">${Vfx.esc(me.wsk.th)}</span><span class="cd"></span>${kb('E')}</button>` : ''}
         <button class="ul" data-ic="ult_${me.style}" title="ท่าไม้ตาย"><span class="lb">ท่าไม้ตาย</span><span class="cd"></span>${kb('F')}</button>
       </div>
-      <div class="keys-hint">WASD เดิน · J โจมตี · K หลบ · ค้าง L ป้องกัน${me.shield ? ' (ถือโล่เดินได้)' : ''}${me.cls.walk ? ' · เดินขณะยิงได้' : ''}<br>E ${Vfx.esc(me.wsk.th)} (สกิลอาวุธ) · ${sk.map((s, i) => s ? kcap[i] + ' ' + Vfx.esc(s.th) : '').filter(Boolean).join(' · ') || 'ยังไม่มีสกิลประจำสาย'} · F ท่าไม้ตาย</div>`;
+      <div class="keys-hint">WASD เดิน · J โจมตี · K หลบ · ค้าง L ป้องกัน${me.shield ? ' (ถือโล่เดินได้)' : ''}${me.cls.walk ? ' · เดินขณะยิงได้' : ''}<br>${sk.map((s, i) => s ? kcap[i] + ' ' + Vfx.esc(s.th) : '').filter(Boolean).join(' · ') || 'ยังไม่มีสกิลประจำสาย'} · F ท่าไม้ตาย</div>`;
     ui.appendChild(el);
     // ไอคอนปุ่ม (ภาพเจน assets/skill-icons) โหลดได้จึงแทนตัวหนังสือ ยังไม่มีไฟล์ก็แสดงชื่อเหมือนเดิม
     el.querySelectorAll('.ctl [data-ic]').forEach(b => { if (!SKILL_ICONS.has(b.dataset.ic)) return; const src = 'assets/skill-icons/' + b.dataset.ic + '.webp', im = new Image(); im.onload = () => { b.style.setProperty('--ic', 'url(' + src + ')'); b.classList.add('has-ic'); }; im.src = src; });
@@ -5394,7 +5397,7 @@ const Battle = (() => {
     $('.bl').addEventListener('pointerdown', (e) => { e.preventDefault(); S.input.blockTouch = true; });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('.bl').addEventListener(ev, () => S.input.blockTouch = false));
     sBtns.forEach((b, i) => tap(b, () => S.input.press['s' + i] = 1));
-    const csB = $('.cs'); tap(csB, () => S.input.press.cls = 1);
+    const csB = $('.cs'); if (csB) tap(csB, () => S.input.press.cls = 1);
     tap(ulB, () => S.input.press.ult = 1);
     $('.quit').onclick = () => o.onQuit && o.onQuit();
     /* ออโต้: ให้สมองบอทบังคับฮีโร่ของเรา (ฝีมือปานกลาง เล่นเองเก่งกว่า) คำถามยังต้องตอบเองเสมอ */
@@ -5431,7 +5434,7 @@ const Battle = (() => {
         if (S.mode.hudSub) RS.textContent = S.mode.hudSub();
         T.textContent = S.mode.timerText ? S.mode.timerText() : Math.max(0, Math.ceil(S.time));
         sBtns.forEach((b, i) => { const s = me.skills[i]; if (!s) return; const left = Math.max(0, me.cds[s.id] || 0); b.querySelector('.cd').style.setProperty('--p', (left / s.cd * 100) + '%'); });
-        csB.querySelector('.cd').style.setProperty('--p', (Math.max(0, me.cds.cls || 0) / me.wsk.cd * 100) + '%');
+        if (csB) csB.querySelector('.cd').style.setProperty('--p', (Math.max(0, me.cds.cls || 0) / me.wsk.cd * 100) + '%');
         ulB.querySelector('.cd').style.setProperty('--p', (100 - me.ult) + '%'); ulB.classList.toggle('ready', me.ult >= 100);
         const bf = []; if (me.buffs.atkUp > 0) bf.push('พลังโจมตี +25%'); if (me.buffs.crit > 0) bf.push('คริติคอล ×' + me.buffs.crit); if (me.buffs.reflect > 0) bf.push('สะท้อน'); if (me.buffs.slow > 0) bf.push('เดินช้า'); if (me.buffs.counter > 0) bf.push('พร้อมสวนกลับ'); if (me.buffs.rapid > 0) bf.push('เร่งสายธนู ' + Math.ceil(me.buffs.rapid) + ' วิ');
         const s = bf.join(' · '); if (BF.textContent !== s) BF.textContent = s;
@@ -6676,147 +6679,158 @@ const Hunt = (() => {
 Battle.modes.hunt = (o) => Hunt.mode(o);
 
 /* ---- 63-bosses.js ---- */
-/* ===== บอสโหมดล่าเพิ่มเติม 10 ตัว (7 ธ.ค. 2569) · โมเดล Quaternius CC0 (Animated Dinosaur / Easy Enemy / Animated Mech / Ultimate Monsters)
-   + KayKit Skeletons (CC0) · ชื่อ ท่า และสีคิดขึ้นเอง
-   rank 2 = ขั้นยาก (5 ตัว) · rank 3 = ขั้นโหด (5 ตัว) · ความยากตามขั้นอยู่ใน Hunt.RANKS (62-hunt.js)
-   ท่าใช้ระบบเดียวกับบอสเดิม: hit / leap / dash / proj / zone + spin (หมุนกวาด) + combo (ท่าชุดสลับท่า) ===== */
+/* ===== บอสของ CHIBI HERO (เกมประถม) · ผู้ใช้สั่ง 8 ธ.ค. 2569: บอสชุดใหม่ ไม่ซ้ำกับ Techno Arena ของมัธยม
+   โมเดล Quaternius Ultimate Monsters (CC0) จาก poly.pizza/u/Quaternius เก็บต้นฉบับที่ incoming/monsters
+   แนวน่ารักสีสด เหมาะกับเด็กประถม · ชื่อ ท่า และค่าพลังคิดขึ้นเอง
+   3 ขั้น: ขั้นต้น 5 ตัว · ขั้นยาก 4 ตัว · ขั้นโหด 4 ตัว · ปลดล็อกทีละตัวตามลำดับ
+   ท่าใช้ระบบของ 62-hunt.js: hit / leap / dash / proj / zone / spin ===== */
 (() => {
-  const D = Monsters.DEFS;
-  const pre = (p) => (n) => p + n;
-  const SP = pre('SpiderArmature|Spider_'), SN = pre('SnakeArmature|Snake_'), CA = pre('CharacterArmature|');
-  const DINO = (n) => { const A = pre('Armature|' + n + '_'); return { idle: A('Idle'), walk: A('Walk'), run: A('Run'), attack: A('Attack'), jump: A('Jump'), death: A('Death') }; };
-  const MECH = { idle: 'Idle', walk: 'Walk', run: 'Run', hit: 'HitRecieve_1', hit2: 'HitRecieve_2', death: 'Death', jump: 'Jump', punch: 'Punch', kick: 'Kick', shoot: 'Shoot', slash: 'SwordSlash' };
+  const CA = (n) => 'CharacterArmature|' + n;
+  const WALK = { idle: CA('Idle'), walk: CA('Walk'), run: CA('Run'), hit: CA('HitReact'), death: CA('Death'), jump: CA('Jump'), punch: CA('Punch'), swing: CA('Weapon') };
+  const FLY = { idle: CA('Flying_Idle'), walk: CA('Flying_Idle'), run: CA('Fast_Flying'), hit: CA('HitReact'), death: CA('Death'), butt: CA('Headbutt'), punch: CA('Punch') };
+  const BLOB = { idle: CA('Idle'), walk: CA('Walk'), run: CA('Walk'), hit: CA('HitRecieve'), death: CA('Death'), jump: CA('Jump'), bite: CA('Bite_Front'), dance: CA('Dance') };
 
-  /* ---------- โมเดล ---------- */
+  /* ---------- โมเดล (แทนชุดเดิมทั้งหมด) ---------- */
+  const D = Monsters.DEFS; Object.keys(D).forEach(k => delete D[k]);
   Object.assign(D, {
-    spider: { file: 'Spider', h: 1.8, rim: '#ffc0d0', center: true, runIsWalk: true, stepVol: 0.45,
-      clips: { idle: SP('Idle'), walk: SP('Walk'), run: SP('Walk'), attack: SP('Attack'), jump: SP('Jump'), death: SP('Death') },
-      tint: { Material: '#3a3552', 'Material.001': '#ff2e63' }, glow: { 'Material.001': '#c0103a' } },
-    raptor: { file: 'Velociraptor', h: 2.4, rim: '#bff6ff', center: true, stepVol: 0.6,
-      clips: DINO('Velociraptor'),
-      tint: { LightBrown: '#8fc4e8', Brown: '#2f5f8f', Black: '#14182a' } },
-    snake: { file: 'Snake_angry', h: 4.0, rim: '#d8ffd0', center: true, stepVol: 0, runIsWalk: true,
-      clips: { idle: SN('Idle'), walk: SN('Walk'), run: SN('Walk'), attack: SN('Attack'), jump: SN('Jump') },
-      tint: { DarkGreen: '#2f9a5a', LightGreen: '#b8ecb0', Red: '#e8475f', Teeth: '#fff3e0', Purple: '#5a2f7a', Yellow: '#ffd34f', DarkRed: '#8a1f2e' } },
-    orc: { file: 'Orc', h: 3.7, rim: '#e8ffc8',
-      clips: { idle: CA('Idle'), walk: CA('Walk'), run: CA('Run'), hit: CA('HitReact'), death: CA('Death'), jump: CA('Jump'), punch: CA('Punch'), swing: CA('Weapon') },
-      tint: { Orc_Main: '#7fae3a', Orc_Secondary: '#3f7a3a', Orc_Hair: '#2f7fd1', Gold: '#ffc93a' } },
-    stego: { file: 'Stegosaurus', h: 3.3, rim: '#ffe6b8', center: true,
-      clips: DINO('Stegosaurus'),
-      tint: { LightBrown: '#ecdcb0', DarkBrown: '#5f8f45', Brown: '#e8603a' } },
-    skel: { file: 'Skeleton_Warrior', h: 3.8, rim: '#e0d0ff', map: true,
-      clips: { idle: 'Idle_Combat', idle2: 'Taunt', roar: 'Taunt', walk: 'Walking_A', run: 'Running_A', hit: 'Hit_A', hit2: 'Hit_B', death: 'Death_A',
-        chop: '1H_Melee_Attack_Chop', slice: '1H_Melee_Attack_Slice_Diagonal', stab: '1H_Melee_Attack_Stab', chop2: '2H_Melee_Attack_Chop', spin: '2H_Melee_Attack_Spin',
-        cast: 'Spellcast_Shoot', raise: 'Spellcast_Raise', awaken: 'Skeletons_Awaken_Floor' },
-      glow: { Glow: '#b48cff' }, weapon: { id: 'Claymore', forge: 0, scale: 3.0, rot: [Math.PI, 0, 0] } },
-    trice: { file: 'Triceratops', h: 3.0, rim: '#fff0c8', center: true,
-      clips: DINO('Triceratops'),
-      tint: { LightBrown: '#f2e6c8', Purple: '#5a4fb0', Brown: '#c98a3a' } },
-    leela: { file: 'Leela', h: 4.6, rim: '#ffd6f0', map: true, clips: MECH },
-    titan: { file: 'Stan', h: 5.2, rim: '#c8f0ff', map: true, clips: MECH },
-    trex: { file: 'Trex', h: 4.6, rim: '#ffe0a0', center: true,
-      clips: DINO('TRex'),
-      tint: { LightYellow: '#e8cf8a', LightGreen: '#9aae5a', Green: '#4f6f3a', Black: '#1a1a1a', Red: '#c8323c' } }
+    slime: { file: 'Pink_Slime', h: 2.3, rim: '#ffd6ea', clips: BLOB, runIsWalk: true, stepVol: 0.3 },
+    cactoro: { file: 'Cactoro', h: 2.9, rim: '#e6ffc8', clips: BLOB, runIsWalk: true, stepVol: 0.4 },
+    bunny: { file: 'Bunny', h: 3.0, rim: '#ffffff', clips: WALK, stepVol: 0.5 },
+    bee: { file: 'Armabee_Evolved', h: 3.0, rim: '#fff0a8', fly: true, clips: FLY },
+    yeti: { file: 'Yeti', h: 3.9, rim: '#dff6ff', clips: WALK },
+    alien: { file: 'Alien', h: 3.5, rim: '#e8d0ff', clips: WALK, stepVol: 0.6 },
+    squidle: { file: 'Squidle', h: 3.4, rim: '#ffd0e0', fly: true, clips: FLY },
+    glub: { file: 'Glub_Evolved', h: 3.5, rim: '#d0e0ff', fly: true, clips: FLY },
+    hywirl: { file: 'Hywirl', h: 3.6, rim: '#f0d0ff', fly: true, clips: FLY },
+    goleling: { file: 'Goleling_Evolved', h: 4.0, rim: '#e8ffb8', fly: true, clips: FLY },
+    ghost: { file: 'Ghost_Skull', h: 4.0, rim: '#d8d0ff', fly: true, clips: FLY },
+    tribal: { file: 'Tribal', h: 4.2, rim: '#ffe0b0', fly: true, clips: FLY },
+    alpaking: { file: 'Alpaking_Evolved', h: 4.7, rim: '#fff3b0', fly: true, clips: FLY }
   });
 
-  /* ---------- รายชื่อในหน้าเลือกบอส (ต่อจาก 5 ตัวเดิม ปลดล็อกทีละตัว) ---------- */
+  /* ---------- ความยากตามขั้น: เบากว่าของมัธยม ง้างนานขึ้นให้เด็กหลบทัน ---------- */
+  Object.assign(Hunt.RANKS[1], { wind: 1.2, hp: 0.9, move: 0.95, idle: 0.6, rest: [5, 7], extraN: 0, rageAt: 0.35, stalk: 0.3, hop: 0.1, dmg: 0.8, chain: 0, restL: 3.6 });
+  Object.assign(Hunt.RANKS[2], { wind: 1.05, hp: 1.05, move: 1.05, idle: 0.46, rest: [6, 9], extraN: 0, rageAt: 0.45, stalk: 0.32, hop: 0.25, dmg: 0.95, chain: 0, restL: 3.2 });
+  Object.assign(Hunt.RANKS[3], { wind: 0.92, hp: 1.2, move: 1.15, idle: 0.34, rest: [8, 11], extraN: 1, rageAt: 0.5, stalk: 0.36, hop: 0.4, dmg: 1.1, chain: 1, restL: 2.8 });
+
+  /* ---------- รายชื่อในหน้าเลือกบอส ---------- */
+  Hunt.LIST.length = 0;
   Hunt.LIST.push(
-    { id: 'spider', th: 'แมงมุมพิษไซเบอร์', rank: 2, star: 1, theme: 'IT', hpK: 136, pow: 0.86, radius: 1.9, walk: 3.4, run: 8.5, turn: 4.0, color: '#ff2e63',
-      desc: 'ยิงใยให้เดินช้า พ่นพิษเป็นชุด กระโดดตะครุบ อย่ายืนในวงใยนาน' },
-    { id: 'raptor', th: 'แร็พเตอร์สายฟ้า', rank: 2, star: 2, theme: 'CS', hpK: 165, pow: 1.3, radius: 1.3, walk: 3.8, run: 10, turn: 5.0, color: '#38e8ff',
-      desc: 'เร็วที่สุด ข่วนสามจังหวะติดกัน พุ่งสายฟ้าไกล หลบให้ครบทุกจังหวะ' },
-    { id: 'snake', th: 'พญางูมรกต', rank: 2, star: 3, theme: 'MATH', hpK: 140, pow: 0.84, radius: 1.25, walk: 2.8, run: 6.5, turn: 3.6, color: '#5dff7a',
-      desc: 'ฉกพุ่งไกลเป็นแนวยาว พ่นกรด บ่อพิษค้างบนพื้น ตอนคลั่งพ่นฝนพิษ' },
-    { id: 'orc', th: 'ขุนศึกออร์คหมัดเหล็ก', rank: 2, star: 4, theme: 'GEN', hpK: 178, pow: 1.2, radius: 1.45, walk: 2.8, run: 6.5, turn: 3.2, color: '#8fd14f',
-      desc: 'ฟันกระบองสองจังหวะ คำรามผลักกระเด็น ตอนคลั่งหมุนกระบองไล่ตาม' },
-    { id: 'stego', th: 'สเตโกหนามผา', rank: 2, star: 5, theme: 'DT', hpK: 188, pow: 1.24, radius: 1.9, walk: 2.3, run: 6.5, turn: 2.4, color: '#ffab2e',
-      desc: 'หางหนามฟาดทั้งข้างหลังและรอบตัว พุ่งชนไกล หินร่วงจากการกระทืบ' },
-    { id: 'skel', th: 'อัศวินกระดูกทมิฬ', rank: 3, star: 1, theme: 'RAID', hpK: 140, pow: 0.8, radius: 1.3, walk: 2.7, run: 7, turn: 3.8, color: '#a77bff',
-      desc: 'ลุกจากพื้นมาฟันสามจังหวะ แทงทะลวงยาว หมุนดาบพายุ วงสาปมืดบนพื้น' },
-    { id: 'trice', th: 'ไทรเซราท็อปส์เขาเหล็ก', rank: 3, star: 2, theme: 'DT', hpK: 168, pow: 1.1, radius: 1.9, walk: 2.4, run: 8, turn: 2.4, color: '#ffd34f',
-      desc: 'พุ่งชนสามรอบติดกัน ขวิดแรงมาก กระทืบหนามผุด ดูวงแดงแต่ละรอบให้ดี' },
-    { id: 'leela', th: 'หุ่นรบเลล่า', rank: 3, star: 3, theme: 'CS', hpK: 162, pow: 1.1, radius: 1.4, walk: 3.0, run: 8, turn: 3.8, color: '#ff4fb8',
-      desc: 'ดาบพลาสมา เลเซอร์ยิงเป็นแนวยาว มิสไซล์ตกเป็นชุด บูสต์กระโดดถึงตัว' },
-    { id: 'titan', th: 'ไททันเหล็กกล้า', rank: 3, star: 4, theme: 'GEN', hpK: 178, pow: 1.08, radius: 1.9, walk: 2.2, run: 5.2, turn: 2.2, color: '#4fc3ff',
-      desc: 'หุ่นยักษ์ ทุบเหล็กหนามผุด จรวดถล่ม ลำแสงยาวทั้งสนาม ตอนคลั่งปล่อยไฟฟ้ารอบตัว' },
-    { id: 'trex', th: 'ทีเร็กซ์ราชันย์', rank: 3, star: 5, theme: 'RAID', hpK: 176, pow: 1.04, radius: 2.1, walk: 2.8, run: 9, turn: 2.4, color: '#ff5a1f',
-      desc: 'บอสสุดท้าย งับขย้ำ ฟาดหางรอบตัว คำรามผลักกระเด็น ตอนคลั่งเรียกอุกกาบาต' }
+    { id: 'slime', th: 'สไลม์ชมพูจอมเด้ง', rank: 1, star: 1, theme: 'GEN', hpK: 105, pow: 0.8, radius: 1.2, walk: 2.6, run: 5.5, turn: 3.6, color: '#ff8fc4',
+      desc: 'เด้งดึ๋งมาทับ พ่นเมือกเหนียวให้เดินช้า เหมาะเป็นตัวแรก' },
+    { id: 'cactoro', th: 'กระบองเพชรหมวกปีก', rank: 1, star: 2, theme: 'DT', hpK: 115, pow: 0.86, radius: 1.25, walk: 2.6, run: 5.5, turn: 3.4, color: '#8fd14f',
+      desc: 'ยิงหนามจากไกล เข้าใกล้ระวังหนามทิ่ม ตอนคลั่งหมุนตัวไล่ตาม' },
+    { id: 'bunny', th: 'กระต่ายนักดาบ', rank: 1, star: 3, theme: 'MATH', hpK: 120, pow: 0.9, radius: 1.2, walk: 3.4, run: 8.5, turn: 4.4, color: '#ffffff',
+      desc: 'ว่องไวมาก ฟันสองจังหวะแล้ววิ่งพุ่งชน กลิ้งหลบให้ทัน' },
+    { id: 'bee', th: 'ผึ้งเกราะเหล็ก', rank: 1, star: 4, theme: 'IT', hpK: 128, pow: 0.94, radius: 1.3, walk: 3.0, run: 8, turn: 3.6, color: '#ffd34f',
+      desc: 'โฉบพุ่งเป็นเส้นตรง ยิงเหล็กในเป็นชุด น้ำผึ้งเหนียวค้างบนพื้น' },
+    { id: 'yeti', th: 'เยติหิมะขาว', rank: 1, star: 5, theme: 'CS', hpK: 145, pow: 1.0, radius: 1.5, walk: 2.4, run: 5.8, turn: 2.6, color: '#9fe8ff',
+      desc: 'ตัวใหญ่ตีหนัก ปาก้อนหิมะ กระโดดกระแทกพื้น ตอนคลั่งปล่อยพายุหิมะ' },
+    { id: 'alien', th: 'เอเลี่ยนตาโต', rank: 2, star: 1, theme: 'IT', hpK: 135, pow: 0.95, radius: 1.3, walk: 3.0, run: 7, turn: 3.6, color: '#b48cff',
+      desc: 'หนวดฟาดกว้าง ยิงลำแสงยาวทั้งแนว วาร์ปมาโผล่ที่ตัวเรา' },
+    { id: 'squidle', th: 'หมึกบินจอมซ่า', rank: 2, star: 2, theme: 'GEN', hpK: 142, pow: 1.0, radius: 1.35, walk: 3.0, run: 8, turn: 3.4, color: '#ff6fa0',
+      desc: 'พ่นหมึกเป็นชุด วงหมึกดำค้างบนพื้น ตอนคลั่งฝนหมึกตกจากฟ้า' },
+    { id: 'glub', th: 'ปลาบินปีกเหล็ก', rank: 2, star: 3, theme: 'CS', hpK: 150, pow: 1.04, radius: 1.35, walk: 3.2, run: 9, turn: 3.6, color: '#6f8cff',
+      desc: 'พุ่งชนสองรอบติดกัน ยิงฟองน้ำแข็ง ตอนคลั่งปล่อยคลื่นรอบตัว' },
+    { id: 'hywirl', th: 'ภูตพายุม่วง', rank: 2, star: 4, theme: 'MATH', hpK: 158, pow: 1.08, radius: 1.35, walk: 3.2, run: 8.5, turn: 3.8, color: '#c86bff',
+      desc: 'หมุนตัวเป็นพายุไล่ตาม ยิงลูกพลังม่วง โฉบพุ่งเร็ว' },
+    { id: 'goleling', th: 'ราชาค้างคาวมงกุฎ', rank: 3, star: 1, theme: 'DT', hpK: 150, pow: 1.0, radius: 1.5, walk: 3.0, run: 8.5, turn: 3.4, color: '#b8e04f',
+      desc: 'ข่วนสามจังหวะ พ่นลูกไฟ โฉบพุ่งสายฟ้า ตอนคลั่งปล่อยเปลวไฟรอบตัว' },
+    { id: 'ghost', th: 'ผีหัวกะโหลก', rank: 3, star: 2, theme: 'RAID', hpK: 158, pow: 1.04, radius: 1.45, walk: 2.8, run: 8, turn: 3.6, color: '#a77bff',
+      desc: 'ยิงดวงวิญญาณไล่ล่า วงสาปมืดบนพื้น กรีดร้องผลักกระเด็น' },
+    { id: 'tribal', th: 'หน้ากากเผ่าลึกลับ', rank: 3, star: 3, theme: 'GEN', hpK: 166, pow: 1.08, radius: 1.5, walk: 2.8, run: 8, turn: 3.4, color: '#ff8a3a',
+      desc: 'ยิงลำแสงไฟยาวทั้งสนาม หมุนตัวกวาดรอบ ตอนคลั่งเรียกฝนลูกไฟ' },
+    { id: 'alpaking', th: 'อัลปาคิงสามตา', rank: 3, star: 5, theme: 'RAID', hpK: 180, pow: 1.1, radius: 1.7, walk: 2.6, run: 8, turn: 2.8, color: '#ffc93a',
+      desc: 'บอสสุดท้าย โขกหนักมาก พุ่งชนสามรอบ ลูกน้ำแข็งเป็นชุด ตอนคลั่งเรียกอุกกาบาต' }
   );
 
-  /* ---------- ท่าของแต่ละตัว (รูปแบบเดียวกับ MOVES ใน 62-hunt.js) ---------- */
-  Object.assign(Hunt.MOVES, {
-    spider: [
-      { id: 'fang', th: 'เขี้ยวพิษ!', kind: 'hit', clip: 'attack', hitF: 0.45, shape: 'cone', r: 3.4, a: 0.75, wind: 0.5, rec: 0.55, dmg: 1.25, maxD: 3.2, w: 3, chainRage: 1 },
-      { id: 'pounce', th: 'กระโดดตะครุบ!', kind: 'leap', clip: 'jump', shape: 'circle', at: 'target', r: 2.6, wind: 0.7, air: 0.6, h: 3.2, rec: 0.6, dmg: 1.6, heavy: true, minD: 4.5, maxD: 13, cd: 4, w: 2.2, fx: 'crack' },
-      { id: 'web', th: 'ยิงใยเหนียว!', kind: 'zone', zfx: 'web', clip: 'attack', hitF: 0.45, shape: 'circle', at: 'target', r: 2.7, n: 2, nRage: 3, wind: 0.85, rec: 0.6, life: 6, tick: 0.15, maxD: 15, cd: 8, w: 1.8 },
-      { id: 'venom', th: 'พ่นพิษ!', kind: 'proj', ball: 'venom', clip: 'attack', hitF: 0.45, shape: 'circle', at: 'target', r: 2.1, n: 2, nRage: 3, wind: 0.8, fly: 0.75, rec: 0.6, dmg: 1.2, minD: 4, maxD: 17, cd: 5, w: 1.8 },
-      { id: 'skitter', th: 'วิ่งพุ่งชน!', kind: 'dash', clip: 'run', shape: 'rect', len: 12, w2: 3.2, wind: 0.7, spd: 18, rec: 0.6, dmg: 1.4, kb: 8, minD: 3, maxD: 12, cd: 4, w: 1.4, rage: true }
+  /* ---------- ท่าของแต่ละตัว ---------- */
+  const M = Hunt.MOVES; Object.keys(M).forEach(k => delete M[k]);
+  Object.assign(M, {
+    slime: [
+      { id: 'bite', th: 'งับ!', kind: 'hit', clip: 'bite', hitF: 0.45, shape: 'cone', r: 3.0, a: 0.8, wind: 0.6, rec: 0.6, dmg: 1.15, maxD: 3.0, w: 3 },
+      { id: 'hop', th: 'เด้งทับ!', kind: 'leap', clip: 'jump', shape: 'circle', at: 'target', r: 2.3, wind: 0.8, air: 0.6, h: 2.8, rec: 0.7, dmg: 1.5, heavy: true, minD: 3.5, maxD: 12, cd: 4, w: 2.2 },
+      { id: 'goo', th: 'เมือกเหนียว!', kind: 'zone', zfx: 'web', clip: 'bite', hitF: 0.45, shape: 'circle', at: 'target', r: 2.5, n: 1, nRage: 3, wind: 0.9, rec: 0.6, life: 5, tick: 0.2, maxD: 14, cd: 8, w: 1.6 }
     ],
-    raptor: [
-      { id: 'claw', th: 'กรงเล็บสามจังหวะ!', kind: 'hit', clip: 'attack', hitF: 0.5, shape: 'cone', r: 3.1, a: 0.85, wind: 0.45, rec: 0.45, dmg: 1.2, maxD: 3.0, w: 3, chainN: 2 },
-      { id: 'pounce', th: 'กระโจนจู่โจม!', kind: 'leap', clip: 'jump', shape: 'circle', at: 'target', r: 2.2, wind: 0.6, air: 0.5, h: 2.8, rec: 0.55, dmg: 1.5, heavy: true, minD: 4, maxD: 14, cd: 3.5, w: 2.4 },
-      { id: 'bolt', th: 'พุ่งสายฟ้า!', kind: 'dash', clip: 'run', shape: 'rect', len: 13, w2: 2.1, wind: 0.6, spd: 26, rec: 0.5, dmg: 1.35, kb: 9, minD: 3.5, maxD: 13, cd: 3, w: 2, fx: 'spark', chainRage: 1 },
-      { id: 'tail', th: 'สะบัดหาง!', kind: 'spin', clip: 'run', loopClip: true, clipSpeed: 2, shape: 'circle', at: 'self', r: 3.3, wind: 0.55, spinT: 0.55, ticks: 1, rec: 0.5, dmg: 1.2, kb: 8, maxD: 3.2, cd: 5, w: 1.4 }
+    cactoro: [
+      { id: 'prick', th: 'หนามทิ่ม!', kind: 'hit', clip: 'bite', hitF: 0.45, shape: 'cone', r: 3.2, a: 0.8, wind: 0.55, rec: 0.6, dmg: 1.2, maxD: 3.1, w: 3 },
+      { id: 'thorn', th: 'ยิงหนาม!', kind: 'proj', ball: 'venom', clip: 'bite', hitF: 0.45, shape: 'circle', at: 'target', r: 2.0, n: 2, nRage: 4, wind: 0.85, fly: 0.8, rec: 0.6, dmg: 1.15, minD: 4, maxD: 17, cd: 4.5, w: 2.2 },
+      { id: 'hop', th: 'กระโดดทับ!', kind: 'leap', clip: 'jump', shape: 'circle', at: 'target', r: 2.5, wind: 0.8, air: 0.65, h: 3.0, rec: 0.7, dmg: 1.6, heavy: true, minD: 4, maxD: 12, cd: 5, w: 1.8, fx: 'crack' },
+      { id: 'spin', th: 'หมุนหนามรอบตัว!', kind: 'spin', clip: 'dance', loopClip: true, clipSpeed: 2, shape: 'circle', at: 'self', r: 3.4, wind: 0.75, spinT: 0.9, turns: 2, ticks: 3, rec: 0.8, dmg: 1.5, kb: 7, maxD: 3.4, cd: 6, w: 2, rage: true, drift: 1.8 }
     ],
-    snake: [
-      { id: 'strike', th: 'ฉกพุ่ง!', kind: 'hit', clip: 'attack', hitF: 0.5, shape: 'rect', len: 6.5, w2: 2.0, wind: 0.6, rec: 0.65, dmg: 1.1, maxD: 6, w: 3, chainRage: 1 },
-      { id: 'spit', th: 'พ่นกรด!', kind: 'proj', ball: 'venom', clip: 'attack', hitF: 0.5, shape: 'circle', at: 'target', r: 2.3, n: 1, nRage: 3, wind: 0.75, fly: 0.8, rec: 0.6, dmg: 1.3, minD: 5, maxD: 18, cd: 4.5, w: 2 },
-      { id: 'acid', th: 'บ่อกรดพิษ!', kind: 'zone', zfx: 'venom', clip: 'attack', hitF: 0.5, shape: 'circle', at: 'target', r: 2.9, n: 2, nRage: 3, wind: 0.9, rec: 0.7, life: 6, tick: 0.24, maxD: 16, cd: 8, w: 1.6 },
-      { id: 'coil', th: 'ฟาดหางรอบตัว!', kind: 'spin', clip: 'walk', loopClip: true, clipSpeed: 2.5, shape: 'circle', at: 'self', r: 4.2, wind: 0.8, spinT: 0.7, ticks: 2, rec: 0.7, dmg: 1.5, heavy: true, kb: 10, maxD: 4, cd: 5, w: 2 },
-      { id: 'rain', th: 'ฝนพิษ!', kind: 'proj', ball: 'venom', clip: 'jump', hitF: 0.5, shape: 'circle', at: 'target', r: 2.0, n: 5, wind: 1.0, fly: 0.9, gap: 0.12, rec: 0.8, dmg: 1.1, maxD: 22, cd: 9, w: 2, rage: true, sky: true }
+    bunny: [
+      { id: 'slash', th: 'ฟันสองจังหวะ!', kind: 'hit', clip: 'swing', hitF: 0.5, shape: 'cone', r: 3.4, a: 0.95, wind: 0.5, rec: 0.5, dmg: 1.15, maxD: 3.2, w: 3, chainN: 1 },
+      { id: 'jab', th: 'หมัดกระต่าย!', kind: 'hit', clip: 'punch', hitF: 0.45, shape: 'cone', r: 2.9, a: 0.6, wind: 0.42, rec: 0.45, dmg: 1.0, maxD: 2.8, w: 2 },
+      { id: 'hop', th: 'กระโดดเหยียบ!', kind: 'leap', clip: 'jump', shape: 'circle', at: 'target', r: 2.3, wind: 0.65, air: 0.55, h: 3.4, rec: 0.6, dmg: 1.5, heavy: true, minD: 4, maxD: 14, cd: 4, w: 2.2 },
+      { id: 'rush', th: 'วิ่งพุ่งชน!', kind: 'dash', clip: 'run', shape: 'rect', len: 12, w2: 2.2, wind: 0.7, spd: 20, rec: 0.55, dmg: 1.35, kb: 8, minD: 3.5, maxD: 12, cd: 3.5, w: 2, chainRage: 1 }
     ],
-    orc: [
-      { id: 'chop', th: 'ฟันกระบองสองจังหวะ!', kind: 'hit', clip: 'swing', hitF: 0.5, shape: 'cone', r: 3.8, a: 0.95, wind: 0.6, rec: 0.6, dmg: 1.35, maxD: 3.6, w: 3, chainN: 1, chainRage: 1 },
-      { id: 'punch', th: 'หมัดเหล็ก!', kind: 'hit', clip: 'punch', hitF: 0.45, shape: 'cone', r: 3.0, a: 0.6, wind: 0.42, rec: 0.45, dmg: 1.1, maxD: 2.9, w: 2 },
-      { id: 'slam', th: 'กระโดดทุบพื้น!', kind: 'leap', clip: 'jump', shape: 'circle', at: 'target', r: 3.3, wind: 0.8, air: 0.75, h: 3.8, rec: 0.8, dmg: 1.9, heavy: true, kb: 9, minD: 4, maxD: 13, cd: 5, w: 2, fx: 'crack' },
-      { id: 'warcry', th: 'คำรามศึก!', kind: 'hit', clip: 'punch', hitF: 0.5, shape: 'circle', at: 'self', r: 5.2, wind: 0.85, rec: 0.7, dmg: 0.8, kb: 13, maxD: 5, cd: 9, w: 1.4, fx: 'roar' },
-      { id: 'whirl', th: 'หมุนกระบองพายุ!', kind: 'spin', clip: 'swing', shape: 'circle', at: 'self', r: 3.9, wind: 0.7, spinT: 1.0, turns: 2, ticks: 4, rec: 0.8, dmg: 2.0, kb: 7, maxD: 3.8, cd: 6, w: 2, rage: true, drift: 2.0 }
+    bee: [
+      { id: 'sting', th: 'เหล็กในทิ่ม!', kind: 'hit', clip: 'butt', hitF: 0.5, shape: 'cone', r: 3.4, a: 0.75, wind: 0.55, rec: 0.55, dmg: 1.3, maxD: 3.2, w: 3 },
+      { id: 'dive', th: 'โฉบพุ่ง!', kind: 'dash', clip: 'run', shape: 'rect', len: 13, w2: 2.4, wind: 0.85, spd: 17, rec: 0.7, dmg: 1.6, heavy: true, kb: 9, minD: 4, maxD: 14, cd: 4, w: 2.2 },
+      { id: 'needles', th: 'ยิงเหล็กใน!', kind: 'proj', ball: 'venom', clip: 'punch', hitF: 0.5, shape: 'circle', at: 'target', r: 2.0, n: 3, nRage: 5, gap: 0.14, wind: 0.85, fly: 0.75, rec: 0.6, dmg: 1.1, minD: 4, maxD: 18, cd: 5, w: 2 },
+      { id: 'honey', th: 'น้ำผึ้งเหนียว!', kind: 'zone', zfx: 'web', clip: 'punch', hitF: 0.5, shape: 'circle', at: 'target', r: 2.6, n: 2, nRage: 3, wind: 0.9, rec: 0.6, life: 6, tick: 0.2, maxD: 15, cd: 9, w: 1.5 }
     ],
-    stego: [
-      { id: 'tail', th: 'ฟาดหางหนาม!', kind: 'hit', clip: 'attack', hitF: 0.55, shape: 'cone', rear: true, r: 5.2, a: 1.0, wind: 0.6, rec: 0.7, dmg: 1.7, heavy: true, kb: 11, maxD: 5.2, w: 0, behind: 9 },
-      { id: 'sweep', th: 'กวาดหางรอบตัว!', kind: 'spin', clip: 'walk', loopClip: true, clipSpeed: 3, shape: 'circle', at: 'self', r: 5.0, wind: 0.8, spinT: 0.75, ticks: 1, rec: 0.8, dmg: 1.8, heavy: true, kb: 11, maxD: 4.8, cd: 5, w: 2.6 },
-      { id: 'spikes', th: 'หนามผาผุดรอบตัว!', kind: 'hit', clip: 'jump', hitF: 0.6, shape: 'circle', at: 'self', r: 4.6, wind: 0.95, rec: 0.8, dmg: 1.5, heavy: true, maxD: 4.5, cd: 6, w: 2, fx: 'spikes' },
-      { id: 'charge', th: 'พุ่งชนหัวเกราะ!', kind: 'dash', clip: 'run', shape: 'rect', len: 14, w2: 2.9, wind: 1.0, spd: 14, rec: 0.8, dmg: 1.8, heavy: true, kb: 11, minD: 4, maxD: 15, cd: 4, w: 2.4, fx: 'furrow' },
-      { id: 'rockfall', th: 'กระทืบหินร่วง!', kind: 'proj', ball: 'rock', clip: 'jump', hitF: 0.6, shape: 'circle', at: 'target', r: 2.4, n: 3, nRage: 5, wind: 0.9, fly: 0.85, rec: 0.7, dmg: 1.5, heavy: true, minD: 3, maxD: 18, cd: 6, w: 1.6, sky: true }
+    yeti: [
+      { id: 'smash', th: 'ทุบน้ำแข็ง!', kind: 'hit', clip: 'swing', hitF: 0.5, shape: 'rect', len: 5.4, w2: 2.1, wind: 0.8, rec: 0.85, dmg: 1.9, heavy: true, kb: 8, maxD: 4.8, w: 3, fx: 'spikesLine' },
+      { id: 'punch', th: 'หมัดหิมะ!', kind: 'hit', clip: 'punch', hitF: 0.45, shape: 'cone', r: 3.4, a: 0.9, wind: 0.5, rec: 0.5, dmg: 1.25, maxD: 3.3, w: 2, chainRage: 1 },
+      { id: 'snowball', th: 'ปาก้อนหิมะ!', kind: 'proj', ball: 'ice', clip: 'swing', hitF: 0.55, shape: 'circle', at: 'target', r: 2.3, n: 1, nRage: 3, wind: 0.9, fly: 0.85, rec: 0.7, dmg: 1.5, heavy: true, minD: 5, maxD: 18, cd: 4, w: 1.8, sock: 'head' },
+      { id: 'quake', th: 'กระโดดกระแทก!', kind: 'leap', clip: 'jump', shape: 'circle', at: 'target', r: 3.4, wind: 0.85, air: 0.8, h: 4.0, rec: 0.9, dmg: 2.0, heavy: true, kb: 9, minD: 4, maxD: 13, cd: 6, w: 1.6, fx: 'spikes' },
+      { id: 'blizzard', th: 'พายุหิมะรอบตัว!', kind: 'hit', clip: 'punch', hitF: 0.6, shape: 'circle', at: 'self', r: 5.2, wind: 1.2, rec: 0.9, dmg: 1.6, kb: 11, maxD: 5.2, cd: 8, w: 2, fx: 'shock', rage: true }
     ],
-    skel: [
-      { id: 'combo', th: 'ฟันสามจังหวะ!', kind: 'hit', clip: 'slice', hitF: 0.45, shape: 'cone', r: 3.6, a: 1.0, wind: 0.55, rec: 0.5, dmg: 0.85, maxD: 3.4, w: 3, chainN: 2,
-        combo: [{}, { clip: 'chop', hitF: 0.5 }, { clip: 'chop2', hitF: 0.55, dmg: 1.5, heavy: true, kb: 9, shape: 'rect', len: 5.2, w2: 2.0 }] },
-      { id: 'stab', th: 'แทงทะลวง!', kind: 'hit', clip: 'stab', hitF: 0.5, shape: 'rect', len: 6.5, w2: 1.6, wind: 0.55, rec: 0.55, dmg: 1.5, maxD: 6, cd: 3, w: 2 },
-      { id: 'spin', th: 'ดาบพายุหมุน!', kind: 'spin', clip: 'spin', shape: 'circle', at: 'self', r: 3.9, wind: 0.75, spinT: 1.0, turns: 2, ticks: 3, rec: 0.8, dmg: 1.6, kb: 8, maxD: 3.8, cd: 6, w: 2, drift: 2.4 },
-      { id: 'curse', th: 'วงสาปมืด!', kind: 'zone', zfx: 'curse', clip: 'cast', hitF: 0.5, shape: 'circle', at: 'target', r: 2.6, n: 2, nRage: 4, wind: 0.9, rec: 0.6, life: 5, tick: 0.2, maxD: 16, cd: 8, w: 1.6 },
-      { id: 'bones', th: 'ลูกไฟวิญญาณ!', kind: 'proj', ball: 'bone', clip: 'cast', hitF: 0.5, shape: 'circle', at: 'target', r: 2.1, n: 3, nRage: 5, wind: 0.8, fly: 0.8, rec: 0.6, dmg: 1.05, minD: 5, maxD: 18, cd: 4.5, w: 1.8 }
+    alien: [
+      { id: 'whip', th: 'หนวดฟาด!', kind: 'hit', clip: 'swing', hitF: 0.5, shape: 'cone', r: 4.0, a: 1.3, wind: 0.6, rec: 0.6, dmg: 1.35, kb: 7, maxD: 3.8, w: 3 },
+      { id: 'jab', th: 'ต่อยสองหมัด!', kind: 'hit', clip: 'punch', hitF: 0.45, shape: 'cone', r: 3.0, a: 0.7, wind: 0.42, rec: 0.45, dmg: 1.05, maxD: 2.9, w: 2, chainN: 1 },
+      { id: 'beam', th: 'ลำแสงเอเลี่ยน!', kind: 'hit', clip: 'swing', hitF: 0.6, shape: 'rect', len: 15, w2: 1.8, wind: 0.95, rec: 0.6, dmg: 1.6, minD: 3, maxD: 15, cd: 4.5, w: 2.2, fx: 'laser', color: '#b48cff', dark: '#3a1f7a' },
+      { id: 'warp', th: 'กระโดดวาร์ป!', kind: 'leap', clip: 'jump', shape: 'circle', at: 'target', r: 2.7, wind: 0.6, air: 0.5, h: 3.4, rec: 0.6, dmg: 1.6, heavy: true, kb: 8, minD: 4, maxD: 15, cd: 4, w: 2 },
+      { id: 'ooze', th: 'บ่อเมือกม่วง!', kind: 'zone', zfx: 'curse', clip: 'punch', hitF: 0.5, shape: 'circle', at: 'target', r: 2.6, n: 2, nRage: 4, wind: 0.9, rec: 0.6, life: 5, tick: 0.22, maxD: 16, cd: 8, w: 1.5 }
     ],
-    trice: [
-      { id: 'gore', th: 'ขวิดเขาสามเขา!', kind: 'hit', clip: 'attack', hitF: 0.5, shape: 'cone', r: 3.9, a: 0.7, wind: 0.6, rec: 0.65, dmg: 1.7, heavy: true, kb: 11, maxD: 3.6, w: 3, chainRage: 1 },
-      { id: 'rampage', th: 'พุ่งชนสามรอบ!', kind: 'dash', clip: 'run', shape: 'rect', len: 15, w2: 3.0, wind: 1.0, spd: 17, rec: 0.6, dmg: 1.55, heavy: true, kb: 12, minD: 4, maxD: 16, cd: 8, w: 2.6, fx: 'furrow', chainN: 2 },
-      { id: 'stomp', th: 'กระทืบแผ่นดิน!', kind: 'hit', clip: 'jump', hitF: 0.6, shape: 'circle', at: 'self', r: 4.6, wind: 0.9, rec: 0.8, dmg: 1.5, heavy: true, maxD: 4.5, cd: 6, w: 2, fx: 'spikes' },
-      { id: 'toss', th: 'ตักหินปา!', kind: 'proj', ball: 'rock', clip: 'attack', hitF: 0.5, shape: 'circle', at: 'target', r: 2.4, n: 2, nRage: 3, wind: 0.85, fly: 0.85, rec: 0.7, dmg: 1.6, heavy: true, minD: 5, maxD: 18, cd: 5, w: 1.6, sock: 'head' },
-      { id: 'quake', th: 'กระโดดถล่ม!', kind: 'leap', clip: 'jump', shape: 'circle', at: 'target', r: 3.6, wind: 0.9, air: 0.8, h: 3.4, rec: 0.9, dmg: 2.0, heavy: true, kb: 10, minD: 4, maxD: 13, cd: 6, w: 1.6, fx: 'crack', rage: true }
+    squidle: [
+      { id: 'bite', th: 'งับ!', kind: 'hit', clip: 'punch', hitF: 0.5, shape: 'cone', r: 3.4, a: 0.9, wind: 0.5, rec: 0.5, dmg: 1.25, maxD: 3.2, w: 3, chainRage: 1 },
+      { id: 'ink', th: 'พ่นหมึก!', kind: 'proj', ball: 'bone', clip: 'butt', hitF: 0.5, shape: 'circle', at: 'target', r: 2.2, n: 3, nRage: 4, gap: 0.14, wind: 0.8, fly: 0.8, rec: 0.6, dmg: 1.15, minD: 4, maxD: 18, cd: 4.5, w: 2.4 },
+      { id: 'dive', th: 'โฉบพุ่ง!', kind: 'dash', clip: 'run', shape: 'rect', len: 13, w2: 2.6, wind: 0.8, spd: 18, rec: 0.65, dmg: 1.6, heavy: true, kb: 9, minD: 4, maxD: 14, cd: 4, w: 2 },
+      { id: 'pool', th: 'วงหมึกดำ!', kind: 'zone', zfx: 'curse', clip: 'butt', hitF: 0.5, shape: 'circle', at: 'target', r: 2.8, n: 2, nRage: 3, wind: 0.9, rec: 0.6, life: 6, tick: 0.22, maxD: 16, cd: 8, w: 1.6 },
+      { id: 'rain', th: 'ฝนหมึก!', kind: 'proj', ball: 'bone', clip: 'butt', hitF: 0.5, shape: 'circle', at: 'target', r: 2.0, n: 5, gap: 0.14, wind: 1.0, fly: 0.9, rec: 0.8, dmg: 1.1, maxD: 22, cd: 9, w: 2, rage: true, sky: true }
     ],
-    leela: [
-      { id: 'blade', th: 'ดาบพลาสมาสองจังหวะ!', kind: 'hit', clip: 'slash', hitF: 0.5, shape: 'cone', r: 3.9, a: 1.05, wind: 0.5, rec: 0.5, dmg: 1.25, maxD: 3.6, w: 3, chainN: 1,
-        combo: [{}, { clip: 'kick', hitF: 0.5, a: 1.4, r: 3.4, kb: 9 }] },
-      { id: 'laser', th: 'เลเซอร์!', kind: 'hit', clip: 'shoot', hitF: 0.6, shape: 'rect', len: 16, w2: 1.7, wind: 0.9, rec: 0.6, dmg: 1.7, minD: 3, maxD: 16, cd: 4, w: 2.2, fx: 'laser', color: '#ff4fb8', dark: '#7a0f4a' },
-      { id: 'missile', th: 'มิสไซล์ไล่ล่า!', kind: 'proj', ball: 'missile', clip: 'shoot', hitF: 0.6, shape: 'circle', at: 'target', r: 2.0, n: 3, nRage: 5, gap: 0.12, wind: 0.9, fly: 0.75, rec: 0.6, dmg: 1.1, minD: 4, maxD: 19, cd: 6, w: 1.8 },
-      { id: 'boost', th: 'บูสต์กระแทก!', kind: 'leap', clip: 'jump', shape: 'circle', at: 'target', r: 2.8, wind: 0.6, air: 0.55, h: 3.2, rec: 0.6, dmg: 1.6, heavy: true, kb: 9, minD: 4, maxD: 14, cd: 4, w: 1.8, fx: 'crack' },
-      { id: 'shock', th: 'คลื่นไฟฟ้า!', kind: 'hit', clip: 'punch', hitF: 0.6, shape: 'circle', at: 'self', r: 5.2, wind: 1.0, rec: 0.8, dmg: 1.5, kb: 10, maxD: 5, cd: 8, w: 1.5, fx: 'shock', rage: true }
+    glub: [
+      { id: 'butt', th: 'โขก!', kind: 'hit', clip: 'butt', hitF: 0.5, shape: 'cone', r: 3.5, a: 0.8, wind: 0.55, rec: 0.55, dmg: 1.4, kb: 8, maxD: 3.3, w: 3 },
+      { id: 'twin', th: 'พุ่งชนสองรอบ!', kind: 'dash', clip: 'run', shape: 'rect', len: 13, w2: 2.6, wind: 0.85, spd: 19, rec: 0.55, dmg: 1.45, heavy: true, kb: 10, minD: 4, maxD: 14, cd: 6, w: 2.4, chainN: 1 },
+      { id: 'bubble', th: 'ฟองน้ำแข็ง!', kind: 'proj', ball: 'ice', clip: 'punch', hitF: 0.5, shape: 'circle', at: 'target', r: 2.2, n: 2, nRage: 4, gap: 0.16, wind: 0.85, fly: 0.85, rec: 0.6, dmg: 1.25, minD: 4, maxD: 18, cd: 4.5, w: 2 },
+      { id: 'wave', th: 'คลื่นน้ำรอบตัว!', kind: 'hit', clip: 'butt', hitF: 0.55, shape: 'circle', at: 'self', r: 5.4, wind: 1.1, rec: 0.9, dmg: 1.7, kb: 11, maxD: 5.2, cd: 8, w: 2, fx: 'shock', rage: true }
     ],
-    titan: [
-      { id: 'smash', th: 'ทุบเหล็ก!', kind: 'hit', clip: 'punch', hitF: 0.55, shape: 'rect', len: 6.2, w2: 2.4, wind: 0.75, rec: 0.8, dmg: 2.0, heavy: true, kb: 9, maxD: 5.6, w: 3, fx: 'spikesLine', chainRage: 1 },
-      { id: 'sweep', th: 'กวาดแขนเหล็ก!', kind: 'hit', clip: 'slash', hitF: 0.5, shape: 'cone', r: 4.8, a: 1.5, wind: 0.65, rec: 0.65, dmg: 1.5, kb: 10, maxD: 4.5, w: 2 },
-      { id: 'rockets', th: 'จรวดถล่ม!', kind: 'proj', ball: 'missile', clip: 'shoot', hitF: 0.6, shape: 'circle', at: 'target', r: 2.2, n: 4, nRage: 6, gap: 0.12, wind: 1.0, fly: 0.85, rec: 0.7, dmg: 1.15, minD: 4, maxD: 20, cd: 7, w: 2 },
-      { id: 'beam', th: 'ลำแสงไททัน!', kind: 'hit', clip: 'shoot', hitF: 0.6, shape: 'rect', len: 18, w2: 2.4, wind: 1.05, rec: 0.8, dmg: 1.9, heavy: true, minD: 3, maxD: 18, cd: 5, w: 1.8, fx: 'laser', color: '#38e8ff', dark: '#0b3a8f' },
-      { id: 'quake', th: 'กระโดดถล่มพื้น!', kind: 'leap', clip: 'jump', shape: 'circle', at: 'target', r: 4.0, wind: 0.9, air: 0.85, h: 4.2, rec: 0.9, dmg: 2.1, heavy: true, kb: 10, minD: 4, maxD: 14, cd: 6, w: 1.6, fx: 'spikes' },
-      { id: 'overload', th: 'โอเวอร์โหลด!', kind: 'hit', clip: 'shoot', hitF: 0.6, shape: 'circle', at: 'self', r: 6.2, wind: 1.25, rec: 1.0, dmg: 2.1, heavy: true, kb: 12, maxD: 6, cd: 9, w: 2, fx: 'shock', rage: true }
+    hywirl: [
+      { id: 'claw', th: 'ข่วน!', kind: 'hit', clip: 'punch', hitF: 0.5, shape: 'cone', r: 3.5, a: 0.95, wind: 0.5, rec: 0.5, dmg: 1.3, maxD: 3.3, w: 3, chainN: 1 },
+      { id: 'twister', th: 'พายุหมุนไล่ตาม!', kind: 'spin', clip: 'run', loopClip: true, clipSpeed: 2, shape: 'circle', at: 'self', r: 3.8, wind: 0.75, spinT: 1.1, turns: 3, ticks: 4, rec: 0.8, dmg: 1.7, kb: 7, maxD: 4.5, cd: 6, w: 2.4, drift: 2.6 },
+      { id: 'orb', th: 'ลูกพลังม่วง!', kind: 'proj', ball: 'bone', clip: 'butt', hitF: 0.5, shape: 'circle', at: 'target', r: 2.2, n: 3, nRage: 5, gap: 0.12, wind: 0.8, fly: 0.75, rec: 0.6, dmg: 1.15, minD: 4, maxD: 18, cd: 4.5, w: 2 },
+      { id: 'dive', th: 'โฉบพุ่งเร็ว!', kind: 'dash', clip: 'run', shape: 'rect', len: 14, w2: 2.4, wind: 0.7, spd: 22, rec: 0.6, dmg: 1.5, kb: 9, minD: 4, maxD: 15, cd: 3.5, w: 2, chainRage: 1 }
     ],
-    trex: [
-      { id: 'bite', th: 'งับขย้ำ!', kind: 'hit', clip: 'attack', hitF: 0.5, shape: 'cone', r: 4.4, a: 0.75, wind: 0.55, rec: 0.6, dmg: 1.8, heavy: true, maxD: 4.2, w: 3, chainN: 1, chainRage: 1 },
-      { id: 'tail', th: 'ฟาดหางยักษ์!', kind: 'spin', clip: 'walk', loopClip: true, clipSpeed: 3, shape: 'circle', at: 'self', r: 5.6, wind: 0.75, spinT: 0.7, ticks: 1, rec: 0.8, dmg: 1.9, heavy: true, kb: 12, maxD: 5.4, cd: 5, w: 2.2 },
-      { id: 'charge', th: 'พุ่งขย้ำ!', kind: 'dash', clip: 'run', shape: 'rect', len: 16, w2: 3.2, wind: 0.95, spd: 18, rec: 0.75, dmg: 2.0, heavy: true, kb: 12, minD: 4, maxD: 17, cd: 4.5, w: 2.4, fx: 'furrow', chainRage: 1 },
-      { id: 'roar', th: 'คำรามสะท้านพื้น!', kind: 'hit', clip: 'attack', hitF: 0.6, shape: 'circle', at: 'self', r: 7.0, wind: 1.0, rec: 0.9, dmg: 0.9, kb: 15, maxD: 6.5, cd: 10, w: 1.4, fx: 'roar' },
-      { id: 'stomp', th: 'ย่ำแผ่นดิน!', kind: 'leap', clip: 'jump', shape: 'circle', at: 'target', r: 3.8, wind: 0.85, air: 0.8, h: 3.3, rec: 0.9, dmg: 2.1, heavy: true, kb: 10, minD: 4, maxD: 13, cd: 6, w: 1.6, fx: 'spikes' },
-      { id: 'meteor', th: 'อุกกาบาตยุคดึกดำบรรพ์!', kind: 'proj', ball: 'fire', clip: 'attack', hitF: 0.6, shape: 'circle', at: 'target', r: 2.4, n: 5, gap: 0.16, wind: 1.1, fly: 1.0, rec: 0.9, dmg: 1.5, maxD: 22, cd: 10, w: 2.2, rage: true, sky: true }
+    goleling: [
+      { id: 'claw', th: 'ข่วนสามจังหวะ!', kind: 'hit', clip: 'punch', hitF: 0.5, shape: 'cone', r: 3.6, a: 0.95, wind: 0.48, rec: 0.45, dmg: 1.15, maxD: 3.4, w: 3, chainN: 2 },
+      { id: 'fire', th: 'พ่นลูกไฟ!', kind: 'proj', ball: 'fire', clip: 'butt', hitF: 0.5, shape: 'circle', at: 'target', r: 2.3, n: 3, nRage: 5, wind: 0.85, fly: 0.85, rec: 0.7, dmg: 1.35, minD: 3, maxD: 18, cd: 4, w: 2.4 },
+      { id: 'bolt', th: 'โฉบพุ่งสายฟ้า!', kind: 'dash', clip: 'run', shape: 'rect', len: 14, w2: 2.6, wind: 0.75, spd: 22, rec: 0.6, dmg: 1.6, heavy: true, kb: 10, minD: 4, maxD: 15, cd: 3.5, w: 2, fx: 'spark', chainRage: 1 },
+      { id: 'curse', th: 'วงสาปราชา!', kind: 'zone', zfx: 'curse', clip: 'butt', hitF: 0.5, shape: 'circle', at: 'target', r: 2.7, n: 2, nRage: 4, wind: 0.9, rec: 0.6, life: 5, tick: 0.2, maxD: 16, cd: 8, w: 1.5 },
+      { id: 'inferno', th: 'เปลวไฟรอบตัว!', kind: 'hit', clip: 'butt', hitF: 0.5, shape: 'circle', at: 'self', r: 5.6, wind: 1.25, rec: 1.0, dmg: 2.0, heavy: true, kb: 10, maxD: 6, cd: 8, w: 2.2, rage: true, fx: 'fireRing' }
+    ],
+    ghost: [
+      { id: 'claw', th: 'กรงเล็บเงา!', kind: 'hit', clip: 'punch', hitF: 0.5, shape: 'cone', r: 3.8, a: 1.05, wind: 0.5, rec: 0.5, dmg: 1.3, maxD: 3.6, w: 3, chainN: 1 },
+      { id: 'wisp', th: 'ดวงวิญญาณไล่ล่า!', kind: 'proj', ball: 'bone', clip: 'butt', hitF: 0.5, shape: 'circle', at: 'target', r: 2.1, n: 4, nRage: 6, gap: 0.12, wind: 0.8, fly: 0.8, rec: 0.6, dmg: 1.1, minD: 4, maxD: 19, cd: 4.5, w: 2.4 },
+      { id: 'haunt', th: 'พุ่งทะลุ!', kind: 'dash', clip: 'run', shape: 'rect', len: 15, w2: 2.6, wind: 0.8, spd: 20, rec: 0.6, dmg: 1.6, heavy: true, kb: 9, minD: 4, maxD: 16, cd: 4, w: 2, chainRage: 1 },
+      { id: 'curse', th: 'วงสาปมืด!', kind: 'zone', zfx: 'curse', clip: 'butt', hitF: 0.5, shape: 'circle', at: 'target', r: 2.8, n: 3, nRage: 4, wind: 0.9, rec: 0.6, life: 6, tick: 0.2, maxD: 16, cd: 8, w: 1.6 },
+      { id: 'scream', th: 'กรีดร้อง!', kind: 'hit', clip: 'butt', hitF: 0.55, shape: 'circle', at: 'self', r: 6.0, wind: 0.95, rec: 0.8, dmg: 0.9, kb: 14, maxD: 5.6, cd: 9, w: 1.5, fx: 'roar' }
+    ],
+    tribal: [
+      { id: 'bite', th: 'หน้ากากงับ!', kind: 'hit', clip: 'butt', hitF: 0.5, shape: 'cone', r: 3.7, a: 0.85, wind: 0.5, rec: 0.55, dmg: 1.45, heavy: true, maxD: 3.5, w: 3, chainRage: 1 },
+      { id: 'beam', th: 'ลำแสงไฟ!', kind: 'hit', clip: 'punch', hitF: 0.6, shape: 'rect', len: 17, w2: 2.0, wind: 0.95, rec: 0.7, dmg: 1.8, heavy: true, minD: 3, maxD: 17, cd: 4.5, w: 2.2, fx: 'laser', color: '#ff8a3a', dark: '#7a2a0a' },
+      { id: 'spin', th: 'หมุนกวาดรอบตัว!', kind: 'spin', clip: 'run', loopClip: true, clipSpeed: 2, shape: 'circle', at: 'self', r: 4.2, wind: 0.75, spinT: 1.0, turns: 2, ticks: 3, rec: 0.8, dmg: 1.7, kb: 9, maxD: 4.2, cd: 6, w: 2, drift: 2.2 },
+      { id: 'dive', th: 'โฉบพุ่ง!', kind: 'dash', clip: 'run', shape: 'rect', len: 14, w2: 2.8, wind: 0.8, spd: 19, rec: 0.65, dmg: 1.6, heavy: true, kb: 10, minD: 4, maxD: 15, cd: 4, w: 1.8 },
+      { id: 'firerain', th: 'ฝนลูกไฟ!', kind: 'proj', ball: 'fire', clip: 'butt', hitF: 0.55, shape: 'circle', at: 'target', r: 2.3, n: 5, gap: 0.15, wind: 1.05, fly: 0.95, rec: 0.9, dmg: 1.4, maxD: 22, cd: 9, w: 2.2, rage: true, sky: true }
+    ],
+    alpaking: [
+      { id: 'butt', th: 'โขกสามตา!', kind: 'hit', clip: 'butt', hitF: 0.5, shape: 'cone', r: 4.2, a: 0.8, wind: 0.55, rec: 0.6, dmg: 1.75, heavy: true, kb: 10, maxD: 4.0, w: 3, chainN: 1, chainRage: 1 },
+      { id: 'claw', th: 'กรงเล็บกวาด!', kind: 'hit', clip: 'punch', hitF: 0.5, shape: 'cone', r: 4.6, a: 1.45, wind: 0.6, rec: 0.6, dmg: 1.45, kb: 9, maxD: 4.3, w: 2 },
+      { id: 'rampage', th: 'พุ่งชนสามรอบ!', kind: 'dash', clip: 'run', shape: 'rect', len: 15, w2: 3.0, wind: 0.95, spd: 18, rec: 0.6, dmg: 1.55, heavy: true, kb: 12, minD: 4, maxD: 16, cd: 8, w: 2.4, chainN: 2 },
+      { id: 'frost', th: 'ลูกน้ำแข็งเป็นชุด!', kind: 'proj', ball: 'ice', clip: 'punch', hitF: 0.5, shape: 'circle', at: 'target', r: 2.3, n: 3, nRage: 5, gap: 0.14, wind: 0.85, fly: 0.85, rec: 0.7, dmg: 1.35, minD: 4, maxD: 19, cd: 5, w: 2 },
+      { id: 'roar', th: 'คำรามผลักกระเด็น!', kind: 'hit', clip: 'butt', hitF: 0.6, shape: 'circle', at: 'self', r: 6.6, wind: 1.0, rec: 0.9, dmg: 0.9, kb: 15, maxD: 6.2, cd: 10, w: 1.4, fx: 'roar' },
+      { id: 'meteor', th: 'อุกกาบาตราชา!', kind: 'proj', ball: 'fire', clip: 'butt', hitF: 0.6, shape: 'circle', at: 'target', r: 2.4, n: 5, gap: 0.16, wind: 1.1, fly: 1.0, rec: 0.9, dmg: 1.5, maxD: 22, cd: 10, w: 2.2, rage: true, sky: true }
     ]
   });
 })();
@@ -8590,20 +8604,23 @@ const UI = (() => {
       <div class="panel subj"><h4>${me.member ? 'XP เริ่มต้นของสมาชิก' : 'XP จากการเรียน'} (รวม ${me.xp.total})</h4>${me.member ? '<p class="h-sub" style="margin:0 0 8px">สมาชิกทุกคนเริ่มที่ XP เท่ากัน ดวลจัดอันดับเพื่อรับแต้ม TP ไปซื้อชุดและอาวุธ</p>' : ''}${subj || '<p class="h-sub">ยังไม่มีคะแนนจากบทเรียน เรียนและทำแบบฝึกในบทเรียนแต่ละวิชาเพื่อเพิ่ม XP ทุกวิชานับรวมกันเป็นพลังของฮีโร่ตัวเดียว</p>'}
         ${bxpRow}
         <h4 style="margin-top:12px">สกิลสาย${esc((Battle.classes[kCls] || {}).th || '')} (ปลดล็อกตามเลเวล)</h4><div class="sk-tags">${skills}</div></div>
-      <div class="hub-menu">
-        <button class="mbtn main" data-a="duel"><span class="ic">${ICON.duel}</span><b>ดวลจัดอันดับ</b><small>สู้ร่างเงาของเพื่อน วันนี้ ${d.today || 0}/${d.perDay || Catalog.duel.perDay}</small></button>
-        <button class="mbtn half" data-a="team2"><span class="ic">${ICON.party}</span><b>ดวลทีม 2 ต่อ 2</b><small>จับคู่กับเพื่อนบอท</small></button>
-        <button class="mbtn half" data-a="team3"><span class="ic">${ICON.party}</span><b>ดวลทีม 3 ต่อ 3</b><small>ศึกทีมใหญ่</small></button>
-        <button class="mbtn" data-a="raid" ${Api.online() ? '' : 'style="display:none"'}><span class="ic">${ICON.raid}</span><b>บอสห้องเรียน</b><small>ตอบถูกเพื่อล้มบอสด้วยกัน</small><span class="live" hidden>LIVE</span></button>
-        <button class="mbtn" data-a="hunt"><span class="ic">${ICON.hunt}</span><b>ล่าบอส</b><small>ล่ามอนสเตอร์ตัวใหญ่ ${Hunt.LIST.filter(m => (Hunt.records()[m.id] || {}).wins).length}/${Hunt.LIST.length} ตัว</small></button>
-        <button class="mbtn" data-a="party"><span class="ic">${ICON.party}</span><b>เล่นกับเพื่อน</b><small>ล่าบอส เก็บเลเวล หรือดวลกัน ได้ถึง 4 คน Wi-Fi วงเดียวกัน</small></button>
-        <button class="mbtn half" data-a="swarm"><span class="ic">${ICON.swarm}</span><b>กลิตช์บุก</b><small>มินิเกมเอาตัวรอด</small></button>
-        <button class="mbtn half" data-a="quizrun"><span class="ic">${ICON.train}</span><b>วิ่งเลือกคำตอบ</b><small>มินิเกมใช้ความรู้</small></button>
-        <button class="mbtn half" data-a="train"><span class="ic">${ICON.train}</span><b>ซ้อมกับบอท</b><small>ฝึกคอมโบ ไม่เสียแต้ม</small></button>
-        <button class="mbtn half arms" data-a="arms"><span class="ic">${CLS_IC[armsCls(me)] || ICON.arms}</span><b>คลังอาวุธ</b><small>${esc(armsLabel(me))}</small></button>
-        <button class="mbtn half" data-a="ward"><span class="ic">${ICON.ward}</span><b>แต่งตัว</b><small>ชุด สี ออร่า</small></button>
-        <button class="mbtn half" data-a="char"><span class="ic">${ICON.char}</span><b>เปลี่ยนตัวละคร</b><small>ปลดล็อกด้วย XP บทเรียน</small></button>
-        <button class="mbtn half" data-a="ranks"><span class="ic">${ICON.ranks}</span><b>อันดับ</b><small>คะแนนสัปดาห์นี้</small></button>
+      <div class="krail">
+        <button class="mbtn kr arms" data-a="arms"><span class="ic">${CLS_IC[armsCls(me)] || ICON.arms}</span><b>คลังอาวุธ</b></button>
+        <button class="mbtn kr" data-a="ward"><span class="ic">${ICON.ward}</span><b>แต่งตัว</b></button>
+        <button class="mbtn kr" data-a="char"><span class="ic">${ICON.char}</span><b>ตัวละคร</b></button>
+        <button class="mbtn kr" data-a="ranks"><span class="ic">${ICON.ranks}</span><b>อันดับ</b></button>
+      </div>
+      <div class="kdock">
+        <button class="mbtn kt big" data-a="duel" title="สู้ร่างเงาของเพื่อน"><span class="ic">${ICON.duel}</span><b>ดวลจัดอันดับ</b><small>วันนี้ ${d.today || 0} จาก ${d.perDay || Catalog.duel.perDay}</small></button>
+        <button class="mbtn kt" data-a="team2" title="จับคู่กับเพื่อนบอท"><span class="ic">${ICON.party}</span><b>ทีม 2 ต่อ 2</b></button>
+        <button class="mbtn kt" data-a="team3" title="ศึกทีมใหญ่"><span class="ic">${ICON.party}</span><b>ทีม 3 ต่อ 3</b></button>
+        <button class="mbtn kt" data-a="raid" title="ตอบถูกเพื่อล้มบอสด้วยกัน" ${Api.online() ? '' : 'style="display:none"'}><span class="ic">${ICON.raid}</span><b>บอสห้องเรียน</b><span class="live" hidden>LIVE</span></button>
+        <button class="mbtn kt" data-a="hunt" title="ล่ามอนสเตอร์ตัวใหญ่"><span class="ic">${ICON.hunt}</span><b>ล่าบอส</b><small>${Hunt.LIST.filter(m => (Hunt.records()[m.id] || {}).wins).length} จาก ${Hunt.LIST.length} ตัว</small></button>
+        <button class="mbtn kt" data-a="party" title="ล่าบอส เก็บเลเวล หรือดวลกัน ได้ถึง 4 คน Wi-Fi วงเดียวกัน"><span class="ic">${ICON.party}</span><b>เล่นกับเพื่อน</b></button>
+        <i class="ksep"></i>
+        <button class="mbtn kt mini" data-a="swarm" title="มินิเกมเอาตัวรอด"><span class="ic">${ICON.swarm}</span><b>กลิตช์บุก</b></button>
+        <button class="mbtn kt mini" data-a="quizrun" title="มินิเกมใช้ความรู้"><span class="ic">${ICON.train}</span><b>วิ่งเลือกคำตอบ</b></button>
+        <button class="mbtn kt mini" data-a="train" title="ฝึกคอมโบ ไม่เสียแต้ม"><span class="ic">${ICON.train}</span><b>ซ้อมกับบอท</b></button>
       </div>`);
     el.querySelectorAll('.mbtn').forEach(b => b.onclick = () => act(b.dataset.a));
     el.querySelector('.out').onclick = () => act('logout');
@@ -8716,17 +8733,43 @@ const UI = (() => {
     }
     el.querySelectorAll('.ward-tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
     $('.undo').onclick = () => { draft = Models.normLook(me.hero.look); skills = (me.hero.skills || []).slice(); dirty = false; preview(); draw(); };
-    $('.save').onclick = async () => {
-      // ตรวจของที่ยังไม่มีก่อนบันทึก
-      const miss = [];
-      SL.forEach(sl => { const v = draft[sl]; if (v && v !== 'none' && !hasPart(v, sl)) miss.push((Catalog.slots.find(s => s.id === sl) || {}).th + ' ของ' + charOf(v).th); });
-      ['weapon', 'offhand', 'finish', 'aura', 'trail'].forEach(k => { if (!has(k, draft[k])) miss.push(({ weapon: Catalog.weapons, offhand: Catalog.offhands, finish: Catalog.finishes, aura: Catalog.auras, trail: Catalog.trails }[k].find(x => x.id === draft[k]) || {}).th); });
-      Object.keys(draft.dye || {}).forEach(sl => { const d = draft.dye[sl]; if (d && d !== 'none' && !has('dye', d)) miss.push('สี' + Catalog.dyes.find(x => x.id === d).th); });
-      if (miss.length) { UI.toast('ยังไม่ได้ซื้อ: ' + miss.join(', ') + ' ซื้อก่อนหรือเลือกของที่มีแล้ว', true); return; }
+    /* ของที่เลือกไว้แต่ยังไม่ได้ซื้อ (ผู้ใช้สั่ง 8 ธ.ค. 69: กดบันทึกหรือกดออกต้องถามว่าจะซื้อไหม ตกลงแล้วซื้อและใส่ให้เลย) */
+    function missing() {
+      const miss = [], LIST = { weapon: Catalog.weapons, offhand: Catalog.offhands, finish: Catalog.finishes, aura: Catalog.auras, trail: Catalog.trails };
+      SL.forEach(sl => { const v = draft[sl]; if (sl !== 'base' && v && v !== 'none' && !hasPart(v, sl)) miss.push({ kind: 'part', id: v, slot: sl, label: (Catalog.slots.find(s => s.id === sl) || {}).th + 'ของ' + charOf(v).th, price: Catalog.partPrice[sl] || 0 }); });
+      Object.keys(LIST).forEach(k => { if (!has(k, draft[k])) { const x = LIST[k].find(i => i.id === draft[k]); if (x) miss.push({ kind: k, id: x.id, label: x.th, price: x.price || 0 }); } });
+      const seen = {}; Object.keys(draft.dye || {}).forEach(sl => { const d = draft.dye[sl]; if (d && d !== 'none' && !has('dye', d) && !seen[d]) { seen[d] = 1; const x = Catalog.dyes.find(i => i.id === d); miss.push({ kind: 'dye', id: d, label: 'สี' + x.th, price: x.price || 0 }); } });
+      return miss;
+    }
+    async function saveLook() {
       const m = await U.run('กำลังบันทึกชุด', () => Api.call('saveHero', { look: draft, skills }));
-      Object.assign(me, m); draft = Models.normLook(me.hero.look); dirty = false; stat(); Stage.pose('Yes'); Stage.expr('Joy', 0.8); setTimeout(() => Stage.expr(null), 1500); UI.toast('บันทึกชุดแล้ว');
+      Object.assign(me, m); draft = Models.normLook(me.hero.look); dirty = false; stat(); Stage.pose('Yes'); UI.toast('บันทึกชุดแล้ว');
+    }
+    /* คืน 'ok' = ซื้อครบแล้ว · 'no' = ไม่ซื้อ · 'poor' = แต้มไม่พอ */
+    async function buyMissing(miss) {
+      const total = miss.reduce((a, x) => a + x.price, 0), names = miss.map(x => x.label + ' ' + x.price + ' TP').join(', ');
+      if (!me.tpInf && me.tp < total) return 'poor';
+      if (!(await U.confirm('ของที่เลือกไว้ยังไม่ได้ซื้อ: ' + names + (miss.length > 1 ? ' รวม ' + total + ' TP' : '') + ' ต้องการซื้อไหม', 'ซื้อและใส่เลย', 'ไม่ซื้อ'))) return 'no';
+      await U.run('กำลังซื้อ', async () => { for (const x of miss) { const m = await Api.call('buy', x.slot ? { kind: x.kind, id: x.id, slot: x.slot } : { kind: x.kind, id: x.id }); Object.assign(me, m); } });
+      Sfx.play('buy'); stat(); return 'ok';
+    }
+    const poorMsg = (miss) => 'แต้ม TP ไม่พอซื้อของที่เลือกไว้ ต้องใช้ ' + miss.reduce((a, x) => a + x.price, 0) + ' TP (มี ' + me.tp + ') เรียนในบทเรียนเพื่อรับ TP เพิ่ม';
+    $('.save').onclick = async () => {
+      const miss = missing();
+      if (miss.length) { const r = await buyMissing(miss); if (r === 'poor') { UI.toast(poorMsg(miss), true); return; } if (r !== 'ok') return; }
+      await saveLook(); draw();
     };
-    $('.x').onclick = async () => { if (dirty && !(await U.confirm('ยังไม่ได้บันทึกชุดที่เปลี่ยน ออกเลยไหม', 'ออกโดยไม่บันทึก'))) return; onClose(); };
+    $('.x').onclick = async () => {
+      const miss = missing();
+      if (miss.length) {
+        const r = await buyMissing(miss);
+        if (r === 'ok') { await saveLook(); return onClose(); }
+        if (r === 'poor' && !(await U.confirm(poorMsg(miss) + ' ออกโดยไม่ใส่ของชิ้นนี้ใช่ไหม', 'ออก', 'กลับไปเลือกใหม่'))) return;
+        return onClose();
+      }
+      if (dirty) { if (await U.confirm('ยังไม่ได้บันทึกชุดที่เปลี่ยน บันทึกเลยไหม', 'บันทึกแล้วออก', 'ออกโดยไม่บันทึก')) await saveLook(); }
+      onClose();
+    };
     stat(); draw(); preview();
   };
 
@@ -8787,7 +8830,7 @@ const UI = (() => {
       if (tab === 'skills') return drawSkills();
       const c = tab, C = Battle.classes[c], w = WP(draft.weapon), o = OH(draft.offhand), mine = clsOf(draft) === c;
       const cards = listOf(c).map(x => { const own = has('weapon', x.id), on = mine && draft.weapon === x.id, l = flv(x.id);
-        return `<button class="item wcard ${on ? 'on' : ''} ${own ? '' : 'lock'}" data-w="${x.id}">${wpIc(x.id)}${l ? `<span class="fgb" style="color:${Catalog.forge.glow[l]}">+${l}</span>` : ''}<div class="nm">${esc(x.th)}</div><div class="ws"><span>แรง ${pct(x.atk)}</span><span>เร็ว ${pct(x.spd)}</span><span>ไกล ${x.range} ม.</span></div><div class="wsk">E ${esc((Battle.weaponSkill(x.id) || C.sk).th)}</div><div class="pr">${own ? '<span class="own">มีแล้ว</span>' : x.price ? `<span class="tp">${x.price}</span>` : 'ฟรี'}</div></button>`; }).join('');
+        return `<button class="item wcard ${on ? 'on' : ''} ${own ? '' : 'lock'}" data-w="${x.id}">${wpIc(x.id)}${l ? `<span class="fgb" style="color:${Catalog.forge.glow[l]}">+${l}</span>` : ''}<div class="nm">${esc(x.th)}</div><div class="ws"><span>แรง ${pct(x.atk)}</span><span>เร็ว ${pct(x.spd)}</span><span>ไกล ${x.range} ม.</span></div><div class="pr">${own ? '<span class="own">มีแล้ว</span>' : x.price ? `<span class="tp">${x.price}</span>` : 'ฟรี'}</div></button>`; }).join('');
       let offHtml = '';
       if (c === 'blade') {
         const offs = Catalog.offhands.filter(x => !x.dual);
@@ -8803,7 +8846,7 @@ const UI = (() => {
       }
       // สกิลประจำอาวุธ (ปุ่ม E) ของอาวุธที่เลือกอยู่ แต่ละอาวุธมีของตัวเอง
       const sw = mine ? w : listOf(c)[0], wk = Battle.weaponSkill(sw.id) || C.sk;
-      const wskHtml = `<div class="sec-t">สกิลของ${esc(sw.th)} <small>ปุ่ม E · เปลี่ยนอาวุธ สกิลก็เปลี่ยน</small></div><div class="ars-wsk">${skIc(wk.id)}<div><b>${esc(wk.th)}</b><small>${esc(wk.desc)} · คูลดาวน์ ${wk.cd} วินาที</small></div></div>`;
+      const wskHtml = '';
       // อาวุธขึ้นก่อน (มือถือแนวนอนเห็นการ์ดทันที) แล้วจึงสกิลอาวุธ มือรอง จุดเด่นของสาย และตีบวก
       body.innerHTML = `<div class="sec-t" style="margin-top:2px">อาวุธ${mine ? '' : ' <small>แตะอาวุธเพื่อเปลี่ยนเป็นสายนี้</small>'}</div><div class="igrid">${cards}</div>${wskHtml}${offHtml}
         <div class="sec-t">จุดเด่นของสาย${esc(C.th)}</div><div class="ars-cls"><span class="ic">${CLS_IC[c]}</span><div><b>${esc(C.th)}</b><small>${esc(C.trait)}</small></div></div>${fg}`;
@@ -8824,19 +8867,41 @@ const UI = (() => {
       const row = (key, s, lock, note, ic) => `<div class="skill-card kitc ${lock ? 'lock' : ''}"><span class="si" style="position:relative;overflow:hidden;background:linear-gradient(135deg,#38e8ff,#a77bff)">${esc(key)}${SKILL_ICONS.has(ic || s.id) ? `<img src="assets/skill-icons/${ic || s.id}.webp" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : ''}</span><span><b><i class="kkey">${esc(key)}</i> ${esc(s.th)}</b><small>${esc(s.desc)}${s.cd ? ' · คูลดาวน์ ' + s.cd + ' วิ' : ''}</small><small>${note}</small></span></div>`;
       body.innerHTML = `<p class="h-sub" style="margin:2px 0 8px">ชุดสกิลของสาย <b>${esc(C.th)}</b> · แต่ละสายอาวุธมีสกิลของตัวเองไม่ซ้ำกัน เปลี่ยนสายที่แท็บด้านบน สกิลจะเปลี่ยนทั้งชุด</p><div class="igrid">${
         kit.map((s, i) => row(['U', 'I', 'O'][i], s, me.lvl < s.lv, me.lvl < s.lv ? 'ปลดล็อกเมื่อฮีโร่ถึง Lv.' + s.lv + ' (ตอนนี้ Lv.' + me.lvl + ') เรียนเก็บ XP เพิ่มเพื่อเลื่อนเลเวล' : 'ปลดล็อกแล้ว')).join('')
-        }${row('E', wk, false, 'สกิลของ' + esc(w.th) + ' · เปลี่ยนอาวุธ สกิลช่องนี้ก็เปลี่ยน')}${row('F', { id: 'ult_' + c, th: u.th || 'ท่าไม้ตาย', desc: u.desc || '' }, false, 'ท่าไม้ตายของสาย ใช้ได้เมื่อเกจเต็ม (ตอบคำถามถูกช่วยชาร์จ)')}</div>`;
+        }${row('F', { id: 'ult_' + c, th: u.th || 'ท่าไม้ตาย', desc: u.desc || '' }, false, 'ท่าไม้ตายของสาย ใช้ได้เมื่อเกจเต็ม (ตอบคำถามถูกช่วยชาร์จ)')}</div>`;
       buyLine();
     }
     el.querySelectorAll('.ars-tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; body.scrollTop = 0; if (tab !== 'skills' && clsOf(draft) !== tab) pickClass(tab); else draw(); });
     $('.undo').onclick = () => { draft = Models.normLook(me.hero.look); skills = (me.hero.skills || []).slice(); dirty = false; tab = clsOf(draft); preview(); draw(); };
+    async function saveWp() {
+      const r = await U.run('กำลังบันทึก', () => Api.call('saveHero', { look: draft }));
+      Object.assign(me, r); draft = Models.normLook(me.hero.look); skills = (me.hero.skills || []).slice(); dirty = false; stat();
+      Stage.pose(CLS_POSE[clsOf(draft)]); UI.toast('ใช้อาวุธนี้แล้ว: ' + Battle.classes[clsOf(draft)].th);
+    }
+    /* ของที่เลือกไว้แต่ยังไม่ได้ซื้อ: ถามก่อน ตกลงแล้วซื้อและใช้ให้เลย · คืน 'ok' 'no' 'poor' */
+    async function buyMissing(m) {
+      const total = m.reduce((a, x) => a + x.price, 0);
+      if (!me.tpInf && me.tp < total) return 'poor';
+      if (!(await U.confirm('ของที่เลือกไว้ยังไม่ได้ซื้อ: ' + m.map(x => x.th + ' ' + x.price + ' TP').join(', ') + (m.length > 1 ? ' รวม ' + total + ' TP' : '') + ' ต้องการซื้อไหม', 'ซื้อและใช้เลย', 'ไม่ซื้อ'))) return 'no';
+      await U.run('กำลังซื้อ', async () => { for (const x of m) Object.assign(me, await Api.call('buy', { kind: x.kind, id: x.id })); });
+      Sfx.play('buy'); stat(); return 'ok';
+    }
+    const poorMsg = (m) => 'แต้ม TP ไม่พอซื้อของที่เลือกไว้ ต้องใช้ ' + m.reduce((a, x) => a + x.price, 0) + ' TP (มี ' + me.tp + ') เรียนในบทเรียนเพื่อรับ TP เพิ่ม';
     $('.save').onclick = async () => {
       const m = missing();
-      if (m.length) { UI.toast('ยังไม่ได้ซื้อ: ' + m.map(x => x.th).join(', ') + ' ซื้อก่อนหรือเลือกอาวุธที่มีแล้ว', true); return; }
-      const r = await U.run('กำลังบันทึก', () => Api.call('saveHero', { look: draft }));
-      Object.assign(me, r); draft = Models.normLook(me.hero.look); skills = (me.hero.skills || []).slice(); dirty = false; stat(); draw();
-      Stage.pose(CLS_POSE[clsOf(draft)]); Stage.expr('Joy', 0.8); setTimeout(() => Stage.expr(null), 1500); UI.toast('ใช้อาวุธนี้แล้ว: ' + Battle.classes[clsOf(draft)].th);
+      if (m.length) { const r = await buyMissing(m); if (r === 'poor') { UI.toast(poorMsg(m), true); return; } if (r !== 'ok') return; }
+      await saveWp(); draw();
     };
-    $('.x').onclick = async () => { if (dirty && !(await U.confirm('ยังไม่ได้บันทึกอาวุธที่เปลี่ยน ออกเลยไหม', 'ออกโดยไม่บันทึก'))) return; onClose(); };
+    $('.x').onclick = async () => {
+      const m = missing();
+      if (m.length) {
+        const r = await buyMissing(m);
+        if (r === 'ok') { await saveWp(); return onClose(); }
+        if (r === 'poor' && !(await U.confirm(poorMsg(m) + ' ออกโดยไม่ใช้ของชิ้นนี้ใช่ไหม', 'ออก', 'กลับไปเลือกใหม่'))) return;
+        return onClose();
+      }
+      if (dirty) { if (await U.confirm('ยังไม่ได้บันทึกอาวุธที่เปลี่ยน บันทึกเลยไหม', 'บันทึกแล้วออก', 'ออกโดยไม่บันทึก')) await saveWp(); }
+      onClose();
+    };
     stat(); draw(); preview();
   };
 
