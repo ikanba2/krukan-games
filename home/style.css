@@ -449,23 +449,23 @@ a.pc:hover .pc-img img.cut { transform: scale(1.56); }
 #opening { position: fixed; inset: 0; z-index: 60; background: var(--bgw) center / cover no-repeat, linear-gradient(#f6f9fc, #dde4ec); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow: hidden; }
 .portrait #opening { background-image: var(--bgt); }
 #opening::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(240, 244, 249, .95) 0, rgba(240, 244, 249, .2) 40%, rgba(240, 244, 249, 0) 60%); }
-.op-stage { position: absolute; left: 50%; bottom: 168px; transform: translateX(-50%); height: min(calc(100% - 240px), 900px); aspect-ratio: 2 / 3; }
-.op-yuto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; transition: opacity .35s, transform .35s; filter: drop-shadow(0 16px 26px rgba(0, 0, 0, .28)); }
+.op-stage { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); height: min(88%, 900px); max-width: 96vw; aspect-ratio: 2 / 3; }
+.op-yuto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; transition: opacity .2s, transform .2s; filter: drop-shadow(0 16px 26px rgba(0, 0, 0, .28)); }
 .op-b, .op-c { opacity: 0; }
 #opening.s1 .op-a { opacity: 0; } #opening.s1 .op-b { opacity: 1; }
 #opening.s2 .op-b { opacity: 0; } #opening.s2 .op-c { opacity: 1; transform: scale(1.03); }
 .op-flash { position: absolute; left: 50%; top: 58%; width: 10px; height: 10px; transform: translate(-50%, -50%); background: radial-gradient(#fff, var(--c1) 40%, transparent 70%); opacity: 0; pointer-events: none; }
-#opening.s1 .op-flash { animation: ring 1s ease-out; }
-#opening.s3 .op-flash { animation: blast .5s ease-in forwards; }
+#opening.s1 .op-flash { animation: ring .45s ease-out; }
+#opening.s3 .op-flash { animation: blast .3s ease-in forwards; }
 @keyframes ring { 0% { opacity: 1; width: 10px; height: 10px; } 100% { opacity: 0; width: 140%; height: 50%; } }
 @keyframes blast { 0% { opacity: 0; width: 10px; height: 10px; } 100% { opacity: 1; width: 400vmax; height: 400vmax; } }
 .op-ui { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(560px, 94vw); margin-bottom: calc(14px + env(safe-area-inset-bottom)); padding: 14px 18px 8px; background: rgba(255, 255, 255, .9); clip-path: var(--notch); --cut: 16px; box-shadow: 0 12px 30px rgba(20, 30, 50, .15); transition: opacity .3s; }
-#opening.run .op-ui { opacity: 0; pointer-events: none; }
+#opening.run .op-ui { display: none; }
 .op-line { margin: 0; font-family: var(--head); font-weight: 600; font-size: clamp(17px, 2.2vw, 22px); text-align: center; }
 .op-go { min-width: min(280px, 80vw); min-height: 60px; clip-path: var(--slant); --cut: 18px; font-family: var(--head); font-weight: 700; font-size: 22px; color: #fff; background: linear-gradient(100deg, #ff2d8f, #b3126a); box-shadow: 0 12px 30px rgba(255, 45, 143, .45); position: relative; overflow: hidden; }
 .op-go::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent); animation: sheen 2.2s infinite; }
 .op-skip { font-family: var(--head); font-weight: 600; color: var(--mute); padding: 6px 16px; }
-#opening.out { animation: opout .42s ease forwards; }
+#opening.out { animation: opout .24s ease forwards; }
 @keyframes opout { to { opacity: 0; } }
 
 /* ---------- ข้อความแจ้ง ---------- */

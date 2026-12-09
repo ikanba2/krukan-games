@@ -548,29 +548,28 @@ function initFullscreen() {
 let toastT = 0;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3200); }
 
-/* ---------- ฉากเปิด: ครูยูโตะแปลงร่าง (ครั้งเดียวต่อการเข้าเว็บ) ---------- */
+/* ---------- ฉากเปิด: ครูยูโตะแปลงร่างเองทันทีที่โหลดเสร็จ ราว 1.3 วินาที ----------
+   ผู้ใช้ 9 ธ.ค. 69 "โหลดแล้วยูโตะแปลงร่างเข้าหน้าโฮมอัตโนมัติ และแปลงร่างอย่างรวดเร็ว" · ไม่มีปุ่มกด แตะจอ = ข้าม
+   เสียงเล่นได้เฉพาะเมื่อเบราว์เซอร์ยอม (ยังไม่มีการแตะ มักเงียบ) */
 async function opening() {
   const op = $('#opening');
   const a = $('.op-a', op), b = $('.op-b', op), c = $('.op-c', op);
   if (!ART['yuto-teacher']) { warnMissing('yuto-teacher'); return; }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   a.src = ART['yuto-teacher']; if (ART['yuto-card']) b.src = ART['yuto-card']; if (ART['yuto-henshin']) c.src = ART['yuto-henshin'];
-  op.hidden = false; body.classList.add('op-on');
-  await new Promise(res => {
-    $('.op-go', op).onclick = () => res(true);
-    $('.op-skip', op).onclick = () => res(false);
-  }).then(async go => {
-    try { sessionStorage.setItem('h3d-op', '1'); } catch (e) { }
-    if (go) {
-      op.classList.add('run'); play();
-      await wait(260); op.classList.add('s1');           // ชูการ์ด เข็มขัดปรากฏ
-      await wait(900); op.classList.add('s2');           // เกราะประกอบ
-      await wait(820); op.classList.add('s3');           // แสงวาบ
-      await wait(380);
-    }
-    op.classList.add('out'); await wait(go ? 420 : 250);
-    op.hidden = true; body.classList.remove('op-on');
-  });
+  op.hidden = false; body.classList.add('op-on'); op.classList.add('run');
+  await Promise.race([Promise.all([a, b, c].map(i => !i.src || i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))), wait(1200)]);
+  let skip = false; op.onclick = () => { skip = true; };
+  const step = async ms => { for (let t = 0; t < ms && !skip; t += 40) await wait(40); };
+  try { play(); } catch (e) { }
+  await step(140); op.classList.add('s1');           // ชูการ์ด เข็มขัดปรากฏ
+  await step(400); op.classList.add('s2');           // เกราะประกอบ
+  await step(360); if (!skip) op.classList.add('s3');   // แสงวาบ
+  await step(200);
+  op.classList.add('out'); await wait(240);
+  op.hidden = true; body.classList.remove('op-on');
 }
+function startRoomHash() { const m = /^#\/([a-z]+)/.exec(location.hash); return !!(m && roomIdx(m[1]) >= 0); }
 function seenOpening() { try { return sessionStorage.getItem('h3d-op') === '1'; } catch (e) { return false; } }
 
 /* ---------- ปุ่มหมุนวงแหวน ‹ › ข้างปลายวงการ์ด ----------
@@ -689,6 +688,7 @@ function bind() {
   const cardImgs = {}, cardUrl = {}; let nImg = 0;
   const tick = x => { nImg++; ld(46 + nImg / (ROOMS.length + 1) * 32); return x; };   // การ์ด 9 ใบ + ตรา = 46% › 78%
   const embP = loadImg(ART.emblem).then(tick);
+  if (!startRoomHash()) ['yuto-teacher', 'yuto-card', 'yuto-henshin'].forEach(k => { if (ART[k]) loadImg(ART[k]); });   // ภาพฉากเปิดโหลดไปพร้อมการ์ด เปิดฉากได้ทันที
   await Promise.all(ROOMS.map(async r => { cardUrl[r.id] = ART['card-' + r.id] || ''; cardImgs[r.id] = tick(await loadImg(cardUrl[r.id])); if (!cardUrl[r.id]) warnMissing('card-' + r.id); }));
   IMGS = { cards: cardImgs, cardUrl, emblem: await embP };
   const m = /^#\/([a-z]+)/.exec(location.hash), startRoom = m && roomIdx(m[1]) >= 0 ? m[1] : null;
@@ -703,7 +703,7 @@ function bind() {
   body.classList.remove('boot');
   { const vm = /\/v\/([\w-]+)/.exec(location.hash); if (vm && VIEWK[vm[1]] && !startRoom) showView(vm[1]); }   // รีโหลดตอนเปิดหน้าอยู่ = เปิดหน้าเดิมต่อ
   if (startRoom) { await openRoom(startRoom, true); return; }
-  if (!seenOpening()) await opening();
+  await opening();
   body.classList.add('ready');
   await eng.intro();
   // วัดความลื่น: ต่ำกว่า 24 เฟรมต่อวินาที สลับเป็นโหมดเบาให้เอง
