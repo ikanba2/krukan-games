@@ -141,3 +141,6 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; padding: 0; 
   .kh-stim { left: calc(var(--pad) + 60px); top: calc(var(--padt) + 2px); transform: scale(var(--k, 1)); transform-origin: top left; max-width: calc(100vw - 430px); padding: 4px 10px; }
   .kh-stim .grp, .kh-stim.sum .grp { grid-template-columns: repeat(10, auto); } .kh-stim .grp img, .kh-stim.sum .grp img { width: 24px; height: 24px; } .kh-stim b { font-size: 28px; } .kh-stim.gl b { font-size: 44px; } .kh-stim.gl.sm b { font-size: 34px; }
 }
+
+/* ป้ายที่ถูกบอลดาวจับ: หมุนหดเข้าหาบอล */
+.kc.caught .in { animation: kcCaught .42s ease-in forwards; } @keyframes kcCaught { to { transform: scale(.05) rotate(200deg) translateY(60%); opacity: .2; } }

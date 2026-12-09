@@ -3795,6 +3795,8 @@ const Kid = (() => {
       if (heroMove) { const m = heroMove, p = hero.root.position, dx = m.to.x - p.x, dz = m.to.z - p.z, d = Math.hypot(dx, dz), st = m.speed * dt;
         if (d <= st || d < 0.02) { p.x = m.to.x; p.z = m.to.z; heroMove = null; hero.play('Idle_Loop', { loop: true, fade: 0.2 }); m.res(); }
         else { p.x += dx / d * st; p.z += dz / d * st; hero.root.rotation.y = Math.atan2(dx, dz); } }
+      if (ball && ballState === 'hold' && hero) { const h = hand(); ball.visible = true; ball.scale.setScalar(1); ball.position.set(h.x, h.y + Math.sin(t * 3) * 0.1, h.z); ball.rotation.y += raw * 1.6; }
+      else if (ball && ballState === 'hide') ball.visible = false;
       riders.forEach(r => { r.obj.position.x = Rail.wagonX(r.i); r.obj.position.z = Rail.ZT; });
       if (friend) { friendHop = Math.max(0, friendHop - raw); friend.root.position.y = friendY + (friend.def.fly ? 0.25 + Math.sin(t * 2.2) * 0.12 : 0) + Math.abs(Math.sin(friendHop * 9)) * 0.55 * Math.min(1, friendHop * 2); }
       // หมาวิ่งตามฮีโร่ แมวอยู่ข้างเพื่อน (หน้าบ้าน: อยู่สองข้างฮีโร่)
@@ -3818,6 +3820,53 @@ const Kid = (() => {
   const run = (to, speed) => new Promise(res => { if (heroMove) heroMove.res(); hero.play('Jog_Fwd_Loop', { loop: true, fade: 0.12, speed: 1.15 }); heroMove = { to, speed: speed || 7, res }; });
   const pose = async (name, ms) => { hero.play(name, { restart: true, fade: 0.12 }); await wait(ms || Models.clipDur(name) * 900); hero.play('Idle_Loop', { loop: true, fade: 0.25 }); };
   const front = (i) => V3(Rail.wagonX(i), 0, 1.3);
+
+  /* ---------- ลูกบอลดาว: ขว้างไปจับคำตอบ (ลายของเกมเราเอง ฟ้า เหลือง ชมพู มีดาว) ---------- */
+  let ball = null, ballState = 'hide', ballT = 0;
+  function ballTex() {
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const g = cv.getContext('2d');
+    g.fillStyle = '#38b6ff'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#ff7aa8'; g.fillRect(0, 84, 256, 44); g.fillStyle = '#ffffff'; g.fillRect(0, 76, 256, 10);
+    g.fillStyle = '#ffd34f';
+    for (let k = 0; k < 4; k++) { const cx = 32 + k * 64, cy = 40; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 9 : 22, a = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } g.closePath(); g.fill(); }
+    const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; return t;
+  }
+  function ensureBall() {
+    if (ball && ball.parent === w.scene) return;
+    ball = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 16), new THREE.MeshStandardMaterial({ map: ballTex(), roughness: 0.35 })); ball.castShadow = true; ball.visible = false; w.scene.add(ball);
+  }
+  const hand = () => V3(hero.root.position.x + 0.55, 0.95, hero.root.position.z + 0.35);
+  /* ขว้างบอลจากมือฮีโร่ไปหาป้ายบนตู้ i (วิถีโค้ง) */
+  async function throwBall(i) {
+    ensureBall(); const a = hand(), b = V3(Rail.wagonX(i), CARD_Y, Rail.ZT + 0.3);
+    face(hero, V3(b.x, 0, Rail.ZT)); hero.play('Sword_Attack', { restart: true, fade: 0.08, speed: 1.4 }); setTimeout(() => hero && hero.play('Idle_Loop', { loop: true, fade: 0.25 }), 520);
+    ballState = 'fly'; ball.visible = true; ball.scale.setScalar(1); Sfx.play('dodge');
+    await tween(0.5, (k, u) => { ball.position.set(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u + Math.sin(u * Math.PI) * 2.2, a.z + (b.z - a.z) * u); ball.rotation.x -= 0.4; ball.rotation.z += 0.15; }, t => t);
+    Vfx.burst(b.clone(), { n: 10, color: '#ffffff', speed: 4, up: true });
+  }
+  /* จับได้: ป้ายถูกดูดเข้าบอล บอลตกลงบนตู้ โยก 3 ที แล้วแตกเป็นดาว */
+  async function catchBall(i, c) {
+    c.el.classList.add('caught'); const x = Rail.wagonX(i), y0 = ball.position.y, y1 = Rail.TOP + 0.36;
+    await tween(0.45, (k, u) => { ball.position.y = y0 + (y1 - y0) * u * u + Math.sin(u * Math.PI) * 0.25; ball.scale.setScalar(1 + Math.sin(u * Math.PI) * 0.5); }, t => t);
+    ball.rotation.set(0, 0, 0);
+    for (let n = 0; n < 3; n++) { Sfx.play('click'); await tween(0.26, (k, u) => { ball.rotation.z = Math.sin(u * Math.PI * 2) * 0.5; ball.position.x = x + Math.sin(u * Math.PI * 2) * 0.12; }, t => t); await wait(110); }
+    ball.visible = false; ballState = 'hide'; confetti(V3(x, y1 + 0.4, Rail.ZT + 0.3)); c.el.classList.remove('caught'); c.el.classList.add('win');
+  }
+  /* จับไม่ได้: บอลเด้งกลับมาที่มือ */
+  async function bounceBall() {
+    const a = ball.position.clone(), b = hand();
+    await tween(0.5, (k, u) => { ball.position.set(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u + Math.sin(u * Math.PI) * 1.2, a.z + (b.z - a.z) * u); ball.rotation.x += 0.3; }, t => t);
+    ballState = 'hold';
+  }
+  // ปัดนิ้วขึ้นจากครึ่งล่างของจอ = ขว้างไปทางป้ายที่ใกล้จุดปล่อยนิ้วที่สุด (แตะป้ายตรง ๆ ก็ขว้างเหมือนกัน)
+  let sw = null;
+  addEventListener('pointerdown', (e) => { sw = (ballState === 'hold' && onTap && e.target && e.target.id === 'gl') ? { x: e.clientX, y: e.clientY } : null; }, true);
+  addEventListener('pointerup', (e) => {
+    if (!sw || !onTap || ballState !== 'hold') { sw = null; return; } const dy = e.clientY - sw.y, dx = e.clientX - sw.x; sw = null;
+    if (dy > -36) return;
+    const aimX = e.clientX + dx * 0.6; let best = -1, bd = 1e9;
+    cards.forEach((c, i) => { if (!c.vis || c.dead) return; const r = c.el.getBoundingClientRect(), d = Math.abs((r.left + r.right) / 2 - aimX); if (d < bd) { bd = d; best = i; } });
+    if (best >= 0) onTap(best);
+  }, true);
 
   /* ---------- เพื่อน ---------- */
   async function setFriend(id) {
@@ -3865,7 +3914,7 @@ const Kid = (() => {
   /* รถไฟออกจากสถานี ป้ายไปกับรถ */
   async function hideCards() { await Rail.depart(); cards.forEach(c => { c.vis = false; }); }
   const confetti = (pos) => { ['#ff7aa8', '#ffc21a', '#38b6ff', '#6ddc7a'].forEach((c, i) => Vfx.burst(pos.clone().add(V3(0, 0.3 * i, 0)), { n: 14, color: c, speed: 5.5, up: true })); };
-  function reset() { onTap = null; heroMove = null; tweens.length = 0; riders = []; friendY = 0; Rail.clear(); cards.forEach(c => { c.vis = false; }); pals.forEach(p => w.scene.remove(p.root)); pals = []; }
+  function reset() { ballState = 'hide'; onTap = null; heroMove = null; tweens.length = 0; riders = []; friendY = 0; Rail.clear(); cards.forEach(c => { c.vis = false; }); pals.forEach(p => w.scene.remove(p.root)); pals = []; }
 
   /* ---------- หน้าบ้าน: ฮีโร่กับเพื่อนที่ช่วยมาแล้ว รถไฟวิ่งผ่านด้านหลังเป็นระยะ ---------- */
   K.home = async function (o) {
@@ -3886,34 +3935,34 @@ const Kid = (() => {
   async function ask(q, scaffold, st) {
     curQ = q; st.ui.stim(q); face(hero, V3(0, 0, 12));
     await showCards(q.opts, q.set); if (!st.alive()) return false;
-    st.say(q.ask);
+    st.say(q.ask); ensureBall(); ballState = 'hold';
     let hintT = scaffold ? setTimeout(() => { if (st.alive() && curQ === q && onTap) cards[q.ok].pulse = true; }, 4200) : 0;
     const ok = await new Promise(resolve => {
       let busy = false, wrong = 0;
       K.replay = () => { if (!busy && st.alive()) st.say(q.ask); };
       onTap = async (i) => {
         if (busy || !st.alive()) return; const c = cards[i]; if (!c || c.dead) return;
-        busy = true; Voice.stop(); Sfx.play('click');
-        await run(front(i)); if (!st.alive()) return resolve(false);
-        face(hero, V3(Rail.wagonX(i), 0, -3));
+        busy = true; Voice.stop();
+        await throwBall(i); if (!st.alive()) return resolve(false);
         const S = KH_DATA[q.set].say;
         if (i === q.ok) {
           onTap = null; clearTimeout(hintT); Sfx.play('right'); st.star();
-          cards.forEach(x => { x.pulse = false; if (x !== c && x.vis) x.el.classList.add('fade'); }); c.el.classList.add('win');
-          confetti(V3(Rail.wagonX(i), 3.2, Rail.ZT)); cheer(); pose('Jump', 800);
-          await st.say([].concat(q.okSay, 150, S.praise[Math.floor(Math.random() * S.praise.length)]));
+          cards.forEach(x => { x.pulse = false; if (x !== c && x.vis) x.el.classList.add('fade'); });
+          const said = st.say([].concat(q.okSay, 150, S.praise[Math.floor(Math.random() * S.praise.length)]));
+          await catchBall(i, c); if (!st.alive()) return resolve(false);
+          cheer(); pose('Jump', 800); await said;
           resolve(true);
         } else {
           wrong++; st.wrong(scaffold); c.el.classList.add('shake'); c.dead = true; Sfx.play('dodge');
-          await st.say([S.wrong[Math.floor(Math.random() * 3)]]); if (!st.alive()) return resolve(false);
-          run(HOME).then(() => st.alive() && face(hero, V3(0, 0, 12)));
+          const said = st.say([S.wrong[Math.floor(Math.random() * 3)]]); await bounceBall(); await said; if (!st.alive()) return resolve(false);
+          face(hero, V3(0, 0, 12));
           cards[q.ok].pulse = true; // ใบ้: ป้ายที่ถูกเต้นเบา ๆ
           if (st.alive()) st.say([S.again, 200].concat(q.hint));
           busy = false;
         }
       };
     });
-    clearTimeout(hintT);
+    clearTimeout(hintT); ballState = 'hide';
     if (!ok || !st.alive()) return false;
     await Promise.all([hideCards(), run(HOME)]);
     return st.alive();
@@ -3984,7 +4033,7 @@ const Kid = (() => {
   K.stop = () => { };
   K.replay = () => { };
   K.seen = () => [];
-  K.debug = () => ({ cards, hero, friend, cam, tap: (i) => onTap && onTap(i), canTap: () => !!onTap && Rail.stopped(), q: () => curQ, phase: () => phase, scene: () => w && w.scene });
+  K.debug = () => ({ cards, hero, friend, cam, tap: (i) => onTap && onTap(i), canTap: () => !!onTap && Rail.stopped(), ball: () => ({ state: ballState, vis: !!(ball && ball.visible) }), q: () => curQ, phase: () => phase, scene: () => w && w.scene });
   return K;
 })();
 
