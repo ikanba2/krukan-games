@@ -6982,7 +6982,7 @@ const Party = (() => {
 .pty-mon small { font-size: 11.5px; color: var(--dim); }
 .pty-mons .hrank { grid-column: 1 / -1; margin: 4px 0 0; padding: 3px 12px; } .pty-mons .hrank b { font-size: 14px; }
 .pty-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-.pty-hud { position: fixed; left: calc(12px + env(safe-area-inset-left, 0px)); top: 96px; display: grid; gap: 5px; pointer-events: none; }
+.pty-hud { position: fixed; left: calc(12px + env(safe-area-inset-left, 0px)); top: 168px; display: grid; gap: 5px; pointer-events: none; }
 .pty-hud .pm { width: 172px; padding: 4px 9px 5px; font-size: 13px; font-weight: 800; color: var(--ink); background: linear-gradient(100deg, rgba(255, 255, 255, .86), rgba(255, 255, 255, .6)); clip-path: var(--cut-s); }
 .pty-hud .pm small { color: var(--dim); } .pty-hud .pm .s { display: block; font-size: 11.5px; color: var(--dim); }
 .pty-hud .pm em { font-style: normal; font-size: 11.5px; color: #fff; margin-left: 4px; padding: 0 6px; background: linear-gradient(90deg, var(--rd), #ff8a5c); clip-path: var(--cut-s); }
@@ -7018,7 +7018,7 @@ const Party = (() => {
   .pty-code b { font-size: 32px; } .pty-code { padding: 0; } .pty-mon { padding: 5px 4px; font-size: 12.5px; } .pty-mon img { width: 44px; height: 44px; } .pty-mons { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
   .pty-mem { padding: 3px 10px; font-size: 14px; } .pty-mem .chip { padding: 0 8px; font-size: 12px; min-height: 0; } .pty .h-sub { font-size: 12px; margin: 0 0 2px; line-height: 1.3; }
   .pty.room .pty-col { gap: 5px; } .pty-sec { margin-top: 0; font-size: 14px; } .pty-go .btn { min-height: 40px; }
-  .pty-hud { top: 70px; } .pty-hud .pm { width: 138px; font-size: 12px; padding: 3px 7px 4px; } .pty-hud .pm .s { display: none; }
+  .pty-hud { top: 144px; } .pty-hud .pm { width: 138px; font-size: 12px; padding: 3px 7px 4px; } .pty-hud .pm .s { display: none; }
   .pty-tab { padding: 5px 4px; font-size: 13px; } .pty-pvp { padding: 6px 10px; gap: 2px; } .pty-pvp b { font-size: 14px; } .pty-pvp p { font-size: 12px; line-height: 1.35; }
   .pty-ar { padding: 5px 4px; font-size: 12.5px; } .pty-ars { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } .pty-hud .kf { font-size: 11px; max-width: 170px; }
 }`;
