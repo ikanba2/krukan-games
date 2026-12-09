@@ -1093,3 +1093,27 @@ html, body { background: #bfe4ff; color: var(--ink); }
 .scp-n { margin: 0; font-size: 15px; color: var(--dim); }
 .scp-c { margin: 14px 0 12px; font-size: 15px; text-align: center; color: var(--dim); }
 .scp-b { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+/* ---------- รางวัลที่ได้หลังจบภารกิจ (9 ธ.ค. 69) ---------- */
+.rw { margin: 10px 0 2px; padding: 10px 12px 12px; border-radius: var(--r-s, 14px); background: linear-gradient(180deg, #fff8dc, #ffefb8); }
+.rw-h { font-weight: 800; font-size: 15px; color: #8a5a00; margin-bottom: 8px; text-align: center; }
+.rw-l { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.rw-i { display: grid; justify-items: center; min-width: 92px; padding: 8px 14px; border-radius: 14px; background: #fff; box-shadow: 0 3px 0 rgba(138, 90, 0, .18); animation: rwpop .45s cubic-bezier(.3, 1.5, .5, 1) both; }
+.rw-i b { font-size: 22px; line-height: 1.2; font-weight: 900; color: #c47a00; }
+.rw-i span { font-size: 13px; line-height: 1.3; font-weight: 700; color: var(--dim); }
+.rw-i.exp b { color: #12a86b; } .rw-i.tp b { color: #e08a00; } .rw-i.rt b { color: #2f8fe0; } .rw-i.dn b { color: #d9534f; } .rw-i.lv b { color: #c2409a; font-size: 18px; } .rw-i.wk b { color: #7a5ae0; }
+.rw-n { margin: 0; font-size: 14.5px; line-height: 1.5; text-align: center; color: #7a5a1a; }
+.rw-l + .rw-n { margin-top: 8px; }
+@keyframes rwpop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rw-i { animation: none; } }
+@media (max-height: 520px) { .rw { margin: 6px 0 0; padding: 6px 10px 8px; } .rw-h { margin-bottom: 4px; font-size: 13px; } .rw-i { padding: 4px 12px; min-width: 80px; } .rw-i b { font-size: 18px; } .rw-i span { font-size: 12px; } .rw-n { font-size: 13px; } }
+
+/* ---------- นับถอยหลังก่อนฟื้นตอนหมดสติ (9 ธ.ค. 69) ---------- */
+.downc { position: fixed; left: 50%; top: 30%; transform: translate(-50%, -50%); z-index: 31; display: grid; justify-items: center; gap: 0; padding: 10px 26px 12px; border-radius: 22px; background: rgba(28, 32, 56, .78); color: #fff; pointer-events: none; text-align: center; box-shadow: 0 10px 28px rgba(0, 0, 0, .25); }
+.downc small { font-size: clamp(14px, 2.2vw, 18px); font-weight: 700; line-height: 1.4; }
+.downc b { font-size: clamp(54px, 12vh, 96px); line-height: 1; font-weight: 900; color: #ffd84a; }
+.downc span { font-size: clamp(13px, 2vw, 16px); font-weight: 700; }
+.downc.pop b { animation: dcpop .35s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes dcpop { from { transform: scale(1.5); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .downc.pop b { animation: none; } }
+.rw-i.tpp b { color: #e08a00; }

@@ -3447,6 +3447,16 @@ const Vfx = (() => {
     el.innerHTML = `<span class="gl"></span>${n ? '' : '<span class="bd"></span>'}${sp}<b>${esc(n ? String(n) : (text || 'FIGHT!'))}</b>`;
     document.body.appendChild(el); setTimeout(() => el.remove(), n ? 780 : 1300);
   };
+  /* หมดสติ: นับถอยหลังก่อนฟื้น (ผู้ใช้ 9 ธ.ค. 69 "เพิ่มระยะเวลาการตายให้มีนับถอยหลัง 10 วินาที ยิ่งตายครั้งที่ 2 - 3 ยิ่งนานขึ้น")
+     downSecs(ครั้งที่) = 10, 15, 20 ... ไม่เกิน 30 วินาที · down(เวลาที่เหลือ, ครั้งที่) เรียกทุกเฟรม เหลือ 0 = ซ่อน */
+  V.downSecs = (n) => Math.min(30, 10 + 5 * (Math.max(1, n | 0) - 1));
+  V.down = function (left, nth) {
+    let el = document.getElementById('downc');
+    if (!(left > 0)) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'downc'; el.className = 'downc'; el.innerHTML = '<small></small><b></b><span>วินาที</span>'; document.body.appendChild(el); }
+    const n = Math.ceil(left);
+    if (el._n !== n) { el._n = n; el.querySelector('b').textContent = n; el.querySelector('small').textContent = 'หมดสติครั้งที่ ' + (nth || 1) + ' · ฟื้นใน'; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  };
   V.banner = function (text, cls) {
     const el = document.createElement('div'); el.className = 'banner ' + (cls || ''); el.textContent = text;
     document.body.appendChild(el); setTimeout(() => el.remove(), 1450);
@@ -5655,6 +5665,7 @@ const Battle = (() => {
     return S;
   };
   B.stop = function () {
+    try { Vfx.down(0); } catch (e) { }   // เก็บตัวนับถอยหลังหมดสติที่อาจค้างอยู่
     if (!S) return;
     Engine.loops.delete(B._loop);
     removeEventListener('keydown', onKey); removeEventListener('keyup', onKey);
@@ -5755,8 +5766,9 @@ const Battle = (() => {
           (o.allies || []).forEach((sp, i) => { const f = makeFighter(Object.assign({ ai: { skill: sp.aiSkill != null ? sp.aiSkill : 0.5 }, atkMul: 0.8 }, sp), 0); f.pos.copy(spot(0, i + 1)); f.yaw = Math.PI; seat.set(f, i + 1); });
           o.foes.forEach((sp, i) => { const f = makeFighter(Object.assign({ ai: { skill: sp.aiSkill != null ? sp.aiSkill : 0.5 }, atkMul: 0.8 }, sp), 1); f.pos.copy(spot(1, i)); f.yaw = 0; seat.set(f, i); });
         },
-        onDeath(f) { ko[f.team ? 0 : 1]++; resp.push({ f, t: 3.5 }); if (!S.over) Vfx.banner(f.team ? 'ทีมเราได้แต้ม!' : 'ทีมแดงได้แต้ม', f.team ? 'go' : 'lose'); },
+        onDeath(f) { ko[f.team ? 0 : 1]++; f.koN = (f.koN | 0) + 1; resp.push({ f, t: Vfx.downSecs(f.koN) }); if (!S.over) Vfx.banner(f.team ? 'ทีมเราได้แต้ม!' : 'ทีมแดงได้แต้ม', f.team ? 'go' : 'lose'); },
         tick(dt) {
+          { const me = resp.find(r => r.f === S.player); Vfx.down(me && !S.over ? me.t : 0, S.player.koN | 0); }   // นับถอยหลังของเราเอง
           if (S.over) return;
           for (let i = resp.length - 1; i >= 0; i--) {
             const r = resp[i]; r.t -= dt; if (r.t > 0) continue; resp.splice(i, 1);
@@ -5840,7 +5852,7 @@ const Battle = (() => {
     },
     /* บอสห้องเรียน: พลังบอสจริงอยู่ที่เซิร์ฟเวอร์ ตอบถูกเท่านั้นจึงลดพลังบอส */
     raid(o) {
-      const raid = o.raid; let qT = 3, busy = false, myDmg = 0, respawn = 0, poll = 0;
+      const raid = o.raid; let qT = 3, busy = false, myDmg = 0, respawn = 0, poll = 0, myKo = 0;
       const m = {
         id: 'raid', count: false, time: 9999, intro: 'BOSS RAID', crystals: false, firstCrystal: 9999, camDist: 8.5, camH: 4.4, lookMix: 0.5, quizTime: 25,
         setup(S) {
@@ -5853,6 +5865,7 @@ const Battle = (() => {
         hudSub() { return 'ดาเมจของฉัน ' + myDmg + ' · ตอบถูกเท่านั้นจึงลดพลังบอส'; },
         tick(dt) {
           const p = S.player;
+          Vfx.down(!p.alive && !S.over ? respawn : 0, myKo);
           if (!p.alive) { respawn -= dt; if (respawn <= 0) { p.alive = true; p.hp = p.maxHp; p.state = 'idle'; p.pos.set(0, 0, 6); p.hero.setExpr(null); Vfx.pillar(p.pos, { color: '#38e8ff' }); } }
           poll -= dt;
           if (poll <= 0 && !busy) { poll = 4; Api.call('raidCurrent').then(r => { if (r && r.id === raid.id) { Object.assign(raid, r); m.hp = r.hp; } }).catch(() => { }); }
@@ -5878,7 +5891,7 @@ const Battle = (() => {
           busy = false; qT = 4;
         },
         ultHit(f, e, mul) { Vfx.burst(chest(e), { n: 20, color: f.color, speed: 7 }); e.flash = 1; },
-        onDeath(f) { if (f.isPlayer) respawn = 2.5; },
+        onDeath(f) { if (f.isPlayer) { myKo++; respawn = Vfx.downSecs(myKo); } },
         camTarget() { return m.boss; },
         check() {
           if (raid.status && raid.status !== 'live') return { win: raid.status === 'won', banner: raid.status === 'won' ? 'ล้มบอสได้!' : (raid.status === 'lost' ? 'บอสหนีไปได้' : 'ครูปิดศึกแล้ว'), raid: true, myDmg };
@@ -6689,12 +6702,13 @@ const Hunt = (() => {
         S.player.pos.set(0, 0, 8); S.player.yaw = Math.PI;
       },
       onDeath(f) {
-        if (f.isPlayer) { faints++; respawn = 3; if (faints < 3) Vfx.banner('หมดสติ ' + faints + '/3', 'lose'); }
+        if (f.isPlayer) { faints++; respawn = Vfx.downSecs(faints); }   /* ป้ายใหญ่ถูกถอด: กล่องนับถอยหลังบอกแล้ว ไม่ให้ทับกัน */
         else if (f === m.boss) { b.zones.forEach(z => z.dead = true); }
       },
       onQuiz(right, f) { if (right && f.isPlayer) { K().heal(f, f.maxHp * 0.3); } },
       tick(dt) {
         const p = S().player;
+        Vfx.down(!p.alive && faints < 3 && !S().over ? respawn : 0, faints);
         if (!p.alive && faints < 3 && !S().over) {
           respawn -= dt;
           if (respawn <= 0) {
@@ -6710,7 +6724,7 @@ const Hunt = (() => {
       hudSub() {
         if (!b) return '';
         const st = b.st === 'down' ? 'ล้มอยู่! โจมตีแรงขึ้น' : b.st === 'rest' ? 'หอบเหนื่อย บุกเลย' : b.st === 'stag' ? 'เซ' : '';
-        return 'หมดสติ ' + faints + '/3' + (st ? ' · ' + st : '');
+        return 'หมดสติ ' + faints + ' จาก 3 ครั้ง' + (st ? ' · ' + st : '');
       },
       timerText() { const t = Math.max(0, Math.ceil(S().time)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); },
       camTarget() { return m.boss; },
@@ -7500,15 +7514,17 @@ const Party = (() => {
     await Stage.show(null); Stage.setLook(O.spec.look, { forge: O.spec.forge, pose: run.stages ? 'Dance_Loop' : 'Idle_No_Loop' }); Stage.pad = { r: 0, b: 0, l: 0, t: 0 };
     const rows = [['ผ่านได้', run.stages + ' ด่าน' + (run.top > run.stages ? ' (ถึงด่าน ' + run.top + ')' : '')]];
     if (run.quiz) rows.push(['ตอบคำถามถูก', run.quiz + ' ข้อ']);
-    rows.push(['EXP ต่อสู้ที่ได้', '+' + (b.gain || 0)]);
-    if (b.lvl) rows.push(['เลเวลฮีโร่', b.lvl0 && b.lvl > b.lvl0 ? 'Lv.' + b.lvl0 + ' › Lv.' + b.lvl : 'Lv.' + b.lvl]);
+    const rw = [];
+    if (b.gain > 0) rw.push({ v: '+' + b.gain, t: 'EXP ต่อสู้', c: 'exp' });
+    if (b.lvl0 && b.lvl > b.lvl0) rw.push({ v: 'Lv.' + b.lvl0 + ' › Lv.' + b.lvl, t: 'เลเวลขึ้น', c: 'lv' });
+    else if (b.lvl) rows.push(['เลเวลฮีโร่', 'Lv.' + b.lvl]);
     if (b.dayMax) rows.push(['EXP ต่อสู้วันนี้', b.today + ' จาก ' + b.dayMax]);
-    if (b.note) rows.push(['หมายเหตุ', b.note]);
     const cut = !b.err && Math.round(run.xp) > (b.gain || 0);
     const sub = 'เก็บเลเวลด้วยกัน' + (r.lost ? ' · ' + r.lost : '') + (b.err ? ' · บันทึก EXP ไม่สำเร็จ: ' + b.err : cut ? (b.dayMax && b.today >= b.dayMax ? ' · ครบเพดานของวันนี้แล้ว พรุ่งนี้มาเก็บต่อ' : ' · ครบเพดานต่อรอบแล้ว')
       : b.lvl0 && b.lvl > b.lvl0 ? ' · เลเวลขึ้นแล้ว!' : run.stages ? ' · เก่งมาก ยิ่งไปได้ไกลยิ่งได้ EXP มาก' : ' · ดูวงแดงบนพื้นแล้วหลบให้ทัน ลองใหม่อีกรอบ');
     const got = b.gain || 0;
-    UI.result({ win: got > 0 || run.stages > 0, title: got ? 'เก็บได้ ' + got + ' EXP' : r.lost ? 'การเก็บเลเวลหยุดลง' : run.stages ? 'จบรอบเก็บเลเวล' : 'ยังไม่ผ่านด่านแรก', sub, againLabel: 'กลับห้อง' }, rows, again, home);
+    const nr = b.err ? 'บันทึก EXP ไม่สำเร็จ รอบนี้จึงไม่ได้รางวัล' : b.note || (got ? '' : run.stages ? 'ครบเพดาน EXP ต่อสู้แล้ว' : 'ผ่านด่านแรกให้ได้จึงจะได้ EXP');
+    UI.result({ rewards: rw, noReward: nr, win: got > 0 || run.stages > 0, title: got ? 'เก็บได้ ' + got + ' EXP' : r.lost ? 'การเก็บเลเวลหยุดลง' : run.stages ? 'จบรอบเก็บเลเวล' : 'ยังไม่ผ่านด่านแรก', sub, againLabel: 'กลับห้อง' }, rows, again, home);
   }
   async function afterFight(r, ctx) {
     Battle.stop();
@@ -7525,19 +7541,22 @@ const Party = (() => {
       if (r.place) rows.push(['อันดับของฉัน', r.place + ' จาก ' + c]);
       if (!r.lost) rows.push(['ล้มคู่แข่งได้', (r.myKo || 0) + ' คน'], ['ดาเมจที่ทำได้', String(r.myDmg || 0)]);
       if (!r.win && rank[0]) rows.push(['ผู้ชนะ', esc(rank[0].n)]);
-      UI.result({ win: r.win, title: r.win ? 'ชนะการดวล!' : r.lost ? 'การดวลหยุดลง' : r.place ? 'อันดับ ' + r.place : 'จบการดวล',
+      UI.result({ rewards: [], noReward: 'ดวลกันเองเล่นเพื่อความสนุก ไม่นับคะแนนและไม่มีรางวัล', win: r.win, title: r.win ? 'ชนะการดวล!' : r.lost ? 'การดวลหยุดลง' : r.place ? 'อันดับ ' + r.place : 'จบการดวล',
         sub: 'ดวลกันเอง' + (r.lost ? ' · ' + r.lost : r.win ? ' · เก่งที่สุดในห้อง' : ' · หลบให้ทันแล้วตีสวน ลองใหม่อีกรอบ'), againLabel: 'กลับห้อง' }, rows, again, home);
       return;
     }
     const def = Hunt.get(ctx.mon);
+    const first = !(Hunt.records()[def.id] || {}).wins, nextM = Hunt.LIST[Hunt.LIST.indexOf(def) + 1];
     if (r.win) Hunt.save(def.id, r.huntSecs || r.secs || 0);
+    const rw = [];
+    if (r.win) { rw.push({ v: 'ผ่าน', t: 'บันทึกการล่า ' + def.th, c: 'rt' }); if (first && nextM) rw.push({ v: nextM.th, t: 'ปลดล็อกบอสตัวใหม่', c: 'lv' }); }
     const rows = [['ล่าด้วยกัน', ctx.count + ' คน']];
     if (r.win) rows.push(['เวลาที่ใช้', UI.mmss(r.huntSecs || 0)]);
     else if (r.hpLeft != null) rows.push(['พลังบอสที่เหลือ', Math.round(r.hpLeft * 100) + '%']);
     rows.push(['ดาเมจของฉัน', String(Math.round(r.myDmg || 0))]);
     rows.push(['หมดสติรวมทั้งทีม', (r.faints || 0) + ' ครั้ง']);
     if (r.quiz) rows.push(['ตอบคำถามถูก', r.quiz.right + ' จาก ' + r.quiz.total + ' ข้อ']);
-    UI.result({ win: r.win, title: r.win ? 'ล่าสำเร็จ!' : r.lost ? 'การล่าหยุดลง' : 'ล่าไม่สำเร็จ', sub: def.th + (r.lost ? ' · ' + r.lost : r.win ? ' · เก่งมากทั้งทีม' : ' · ช่วยกันดูวงแดงบนพื้น แล้วผลัดกันบุก'), againLabel: 'กลับห้อง' },
+    UI.result({ rewards: rw, noReward: r.win ? '' : 'ล้มบอสให้ได้จึงจะได้รางวัล', win: r.win, title: r.win ? 'ล่าสำเร็จ!' : r.lost ? 'การล่าหยุดลง' : 'ล่าไม่สำเร็จ', sub: def.th + (r.lost ? ' · ' + r.lost : r.win ? ' · เก่งมากทั้งทีม' : ' · ช่วยกันดูวงแดงบนพื้น แล้วผลัดกันบุก'), againLabel: 'กลับห้อง' },
       rows, again, home);
   }
 
@@ -7714,7 +7733,7 @@ const Party = (() => {
     const S = () => Battle.state();
     const G = ctx.grind || null, run = ctx.run || null, T0 = G ? G.tl : FIGHT_SECS; // G: โหมดเก็บเลเวล (ด่านที่ เวลาที่เหลือ หมดสติสะสม)
     let b = null, boss = null;
-    let faints = G ? G.fa : 0, fmax = ctx.fmax || 4, respawn = 0, tl = T0, t0 = now(), endR = null, netMsg = '', aimId = '';
+    let faints = G ? G.fa : 0, fmax = ctx.fmax || 4, respawn = 0, myKo = 0, tl = T0, t0 = now(), endR = null, netMsg = '', aimId = '';
     let myDmg = 0, seq = 0, pend = [], hitDk = 0, pz = 0, roarSent = false;
     let lastSnap = 0, lastHud = 0, hudEl = null, hudKey = '';
     const dealt = {}, aggro = {}, acks = {};
@@ -7986,9 +8005,8 @@ const Party = (() => {
       onDeath(f) {
         const s = S();
         if (f === s.player) {
-          respawn = 3;
+          myKo++; respawn = Vfx.downSecs(myKo);
           if (host) faints++; else toHost({ t: 'ko' });
-          Vfx.banner('หมดสติ รอฟื้น 3 วินาที', 'lose');
         } else if (f === boss) b.zones.forEach(z => { z.dead = true; });
       },
       onQuiz(right, f) {
@@ -8008,6 +8026,7 @@ const Party = (() => {
         // บอสเดินต่อตลอดเวลา: ระหว่างตอบคำถามหรือใช้ท่าไม้ตาย (จอเราช้าลง) จึงไม่โดนตี
         if (s.quizOpen) p.iframe = Math.max(p.iframe, 0.3);
         if (p.state === 'ult') p.iframe = Math.max(p.iframe, 0.15);
+        Vfx.down(!p.alive && !s.over && !endR ? respawn : 0, myKo);
         if (!p.alive && !s.over && !endR) {
           respawn -= raw;
           if (respawn <= 0) {
@@ -8026,7 +8045,7 @@ const Party = (() => {
       hudFoe() { return boss ? { name: def.th + (b && b.rage ? ' · คลั่ง' : ''), hp: boss.hp, maxHp: boss.maxHp, lagHp: boss.lagHp, ult: 0 } : null; },
       hudSub() {
         const st = !b ? '' : b.st === 'down' ? 'ล้มอยู่! โจมตีแรงขึ้น' : b.st === 'rest' ? 'หอบเหนื่อย บุกเลย' : b.st === 'stag' ? 'เซ' : '';
-        return (G ? 'ด่าน ' + G.f + ' · EXP ' + Math.round(run.xp) + ' · ' : '') + 'หมดสติรวม ' + faints + '/' + fmax + (aimId === myId_ ? ' · บอสไล่เราอยู่' : '') + (st ? ' · ' + st : '') + (netMsg ? ' · ' + netMsg : '');
+        return (G ? 'ด่าน ' + G.f + ' · EXP ' + Math.round(run.xp) + ' · ' : '') + 'หมดสติรวม ' + faints + ' จาก ' + fmax + ' ครั้ง' + (aimId === myId_ ? ' · บอสไล่เราอยู่' : '') + (st ? ' · ' + st : '') + (netMsg ? ' · ' + netMsg : '');
       },
       timerText() { const t = Math.max(0, Math.ceil(tl)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); },
       camTarget() { return boss; },
@@ -9077,8 +9096,12 @@ const UI = (() => {
   U.result = function (r, extra, onAgain, onBack) {
     U.clear();
     const rows = (extra || []).map(x => `<div><span>${esc(x[0])}</span><b>${x[1]}</b></div>`).join('');
+    // รางวัลที่ได้หลังจบภารกิจ (ผู้ใช้ 9 ธ.ค. 69 "แสดงรางวัลต่างๆที่ได้ด้วยหลังจบภารกิจ"): r.rewards = [{v: '+12', t: 'EXP ต่อสู้', c: 'exp'}] · ว่าง = บอกเหตุผลที่ไม่ได้ (r.noReward)
+    const rw = !r.rewards ? '' : `<div class="rw"><div class="rw-h">รางวัลที่ได้</div>${r.rewards.length
+      ? '<div class="rw-l">' + r.rewards.map((x, i) => `<div class="rw-i ${x.c || ''}" style="animation-delay:${(0.15 + i * 0.12).toFixed(2)}s"><b>${esc(String(x.v))}</b><span>${esc(x.t)}</span></div>`).join('') + '</div>'
+      : `<p class="rw-n">${esc(r.noReward || 'รอบนี้ไม่มีรางวัล')}</p>`}${r.rewards.length && r.noReward ? `<p class="rw-n">${esc(r.noReward)}</p>` : ''}</div>`;
     const el = U.mount(`<div class="scr dim"><div class="panel res ${r.win ? 'yl' : ''}"><div class="big" style="color:${r.win ? 'var(--yl)' : 'var(--dim)'}">${esc(r.title || (r.win ? 'ชนะ!' : 'แพ้'))}</div>
-      <div class="h-sub">${esc(r.sub || '')}</div><div class="rows">${rows}</div>
+      <div class="h-sub">${esc(r.sub || '')}</div>${rw}<div class="rows">${rows}</div>
       <div style="display:flex;gap:8px;justify-content:center">${onAgain ? '<button class="btn pk again">' + esc(r.againLabel || 'เล่นอีกครั้ง') + '</button>' : ''}<button class="btn gh back">กลับหน้าหลัก</button></div></div></div>`);
     if (onAgain) el.querySelector('.again').onclick = onAgain;
     el.querySelector('.back').onclick = onBack;
@@ -9404,6 +9427,14 @@ const App = (() => {
       await Battle.start(Object.assign({ me: mySpec(), theme: topFamily(A.me) }, o));
     } catch (e) { console.error(e); UI.toast('เข้าสนามไม่สำเร็จ: ' + e.message, true); hub(); } finally { done(); }
   }
+  /* รางวัลหลังจบภารกิจ: แปลงผลจากเซิร์ฟเวอร์เป็นรายการที่หน้าสรุปผลแสดง */
+  const lvUp = (lvl0) => (A.me && lvl0 && A.me.lvl > lvl0 ? [{ v: 'Lv.' + lvl0 + ' › Lv.' + A.me.lvl, t: 'เลเวลขึ้น', c: 'lv' }] : []);
+  function gameRw(res, lvl0) {
+    const rw = [];
+    if (res && res.gain > 0) rw.push({ v: '+' + res.gain, t: 'EXP ต่อสู้', c: 'exp' });
+    if (res && res.tp > 0) rw.push({ v: '+' + res.tp, t: 'แต้ม TP', c: 'tpp' });
+    return rw.concat(lvUp(lvl0));
+  }
   function quitAsk(onYes, msg) { return async () => { if (await UI.confirm(msg || 'ออกจากการต่อสู้ไหม', 'ออก', 'สู้ต่อ')) onYes(); }; }
 
   function duel(opp) {
@@ -9419,17 +9450,24 @@ const App = (() => {
       mode: 'duel', ranked: true, foes: [{ id: opp.id, name: opp.heroName, look: opp.look, lvl: opp.lvl, skills: opp.skills || [], aiSkill: sk }],
       onQuit: quitAsk(async () => { await report(false); Battle.stop(); await refreshMe(); hub(); }, 'ออกตอนนี้นับเป็นแพ้ ออกเลยไหม'),
       onEnd: async (r) => {
-        const res = await report(r.win, r);
+        const lvl0 = A.me.lvl, res = await report(r.win, r);
         Battle.stop(); await refreshMe();
         await Stage.show(null, { theme: topFamily(A.me) }); Stage.setLook(A.me.hero.look, { forge: forgeOf(A.me), pose: r.win ? 'Dance_Loop' : 'Idle_No_Loop' });
         Stage.pad = { r: 0, b: 0, l: 0, t: 0 };
         const rows = [];
         if (res) {
-          if (res.counted) { rows.push(['เรตติ้ง', (res.ratingDelta >= 0 ? '+' : '') + res.ratingDelta + ' (' + res.rating + ')']); rows.push(['แต้ม TP โบนัส', '+' + res.tpGain]); rows.push(['แต้มสัปดาห์', res.weekPts]); if (res.note) rows.push(['หมายเหตุ', res.note]); }
+          if (res.counted) { rows.push(['เรตติ้งตอนนี้', res.rating]); rows.push(['แต้มสัปดาห์รวม', res.weekPts]); if (res.note) rows.push(['หมายเหตุ', res.note]); }
           else rows.push(['การนับคะแนน', 'ครบ ' + Catalog.duel.perDay + ' ครั้งของวันนี้แล้ว รอบนี้ไม่นับ']);
         }
         rows.push(['ตอบคำถามถูก', r.quiz.right + ' จาก ' + r.quiz.total + ' ข้อ']);
-        UI.result({ win: r.win, title: r.win ? 'ชนะ!' : 'แพ้', sub: 'คู่ต่อสู้: ' + opp.heroName + (r.timeout ? ' · ตัดสินจากพลังชีวิตที่เหลือ' : ''), againLabel: 'ดวลคนต่อไป' }, rows, () => act('duel'), () => hub());
+        const rw = [];
+        if (res && res.counted) {
+          rw.push({ v: (res.ratingDelta >= 0 ? '+' : '') + res.ratingDelta, t: 'เรตติ้ง', c: res.ratingDelta >= 0 ? 'rt' : 'dn' });
+          if (res.tpGain > 0) rw.push({ v: '+' + res.tpGain, t: 'แต้ม TP', c: 'tpp' });
+          rw.push({ v: '+' + (r.win ? Catalog.duel.weekWin : Catalog.duel.weekLose), t: 'แต้มสัปดาห์', c: 'wk' });
+        }
+        const nr = !res ? 'บันทึกผลไม่สำเร็จ รอบนี้จึงไม่ได้รางวัล' : !res.counted ? 'ดวลครบ ' + Catalog.duel.perDay + ' ครั้งของวันนี้แล้ว รอบนี้ไม่นับคะแนน' : '';
+        UI.result({ rewards: rw.concat(lvUp(lvl0)), noReward: nr, win: r.win, title: r.win ? 'ชนะ!' : 'แพ้', sub: 'คู่ต่อสู้: ' + opp.heroName + (r.timeout ? ' · ตัดสินจากพลังชีวิตที่เหลือ' : ''), againLabel: 'ดวลคนต่อไป' }, rows, () => act('duel'), () => hub());
       }
     });
   }
@@ -9441,7 +9479,7 @@ const App = (() => {
       onQuit: quitAsk(() => { Battle.stop(); hub(); }),
       onEnd: async (r) => {
         Battle.stop(); await Stage.show(null); Stage.setLook(A.me.hero.look, { forge: forgeOf(A.me), pose: r.win ? 'Dance_Loop' : 'Idle_No_Loop' }); Stage.pad = { r: 0, b: 0, l: 0, t: 0 };
-        UI.result({ win: r.win, title: r.win ? 'ชนะการซ้อม!' : 'ซ้อมต่ออีกนิด', sub: 'โหมดซ้อมไม่นับคะแนน', againLabel: 'ซ้อมอีกรอบ' }, [['ตอบคำถามถูก', r.quiz.right + ' จาก ' + r.quiz.total + ' ข้อ'], ['เวลา', r.secs + ' วินาที']], () => train(skill), () => hub());
+        UI.result({ rewards: [], noReward: 'โหมดซ้อมไม่มีรางวัล ใช้ฝึกมือก่อนลงดวลจริง', win: r.win, title: r.win ? 'ชนะการซ้อม!' : 'ซ้อมต่ออีกนิด', sub: 'โหมดซ้อมไม่นับคะแนน', againLabel: 'ซ้อมอีกรอบ' }, [['ตอบคำถามถูก', r.quiz.right + ' จาก ' + r.quiz.total + ' ข้อ'], ['เวลา', r.secs + ' วินาที']], () => train(skill), () => hub());
       }
     });
   }
@@ -9455,13 +9493,14 @@ const App = (() => {
       mode: 'team', size: n, allies, foes, theme: 'GEN',
       onQuit: quitAsk(() => { Battle.stop(); hub(); }),
       onEnd: async (r) => {
-        let res = null; try { res = await Api.call('team', { win: !!r.win, size: n, quizRight: r.quiz.right, quizTotal: r.quiz.total }); } catch (e) { }
+        const lvl0 = A.me.lvl; let res = null; try { res = await Api.call('team', { win: !!r.win, size: n, quizRight: r.quiz.right, quizTotal: r.quiz.total }); } catch (e) { }
         Battle.stop(); await refreshMe();
         await Stage.show(null); Stage.setLook(A.me.hero.look, { forge: forgeOf(A.me), pose: r.win ? 'Dance_Loop' : 'Idle_No_Loop' }); Stage.pad = { r: 0, b: 0, l: 0, t: 0 };
         const rows = [['ทีมเราล้มคู่แข่ง', r.ko[0] + ' ครั้ง'], ['ทีมแดงล้มเรา', r.ko[1] + ' ครั้ง'], ['ตอบคำถามถูก', r.quiz.right + ' จาก ' + r.quiz.total + ' ข้อ']];
-        if (res) { rows.push(['EXP ต่อสู้', res.gain > 0 ? '+' + res.gain + ' (วันนี้ ' + res.today + ' จาก ' + res.dayMax + ')' : res.note || 'ครบเพดานของวันนี้แล้ว']); if (res.tp) rows.push(['แต้ม TP', '+' + res.tp]); if (res.note && res.gain > 0) rows.push(['หมายเหตุ', res.note]); }
+        if (res) { rows.push(['EXP ต่อสู้วันนี้', res.today + ' จาก ' + res.dayMax]); }
         rows.push(['เคล็ดลับ', 'XP และ TP ก้อนใหญ่ได้จากการเรียนในบทเรียน']);
-        UI.result({ win: r.win, title: r.win ? 'ทีมเราชนะ!' : 'ทีมแดงชนะ', sub: 'ดวลทีม ' + n + ' ต่อ ' + n + (r.timeout ? ' · หมดเวลา ตัดสินจากจำนวนครั้งที่ล้มคู่แข่ง' : ''), againLabel: 'ดวลอีกรอบ' }, rows, () => team(n), () => hub());
+        const rw = gameRw(res, lvl0), nr = !res ? 'บันทึกผลไม่สำเร็จ รอบนี้จึงไม่ได้รางวัล' : res.note || (rw.length ? '' : 'ครบเพดาน EXP ต่อสู้ของวันนี้แล้ว');
+        UI.result({ rewards: rw, noReward: nr, win: r.win, title: r.win ? 'ทีมเราชนะ!' : 'ทีมแดงชนะ', sub: 'ดวลทีม ' + n + ' ต่อ ' + n + (r.timeout ? ' · หมดเวลา ตัดสินจากจำนวนครั้งที่ล้มคู่แข่ง' : ''), againLabel: 'ดวลอีกรอบ' }, rows, () => team(n), () => hub());
       }
     });
   }
@@ -9471,12 +9510,12 @@ const App = (() => {
       mode: 'quizrun', theme: 'GEN', foes: Bots.list(A.me).slice(0, 3),
       onQuit: quitAsk(() => { Battle.stop(); hub(); }),
       onEnd: async (r) => {
-        let res = null; try { res = await Api.call('mini', { game: 'quizrun', score: r.score, rounds: r.rounds }); } catch (e) { }
+        const lvl0 = A.me.lvl; let res = null; try { res = await Api.call('mini', { game: 'quizrun', score: r.score, rounds: r.rounds }); } catch (e) { }
         Battle.stop(); await refreshMe();
         await Stage.show(null); Stage.setLook(A.me.hero.look, { forge: forgeOf(A.me), pose: r.win ? 'Dance_Loop' : 'Idle_No_Loop' }); Stage.pad = { r: 0, b: 0, l: 0, t: 0 };
         const rows = [['ตอบถูก', r.score + ' จาก ' + r.rounds + ' ข้อ']];
-        if (res) rows.push(['รางวัล', res.gain > 0 ? '+' + res.gain + ' EXP ต่อสู้' + (res.tp ? ' และ +' + res.tp + ' TP' : '') : res.note || 'รับรางวัลของวันนี้ครบแล้ว เล่นฝึกต่อได้']);
-        UI.result({ win: r.win, title: r.win ? 'เก่งมาก!' : 'ลองอีกครั้ง', sub: 'วิ่งเลือกคำตอบ: อ่านคำถามแล้ววิ่งเข้าวงสีของคำตอบที่ถูก', againLabel: 'เล่นอีกครั้ง' }, rows, () => quizrun(), () => hub());
+        const rw = gameRw(res, lvl0), nr = !res ? 'บันทึกผลไม่สำเร็จ รอบนี้จึงไม่ได้รางวัล' : res.note || (rw.length ? '' : 'รับรางวัลของวันนี้ครบแล้ว เล่นฝึกต่อได้');
+        UI.result({ rewards: rw, noReward: nr, win: r.win, title: r.win ? 'เก่งมาก!' : 'ลองอีกครั้ง', sub: 'วิ่งเลือกคำตอบ: อ่านคำถามแล้ววิ่งเข้าวงสีของคำตอบที่ถูก', againLabel: 'เล่นอีกครั้ง' }, rows, () => quizrun(), () => hub());
       }
     });
   }
@@ -9489,7 +9528,7 @@ const App = (() => {
         Battle.stop();
         let best = 0; try { best = +localStorage.getItem('kkhero_swarm_best') || 0; if (r.score > best) localStorage.setItem('kkhero_swarm_best', r.score); } catch (e) { }
         await Stage.show(null); Stage.setLook(A.me.hero.look, { forge: forgeOf(A.me), pose: 'Dance_Loop' }); Stage.pad = { r: 0, b: 0, l: 0, t: 0 };
-        UI.result({ win: r.win, title: r.score > best ? 'สถิติใหม่!' : 'จบเกม', sub: 'กลิตช์บุก: กำจัดกลิตช์และตอบคำถามหลังจบแต่ละระลอก', againLabel: 'เล่นอีกครั้ง' },
+        UI.result({ rewards: r.score > best ? [{ v: String(r.score), t: 'สถิติใหม่ของเครื่องนี้', c: 'rt' }] : [], noReward: r.score > best ? '' : 'โหมดนี้เล่นเพื่อทำสถิติ ทำคะแนนให้เกิน ' + best + ' เพื่อขึ้นสถิติใหม่', win: r.win, title: r.score > best ? 'สถิติใหม่!' : 'จบเกม', sub: 'กลิตช์บุก: กำจัดกลิตช์และตอบคำถามหลังจบแต่ละระลอก', againLabel: 'เล่นอีกครั้ง' },
           [['คะแนน', r.score], ['ถึงระลอก', r.wave], ['สถิติดีที่สุดในเครื่องนี้', Math.max(best, r.score)], ['ตอบคำถามถูก', r.quiz.right + ' จาก ' + r.quiz.total + ' ข้อ']], () => swarm(), () => hub());
       }
     });
@@ -9508,12 +9547,13 @@ const App = (() => {
         await Stage.show(null); Stage.setLook(A.me.hero.look, { forge: forgeOf(A.me), pose: r.win ? 'Dance_Loop' : 'Idle_No_Loop' }); Stage.pad = { r: 0, b: 0, l: 0, t: 0 };
         const grade = !r.win ? '' : r.faints === 0 && r.huntSecs <= 180 ? 'S' : r.faints <= 1 && r.huntSecs <= 300 ? 'A' : 'B';
         const rows = [];
-        if (r.win) { rows.push(['ระดับการล่า', grade]); rows.push(['เวลาที่ใช้', UI.mmss(r.huntSecs)]); rows.push(['เร็วที่สุดของเครื่องนี้', UI.mmss(rec.best)]); }
+        if (r.win) { rows.push(['เวลาที่ใช้', UI.mmss(r.huntSecs)]); rows.push(['เร็วที่สุดของเครื่องนี้', UI.mmss(rec.best)]); }
         else rows.push(['พลังบอสที่เหลือ', Math.round((r.hpLeft || 0) * 100) + '%']);
         rows.push(['หมดสติ', r.faints + ' ครั้ง']);
         rows.push(['ตอบคำถามถูก', r.quiz.right + ' จาก ' + r.quiz.total + ' ข้อ']);
-        if (r.win && firstWin && next) rows.push(['ปลดล็อกแล้ว', next.th]);
-        UI.result({ win: r.win, title: r.win ? 'ล่าสำเร็จ!' : 'ล่าไม่สำเร็จ', sub: def.th + (r.win ? '' : ' · ลองสังเกตวงแดงบนพื้น แล้วหลบออกก่อนวงเต็ม'), againLabel: r.win ? 'เลือกตัวต่อไป' : 'ลองอีกครั้ง' }, rows, () => r.win ? act('hunt') : hunt(id), () => hub());
+        const rw = [];
+        if (r.win) { rw.push({ v: grade, t: 'ระดับการล่า', c: 'rt' }); if (firstWin && next) rw.push({ v: next.th, t: 'ปลดล็อกบอสตัวใหม่', c: 'lv' }); if (rec && rec.best === r.huntSecs) rw.push({ v: UI.mmss(r.huntSecs), t: 'เวลาเร็วที่สุด', c: 'wk' }); }
+        UI.result({ rewards: rw, noReward: r.win ? '' : 'ล้มบอสให้ได้จึงจะได้รางวัล', win: r.win, title: r.win ? 'ล่าสำเร็จ!' : 'ล่าไม่สำเร็จ', sub: def.th + (r.win ? '' : ' · ลองสังเกตวงแดงบนพื้น แล้วหลบออกก่อนวงเต็ม'), againLabel: r.win ? 'เลือกตัวต่อไป' : 'ลองอีกครั้ง' }, rows, () => r.win ? act('hunt') : hunt(id), () => hub());
       }
     });
   }
@@ -9524,7 +9564,7 @@ const App = (() => {
       onQuit: quitAsk(() => { Battle.stop(); hub(); }, 'ออกจากศึกบอสไหม (กลับมาช่วยเพื่อนได้ตลอดจนกว่าจะหมดเวลา)'),
       onEnd: async (r) => {
         Battle.stop(); await Stage.show(null); Stage.setLook(A.me.hero.look, { forge: forgeOf(A.me), pose: r.win ? 'Dance_Loop' : 'Idle_No_Loop' }); Stage.pad = { r: 0, b: 0, l: 0, t: 0 };
-        UI.result({ win: r.win, title: r.win ? 'ล้มบอสได้!' : 'ศึกจบแล้ว', sub: 'ศึกบอสห้อง ' + rd.room }, [['ดาเมจของฉัน', r.myDmg || 0], ['ตอบคำถามถูก', r.quiz.right + ' จาก ' + r.quiz.total + ' ข้อ']], null, () => hub());
+        UI.result({ rewards: [], noReward: 'ศึกบอสห้องเรียนเป็นผลงานของทั้งห้อง ครูดูคะแนนรวมบนจอหน้าห้อง', win: r.win, title: r.win ? 'ล้มบอสได้!' : 'ศึกจบแล้ว', sub: 'ศึกบอสห้อง ' + rd.room }, [['ดาเมจของฉัน', r.myDmg || 0], ['ตอบคำถามถูก', r.quiz.right + ' จาก ' + r.quiz.total + ' ข้อ']], null, () => hub());
       }
     });
   }
