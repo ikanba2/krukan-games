@@ -560,7 +560,7 @@ a.pc:hover .pc-img img.cut { transform: scale(1.56); }
 .ft-new { position: absolute; z-index: 2; right: 14px; top: 12px; padding: 3px 12px 3px 13px; clip-path: var(--slant); --cut: 6px; background: #ff2d55; color: #fff; font-family: var(--head); font-weight: 700; font-style: normal; font-size: 12px; letter-spacing: .08em; pointer-events: none; }
 .ft-2 { position: absolute; z-index: 2; right: 24px; bottom: 14px; padding: 5px 15px 5px 16px; clip-path: var(--slant); --cut: 8px; background: rgba(255, 255, 255, .94); color: #141b26; font-family: var(--head); font-weight: 600; font-size: 14px; text-decoration: none; }
 .ft-2:hover { background: #fff; color: var(--fc); }
-.ft-ths { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.ft-ths { display: grid; grid-template-columns: repeat(var(--fn, 6), minmax(0, 1fr)); gap: 6px; }
 /* ภาพย่อ: เส้นขีดสีใต้ภาพบอกสีของแต่ละใบ (ผู้ใช้ 7 ธ.ค. 69 เดิมเป็นแถบชื่อสี ภายหลังให้เหลือแค่เส้นขีดล่างสี) ใบที่เลือกเส้นหนาขึ้น + แสงเรือง */
 .ft-th { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 0; background: none; transition: transform .2s; }
 .ft-im { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; clip-path: var(--notch); --cut: 6px; background: linear-gradient(135deg, var(--fc), #1b1f26); filter: saturate(.45) brightness(.92); opacity: .78; transition: filter .2s, opacity .2s; }
@@ -607,7 +607,7 @@ body:not(.portrait) #feat { left: clamp(16px, 4.5vw, 70px); width: min(430px, 36
   body:not(.portrait) .ft-k { padding: 3px 12px 3px 13px; clip-path: var(--slant); --cut: 7px; background: color-mix(in srgb, var(--c1) 18%, #fff); color: color-mix(in srgb, var(--c1) 62%, #000); font-weight: 600; font-size: 12px; letter-spacing: .14em; }
   body:not(.portrait) .ft-h b { font-size: 18px; }
   body:not(.portrait) .ft-stage { filter: drop-shadow(0 6px 14px rgba(20, 30, 50, .18)); }
-  body:not(.portrait) #feat.th3 .ft-ths { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+  body:not(.portrait) #feat.th3 .ft-ths { grid-template-columns: repeat(var(--fn2, 3), minmax(0, 1fr)); gap: 12px 8px; }
 }
 /* จอเตี้ยที่ซ่อนหัวแถบ: ป้าย ★ ห้ามพลาด ขึ้นมุมซ้ายบนของการ์ดใหญ่แทน */
 .ft-tag { display: none; position: absolute; z-index: 3; left: 18px; top: 10px; padding: 3px 12px 3px 13px; clip-path: var(--slant); --cut: 6px; background: rgba(16, 22, 32, .86); color: #ffd24a; font-style: normal; font-family: var(--head); font-weight: 700; font-size: 12.5px; pointer-events: none; }

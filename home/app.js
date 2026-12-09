@@ -410,7 +410,8 @@ function renderFeat() {
     ${q.isNew ? '<i class="ft-new">NEW</i>' : ''}
     ${q.url2 ? `<a class="ft-2" href="${esc(q.url2)}" ${tgt(q.url2)}>${esc(q.b2 || 'ฟัง')} ›</a>` : ''}</div>`).join('');
   const th = F.map((q, i) => `<button type="button" class="ft-th${i ? '' : ' on'}" data-fi="${i}" aria-pressed="${i ? 'false' : 'true'}" aria-label="ดูการ์ดสี${fcol(i).n} ${esc(q.t)}" title="${esc(q.t)}" style="${fcol(i).css}"><span class="ft-im">${q.img ? `<img src="${q.img}" alt="">` : ''}${q.isNew ? '<i></i>' : ''}</span><i class="ft-cn"></i></button>`).join('');
-  $('.ft-list', $('#feat')).innerHTML = `<div class="ft-stage"><i class="ft-tag">★ ห้ามพลาด</i>${big}</div><div class="ft-ths">${th}</div>`;
+  // จำนวนการ์ดไม่ตายตัว (9 ธ.ค. 69 เพิ่ม CHIBI HERO เป็นใบที่ 7): แถวเดียว = n ช่อง · สองแถว = ครึ่งหนึ่งปัดขึ้น
+  $('.ft-list', $('#feat')).innerHTML = `<div class="ft-stage"><i class="ft-tag">★ ห้ามพลาด</i>${big}</div><div class="ft-ths" style="--fn:${F.length};--fn2:${Math.ceil(F.length / 2)}">${th}</div>`;
   featRun();
 }
 function featSet(i, user) {
