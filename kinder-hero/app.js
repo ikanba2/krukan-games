@@ -3458,9 +3458,12 @@ const Voice = (() => {
 })();
 
 /* ---- 60-quiz.js ---- */
-/* ===== โจทย์: สร้างจากเนื้อหาชุดหนูน้อย (KH_DATA) แยก 3 วิชา × 3 ชั้น
-   ทุกข้อ = ฟังเสียง แล้วแตะ 1 ครั้ง · { set, ask:[เสียง], stim, opts:[{g}|{img}], ok, okSay:[เสียง], hint:[เสียง] }
-   อ.1 ตัวเลือก 2 อัน เนื้อหาชุดแรก · อ.2 ตัวเลือก 3 อัน เนื้อหากว้างขึ้น · อ.3 ตัวเลือก 3 อัน มีบวกลบ อ่านคำ และจับคู่ตัวอักษรกับภาพ ===== */
+/* ===== บทเรียน: สร้างจากเนื้อหาชุดหนูน้อย (KH_DATA) แยก 3 วิชา × 3 ชั้น
+   หนึ่งรอบ = หนึ่งบทเรียนสั้น เรียนของใหม่ 3 อย่าง ตามลำดับ "ครูทำให้ดู › ทำด้วยกัน › ทำเอง"
+   1) รู้จัก  (teach)  ดู ฟัง แตะเพื่อฟังซ้ำ ยังไม่มีถูกผิด
+   2) ฝึกด้วยกัน (guided) ถามของ 3 อย่างนั้น มีตัวช่วยใบ้ให้เอง
+   3) ทำเอง (solo)   ถามของ 3 อย่างเดิมด้วยรูปแบบที่ยากขึ้น ไม่มีตัวช่วยจนกว่าจะตอบผิด
+   รอบถัดไปเลื่อนไปของ 3 อย่างถัดไป (จำลำดับไว้ในเครื่อง) เด็กจึงได้เรียนครบทั้งชุด ไม่ใช่สุ่มถามซ้ำ ๆ ===== */
 const Kq = (() => {
   const Q = {};
   const rnd = (n) => Math.floor(Math.random() * n);
@@ -3471,7 +3474,8 @@ const Kq = (() => {
   const CONS = ids(T, /^c\d/), VOW = ids(T, /^v_/), WORD = ids(T, /^w\d/);
   const NUM = ids(N, /^n\d/).sort((a, b) => N.items[a].n - N.items[b].n), TNUM = ids(N, /^t\d/).sort((a, b) => N.items[a].n - N.items[b].n);
   const LET = ids(A, /^l_/), VOC = ids(A, /^e_/);
-  /* ข้อเลือก 1 จากหลายอัน: it = ข้อถูก · pool = ที่มาของตัวลวง · face = หน้าตาตัวเลือก */
+  const obj = () => N.objs[rnd(N.objs.length)];
+  /* ข้อเลือก 1 จากหลายอัน: id = ข้อถูก · pool = ที่มาของตัวลวง · face = หน้าตาตัวเลือก */
   function pick(D, set, id, pool, nOpt, face, step) {
     const it = D.items[id];
     const same = (a, b) => JSON.stringify(face(D.items[a])) === JSON.stringify(face(D.items[b]));
@@ -3481,80 +3485,263 @@ const Kq = (() => {
   }
   const g = (it) => ({ g: it.g }), img = (it) => ({ img: it.pic });
   const R = {
-    /* ---------- คณิต ---------- */
-    count: (max, nOpt, min) => { const pool = NUM.filter(k => N.items[k].n <= max && N.items[k].n >= (min || 1)), id = pool[rnd(pool.length)];
-      return pick(N, 'num', id, NUM.filter(k => N.items[k].n <= Math.max(max, 3)), nOpt, g, it => ({ stim: { n: it.n, obj: N.objs[rnd(N.objs.length)] }, ask: [N.say.n_count], okSay: [N.say.n[it.n]], hint: [N.say.s_hint] })); },
-    hearNum: (max, nOpt) => { const pool = NUM.filter(k => N.items[k].n <= max), id = pool[rnd(pool.length)];
-      return pick(N, 'num', id, pool, nOpt, g, it => ({ ask: [N.say.n_listen, 250, N.say.n[it.n]], okSay: [N.say.n[it.n]], hint: [N.say.n[it.n]] })); },
-    thaiNum: (max, nOpt) => { const pool = TNUM.filter(k => N.items[k].n <= max), id = pool[rnd(pool.length)];
-      return pick(N, 'num', id, pool, nOpt, g, it => ({ stim: { g: it.ar }, ask: [N.say.t_match], okSay: [N.say.n[it.n]], hint: [N.say.n[it.n]] })); },
-    sum: (op, max, nOpt) => {
-      let a, b, c; if (op === '+') { c = 2 + rnd(max - 1); a = 1 + rnd(c - 1); b = c - a; } else { a = 2 + rnd(max - 1); b = 1 + rnd(a - 1); c = a - b; }
+    count: (id, pool, n) => pick(N, 'num', id, pool, n, g, it => ({ stim: { n: it.n, obj: obj() }, ask: [N.say.n_count], okSay: [N.say.n[it.n]], hint: [N.say.s_hint] })),
+    hearNum: (id, pool, n) => pick(N, 'num', id, pool, n, g, it => ({ ask: [N.say.n_listen, 250, N.say.n[it.n]], okSay: [N.say.n[it.n]], hint: [N.say.n[it.n]] })),
+    thaiNum: (id, pool, n) => pick(N, 'num', id, pool, n, g, it => ({ stim: { g: String(it.ar) }, ask: [N.say.t_match], okSay: [N.say.n[it.n]], hint: [N.say.n[it.n]] })),
+    sum: (a, op, b, nOpt) => {
+      const c = op === '+' ? a + b : a - b;
       const wrong = pickN([c - 1, c + 1, c + 2, c - 2].filter(v => v >= 0 && v <= 10 && v !== c), nOpt - 1), order = shuffle([c].concat(wrong));
-      return { set: 'num', stim: { sum: [a, op, b], obj: N.objs[rnd(N.objs.length)] }, opts: order.map(v => ({ g: String(v) })), ok: order.indexOf(c),
+      return { set: 'num', stim: { sum: [a, op, b], obj: obj() }, opts: order.map(v => ({ g: String(v) })), ok: order.indexOf(c),
         ask: [N.say.n[a], 120, op === '+' ? N.say.plus : N.say.minus, 120, N.say.n[b], 200, op === '+' ? N.say.howadd : N.say.howsub], okSay: [N.say.eq, 120, N.say.n[c]], hint: [op === '+' ? N.say.add_intro : N.say.sub_intro] };
     },
-    /* ---------- ไทย ---------- */
-    consPic: (pool, nOpt) => { const id = pool[rnd(pool.length)]; return pick(T, 'thai', id, pool, nOpt, img, it => ({ ask: [T.say.w_listen, 250, it.a], okSay: [it.a], hint: [it.a] })); },
-    consHear: (pool, nOpt) => { const id = pool[rnd(pool.length)]; return pick(T, 'thai', id, pool, nOpt, g, it => ({ ask: [T.say.c_listen, 250, it.a], okSay: [it.a], hint: [it.a] })); },
-    vowHear: (pool, nOpt) => { const id = pool[rnd(pool.length)]; return pick(T, 'thai', id, pool, nOpt, g, it => ({ ask: [T.say.v_listen, 250, it.snd], okSay: [it.a], hint: [it.snd] })); },
-    wordPic: (pool, nOpt) => { const id = pool[rnd(pool.length)]; return pick(T, 'thai', id, pool, nOpt, img, it => ({ ask: [T.say.w_listen, 250, it.a], okSay: [it.spell || it.a], hint: [it.a] })); },
-    wordRead: (pool, nOpt) => { const id = pool[rnd(pool.length)]; return pick(T, 'thai', id, pool, nOpt, img, it => ({ stim: { g: it.g }, ask: [T.say.w_read], okSay: [it.spell || it.a], hint: [it.a] })); },
-    /* ---------- อังกฤษ ---------- */
-    vocPic: (pool, nOpt) => { const id = pool[rnd(pool.length)]; return pick(A, 'abc', id, pool, nOpt, img, it => ({ ask: [A.say.e_listen, 250, it.a], okSay: it.th ? [it.a, 200, A.say.means, 120, it.th] : [it.a], hint: [it.a] })); },
-    letHear: (pool, nOpt) => { const id = pool[rnd(pool.length)]; return pick(A, 'abc', id, pool, nOpt, g, it => ({ ask: [A.say.l_listen, 250, it.a], okSay: [it.a], hint: [it.a] })); },
-    letPic: (pool, nOpt) => { const id = pool[rnd(pool.length)]; return pick(A, 'abc', id, pool, nOpt, img, it => ({ stim: { g: it.g + ' ' + it.lo }, ask: [A.say.l_read], okSay: [it.isfor], hint: [it.isfor] })); },
-    vocRead: (pool, nOpt) => { const id = pool[rnd(pool.length)]; return pick(A, 'abc', id, pool, nOpt, img, it => ({ stim: { g: it.g, small: 1 }, ask: [A.say.e_read], okSay: it.th ? [it.a, 200, A.say.means, 120, it.th] : [it.a], hint: [it.a] })); }
+    consPic: (id, pool, n) => pick(T, 'thai', id, pool, n, img, it => ({ ask: [T.say.w_listen, 250, it.a], okSay: [it.a], hint: [it.a] })),
+    consHear: (id, pool, n) => pick(T, 'thai', id, pool, n, g, it => ({ ask: [T.say.c_listen, 250, it.a], okSay: [it.a], hint: [it.a] })),
+    vowHear: (id, pool, n) => pick(T, 'thai', id, pool, n, g, it => ({ ask: [T.say.v_listen, 250, it.snd], okSay: [it.a], hint: [it.snd] })),
+    wordPic: (id, pool, n) => pick(T, 'thai', id, pool, n, img, it => ({ ask: [T.say.w_listen, 250, it.a], okSay: [it.spell || it.a], hint: [it.a] })),
+    wordRead: (id, pool, n) => pick(T, 'thai', id, pool, n, img, it => ({ stim: { g: it.g }, ask: [T.say.w_read], okSay: [it.spell || it.a], hint: [it.a] })),
+    vocPic: (id, pool, n) => pick(A, 'abc', id, pool, n, img, it => ({ ask: [A.say.e_listen, 250, it.a], okSay: it.th ? [it.a, 200, A.say.means, 120, it.th] : [it.a], hint: [it.a] })),
+    vocRead: (id, pool, n) => pick(A, 'abc', id, pool, n, img, it => ({ stim: { g: it.g, small: 1 }, ask: [A.say.e_read], okSay: it.th ? [it.a, 200, A.say.means, 120, it.th] : [it.a], hint: [it.a] })),
+    letHear: (id, pool, n) => pick(A, 'abc', id, pool, n, g, it => ({ ask: [A.say.l_listen, 250, it.a], okSay: [it.a], hint: [it.a] })),
+    letPic: (id, pool, n) => pick(A, 'abc', id, pool, n, img, it => ({ stim: { g: it.g + ' ' + it.lo }, ask: [A.say.l_read], okSay: [it.isfor], hint: [it.isfor] }))
   };
-  /* สูตรของแต่ละวิชา แต่ละชั้น: รายการชนิดโจทย์ที่สุ่มหยิบ */
-  const PLAN = {
+  const countSeq = (n) => { const s = []; for (let i = 1; i <= n; i++) { s.push(N.say.n[i]); if (i < n) s.push(90); } return s; };
+  /* ชนิดเนื้อหา: หน้าการ์ดตอนสอน + เสียงสอน + รูปแบบคำถามของขั้นฝึกด้วยกันและขั้นทำเอง */
+  const KIND = {
+    num: { set: 'num', intro: () => [N.say.n_learn],
+      teach: (id) => { const it = N.items[id]; return { face: { g: it.g, cnt: { n: it.n, obj: it.obj || obj() } }, say: it.n <= 5 ? countSeq(it.n) : [N.say.n[it.n]] }; },
+      guided: (id, u, n) => R.count(id, u.pool, n), solo: (id, u, n, i) => i % 2 ? R.count(id, u.pool, n) : R.hearNum(id, u.pool, n) },
+    tnum: { set: 'num', intro: () => [N.say.t_intro],
+      teach: (id) => { const it = N.items[id]; return { face: { g: it.g, sub: String(it.ar) }, say: [N.say.n[it.n]] }; },
+      guided: (id, u, n) => R.thaiNum(id, u.pool, n), solo: (id, u, n) => R.thaiNum(id, u.pool, n) },
+    cons: { set: 'thai', intro: () => [T.say.learn],
+      teach: (id) => { const it = T.items[id]; return { face: { g: it.g, img: it.pic }, say: [it.a] }; },
+      guided: (id, u, n) => R.consPic(id, u.pool, n), solo: (id, u, n) => R.consHear(id, u.pool, n) },
+    vow: { set: 'thai', intro: () => [T.say.learn],
+      teach: (id) => { const it = T.items[id]; return { face: { g: it.g }, say: [it.a, 200, it.snd] }; },
+      guided: (id, u, n) => R.vowHear(id, u.pool, n), solo: (id, u, n) => R.vowHear(id, u.pool, n) },
+    word: { set: 'thai', intro: () => [T.say.w_learn],
+      teach: (id) => { const it = T.items[id]; return { face: { g: it.g, img: it.pic }, say: [it.spell || it.a] }; },
+      guided: (id, u, n) => R.wordPic(id, u.pool, n), solo: (id, u, n) => R.wordRead(id, u.pool, n) },
+    voc: { set: 'abc', intro: () => [A.say.learn],
+      teach: (id) => { const it = A.items[id]; return { face: { g: it.g, img: it.pic }, say: it.th ? [it.a, 200, A.say.means, 120, it.th] : [it.a] }; },
+      guided: (id, u, n) => R.vocPic(id, u.pool, n), solo: (id, u, n) => u.read ? R.vocRead(id, u.pool, n) : R.vocPic(id, u.pool, n) },
+    let: { set: 'abc', intro: () => [A.say.learn],
+      teach: (id) => { const it = A.items[id]; return { face: { g: it.g + ' ' + it.lo, img: it.pic }, say: [it.a, 250, it.isfor] }; },
+      guided: (id, u, n) => R.letHear(id, u.pool, n), solo: (id, u, n) => u.pic ? R.letPic(id, u.pool, n) : R.letHear(id, u.pool, n) }
+  };
+  const nums = (L, a, b) => L.filter(k => N.items[k].n >= a && N.items[k].n <= b);
+  /* หน่วยการเรียนของแต่ละวิชา แต่ละชั้น (วนตามลำดับ รอบละ 1 หน่วย) */
+  const UNITS = {
     math: {
-      1: [() => R.count(5, 2), () => R.count(5, 2), () => R.hearNum(5, 2)],
-      2: [() => R.count(10, 3), () => R.hearNum(10, 3), () => R.thaiNum(5, 3), () => R.count(10, 3, 4)],
-      3: [() => R.count(10, 3, 6), () => R.sum('+', 5, 3), () => R.sum('+', 10, 3), () => R.sum('-', 5, 3), () => R.sum('-', 10, 3), () => R.thaiNum(10, 3)]
+      1: [{ k: 'num', pool: nums(NUM, 1, 5) }],
+      2: [{ k: 'num', pool: nums(NUM, 1, 10) }, { k: 'tnum', pool: nums(TNUM, 1, 5) }],
+      3: [{ k: 'num', pool: nums(NUM, 6, 10) }, { k: 'sum', op: '+', max: 5 }, { k: 'sum', op: '-', max: 5 }, { k: 'tnum', pool: nums(TNUM, 6, 10) }, { k: 'sum', op: '+', max: 10 }, { k: 'sum', op: '-', max: 10 }]
     },
     thai: {
-      1: [() => R.consPic(CONS.slice(0, 12), 2), () => R.consHear(CONS.slice(0, 12), 2)],
-      2: [() => R.consHear(CONS, 3), () => R.consPic(CONS, 3), () => R.vowHear(VOW.slice(0, 4), 3)],
-      3: [() => R.vowHear(VOW, 3), () => R.wordPic(WORD, 3), () => R.wordRead(WORD, 3), () => R.consHear(CONS.slice(20), 3)]
+      1: [{ k: 'cons', pool: CONS.slice(0, 12) }],
+      2: [{ k: 'cons', pool: CONS }, { k: 'vow', pool: VOW.slice(0, 4) }],
+      3: [{ k: 'vow', pool: VOW }, { k: 'word', pool: WORD }, { k: 'cons', pool: CONS.slice(20) }]
     },
     eng: {
-      1: [() => R.vocPic(VOC.slice(0, 8), 2)],
-      2: [() => R.letHear(LET, 3), () => R.vocPic(VOC, 3), () => R.letHear(LET.slice(0, 13), 3)],
-      3: [() => R.letPic(LET, 3), () => R.vocPic(VOC, 3), () => R.vocRead(VOC, 3)]
+      1: [{ k: 'voc', pool: VOC.slice(0, 8) }],
+      2: [{ k: 'let', pool: LET }, { k: 'voc', pool: VOC }],
+      3: [{ k: 'let', pool: LET, pic: 1 }, { k: 'voc', pool: VOC, read: 1 }]
     }
   };
   Q.SUBJ = { math: { th: 'เกาะคณิต', set: 'num', theme: 'MATH', color: '#ff7aa8' }, thai: { th: 'เกาะภาษาไทย', set: 'thai', theme: 'DT', color: '#ffb020' }, eng: { th: 'เกาะอังกฤษ', set: 'abc', theme: 'IT', color: '#38b6ff' } };
-  Q.make = function (subj, grade, n) {
-    const plan = PLAN[subj][grade], out = []; let guard = 0;
-    while (out.length < n && guard++ < 200) {
-      const q = plan[(out.length + rnd(plan.length)) % plan.length]();
-      const key = JSON.stringify([q.ask, q.stim, q.opts[q.ok]]);
-      if (out.some(o => o.key === key)) continue; // ไม่ถามซ้ำข้อเดิมในรอบเดียว
-      q.key = key; out.push(q);
+  function sums(op, max, n) {
+    const out = []; let guard = 0;
+    while (out.length < n && guard++ < 100) {
+      let a, b; if (op === '+') { const c = 2 + rnd(max - 1); a = 1 + rnd(c - 1); b = c - a; } else { a = 2 + rnd(max - 1); b = 1 + rnd(a - 1); }
+      if (!out.some(x => x[0] === a && x[1] === b)) out.push([a, b]);
     }
     return out;
+  }
+  /* บทเรียนที่ L (0, 1, 2 ...) ของวิชา+ชั้น */
+  Q.lesson = function (subj, grade, L) {
+    const us = UNITS[subj][grade], u = us[L % us.length], round = Math.floor(L / us.length), nOpt = grade === 1 ? 2 : 3;
+    if (u.k === 'sum') {
+      const sym = u.op === '+' ? '+' : '−', ex = sums(u.op, u.max, 3), more = sums(u.op, u.max, 3);
+      const say = ([a, b]) => [N.say.n[a], 120, u.op === '+' ? N.say.plus : N.say.minus, 120, N.say.n[b], 180, N.say.eq, 120, N.say.n[u.op === '+' ? a + b : a - b]];
+      return { set: 'num', kind: 'sum', intro: [u.op === '+' ? N.say.add_intro : N.say.sub_intro],
+        teach: ex.map(e => ({ face: { g: `${e[0]} ${sym} ${e[1]} = ${u.op === '+' ? e[0] + e[1] : e[0] - e[1]}` }, say: say(e) })),
+        guided: ex.map(e => R.sum(e[0], u.op, e[1], nOpt)), solo: more.map(e => R.sum(e[0], u.op, e[1], nOpt)) };
+    }
+    const K = KIND[u.k], start = (round * 3) % u.pool.length, its = [0, 1, 2].map(j => u.pool[(start + j) % u.pool.length]);
+    return { set: K.set, kind: u.k, intro: K.intro(), teach: its.map(id => K.teach(id)),
+      guided: its.map(id => K.guided(id, u, nOpt)), solo: shuffle(its).map((id, i) => K.solo(id, u, nOpt, i)) };
   };
-  /* รายการเสียงและภาพที่รอบนี้ต้องใช้ (โหลดไว้ก่อน เด็กจะได้ไม่ต้องรอ) */
-  Q.assets = function (qs) {
-    const au = new Set(), im = new Set();
-    qs.forEach(q => { [].concat(q.ask, q.okSay, q.hint).forEach(x => typeof x === 'string' && au.add(x)); q.opts.forEach(o => o.img && im.add(q.set + '/' + o.img)); if (q.stim && q.stim.obj) im.add(q.set + '/' + q.stim.obj); });
+  /* รายการเสียงและภาพที่บทเรียนนี้ต้องใช้ (โหลดไว้ก่อน เด็กจะได้ไม่ต้องรอ) */
+  Q.assets = function (L) {
+    const au = new Set(), im = new Set(), add = (x) => typeof x === 'string' && au.add(x);
+    L.intro.forEach(add);
+    L.teach.forEach(t => { t.say.forEach(add); if (t.face.img) im.add(L.set + '/' + t.face.img); if (t.face.cnt) im.add(L.set + '/' + t.face.cnt.obj); });
+    L.guided.concat(L.solo).forEach(q => { [].concat(q.ask, q.okSay, q.hint).forEach(add); q.opts.forEach(o => o.img && im.add(q.set + '/' + o.img)); if (q.stim && q.stim.obj) im.add(q.set + '/' + q.stim.obj); });
     return { audio: [...au], img: [...im] };
   };
   return Q;
 })();
 
+/* ---- 65-rail.js ---- */
+/* ===== สถานีรถไฟ: ราง อุโมงค์ ชานชาลา ธงราว ลูกโป่ง รถไฟของเล่นที่ขนป้ายคำตอบเข้ามา และสัตว์เลี้ยง
+   รถไฟ ราง สิ่งก่อสร้าง = ฉาก ประกอบจากรูปทรงด้วยโค้ด · หมา แมว และสัตว์อื่น = ภาพที่เจนไว้แล้ว (ชุด gp) แปะเป็นป้ายหันหากล้อง ไม่วาดตัวละครด้วยโค้ด ===== */
+const Rail = (() => {
+  const R = {}; const ZT = -1, TY = 0.2, WCOL = ['#ff7aa8', '#ffc21a', '#38b6ff'];
+  R.ZT = ZT; R.TOP = TY + 0.82;
+  let scene = null, train = null, loco = null, wag = [], wheels = [], puffs = [], puffT = 0, off = -40, last = -40, mv = null, wx = [-3.5, 0, 3.5];
+  let sigR = null, sigG = null, driver = null, pets = {}, strollers = [], balloons = [], actx = null;
+  const tex = {};
+  const M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, metalness: 0.05 }, o || {}));
+  function mesh(geo, c, x, y, z, parent, o) { const m = new THREE.Mesh(geo, M(c, o)); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; }
+  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (r1, r2, h, s) => new THREE.CylinderGeometry(r1, r2, h, s || 20);
+  function wheel(parent, x, z, r) {
+    const g = new THREE.Group(); g.position.set(x, r, z);
+    mesh(cyl(r, r, 0.16, 18), '#2b3350', 0, 0, 0, g).rotation.x = Math.PI / 2;
+    mesh(cyl(r * 0.45, r * 0.45, 0.19, 10), '#ffd34f', 0, 0, 0, g).rotation.x = Math.PI / 2;
+    mesh(box(r * 1.5, 0.07, 0.2), '#ffd34f', 0, 0, 0, g);
+    parent.add(g); wheels.push({ g, r });
+  }
+  function sprite(name, s) {
+    const t = tex[name] || (tex[name] = new THREE.TextureLoader().load('assets/pet/' + name + '.webp')); t.encoding = THREE.sRGBEncoding;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, alphaTest: 0.35 })); sp.center.set(0.5, 0.04); sp.scale.set(s, s, 1); sp.userData.name = name;
+    return sp;
+  }
+  function setSprite(sp, name) { const t = tex[name] || (tex[name] = new THREE.TextureLoader().load('assets/pet/' + name + '.webp')); t.encoding = THREE.sRGBEncoding; sp.material.map = t; sp.material.needsUpdate = true; }
+
+  R.build = function (sc) {
+    if (scene === sc) return; scene = sc; wag = []; wheels = []; puffs = []; strollers = []; balloons = []; pets = {}; mv = null; off = last = -40;
+    const th = sc.userData.theme || {}, grass = (th.grass && th.grass[0]) || '#69c04a';
+    const st = new THREE.Group(); sc.add(st);
+    // ราง
+    mesh(box(30, 0.1, 1.8), '#d6c29a', 0, 0.05, ZT, st);
+    const sl = new THREE.InstancedMesh(box(0.24, 0.08, 1.5), M('#8a5a3a'), 46), mx = new THREE.Matrix4();
+    for (let i = 0; i < 46; i++) { mx.makeTranslation(-14 + i * 0.62, 0.13, ZT); sl.setMatrixAt(i, mx); } sl.receiveShadow = true; st.add(sl);
+    [-0.5, 0.5].forEach(dz => mesh(box(30, 0.08, 0.09), '#8792a6', 0, 0.2, ZT + dz, st, { metalness: 0.5, roughness: 0.35 }));
+    // อุโมงค์สองฝั่ง: รถไฟโผล่จากซ้าย วิ่งหายเข้าขวา
+    [-1, 1].forEach(s => {
+      const hill = mesh(new THREE.SphereGeometry(1, 28, 14), grass, s * 23.8, -0.3, ZT - 0.4, st, { roughness: 1, flatShading: true }); hill.scale.set(14, 5.2, 5.6); hill.castShadow = false;
+      mesh(box(1.5, 3.4, 4.6), '#c9b79c', s * 10.5, 1.7, ZT, st, { roughness: 0.9 });
+      const hole = new THREE.Mesh(new THREE.CircleGeometry(1.15, 28), new THREE.MeshBasicMaterial({ color: '#1b2036' })); hole.position.set(s * 9.74, 1.45, ZT); hole.rotation.y = -s * Math.PI / 2; st.add(hole);
+      const low = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.45), new THREE.MeshBasicMaterial({ color: '#1b2036' })); low.position.set(s * 9.74, 0.73, ZT); low.rotation.y = -s * Math.PI / 2; st.add(low);
+      const arch = mesh(new THREE.TorusGeometry(1.25, 0.2, 10, 24, Math.PI), s < 0 ? '#ff7aa8' : '#38b6ff', s * 9.7, 1.45, ZT, st); arch.rotation.y = Math.PI / 2;
+      [-1.25, 1.25].forEach(dz => mesh(box(0.4, 1.45, 0.4), s < 0 ? '#ff7aa8' : '#38b6ff', s * 9.7, 0.73, ZT + dz, st));
+    });
+    // ชานชาลาและหลังคาสถานี
+    mesh(box(9, 0.24, 1.5), '#f6e7c8', 0, 0.12, -3.4, st);
+    [-3.7, 3.7].forEach(x => mesh(cyl(0.09, 0.09, 2.7), '#ffffff', x, 1.5, -3.4, st));
+    mesh(box(9.8, 0.18, 2.2), '#ff6b6b', 0, 2.95, -3.4, st).rotation.x = 0.13;
+    mesh(box(9.8, 0.1, 0.16), '#ffffff', 0, 2.83, -2.32, st);
+    // ธงราว
+    const FC = ['#ff7aa8', '#ffc21a', '#38b6ff', '#6ddc7a', '#b58cff'];
+    [-8, 8].forEach(x => mesh(cyl(0.07, 0.07, 4.6), '#ffffff', x, 2.3, -4.3, st));
+    for (let i = 0; i < 17; i++) { const k = i / 16, x = -8 + 16 * k, y = 4.45 - Math.sin(k * Math.PI) * 0.75; const f = mesh(new THREE.ConeGeometry(0.24, 0.46, 3), FC[i % 5], x, y, -4.3, st); f.rotation.x = Math.PI; f.castShadow = false; }
+    // ลูกโป่ง
+    [[-5.6, '#ff7aa8'], [-5.1, '#ffc21a'], [5.3, '#38b6ff'], [5.8, '#6ddc7a']].forEach((b, i) => {
+      const g = new THREE.Group(); g.position.set(b[0], 0, -3.5); mesh(cyl(0.012, 0.012, 2.6, 5), '#ffffff', 0, 1.3, 0, g).castShadow = false;
+      const bl = mesh(new THREE.SphereGeometry(0.4, 18, 14), b[1], 0, 2.9, 0, g, { roughness: 0.25 }); bl.scale.y = 1.18; st.add(g); balloons.push({ g, ph: i * 1.7 });
+    });
+    // เสาสัญญาณ
+    mesh(cyl(0.06, 0.06, 2.3), '#5b6784', -8.2, 1.15, 0.6, st); mesh(box(0.36, 0.8, 0.22), '#2b3350', -8.2, 2.5, 0.6, st);
+    sigR = mesh(new THREE.SphereGeometry(0.12, 12, 10), '#ff4d5e', -8.2, 2.68, 0.72, st, { emissive: '#ff2030', emissiveIntensity: 1 });
+    sigG = mesh(new THREE.SphereGeometry(0.12, 12, 10), '#3fe07a', -8.2, 2.34, 0.72, st, { emissive: '#00ff60', emissiveIntensity: 0 });
+    // รถไฟ
+    train = new THREE.Group(); train.position.set(off, TY, ZT); sc.add(train);
+    loco = new THREE.Group(); train.add(loco);
+    mesh(box(2.6, 0.3, 1.2), '#2b3350', 0, 0.55, 0, loco);
+    mesh(cyl(0.55, 0.55, 1.5, 24), '#ff4d5e', 0.4, 1.22, 0, loco).rotation.z = Math.PI / 2;
+    mesh(cyl(0.6, 0.6, 0.12, 24), '#ffd34f', 1.2, 1.22, 0, loco).rotation.z = Math.PI / 2;
+    mesh(new THREE.SphereGeometry(0.16, 12, 10), '#fff6c8', 1.3, 1.22, 0, loco, { emissive: '#fff0a0', emissiveIntensity: 0.8 });
+    mesh(cyl(0.2, 0.14, 0.55), '#2b3350', 0.85, 1.98, 0, loco); mesh(cyl(0.28, 0.2, 0.14), '#ffd34f', 0.85, 2.3, 0, loco);
+    mesh(new THREE.SphereGeometry(0.22, 14, 10), '#ffd34f', 0.22, 1.78, 0, loco);
+    mesh(box(1.0, 1.35, 1.25), '#38b6ff', -0.8, 1.37, 0, loco); mesh(box(1.3, 0.14, 1.5), '#ffd34f', -0.8, 2.12, 0, loco);
+    mesh(box(0.66, 0.6, 0.03), '#eaf7ff', -0.8, 1.6, 0.635, loco).castShadow = false;
+    mesh(box(0.45, 0.36, 1.1), '#ffd34f', 1.5, 0.5, 0, loco).rotation.z = -0.5;
+    [-0.8, 0.8].forEach(x => [-0.5, 0.5].forEach(z => wheel(loco, x, z, 0.38)));
+    driver = sprite('pig', 0.62); driver.position.set(-0.8, 1.3, 0.68); loco.add(driver);
+    for (let i = 0; i < 3; i++) {
+      const g = new THREE.Group(); train.add(g); wag.push(g);
+      mesh(box(2.3, 0.14, 0.9), '#2b3350', 0, 0.42, 0, g); mesh(box(2.7, 0.33, 1.25), WCOL[i], 0, 0.64, 0, g);
+      [-0.6, 0.6].forEach(z => mesh(box(2.7, 0.22, 0.08), '#ffffff', 0, 0.9, z, g)); mesh(box(0.9, 0.1, 0.12), '#2b3350', 1.6, 0.5, 0, g);
+      [-0.85, 0.85].forEach(x => [-0.5, 0.5].forEach(z => wheel(g, x, z, 0.3)));
+    }
+    for (let i = 0; i < 10; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); p.visible = false; sc.add(p); puffs.push({ m: p, life: 9 }); }
+    layout(3);
+    // สัตว์เลี้ยง: หมาตามฮีโร่ แมวนั่งข้างเพื่อน
+    [['dog', 1.05], ['cat', 1.0]].forEach(([n, s], i) => {
+      const sp = sprite(n, s), sh = new THREE.Mesh(new THREE.CircleGeometry(0.36, 16), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.16, depthWrite: false })); sh.rotation.x = -Math.PI / 2;
+      sc.add(sp); sc.add(sh); pets[n] = { sp, sh, x: i ? 3 : -3, z: 3, tx: i ? 3 : -3, tz: 3, hop: 0, ride: -1, dx: 0 };
+    });
+    // สัตว์เดินเล่นหลังสถานี และนกบินผ่าน
+    [['duck', 0.8, 0], ['duck', 0.6, 0.5], ['rabbit', 0.8, 3.1]].forEach(([n, s, ph]) => { const sp = sprite(n, s); sc.add(sp); strollers.push({ sp, ph, fly: false }); });
+    const bird = sprite('bird', 0.9); sc.add(bird); strollers.push({ sp: bird, ph: 0, fly: true });
+  };
+  function layout(n) {
+    wx = n === 2 ? [-1.75, 1.75, 99] : [-3.5, 0, 3.5];
+    wag.forEach((g, i) => { g.position.x = i < n ? wx[i] : 0; g.visible = i < n; });
+    loco.position.x = (n === 2 ? 1.75 : 3.5) + 3.45;
+  }
+  const ANIMALS = ['pig', 'cow', 'rabbit', 'frog', 'duck'];
+  function go(a, b, dur, ease) { if (mv) mv.res(); off = a; return new Promise(res => { mv = { a, b, t: 0, dur, ease, res }; }); }
+  R.arrive = function (n, dur) { layout(n); setSprite(driver, ANIMALS[Math.floor(Math.random() * ANIMALS.length)]); R.toot(); return go(-26, 0, dur || 1.7, t => 1 - Math.pow(1 - t, 3)); };
+  R.depart = function (dur) { R.toot(); return go(off, 24, dur || 1.25, t => t * t); };
+  R.pass = function () { layout(3); setSprite(driver, ANIMALS[Math.floor(Math.random() * ANIMALS.length)]); R.toot(); return go(-26, 26, 7.5, t => t); };
+  R.clear = function () { if (mv) { const m = mv; mv = null; m.res(); } off = last = -40; Object.keys(pets).forEach(k => { pets[k].ride = -1; }); };
+  R.busy = () => !!mv;
+  R.stopped = () => !mv && Math.abs(off) < 0.01;
+  R.wagonX = (i) => off + wx[i];
+  R.petsJump = () => Object.keys(pets).forEach(k => { pets[k].hop = 1.1; });
+  R.petTo = (name, x, z) => { const p = pets[name]; if (p) { p.tx = x; p.tz = z; } };
+  R.petRide = (name, i, dx) => { const p = pets[name]; if (p) { p.ride = i; p.dx = dx || 0; } };
+  R.toot = function () {
+    if (Sfx.muted()) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
+      const t0 = actx.currentTime;
+      [[0, 0.2], [0.28, 0.46]].forEach(([d, len]) => [660, 880].forEach(f => {
+        const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(0.06, t0 + d + 0.03); g.gain.setValueAtTime(0.06, t0 + d + len - 0.05); g.gain.linearRampToValueAtTime(0, t0 + d + len);
+        o.connect(g); g.connect(actx.destination); o.start(t0 + d); o.stop(t0 + d + len + 0.02);
+      }));
+    } catch (e) { }
+  };
+  R.update = function (dt, raw, t) {
+    if (!train) return;
+    if (mv) { mv.t += raw; const k = Math.min(1, mv.t / mv.dur); off = mv.a + (mv.b - mv.a) * mv.ease(k); if (k >= 1) { const m = mv; mv = null; m.res(); } }
+    const dx = off - last; last = off; const v = raw > 0 ? dx / raw : 0;
+    train.visible = off > -39; train.position.x = off; train.position.y = TY + (Math.abs(v) > 0.3 ? Math.abs(Math.sin(t * 22)) * 0.025 : 0);
+    wheels.forEach(w => { w.g.rotation.z -= dx / w.r; });
+    const stopped = R.stopped(); sigG.material.emissiveIntensity = stopped ? 1.4 : 0; sigR.material.emissiveIntensity = stopped ? 0 : 1.2;
+    puffT -= raw;
+    if (Math.abs(v) > 0.6 && puffT <= 0 && train.visible) { puffT = 0.11; const p = puffs.find(x => x.life > 1.1); if (p) { p.life = 0; p.m.visible = true; p.m.position.set(off + loco.position.x + 0.85, TY + 2.5, ZT); } }
+    puffs.forEach(p => { if (p.life > 1.1) { p.m.visible = false; return; } p.life += raw; p.m.position.y += raw * 1.5; p.m.position.x -= raw * 0.8; p.m.scale.setScalar(1 + p.life * 1.8); p.m.material.opacity = 0.85 * (1 - p.life / 1.1); });
+    balloons.forEach(b => { b.g.rotation.z = Math.sin(t * 1.3 + b.ph) * 0.07; b.g.rotation.x = Math.cos(t * 1.1 + b.ph) * 0.05; });
+    Object.keys(pets).forEach(k => {
+      const p = pets[k]; let base = 0, bob = 0;
+      if (p.ride >= 0) { p.x = off + wx[p.ride] + p.dx; p.z = ZT + 0.45; base = R.TOP; }
+      else { const d = Math.hypot(p.tx - p.x, p.tz - p.z), a = 1 - Math.exp(-raw * 3.2); p.x += (p.tx - p.x) * a; p.z += (p.tz - p.z) * a; if (d > 0.25) bob = Math.abs(Math.sin(t * 11)) * 0.22; }
+      p.hop = Math.max(0, p.hop - raw);
+      p.sp.position.set(p.x, base + bob + Math.abs(Math.sin(p.hop * 9)) * 0.6 * Math.min(1, p.hop * 2), p.z); p.sh.position.set(p.x, base + 0.03, p.z); p.sh.visible = p.ride < 0;
+    });
+    strollers.forEach(s => {
+      if (s.fly) { const x = ((t * 2.4) % 44) - 22; s.sp.position.set(x, 6.2 + Math.sin(t * 2.3) * 0.4, -7); }
+      else s.sp.position.set(Math.sin(t * 0.16 + s.ph) * 7 + s.ph * 0.9, Math.abs(Math.sin(t * 6 + s.ph * 3)) * 0.13, -5.4 - (s.ph % 1) * 0.8);
+    });
+  };
+  return R;
+})();
+
 /* ---- 70-game.js ---- */
-/* ===== สนามเล่น 3D: ฮีโร่จิ๋ว + เพื่อนตัวกลม + ป้ายคำตอบลอยบนแท่น
-   เด็กแตะป้าย 1 ครั้ง › ฮีโร่วิ่งไปหา › ถูก = ดาว พลุกระดาษ เพื่อนดีใจ · ผิด = ป้ายสั่น จางลง ลองใหม่ได้ ไม่มีแพ้ ===== */
+/* ===== สนามเล่น 3D: สถานีรถไฟ ฮีโร่จิ๋ว เพื่อนตัวกลม หมา แมว
+   รถไฟขนป้ายเข้ามา เด็กแตะป้าย 1 ครั้ง ฮีโร่วิ่งไปหา · บทเรียน 3 ขั้น: รู้จัก › ฝึกด้วยกัน › ทำเอง · จบแล้วทุกคนขึ้นรถไฟไปต่อ ไม่มีแพ้ ===== */
 const Kid = (() => {
   const K = {};
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const SLOT_COL = ['#ff7aa8', '#ffc21a', '#38b6ff'];
-  const HOME = V3(-3.4, 0, 3.6), FRIEND = V3(3.4, 0, 2.6);
-  let w = null, cam = null, theme = '', hero = null, heroId = '', friend = null, friendId = '';
-  let loop = null, tweens = [], cards = [], pals = [], pv = new THREE.Vector3(), pr = new THREE.Vector3(), onTap = null, heroMove = null, friendHop = 0;
-  const imgs = {}; let curQ = null, atHome = true;
+  const HOME = V3(-3.9, 0, 3.3), FRIEND = V3(4.7, 0, 3.0), CARD_Y = 2.5;
+  let w = null, cam = null, theme = '', hero = null, heroId = '', friend = null, friendId = '', friendY = 0;
+  let loop = null, tweens = [], cards = [], pals = [], pv = new THREE.Vector3(), pr = new THREE.Vector3(), onTap = null, heroMove = null, friendHop = 0, riders = [], passT = 6;
+  const imgs = {}; let curQ = null, atHome = true, phase = '', cardTop = 1e9;
+  K.cardTop = () => cardTop;
   K.loadImg = (key) => imgs[key] || (imgs[key] = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => { console.warn('โหลดภาพไม่ได้', key); res(null); }; im.src = 'assets/pic/' + key + '.webp'; }));
 
   /* ---------- ตัวช่วยเคลื่อนไหว ---------- */
@@ -3565,41 +3752,51 @@ const Kid = (() => {
   function ensure(th) {
     if (w && th === theme) return;
     theme = th; cards.forEach(c => c.el.remove()); cards = []; pals = [];
-    w = World.arena(th, 9);
+    w = World.arena(th, 11);
+    // เอาเสาหินรอบลานออก (ขวางทางรถไฟ) เหลือลานโล่งเป็นลานสถานี
+    w.scene.children.slice().forEach(c => { if (c.isGroup && c.userData.tick && c.children.length) { const b = new THREE.Box3().setFromObject(c); if (Math.max(Math.abs(b.min.x), Math.abs(b.max.x), Math.abs(b.min.z), Math.abs(b.max.z)) < 22) w.scene.remove(c); } });
+    Rail.build(w.scene);
     cam = new THREE.PerspectiveCamera(36, 1, 0.1, 1200);
     if (hero) w.scene.add(hero.root);
     friend = null; friendId = '';
     Engine.use(w.scene, cam); Vfx.attach(w.scene, cam);
   }
   function placeCam() {
-    // ให้เห็นแถวป้ายคำตอบ (กว้าง ~10 ม.) ครบทุกสัดส่วนจอ: จอตั้งถอยกล้องออก
-    const asp = Engine.W / Math.max(1, Engine.H), half = 5.4, fov = cam.fov * Math.PI / 180;
-    const d = Math.max(11.5, half / (Math.tan(fov / 2) * asp));
-    if (atHome) { const dh = Math.max(7.4, 3.3 / (Math.tan(fov / 2) * asp)); cam.position.set(0, 1.5 + dh * 0.16, dh); cam.lookAt(0, asp < 0.8 ? 0.35 : -0.35, 0); return; } // หน้าบ้าน: ฮีโร่อยู่ครึ่งบนของจอ เมนูอยู่ครึ่งล่าง
+    const asp = Engine.W / Math.max(1, Engine.H), fov = cam.fov * Math.PI / 180;
+    if (atHome) { const dh = Math.max(7.4, 3.3 / (Math.tan(fov / 2) * asp)); cam.position.set(0, 1.5 + dh * 0.16, 5 + dh); cam.lookAt(0, asp < 0.8 ? 0.35 : -0.35, 5); return; } // หน้าบ้าน: ฮีโร่อยู่ครึ่งบนของจอ เมนูอยู่ครึ่งล่าง
+    // ระหว่างเล่น: จอนอนเห็นทั้งขบวนและปากอุโมงค์ จอตั้งเห็นเฉพาะตู้ที่มีป้าย
+    const half = asp < 1 ? 5.0 : 7.3, d = Math.max(11.5, half / (Math.tan(fov / 2) * asp));
     cam.position.set(0, 2.2 + d * 0.3, 2 + d * 0.92); cam.lookAt(0, 1.8, 0);
   }
   function start() {
     if (loop) return;
     loop = (dt, raw) => {
       if (!w) return;
-      placeCam();
-      hero && hero.update(dt); friend && friend.update(dt); pals.forEach(p => p.update(dt));
-      w.tick(Engine.clock.t); Vfx.update(dt, raw);
-      for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]; tw.t += raw; const k = Math.min(1, tw.t / tw.dur); tw.fn(tw.e(k), k); if (k >= 1) { tweens.splice(i, 1); tw.res(); } }
       const t = Engine.clock.t;
+      placeCam();
+      Rail.update(dt, raw, t);
+      if (atHome) { passT -= raw; if (passT <= 0 && !Rail.busy()) { passT = 16; Rail.pass(); } }
+      hero && hero.update(dt); friend && friend.update(dt); pals.forEach(p => p.update(dt));
+      w.tick(t); Vfx.update(dt, raw);
+      for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]; tw.t += raw; const k = Math.min(1, tw.t / tw.dur); tw.fn(tw.e(k), k); if (k >= 1) { tweens.splice(i, 1); tw.res(); } }
+      cardTop = 1e9;
       cards.forEach((c, i) => {
-        if (!c.grp.visible) { if (c.shown) { c.el.style.display = 'none'; c.shown = false; } return; }
-        // ป้ายเป็นปุ่ม HTML วางทับตำแหน่งเหนือแท่น 3D: ตัวหนังสือและภาพคมชัดทุกระดับกราฟิก และแตะง่าย
-        const y = c.y0 + Math.sin(t * 2 + i * 1.3) * 0.07, gp = c.grp.position, sc = c.grp.scale.x;
-        pv.set(gp.x, y, gp.z).project(cam); const cx = (pv.x * 0.5 + 0.5) * Engine.W, cy = (-pv.y * 0.5 + 0.5) * Engine.H;
-        pv.set(gp.x, y, gp.z).add(pr.set(1.12, 0, 0).applyQuaternion(cam.quaternion)).project(cam); const wd = Math.max(40, Math.abs((pv.x * 0.5 + 0.5) * Engine.W - cx) * 2 * sc);
+        if (!c.vis) { if (c.shown) { c.el.style.display = 'none'; c.shown = false; } return; }
+        // ป้ายเป็นปุ่ม HTML วางทับตำแหน่งเหนือตู้รถไฟ: ตัวหนังสือและภาพคมชัดทุกระดับกราฟิก และแตะง่าย
+        const x = Rail.wagonX(i), y = CARD_Y + Math.sin(t * 2 + i * 1.3) * 0.05;
+        pv.set(x, y, Rail.ZT).project(cam); const cx = (pv.x * 0.5 + 0.5) * Engine.W, cy = (-pv.y * 0.5 + 0.5) * Engine.H;
+        pv.set(x, y, Rail.ZT).add(pr.set(1.16, 0, 0).applyQuaternion(cam.quaternion)).project(cam); const wd = Math.max(40, Math.abs((pv.x * 0.5 + 0.5) * Engine.W - cx) * 2);
         if (!c.shown) { c.el.style.display = ''; c.shown = true; }
+        cardTop = Math.min(cardTop, cy - wd / 2);
         c.el.style.setProperty('--w', wd.toFixed(1) + 'px'); c.el.style.transform = `translate(${(cx - wd / 2).toFixed(1)}px, ${(cy - wd / 2).toFixed(1)}px)`;
       });
       if (heroMove) { const m = heroMove, p = hero.root.position, dx = m.to.x - p.x, dz = m.to.z - p.z, d = Math.hypot(dx, dz), st = m.speed * dt;
         if (d <= st || d < 0.02) { p.x = m.to.x; p.z = m.to.z; heroMove = null; hero.play('Idle_Loop', { loop: true, fade: 0.2 }); m.res(); }
         else { p.x += dx / d * st; p.z += dz / d * st; hero.root.rotation.y = Math.atan2(dx, dz); } }
-      if (friend) { friendHop = Math.max(0, friendHop - raw); friend.root.position.y = (friend.def.fly ? 0.25 + Math.sin(t * 2.2) * 0.12 : 0) + Math.abs(Math.sin(friendHop * 9)) * 0.55 * Math.min(1, friendHop * 2); }
+      riders.forEach(r => { r.obj.position.x = Rail.wagonX(r.i); r.obj.position.z = Rail.ZT; });
+      if (friend) { friendHop = Math.max(0, friendHop - raw); friend.root.position.y = friendY + (friend.def.fly ? 0.25 + Math.sin(t * 2.2) * 0.12 : 0) + Math.abs(Math.sin(friendHop * 9)) * 0.55 * Math.min(1, friendHop * 2); }
+      // หมาวิ่งตามฮีโร่ แมวอยู่ข้างเพื่อน (หน้าบ้าน: อยู่สองข้างฮีโร่)
+      if (hero) { const hp = hero.root.position; Rail.petTo('dog', hp.x - 1.05, hp.z + 0.55); if (atHome || !friend) Rail.petTo('cat', hp.x + 1.05, hp.z + 0.6); else Rail.petTo('cat', FRIEND.x + 1.2, FRIEND.z + 0.5); }
     };
     Engine.loops.add(loop);
   }
@@ -3616,129 +3813,176 @@ const Kid = (() => {
     return hero;
   };
   const face = (obj, to) => { obj.root.rotation.y = Math.atan2(to.x - obj.root.position.x, to.z - obj.root.position.z); };
-  const run = (to, speed) => new Promise(res => { if (heroMove) heroMove.res(); hero.play('Jog_Fwd_Loop', { loop: true, fade: 0.12, speed: 1.15 }); heroMove = { to, speed: speed || 6.5, res }; });
+  const run = (to, speed) => new Promise(res => { if (heroMove) heroMove.res(); hero.play('Jog_Fwd_Loop', { loop: true, fade: 0.12, speed: 1.15 }); heroMove = { to, speed: speed || 7, res }; });
   const pose = async (name, ms) => { hero.play(name, { restart: true, fade: 0.12 }); await wait(ms || Models.clipDur(name) * 900); hero.play('Idle_Loop', { loop: true, fade: 0.25 }); };
+  const front = (i) => V3(Rail.wagonX(i), 0, 1.3);
 
   /* ---------- เพื่อน ---------- */
   async function setFriend(id) {
-    if (friend && friendId === id) return friend;
-    const m = await Friends.make(id);
-    if (friend) w.scene.remove(friend.root);
-    friend = m; friendId = id; w.scene.add(m.root);
-    m.root.position.copy(FRIEND); face(m, V3(0, 0, 9));
-    return m;
+    if (!(friend && friendId === id)) {
+      const m = await Friends.make(id);
+      if (friend) w.scene.remove(friend.root);
+      friend = m; friendId = id;
+    }
+    w.scene.add(friend.root); friendY = 0; friend.root.position.copy(FRIEND); face(friend, V3(0, 0, 12)); friend.play('idle', { loop: true });
+    return friend;
   }
-  const cheer = () => { friendHop = 1.3; friend && friend.play(friend.def.clips.dance ? 'dance' : friend.def.clips.jump ? 'jump' : 'idle', { loop: !!friend.def.clips.dance, restart: true }); setTimeout(() => friend && friend.play('idle', { loop: true, fade: 0.3 }), 1300); };
+  const cheer = () => { friendHop = 1.3; Rail.petsJump(); friend && friend.play(friend.def.clips.dance ? 'dance' : friend.def.clips.jump ? 'jump' : 'idle', { loop: !!friend.def.clips.dance, restart: true }); setTimeout(() => friend && friend.play('idle', { loop: true, fade: 0.3 }), 1300); };
 
-  /* ---------- ป้ายคำตอบ ---------- */
+  /* ---------- ป้ายบนตู้รถไฟ ---------- */
   function layer() { let l = document.getElementById('kc-layer'); if (!l) { l = document.createElement('div'); l.id = 'kc-layer'; document.body.insertBefore(l, document.getElementById('ui')); } return l; }
   function makeCard(i) {
-    const grp = new THREE.Group();
-    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 0.5, 28), new THREE.MeshStandardMaterial({ color: SLOT_COL[i], roughness: 0.55 }));
-    ped.position.y = 0.25; ped.castShadow = true; ped.receiveShadow = true; grp.add(ped);
     const el = document.createElement('button'); el.className = 'kc'; el.style.display = 'none'; el.style.setProperty('--c', SLOT_COL[i]); el.innerHTML = '<span class="in"></span>';
     el.addEventListener('click', () => onTap && onTap(i)); layer().appendChild(el);
-    grp.visible = false;
-    const c = { grp, ped, el, y0: 1.85, shown: false, i, _dead: false, _pulse: false };
+    const c = { el, vis: false, shown: false, i, _dead: false, _pulse: false };
     Object.defineProperty(c, 'dead', { get: () => c._dead, set: (v) => { c._dead = v; el.classList.toggle('dead', v); el.disabled = v; } });
     Object.defineProperty(c, 'pulse', { get: () => c._pulse, set: (v) => { c._pulse = v; el.classList.toggle('pulse', v); } });
     return c;
   }
-  function drawFace(c, opt, set) {
-    const inn = c.el.firstChild; c.el.className = 'kc'; c.el.disabled = false;
-    if (opt.img) { inn.innerHTML = `<img alt="" draggable="false" src="assets/pic/${set}/${opt.img}.webp">`; c.el.setAttribute('aria-label', 'ภาพตัวเลือก ' + (c.i + 1)); }
-    else { const t = String(opt.g); inn.innerHTML = `<b class="l${Math.min(4, t.length)}">${Vfx.esc(t)}</b>`; c.el.setAttribute('aria-label', t); }
+  /* หน้าป้าย: f = { g ตัวหนังสือ, img ภาพ, cnt {n, obj} ของให้นับ, sub ตัวเล็กกำกับ } ใช้ได้ทั้งป้ายสอนและป้ายคำตอบ */
+  K.faceHTML = function (f, set) {
+    const mix = !!(f.img || f.cnt); let h = '';
+    if (f.g != null) { const t = String(f.g), n = t.length; h += `<b class="l${n <= 1 ? 1 : n === 2 ? 2 : n === 3 ? 3 : n <= 5 ? 4 : 5}${mix ? ' tag' : ''}">${Vfx.esc(t)}</b>`; }
+    if (f.sub) h += `<i class="sub">${Vfx.esc(f.sub)}</i>`;
+    if (f.img) h += `<img class="pi" alt="" draggable="false" src="assets/pic/${set}/${f.img}.webp">`;
+    if (f.cnt) h += `<span class="cn${f.cnt.n > 5 ? ' many' : ''}">${Array.from({ length: f.cnt.n }, () => `<img alt="" draggable="false" src="assets/pic/${set}/${f.cnt.obj}.webp">`).join('')}</span>`;
+    return h;
+  };
+  function drawFace(c, f, set) {
+    c.el.className = 'kc' + (f.g != null && (f.img || f.cnt) ? ' mix' : ''); c.el.disabled = false; c._dead = false; c._pulse = false;
+    c.el.firstChild.innerHTML = K.faceHTML(f, set);
+    c.el.setAttribute('aria-label', f.g != null ? String(f.g) : 'ภาพตัวเลือก ' + (c.i + 1));
   }
-  async function showCards(q) {
-    while (cards.length < 3) { const c = makeCard(cards.length); cards.push(c); w.scene.add(c.grp); }
-    const n = q.opts.length, xs = n === 2 ? [-2.3, 2.3] : [-3.5, 0, 3.5];
-    await Promise.all(q.opts.map(o => o.img ? K.loadImg(q.set + '/' + o.img) : null));
-    cards.forEach((c, i) => {
-      c.grp.visible = i < n; if (i >= n) return;
-      c.grp.position.set(xs[i], 0, -0.6); c.dead = false; c.pulse = false; c.ped.material.color.set(SLOT_COL[i]);
-      drawFace(c, q.opts[i], q.set);
-      c.grp.scale.setScalar(0.001);
-      setTimeout(() => { Sfx.play('click'); tween(0.42, k => c.grp.scale.setScalar(Math.max(0.001, k)), ease.back); }, 130 * i);
-    });
-    await wait(130 * n + 420);
+  /* รถไฟขนป้ายชุดใหม่เข้าสถานี */
+  async function showCards(faces, set) {
+    while (cards.length < 3) cards.push(makeCard(cards.length));
+    await Promise.all(faces.map(f => f.img ? K.loadImg(set + '/' + f.img) : null));
+    cards.forEach((c, i) => { c.vis = i < faces.length; if (c.vis) drawFace(c, faces[i], set); });
+    await Rail.arrive(faces.length);
   }
-  const hideCards = () => Promise.all(cards.filter(c => c.grp.visible).map(c => tween(0.22, k => c.grp.scale.setScalar(Math.max(0.001, 1 - k))).then(() => { c.grp.visible = false; })));
+  /* รถไฟออกจากสถานี ป้ายไปกับรถ */
+  async function hideCards() { await Rail.depart(); cards.forEach(c => { c.vis = false; }); }
   const confetti = (pos) => { ['#ff7aa8', '#ffc21a', '#38b6ff', '#6ddc7a'].forEach((c, i) => Vfx.burst(pos.clone().add(V3(0, 0.3 * i, 0)), { n: 14, color: c, speed: 5.5, up: true })); };
+  function reset() { onTap = null; heroMove = null; tweens.length = 0; riders = []; friendY = 0; Rail.clear(); cards.forEach(c => { c.vis = false; }); pals.forEach(p => w.scene.remove(p.root)); pals = []; }
 
-  /* ---------- หน้าบ้าน: ฮีโร่กับเพื่อนที่ช่วยมาแล้ว ---------- */
+  /* ---------- หน้าบ้าน: ฮีโร่กับเพื่อนที่ช่วยมาแล้ว รถไฟวิ่งผ่านด้านหลังเป็นระยะ ---------- */
   K.home = async function (o) {
-    onTap = null; heroMove = null; tweens.length = 0; atHome = true;
-    ensure(o.theme || 'CS'); start();
-    cards.forEach(c => { c.grp.visible = false; });
+    atHome = true; phase = ''; passT = 5;
+    ensure(o.theme || 'CS'); start(); reset();
     if (friend) { w.scene.remove(friend.root); friend = null; friendId = ''; }
     if (!hero || heroId !== o.hero) await K.setHero(o.hero);
-    w.scene.add(hero.root); hero.root.position.set(0, 0, 0); hero.root.rotation.y = 0; hero.play('Idle_Loop', { loop: true });
-    pals.forEach(p => w.scene.remove(p.root)); pals = [];
-    const ids = (o.friends || []).slice(-4), PX = [-1.7, 1.7, -3.0, 3.0];
+    w.scene.add(hero.root); hero.root.position.set(0, 0, 5); hero.root.rotation.y = 0; hero.play('Idle_Loop', { loop: true });
+    const ids = (o.friends || []).slice(-4), PX = [-2.5, 2.5, -3.9, 3.9];
     for (let i = 0; i < ids.length; i++) {
-      const m = await Friends.make(ids[i]); 
-      m.root.position.set(PX[i], m.def.fly ? 0.25 : 0, i < 2 ? -0.2 : -0.9); m.root.rotation.y = -PX[i] * 0.12; w.scene.add(m.root); pals.push(m);
+      const m = await Friends.make(ids[i]);
+      m.root.position.set(PX[i], m.def.fly ? 0.25 : 0, i < 2 ? 4.2 : 3.6); m.root.rotation.y = -PX[i] * 0.1; w.scene.add(m.root); pals.push(m);
     }
   };
   K.wave = () => hero && pose('Jump', 900);
 
-  /* ---------- เล่น 1 รอบ: qs = โจทย์ · ui = { stim(q), star(n), busy(on) } · say = (ลำดับเสียง) › Promise ---------- */
+  /* ถาม 1 ข้อ: scaffold = ขั้นฝึกด้วยกัน (ป้ายที่ถูกเต้นใบ้ให้เองหลังรอสักครู่) */
+  async function ask(q, scaffold, st) {
+    curQ = q; st.ui.stim(q); face(hero, V3(0, 0, 12));
+    await showCards(q.opts, q.set); if (!st.alive()) return false;
+    st.say(q.ask);
+    let hintT = scaffold ? setTimeout(() => { if (st.alive() && curQ === q && onTap) cards[q.ok].pulse = true; }, 4200) : 0;
+    const ok = await new Promise(resolve => {
+      let busy = false, wrong = 0;
+      K.replay = () => { if (!busy && st.alive()) st.say(q.ask); };
+      onTap = async (i) => {
+        if (busy || !st.alive()) return; const c = cards[i]; if (!c || c.dead) return;
+        busy = true; Voice.stop(); Sfx.play('click');
+        await run(front(i)); if (!st.alive()) return resolve(false);
+        face(hero, V3(Rail.wagonX(i), 0, -3));
+        const S = KH_DATA[q.set].say;
+        if (i === q.ok) {
+          onTap = null; clearTimeout(hintT); Sfx.play('right'); st.star();
+          cards.forEach(x => { x.pulse = false; if (x !== c && x.vis) x.el.classList.add('fade'); }); c.el.classList.add('win');
+          confetti(V3(Rail.wagonX(i), 3.2, Rail.ZT)); cheer(); pose('Jump', 800);
+          await st.say([].concat(q.okSay, 150, S.praise[Math.floor(Math.random() * S.praise.length)]));
+          resolve(true);
+        } else {
+          wrong++; st.wrong(scaffold); c.el.classList.add('shake'); c.dead = true; Sfx.play('dodge');
+          await st.say([S.wrong[Math.floor(Math.random() * 3)]]); if (!st.alive()) return resolve(false);
+          run(HOME).then(() => st.alive() && face(hero, V3(0, 0, 12)));
+          cards[q.ok].pulse = true; // ใบ้: ป้ายที่ถูกเต้นเบา ๆ
+          if (st.alive()) st.say([S.again, 200].concat(q.hint));
+          busy = false;
+        }
+      };
+    });
+    clearTimeout(hintT);
+    if (!ok || !st.alive()) return false;
+    await Promise.all([hideCards(), run(HOME)]);
+    return st.alive();
+  }
+
+  /* ---------- เล่น 1 บทเรียน: o = { lesson, ui: { stim, star, phase }, say, theme, hero, friend } ---------- */
   K.play = async function (o) {
-    const qs = o.qs, ui = o.ui, say = o.say; let stars = 0, wrongAll = 0, alive = true;
+    const L = o.lesson, ui = o.ui, say = o.say; let stars = 0, wrongAll = 0, wrongSolo = 0, alive = true;
     K.stop = () => { alive = false; onTap = null; Voice.stop(); };
-    ensure(o.theme); start(); atHome = false;
-    pals.forEach(p => w.scene.remove(p.root)); pals = [];
-    cards.forEach(c => { c.grp.visible = false; });
+    const st = { ui, say, alive: () => alive, star: () => { stars++; ui.star(stars); }, wrong: (sc) => { wrongAll++; if (!sc) wrongSolo++; } };
+    atHome = false; ensure(o.theme); start(); reset();
     if (!hero || heroId !== o.hero) await K.setHero(o.hero);
-    w.scene.add(hero.root); hero.root.position.copy(HOME); face(hero, V3(0, 0, 9));
+    w.scene.add(hero.root); hero.root.position.copy(HOME); face(hero, V3(0, 0, 12)); hero.play('Idle_Loop', { loop: true });
     await setFriend(o.friend);
     if (!alive) return null;
-    for (let qi = 0; qi < qs.length && alive; qi++) {
-      const q = qs[qi]; let wrong = 0; curQ = q;
-      ui.stim(q); face(hero, V3(0, 0, 9));
-      await showCards(q); if (!alive) return null;
-      say(q.ask);
-      const answered = await new Promise(resolve => {
-        let busy = false;
-        K.replay = () => { if (!busy && alive) say(q.ask); };
-        onTap = async (i) => {
-          if (busy || !alive) return; const c = cards[i]; if (!c || c.dead) return;
-          busy = true; Voice.stop(); Sfx.play('click');
-          await run(V3(c.grp.position.x, 0, 1.5)); if (!alive) return resolve(false);
-          face(hero, V3(c.grp.position.x, 0, -3));
-          if (i === q.ok) {
-            onTap = null; Sfx.play('right'); stars++; ui.star(stars);
-            cards.forEach(x => { x.pulse = false; if (x !== c && x.grp.visible) x.el.classList.add('fade'); }); c.el.classList.add('win');
-            confetti(c.grp.position.clone().setY(2.6)); cheer();
-            pose('Jump', 800);
-            await say([].concat(q.okSay, 150, KH_DATA[q.set].say.praise[Math.floor(Math.random() * KH_DATA[q.set].say.praise.length)]));
-            resolve(true);
-          } else {
-            wrong++; wrongAll++; c.el.classList.add('shake'); c.dead = true; Sfx.play('dodge'); c.ped.material.color.set('#b9c2d0');
-            await say([KH_DATA[q.set].say.wrong[Math.floor(Math.random() * 3)]]); if (!alive) return resolve(false);
-            run(HOME).then(() => alive && face(hero, V3(0, 0, 9)));
-            if (wrong >= 1) cards[q.ok].pulse = true; // ใบ้: ป้ายที่ถูกเต้นเบา ๆ
-            if (alive) say([KH_DATA[q.set].say.again, 200].concat(q.hint));
-            busy = false;
-          }
-        };
-      });
-      if (!answered || !alive) return null;
-      await Promise.all([hideCards(), run(HOME)]);
-    }
+
+    /* ขั้น 1 รู้จัก: รถไฟขนของใหม่ 3 อย่างมาให้ดู แตะตู้ไหน ได้ฟังเรื่องนั้น ต้องฟังครบทุกตู้ */
+    phase = 'learn'; curQ = null; ui.phase(0); ui.stim(null);
+    await showCards(L.teach.map(t => t.face), L.set); if (!alive) return null;
+    say(L.intro);
+    await new Promise(resolve => {
+      const seen = L.teach.map(() => false); let busy = false;
+      const next = () => { const i = seen.indexOf(false); cards.forEach((c, j) => { c.pulse = j === i; }); };
+      next();
+      K.replay = () => { if (!busy && alive) say(L.intro); };
+      K.seen = () => seen.slice();
+      onTap = async (i) => {
+        if (busy || !alive || !L.teach[i]) return; busy = true; const c = cards[i];
+        Voice.stop(); Sfx.play('click'); cards.forEach(x => { x.pulse = false; }); c.el.classList.add('big');
+        run(front(i)).then(() => alive && face(hero, V3(Rail.wagonX(i), 0, -3)));
+        await say(L.teach[i].say); if (!alive) return resolve();
+        c.el.classList.remove('big');
+        if (!seen[i]) { seen[i] = true; c.el.classList.add('seen'); st.star(); Sfx.play('right'); Rail.petsJump(); }
+        busy = false;
+        if (seen.every(Boolean)) { onTap = null; setTimeout(resolve, 450); } else next();
+      };
+    });
     if (!alive) return null;
-    // จบรอบ: เพื่อนวิ่งมาหา ฮีโร่เต้น พลุกระดาษ
-    onTap = null; ui.stim(null);
-    const f0 = friend.root.position.clone(), f1 = V3(-1.2, 0, 3.6);
-    face(friend, f1); friend.play('walk', { loop: true }); await tween(0.9, k => { friend.root.position.x = f0.x + (f1.x - f0.x) * k; friend.root.position.z = f0.z + (f1.z - f0.z) * k; }, ease.io);
-    friend.play('idle', { loop: true, fade: 0.2 }); face(friend, V3(0, 0, 9)); face(hero, V3(0, 0, 9));
+    cheer(); await Promise.all([hideCards(), run(HOME)]); if (!alive) return null;
+
+    /* ขั้น 2 ฝึกด้วยกัน (มีตัวช่วย) แล้วขั้น 3 ทำเอง */
+    phase = 'guided'; ui.phase(1);
+    for (const q of L.guided) if (!(await ask(q, true, st))) return null;
+    phase = 'solo'; ui.phase(2);
+    for (const q of L.solo) if (!(await ask(q, false, st))) return null;
+
+    /* จบบท: รถไฟมารับ ฮีโร่ เพื่อน หมา แมว ขึ้นรถไปด้วยกัน */
+    phase = 'end'; curQ = null; onTap = null; ui.stim(null); ui.phase(3);
+    cards.forEach(c => { c.vis = false; });
+    await Rail.arrive(3); if (!alive) return null;
+    await run(V3(Rail.wagonX(1), 0, 0.9)); if (!alive) return null;
+    const hp = hero.root.position.clone(), fp = friend.root.position.clone(), top = Rail.TOP;
+    hero.play('Jump', { restart: true, fade: 0.1 }); friend.play(friend.def.clips.jump ? 'jump' : 'idle', { restart: true });
+    Rail.petRide('dog', 0, -0.45); Rail.petRide('cat', 0, 0.5);
+    await tween(0.55, (k, u) => {
+      hero.root.position.set(hp.x, top * k + Math.sin(u * Math.PI) * 0.9, hp.z + (Rail.ZT - hp.z) * k);
+      friend.root.position.x = fp.x + (Rail.wagonX(2) - fp.x) * k; friend.root.position.z = fp.z + (Rail.ZT - fp.z) * k; friendY = top * k + Math.sin(u * Math.PI) * 0.9;
+    }, ease.io);
+    if (!alive) return null;
+    friendY = top; hero.root.rotation.y = 0; friend.root.rotation.y = 0;
+    riders = [{ obj: hero.root, i: 1 }, { obj: friend.root, i: 2 }];
     hero.play('Dance_Loop', { loop: true, fade: 0.2 }); cheer(); Sfx.play('win');
-    for (let i = 0; i < 3; i++) setTimeout(() => alive && confetti(V3(-2.4 + i * 1.2, 3 + (i % 2), 3)), i * 350);
-    return { stars, wrong: wrongAll, n: qs.length, rate: wrongAll <= 1 ? 3 : wrongAll <= 4 ? 2 : 1 };
+    for (let i = 0; i < 3; i++) setTimeout(() => alive && confetti(V3(-3.5 + i * 3.5, 3.6 + (i % 2), Rail.ZT + 1)), i * 300);
+    await wait(1300); if (!alive) return null;
+    await Rail.depart(1.9);
+    return { stars, wrong: wrongAll, n: L.teach.length + L.guided.length + L.solo.length, rate: wrongSolo === 0 ? 3 : wrongSolo <= 2 ? 2 : 1, learned: L.teach.map(t => t.face), set: L.set };
   };
   K.stop = () => { };
   K.replay = () => { };
-  K.debug = () => ({ cards, hero, friend, cam, tap: (i) => onTap && onTap(i), canTap: () => !!onTap, q: () => curQ });
+  K.seen = () => [];
+  K.debug = () => ({ cards, hero, friend, cam, tap: (i) => onTap && onTap(i), canTap: () => !!onTap && Rail.stopped(), q: () => curQ, phase: () => phase, scene: () => w && w.scene });
   return K;
 })();
 
@@ -3759,6 +4003,7 @@ const KUI = (() => {
     math: svg('<path d="M7 5v8M3 9h8M14 9h7M5 17l5 4M10 17l-5 4M14 17h7M14 21h7"/>'),
     thai: '<svg viewBox="0 0 24 24"><text x="12" y="19" text-anchor="middle" font-family="Kanit,sans-serif" font-weight="900" font-size="21" fill="currentColor">ก</text></svg>',
     eng: '<svg viewBox="0 0 24 24"><text x="12" y="19" text-anchor="middle" font-family="Kanit,sans-serif" font-weight="900" font-size="18" fill="currentColor">Ab</text></svg>',
+    gear: svg('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9"/>'),
     go: svg('<path d="M8 5l8 7-8 7z" fill="currentColor"/>'), again: svg('<path d="M19 12a7 7 0 11-2.3-5.2M17.5 3.5v3.8h-3.8"/>')
   };
   U.IC = IC;
@@ -3772,7 +4017,7 @@ const KUI = (() => {
     const s = o.save;
     const el = mount(`
       <div class="kh-top"><div class="kh-logo"><b>ฮีโร่จิ๋ว</b><span>ผจญภัย 3 เกาะ</span></div>
-        <div class="kh-tools"><button class="kb ic" data-a="hero" aria-label="เปลี่ยนตัวละคร">${IC.swap}</button><button class="kb ic" data-a="mute" aria-label="เปิดปิดเสียง">${Sfx.muted() ? IC.mute : IC.ear}</button><button class="kb ic" data-a="full" aria-label="เต็มจอ">${IC.full}</button></div></div>
+        <div class="kh-tools"><button class="kb ic" data-a="hero" aria-label="เปลี่ยนตัวละคร">${IC.swap}</button><button class="kb ic" data-a="gfx" aria-label="ความละเอียดภาพ">${IC.gear}</button><button class="kb ic" data-a="mute" aria-label="เปิดปิดเสียง">${Sfx.muted() ? IC.mute : IC.ear}</button><button class="kb ic" data-a="full" aria-label="เต็มจอ">${IC.full}</button></div></div>
       <div class="kh-menu">
         <div class="kh-grades" role="group" aria-label="เลือกชั้น">${[1, 2, 3].map(g => `<button class="kg${s.grade === g ? ' on' : ''}" data-g="${g}">อ.${g}</button>`).join('')}</div>
         <div class="kh-isles">${Object.keys(o.subjects).map(k => { const S = o.subjects[k], n = (s.done[k + s.grade] || 0); return `<button class="ki" data-s="${k}" style="--c:${S.color}"><span class="ic">${IC[k]}</span><b>${S.th}</b><span class="st">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">${IC.star}</i>`).join('')}</span></button>`; }).join('')}</div>
@@ -3783,19 +4028,35 @@ const KUI = (() => {
     el.querySelector('[data-a=hero]').onclick = () => o.onHero();
     el.querySelector('[data-a=mute]').onclick = (e) => { o.onMute(); e.currentTarget.innerHTML = Sfx.muted() ? IC.mute : IC.ear; };
     el.querySelector('[data-a=full]').onclick = fsToggle;
+    el.querySelector('[data-a=gfx]').onclick = () => { Sfx.play('click'); U.gfx(); };
     return el;
   };
 
-  /* แถบระหว่างเล่น: คืน { stim(q), star(n) } */
+  /* ตั้งความละเอียดภาพ: 3 ระดับ เปลี่ยนแล้วเปิดเกมใหม่ให้เอง (หญ้า เงา และผิวตัวละครสร้างตอนเปิดเกม) */
+  U.gfx = function () {
+    if (document.querySelector('.kh-pop')) return;
+    const G = [['low', 'เร็ว', 'ภาพเบา ลื่นที่สุด เหมาะกับมือถือและเครื่องช้า'], ['high', 'สวย', 'ภาพคมขึ้น มีเงา หญ้าเยอะขึ้น'], ['ultra', 'สวยที่สุด', 'ภาพคมที่สุด เหมาะกับเครื่องแรง']];
+    const el = mount(`<div class="kh-card"><div class="kh-h">ความละเอียดภาพ</div>
+      <div class="kh-gfx">${G.map(g => `<button class="kq${Engine.gfx === g[0] ? ' on' : ''}" data-g="${g[0]}"><b>${g[1]}</b><span>${g[2]}</span></button>`).join('')}</div>
+      <p class="kh-note">เปลี่ยนแล้วเกมจะเปิดใหม่ 1 ครั้ง ดาวและเพื่อนไม่หาย</p>
+      <button class="kb big alt" data-a="x"><span>ปิด</span></button></div>`, 'kh-end kh-pop');
+    el.querySelector('[data-a=x]').onclick = () => { Sfx.play('click'); el.remove(); };
+    el.querySelectorAll('.kq').forEach(b => b.onclick = () => { if (b.dataset.g === Engine.gfx) { el.remove(); return; } Engine.setGfx(b.dataset.g); location.reload(); });
+  };
+
+  /* แถบระหว่างเล่น: 3 ขั้นของบทเรียน ขั้นละ 3 ดาว · คืน { stim(q), star(n), phase(i) } */
   U.hud = function (o) {
     U.clear();
     const el = mount(`
       <button class="kb ic kh-back" aria-label="กลับบ้าน">${IC.home}</button>
-      <div class="kh-stars">${Array.from({ length: o.n }, () => `<i>${IC.star}</i>`).join('')}</div>
-      <button class="kb ic kh-ear" aria-label="ฟังโจทย์อีกครั้ง">${IC.ear}</button>
+      <div class="kh-steps">${['รู้จัก', 'ฝึกด้วยกัน', 'ทำเอง'].map((t, i) => `<span class="ks" data-p="${i}"><em>${t}</em><span class="kh-stars">${`<i>${IC.star}</i>`.repeat(3)}</span></span>`).join('')}</div>
+      <button class="kb ic kh-ear" aria-label="ฟังอีกครั้ง">${IC.ear}</button>
       <div class="kh-stim" hidden></div>`, 'kh-hud');
     el.querySelector('.kh-back').onclick = o.onBack; el.querySelector('.kh-ear').onclick = o.onReplay;
     const st = el.querySelector('.kh-stim'), stars = [...el.querySelectorAll('.kh-stars i')];
+    // ย่อแผงโจทย์ให้พอดีช่องว่างเหนือป้ายบนรถไฟเสมอ (ไม่ทับป้ายทุกขนาดจอ)
+    const fit = () => { if (!el.isConnected) return; requestAnimationFrame(fit); if (st.hidden) return; const top = st.offsetTop, h = st.offsetHeight, gap = Kid.cardTop() - top - 8; st.style.setProperty('--k', (h > 0 && gap < h ? Math.max(0.35, gap / h) : 1).toFixed(3)); };
+    requestAnimationFrame(fit);
     const objs = (n, obj, set, gone) => Array.from({ length: n }, (_, i) => `<img class="${i >= n - (gone || 0) ? 'gone' : ''}" alt="" draggable="false" src="assets/pic/${set}/${obj}.webp">`).join('');
     return {
       stim(q) {
@@ -3807,7 +4068,8 @@ const KUI = (() => {
         else if (s.n) { st.classList.add('cnt'); st.innerHTML = `<span class="grp n${s.n > 5 ? 'b' : 'a'}">${objs(s.n, s.obj, q.set)}</span>`; }
         else { st.classList.add('gl'); if (s.small) st.classList.add('sm'); st.innerHTML = `<b>${Vfx.esc(s.g)}</b>`; }
       },
-      star(n) { stars.forEach((x, i) => { if (i < n && !x.classList.contains('on')) { x.classList.add('on'); } }); }
+      star(n) { stars.forEach((x, i) => { if (i < n && !x.classList.contains('on')) { x.classList.add('on'); } }); },
+      phase(p) { el.querySelectorAll('.ks').forEach((x, i) => { x.classList.toggle('on', i === p); x.classList.toggle('done', i < p); }); }
     };
   };
 
@@ -3816,6 +4078,7 @@ const KUI = (() => {
     const el = mount(`<div class="kh-card">
       <div class="kh-big">เก่งมาก!</div>
       <div class="kh-rate">${[1, 2, 3].map(i => `<i class="${i <= o.rate ? 'on' : ''}" style="animation-delay:${i * 0.18}s">${IC.star}</i>`).join('')}</div>
+      <div class="kh-learn"><em>วันนี้ได้รู้จัก</em><div>${(o.learned || []).map(f => `<span class="kf${f.g != null && (f.img || f.cnt) ? ' mix' : ''}">${Kid.faceHTML(f, o.set)}</span>`).join('')}</div></div>
       <p>${o.newFriend ? 'ได้เพื่อนใหม่ ' + Vfx.esc(o.friendName) : 'ช่วย ' + Vfx.esc(o.friendName) + ' ได้อีกครั้ง'}</p>
       <div class="kh-row"><button class="kb big alt" data-a="home">${IC.home}<span>กลับบ้าน</span></button><button class="kb big" data-a="again">${IC.again}<span>เล่นอีก</span></button></div></div>`, 'kh-end');
     el.querySelector('[data-a=home]').onclick = o.onHome; el.querySelector('[data-a=again]').onclick = o.onAgain;
@@ -3831,10 +4094,10 @@ const KApp = (() => {
   const A = {};
   const KEY = 'kinder_hero_v1', ROUND = 6;
   const HEROES = ['student_m', 'student_f', 'explorer', 'chef', 'ranger', 'winter', 'pirate', 'space', 'wizard', 'knight', 'royal'].filter(id => (Catalog.chars || []).some(c => c.id === id));
-  let save = { grade: 1, hero: HEROES[0], friends: [], stars: 0, done: {}, rounds: 0 };
+  let save = { grade: 1, hero: HEROES[0], friends: [], stars: 0, done: {}, rounds: 0, lesson: {} };
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') save = Object.assign(save, s); } catch (e) { }
   if (HEROES.indexOf(save.hero) < 0) save.hero = HEROES[0]; if ([1, 2, 3].indexOf(save.grade) < 0) save.grade = 1;
-  if (!Array.isArray(save.friends)) save.friends = []; if (!save.done || typeof save.done !== 'object') save.done = {};
+  if (!Array.isArray(save.friends)) save.friends = []; if (!save.done || typeof save.done !== 'object') save.done = {}; if (!save.lesson || typeof save.lesson !== 'object') save.lesson = {};
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };
   let greeted = false, busy = false;
 
@@ -3854,27 +4117,27 @@ const KApp = (() => {
 
   A.play = async function (subj) {
     if (busy) return; busy = true; greeted = true;
-    const S = Kq.SUBJ[subj], grade = save.grade, qs = Kq.make(subj, grade, ROUND);
+    const S = Kq.SUBJ[subj], grade = save.grade, lkey = subj + grade, lesson = Kq.lesson(subj, grade, save.lesson[lkey] || 0);
     // เพื่อนของรอบนี้: ตัวที่ยังไม่เคยช่วยก่อน ครบแล้ววนใหม่
     const left = Friends.LIST.filter(f => save.friends.indexOf(f.id) < 0), fr = left.length ? left[0] : Friends.LIST[save.rounds % Friends.LIST.length];
     Voice.stop(); Sfx.play('click'); KUI.clear(); KUI.busy(true);
-    const as = Kq.assets(qs); Voice.preload(S.set, as.audio.concat(KH_DATA[S.set].say.praise, KH_DATA[S.set].say.wrong, [KH_DATA[S.set].say.again, KH_DATA[S.set].say.win]));
+    const as = Kq.assets(lesson); Voice.preload(lesson.set, as.audio.concat(KH_DATA[S.set].say.praise, KH_DATA[S.set].say.wrong, [KH_DATA[S.set].say.again, KH_DATA[S.set].say.win]));
     await Promise.all(as.img.map(Kid.loadImg));
     let hud = null;
-    const ui = { stim: (q) => hud && hud.stim(q), star: (n) => hud && hud.star(n) };
+    const ui = { stim: (q) => hud && hud.stim(q), star: (n) => hud && hud.star(n), phase: (p) => hud && hud.phase(p) };
     const say = (seq) => Voice.say(S.set, seq);
-    hud = KUI.hud({ n: qs.length, onBack: () => { Sfx.play('click'); A.home(); }, onReplay: () => Kid.replay() });
+    hud = KUI.hud({ onBack: () => { Sfx.play('click'); A.home(); }, onReplay: () => Kid.replay() });
     busy = false;
     let r = null;
-    try { const p = Kid.play({ qs, ui, say, theme: S.theme, hero: save.hero, friend: fr.id }); KUI.busy(false); r = await p; }
+    try { const p = Kid.play({ lesson, ui, say, theme: S.theme, hero: save.hero, friend: fr.id }); KUI.busy(false); r = await p; }
     catch (e) { console.error(e); KUI.busy(false); return A.home(); }
     if (!r) return; // เด็กกดกลับบ้านกลางรอบ
     const isNew = save.friends.indexOf(fr.id) < 0;
     if (isNew) save.friends.push(fr.id);
-    save.stars += r.stars; save.rounds++; save.done[subj + grade] = Math.max(save.done[subj + grade] || 0, r.rate); store();
+    save.stars += r.stars; save.rounds++; save.lesson[lkey] = (save.lesson[lkey] || 0) + 1; save.done[subj + grade] = Math.max(save.done[subj + grade] || 0, r.rate); store();
     say([KH_DATA[S.set].say[r.rate === 3 ? 'win3' : 'win']]);
     document.querySelector('.kh-back') && (document.querySelector('.kh-back').hidden = true); document.querySelector('.kh-ear') && (document.querySelector('.kh-ear').hidden = true);
-    setTimeout(() => { if (!document.querySelector('.kh-hud')) return; KUI.end({ rate: r.rate, newFriend: isNew, friendName: fr.th, onHome: () => { Sfx.play('click'); A.home(); }, onAgain: () => A.play(subj) }); }, 1100);
+    setTimeout(() => { if (!document.querySelector('.kh-hud')) return; KUI.end({ rate: r.rate, learned: r.learned, set: r.set, newFriend: isNew, friendName: fr.th, onHome: () => { Sfx.play('click'); A.home(); }, onAgain: () => A.play(subj) }); }, 1100);
   };
   A.save = () => save;
   A.reset = () => { try { localStorage.removeItem(KEY); } catch (e) { } };
