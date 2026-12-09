@@ -57,7 +57,7 @@ function safeArea(W, H, pt) {
   const fr = box('#front'), fe = box('#feat'), rw = box('#row'), hd = box('#hud');
   return { l: Math.max(fr ? fr.right : 0, fe && fe.height < H * .9 ? fe.right : 0) + 24 + ARW, r: (hd ? hd.left : W) - 24 - ARW, t: 22, b: (rw ? rw.top : H) - 16, cut: rw ? rw.top : null };
 }
-const handlers = { onFront, onActivate: i => openRoom(ROOMS[i].id), onRider: say, safe: safeArea };
+const handlers = { onFront, onActivate: i => openRoom(ROOMS[i].id), onRider: say, safe: safeArea, lowAA: store.get('aa', '1') === '0' };
 async function start3d(imgs) {
   mode = '3d'; body.classList.remove('lite');
   eng = Engine.create($('#gl'), handlers);
@@ -708,6 +708,8 @@ function bind() {
   body.classList.add('ready');
   await eng.intro();
   // วัดความลื่น: ต่ำกว่า 24 เฟรมต่อวินาที สลับเป็นโหมดเบาให้เอง
-  if (mode === '3d') eng.measureFps(fps => { console.info('[home-3d] fps', fps.toFixed(1)); if (fps < 24 && !st.room) switchMode('lite', 'เครื่องนี้ภาพกระตุก จึงสลับเป็นโหมดเบาให้อัตโนมัติ'); });
+  /* เบาเครื่องแบบไม่เสียความสวย (9 ธ.ค. 69): ต่ำกว่า 45 เฟรม › จำกัด 30 เฟรมต่อวิ (ฉากหมุนช้า ตาไม่เห็นต่าง)
+     ต่ำกว่า 28 (ช้าจริง ไม่ใช่แค่โหมดประหยัดแบตที่ล็อก 30) › ครั้งหน้าปิด MSAA · วัดได้ 50 ขึ้นไปเปิดคืน · ต่ำกว่า 24 › โหมดเบาเหมือนเดิม */
+  if (mode === '3d') eng.measureFps(fps => { console.info('[home-3d] fps', fps.toFixed(1)); if (fps < 45) eng.capFps(30); if (fps < 28) store.set('aa', '0'); else if (fps >= 50) store.set('aa', '1'); if (fps < 24 && !st.room) switchMode('lite', 'เครื่องนี้ภาพกระตุก จึงสลับเป็นโหมดเบาให้อัตโนมัติ'); });
 })();
 })();

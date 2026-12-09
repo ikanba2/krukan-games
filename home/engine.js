@@ -82,8 +82,11 @@ function envMap(renderer) {
 
 function create(canvas, opts) {
   opts = opts || {};
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.maxDpr || 1.75));
+  /* เบาเครื่อง (9 ธ.ค. 69 วัดแล้วงานวาดพิกเซลหนักสุด ไม่ใช่จำนวนรูปทรง): จอความละเอียดสูง (DPR ≥ 1.5) ขอบเรียบอยู่แล้ว ไม่ต้องใช้ MSAA
+     เครื่องที่เคยวัดได้ช้า (opts.lowAA) ก็ปิด MSAA · ความละเอียดสูงสุด 1.5 เท่า (เดิม 1.75 ต่างกันจนตาแยกไม่ออก แต่พิกเซลน้อยลงราว 1 ใน 4) */
+  const dpr0 = window.devicePixelRatio || 1;
+  const renderer = new T.WebGLRenderer({ canvas, antialias: dpr0 < 1.5 && !opts.lowAA, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(dpr0, opts.maxDpr || 1.5));
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -618,12 +621,13 @@ function create(canvas, opts) {
 
   /* วนเฟรม */
   const qA = new T.Quaternion(), qB = new T.Quaternion(), AX_X = new T.Vector3(1, 0, 0), AX_Y = new T.Vector3(0, 1, 0), CARD_LEAN = -.12;
-  let raf = 0, last = now(), alive = true, frames = 0, fpsT0 = 0, fpsLast = 0, fpsCb = null, sleeping = false;   // sleeping = มีชั้นเปิดหน้าทับเต็มจอ ไม่ต้องวาด (ประหยัดเครื่องตอนเล่นเกม)
+  let raf = 0, last = now(), alive = true, frames = 0, fpsT0 = 0, fpsLast = 0, fpsCb = null, sleeping = false, capMs = 0, drawT = 0;   // capMs = จำกัดเฟรม (เครื่องช้า 30 เฟรม/วิ ฉากขยับช้าอยู่แล้ว ภาพเหมือนเดิม)   // sleeping = มีชั้นเปิดหน้าทับเต็มจอ ไม่ต้องวาด (ประหยัดเครื่องตอนเล่นเกม)
   const cp = new T.Vector3();
   function frame(t) {
     if (!alive) return;
     raf = requestAnimationFrame(frame);
     if (sleeping) { last = t; fpsLast = 0; return; }
+    if (capMs && t - drawT < capMs * .75) return; drawT = t;   // .75: จอ 60 Hz วาดเว้นเฟรม · จอที่โดนจำกัด 30 อยู่แล้ววาดทุกเฟรม
     const dt = Math.min(.05, (t - last) / 1000); last = t;
     tw.tick(t);
     rot += (target - rot) * Math.min(1, dt * (drag ? 22 : 7.5));
@@ -687,6 +691,7 @@ function create(canvas, opts) {
     }
   }
   function measureFps(cb) { frames = 0; fpsT0 = 0; fpsLast = 0; fpsCb = cb; }
+  function capFps(f) { capMs = f ? 1000 / f : 0; }
 
   // จัดใหม่ทันที + อีกครั้งหลังแผงต่าง ๆ เลื่อนเสร็จ (transition .35 วิ) กรอบว่างจึงไม่ค้างค่าระหว่างเลื่อน
   let rlT = 0;
@@ -694,7 +699,7 @@ function create(canvas, opts) {
   layout(); raf = requestAnimationFrame(frame);
 
   return {
-    setRooms, setFront, stepBy, setForm, enter, leave, intro, headPos, beltPos, ringEnds, measureFps, loader, relayout: layout,
+    setRooms, setFront, stepBy, setForm, enter, leave, intro, headPos, beltPos, ringEnds, measureFps, capFps, loader, relayout: layout,
     _dbg: { scene, rider, pivot, spin, halo, camera, renderer },
     get front() { return front; }, get locked() { return locked; }, set locked(v) { locked = v; },
     get portrait() { return portrait; }, set sleep(v) { sleeping = !!v; },
