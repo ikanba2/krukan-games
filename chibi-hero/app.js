@@ -3702,6 +3702,7 @@ const Quiz = (() => {
     return courses[code];
   }
 
+  Q.quick = (it) => !it.code && !(it.tbl && it.tbl.length) && (it.ctx || '').length <= 60 && (it.q || '').length + (it.ctx || '').length <= 120 && Math.max.apply(null, it.opts.map(x => String(x).length)) <= 40;
   /* เตรียมคลังตามผู้เล่น: ชั้นเดียวกัน · วิชาที่มีคะแนนได้น้ำหนักมากกว่า · course = เจาะจงวิชาเดียว (บอสห้อง) */
   /* ขอบเขตคำถามที่ผู้เล่นเลือกก่อนเล่น (9 ธ.ค. 69): {grade, course, topic} · course ว่าง = ทุกวิชาของชั้น · topic ว่าง = ทุกเรื่อง
      จำค่าล่าสุดไว้ในเครื่อง · ค่าเริ่มต้น = ชั้นของผู้เล่น ทุกวิชา ทุกเรื่อง · ศึกที่ครูกำหนดวิชาเอง (บอสห้องเรียน) ไม่ใช้ค่านี้ */
@@ -3740,6 +3741,8 @@ const Quiz = (() => {
     pool = [];
     all.forEach(c => (c.items || []).forEach(it => pool.push(Object.assign({ course: c.code, title: c.title, family: c.family }, it))));
     if (sc && sc.course && sc.topic >= 0) { const only = pool.filter(it => it.t === sc.topic); if (only.length) pool = only; }
+    // ความรู้พื้นฐาน ตอบได้เร็ว (ผู้ใช้สั่ง 9 ธ.ค. 69): ใช้เฉพาะข้อสั้น ไม่มีโค้ด/ตาราง/สถานการณ์ยาว ตัวเลือกสั้น · เหลือน้อยกว่า 4 ข้อใช้ทั้งหมด
+    { const qk = pool.filter(Q.quick); if (qk.length >= 4) pool = qk; }
     // ถ้าคลังของวิชาเจาะจงว่าง ใช้วิชาของชั้นแทน
     if (!pool.length && onlyCourse) return Q.prepare(me, null);
     bag = [];
@@ -3768,7 +3771,7 @@ const Quiz = (() => {
   /* แสดงคำถาม · o: {tag, time (วินาที), slow (สโลว์ระหว่างตอบ), onShow} › Promise<{right, skipped}> */
   Q.ask = function (o) {
     o = o || {};
-    const it = Q.next();
+    const it = o.item || Q.next(); // o.item = ข้อที่หัวหน้าห้องส่งมา (ควิซทีม ทุกคนได้ข้อเดียวกัน)
     if (!it) return Promise.resolve({ right: false, skipped: true });
     const ui = document.getElementById('ui');
     const el = document.createElement('div'); el.className = 'panel surge';
@@ -3780,7 +3783,7 @@ const Quiz = (() => {
       <div class="q">${fmt(it.q, it.family)}</div>${it.code ? `<pre>${Vfx.esc(it.code)}</pre>` : ''}${tbl}
       <div class="opts">${it.opts.map((x, i) => `<button data-i="${i}"><i>${L[i]}</i>${fmt(x.t, it.family)}</button>`).join('')}</div>
       <div class="tbar"><i></i></div><div class="why"></div>`;
-    ui.appendChild(el);
+    ui.appendChild(el); document.body.classList.add('q-on');   // ระหว่างตอบคำถาม ซ่อนปุ่มและป้ายที่จะทับแผ่นคำถาม (kids.css)
     const prevScale = Engine.clock.scale;
     if (o.slow != null) Engine.slowmo(o.slow);
     const T = o.time || 20; let left = T, done = false;
@@ -3806,7 +3809,7 @@ const Quiz = (() => {
         el.querySelector('.why').innerHTML = (right ? '<b style="color:var(--gn)">ถูกต้อง</b> ' : (i < 0 ? '<b style="color:var(--yl)">หมดเวลา</b> ' : '<b style="color:var(--rd)">ยังไม่ถูก</b> ')) + fmt(it.why || '', it.family);
         const btn = document.createElement('button'); btn.className = 'btn sm' + (right ? '' : ' gh'); btn.style.marginTop = '10px'; btn.textContent = right ? 'ไปต่อ ›' : 'เข้าใจแล้ว ›';
         el.appendChild(btn);
-        const close = () => { removeEventListener('keydown', keys, true); removeEventListener('keydown', cont, true); el.remove(); if (o.slow != null) Engine.slowmo(prevScale || 1); res({ right, item: it }); };
+        const close = () => { document.body.classList.remove('q-on'); removeEventListener('keydown', keys, true); removeEventListener('keydown', cont, true); el.remove(); if (o.slow != null) Engine.slowmo(prevScale || 1); res({ right, item: it }); };
         const cont = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); close(); } }; // หยุดไม่ให้ปุ่มนี้ไปถึงเกม (Space = กลิ้งหลบ)
         btn.onclick = close;
         setTimeout(() => addEventListener('keydown', cont, true), 250);
@@ -4111,7 +4114,7 @@ const Battle = (() => {
     }
     let crit = false;
     if (o.fromAtk && src.buffs.crit > 0) { crit = true; src.buffs.crit--; } else if (!src.noCrit && !o.dot && Math.random() < (src.cls && src.cls.crit != null ? src.cls.crit : 0.08)) crit = true; // ดาบคู่ 25% ธนู 22% สายอื่น 8%
-    let dmg = src.atk * mult * (0.9 + Math.random() * 0.2) * (crit ? 1.8 : 1) * (1 - dst.def) * (src.buffs.atkUp > 0 ? 1.25 : 1);
+    let dmg = src.atk * mult * (0.9 + Math.random() * 0.2) * (crit ? 1.8 : 1) * (1 - dst.def) * (src.buffs.atkUp > 0 ? 1.25 : 1) * (src.buffs.team > 0 ? 1.4 : 1);
     if (o.proj && dst.cls && dst.cls.projDef) dmg *= 1 - dst.cls.projDef;     // สายประชิดทนกระสุนกว่า
     if (dst.buffs.guard > 0) dmg *= 0.6;                                       // ระหว่างพุ่งทะลวง
     if (dst.takeMul) dmg *= dst.takeMul(o, src);                              // บอสล่า: ล้มอยู่โดนแรงขึ้น
@@ -5279,7 +5282,7 @@ const Battle = (() => {
     // เสียงฝีเท้าบนลานหิน (ผู้เล่นและคนที่อยู่ใกล้กล้อง) ตามระยะทางที่เดินจริง
     if (f.alive && (f.state === 'move' || f.state === 'atk') && !S.frozen) { const v = f.vel.length(); if (v > 1.2) { f.stepD = (f.stepD || 0) + v * dt; if (f.stepD > 1.15 * f.scale) { f.stepD = 0; Sfx.play('step', { at: f.pos, vol: f.isPlayer ? 1 : 0.6, gap: 0 }); } } }
     Object.keys(f.cds).forEach(k => f.cds[k] -= dt);
-    ['reflect', 'atkUp', 'counter', 'guard', 'slow', 'rapid'].forEach(k => { if (f.buffs[k] > 0) { f.buffs[k] -= dt; if (k === 'reflect' && f.buffs[k] <= 0 && f.state !== 'block') f.bubble.set(0); } });
+    ['reflect', 'atkUp', 'team', 'counter', 'guard', 'slow', 'rapid'].forEach(k => { if (f.buffs[k] > 0) { f.buffs[k] -= dt; if (k === 'reflect' && f.buffs[k] <= 0 && f.state !== 'block') f.bubble.set(0); } });
     // ท่าครึ่งบนใช้ได้เฉพาะตอนยิง ยกโล่ หรือใช้สกิล นอกนั้นปิด และคลายการบิดเอว
     if (f.state !== 'atk' && f.state !== 'block' && f.state !== 'skill' && h.upperName()) h.upperOff(0.1);
     if (f.state !== 'atk' && f.state !== 'block') h.twist = 0;
@@ -5389,6 +5392,7 @@ const Battle = (() => {
     Vfx.pillar(pos, { color: '#5ef2d6', h: 8, r: 0.6, dur: 1 });
     S.crystal = { g, pos: pos.clone(), t: 0 }; Sfx.play('crystal', { at: pos });
     if (S.hud) S.hud.crystalHint(true);
+    S.mode.onCrystal && S.mode.onCrystal(pos);
   }
   function updCrystal(dt) {
     const c = S.crystal; if (!c) return;
@@ -5396,15 +5400,13 @@ const Battle = (() => {
     if (Math.random() < 0.4) Vfx.spark(c.g.position, { x: (Math.random() - 0.5) * 1.2, y: Math.random() * 1.5, z: (Math.random() - 0.5) * 1.2 }, '#5ef2d6', 0.15, 0.6, 0, 1);
     for (const f of S.fighters) {
       if (!f.alive || f.pos.distanceTo(c.pos) > 1.1 + f.radius) continue;
+      if (S.mode.onTake && !f.isPlayer) continue; // ควิซทีม: ผู้เล่นเท่านั้นที่เก็บได้
       takeCrystal(f); break;
     }
   }
   function takeCrystal(f) {
-    const c = S.crystal; S.crystal = null; S.nextCrystal = S.mode.crystalEvery || 16;
-    S.scene.remove(c.g); c.g.traverse(o => o.geometry && o.geometry.dispose());
-    Vfx.burst(c.pos.clone().setY(1.1), { n: 30, color: '#5ef2d6', color2: '#ffffff', speed: 6 });
-    S.fighters.forEach(x => { if (x.ai) x.ai.goCrystal = false; });
-    if (S.hud) S.hud.crystalHint(false);
+    if (!dropCrystal()) return;
+    if (f.isPlayer && S.mode.onTake) return S.mode.onTake(f);
     if (f.isPlayer) askQuiz(f, 'คริสตัลคำถาม');
     else if (f.ai) { // บอทตอบ: โอกาสถูกตามฝีมือ
       const ok = Math.random() < 0.45 + f.ai.skill * 0.35;
@@ -5412,17 +5414,30 @@ const Battle = (() => {
       if (ok) reward(f);
     }
   }
+  /* เอาคริสตัลออกจากสนาม (ควิซทีม: เพื่อนเก็บไปแล้ว) */
+  function dropCrystal() {
+    const c = S && S.crystal; if (!c) return false;
+    S.crystal = null; S.nextCrystal = S.mode.crystalEvery || 16;
+    S.scene.remove(c.g); c.g.traverse(o => o.geometry && o.geometry.dispose());
+    Vfx.burst(c.pos.clone().setY(1.1), { n: 30, color: '#5ef2d6', color2: '#ffffff', speed: 6 });
+    S.fighters.forEach(x => { if (x.ai) x.ai.goCrystal = false; });
+    if (S.hud) S.hud.crystalHint(false);
+    return true;
+  }
   function reward(f) {
     f.ult = Math.min(100, f.ult + 45); f.buffs.atkUp = 8; heal(f, f.maxHp * 0.06);
     Vfx.pillar(f.pos, { color: '#ffd34f', h: 6, r: 0.9 });
   }
-  async function askQuiz(f, tag) {
+  /* o (ควิซทีม): {item ข้อที่กำหนดมา, onAnswer, hold: () => Promise รอผลทั้งทีมก่อนปล่อยให้ขยับ} */
+  async function askQuiz(f, tag, o) {
+    o = o || {}; const mine = S;
     S.frozen = true; S.quizOpen = true; clearInput();
     f.intent.set(0, 0, 0); S.fighters.forEach(x => { if (x.state === 'block') setBlock(x, false); });
-    const r = await Quiz.ask({ tag, time: S.mode.quizTime || 20, slow: 0.03 });
-    if (!S) return;
+    const r = await Quiz.ask({ tag, time: S.mode.quizTime || 20, slow: 0.03, item: o.item, onAnswer: o.onAnswer });
+    if (S !== mine) return;
+    if (o.hold) { Engine.slowmo(0.03); await o.hold(); if (S !== mine) return; } // ควิซทีม: เกมหยุดจนทุกคนตอบครบ
     S.frozen = false; S.quizOpen = false; Engine.slowmo(1); clearInput();
-    if (r.right) { reward(f); Vfx.banner('ชาร์จพลัง!', 'go'); }
+    if (r.right) { reward(f); if (!o.hold) Vfx.banner('ชาร์จพลัง!', 'go'); }
     S.mode.onQuiz && S.mode.onQuiz(r.right, f);
     return r.right;
   }
@@ -5503,7 +5518,7 @@ const Battle = (() => {
         sBtns.forEach((b, i) => { const s = me.skills[i]; if (!s) return; const left = Math.max(0, me.cds[s.id] || 0); b.querySelector('.cd').style.setProperty('--p', (left / s.cd * 100) + '%'); });
         csB.querySelector('.cd').style.setProperty('--p', (Math.max(0, me.cds.cls || 0) / me.wsk.cd * 100) + '%');
         ulB.querySelector('.cd').style.setProperty('--p', (100 - me.ult) + '%'); ulB.classList.toggle('ready', me.ult >= 100);
-        const bf = []; if (me.buffs.atkUp > 0) bf.push('พลังโจมตี +25%'); if (me.buffs.crit > 0) bf.push('คริติคอล ×' + me.buffs.crit); if (me.buffs.reflect > 0) bf.push('สะท้อน'); if (me.buffs.slow > 0) bf.push('เดินช้า'); if (me.buffs.counter > 0) bf.push('พร้อมสวนกลับ'); if (me.buffs.rapid > 0) bf.push('เร่งสายธนู ' + Math.ceil(me.buffs.rapid) + ' วิ');
+        const bf = []; if (me.buffs.team > 0) bf.push('บัฟทีม โจมตี +40% (' + Math.ceil(me.buffs.team) + ' วิ)'); if (me.buffs.atkUp > 0) bf.push('พลังโจมตี +25%'); if (me.buffs.crit > 0) bf.push('คริติคอล ×' + me.buffs.crit); if (me.buffs.reflect > 0) bf.push('สะท้อน'); if (me.buffs.slow > 0) bf.push('เดินช้า'); if (me.buffs.counter > 0) bf.push('พร้อมสวนกลับ'); if (me.buffs.rapid > 0) bf.push('เร่งสายธนู ' + Math.ceil(me.buffs.rapid) + ' วิ');
         const s = bf.join(' · '); if (BF.textContent !== s) BF.textContent = s;
       }
     };
@@ -5665,7 +5680,7 @@ const Battle = (() => {
     return S;
   };
   B.stop = function () {
-    try { Vfx.down(0); } catch (e) { }   // เก็บตัวนับถอยหลังหมดสติที่อาจค้างอยู่
+    try { Vfx.down(0); } catch (e) { } document.body.classList.remove('q-on');   // เก็บตัวนับถอยหลังหมดสติที่อาจค้างอยู่
     if (!S) return;
     Engine.loops.delete(B._loop);
     removeEventListener('keydown', onKey); removeEventListener('keyup', onKey);
@@ -5693,6 +5708,7 @@ const Battle = (() => {
   };
   B.state = () => S;
   B.spawnCrystal = (p) => spawnCrystal(p);
+  B.dropCrystal = () => dropCrystal(); B.askQuiz = (f, tag, o) => askQuiz(f, tag, o);
   /* เครื่องมือสำหรับโหมดเสริมในไฟล์อื่น (62-hunt.js) */
   B.kit = { damage, chest, fwd, yawTo, turn, later, heal, footRing, enemiesOf, target, setBlock, wrapA, clamp, V, makeFighter, useSkill, useClassSkill, useUlt, die, doHit, ATK };
 
@@ -5766,7 +5782,7 @@ const Battle = (() => {
           (o.allies || []).forEach((sp, i) => { const f = makeFighter(Object.assign({ ai: { skill: sp.aiSkill != null ? sp.aiSkill : 0.5 }, atkMul: 0.8 }, sp), 0); f.pos.copy(spot(0, i + 1)); f.yaw = Math.PI; seat.set(f, i + 1); });
           o.foes.forEach((sp, i) => { const f = makeFighter(Object.assign({ ai: { skill: sp.aiSkill != null ? sp.aiSkill : 0.5 }, atkMul: 0.8 }, sp), 1); f.pos.copy(spot(1, i)); f.yaw = 0; seat.set(f, i); });
         },
-        onDeath(f) { ko[f.team ? 0 : 1]++; f.koN = (f.koN | 0) + 1; resp.push({ f, t: Vfx.downSecs(f.koN) }); if (!S.over) Vfx.banner(f.team ? 'ทีมเราได้แต้ม!' : 'ทีมแดงได้แต้ม', f.team ? 'go' : 'lose'); },
+        onDeath(f) { ko[f.team ? 0 : 1]++; f.koN = (f.koN | 0) + 1; resp.push({ f, t: 3.5 });   /* ดวลทีมรอบสั้น ฟื้นเร็วเท่าเดิม */ if (!S.over) Vfx.banner(f.team ? 'ทีมเราได้แต้ม!' : 'ทีมแดงได้แต้ม', f.team ? 'go' : 'lose'); },
         tick(dt) {
           { const me = resp.find(r => r.f === S.player); Vfx.down(me && !S.over ? me.t : 0, S.player.koN | 0); }   // นับถอยหลังของเราเอง
           if (S.over) return;
@@ -5891,7 +5907,7 @@ const Battle = (() => {
           busy = false; qT = 4;
         },
         ultHit(f, e, mul) { Vfx.burst(chest(e), { n: 20, color: f.color, speed: 7 }); e.flash = 1; },
-        onDeath(f) { if (f.isPlayer) { myKo++; respawn = Vfx.downSecs(myKo); } },
+        onDeath(f) { if (f.isPlayer) { myKo++; respawn = 3; } },
         camTarget() { return m.boss; },
         check() {
           if (raid.status && raid.status !== 'live') return { win: raid.status === 'won', banner: raid.status === 'won' ? 'ล้มบอสได้!' : (raid.status === 'lost' ? 'บอสหนีไปได้' : 'ครูปิดศึกแล้ว'), raid: true, myDmg };
@@ -6691,7 +6707,7 @@ const Hunt = (() => {
     const def = H.get(o.monster) || H.LIST[0];
     let b = null, faints = 0, respawn = 0;
     const m = {
-      id: 'hunt', time: 480, intro: 'HUNT!', R: 20, camDist: 7.4, camH: 3.8, lookMix: 0.42,
+      id: 'hunt', time: 480, intro: 'HUNT!', R: 22, camDist: 8.8, camH: 3.9, lookMix: 0.5,
       crystals: true, crystalEvery: 24, firstCrystal: 16, quizTime: 20,
       async setup(S) {
         TELES.forEach(T => { T.kill(); T.tick(1); }); TELES = [];
@@ -6702,7 +6718,7 @@ const Hunt = (() => {
         S.player.pos.set(0, 0, 8); S.player.yaw = Math.PI;
       },
       onDeath(f) {
-        if (f.isPlayer) { faints++; respawn = Vfx.downSecs(faints); }   /* ป้ายใหญ่ถูกถอด: กล่องนับถอยหลังบอกแล้ว ไม่ให้ทับกัน */
+        if (f.isPlayer) { faints++; respawn = 3;   /* เล่นคนเดียวฟื้นเร็ว (นับถอยหลังยาวใช้เฉพาะปาร์ตี้) */ }   /* ป้ายใหญ่ถูกถอด: กล่องนับถอยหลังบอกแล้ว ไม่ให้ทับกัน */
         else if (f === m.boss) { b.zones.forEach(z => z.dead = true); }
       },
       onQuiz(right, f) { if (right && f.isPlayer) { K().heal(f, f.maxHp * 0.3); } },
@@ -6928,6 +6944,18 @@ Battle.modes.hunt = (o) => Hunt.mode(o);
       { id: 'meteor', th: 'อุกกาบาตราชา!', kind: 'proj', ball: 'fire', clip: 'butt', hitF: 0.6, shape: 'circle', at: 'target', r: 2.4, n: 5, gap: 0.16, wind: 1.1, fly: 1.0, rec: 0.9, dmg: 1.5, maxD: 22, cd: 10, w: 2.2, rage: true, sky: true }
     ]
   });
+  /* ---------- บอสตัวใหญ่ น่าเกรงขาม (ผู้ใช้สั่ง 9 ธ.ค. 69): ขยายทุกตัว (รวมบอสชุดแรกใน 32-monsters.js) ทั้งรูปร่าง ระยะชน และระยะท่าที่ออกจากตัว ---------- */
+  const BIG = 1.6, RAD = 1.38, RNG = 1.25;
+  Object.values(D).forEach(d => { d.h = +(d.h * BIG).toFixed(2); });
+  Hunt.LIST.forEach(m => { m.radius0 = m.radius; m.radius = +(m.radius * RAD).toFixed(2); });
+  Object.keys(Hunt.MOVES).forEach(id => {
+    const def = Hunt.LIST.find(x => x.id === id), grow = def ? def.radius - def.radius0 : 0.3;
+    Hunt.MOVES[id].forEach(m => {
+      if (m.at !== 'target' && m.r) m.r = +(m.r * RNG).toFixed(2);   // ท่าที่ออกจากตัวบอส: วงกว้างตามตัว
+      if (m.w2) m.w2 = +(m.w2 * RNG).toFixed(2);
+      if (m.maxD && (m.kind === 'hit' || m.kind === 'spin' || m.kind === 'combo')) m.maxD = +(m.maxD + grow).toFixed(2);
+    });
+  });
 })();
 
 /* ---- 63-party.js ---- */
@@ -7005,6 +7033,14 @@ const Party = (() => {
 .pty-hud .pm.ko { opacity: .6; } .pty-hud .pm.ko .bar i { background: linear-gradient(90deg, #9aa7c7, #c5cee3); box-shadow: none; }
 .pty-tags { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
 .pty-tag { position: absolute; left: 0; top: 0; padding: 1px 10px; font-size: 13px; font-weight: 900; color: #fff; white-space: nowrap; background: linear-gradient(90deg, rgba(23, 163, 92, .88), rgba(16, 159, 208, .88)); clip-path: var(--cut-s); text-shadow: 0 1px 2px rgba(0, 30, 40, .5); }
+.pty-tag { display: grid; justify-items: center; gap: 2px; padding-bottom: 4px; }
+.pty-tag .hb { display: block; width: 64px; height: 6px; background: rgba(10, 20, 40, .55); }
+.pty-tag .hb u { display: block; height: 100%; background: linear-gradient(90deg, #2bff9c, #b6ffd9); transition: width .15s; }
+.pty-tag .hb u.mid, .pty-hud .bar i.mid { background: linear-gradient(90deg, #ffc93c, #ffe58a); box-shadow: none; }
+.pty-tag .hb u.lo, .pty-hud .bar i.lo { background: linear-gradient(90deg, #ff4f6d, #ff9a8a); box-shadow: none; }
+.pty-hud .ph { font-size: 12px; font-weight: 900; letter-spacing: .05em; color: #fff; padding: 2px 10px; width: max-content; background: linear-gradient(90deg, #17a35c, #109fd0); clip-path: var(--cut-s); }
+.pty-hud .pm .s { display: flex; justify-content: space-between; gap: 6px; } .pty-hud .pm .s b { color: var(--ink); font-weight: 800; }
+.pty-hud .bar { height: 10px; }
 .pty-tag.tg { background: linear-gradient(90deg, rgba(227, 64, 92, .9), rgba(255, 138, 92, .9)); }
 .pty-tag.ko { filter: grayscale(1); opacity: .6; }
 /* ดวลกันเอง */
@@ -7032,7 +7068,7 @@ const Party = (() => {
   .pty-code b { font-size: 32px; } .pty-code { padding: 0; } .pty-mon { padding: 5px 4px; font-size: 12.5px; } .pty-mon img { width: 44px; height: 44px; } .pty-mons { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
   .pty-mem { padding: 3px 10px; font-size: 14px; } .pty-mem .chip { padding: 0 8px; font-size: 12px; min-height: 0; } .pty .h-sub { font-size: 12px; margin: 0 0 2px; line-height: 1.3; }
   .pty.room .pty-col { gap: 5px; } .pty-sec { margin-top: 0; font-size: 14px; } .pty-go .btn { min-height: 40px; }
-  .pty-hud { top: 144px; } .pty-hud .pm { width: 138px; font-size: 12px; padding: 3px 7px 4px; } .pty-hud .pm .s { display: none; }
+  .pty-hud { top: 162px; } .pty-hud .pm { width: 138px; font-size: 12px; padding: 3px 7px 4px; } .pty-hud .pm .s { display: none; }
   .pty-tab { padding: 5px 4px; font-size: 13px; } .pty-pvp { padding: 6px 10px; gap: 2px; } .pty-pvp b { font-size: 14px; } .pty-pvp p { font-size: 12px; line-height: 1.35; }
   .pty-ar { padding: 5px 4px; font-size: 12.5px; } .pty-ars { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } .pty-hud .kf { font-size: 11px; max-width: 170px; }
 }`;
@@ -7045,8 +7081,9 @@ const Party = (() => {
     const url = SIG(); if (!url) throw new Error('ยังไม่ได้ตั้งค่าเซิร์ฟเวอร์ของเกม จึงเล่นกับเพื่อนไม่ได้');
     let res = null;
     for (let i = 0; ; i++) {
-      try { res = await fetch(url, { method: 'POST', body: JSON.stringify({ fn, args: args || {} }), redirect: 'follow' }); break; }
-      catch (e) { if (i >= 2) throw new Error('ต่ออินเทอร์เน็ตไม่ได้ ตรวจ Wi-Fi แล้วลองใหม่'); await sleep(600 * (i + 1)); }
+      const ac = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = ac && setTimeout(() => ac.abort(), 25000); // สัญญาณไม่ดี: ไม่รอคำตอบเกิน 25 วินาทีต่อครั้ง (สั้นกว่านี้คำขอที่เซิร์ฟเวอร์รับไปแล้วจะหาย)
+      try { res = await fetch(url, { method: 'POST', body: JSON.stringify({ fn, args: args || {} }), redirect: 'follow', signal: ac ? ac.signal : undefined }); clearTimeout(tm); break; }
+      catch (e) { clearTimeout(tm); if (i >= 2) throw new Error(e && e.name === 'AbortError' ? 'เซิร์ฟเวอร์ตอบช้าเกินไป สัญญาณ Wi-Fi อาจไม่ดี ลองใหม่อีกครั้ง' : 'ต่ออินเทอร์เน็ตไม่ได้ ตรวจ Wi-Fi แล้วลองใหม่'); await sleep(600 * (i + 1)); }
     }
     let j = null; try { j = await res.json(); } catch (e) { }
     if (!j) throw new Error('เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง ลองใหม่อีกครั้ง');
@@ -7354,16 +7391,29 @@ const Party = (() => {
     el.querySelector('.close-x').onclick = () => { leave(); screen = ''; O.back(); };
     inp.oninput = () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 4); };
     inp.onkeydown = (e) => { if (e.key === 'Enter') jn.click(); };
+    /* หน้าโหลดตอนสร้างห้อง/เข้าห้อง: วงหมุน ขั้นตอนที่ทำอยู่ เวลาที่รอได้ ปุ่มยกเลิก และหมดเวลาเอง (สัญญาณแลนไม่ดีจะไม่ค้าง) */
+    const withLoad = (label, secs, run) => new Promise((res, rej) => {
+      lock(true); const t0 = Date.now(); let text = label, fin = false, iv = 0;
+      const end = (fn, v) => { if (fin) return; fin = true; clearInterval(iv); stEl.classList.remove('load'); stEl.textContent = ''; fn(v); };
+      const draw = () => {
+        if (fin) return;
+        const used = (Date.now() - t0) / 1000, left = Math.max(0, Math.ceil(secs - used));
+        stEl.classList.remove('bad'); stEl.classList.add('load');
+        stEl.innerHTML = `<span class="ld"><i class="spin"></i><b>${esc(text)}</b></span><span class="pb"><u style="width:${Math.min(100, used / secs * 100).toFixed(1)}%"></u></span><span class="ft"><small>${used > 8 ? 'สัญญาณอาจช้า ' : ''}รอได้อีก ${left} วินาที</small><button class="btn sm gh cx">ยกเลิก</button></span>`;
+        stEl.querySelector('.cx').onclick = () => end(rej, new Error('ยกเลิกแล้ว'));
+        if (left <= 0) end(rej, new Error('รอนานเกิน ' + secs + ' วินาทีแล้วยังไม่สำเร็จ สัญญาณ Wi-Fi อาจไม่ดี ขยับเข้าใกล้จุดปล่อยสัญญาณแล้วลองใหม่'));
+      };
+      iv = setInterval(draw, 500); draw();
+      run((t) => { text = t; draw(); }).then(v => { if (fin) { if (screen === 'choose') leave(); return; } end(res, v); }, e => end(rej, e));
+    });
     mk.onclick = async () => {
-      lock(true); say('กำลังสร้างห้อง');
-      try { await hostCreate(O.spec); showRoom(); }
-      catch (e) { leave(); lock(false); say(e.message || String(e), true); }
+      try { await withLoad('กำลังสร้างห้อง', 30, () => hostCreate(O.spec)); showRoom(); }
+      catch (e) { leave(); lock(false); say(e.message === 'ยกเลิกแล้ว' ? '' : (e.message || String(e)), true); }
     };
     jn.onclick = async () => {
       const code = inp.value.trim();
       if (!/^\d{4}$/.test(code)) { say('พิมพ์รหัสห้องเป็นตัวเลข 4 หลัก', true); return; }
-      lock(true);
-      try { await clientJoin(code, O.spec, (t) => say(t)); if (screen === 'choose') showRoom(); }
+      try { await withLoad('กำลังเข้าห้อง ' + code, 50, (st) => clientJoin(code, O.spec, st)); if (screen === 'choose') showRoom(); }
       catch (e) { leave(); if (screen !== 'choose') return; lock(false); say(e.message === 'ยกเลิกแล้ว' ? '' : (e.message || String(e)), true); }
     };
   }
@@ -7713,7 +7763,8 @@ const Party = (() => {
     function placeTags() {
       const s = S(), cam = s.cam, rect = Engine.renderer.domElement.getBoundingClientRect();
       ghosts.forEach(g => {
-        if (!g.tag) { g.tag = document.createElement('div'); g.tag.className = 'pty-tag' + (o.pvp ? ' en' : ''); g.tag.textContent = g.name; tagsEl.appendChild(g.tag); }
+        if (!g.tag) { g.tag = document.createElement('div'); g.tag.className = 'pty-tag' + (o.pvp ? ' en' : ''); g.tag.innerHTML = '<span></span><i class="hb"><u></u></i>'; g.tag.firstChild.textContent = g.name; g.tagBar = g.tag.querySelector('u'); tagsEl.appendChild(g.tag); }
+        { const k = Math.max(0, Math.min(1, g.hp / (g.maxHp || 1))), w = (k * 100).toFixed(0) + '%'; if (g.tagW !== w) { g.tagW = w; g.tagBar.style.width = w; g.tagBar.className = k < 0.3 ? 'lo' : k < 0.6 ? 'mid' : ''; } } // หลอดพลังเหนือหัวเพื่อน
         tv.copy(g.pos); tv.y += 2.05 * g.scale; tv.project(cam);
         const vis = g.seen && tv.z < 1 && Math.abs(tv.x) < 1.15 && Math.abs(tv.y) < 1.15;
         g.tag.style.display = vis ? '' : 'none';
@@ -7972,16 +8023,78 @@ const Party = (() => {
     }
     function renderHud() {
       const t = now();
-      const html = [...ghosts.values()].map(g => {
+      const html0 = [...ghosts.values()].map(g => {
         const pct = Math.max(0, Math.min(100, g.hp / (g.maxHp || 1) * 100));
         const stx = !g.seen || t - g.seen > 3000 ? 'สัญญาณขาด' : !g.alive ? 'หมดสติ รอฟื้น' : g.q ? 'กำลังตอบคำถาม' : 'สู้อยู่';
-        return `<div class="pm ${g.alive ? '' : 'ko'}">${esc(g.name)} <small>Lv.${g.lvl}</small>${aimId === g.pid ? '<em>เป้าบอส</em>' : ''}<div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><span class="s">${stx}</span></div>`;
+        return `<div class="pm ${g.alive ? '' : 'ko'}">${esc(g.name)} <small>Lv.${g.lvl}</small>${aimId === g.pid ? '<em>เป้าบอส</em>' : ''}<div class="bar"><i class="${pct < 30 ? 'lo' : pct < 60 ? 'mid' : ''}" style="width:${pct.toFixed(1)}%"></i></div><span class="s">${stx}<b>${Math.max(0, Math.round(g.hp))} / ${Math.round(g.maxHp || 0)}</b></span></div>`;
       }).join('');
+      const html = html0 ? `<div class="ph">ปาร์ตี้ ${ghosts.size + 1} คน</div>` + html0 : '';
       if (html !== hudKey) { hudKey = html; hudEl.innerHTML = html; }
+    }
+    /* ----- ควิซทีม (9 ธ.ค. 69): คริสตัลดวงเดียวกันทั้งห้อง ใครเก็บ ทุกคนได้ข้อเดียวกัน (จากขอบเขตของหัวหน้าห้อง)
+       บอสกับเวลาหยุดรอ · ตอบถูกมากกว่าผิด = บัฟทั้งทีม · โชว์ effect ที่ตัวคนตอบถูก/ผิด
+       ข้อความ: cs (หัวหน้า›ทุกคน คริสตัลเกิด) ct (ลูกทีม›หัวหน้า เก็บแล้ว) cq (หัวหน้า›ทุกคน เริ่มข้อ) qa (คำตอบของแต่ละคน) qr (ผลทีม) ----- */
+    let tq = null, tqEl = null;
+    const TQ_BUFF = 15;
+    function tqNames() { const a = [{ id: myId_, n: 'ฉัน' }]; ghosts.forEach(g => { if (g.seen && now() - g.seen < 4000) a.push({ id: g.pid, n: g.name }); }); return a; }
+    function tqStrip() {
+      if (!tq) return;
+      if (!tqEl) { tqEl = document.createElement('div'); tqEl.className = 'tq'; const u = document.getElementById('ui'); u.appendChild(tqEl); u.classList.add('tq-on'); }
+      const list = tq.names, r = list.filter(x => tq.ans[x.id] === 1).length, w = list.filter(x => tq.ans[x.id] === 0).length;
+      tqEl.innerHTML = `<b>ควิซทีม</b><span class="g">ถูกมากกว่าผิด ได้บัฟทั้งทีม</span><div class="l">${list.map(x => `<i class="${tq.ans[x.id] === 1 ? 'ok' : tq.ans[x.id] === 0 ? 'no' : ''}">${esc(x.n)}<em>${tq.ans[x.id] === 1 ? 'ถูก' : tq.ans[x.id] === 0 ? 'ผิด' : 'กำลังคิด'}</em></i>`).join('')}</div><span class="sc"><u class="ok">ถูก ${r}</u><u class="no">ผิด ${w}</u></span>`;
+    }
+    function tqAns(pid, ok) {
+      const s = S(); if (!tq || !s || tq.ans[pid] != null) return;
+      tq.ans[pid] = ok ? 1 : 0;
+      if (!tq.names.some(x => x.id === pid)) { const g = ghosts.get(pid); tq.names.push({ id: pid, n: g ? g.name : 'เพื่อน' }); }
+      const f = pid === myId_ ? s.player : ghosts.get(pid);
+      if (f && (pid === myId_ || f.hero.root.visible)) {
+        const top = K().chest(f).setY(f.pos.y + 2.5 * (f.scale || 1));
+        if (ok) { Vfx.pillar(f.pos, { color: '#3ddc84', h: 5, r: 0.7, dur: 0.9 }); Vfx.burst(top, { n: 14, color: '#3ddc84', color2: '#ffffff', speed: 3.5 }); Vfx.num(top, 'ตอบถูก!', 'heal'); }
+        else { Vfx.burst(top, { n: 18, color: '#ff5470', color2: '#5a2a3a', speed: 4.5 }); Vfx.num(top, 'ตอบผิด', 'crit'); }
+        if (pid !== myId_) Sfx.play(ok ? 'right' : 'wrong', { at: f.pos, vol: 0.45 });
+      }
+      tqStrip();
+    }
+    function tqStart(item) {
+      const s = S(); if (!s || s.over || endR || tq || !item || !item.opts) return;
+      Battle.dropCrystal();
+      let res; const hold = new Promise(r => { res = r; });
+      const q = tq = { ans: {}, res, t: now(), names: tqNames() };
+      tqStrip();
+      setTimeout(() => { if (tq === q) tqEnd(null); }, 36000); // หัวหน้าห้องหลุดกลางข้อ: ไม่ค้าง
+      Battle.askQuiz(s.player, 'ควิซทีม · ตอบถูกมากกว่าผิดได้บัฟทั้งทีม', { item, hold: () => hold,
+        onAnswer: (ok) => { tqAns(myId_, ok); if (host) bcast({ t: 'qa', f: myId_, ok: ok ? 1 : 0 }); else toHost({ t: 'qa', ok: ok ? 1 : 0 }); } });
+    }
+    function tqHostStart() { // หัวหน้าห้อง: เลือกข้อจากขอบเขตของตัวเองแล้วส่งให้ทุกคน
+      if (!host || tq || endR) return;
+      const it = Quiz.next(); if (!it) return;
+      const item = { id: it.id, q: it.q, opts: it.opts, why: it.why, ctx: it.ctx, code: it.code, tbl: it.tbl, title: it.title, family: it.family, course: it.course, ch: it.ch };
+      bcast({ t: 'cq', it: item }); tqStart(item);
+    }
+    function tqHostTick() {
+      if (!host || !tq) return;
+      const need = tqNames().map(x => x.id);
+      if (!need.every(id => tq.ans[id] != null) && now() - tq.t < 23000) return;
+      const v = Object.values(tq.ans), r = v.filter(x => x === 1).length, w = v.length - r + need.filter(id => tq.ans[id] == null).length;
+      bcast({ t: 'qr', r, w }); tqEnd({ r, w });
+    }
+    function tqEnd(res) {
+      const q = tq; if (!q) return; tq = null;
+      if (tqEl) { const el = tqEl; tqEl = null; el.classList.add('out'); setTimeout(() => { el.remove(); if (!tqEl) document.getElementById('ui').classList.remove('tq-on'); }, 1800); }
+      q.res();
+      const s = S(); if (!s || s.over || !res) return;
+      const p = s.player;
+      if (res.r > res.w) {
+        p.buffs.team = TQ_BUFF; p.ult = Math.min(100, p.ult + 40); if (p.alive) K().heal(p, p.maxHp * 0.2);
+        Vfx.banner('บัฟทีม! โจมตีแรงขึ้น ' + TQ_BUFF + ' วินาที', 'go'); Sfx.play('win');
+        [p, ...ghosts.values()].forEach(f => { if (f === p || f.hero.root.visible) Vfx.pillar(f.pos, { color: '#ffd34f', h: 7, r: 1 }); });
+        Engine.shake && Engine.shake(0.25);
+      } else Vfx.banner('ถูก ' + res.r + ' ผิด ' + res.w + ' · ยังไม่ได้บัฟทีม', 'lose');
     }
     /* ----- ตัวโหมด ----- */
     const m = {
-      id: 'party', count: !(G && G.f > 1), time: T0, intro: G ? 'ด่าน ' + G.f : 'HUNT!', R: 20, camDist: 7.4, camH: 3.8, lookMix: 0.42,
+      id: 'party', count: !(G && G.f > 1), time: T0, intro: G ? 'ด่าน ' + G.f : 'HUNT!', R: 22, camDist: 8.8, camH: 3.9, lookMix: 0.5,
       crystals: true, crystalEvery: G ? 18 : 24, firstCrystal: G ? 9 : 16, quizTime: 20,
       async setup(s) {
         HK().clearTeles();
@@ -8009,6 +8122,8 @@ const Party = (() => {
           if (host) faints++; else toHost({ t: 'ko' });
         } else if (f === boss) b.zones.forEach(z => { z.dead = true; });
       },
+      onCrystal(pos) { if (host) bcast({ t: 'cs', x: r2(pos.x), z: r2(pos.z) }); },
+      onTake() { if (host) tqHostStart(); else toHost({ t: 'ct' }); },
       onQuiz(right, f) {
         if (!right || !f.isPlayer) return;
         K().heal(f, f.maxHp * 0.3);
@@ -8016,7 +8131,9 @@ const Party = (() => {
       },
       tick(dt) {
         const s = S(), p = s.player, raw = Engine.clock.raw || dt, t = now();
-        if (host) {
+        if (!host && !tq) s.nextCrystal = 999; // คริสตัลเกิดตามหัวหน้าห้องเท่านั้น
+        if (host && tq) { t0 += raw * 1000; tqHostTick(); } // ควิซทีม: บอสกับเวลาหยุดรอทุกคนตอบ
+        else if (host) {
           if (!s.over) tl = T0 - (t - t0) / 1000;
           m.drive(raw);
           if (b.st === 'roar' && b.roared && !roarSent) { roarSent = true; bcast({ t: 'rr' }); }
@@ -8105,6 +8222,8 @@ const Party = (() => {
           case 'fx': if (g) replay(g, msg.k, msg.i); msg.f = mem.id; bcast(msg, false, mem.id); break;
           case 'hit': hostHit(mem, msg); break;
           case 'ko': if (!endR) faints++; if (g) Vfx.num(K().chest(g), 'หมดสติ', 'info'); break;
+          case 'ct': tqHostStart(); break;
+          case 'qa': if (tq) { tqAns(mem.id, !!msg.ok); bcast({ t: 'qa', f: mem.id, ok: msg.ok ? 1 : 0 }, false, mem.id); } break;
         }
       },
       clientRecv(msg) {
@@ -8120,6 +8239,10 @@ const Party = (() => {
           case 'bl': simBall(msg); break;
           case 'zn': simZone(msg); break;
           case 'rr': simRoar(); break;
+          case 'cs': { const s2 = S(); if (s2 && !s2.crystal && !tq) Battle.spawnCrystal(K().V().set(+msg.x || 0, 0, +msg.z || 0)); break; }
+          case 'cq': tqStart(msg.it); break;
+          case 'qa': if (msg.f !== myId_) tqAns(msg.f, !!msg.ok); break;
+          case 'qr': tqEnd({ r: msg.r | 0, w: msg.w | 0 }); break;
           case 'fz': pz = +msg.L || 0.4; Phys.ice(boss.pos, { n: 12, r: def.radius * 0.9, h: boss.hero.height * 0.55, hold: pz + 0.2 }); Vfx.num(K().chest(boss).setY(boss.hero.height + 0.4), 'แช่แข็ง!', 'info'); break;
           case 'dn': if (msg.f !== myId_) Vfx.num(K().chest(boss), String(msg.d), ''); break;
           case 'end': if (!endR) { endR = Object.assign({}, msg.r, { myDmg, tok: ctx.tok }); if (N) N.stage = 'lobby'; } break;
@@ -8468,7 +8591,16 @@ const UI = (() => {
   U.busy = function (msg) {
     const el = document.createElement('div'); el.className = 'loading';
     el.innerHTML = `<div><div class="spin" style="margin:0 auto"></div><div class="lmsg">${esc(msg || 'กำลังโหลด')}</div></div>`;
-    document.body.appendChild(el); return () => el.remove();
+    document.body.appendChild(el);
+    // โหลดนาน (สัญญาณแลนไม่ดี): บอกผู้เล่นว่ายังทำงานอยู่ และเปิดทางออกเมื่อรอนานเกิน ไม่ให้ค้างหน้าโหลด
+    const m = el.querySelector('.lmsg'), t0 = Date.now();
+    const iv = setInterval(() => {
+      const s = Math.floor((Date.now() - t0) / 1000);
+      if (s >= 6 && !el.querySelector('.lslow')) { const d = document.createElement('div'); d.className = 'lslow'; m.after(d); }
+      const sl = el.querySelector('.lslow'); if (sl) sl.textContent = 'ใช้เวลานานกว่าปกติ สัญญาณอาจช้า รอมาแล้ว ' + s + ' วินาที';
+      if (s >= 30 && !el.querySelector('.lout')) { const b = document.createElement('button'); b.className = 'btn sm gh lout'; b.textContent = 'โหลดไม่ขึ้น กลับหน้าหลัก'; b.onclick = () => location.reload(); el.firstElementChild.appendChild(b); }
+    }, 1000);
+    return () => { clearInterval(iv); el.remove(); };
   };
   U.confirm = function (msg, yes, no) {
     return new Promise(res => {
