@@ -49,10 +49,10 @@ const Engine = (() => {
     E.mobile = mobile;
     E.quality = mobile ? 1 : 2;
     E.renderer = renderer;
-    let g = 'auto'; try { g = localStorage.getItem('arena_gfx') || 'auto'; } catch (e) { }
+    let g = 'low'; try { g = localStorage.getItem('arena_gfx') || 'low'; } catch (e) { }
     const q = new URLSearchParams(location.search).get('q');
     if (q !== null) g = ['low', 'high', 'ultra'][Math.max(0, Math.min(2, +q))];
-    applyGfx(E.GFX[g] ? g : 'auto');
+    applyGfx(E.GFX[g] ? g : 'low');
     fsGeo = new THREE.BufferGeometry();
     fsGeo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     fsGeo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
@@ -331,7 +331,7 @@ const Sfx = (() => {
   let ctx = null, out = null, bus = null, revIn = null, noiseBuf = null, muted = false, voices = 0;
   try { muted = localStorage.getItem('arena_mute') === '1'; } catch (e) { }
   const bufs = {};
-  const IDS = ['swish1', 'swish2', 'swish3', 'swish4', 'heavyswing', 'swoosh', 'slash1', 'slash2', 'pierce', 'clash1', 'clash2', 'clash3', 'ring', 'shieldhit',
+  const IDS = ['v3', 'v2', 'v1', 'vfight', 'vhunt', 'swish1', 'swish2', 'swish3', 'swish4', 'heavyswing', 'swoosh', 'slash1', 'slash2', 'pierce', 'clash1', 'clash2', 'clash3', 'ring', 'shieldhit',
     'thunk1', 'thunk2', 'spell1', 'spell2', 'zap', 'shatter', 'thunder', 'boom1', 'boom2', 'stomp', 'rock1', 'rock2', 'rock3', 'rock4', 'fire1', 'fire2', 'fire3',
     'incoming', 'slime1', 'slime2', 'gem1', 'gem2', 'coins', 'howl', 'bark1', 'bark2', 'growl1', 'growl2', 'growl3', 'growl4', 'roar1', 'roar2', 'roar3',
     'roar4', 'roar5', 'roar6', 'mgrowl1', 'mgrowl2', 'breath', 'hurt1', 'hurt2', 'hurt3', 'die'];
@@ -546,6 +546,11 @@ const Sfx = (() => {
       case 'wrong': tone('square', 220, 150, 0.3, 0.16); tone('square', 165, 120, 0.32, 0.12, { delay: 0.05 }); break;
       case 'crystal': smp(['gem1', 'gem2'], { sp, vol: 0.7 }); [1046, 1568, 2093].forEach((f, i) => tone('sine', f, 0, 0.35, 0.07, { sp, delay: i * 0.06 })); break;
       case 'buy': smp('coins', { vol: 0.8 }) || [784, 988, 1175, 1568].forEach((f, i) => tone('triangle', f, 0, 0.16, 0.15, { delay: i * 0.06 })); break;
+      case 'count': { // นับถอยหลังก่อนสู้: เสียงพาก (ไฟล์ v3 v2 v1 vfight vhunt) + เสียงจังหวะสังเคราะห์
+        if (o.n > 0) { smp('v' + o.n, { vol: 1.15, vary: 0, wet: 0.2, must: true }); tone('triangle', 392, 392, 0.16, 0.16); tone('sine', 196, 150, 0.22, 0.2); }
+        else { smp(o.voice || 'vfight', { vol: 1.2, vary: 0, wet: 0.25, must: true }); [523, 784, 1046].forEach((f, i) => tone('triangle', f, 0, 0.5, 0.2, { delay: i * 0.03 })); noise(0.5, 0.22, 'highpass', 2500, 0); thump(0.4, { g: 1, pan: 0, lp: 22000, send: 0.2 }, 60); }
+        break;
+      }
       case 'win': [523, 659, 784, 1046].forEach((f, i) => { tone('triangle', f, 0, 0.45, 0.34, { delay: i * 0.12 }); tone('sine', f * 2, 0, 0.3, 0.1, { delay: i * 0.12 }); }); smp('coins', { vol: 0.5, delay: 0.5 }); break;
       case 'lose': [392, 330, 262].forEach((f, i) => { tone('sine', f, 0, 0.5, 0.3, { delay: i * 0.18 }); tone('triangle', f / 2, 0, 0.5, 0.12, { delay: i * 0.18 }); }); break;
       case 'ko': smp(['thunk1', 'thunk2'], { sp, rate: 0.55, vol: 0.75 }); thump(0.45, { sp, delay: 0.05 }, 90); smp('rock4', { sp, rate: 0.6, vol: 0.25, delay: 0.08 }); break;
@@ -3582,6 +3587,15 @@ const Vfx = (() => {
     document.body.appendChild(edge); document.body.appendChild(el);
     setTimeout(() => el.remove(), 1250); setTimeout(() => edge.remove(), 600);
   };
+  /* ตัวเลขนับถอยหลังกลางจอ: ตัวเลขไล่สี + วงแสงนุ่มขยายออก + ประกายแสงวิ่งออกรอบตัว (ไม่มีเส้นขอบ) · n = 0 แสดงข้อความเริ่ม */
+  V.count = function (n, text) {
+    document.querySelectorAll('.cnt').forEach(e => e.remove());
+    const el = document.createElement('div'); el.className = 'cnt' + (n ? ' n' + n : ' go');
+    let sp = ''; const N = n ? 10 : 18;
+    for (let i = 0; i < N; i++) sp += `<i style="--a:${Math.round(i / N * 360 + (n * 17) % 36)}deg;--d:${(30 + (i * 37 % 20))}vmin;--s:${6 + (i * 13 % 7)}px"></i>`;
+    el.innerHTML = `<span class="gl"></span>${n ? '' : '<span class="bd"></span>'}${sp}<b>${esc(n ? String(n) : (text || 'FIGHT!'))}</b>`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), n ? 780 : 1300);
+  };
   V.banner = function (text, cls) {
     const el = document.createElement('div'); el.className = 'banner ' + (cls || ''); el.textContent = text;
     document.body.appendChild(el); setTimeout(() => el.remove(), 1450);
@@ -4064,6 +4078,12 @@ const Battle = (() => {
   function target(f) {
     if (f.forceT && f.forceT.alive && !f.forceT.disposed) return f.forceT; // ดวลกันเอง: ร่างเพื่อนเล็งเป้าเดียวกับบนเครื่องเจ้าของ
     let best = null, bd = 1e9;
+    /* ศึกทีม: บอทจำเป้าไว้ช่วงสั้น ๆ และเลี่ยงเป้าที่เพื่อนรุมอยู่แล้ว จะได้ไม่รุมคนเดียวทั้งทีม */
+    if (S.mode.team && f.ai) {
+      if (f.tg && f.tg.alive && !f.tg.disposed && S.time > f.tgT) return f.tg;
+      enemiesOf(f).forEach(e => { let n = 0; S.fighters.forEach(x => { if (x !== f && x.alive && x.team === f.team && x.tg === e) n++; }); const d = e.pos.distanceToSquared(f.pos) * (1 + 0.9 * n); if (d < bd) { bd = d; best = e; } });
+      f.tg = best; f.tgT = S.time - 1.6; return best;
+    }
     enemiesOf(f).forEach(e => { const d = e.pos.distanceToSquared(f.pos); if (d < bd) { bd = d; best = e; } });
     return best;
   }
@@ -5175,7 +5195,7 @@ const Battle = (() => {
     /* สีประจำท่าไม้ตาย (ตรงกับไอคอน) ใช้ทั้งป้ายและเอฟเฟกต์ ไม่ขึ้นกับสีแสงอาวุธ */
     const uc = ({ blade: '#38e8ff', great: '#ffab2e', magic: '#4fc3ff', ranged: '#ffc93a', dual: '#c86bff' })[f.style] || f.color;
     if (f.isPlayer || S.mode.id === 'raid') Vfx.cutin(u.th, u.desc, uc, 'ult_' + (Catalog.ults[f.style] ? f.style : 'blade'));
-    if (!f.ghost) { Engine.slowmo(0.35); Engine.flash(uc, 0.22); } Sfx.play('ult', { at: f.pos }); // ท่าไม้ตายของเพื่อนในปาร์ตี้ไม่ทำให้จอเราช้าลง
+    if (!f.ghost && !(S.mode.team && !f.isPlayer && t !== S.player)) { Engine.slowmo(0.35); Engine.flash(uc, 0.22); } Sfx.play('ult', { at: f.pos }); // ศึกทีม: ท่าไม้ตายของบอทที่ไม่ได้เล็งเรา ไม่ทำให้จอช้า // ท่าไม้ตายของเพื่อนในปาร์ตี้ไม่ทำให้จอเราช้าลง
     f.hero.setExpr('Joy', 0.7); f.exprT = 1.5;
     const end = (L) => later(L, () => { if (f.state === 'ult') { f.state = 'idle'; f.armor = 0; } if (S && !S.over && !f.ghost) Engine.slowmo(1); });
     const ultDmg = (e, m, heavy) => { if (S.mode.ultHit) S.mode.ultHit(f, e, m); else damage(f, e, m, { heavy }); };
@@ -5490,7 +5510,8 @@ const Battle = (() => {
     if (f.isPlayer) askQuiz(f, 'คริสตัลคำถาม');
     else if (f.ai) { // บอทตอบ: โอกาสถูกตามฝีมือ
       const ok = Math.random() < 0.45 + f.ai.skill * 0.35;
-      Vfx.num(chest(f).add(UP), ok ? 'คู่แข่งตอบถูก!' : 'คู่แข่งตอบผิด', 'info');
+      const who = f.team === S.player.team ? 'เพื่อนร่วมทีม' : 'คู่แข่ง';
+      Vfx.num(chest(f).add(UP), ok ? who + 'ตอบถูก!' : who + 'ตอบผิด', 'info');
       if (ok) reward(f);
     }
   }
@@ -5642,7 +5663,7 @@ const Battle = (() => {
 
   /* ---------- กล้อง ---------- */
   function camUpdate(dt, raw) {
-    const p = S.player, t = S.mode.camTarget ? S.mode.camTarget() : target(p);
+    const p = S.mode.camFocus ? S.mode.camFocus() : S.player, t = S.mode.camTarget ? S.mode.camTarget() : target(p);
     const cam = S.cam;
     if (t) { const want = Math.atan2(p.pos.x - t.pos.x, p.pos.z - t.pos.z); if (t.pos.distanceTo(p.pos) > 1.2) S.camYaw = turn(S.camYaw, want, raw * 1.6); }
     /* มือถือแนวตั้ง: ถอยกล้องออกและยกสูงขึ้น ให้เห็นทั้งสองฝ่าย และดันฉากต่อสู้ขึ้นเหนือปุ่มควบคุม */
@@ -5650,7 +5671,10 @@ const Battle = (() => {
     if (S.camPull > 0) S.camPull = Math.max(0, S.camPull - raw);
     const pull = 1 + 0.32 * Math.min(1, (S.camPull || 0) / 0.25); // ท่ากระโดด/วาร์ปถอยหลัง: กล้องถอยออกชั่วครู่ ตัวละครไม่ชนกล้อง
     const dist = (S.mode.camDist || 5.4) * (port ? 1.5 : 1) * pull, hgt = (S.mode.camH || 2.7) * (port ? 1.45 : 1) * (1 + (pull - 1) * 0.5);
-    const want = tmp.set(p.pos.x + Math.sin(S.camYaw) * dist, hgt + p.pos.y * 0.5, p.pos.z + Math.cos(S.camYaw) * dist);
+    // ช่วงนับถอยหลัง: กล้องเริ่มจากด้านข้างที่ไกลกว่า แล้วกวาดเข้ามาอยู่หลังตัวละครพอดีตอนเริ่มสู้
+    let ik = 0; if (S.introK > 0) { S.introK = Math.max(0, S.introK - raw / 2.7); ik = S.introK * S.introK * (3 - 2 * S.introK); }
+    const cy = S.camYaw + ik * 0.95, cd = dist * (1 + ik * 0.5);
+    const want = tmp.set(p.pos.x + Math.sin(cy) * cd, hgt * (1 + ik * 0.25) + p.pos.y * 0.5, p.pos.z + Math.cos(cy) * cd);
     cam.position.lerp(want, Math.min(1, raw * 6));
     const look = tmp2.copy(p.pos); if (t) look.lerp(t.pos, Math.max(S.mode.lookMix || 0.38, port ? 0.5 : 0)); look.y = (port ? 0.15 : 1.1) + (t ? (t.scale - 1) * 0.8 : 0);
     S.look.lerp(look, Math.min(1, raw * 8));
@@ -5685,7 +5709,7 @@ const Battle = (() => {
     Engine.slowmo(0.3);
     const win = r.win;
     if (S.player.alive) { S.player.hero.play(win ? 'Dance_Loop' : 'Idle_No_Loop', { loop: true, fade: 0.3 }); S.player.hero.setExpr(win ? 'Joy' : 'Sorrow', 0.8); }
-    S.fighters.forEach(f => { if (f !== S.player && f.alive && !f.ai) return; if (f !== S.player && f.alive) f.hero.play(win ? 'Idle_No_Loop' : 'Yes', { loop: !win }); });
+    S.fighters.forEach(f => { if (f !== S.player && f.alive && !f.ai) return; if (f !== S.player && f.alive) { const ally = f.team === S.player.team; f.hero.play(ally ? (win ? 'Dance_Loop' : 'Idle_No_Loop') : (win ? 'Idle_No_Loop' : 'Yes'), { loop: ally || !win, fade: 0.3 }); } });
     Vfx.banner(r.banner || (win ? 'ชนะ!' : 'แพ้'), win ? 'win' : 'lose'); Sfx.play(win ? 'win' : 'lose');
     if (win) Engine.flash('#ffd34f', 0.25);
     setTimeout(() => { if (S) Engine.slowmo(1); }, 900);
@@ -5705,7 +5729,7 @@ const Battle = (() => {
       time: mode.time || 99, shake: 0, camYaw: 0, look: V().set(0, 1, 0), crystal: null, nextCrystal: mode.firstCrystal || 9, onEnd: o.onEnd, t0: performance.now() };
     S.elapsed = () => (performance.now() - S.t0) / 1000;
     Vfx.attach(world.scene, cam);
-    await Models.need([].concat(Models.lookIds(Models.normLook(o.me.look)), ...(o.foes || []).concat(o.bossLook ? [{ look: o.bossLook }] : []).map(s => Models.lookIds(Models.normLook(s.look)))));
+    await Models.need([].concat(Models.lookIds(Models.normLook(o.me.look)), ...(o.foes || []).concat(o.allies || []).concat(o.bossLook ? [{ look: o.bossLook }] : []).map(s => Models.lookIds(Models.normLook(s.look)))));
     S.player = makeFighter(Object.assign({ isPlayer: true }, o.me), 0);
     S.player.pos.set(0, 0, 5.5); S.player.yaw = Math.PI;
     mode.setup && await mode.setup(S);
@@ -5719,8 +5743,19 @@ const Battle = (() => {
     // โฟกัสค้างบนปุ่มที่เพิ่งกด (เช่น ปุ่มเต็มจอ) จะทำให้ Space/Enter ไปกดปุ่มนั้นซ้ำระหว่างเล่น
     try { const ae = document.activeElement; if (ae && ae !== document.body && ae.blur && !/INPUT|TEXTAREA|SELECT/.test(ae.tagName)) ae.blur(); } catch (e) { }
     B._loop = loop; Engine.loops.add(loop);
-    Vfx.banner(mode.intro || 'FIGHT!', 'go');
-    S.frozen = true; setTimeout(() => { if (S) S.frozen = false; }, 900);
+    /* นับถอยหลัง 3 2 1 ก่อนเริ่มสู้ (9 ธ.ค. 69): ทุกคนขยับไม่ได้ กล้องกวาดเข้าหาตัว มีเสียงพากและแสงตามจังหวะ
+       โหมดที่มีจังหวะเริ่มของตัวเอง (count: false) ใช้ป้ายเปิดฉากแบบเดิม */
+    const mine = S;
+    if (mode.count === false || o.noCount) { Vfx.banner(mode.intro || 'FIGHT!', 'go'); S.frozen = true; setTimeout(() => { if (S === mine) S.frozen = false; }, 900); }
+    else {
+      S.frozen = true; S.introK = 1;
+      const tick = (n) => {
+        if (S !== mine) return;
+        if (n > 0) { B.countFx(n); setTimeout(() => tick(n - 1), 780); }
+        else { S.frozen = false; B.countFx(0, mode.intro || 'FIGHT!', mode.boss || mode.id === 'hunt' || mode.id === 'party' ? 'vhunt' : 'vfight'); }
+      };
+      setTimeout(() => tick(3), 420);
+    }
     return S;
   };
   B.stop = function () {
@@ -5738,6 +5773,16 @@ const Battle = (() => {
     S.mode.dispose && S.mode.dispose();
     Sfx.ambient(true); // กลับเสียงป่ากลางวัน
     S = null;
+  };
+  /* จังหวะนับถอยหลัง 1 ครั้ง: ตัวเลขใหญ่กลางจอ + เสียง + พื้นสนามกะพริบ · n = 0 คือสัญญาณเริ่ม (เสาแสงขึ้นที่นักสู้ทุกคน) */
+  B.countFx = function (n, text, voice) {
+    if (!S) return;
+    Vfx.count(n, text); Sfx.play('count', { n, voice, gap: 0 });
+    const fm = S.world.floorMat; if (fm && fm.userData.u) fm.userData.u.uPulse.value = n ? 0.55 : 1;
+    if (!n) {
+      Engine.flash('#ffffff', 0.2); S.shake = Math.max(S.shake, 0.12);
+      S.fighters.forEach(f => { if (f.alive && !f.boss && f.scale < 1.6) Vfx.pillar(f.pos, { color: f.team === S.player.team ? '#38e8ff' : '#ff4f7a', h: 5, r: 0.7, dur: 0.6 }); });
+    }
   };
   B.state = () => S;
   B.spawnCrystal = (p) => spawnCrystal(p);
@@ -5765,6 +5810,60 @@ const Battle = (() => {
       };
     },
     duel_train(o) { return MODES.duel(o); },
+    /* ดวลทีม 3 ต่อ 3: ผู้เล่น + ร่างเงาเพื่อนร่วมทีม 2 คน สู้ร่างเงาคู่แข่ง 3 คนพร้อมกัน ทีมไหนล้มหมดก่อนแพ้
+       ผู้เล่นหมดสติแล้วกล้องตามเพื่อนที่ยังยืนอยู่ ศึกเดินต่อจนรู้ผล · หมดเวลาตัดสินจากพลังชีวิตรวมของทีม */
+    team3(o) {
+      let box = null, bars = [], myKo = 0;
+      const frac = (L) => L.reduce((s, f) => s + (f.alive ? f.hp / f.maxHp : 0), 0);
+      const m = {
+        id: 'team3', team: true, time: 150, intro: '3 VS 3', R: 17, camDist: 6.2, camH: 3.1, crystalEvery: 20,
+        setup(S) {
+          m.A = [S.player]; m.E = [];
+          S.player.pos.set(0, 0, 6);
+          (o.allies || []).slice(0, 2).forEach((sp, i) => {
+            const f = makeFighter(Object.assign({ ai: { skill: sp.aiSkill != null ? sp.aiSkill : 0.5 } }, sp), 0);
+            f.pos.set(i ? 3.8 : -3.8, 0, 6.8); f.yaw = Math.PI; m.A.push(f);
+          });
+          (o.foes || []).slice(0, 3).forEach((sp, i) => {
+            const f = makeFighter(Object.assign({ ai: { skill: sp.aiSkill != null ? sp.aiSkill : 0.5 }, atkMul: 1 }, sp), 1);
+            f.pos.set((i - 1) * 3.8, 0, i === 1 ? -6 : -6.8); f.yaw = 0; m.E.push(f);
+          });
+          // ศึกทีมโดนรุมได้ง่าย: เพิ่มพลังชีวิตทุกคนเท่ากัน ให้มีเวลาช่วยเพื่อนและพลิกเกมได้
+          m.A.concat(m.E).forEach(f => { f.maxHp = Math.round(f.maxHp * (o.hpAll || 1.8)); f.hp = f.lagHp = f.maxHp; });
+        },
+        camFocus() { return S.player.alive ? S.player : (m.A.find(f => f.alive) || S.player); },
+        hudFoe() { const n = m.E.filter(f => f.alive).length; return { name: 'ทีมคู่แข่ง · เหลือ ' + n + ' คน', hp: m.E.reduce((s, f) => s + Math.max(0, f.hp), 0), lagHp: m.E.reduce((s, f) => s + Math.max(0, f.lagHp), 0), maxHp: m.E.reduce((s, f) => s + f.maxHp, 0) || 1, ult: 0 }; },
+        hudSub() { return ''; }, // รายชื่อรายคนอยู่ในแถบ .t3 แล้ว
+        onDeath(f, by) {
+          if (by && by.isPlayer && f.team === 1) myKo++;
+          if (f === S.player && m.A.some(x => x.alive)) Vfx.banner('หมดสติ! เพื่อนสู้ต่อให้', 'lose');
+          else if (f.team === 1 && m.E.some(x => x.alive)) Vfx.num(chest(f).add(UP), 'K.O.', 'crit');
+        },
+        tick() {
+          if (!box && S.hud) { // แถบพลังชีวิตรายคน: เพื่อนร่วมทีมทางซ้าย คู่แข่งทางขวา
+            box = document.createElement('div'); box.className = 't3';
+            const row = (f) => `<div class="t3r"><span>${Vfx.esc(f.name)}</span><i><b></b></i></div>`;
+            box.innerHTML = `<div class="t3s a">${m.A.slice(1).map(row).join('')}</div><div class="t3s e">${m.E.map(row).join('')}</div>`;
+            S.hud.el.appendChild(box);
+            bars = m.A.slice(1).concat(m.E).map((f, i) => ({ f, el: box.querySelectorAll('.t3r')[i], w: -1, ko: false }));
+          }
+          bars.forEach(b => {
+            const w = Math.round(Math.max(0, b.f.hp) / b.f.maxHp * 100);
+            if (w !== b.w) { b.w = w; b.el.querySelector('b').style.width = w + '%'; }
+            if (b.ko !== !b.f.alive) { b.ko = !b.f.alive; b.el.classList.toggle('ko', b.ko); }
+          });
+        },
+        check() {
+          const a = m.A.filter(f => f.alive).length, e = m.E.filter(f => f.alive).length;
+          const out = (win, banner, timeout) => ({ win, banner, timeout, left: a, foeDown: m.E.length - e, myKo, meAlive: S.player.alive });
+          if (!e) return out(true, 'ชนะทั้งทีม!');
+          if (!a) return out(false, 'ทีมเราล้มหมด');
+          if (S.time <= 0) return out(frac(m.A) >= frac(m.E), 'หมดเวลา', true);
+          return null;
+        }
+      };
+      return m;
+    },
     /* มินิเกม: กลิตช์บุก เป็นระลอก ระลอกละมากขึ้น · คริสตัลคำถามเกิดหลังเคลียร์ระลอก */
     swarm(o) {
       let wave = 0, kills = 0, alive = 0, clearT = 0;
@@ -5806,7 +5905,7 @@ const Battle = (() => {
     raid(o) {
       const raid = o.raid; let qT = 3, busy = false, myDmg = 0, respawn = 0, poll = 0;
       const m = {
-        id: 'raid', time: 9999, intro: 'BOSS RAID', crystals: false, firstCrystal: 9999, camDist: 8.5, camH: 4.4, lookMix: 0.5, quizTime: 25,
+        id: 'raid', count: false, time: 9999, intro: 'BOSS RAID', crystals: false, firstCrystal: 9999, camDist: 8.5, camH: 4.4, lookMix: 0.5, quizTime: 25,
         setup(S) {
           const f = makeFighter({ name: raid.title || 'บอสกลิตช์', look: o.bossLook, lvl: 30, glitch: 1, scale: 2.3, hpMul: 1, atkMul: 0.25, immortal: true, ai: { skill: 0.35, want: 3.2 }, rawSkills: ['nova'] }, 1);
           f.pos.set(0, 0, -4); f.radius = 1.1;
@@ -7914,7 +8013,7 @@ const Party = (() => {
     }
     /* ----- ตัวโหมด ----- */
     const m = {
-      id: 'party', time: T0, intro: G ? 'ด่าน ' + G.f : 'HUNT!', R: 20, camDist: 7.4, camH: 3.8, lookMix: 0.42,
+      id: 'party', count: !(G && G.f > 1), time: T0, intro: G ? 'ด่าน ' + G.f : 'HUNT!', R: 20, camDist: 7.4, camH: 3.8, lookMix: 0.42,
       crystals: true, crystalEvery: G ? 18 : 24, firstCrystal: G ? 9 : 16, quizTime: 20,
       async setup(s) {
         HK().clearTeles();
@@ -8074,7 +8173,7 @@ const Party = (() => {
     const roster = (ctx.members || []).map(x => x.id);
     const nameOf = (id) => { const x = (ctx.members || []).find(m => m.id === id); return x ? x.n : 'เพื่อน'; };
     let tl = PVP_SECS, t0 = now(), endR = null, netMsg = '', lastPv = 0, lastHud = 0, hudEl = null, hudKey = '';
-    let ring = null, R0 = 15, ringOn = false, graceT = GRACE, tgId = '';
+    let ring = null, R0 = 15, ringOn = false, graceT = GRACE, graceN = 0, tgId = '';
     const out = [], kills = {}, dealt = {}, leftAt = {}, feed = [];
     const cnt = { pd: 0, rf: 0, hitG: 0 }; // ให้สคริปต์ทดสอบอ่าน
     const C = crew(ctx, { pvp: true, lv: ctx.lv, allow: (id) => roster.includes(id), tg: () => tgId, tagTg: (g) => g.pid === tgId, onDrop: (g) => { leftAt[g.pid] = now(); } });
@@ -8157,7 +8256,7 @@ const Party = (() => {
 
     /* ----- ตัวโหมด ----- */
     const m = {
-      id: 'pvp', pvp: true, time: PVP_SECS, intro: 'PVP!', R: 13 + Math.max(2, roster.length), camDist: 6.2, camH: 3.1, lookMix: 0.36,
+      id: 'pvp', pvp: true, count: false, time: PVP_SECS, intro: 'PVP!', R: 13 + Math.max(2, roster.length), camDist: 6.2, camH: 3.1, lookMix: 0.36,
       crystals: false, firstCrystal: 9999,
       async setup(s) {
         R0 = s.R;
@@ -8199,7 +8298,7 @@ const Party = (() => {
         if (host) { if (!s.over) tl = PVP_SECS - (t - t0) / 1000; }
         else if (!s.over) tl -= raw;
         // เริ่มเกม: ยืนนิ่งพร้อมกันครู่หนึ่ง (เครื่องที่โหลดช้ากว่าไม่เสียเปรียบ)
-        if (graceT > 0) { graceT -= raw; s.frozen = true; p.iframe = Math.max(p.iframe, 0.6); if (graceT <= 0) { s.frozen = false; Vfx.banner('สู้!', 'go'); } }
+        if (graceT > 0) { const gc = Math.ceil(graceT); if (gc !== graceN && gc >= 1 && gc <= 3) { graceN = gc; Battle.countFx(gc); } graceT -= raw; s.frozen = true; p.iframe = Math.max(p.iframe, 0.6); if (graceT <= 0) { s.frozen = false; Battle.countFx(0, 'สู้!'); } }
         ghosts.forEach(g => C.ghostTick(g, raw));
         const tg = K().target(p); tgId = tg && tg.ghost ? tg.pid : '';
         if (p.state === 'ult') p.iframe = Math.max(p.iframe, 0.15); // ท่าไม้ตาย: จอเราช้าลงคนเดียว
@@ -8426,6 +8525,7 @@ const UI = (() => {
   const ICON = U.ICON = {
     duel: svg('<path d="M4 4l11 11M20 4L9 15"/><path d="M13.5 17.5l4-4M10.5 17.5l-4-4"/><path d="M16.5 16.5l3.5 3.5M7.5 16.5L4 20"/>'),
     raid: svg('<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/><path d="M9.5 15.5h5"/>'),
+    team3: svg('<circle cx="6" cy="8" r="2.3"/><circle cx="12" cy="5.5" r="2.3"/><circle cx="18" cy="8" r="2.3"/><path d="M2.5 20c0-3.6 1.6-6 3.5-6s3.5 2.4 3.5 6M8.5 18.5c0-4.6 1.6-7.5 3.5-7.5s3.5 2.9 3.5 7.5M14.5 20c0-3.6 1.6-6 3.5-6s3.5 2.4 3.5 6"/>'),
     swarm: svg('<path d="M12 2.5l2 6 6-2.2-3.4 5.5 4.9 2.4-6 .9.9 6.4-4.4-4.4-4.4 4.4.9-6.4-6-.9 4.9-2.4L4 6.3l6 2.2z"/>'),
     hunt: svg('<circle cx="6.5" cy="9.5" r="1.9"/><circle cx="10" cy="5.6" r="1.9"/><circle cx="14.6" cy="5.6" r="1.9"/><circle cx="18" cy="9.5" r="1.9"/><path d="M12.3 11.5c-3.2 0-5.8 3.2-5.8 5.6 0 1.7 1.4 2.5 2.8 2.5 1.3 0 2-.7 3-.7s1.7.7 3 .7c1.4 0 2.8-.8 2.8-2.5 0-2.4-2.6-5.6-5.8-5.6z"/>'),
     train: svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'),
@@ -8636,9 +8736,10 @@ const UI = (() => {
       <div class="hubm">
         <div class="mg g-fight"><h5>ต่อสู้</h5>
           <button class="hb main" data-a="duel"><span class="ic">${ICON.duel}</span><b>ดวลจัดอันดับ</b><small>สู้ร่างเงาของเพื่อน วันนี้ ${d.today || 0}/${d.perDay || Catalog.duel.perDay}</small></button>
-          <button class="hb s4" data-a="hunt"><span class="ic">${ICON.hunt}</span><b>ล่าบอส</b><small>${Hunt.LIST.filter(m => (Hunt.records()[m.id] || {}).wins).length}/${Hunt.LIST.length} ตัว</small></button>
-          <button class="hb s4" data-a="swarm"><span class="ic">${ICON.swarm}</span><b>กลิตช์บุก</b><small>เอาตัวรอด</small></button>
-          <button class="hb s4" data-a="train"><span class="ic">${ICON.train}</span><b>ซ้อมกับบอท</b><small>ไม่เสียแต้ม</small></button></div>
+          <button class="hb s6" data-a="team3"><span class="ic">${ICON.team3}</span><b>ทีม 3 ต่อ 3</b><small>สู้พร้อมเพื่อน 2 คน</small></button>
+          <button class="hb s6" data-a="train"><span class="ic">${ICON.train}</span><b>ซ้อมกับบอท</b><small>ไม่เสียแต้ม</small></button>
+          <button class="hb s6" data-a="hunt"><span class="ic">${ICON.hunt}</span><b>ล่าบอส</b><small>${Hunt.LIST.filter(m => (Hunt.records()[m.id] || {}).wins).length}/${Hunt.LIST.length} ตัว</small></button>
+          <button class="hb s6" data-a="swarm"><span class="ic">${ICON.swarm}</span><b>กลิตช์บุก</b><small>เอาตัวรอด</small></button></div>
         <div class="mg g-team"><h5>เล่นกับเพื่อน</h5>
           <button class="hb s6" data-a="party"><span class="ic">${ICON.party}</span><b>เล่นวงแลน</b><small>เล่นได้ถึง 4 คน</small></button>
           <button class="hb s6" data-a="raid"><span class="ic">${ICON.raid}</span><b>บอสห้องเรียน</b><small>ตอบถูกล้มบอส</small><span class="live" hidden>LIVE</span></button></div>
@@ -8891,6 +8992,28 @@ const UI = (() => {
     el.querySelector('.close-x').onclick = onBack;
     el.querySelectorAll('.opp').forEach(b => { b.onclick = () => onPick(list[+b.dataset.i]); b.onmouseenter = () => Stage.setLook(list[+b.dataset.i].look); });
     if (list[0]) Stage.setLook(list[0].look);
+  };
+
+  /* ---------- ดวลทีม 3 ต่อ 3: หน้าจัดทีม (สุ่มเพื่อนร่วมทีม 2 คน + คู่แข่ง 3 คนจากร่างเงา สุ่มใหม่ได้) ---------- */
+  U.team3 = function (pool, me, onStart, onBack) {
+    U.clear();
+    let al = [], fo = [];
+    const clsOf = (look) => { const l = Models.normLook(look), w = Catalog.weapons.find(x => x.id === l.weapon) || Catalog.weapons[0]; const st = w.twin ? 'dual' : w.style; return (Battle.classes[st] || Battle.classes.blade || {}).th || ''; };
+    const card = (o, mine) => `<div class="t3c${mine ? ' me' : ''}">${U.portrait(o.look && o.look.base)}<b>${esc(o.heroName)}</b><small>${mine ? 'ฉัน · ' : ''}Lv.${o.lvl}${clsOf(o.look) ? ' · สาย' + esc(clsOf(o.look)) : ''}</small></div>`;
+    const el = U.mount(`<div class="scr dim"><div class="panel res t3p"><button class="close-x">✕</button><div class="h-title">ดวลทีม 3 ต่อ 3</div>
+      <p class="h-sub">เธอลงสนามพร้อมเพื่อนร่วมทีม 2 คน สู้พร้อมกันทั้ง 6 คน ทีมไหนล้มหมดก่อนแพ้ · เพื่อนและคู่แข่งคือร่างเงาที่ AI ควบคุม · ไม่นับเรตติ้ง</p>
+      <div class="t3v"><div class="t3col a"><h5>ทีมของฉัน</h5><div class="cs"></div></div><div class="t3vs">VS</div><div class="t3col e"><h5>ทีมคู่แข่ง</h5><div class="cs"></div></div></div>
+      <div style="display:flex;gap:8px;justify-content:center"><button class="btn gh re">สุ่มทีมใหม่</button><button class="btn pk go">เริ่มสู้</button></div></div></div>`);
+    const roll = () => {
+      const p = pool.slice(); for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+      al = p.slice(0, 2); fo = p.slice(2, 5);
+      el.querySelector('.t3col.a .cs').innerHTML = card({ heroName: me.hero.heroName, look: me.hero.look, lvl: me.lvl }, true) + al.map(o => card(o)).join('');
+      el.querySelector('.t3col.e .cs').innerHTML = fo.map(o => card(o)).join('');
+    };
+    roll();
+    el.querySelector('.close-x').onclick = onBack;
+    el.querySelector('.re').onclick = roll;
+    el.querySelector('.go').onclick = () => onStart(al, fo);
   };
 
   /* ---------- ซ้อม: เลือกระดับ ---------- */
@@ -9216,6 +9339,13 @@ const App = (() => {
       const list = me.member && r.list.length < 8 ? r.list.concat(Bots.list(me).slice(0, 8 - r.list.length)) : r.list;
       return UI.opponents(list, me, (opp) => duel(opp), () => hub());
     }
+    if (a === 'team3') {
+      const r = await UI.run('กำลังจัดทีม', () => Api.call('opponents'));
+      // ร่างเงาเพื่อนไม่พอ 5 คน: เติมร่างเงาฝึกซ้อมให้ครบ
+      let pool = (r.list || []).slice();
+      if (pool.length < 5) pool = pool.concat(Bots.list(me).filter(b => !pool.some(p => p.id === b.id)).slice(0, 8 - pool.length));
+      return UI.team3(pool, me, (al, fo) => team3(al, fo), () => hub());
+    }
     if (a === 'train') return UI.trainPick((skill) => train(skill), () => hub());
     if (a === 'swarm') return swarm();
     if (a === 'hunt') return UI.huntPick((id) => hunt(id), () => hub());
@@ -9271,6 +9401,27 @@ const App = (() => {
         }
         rows.push(['ตอบคำถามถูก', r.quiz.right + ' จาก ' + r.quiz.total + ' ข้อ']);
         UI.result({ win: r.win, title: r.win ? 'ชนะ!' : 'แพ้', sub: 'คู่ต่อสู้: ' + opp.heroName + (r.timeout ? ' · ตัดสินจากพลังชีวิตที่เหลือ' : ''), againLabel: 'ดวลคนต่อไป' }, rows, () => act('duel'), () => hub());
+      }
+    });
+  }
+
+  /* ดวลทีม 3 ต่อ 3: ไม่ส่งผลไปเซิร์ฟเวอร์ ไม่นับเรตติ้ง · สถิติชนะติดต่อกันเก็บในเครื่อง */
+  function team3(allies, foes) {
+    const me = A.me;
+    const near = (l) => Math.max(1, Math.min(me.lvl + 2, Math.max(me.lvl - 2, l || 1))); // เลเวลร่างเงาปรับเข้าใกล้เรา ให้สองทีมสูสี
+    const sp = (o, sk) => ({ id: o.id, name: o.heroName, look: o.look, lvl: near(o.lvl), aiSkill: sk });
+    fight({
+      mode: 'team3', allies: allies.map(o => sp(o, 0.5)), foes: foes.map(o => sp(o, 0.5)),
+      onQuit: quitAsk(() => { Battle.stop(); hub(); }, 'ออกจากศึกทีมแล้วกลับหน้าหลักไหม'),
+      onEnd: async (r) => {
+        Battle.stop();
+        let st = { w: 0, l: 0, streak: 0, best: 0 };
+        try { st = Object.assign(st, JSON.parse(localStorage.getItem('arena_team3') || '{}')); } catch (e) { }
+        if (r.win) { st.w++; st.streak++; st.best = Math.max(st.best, st.streak); } else { st.l++; st.streak = 0; }
+        try { localStorage.setItem('arena_team3', JSON.stringify(st)); } catch (e) { }
+        await Stage.show(null); Stage.setLook(A.me.hero.look, { forge: forgeOf(A.me), pose: r.win ? 'Dance_Loop' : 'Idle_No_Loop' }); Stage.pad = { r: 0, b: 0, l: 0, t: 0 };
+        UI.result({ win: r.win, title: r.win ? 'ทีมเราชนะ!' : 'ทีมเราแพ้', sub: 'ดวลทีม 3 ต่อ 3 · ไม่นับเรตติ้ง' + (r.timeout ? ' · ตัดสินจากพลังชีวิตรวมของทีม' : ''), againLabel: 'จัดทีมใหม่' },
+          [['ทีมเราเหลือ', r.left + ' จาก 3 คน'], ['คู่แข่งที่ล้ม', r.foeDown + ' จาก 3 คน'], ['ฉันล้มคู่แข่งเอง', r.myKo + ' คน'], ['ชนะติดต่อกัน', st.streak + ' ครั้ง (มากสุด ' + st.best + ')'], ['ตอบคำถามถูก', r.quiz.right + ' จาก ' + r.quiz.total + ' ข้อ'], ['เวลา', r.secs + ' วินาที']], () => act('team3'), () => hub());
       }
     });
   }

@@ -825,3 +825,45 @@ body.rot-gate #fsbtn { display: none; }
 /* ป้ายโล่กันเอง / เบี่ยงตัวหลบ (8 ธ.ค. 69) */
 .dmg.blk { font-size: 24px; letter-spacing: .06em; color: #ffe27a; text-shadow: 0 2px 0 #4a2a00, 0 0 14px rgba(255, 211, 79, .85); }
 .dmg.miss { font-size: 24px; letter-spacing: .06em; color: #c9f4ff; text-shadow: 0 2px 0 #06324a, 0 0 14px rgba(90, 220, 255, .85); }
+
+/* ---------- ดวลทีม 3 ต่อ 3 (9 ธ.ค. 69) ---------- */
+.t3p { width: min(720px, calc(100vw - 28px)); }
+.t3v { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin: 10px 0 14px; }
+.t3col h5 { margin: 0 0 6px; font-size: 14px; font-weight: 900; letter-spacing: .04em; color: #1c8fd6; text-align: left; }
+.t3col.e h5 { color: #e23b7c; text-align: right; }
+.t3col .cs { display: grid; gap: 6px; }
+.t3c { display: grid; grid-template-columns: 44px 1fr; column-gap: 10px; align-items: center; text-align: left; padding: 7px 12px; background: rgba(56, 160, 255, .1); clip-path: var(--cut-s); min-width: 0; }
+.t3col.e .t3c { background: rgba(255, 79, 122, .1); }
+.t3c.me { background: rgba(56, 160, 255, .24); }
+.t3c .pt { width: 44px; height: 44px; grid-row: span 2; }
+.t3c b { font-size: 15.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t3c small { font-size: 12.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t3vs { font-size: 30px; font-weight: 900; font-style: italic; color: var(--yl); transform: skewX(-8deg); text-shadow: 0 2px 0 rgba(20, 30, 60, .25); }
+.t3 { position: fixed; left: 14px; right: 62px; top: 96px; display: flex; justify-content: space-between; pointer-events: none; }
+.t3s { display: grid; gap: 4px; width: 150px; }
+.t3r { display: grid; gap: 2px; }
+.t3r span { font-size: 12px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px rgba(10, 20, 40, .85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t3r i { display: block; height: 6px; background: rgba(10, 20, 40, .45); transform: skewX(-18deg); overflow: hidden; }
+.t3r i b { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #35d6ff, #4d8dff); transition: width .2s; }
+.t3s.e { text-align: right; } .t3s.e .t3r i b { margin-left: auto; background: linear-gradient(270deg, #ff5c8a, #ff3fa4); }
+.t3r.ko { opacity: .45; } .t3r.ko span { text-decoration: line-through; }
+@media (max-width: 700px), (max-height: 520px) {
+  .t3 { top: 72px; left: 8px; right: 56px; } .t3s { width: 104px; gap: 2px; } .t3r span { font-size: 10.5px; } .t3r i { height: 4px; }
+  .t3v { gap: 6px; margin: 6px 0 8px; } .t3c { grid-template-columns: 32px 1fr; padding: 4px 8px; column-gap: 7px; } .t3c .pt { width: 32px; height: 32px; } .t3c b { font-size: 13px; } .t3c small { font-size: 11px; } .t3vs { font-size: 20px; }
+  .t3p .h-sub { font-size: 12px; margin: 2px 0; }
+}
+
+/* ---------- นับถอยหลังก่อนสู้ 3 2 1 (9 ธ.ค. 69) ---------- */
+.cnt { position: fixed; inset: 0; z-index: 31; pointer-events: none; display: grid; place-items: center; --c: #38e8ff; }
+.cnt.n2 { --c: #ffd34f; } .cnt.n1 { --c: #ff5c9a; } .cnt.go { --c: #ff9a1f; }
+.cnt b { grid-area: 1 / 1; font-weight: 900; font-style: italic; font-size: clamp(120px, 42vh, 300px); line-height: 1; letter-spacing: .02em; background: linear-gradient(180deg, #fff 22%, var(--c) 78%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 5px 0 rgba(10, 20, 50, .55)) drop-shadow(0 0 26px var(--c)); animation: cntIn .78s cubic-bezier(.2, 1.5, .4, 1) forwards; }
+.cnt.go b { font-size: clamp(58px, 15vw, 170px); background-image: linear-gradient(180deg, #fffbe0 18%, #ffd34f 50%, var(--c) 88%); animation: cntGo 1.3s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+.cnt .gl { grid-area: 1 / 1; width: 70vmin; height: 70vmin; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 30%, transparent) 0%, transparent 38%, color-mix(in srgb, var(--c) 55%, transparent) 47%, transparent 56%); animation: cntRing .75s ease-out forwards; }
+.cnt .bd { grid-area: 1 / 1; width: 100%; height: 30vh; background: linear-gradient(90deg, transparent, rgba(16, 24, 56, .5) 22%, rgba(16, 24, 56, .62) 50%, rgba(16, 24, 56, .5) 78%, transparent); transform: skewY(-5deg) scaleY(0); animation: cntBand 1.3s ease-out forwards; }
+.cnt i { grid-area: 1 / 1; width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fff 0%, var(--c) 45%, transparent 72%); animation: cntSp .7s ease-out forwards; }
+.cnt.go i { animation-duration: 1s; }
+@keyframes cntIn { 0% { opacity: 0; transform: skewX(-8deg) scale(2.6); } 22% { opacity: 1; transform: skewX(-8deg) scale(1); } 72% { opacity: 1; transform: skewX(-8deg) scale(.96); } 100% { opacity: 0; transform: skewX(-8deg) scale(.7); } }
+@keyframes cntGo { 0% { opacity: 0; transform: skewX(-8deg) scale(.3); } 16% { opacity: 1; transform: skewX(-8deg) scale(1.12); } 26% { transform: skewX(-8deg) scale(1); } 78% { opacity: 1; transform: skewX(-8deg) scale(1.04); } 100% { opacity: 0; transform: skewX(-8deg) scale(1.5); } }
+@keyframes cntRing { 0% { opacity: .95; transform: scale(.25); } 100% { opacity: 0; transform: scale(1.55); } }
+@keyframes cntBand { 0% { opacity: 0; transform: skewY(-5deg) scaleY(0); } 14% { opacity: 1; transform: skewY(-5deg) scaleY(1); } 70% { opacity: .8; transform: skewY(-5deg) scaleY(.7); } 100% { opacity: 0; transform: skewY(-5deg) scaleY(0); } }
+@keyframes cntSp { 0% { opacity: 1; transform: rotate(var(--a)) translateX(6vmin) scale(1.4); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(.3); } }
