@@ -1,5 +1,5 @@
 /* Techno Arena · KruKan.in.th · สร้างด้วย tools/arena/build.py */
-const Catalog = {"version":3,"note":"แหล่งข้อมูลเดียวของไอเทม ราคา สกิล และสูตรแต้ม ใช้ทั้งเกม (build.py ฝังลงหน้าเว็บ) และเซิร์ฟเวอร์ (build.py เขียน Catalog.gs)","xp":{"perCourse":1000,"chapter":{"prac":40,"battle":30,"pre":10,"postPass":30,"postScore":20,"workGraded":50,"workPending":20},"final":150,"postPassAt":60},"level":{"div":25,"max":60},"grind":{"secs":360,"stageBase":14,"stageStep":3,"quiz":8,"runMax":120,"dayMax":120,"share":0.3},"duel":{"start":1000,"k":28,"perDay":10,"tpWin":5,"tpLose":2,"weekWin":3,"weekLose":1},"leagues":[{"id":"bronze","name":"Bronze","th":"บรอนซ์","min":0,"color":"#d08a52"},{"id":"silver","name":"Silver","th":"ซิลเวอร์","min":1050,"color":"#c8d4e6"},{"id":"gold","name":"Gold","th":"โกลด์","min":1150,"color":"#ffd34f"},{"id":"platinum","name":"Platinum","th":"แพลทินัม","min":1250,"color":"#5ef2d6"},{"id":"diamond","name":"Diamond","th":"ไดมอนด์","min":1350,"color":"#7fb4ff"},{"id":"legend","name":"Legend","th":"ตำนาน","min":1450,"color":"#ff5cc8"}],"slots":[{"id":"base","th":"ร่างและใบหน้า"},{"id":"hair","th":"ทรงผม"},{"id":"top","th":"เสื้อ/ชุด"},{"id":"bottom","th":"ท่อนล่าง"},{"id":"shoes","th":"รองเท้า"},{"id":"acc","th":"เครื่องประดับคอ"}],"partPrice":{"base":300,"hair":80,"top":120,"bottom":90,"shoes":60,"acc":50},"weapons":[{"id":"Dagger","th":"มีดสั้นไบต์","hand":"main","style":"blade","price":0,"atk":0.95,"spd":1.15,"range":1.9},{"id":"Bow_Wooden","th":"ธนูไม้สัญญาณ","hand":"both","style":"ranged","price":0,"atk":0.9,"spd":1.0,"range":9},{"id":"Orb_Data","th":"คทาข้อมูล","hand":"both","style":"magic","price":0,"atk":0.92,"spd":1.0,"range":8,"code":true},{"id":"Twin_Blade","th":"ดาบคู่สายลม","hand":"both","style":"dual","twin":true,"mesh":"Claymore","scale":0.6,"tint":"#2fd3c4","tintK":0.7,"price":0,"atk":0.9,"spd":1.15,"range":1.9},{"id":"Axe_Small","th":"ขวานพิกเซล","hand":"main","style":"blade","price":120,"atk":1.05,"spd":1.0,"range":2.0},{"id":"Dagger_2","th":"มีดทองคำ","hand":"main","style":"blade","price":140,"atk":1.02,"spd":1.2,"range":1.9},{"id":"Hammer_Small","th":"ค้อนดีบัก","hand":"main","style":"blade","price":150,"atk":1.08,"spd":0.92,"range":2.0},{"id":"Twin_Fang","th":"เขี้ยวคู่ทองคำ","hand":"both","style":"dual","twin":true,"mesh":"Dagger_2","scale":1.25,"price":150,"atk":1.02,"spd":1.2,"range":1.85,"grant":"offhand:Dagger_Off"},{"id":"Axe","th":"ขวานศึกเซิร์ฟเวอร์","hand":"main","style":"blade","price":200,"atk":1.14,"spd":0.9,"range":2.2},{"id":"Bow_Wooden2","th":"ธนูพรานแบนด์วิดท์","hand":"both","style":"ranged","price":120,"atk":0.94,"spd":1.05,"range":9.5},{"id":"Staff_Crystal","th":"คทาคริสตัลควอนตัม","hand":"both","style":"magic","price":180,"atk":1.03,"spd":0.95,"range":9,"code":true},{"id":"Claymore","th":"ดาบใหญ่ไบนารี","hand":"both","style":"great","price":220,"atk":1.35,"spd":0.8,"range":2.7},{"id":"Bow_Golden","th":"ธนูทองเฟิร์มแวร์","hand":"both","style":"ranged","price":240,"atk":0.98,"spd":1.05,"range":10},{"id":"Axe_Double","th":"ขวานคู่โอเวอร์คล็อก","hand":"both","style":"great","price":260,"atk":1.48,"spd":0.76,"range":2.6},{"id":"Hammer_Double","th":"ค้อนยักษ์คอมไพล์","hand":"both","style":"great","price":280,"atk":1.54,"spd":0.72,"range":2.6},{"id":"Twin_Shade","th":"ดาบคู่เงาควอนตัม","hand":"both","style":"dual","twin":true,"mesh":"Claymore","scale":0.66,"tint":"#7a3cff","tintK":0.7,"price":280,"atk":1.04,"spd":1.18,"range":2.0},{"id":"Staff_Nova","th":"คทาโนวาซูเปอร์โนวา","hand":"both","style":"magic","price":300,"atk":1.18,"spd":0.95,"range":10,"code":true},{"id":"Bow_Evil","th":"ธนูไวรัสสีเลือด","hand":"both","style":"ranged","price":300,"atk":1.05,"spd":1.0,"range":10},{"id":"Scythe","th":"เคียวคอมไพเลอร์","hand":"both","style":"great","price":320,"atk":1.46,"spd":0.85,"range":2.9}],"offhands":[{"id":"none","th":"มือว่าง","price":0,"def":0,"block":false},{"id":"Shield_Round","th":"โล่กลมพิทักษ์","price":0,"def":0.1,"block":true},{"id":"Shield_Round_2","th":"โล่กลมขาวไฟร์วอลล์","price":140,"def":0.12,"block":true},{"id":"Shield_Heater","th":"โล่หยดน้ำแอนตี้ไวรัส","price":160,"def":0.14,"block":true},{"id":"Shield_Heater_2","th":"โล่เหล็กเข้ารหัส","price":180,"def":0.16,"block":true},{"id":"Shield_Celtic_Golden","th":"โล่ทองเคลติก","price":260,"def":0.18,"block":true},{"id":"Dagger_Off","th":"มีดมือรอง","mesh":"Dagger","price":150,"atk":0.1,"def":0,"block":false,"dual":true,"legacy":true},{"id":"Orb_Off","th":"ลูกแก้วเสริมพลัง","code":true,"price":160,"atk":0.06,"def":0.06,"block":false}],"forge":{"max":5,"price":[80,140,220,320,450],"atk":0.05,"names":["มาตรฐาน","นีออน","พลาสมา","ทองคำ","ควอนตัม","ตำนาน"],"glow":["#9fb3c8","#38e8ff","#7b6cff","#ffd34f","#ff4fd8","#ffffff"]},"dyes":[{"id":"none","th":"สีเดิม","hex":"","price":0},{"id":"cyan","th":"ฟ้านีออน","hex":"#29d9ff","price":40},{"id":"pink","th":"ชมพูไรเดอร์","hex":"#ff3fa4","price":40},{"id":"violet","th":"ม่วงจักรวาล","hex":"#8b5cff","price":40},{"id":"lime","th":"เขียวไบต์","hex":"#7dff5a","price":40},{"id":"amber","th":"ส้มอำพัน","hex":"#ffab2e","price":40},{"id":"crimson","th":"แดงเพลิง","hex":"#ff3b4e","price":40},{"id":"ice","th":"ขาวน้ำแข็ง","hex":"#dff6ff","price":50},{"id":"night","th":"ดำราตรี","hex":"#2a2f45","price":50},{"id":"teal","th":"เขียวทะเล","hex":"#19c9a6","price":40},{"id":"sky","th":"น้ำเงินฟ้า","hex":"#3d7bff","price":40},{"id":"rose","th":"ทองชมพู","hex":"#ffb3c8","price":50}],"finishes":[{"id":"matte","th":"การ์ตูนมาตรฐาน","price":0},{"id":"chrome","th":"โครเมียม","price":160},{"id":"gold","th":"ทองคำ","price":260},{"id":"holo","th":"โฮโลแกรม","price":320},{"id":"obsidian","th":"หินออบซิเดียน","price":300},{"id":"crystal","th":"คริสตัล","price":380}],"auras":[{"id":"none","th":"ไม่มี","price":0},{"id":"frost","th":"เกล็ดน้ำแข็ง","color":"#9fe8ff","price":150},{"id":"flame","th":"เปลวเพลิง","color":"#ff7a2e","price":150},{"id":"volt","th":"สายฟ้า","color":"#fff06a","price":170},{"id":"leaf","th":"ใบไม้ผลิ","color":"#7dff8a","price":150},{"id":"void","th":"ความว่างเปล่า","color":"#b26bff","price":220},{"id":"star","th":"ฝุ่นดาว","color":"#ffe9a8","price":260}],"trails":[{"id":"cyan","th":"ฟ้า","color":"#38e8ff","price":0},{"id":"pink","th":"ชมพู","color":"#ff4fb8","price":60},{"id":"gold","th":"ทอง","color":"#ffd34f","price":60},{"id":"green","th":"เขียว","color":"#6dff8e","price":60},{"id":"violet","th":"ม่วง","color":"#a77bff","price":60},{"id":"white","th":"ขาวแสง","color":"#ffffff","price":90}],"families":[{"id":"CS","th":"วิทยาการคำนวณ","match":["วิทยาการคำนวณ","CS-"],"color":"#38e8ff","icon":"</>"},{"id":"DT","th":"ออกแบบและเทคโนโลยี","match":["ออกแบบ","DT-"],"color":"#ffab2e","icon":"DT"},{"id":"IT","th":"เทคโนโลยีสารสนเทศ","match":["สารสนเทศ","โปรแกรม","เว็บ","โครงงาน","IT-"],"color":"#6dff8e","icon":"IT"},{"id":"MATH","th":"คณิตศาสตร์","match":["คณิต","MATH"],"color":"#ff4fb8","icon":"Σ"},{"id":"GEN","th":"วิชาอื่น","match":[],"color":"#a77bff","icon":"★"}],"skills":[{"id":"loop_strike","family":"CS","th":"Loop Strike","desc":"พุ่งฟันวนซ้ำ 3 รอบ เหมือนลูปที่ทำงานซ้ำ","unlock":150,"cd":9,"kind":"dash3","power":0.75},{"id":"if_shield","family":"CS","th":"If Shield","desc":"ถ้าโดนโจมตีภายใน 3 วินาที สะท้อนความเสียหายกลับ","unlock":500,"cd":13,"kind":"reflect","power":1.2},{"id":"maker_turret","family":"DT","th":"Maker Turret","desc":"สร้างป้อมยิงอัตโนมัติ 7 วินาที","unlock":150,"cd":14,"kind":"turret","power":0.35},{"id":"proto_wall","family":"DT","th":"Prototype Wall","desc":"ตั้งกำแพงต้นแบบกันกระสุนและดันศัตรูออก","unlock":500,"cd":12,"kind":"wall","power":0.4},{"id":"firewall","family":"IT","th":"Firewall","desc":"วงไฟร์วอลล์เผาผู้บุกรุกรอบตัว","unlock":150,"cd":11,"kind":"ring","power":0.22},{"id":"packet_storm","family":"IT","th":"Packet Storm","desc":"ยิงแพ็กเก็ตข้อมูลติดตามเป้า 6 ลูก","unlock":500,"cd":12,"kind":"homing","power":0.38},{"id":"vector_lance","family":"MATH","th":"Vector Lance","desc":"ลำแสงเวกเตอร์พุ่งตรงทะลุทุกอย่าง","unlock":150,"cd":10,"kind":"beam","power":1.5},{"id":"prime_crit","family":"MATH","th":"Prime Crit","desc":"3 การโจมตีถัดไปติดคริติคอลแน่นอน","unlock":500,"cd":14,"kind":"crit3","power":1.0},{"id":"nova","family":"GEN","th":"Nova Burst","desc":"ระเบิดพลังรอบตัว ผลักศัตรูกระเด็น","unlock":150,"cd":10,"kind":"nova","power":1.1},{"id":"recover","family":"GEN","th":"Recover","desc":"ฟื้นพลังชีวิต 18%","unlock":500,"cd":16,"kind":"heal","power":0.18}],"ults":{"blade":{"th":"Rider Finisher","desc":"กระโดดฟันลงพื้นเกิดคลื่นกระแทก"},"great":{"th":"Quake Breaker","desc":"ทุบพื้นแตก ศัตรูรอบตัวลอยขึ้น"},"magic":{"th":"Meteor Code","desc":"เรียกอุกกาบาตข้อมูลถล่ม 5 ลูก"},"ranged":{"th":"Arrow Rain","desc":"ห่าธนูแสงตกลงรอบเป้าหมาย"},"dual":{"th":"Phantom Dance","desc":"หายตัวฟันรอบเป้า 6 ครั้ง"}},"names":{"bad":["ควย","เหี้ย","สัส","มึง","กู","ส้นตีน","หี","แตด","fuck","shit","bitch"]},"chars":[{"id":"shibu","th":"ชิบุ","en":"Shibu","male":false,"parts":["base","hair","top","bottom","shoes","acc"],"note":"เสื้อนักเรียนเท่ ๆ กับกระโปรงพลีต"},{"id":"shino","th":"ชิโนะ","en":"Shino","male":false,"parts":["base","hair","top","bottom","shoes","acc"],"note":"ผมยาวมัดสูง พร้อมลุยทุกด่าน"},{"id":"vita","th":"วีต้า","en":"Vita","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"ชุดกระโปรงยาวสายเวท"},{"id":"vivi","th":"วีวี่","en":"Vivi","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"เดรสสดใส ผมทวินเทล"},{"id":"rubin","th":"รูบิน","en":"Rubin","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"สง่างามสายอัศวินหญิง"},{"id":"dshibu","th":"ชิบุดาร์ก","en":"Dark Shibu","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"โหมดมืดของชิบุ"},{"id":"hairf","th":"ฮานะ","en":"Hana","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"ผมสั้นคล่องแคล่ว"},{"id":"fumiriya","th":"ฟุมิริยะ","en":"Fumiriya","male":true,"parts":["base","hair","top","bottom","shoes","acc"],"note":"หนุ่มนักเรียนสายบู๊"},{"id":"hairm","th":"เคนตะ","en":"Kenta","male":true,"parts":["base","hair","top","bottom","shoes"],"note":"หนุ่มเสื้อฮู้ดสายเทค"}],"dyeSlots":["hair","top","bottom","shoes","acc"],"starter":[{"code":"CS-M1","title":"วิทยาการคำนวณ","family":"CS","xp":420},{"code":"DT-M1","title":"การออกแบบฯ","family":"DT","xp":260},{"code":"IT-M1-1","title":"คอมพิวเตอร์ซอฟต์แวร์","family":"IT","xp":180},{"code":"MATH-M2-ADD","title":"คณิตศาสตร์เพิ่มเติม","family":"MATH","xp":140}]};
+const Catalog = {"version":3,"note":"แหล่งข้อมูลเดียวของไอเทม ราคา สกิล และสูตรแต้ม ใช้ทั้งเกม (build.py ฝังลงหน้าเว็บ) และเซิร์ฟเวอร์ (build.py เขียน Catalog.gs)","xp":{"perCourse":1000,"chapter":{"prac":40,"battle":30,"pre":10,"postPass":30,"postScore":20,"workGraded":50,"workPending":20},"final":150,"postPassAt":60},"level":{"div":25,"max":60},"daily":{"xp":30,"tp":20},"grind":{"secs":360,"stageBase":14,"stageStep":3,"quiz":8,"runMax":120,"dayMax":120,"share":0.3},"duel":{"start":1000,"k":28,"perDay":10,"tpWin":5,"tpLose":2,"weekWin":3,"weekLose":1},"leagues":[{"id":"bronze","name":"Bronze","th":"บรอนซ์","min":0,"color":"#d08a52"},{"id":"silver","name":"Silver","th":"ซิลเวอร์","min":1050,"color":"#c8d4e6"},{"id":"gold","name":"Gold","th":"โกลด์","min":1150,"color":"#ffd34f"},{"id":"platinum","name":"Platinum","th":"แพลทินัม","min":1250,"color":"#5ef2d6"},{"id":"diamond","name":"Diamond","th":"ไดมอนด์","min":1350,"color":"#7fb4ff"},{"id":"legend","name":"Legend","th":"ตำนาน","min":1450,"color":"#ff5cc8"}],"slots":[{"id":"base","th":"ร่างและใบหน้า"},{"id":"hair","th":"ทรงผม"},{"id":"top","th":"เสื้อ/ชุด"},{"id":"bottom","th":"ท่อนล่าง"},{"id":"shoes","th":"รองเท้า"},{"id":"acc","th":"เครื่องประดับคอ"}],"partPrice":{"base":300,"hair":80,"top":120,"bottom":90,"shoes":60,"acc":50},"weapons":[{"id":"Dagger","th":"มีดสั้นไบต์","hand":"main","style":"blade","price":0,"atk":0.95,"spd":1.15,"range":1.9},{"id":"Bow_Wooden","th":"ธนูไม้สัญญาณ","hand":"both","style":"ranged","price":0,"atk":0.9,"spd":1.0,"range":9},{"id":"Orb_Data","th":"คทาข้อมูล","hand":"both","style":"magic","price":0,"atk":0.92,"spd":1.0,"range":8,"code":true},{"id":"Twin_Blade","th":"ดาบคู่สายลม","hand":"both","style":"dual","twin":true,"mesh":"Claymore","scale":0.6,"tint":"#2fd3c4","tintK":0.7,"price":0,"atk":0.9,"spd":1.15,"range":1.9},{"id":"Axe_Small","th":"ขวานพิกเซล","hand":"main","style":"blade","price":120,"atk":1.05,"spd":1.0,"range":2.0},{"id":"Dagger_2","th":"มีดทองคำ","hand":"main","style":"blade","price":140,"atk":1.02,"spd":1.2,"range":1.9},{"id":"Hammer_Small","th":"ค้อนดีบัก","hand":"main","style":"blade","price":150,"atk":1.08,"spd":0.92,"range":2.0},{"id":"Twin_Fang","th":"เขี้ยวคู่ทองคำ","hand":"both","style":"dual","twin":true,"mesh":"Dagger_2","scale":1.25,"price":150,"atk":1.02,"spd":1.2,"range":1.85,"grant":"offhand:Dagger_Off"},{"id":"Axe","th":"ขวานศึกเซิร์ฟเวอร์","hand":"main","style":"blade","price":200,"atk":1.14,"spd":0.9,"range":2.2},{"id":"Bow_Wooden2","th":"ธนูพรานแบนด์วิดท์","hand":"both","style":"ranged","price":120,"atk":0.94,"spd":1.05,"range":9.5},{"id":"Staff_Crystal","th":"คทาคริสตัลควอนตัม","hand":"both","style":"magic","price":180,"atk":1.03,"spd":0.95,"range":9,"code":true},{"id":"Claymore","th":"ดาบใหญ่ไบนารี","hand":"both","style":"great","price":220,"atk":1.35,"spd":0.8,"range":2.7},{"id":"Bow_Golden","th":"ธนูทองเฟิร์มแวร์","hand":"both","style":"ranged","price":240,"atk":0.98,"spd":1.05,"range":10},{"id":"Axe_Double","th":"ขวานคู่โอเวอร์คล็อก","hand":"both","style":"great","price":260,"atk":1.48,"spd":0.76,"range":2.6},{"id":"Hammer_Double","th":"ค้อนยักษ์คอมไพล์","hand":"both","style":"great","price":280,"atk":1.54,"spd":0.72,"range":2.6},{"id":"Twin_Shade","th":"ดาบคู่เงาควอนตัม","hand":"both","style":"dual","twin":true,"mesh":"Claymore","scale":0.66,"tint":"#7a3cff","tintK":0.7,"price":280,"atk":1.04,"spd":1.18,"range":2.0},{"id":"Staff_Nova","th":"คทาโนวาซูเปอร์โนวา","hand":"both","style":"magic","price":300,"atk":1.18,"spd":0.95,"range":10,"code":true},{"id":"Bow_Evil","th":"ธนูไวรัสสีเลือด","hand":"both","style":"ranged","price":300,"atk":1.05,"spd":1.0,"range":10},{"id":"Scythe","th":"เคียวคอมไพเลอร์","hand":"both","style":"great","price":320,"atk":1.46,"spd":0.85,"range":2.9}],"offhands":[{"id":"none","th":"มือว่าง","price":0,"def":0,"block":false},{"id":"Shield_Round","th":"โล่กลมพิทักษ์","price":0,"def":0.1,"block":true},{"id":"Shield_Round_2","th":"โล่กลมขาวไฟร์วอลล์","price":140,"def":0.12,"block":true},{"id":"Shield_Heater","th":"โล่หยดน้ำแอนตี้ไวรัส","price":160,"def":0.14,"block":true},{"id":"Shield_Heater_2","th":"โล่เหล็กเข้ารหัส","price":180,"def":0.16,"block":true},{"id":"Shield_Celtic_Golden","th":"โล่ทองเคลติก","price":260,"def":0.18,"block":true},{"id":"Dagger_Off","th":"มีดมือรอง","mesh":"Dagger","price":150,"atk":0.1,"def":0,"block":false,"dual":true,"legacy":true},{"id":"Orb_Off","th":"ลูกแก้วเสริมพลัง","code":true,"price":160,"atk":0.06,"def":0.06,"block":false}],"forge":{"max":5,"price":[80,140,220,320,450],"atk":0.05,"names":["มาตรฐาน","นีออน","พลาสมา","ทองคำ","ควอนตัม","ตำนาน"],"glow":["#9fb3c8","#38e8ff","#7b6cff","#ffd34f","#ff4fd8","#ffffff"]},"dyes":[{"id":"none","th":"สีเดิม","hex":"","price":0},{"id":"cyan","th":"ฟ้านีออน","hex":"#29d9ff","price":40},{"id":"pink","th":"ชมพูไรเดอร์","hex":"#ff3fa4","price":40},{"id":"violet","th":"ม่วงจักรวาล","hex":"#8b5cff","price":40},{"id":"lime","th":"เขียวไบต์","hex":"#7dff5a","price":40},{"id":"amber","th":"ส้มอำพัน","hex":"#ffab2e","price":40},{"id":"crimson","th":"แดงเพลิง","hex":"#ff3b4e","price":40},{"id":"ice","th":"ขาวน้ำแข็ง","hex":"#dff6ff","price":50},{"id":"night","th":"ดำราตรี","hex":"#2a2f45","price":50},{"id":"teal","th":"เขียวทะเล","hex":"#19c9a6","price":40},{"id":"sky","th":"น้ำเงินฟ้า","hex":"#3d7bff","price":40},{"id":"rose","th":"ทองชมพู","hex":"#ffb3c8","price":50}],"finishes":[{"id":"matte","th":"การ์ตูนมาตรฐาน","price":0},{"id":"chrome","th":"โครเมียม","price":160},{"id":"gold","th":"ทองคำ","price":260},{"id":"holo","th":"โฮโลแกรม","price":320},{"id":"obsidian","th":"หินออบซิเดียน","price":300},{"id":"crystal","th":"คริสตัล","price":380}],"auras":[{"id":"none","th":"ไม่มี","price":0},{"id":"frost","th":"เกล็ดน้ำแข็ง","color":"#9fe8ff","price":150},{"id":"flame","th":"เปลวเพลิง","color":"#ff7a2e","price":150},{"id":"volt","th":"สายฟ้า","color":"#fff06a","price":170},{"id":"leaf","th":"ใบไม้ผลิ","color":"#7dff8a","price":150},{"id":"void","th":"ความว่างเปล่า","color":"#b26bff","price":220},{"id":"star","th":"ฝุ่นดาว","color":"#ffe9a8","price":260}],"trails":[{"id":"cyan","th":"ฟ้า","color":"#38e8ff","price":0},{"id":"pink","th":"ชมพู","color":"#ff4fb8","price":60},{"id":"gold","th":"ทอง","color":"#ffd34f","price":60},{"id":"green","th":"เขียว","color":"#6dff8e","price":60},{"id":"violet","th":"ม่วง","color":"#a77bff","price":60},{"id":"white","th":"ขาวแสง","color":"#ffffff","price":90}],"families":[{"id":"CS","th":"วิทยาการคำนวณ","match":["วิทยาการคำนวณ","CS-"],"color":"#38e8ff","icon":"</>"},{"id":"DT","th":"ออกแบบและเทคโนโลยี","match":["ออกแบบ","DT-"],"color":"#ffab2e","icon":"DT"},{"id":"IT","th":"เทคโนโลยีสารสนเทศ","match":["สารสนเทศ","โปรแกรม","เว็บ","โครงงาน","IT-"],"color":"#6dff8e","icon":"IT"},{"id":"MATH","th":"คณิตศาสตร์","match":["คณิต","MATH"],"color":"#ff4fb8","icon":"Σ"},{"id":"GEN","th":"วิชาอื่น","match":[],"color":"#a77bff","icon":"★"}],"skills":[{"id":"loop_strike","family":"CS","th":"Loop Strike","desc":"พุ่งฟันวนซ้ำ 3 รอบ เหมือนลูปที่ทำงานซ้ำ","unlock":150,"cd":9,"kind":"dash3","power":0.75},{"id":"if_shield","family":"CS","th":"If Shield","desc":"ถ้าโดนโจมตีภายใน 3 วินาที สะท้อนความเสียหายกลับ","unlock":500,"cd":13,"kind":"reflect","power":1.2},{"id":"maker_turret","family":"DT","th":"Maker Turret","desc":"สร้างป้อมยิงอัตโนมัติ 7 วินาที","unlock":150,"cd":14,"kind":"turret","power":0.35},{"id":"proto_wall","family":"DT","th":"Prototype Wall","desc":"ตั้งกำแพงต้นแบบกันกระสุนและดันศัตรูออก","unlock":500,"cd":12,"kind":"wall","power":0.4},{"id":"firewall","family":"IT","th":"Firewall","desc":"วงไฟร์วอลล์เผาผู้บุกรุกรอบตัว","unlock":150,"cd":11,"kind":"ring","power":0.22},{"id":"packet_storm","family":"IT","th":"Packet Storm","desc":"ยิงแพ็กเก็ตข้อมูลติดตามเป้า 6 ลูก","unlock":500,"cd":12,"kind":"homing","power":0.38},{"id":"vector_lance","family":"MATH","th":"Vector Lance","desc":"ลำแสงเวกเตอร์พุ่งตรงทะลุทุกอย่าง","unlock":150,"cd":10,"kind":"beam","power":1.5},{"id":"prime_crit","family":"MATH","th":"Prime Crit","desc":"3 การโจมตีถัดไปติดคริติคอลแน่นอน","unlock":500,"cd":14,"kind":"crit3","power":1.0},{"id":"nova","family":"GEN","th":"Nova Burst","desc":"ระเบิดพลังรอบตัว ผลักศัตรูกระเด็น","unlock":150,"cd":10,"kind":"nova","power":1.1},{"id":"recover","family":"GEN","th":"Recover","desc":"ฟื้นพลังชีวิต 18%","unlock":500,"cd":16,"kind":"heal","power":0.18}],"ults":{"blade":{"th":"Rider Finisher","desc":"กระโดดฟันลงพื้นเกิดคลื่นกระแทก"},"great":{"th":"Quake Breaker","desc":"ทุบพื้นแตก ศัตรูรอบตัวลอยขึ้น"},"magic":{"th":"Meteor Code","desc":"เรียกอุกกาบาตข้อมูลถล่ม 5 ลูก"},"ranged":{"th":"Arrow Rain","desc":"ห่าธนูแสงตกลงรอบเป้าหมาย"},"dual":{"th":"Phantom Dance","desc":"หายตัวฟันรอบเป้า 6 ครั้ง"}},"names":{"bad":["ควย","เหี้ย","สัส","มึง","กู","ส้นตีน","หี","แตด","fuck","shit","bitch"]},"chars":[{"id":"shibu","th":"ชิบุ","en":"Shibu","male":false,"parts":["base","hair","top","bottom","shoes","acc"],"note":"เสื้อนักเรียนเท่ ๆ กับกระโปรงพลีต"},{"id":"shino","th":"ชิโนะ","en":"Shino","male":false,"parts":["base","hair","top","bottom","shoes","acc"],"note":"ผมยาวมัดสูง พร้อมลุยทุกด่าน"},{"id":"vita","th":"วีต้า","en":"Vita","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"ชุดกระโปรงยาวสายเวท"},{"id":"vivi","th":"วีวี่","en":"Vivi","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"เดรสสดใส ผมทวินเทล"},{"id":"rubin","th":"รูบิน","en":"Rubin","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"สง่างามสายอัศวินหญิง"},{"id":"dshibu","th":"ชิบุดาร์ก","en":"Dark Shibu","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"โหมดมืดของชิบุ"},{"id":"hairf","th":"ฮานะ","en":"Hana","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"ผมสั้นคล่องแคล่ว"},{"id":"fumiriya","th":"ฟุมิริยะ","en":"Fumiriya","male":true,"parts":["base","hair","top","bottom","shoes","acc"],"note":"หนุ่มนักเรียนสายบู๊"},{"id":"hairm","th":"เคนตะ","en":"Kenta","male":true,"parts":["base","hair","top","bottom","shoes"],"note":"หนุ่มเสื้อฮู้ดสายเทค"}],"dyeSlots":["hair","top","bottom","shoes","acc"],"starter":[{"code":"CS-M1","title":"วิทยาการคำนวณ","family":"CS","xp":420},{"code":"DT-M1","title":"การออกแบบฯ","family":"DT","xp":260},{"code":"IT-M1-1","title":"คอมพิวเตอร์ซอฟต์แวร์","family":"IT","xp":180},{"code":"MATH-M2-ADD","title":"คณิตศาสตร์เพิ่มเติม","family":"MATH","xp":140}]};
 const ArenaCfg = {"url": "https://script.google.com/macros/s/AKfycbzc0MyPQ_eiHeQAs_jV6373tYxpou37iRrisu9VRALQdSFkpoa_UTkZMOD4ug-bGxqK8Q/exec"};
 /* ---- 10-engine.js ---- */
 /* ===== Engine: ตัววาด 3D + แสงเรือง (bloom) + โทนสีภาพยนตร์ + มุมมืด + ภาพสั่นตอนโดนตี =====
@@ -3853,7 +3853,7 @@ const Quiz = (() => {
     // ถ้าคลังของวิชาเจาะจงว่าง ใช้วิชาของชั้นแทน
     if (!pool.length && onlyCourse) return Q.prepare(me, null);
     bag = [];
-    stats = { right: 0, total: 0 };
+    stats = { right: 0, total: 0, miss: {}, buffs: 0 };
     return pool.length;
   };
 
@@ -3865,7 +3865,20 @@ const Quiz = (() => {
     const opts = shuffle(it.opts.map((t, i) => ({ t, ok: i === it.ans })));
     return Object.assign({}, it, { opts });
   };
+  Q.key = false; Q.auto = null; // ตั้งจากหน้าหลักเมื่อผู้เล่นเป็นครู
   Q.stats = () => stats;
+  Q.teamBuff = () => { stats.buffs = (stats.buffs || 0) + 1; };
+  /* คำแนะนำหลังจบ: เรื่องที่ตอบผิดมากที่สุดในรอบนี้ · ไม่มีข้อผิด ดูวิชาที่ XP น้อยที่สุดของผู้เล่น */
+  Q.advice = function (me) {
+    const ms = Object.entries(stats.miss || {}).sort((a, b) => b[1] - a[1])[0];
+    if (ms && index) {
+      const [code, ch] = ms[0].split('|'), c = index.find(i => i.code === code), h = c && (c.chs || []).find(x => x.ch === +ch);
+      if (c) return 'ควรกลับไปทบทวน ' + c.title + (h ? ' บทที่ ' + h.ch + (h.title ? ' ' + h.title : '') : '') + ' (ตอบผิด ' + ms[1] + ' ข้อ)';
+    }
+    const by = me && me.xp && me.xp.byCourse ? Object.values(me.xp.byCourse).filter(c => c && c.title) : [];
+    if (by.length && !(me.guest || me.member || me.teacherPlay)) { const lo = by.slice().sort((a, b) => a.xp - b.xp)[0]; if (lo.xp < Catalog.xp.perCourse) return 'อยากให้ฮีโร่เลเวลขึ้นเร็ว กลับไปเรียน ' + lo.title + ' (ตอนนี้ ' + lo.xp + ' จาก ' + Catalog.xp.perCourse + ' XP)'; }
+    return '';
+  };
 
   /* เศษส่วนแบบตั้ง (ห้ามแสดงแบบ a/b) ใช้กับคณิตศาสตร์ */
   function fmt(s, fam) {
@@ -3910,7 +3923,7 @@ const Quiz = (() => {
         if (done) return; done = true; clearInterval(iv);
         stats.total++;
         const right = i >= 0 && it.opts[i].ok;
-        if (right) stats.right++;
+        if (right) stats.right++; else if (it.course) { const k = it.course + '|' + (it.ch || 0); stats.miss = stats.miss || {}; stats.miss[k] = (stats.miss[k] || 0) + 1; }
         Sfx.play(right ? 'right' : 'wrong');
         el.querySelectorAll('.opts button').forEach((b, k) => { if (it.opts[k].ok) b.classList.add('ok'); else if (k === i) b.classList.add('no'); b.disabled = true; });
         el.querySelector('.why').innerHTML = (right ? '<b style="color:var(--gn)">ถูกต้อง</b> ' : (i < 0 ? '<b style="color:var(--yl)">หมดเวลา</b> ' : '<b style="color:var(--rd)">ยังไม่ถูก</b> ')) + fmt(it.why || '', it.family);
@@ -3925,6 +3938,12 @@ const Quiz = (() => {
         o.onAnswer && o.onAnswer(right);
       }
       el.querySelectorAll('.opts button').forEach(b => b.onclick = () => finish(+b.dataset.i));
+      // โหมดครู (ผู้ใช้สั่ง 9 ธ.ค. 69): ครูเห็นเฉลยตั้งแต่คำถามขึ้น · เปิดสู้ออโต้ไว้ ระบบตอบข้อที่ถูกให้เองหลังครูได้อ่าน 3 วินาที
+      if (Q.key) {
+        const k = it.opts.findIndex(x => x.ok), b = el.querySelector(`.opts button[data-i="${k}"]`);
+        if (b) { b.classList.add('key'); const t = document.createElement('em'); t.className = 'keyt'; t.textContent = 'เฉลย'; b.appendChild(t); }
+        if (Q.auto && Q.auto()) setTimeout(() => { if (!done && Q.auto()) finish(k); }, 3000);
+      }
       o.onShow && o.onShow(el);
     });
   };
@@ -5568,6 +5587,8 @@ const Battle = (() => {
         <div class="hpbox r"><div class="nm"><span class="rn"></span></div><div class="hp"><i class="lag"></i><i class="cur"></i></div><div class="ult"><i></i></div><div class="rsub"></div></div>
       </div>
       <button class="icon-btn quit" title="ออก">✕</button>
+      <button class="autob" hidden><b>ออโต้</b><span>ปิด</span></button>
+      <div class="goal"></div>
       <div class="crys-hint">💎 คริสตัลคำถามโผล่แล้ว เดินไปแตะเพื่อตอบ</div>
       <div class="joy"><i></i></div>
       <div class="ctl">
@@ -5594,6 +5615,19 @@ const Battle = (() => {
     const csB = $('.cs'); tap(csB, () => S.input.press.cls = 1);
     tap(ulB, () => S.input.press.ult = 1);
     $('.quit').onclick = () => o.onQuit && o.onQuit();
+    if (typeof App !== 'undefined' && App.me && App.me.teacherPlay && S.mode.id !== 'raid') { // สู้ออโต้ของครู: ให้สมองบอทคุมฮีโร่แทน ครูจะได้พูดอธิบายหน้าห้องไปด้วย กดอีกครั้งกลับมาคุมเอง
+      const b = $('.autob'); b.hidden = false;
+      const set = (on) => { S.auto = on; S.player.ai = on ? { skill: 0.7 } : null; if (!on) { S.player.intent.set(0, 0, 0); clearInput(); } b.classList.toggle('on', on); b.querySelector('span').textContent = on ? 'เปิด' : 'ปิด'; try { localStorage.setItem('arena_auto', on ? '1' : ''); } catch (e) { } };
+      b.onclick = () => { set(!S.auto); b.blur(); };
+      let on0 = false; try { on0 = !!localStorage.getItem('arena_auto'); } catch (e) { }
+      set(on0);
+    }
+    { // เป้าหมายของโหมด: บอกชัดว่าต้องทำอะไร โชว์เต็ม 10 วินาทีแรกแล้วย่อเป็นบรรทัดเล็ก
+      const GOALS = { duel: 'ลดพลังคู่ต่อสู้ให้หมดก่อนหมดเวลา · เก็บคริสตัลแล้วตอบถูกเพื่อชาร์จพลัง', team3: 'ล้มทีมตรงข้ามให้ครบ 3 คน · เก็บคริสตัลแล้วตอบถูกเพื่อชาร์จพลัง', hunt: 'ล้มบอสก่อนหมดเวลา · เห็นวงแดงบนพื้นให้รีบหลบ แล้วสวนตอนบอสเหนื่อย',
+        swarm: 'กำจัดกลิตช์ให้หมดทีละระลอก · จบระลอกเก็บคริสตัลตอบคำถาม', raid: 'ตอบคำถามให้ถูกเพื่อชาร์จพลัง แล้วช่วยกันล้มบอสของห้อง', pvp: 'อยู่รอดเป็นคนสุดท้าย · อย่าออกนอกวงสนาม' };
+      const g = $('.goal'), txt = S.mode.goal || GOALS[S.mode.id] || '';
+      if (txt) { g.innerHTML = '<b>เป้าหมาย</b>' + Vfx.esc(txt); setTimeout(() => g.classList.add('min'), 10000); } else g.remove();
+    }
     // จอยสติ๊ก
     const joy = $('.joy'), knob = joy.querySelector('i'); let jid = null, jc = { x: 0, y: 0 };
     joy.addEventListener('pointerdown', (e) => { jid = e.pointerId; joy.setPointerCapture(jid); const r = joy.getBoundingClientRect(); jc = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; jm(e); });
@@ -5811,6 +5845,7 @@ const Battle = (() => {
   };
   B.state = () => S;
   B.spawnCrystal = (p) => spawnCrystal(p);
+  B.isAuto = () => !!(S && S.auto);
   B.dropCrystal = () => dropCrystal(); B.askQuiz = (f, tag, o) => askQuiz(f, tag, o);
   /* เครื่องมือสำหรับโหมดเสริมในไฟล์อื่น (62-hunt.js) */
   B.kit = { damage, chest, fwd, yawTo, turn, later, heal, footRing, enemiesOf, target, setBlock, wrapA, clamp, V, makeFighter, useSkill, useClassSkill, useUlt, die, doHit, ATK };
@@ -8128,7 +8163,7 @@ const Party = (() => {
       const s = S(); if (!s || s.over || !res) return;
       const p = s.player;
       if (res.r > res.w) {
-        p.buffs.team = TQ_BUFF; p.ult = Math.min(100, p.ult + 40); if (p.alive) K().heal(p, p.maxHp * 0.2);
+        Quiz.teamBuff(); p.buffs.team = TQ_BUFF; p.ult = Math.min(100, p.ult + 40); if (p.alive) K().heal(p, p.maxHp * 0.2);
         Vfx.banner('บัฟทีม! โจมตีแรงขึ้น ' + TQ_BUFF + ' วินาที', 'go'); Sfx.play('win');
         [p, ...ghosts.values()].forEach(f => { if (f === p || f.hero.root.visible) Vfx.pillar(f.pos, { color: '#ffd34f', h: 7, r: 1 }); });
         Engine.shake && Engine.shake(0.25);
@@ -8136,7 +8171,7 @@ const Party = (() => {
     }
     /* ----- ตัวโหมด ----- */
     const m = {
-      id: 'party', count: !(G && G.f > 1), time: T0, intro: G ? 'ด่าน ' + G.f : 'HUNT!', R: 22, camDist: 8.8, camH: 3.9, lookMix: 0.5,
+      id: 'party', goal: G ? 'ล้มมอนสเตอร์ให้ได้มากด่านที่สุดก่อนหมดเวลา · เก็บคริสตัลแล้วทุกคนตอบ ถูกมากกว่าผิดได้บัฟทีม' : 'ช่วยกันล้มบอสก่อนหมดเวลา · เก็บคริสตัลแล้วทุกคนตอบ ถูกมากกว่าผิดได้บัฟทีม', count: !(G && G.f > 1), time: T0, intro: G ? 'ด่าน ' + G.f : 'HUNT!', R: 22, camDist: 8.8, camH: 3.9, lookMix: 0.5,
       crystals: true, crystalEvery: G ? 18 : 24, firstCrystal: G ? 9 : 16, quizTime: 20,
       async setup(s) {
         HK().clearTeles();
@@ -8872,31 +8907,37 @@ const UI = (() => {
           <div><div class="nm">${esc(h.heroName)}</div><div class="sub">${U.leagueChip(d.league)} <span class="rt">${d.rating || 1000} · ชนะ ${d.wins || 0} แพ้ ${d.losses || 0}</span></div><div class="sub"><span class="tp">${U.tpText(me)}</span> TP · พลัง ${me.power}</div></div></div>
         <div class="top-r${me.member ? ' mem' : ''}">${me.teacherPlay ? '<span class="chip t-chip">โหมดครู · TP ไม่จำกัด</span>' : me.guest ? '<span class="chip">โหมดทดลอง</span>' : me.member ? `<span class="chip">สมาชิก · ${esc(me.username)}</span><button class="icon-btn acct" title="บัญชีของฉัน">${ICON.user}</button>` : `<span class="chip">${esc(me.room)} เลขที่ ${me.number}</span>`}<button class="icon-btn gfx" title="คุณภาพภาพ">${ICON.gfx}</button><button class="icon-btn snd" title="เสียง">${Sfx.muted() ? ICON.mute : ICON.snd}</button><button class="icon-btn out" title="${me.teacherPlay ? 'กลับหน้าครู' : 'ออกจากระบบ'}">${ICON.out}</button></div>
       </div>
-      <div class="panel subj"><h4>${me.member ? 'XP เริ่มต้นของสมาชิก' : 'XP จากการเรียน'} (รวม ${me.xp.total})</h4>${me.member ? '<p class="h-sub" style="margin:0 0 8px">สมาชิกทุกคนเริ่มที่ XP เท่ากัน ดวลจัดอันดับเพื่อรับแต้ม TP ไปซื้อชุดและอาวุธ</p>' : ''}${subj || '<p class="h-sub">ยังไม่มีคะแนนจากบทเรียน เรียนและทำแบบฝึกในบทเรียนแต่ละวิชาเพื่อเพิ่ม XP ทุกวิชานับรวมกันเป็นพลังของฮีโร่ตัวเดียว</p>'}
+      <div class="panel subj"><div class="dq" hidden></div><h4>${me.member ? 'XP เริ่มต้นของสมาชิก' : 'XP จากการเรียน'} (รวม ${me.xp.total})</h4>${me.member ? '<p class="h-sub" style="margin:0 0 8px">สมาชิกทุกคนเริ่มที่ XP เท่ากัน ดวลจัดอันดับเพื่อรับแต้ม TP ไปซื้อชุดและอาวุธ</p>' : ''}${subj || '<p class="h-sub">ยังไม่มีคะแนนจากบทเรียน เรียนและทำแบบฝึกในบทเรียนแต่ละวิชาเพื่อเพิ่ม XP ทุกวิชานับรวมกันเป็นพลังของฮีโร่ตัวเดียว</p>'}
         ${bxpRow}
         <h4 style="margin-top:12px">สกิลสาย${esc((Battle.classes[kCls] || {}).th || '')} (ปลดล็อกตามเลเวล)</h4><div class="sk-tags">${skills}</div></div>
       <div class="hubm">
-        <div class="mg g-fight"><h5>ต่อสู้</h5>
-          <button class="hb main" data-a="duel"><span class="ic">${ICON.duel}</span><b>ดวลจัดอันดับ</b><small>สู้ร่างเงาของเพื่อน วันนี้ ${d.today || 0}/${d.perDay || Catalog.duel.perDay}</small></button>
-          <button class="hb s6" data-a="team3"><span class="ic">${ICON.team3}</span><b>ทีม 3 ต่อ 3</b><small>สู้พร้อมเพื่อน 2 คน</small></button>
-          <button class="hb s6" data-a="train"><span class="ic">${ICON.train}</span><b>ซ้อมกับบอท</b><small>ไม่เสียแต้ม</small></button>
-          <button class="hb s6" data-a="hunt"><span class="ic">${ICON.hunt}</span><b>ล่าบอส</b><small>${Hunt.LIST.filter(m => (Hunt.records()[m.id] || {}).wins).length}/${Hunt.LIST.length} ตัว</small></button>
-          <button class="hb s6" data-a="swarm"><span class="ic">${ICON.swarm}</span><b>กลิตช์บุก</b><small>เอาตัวรอด</small></button></div>
-        <div class="mg g-team"><h5>เล่นกับเพื่อน</h5>
-          <button class="hb s6" data-a="party"><span class="ic">${ICON.party}</span><b>เล่นวงแลน</b><small>เล่นได้ถึง 4 คน</small></button>
-          <button class="hb s6" data-a="raid"><span class="ic">${ICON.raid}</span><b>บอสห้องเรียน</b><small>ตอบถูกล้มบอส</small><span class="live" hidden>LIVE</span></button></div>
+        <div class="mg g-fight"><h5>เล่น</h5>
+          <button class="hb main" data-a="solo"><span class="ic">${ICON.duel}</span><b>เล่นคนเดียว</b><small>ดวล ล่าบอส ซ้อม ทีม 3 ต่อ 3 กลิตช์บุก</small></button>
+          <button class="hb main fr" data-a="party"><span class="ic">${ICON.party}</span><b>เล่นกับเพื่อน</b><small>วงแลน เล่นได้ถึง 4 คน</small></button>
+          <button class="hb s6" data-a="raid"><span class="ic">${ICON.raid}</span><b>บอสห้องเรียน</b><small>ครูเปิดในคาบ</small><span class="live" hidden>LIVE</span></button>
+          <button class="hb s6${U.tutDone() ? '' : ' cta'}" data-a="tutor"><span class="ic">${ICON.train}</span><b>สอนเล่น</b><small>${U.tutDone() ? 'ทบทวนปุ่ม 1 นาที' : 'เล่นครั้งแรก กดตรงนี้'}</small></button></div>
         <div class="mg g-hero"><h5>ฮีโร่ของฉัน</h5>
           <button class="hb s3 arms" data-a="arms"><span class="ic">${CLS_IC[armsCls(me)] || ICON.arms}</span><b>อาวุธ</b><small>${esc(lookWp(me).th)}</small></button>
           <button class="hb s3" data-a="ward"><span class="ic">${ICON.ward}</span><b>แต่งตัว</b><small>ชุด สี ออร่า</small></button>
           <button class="hb s3" data-a="char"><span class="ic">${ICON.char}</span><b>ตัวละคร</b><small>เปลี่ยนฟรี</small></button>
           <button class="hb s3" data-a="ranks"><span class="ic">${ICON.ranks}</span><b>อันดับ</b><small>สัปดาห์นี้</small></button></div>
       </div>`);
-    el.querySelectorAll('.hb').forEach(b => b.onclick = () => act(b.dataset.a));
+    el.querySelectorAll('.hb').forEach(b => b.onclick = () => b.dataset.a === 'solo' ? U.modes(me, act) : act(b.dataset.a));
     el.querySelector('.out').onclick = () => act('logout');
     const acct = el.querySelector('.acct'); if (acct) acct.onclick = () => act('account');
     el.querySelector('.snd').onclick = (e) => { Sfx.mute(!Sfx.muted()); e.currentTarget.innerHTML = Sfx.muted() ? ICON.mute : ICON.snd; };
     el.querySelector('.gfx').onclick = () => U.gfx();
-    return { setRaidLive(on) { const t = el.querySelector('[data-a=raid] .live'); if (t) t.hidden = !on; } };
+    return { setRaidLive(on) { const t = el.querySelector('[data-a=raid] .live'); if (t) t.hidden = !on; },
+      /* ภารกิจประจำวัน: เก็บ XP จากบทเรียนวันนี้ให้ครบ รับกล่องของขวัญเป็นแต้ม TP */
+      setDaily(q, onClaim) {
+        const d = el.querySelector('.dq'); if (!d || !q || !q.goal) return;
+        const pct = Math.min(100, q.gained / q.goal * 100);
+        d.hidden = false; d.className = 'dq' + (q.claimed ? ' got' : q.done ? ' ready' : '');
+        d.innerHTML = `<div class="t"><b>ภารกิจวันนี้</b><span>${q.claimed ? 'รับของขวัญแล้ว' : 'รางวัล ' + q.reward + ' TP'}</span></div>
+          <p>${q.claimed ? 'เก่งมาก วันนี้ทำภารกิจสำเร็จแล้ว พรุ่งนี้กลับมาทำใหม่ได้' : q.done ? 'เก็บ XP จากบทเรียนครบแล้ว กดรับกล่องของขวัญได้เลย' : 'เรียนและทำแบบฝึกในบทเรียนวันนี้ให้ได้ XP เพิ่ม ' + q.goal + ' XP (แต้มจากบทเรียนอาจใช้เวลาสักครู่จึงขึ้น)'}</p>
+          <div class="bar"><i style="width:${pct.toFixed(0)}%"></i></div><div class="t"><span>วันนี้ได้ ${Math.min(q.gained, q.goal)} จาก ${q.goal} XP</span>${q.done && !q.claimed ? '<button class="btn sm yl claim">รับ ' + q.reward + ' TP</button>' : ''}</div>`;
+        const b = d.querySelector('.claim'); if (b) b.onclick = () => { b.disabled = true; onClaim && onClaim(); };
+      } };
   };
 
   /* ---------- ตั้งค่าคุณภาพภาพ ---------- */
@@ -9193,6 +9234,57 @@ const UI = (() => {
     });
   };
 
+  /* ---------- เล่นคนเดียว: เลือกโหมด พร้อมคำอธิบายสั้นว่าเล่นอย่างไรและได้อะไร (9 ธ.ค. 69) ---------- */
+  U.tutDone = () => { try { return !!localStorage.getItem('arena_tut'); } catch (e) { return true; } };
+  U.modes = function (me, act) {
+    const d = me.duel || {}, hw = Hunt.LIST.filter(m => (Hunt.records()[m.id] || {}).wins).length;
+    const L = [
+      ['duel', ICON.duel, 'ดวลจัดอันดับ', 'สู้ 1 ต่อ 1 กับร่างเงาของเพื่อน', 'ชนะได้เรตติ้งและแต้ม TP · วันนี้ ' + (d.today || 0) + ' จาก ' + (d.perDay || Catalog.duel.perDay) + ' ครั้ง'],
+      ['hunt', ICON.hunt, 'ล่าบอส', 'สู้บอสตัวใหญ่ หลบวงแดงแล้วสวนกลับ', 'ล้มแล้ว ' + hw + ' จาก ' + Hunt.LIST.length + ' ตัว'],
+      ['team3', ICON.team3, 'ทีม 3 ต่อ 3', 'เรากับร่างเงาเพื่อน 2 คน สู้อีกทีม', 'ไม่นับเรตติ้ง เล่นได้ไม่จำกัด'],
+      ['train', ICON.train, 'ซ้อมกับบอท', 'ฝึกมือกับบอท เลือกระดับได้', 'ไม่เสียแต้ม'],
+      ['swarm', ICON.swarm, 'กลิตช์บุก', 'เอาตัวรอดจากฝูงกลิตช์ทีละระลอก', 'ทำคะแนนให้สูงที่สุด'],
+      ['tutor', ICON.train, 'สอนเล่น', 'ฝึกเดิน โจมตี หลบ ใช้สกิล และเก็บคริสตัล', 'ใช้เวลาประมาณ 1 นาที']
+    ];
+    const el = U.mount(`<div class="scr dim"><div class="panel res mds"><button class="close-x">✕</button><div class="h-title">เล่นคนเดียว</div>
+      <p class="h-sub">เลือกโหมดที่อยากเล่น ทุกโหมดมีคำถามจากบทเรียนให้ตอบเพื่อชาร์จพลัง</p>
+      <div class="mdl">${L.map(x => `<button class="mdc" data-a="${x[0]}"><span class="ic">${x[1]}</span><b>${esc(x[2])}</b><span>${esc(x[3])}</span><small>${esc(x[4])}</small></button>`).join('')}</div></div></div>`);
+    el.querySelector('.close-x').onclick = () => el.remove();
+    el.querySelectorAll('.mdc').forEach(b => b.onclick = () => { el.remove(); act(b.dataset.a); });
+  };
+
+  /* ---------- ด่านสอนเล่น: ทำทีละขั้นด้วยมือตัวเอง (เดิน โจมตี หลบ ป้องกัน สกิล คริสตัล) ---------- */
+  U.tutor = function () {
+    const S0 = Battle.state(); if (!S0) return;
+    const p = S0.player, touch = matchMedia('(pointer: coarse)').matches;
+    const key = (k, t) => touch ? t : 'กด ' + k;
+    const STEPS = [
+      { t: 'เดินไปรอบสนาม', h: touch ? 'ลากจอยด้านซ้ายของจอ' : 'กด W A S D', ok: (c) => c.dist > 5 },
+      { t: 'โจมตี 3 ครั้ง', h: key('J', 'แตะปุ่มดาบใหญ่'), ok: (c) => c.atk >= 3 },
+      { t: 'กลิ้งหลบ', h: key('K', 'แตะปุ่มหลบ') + ' ตอนศัตรูตี จะไม่โดน', ok: (c) => c.dodge >= 1 },
+      { t: 'ป้องกัน', h: touch ? 'แตะปุ่มโล่ค้างไว้' : 'กด L ค้างไว้', ok: (c) => c.block >= 1 },
+      { t: 'ใช้สกิล', h: key('E', 'แตะปุ่มสกิลวงกลมเล็ก') + ' สกิลมีเวลารอก่อนใช้ซ้ำ', ok: (c) => c.skill >= 1 },
+      { t: 'เก็บคริสตัลแล้วตอบคำถาม', h: 'เดินไปแตะคริสตัลสีฟ้า ตอบถูกได้ชาร์จพลัง', on: () => { const f = p.pos.clone(); f.x += Math.sin(p.yaw) * 3; f.z += Math.cos(p.yaw) * 3; const r = Math.hypot(f.x, f.z); if (r > 12) f.multiplyScalar(12 / r); Battle.spawnCrystal(f); }, ok: (c) => c.quiz >= 1 },
+      { t: 'ล้มหุ่นซ้อมให้ได้', h: 'ใช้ทุกอย่างที่ฝึกมา พลังเต็มหลอดแล้วกดท่าไม้ตาย', ok: () => false }
+    ];
+    const el = document.createElement('div'); el.className = 'tut'; document.getElementById('ui').appendChild(el);
+    const c = { dist: 0, atk: 0, dodge: 0, block: 0, skill: 0, quiz: 0 }; let i = 0, pst = 0, last = p.pos.clone(), prev = p.state, q0 = Quiz.stats().total, shown = -1;
+    const draw = () => { if (shown === i) return; shown = i; const s = STEPS[i]; el.innerHTML = `<small>สอนเล่น ขั้นที่ ${i + 1} จาก ${STEPS.length}</small><b>${esc(s.t)}</b><span>${esc(s.h)}</span><i class="pb"><u style="width:${(i / (STEPS.length - 1) * 100).toFixed(0)}%"></u></i>`; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); };
+    draw();
+    const iv = setInterval(() => {
+      const S = Battle.state();
+      if (S !== S0 || S.over) { clearInterval(iv); el.remove(); return; }
+      const f = S.foe, last7 = i >= STEPS.length - 1;
+      if (!last7) { S.nextCrystal = Math.max(S.nextCrystal, 60); S.time = Math.max(S.time, 80); if (f && f.alive) f.hp = Math.max(f.hp, f.maxHp * 0.6); if (p.alive) p.hp = Math.max(p.hp, p.maxHp * 0.6); }
+      c.dist += p.pos.distanceTo(last); last.copy(p.pos);
+      if (p.state === 'atk' && prev === 'atk' && p.st < pst - 0.05) c.atk++; // คอมโบต่อเนื่อง: ท่าใหม่เริ่มนับเวลาใหม่
+      pst = p.st;
+      if (p.state !== prev) { if (p.state === 'atk') c.atk++; if (p.state === 'dodge') c.dodge++; if (p.state === 'block') c.block++; if (p.state === 'skill' || p.state === 'ult') c.skill++; prev = p.state; }
+      c.quiz = S.quizOpen ? 0 : Quiz.stats().total - q0;
+      if (STEPS[i].ok(c)) { Sfx.play('right'); Vfx.num(Battle.kit.chest(p).setY(p.pos.y + 2.4), 'ทำได้แล้ว!', 'heal'); i++; Object.keys(c).forEach(k => { c[k] = 0; }); q0 = Quiz.stats().total; STEPS[i].on && STEPS[i].on(); draw(); }
+    }, 120);
+  };
+
   /* ---------- ซ้อม: เลือกระดับ ---------- */
   U.trainPick = function (onPick, onBack) {
     U.clear();
@@ -9224,7 +9316,13 @@ const UI = (() => {
   /* ---------- ผลการแข่ง ---------- */
   U.result = function (r, extra, onAgain, onBack) {
     U.clear();
-    const rows = (extra || []).map(x => `<div><span>${esc(x[0])}</span><b>${x[1]}</b></div>`).join('');
+    // สรุปหลังจบ: เติมผลตอบคำถาม จำนวนบัฟทีม และคำแนะนำว่าควรกลับไปเรียนอะไร (ถ้าหน้าที่เรียกยังไม่ได้ใส่มา)
+    extra = (extra || []).slice();
+    const qs = Quiz.stats() || {}, has = (w) => extra.some(x => String(x[0]).indexOf(w) >= 0);
+    if (qs.total > 0 && !has('ตอบคำถาม')) extra.push(['ตอบคำถามถูก', qs.right + ' จาก ' + qs.total + ' ข้อ']);
+    if (qs.buffs > 0) extra.push(['ได้บัฟทีม', qs.buffs + ' ครั้ง']);
+    const adv = r.noAdvice ? '' : Quiz.advice(App.me);
+    const rows = extra.map(x => `<div><span>${esc(x[0])}</span><b>${x[1]}</b></div>`).join('') + (adv ? `<p class="adv">${esc(adv)}</p>` : '');
     const el = U.mount(`<div class="scr dim"><div class="panel res ${r.win ? 'yl' : ''}"><div class="big" style="color:${r.win ? 'var(--yl)' : 'var(--dim)'}">${esc(r.title || (r.win ? 'ชนะ!' : 'แพ้'))}</div>
       <div class="h-sub">${esc(r.sub || '')}</div><div class="rows">${rows}</div>
       <div style="display:flex;gap:8px;justify-content:center">${onAgain ? '<button class="btn pk again">' + esc(r.againLabel || 'เล่นอีกครั้ง') + '</button>' : ''}<button class="btn gh back">กลับหน้าหลัก</button></div></div></div>`);
@@ -9496,8 +9594,13 @@ const App = (() => {
     const me = A.me;
     await Stage.show(null, { theme: topFamily(me) });
     Stage.setTheme(topFamily(me));
+    Quiz.key = !!me.teacherPlay; Quiz.auto = () => Battle.isAuto(); // ครูเห็นเฉลย และสู้ออโต้ตอบให้เอง
     const h = UI.hub(me, act);
     Stage.setLook(me.hero.look, { forge: forgeOf(me) });
+    if (!me.guest && !me.member && !me.teacherPlay) { // ภารกิจประจำวัน (เฉพาะนักเรียน) โหลดตามหลัง ไม่ถ่วงหน้าหลัก
+      const claim = async () => { try { const q = await UI.run('กำลังรับของขวัญ', () => Api.call('daily', { claim: true })); if (q.got) { UI.toast('ได้รับ ' + q.got + ' TP จากภารกิจวันนี้'); await refreshMe(); return hub(); } h.setDaily(q, claim); } catch (e) { } };
+      Api.call('daily', {}).then(q => h.setDaily(q, claim)).catch(() => { });
+    }
     if (!me.guest && !me.member) Api.call('raidCurrent').then(r => h.setRaidLive(!!(r && r.status === 'live'))).catch(() => { });
   }
   async function refreshMe() { try { A.me = await Api.call('me'); } catch (e) { if (e.relogin) return A.toLogin(); } }
@@ -9523,6 +9626,7 @@ const App = (() => {
       if (pool.length < 5) pool = pool.concat(Bots.list(me).filter(b => !pool.some(p => p.id === b.id)).slice(0, 8 - pool.length));
       return UI.team3(pool, me, (al, fo) => team3(al, fo), () => hub());
     }
+    if (a === 'tutor') return tutor();
     if (a === 'train') return UI.trainPick((skill) => train(skill), () => hub());
     if (a === 'swarm') return swarm();
     if (a === 'hunt') return UI.huntPick((id) => hunt(id), () => hub());
@@ -9553,6 +9657,7 @@ const App = (() => {
     try {
       await Quiz.prepare(A.me, o.course || null);
       await Battle.start(Object.assign({ me: mySpec(), theme: topFamily(A.me) }, o));
+      if (o.tutor) UI.tutor();
     } catch (e) { console.error(e); UI.toast('เข้าสนามไม่สำเร็จ: ' + e.message, true); hub(); } finally { done(); }
   }
   function quitAsk(onYes, msg) { return async () => { if (await UI.confirm(msg || 'ออกจากการต่อสู้ไหม', 'ออก', 'สู้ต่อ')) onYes(); }; }
@@ -9606,6 +9711,19 @@ const App = (() => {
     });
   }
 
+  /* ด่านสอนเล่น: หุ่นซ้อมอ่อนมาก ทำภารกิจทีละขั้นตามป้ายบนจอ (UI.tutor) */
+  function tutor() {
+    const bots = Bots.list(A.me), b = bots[0];
+    fight({
+      mode: 'duel', ranked: false, tutor: true, noScope: true, foes: [{ name: 'หุ่นซ้อม', look: b.look, lvl: Math.max(1, A.me.lvl - 3), skills: [], aiSkill: 0.02 }],
+      onQuit: quitAsk(() => { Battle.stop(); hub(); }, 'ออกจากด่านสอนเล่นไหม'),
+      onEnd: async (r) => {
+        try { localStorage.setItem('arena_tut', '1'); } catch (e) { }
+        Battle.stop(); await Stage.show(null); Stage.setLook(A.me.hero.look, { forge: forgeOf(A.me), pose: r.win ? 'Dance_Loop' : 'Idle_No_Loop' }); Stage.pad = { r: 0, b: 0, l: 0, t: 0 };
+        UI.result({ win: r.win, title: r.win ? 'ผ่านด่านสอนเล่น!' : 'ลองอีกรอบได้นะ', sub: 'ต่อไปลองซ้อมกับบอท หรือชวนเพื่อนล่าบอสด้วยกัน', againLabel: 'ฝึกอีกรอบ', noAdvice: true }, [['เวลา', r.secs + ' วินาที']], () => tutor(), () => hub());
+      }
+    });
+  }
   function train(skill) {
     const bots = Bots.list(A.me), b = bots[Math.floor(Math.random() * bots.length)];
     fight({

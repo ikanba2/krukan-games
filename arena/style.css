@@ -920,3 +920,48 @@ body.rot-gate #fsbtn { display: none; }
 
 .tq-on .hpbox .rsub, .tq-on .hpbox .bf { visibility: hidden; }
 @media (max-width: 700px), (max-height: 520px) { .tq { max-width: calc(100vw - 250px); } }
+
+/* ---------- 9 ธ.ค. 69: หน้าหลักจัดกลุ่มใหม่ เลือกโหมดเล่นคนเดียว ป้ายเป้าหมาย ด่านสอนเล่น คำแนะนำหลังจบ ---------- */
+.hb.main.fr { background: linear-gradient(120deg, #38b6ff 0%, #1791d6 55%, #6a5cff 100%); }
+.hb.cta { animation: ctaP 1.4s ease-in-out infinite; } .hb.cta small { color: #c2410c; font-weight: 800; }
+@keyframes ctaP { 0%, 100% { filter: none; transform: none; } 50% { filter: brightness(1.12) drop-shadow(0 0 10px rgba(255, 190, 60, .9)); transform: translateY(-2px); } }
+.mds { width: min(720px, calc(100vw - 28px)); max-height: calc(100vh - 28px); display: flex; flex-direction: column; }
+.mdl { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; overflow-y: auto; padding: 2px 4px 4px 0; min-height: 0; }
+.mdc { display: grid; grid-template-columns: 38px 1fr; column-gap: 10px; row-gap: 1px; text-align: left; padding: 11px 12px; color: var(--ink); background: rgba(29, 40, 64, .07); clip-path: var(--cut-s); transition: transform .12s, filter .12s; }
+.mdc:hover { transform: translateY(-2px); filter: brightness(1.05); }
+.mdc .ic { grid-row: span 3; width: 36px; height: 36px; color: #ec3f8a; align-self: center; } .mdc .ic svg { width: 100%; height: 100%; display: block; }
+.mdc b { font-size: 17px; font-weight: 900; } .mdc span:not(.ic) { font-size: 13px; line-height: 1.35; } .mdc small { font-size: 11.5px; color: var(--dim); font-weight: 700; }
+.mdc:first-child { color: #fff; background: linear-gradient(120deg, #ff6fa8, #ec3f8a 60%, #8a5cff); } .mdc:first-child .ic { color: #fff; } .mdc:first-child small { color: rgba(255, 255, 255, .9); }
+.goal { position: fixed; left: 50%; top: calc(62px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); max-width: min(560px, calc(100vw - 340px)); padding: 6px 16px; font-size: 14px; font-weight: 700; line-height: 1.4; text-align: center; color: #fff;
+  background: linear-gradient(120deg, rgba(31, 42, 68, .88), rgba(60, 50, 120, .88)); clip-path: var(--cut-s); pointer-events: none; transition: opacity .6s, font-size .4s, padding .4s; animation: tqIn .4s ease-out both; }
+.goal b { color: #ffd34f; font-weight: 900; margin-right: 8px; letter-spacing: .04em; }
+.goal.min { font-size: 11.5px; padding: 2px 12px; opacity: .82; } .goal.min b { display: none; }
+.tq-on .goal, .crys-hint.on ~ .goal { opacity: 0; }
+.tut { position: fixed; left: calc(14px + env(safe-area-inset-left, 0px)); top: 104px; width: min(300px, 44vw); display: grid; gap: 3px; padding: 10px 14px 11px; color: var(--ink); background: linear-gradient(100deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .82)); clip-path: var(--cut-s); pointer-events: none; }
+.tut small { font-size: 11.5px; font-weight: 800; color: #ec3f8a; letter-spacing: .04em; } .tut b { font-size: 19px; font-weight: 900; line-height: 1.25; } .tut span { font-size: 13.5px; line-height: 1.4; color: var(--dim); font-weight: 700; }
+.tut .pb { display: block; height: 5px; margin-top: 4px; background: rgba(29, 40, 64, .12); } .tut .pb u { display: block; height: 100%; background: linear-gradient(90deg, #ff6fa8, #8a5cff); transition: width .3s; }
+.tut.pop { animation: tutPop .35s ease-out; } @keyframes tutPop { 0% { transform: scale(.92); filter: brightness(1.4); } 100% { transform: none; filter: none; } }
+.rows + .adv, .rows .adv { margin: 8px 0 12px; padding: 8px 12px; font-size: 14px; font-weight: 700; line-height: 1.45; text-align: left; color: #7a3b00; background: rgba(255, 211, 79, .28); clip-path: var(--cut-s); }
+@media (max-width: 700px), (max-height: 520px) {
+  .goal { top: calc(60px + env(safe-area-inset-top, 0px)); font-size: 11.5px; padding: 3px 12px; max-width: calc(100vw - 210px); } .goal.min { opacity: 0; }
+  .tut { top: 104px; padding: 6px 10px 7px; } .tut b { font-size: 15.5px; } .tut span { font-size: 12px; }
+  .mdl { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 5px; } .mdc { padding: 6px 9px; grid-template-columns: 28px 1fr; } .mdc .ic { width: 26px; height: 26px; } .mdc b { font-size: 14.5px; } .mdc span:not(.ic) { font-size: 12px; } .mds .h-sub { display: none; }
+}
+
+/* ---------- ภารกิจประจำวันผูกกับบทเรียน (9 ธ.ค. 69) ---------- */
+.dq { margin: 0 0 12px; padding: 9px 12px 10px; background: linear-gradient(120deg, rgba(255, 211, 79, .3), rgba(255, 143, 177, .22)); clip-path: var(--cut-s); }
+.dq .t { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; } .dq .t b { font-size: 15px; font-weight: 900; color: #b4460a; } .dq .t span { font-weight: 800; color: var(--dim); }
+.dq p { margin: 3px 0 6px; font-size: 13px; line-height: 1.45; font-weight: 700; }
+.dq .bar { height: 8px; background: rgba(29, 40, 64, .14); margin-bottom: 4px; } .dq .bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffb020, #ff6fa8); transition: width .4s; }
+.dq.ready { animation: ctaP 1.4s ease-in-out infinite; } .dq.got { background: rgba(61, 220, 132, .2); } .dq.got .t b { color: #0b7a48; } .dq.got .bar i { background: #3ddc84; }
+@media (max-height: 520px) { .dq { padding: 5px 9px 6px; margin-bottom: 6px; } .dq p { display: none; } }
+
+/* ---------- โหมดครู: ปุ่มสู้ออโต้ + ป้ายเฉลย (9 ธ.ค. 69) ---------- */
+.battle-ui .autob { position: fixed; right: 12px; top: 122px; z-index: 12; display: grid; justify-items: center; padding: 5px 9px 6px; min-width: 52px; color: var(--ink); background: rgba(255, 255, 255, .88); clip-path: var(--cut-s); line-height: 1.15; }
+.battle-ui .autob b { font-size: 13px; font-weight: 900; } .battle-ui .autob span { font-size: 11.5px; font-weight: 800; color: var(--dim); }
+.battle-ui .autob.on { color: #fff; background: linear-gradient(120deg, #17a35c, #109fd0); } .battle-ui .autob.on span { color: #fff; }
+body.has-fs .battle-ui .autob { top: 106px; } .battle-ui .autob[hidden] { display: none; }
+.opts button.key { background: linear-gradient(135deg, rgba(255, 211, 79, .5), rgba(255, 176, 32, .28)); }
+.opts button .keyt { position: absolute; right: 8px; top: 50%; transform: translateY(-50%) skewX(-8deg); padding: 1px 9px; font-style: normal; font-size: 12.5px; font-weight: 900; color: #5a3200; background: #ffd34f; }
+.opts button.key { padding-right: 64px; }
+@media (max-width: 700px), (max-height: 520px) { .battle-ui .autob { top: 110px; padding: 3px 7px 4px; } }
