@@ -569,12 +569,12 @@ function create(canvas, opts) {
     scene.attach(cd);
     const p0 = cd.position.clone(), q0 = cd.quaternion.clone(), qF = new T.Quaternion();
     const p2 = onBuckle(.34), p1 = new T.Vector3(p2.x * .5 + look.x * .3, beltY + .9, 1.6);   // กลางการ์ดลงตรงหัวเข็มขัดจริงในภาพ (บนจอ)
-    await tw.add(480, e => { cd.position.lerpVectors(p0, p1, e); cd.quaternion.slerpQuaternions(q0, qF, e); cd.scale.setScalar(1 + e * .25); }, easeOut);
-    await tw.add(300, e => { cd.position.lerpVectors(p1, p2, e); cd.scale.setScalar(1.25 - e * 1.0); cd.rotation.x = -e * .25; }, t => t * t);
+    await tw.add(360, e => { cd.position.lerpVectors(p0, p1, e); cd.quaternion.slerpQuaternions(q0, qF, e); cd.scale.setScalar(1 + e * .25); }, easeOut);
+    await tw.add(230, e => { cd.position.lerpVectors(p1, p2, e); cd.scale.setScalar(1.25 - e * 1.0); cd.rotation.x = -e * .25; }, t => t * t);
     onInsert && onInsert();   // app.js เรียก setForm › แสงแปลงร่างจากเข็มขัด
-    await tw.add(160, e => { cd.scale.setScalar(.25 * (1 - e)); });
+    await tw.add(120, e => { cd.scale.setScalar(.25 * (1 - e)); });
     cd.visible = false;
-    zoomTo(1, 700);
+    zoomTo(1, 540);
   }
   async function leave() {
     zoomTo(0, 800);

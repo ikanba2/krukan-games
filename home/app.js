@@ -298,7 +298,7 @@ async function openRoom(id, quick) {
     await shutClose(r, r.name);
   } else {
     await eng.enter(i, () => { play(); showForm(r.form); });   // การ์ดเสียบเข็มขัด › แปลงร่าง ให้เห็นร่างใหม่ก่อนชัตเตอร์ปิด
-    await wait(560);
+    await wait(420);
     await shutClose(r, FORMS[r.form].shout || 'เฮนชิน!');
   }
   st.room = id; renderRoom(id);

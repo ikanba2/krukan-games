@@ -118,9 +118,9 @@ function create(root, opts) {
   }
   const wait = ms => new Promise(r => setTimeout(r, ms));
   async function enter(i, onInsert) {
-    locked = true; setFront(i); await wait(420);
-    const c = cardEls[i]; c.classList.add('fly'); await wait(520);
-    onInsert && onInsert(); await wait(200);   // app.js เรียก setForm › แสงแปลงร่าง + เปลี่ยนภาพ
+    locked = true; setFront(i); await wait(320);
+    const c = cardEls[i]; c.classList.add('fly'); await wait(400);
+    onInsert && onInsert(); await wait(150);   // app.js เรียก setForm › แสงแปลงร่าง + เปลี่ยนภาพ
   }
   async function leave() {
     cardEls.forEach(c => c.classList.remove('fly')); stage.classList.remove('flash'); locked = false;

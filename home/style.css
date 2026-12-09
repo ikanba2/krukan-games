@@ -493,7 +493,7 @@ a.pc:hover .pc-img img.cut { transform: scale(1.56); }
 .lc-f b { position: absolute; left: 0; right: 0; transform: translateY(-50%); line-height: 1; text-align: center; font-family: var(--head); font-weight: 700; font-size: calc(var(--sh, 80vh) * .019); color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
 .lc-f.noimg { background: linear-gradient(160deg, var(--c1), #1b1f26 70%); clip-path: var(--notch); --cut: 1.2vh; }
 .lc-b { transform: rotateY(180deg); background: linear-gradient(135deg, #3a414c, #1b1f26); clip-path: var(--notch); --cut: 1.2vh; }
-.lc.fly { transition: transform .5s cubic-bezier(.6, 0, .3, 1), opacity .5s; transform: rotateY(calc(var(--i) * 40deg)) translate3d(calc(var(--sh, 80vh) * var(--bkx, .047)), calc(var(--sh, 80vh) * var(--bky, -.017)), 10vh) scale(.2); opacity: 0; }   /* ลงตรงหัวเข็มขัด (ขวาของกลางภาพ) */
+.lc.fly { transition: transform .38s cubic-bezier(.6, 0, .3, 1), opacity .38s; transform: rotateY(calc(var(--i) * 40deg)) translate3d(calc(var(--sh, 80vh) * var(--bkx, .047)), calc(var(--sh, 80vh) * var(--bky, -.017)), 10vh) scale(.2); opacity: 0; }   /* ลงตรงหัวเข็มขัด (ขวาของกลางภาพ) */
 .lite #gl { display: none; }
 /* เฟืองโหมดเบา = กำแพงเฟืองชุดเดียวกับฉาก 3D (กล่องอ้างอิงขนาดเดียวกับเวทีไรเดอร์ สูง h กว้าง 2h/3) */
 .lite-gears { position: absolute; left: var(--sx, 58%); bottom: var(--sb, 4vh); height: var(--sh, 80vh); aspect-ratio: 2 / 3; transform: translateX(-50%); pointer-events: none; }
