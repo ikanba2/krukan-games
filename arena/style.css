@@ -867,3 +867,23 @@ body.rot-gate #fsbtn { display: none; }
 @keyframes cntRing { 0% { opacity: .95; transform: scale(.25); } 100% { opacity: 0; transform: scale(1.55); } }
 @keyframes cntBand { 0% { opacity: 0; transform: skewY(-5deg) scaleY(0); } 14% { opacity: 1; transform: skewY(-5deg) scaleY(1); } 70% { opacity: .8; transform: skewY(-5deg) scaleY(.7); } 100% { opacity: 0; transform: skewY(-5deg) scaleY(0); } }
 @keyframes cntSp { 0% { opacity: 1; transform: rotate(var(--a)) translateX(6vmin) scale(1.4); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(.3); } }
+
+/* ---------- เลือกขอบเขตคำถามก่อนเล่น (9 ธ.ค. 69) ---------- */
+.scp { width: min(760px, calc(100vw - 28px)); max-height: calc(100vh - 28px); display: flex; flex-direction: column; text-align: left; }
+.scp .h-title, .scp > .h-sub { text-align: center; }
+.scb { overflow-y: auto; display: grid; gap: 10px; margin: 8px 0 10px; padding-right: 4px; min-height: 0; }
+.sc-r h5 { margin: 0 0 5px; font-size: 13.5px; font-weight: 900; letter-spacing: .04em; color: var(--dim); }
+.sc-l { display: flex; flex-wrap: wrap; gap: 6px; }
+.sc-c { display: grid; text-align: left; padding: 7px 14px 7px 12px; color: var(--ink); background: rgba(29, 40, 64, .07); clip-path: var(--cut-s); max-width: 100%; transition: filter .12s, transform .12s; }
+.sc-c:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.sc-c b { font-size: 14.5px; font-weight: 800; line-height: 1.25; }
+.sc-c small { font-size: 11.5px; color: var(--dim); }
+.sc-c.on { color: #fff; background: linear-gradient(120deg, #ff6fa8, #8a5cff); }
+.sc-c.on small { color: rgba(255, 255, 255, .88); }
+.scf { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.scf .cnt2 { font-size: 13.5px; font-weight: 800; color: var(--dim); }
+.scf .bt { display: flex; gap: 8px; margin-left: auto; }
+@media (max-width: 700px), (max-height: 520px) {
+  .scp .h-sub { display: none; } .scb { gap: 6px; margin: 4px 0 6px; } .sc-r h5 { font-size: 12px; margin-bottom: 3px; }
+  .sc-c { padding: 4px 10px 4px 9px; } .sc-c b { font-size: 12.5px; } .sc-c small { font-size: 10.5px; } .sc-l { gap: 4px; } .scf .cnt2 { font-size: 12px; }
+}
