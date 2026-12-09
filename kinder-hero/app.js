@@ -3738,6 +3738,8 @@ const Kid = (() => {
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const SLOT_COL = ['#ff7aa8', '#ffc21a', '#38b6ff'];
   const HOME = V3(-3.9, 0, 3.3), FRIEND = V3(4.7, 0, 3.0), CARD_Y = 2.5;
+  let narrow = false; // จอตั้ง: ให้ฮีโร่ เพื่อน หมา แมว ยืนชิดกลางเข้ามา จะได้ไม่หลุดขอบจอ
+  function stand() { narrow = Engine.W < Engine.H; HOME.set(narrow ? -2.1 : -3.9, 0, narrow ? 2.6 : 3.3); FRIEND.set(narrow ? 2.2 : 4.7, 0, narrow ? 2.4 : 3.0); }
   let w = null, cam = null, theme = '', hero = null, heroId = '', friend = null, friendId = '', friendY = 0;
   let loop = null, tweens = [], cards = [], pals = [], pv = new THREE.Vector3(), pr = new THREE.Vector3(), onTap = null, heroMove = null, friendHop = 0, riders = [], passT = 6;
   const imgs = {}; let curQ = null, atHome = true, phase = '', cardTop = 1e9;
@@ -3796,7 +3798,7 @@ const Kid = (() => {
       riders.forEach(r => { r.obj.position.x = Rail.wagonX(r.i); r.obj.position.z = Rail.ZT; });
       if (friend) { friendHop = Math.max(0, friendHop - raw); friend.root.position.y = friendY + (friend.def.fly ? 0.25 + Math.sin(t * 2.2) * 0.12 : 0) + Math.abs(Math.sin(friendHop * 9)) * 0.55 * Math.min(1, friendHop * 2); }
       // หมาวิ่งตามฮีโร่ แมวอยู่ข้างเพื่อน (หน้าบ้าน: อยู่สองข้างฮีโร่)
-      if (hero) { const hp = hero.root.position; Rail.petTo('dog', hp.x - 1.05, hp.z + 0.55); if (atHome || !friend) Rail.petTo('cat', hp.x + 1.05, hp.z + 0.6); else Rail.petTo('cat', FRIEND.x + 1.2, FRIEND.z + 0.5); }
+      if (hero) { const hp = hero.root.position; if (narrow && !atHome) Rail.petTo('dog', hp.x - 0.5, hp.z + 1.5); else Rail.petTo('dog', hp.x - 1.05, hp.z + 0.55); if (atHome || !friend) Rail.petTo('cat', hp.x + 1.05, hp.z + 0.6); else if (narrow) Rail.petTo('cat', FRIEND.x + 0.4, FRIEND.z + 1.6); else Rail.petTo('cat', FRIEND.x + 1.2, FRIEND.z + 0.5); }
     };
     Engine.loops.add(loop);
   }
@@ -3922,7 +3924,7 @@ const Kid = (() => {
     const L = o.lesson, ui = o.ui, say = o.say; let stars = 0, wrongAll = 0, wrongSolo = 0, alive = true;
     K.stop = () => { alive = false; onTap = null; Voice.stop(); };
     const st = { ui, say, alive: () => alive, star: () => { stars++; ui.star(stars); }, wrong: (sc) => { wrongAll++; if (!sc) wrongSolo++; } };
-    atHome = false; ensure(o.theme); start(); reset();
+    atHome = false; ensure(o.theme); start(); reset(); stand();
     if (!hero || heroId !== o.hero) await K.setHero(o.hero);
     w.scene.add(hero.root); hero.root.position.copy(HOME); face(hero, V3(0, 0, 12)); hero.play('Idle_Loop', { loop: true });
     await setFriend(o.friend);
