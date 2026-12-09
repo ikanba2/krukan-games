@@ -1,0 +1,3903 @@
+/* ฮีโร่จิ๋วผจญภัย 3 เกาะ · KruKan.in.th · สร้างด้วย tools/kinder-hero/build.py */
+const Catalog = {"version":3,"note":"แค็ตตาล็อกเกมฮีโร่จิ๋ว ป.1–6 (แยกจาก Techno Arena) แก้ผ่าน tools/make_sets.py และ tools/make_catalog_primary.py","xp":{"perCourse":1000,"chapter":{"prac":40,"battle":30,"pre":10,"postPass":30,"postScore":20,"workGraded":50,"workPending":20},"final":150,"postPassAt":60},"level":{"div":25,"max":60},"grind":{"secs":300,"stageBase":4,"stageStep":1,"quiz":3,"runMax":30,"dayMax":60},"lesson":{"expShare":0.5,"tpShare":0.5,"floorExp":75,"floorTp":30},"duel":{"start":1000,"k":28,"perDay":10,"tpWin":3,"tpLose":1,"weekWin":3,"weekLose":1},"leagues":[{"id":"bronze","name":"Bronze","th":"บรอนซ์","min":0,"color":"#d08a52"},{"id":"silver","name":"Silver","th":"ซิลเวอร์","min":1050,"color":"#c8d4e6"},{"id":"gold","name":"Gold","th":"โกลด์","min":1150,"color":"#ffd34f"},{"id":"platinum","name":"Platinum","th":"แพลทินัม","min":1250,"color":"#5ef2d6"},{"id":"diamond","name":"Diamond","th":"ไดมอนด์","min":1350,"color":"#7fb4ff"},{"id":"legend","name":"Legend","th":"ตำนาน","min":1450,"color":"#ff5cc8"}],"slots":[{"id":"base","th":"ร่างและใบหน้า"},{"id":"hair","th":"ทรงผม"},{"id":"hat","th":"หมวก"},{"id":"top","th":"เสื้อ/ชุด"},{"id":"bottom","th":"ท่อนล่าง"},{"id":"shoes","th":"รองเท้า"},{"id":"back","th":"ของสะพายหลัง"},{"id":"acc","th":"ของแต่งหน้า"}],"partPrice":{"base":0,"hair":60,"hat":90,"top":120,"bottom":90,"shoes":60,"back":110,"acc":50},"weapons":[{"id":"Dagger","th":"มีดสั้นไบต์","hand":"main","style":"blade","price":0,"atk":0.95,"spd":1.15,"range":1.9},{"id":"Bow_Wooden","th":"ธนูไม้สัญญาณ","hand":"both","style":"ranged","price":0,"atk":0.9,"spd":1.0,"range":9},{"id":"Orb_Data","th":"คทาข้อมูล","hand":"both","style":"magic","price":0,"atk":0.92,"spd":1.0,"range":8,"code":true},{"id":"Twin_Blade","th":"ดาบคู่สายลม","hand":"both","style":"dual","twin":true,"mesh":"Claymore","scale":0.6,"tint":"#2fd3c4","tintK":0.7,"price":0,"atk":0.9,"spd":1.15,"range":1.9},{"id":"Axe_Small","th":"ขวานพิกเซล","hand":"main","style":"blade","price":120,"atk":1.05,"spd":1.0,"range":2.0},{"id":"Dagger_2","th":"มีดทองคำ","hand":"main","style":"blade","price":140,"atk":1.02,"spd":1.2,"range":1.9},{"id":"Hammer_Small","th":"ค้อนดีบัก","hand":"main","style":"blade","price":150,"atk":1.08,"spd":0.92,"range":2.0},{"id":"Twin_Fang","th":"เขี้ยวคู่ทองคำ","hand":"both","style":"dual","twin":true,"mesh":"Dagger_2","scale":1.25,"price":150,"atk":1.02,"spd":1.2,"range":1.85,"grant":"offhand:Dagger_Off"},{"id":"Axe","th":"ขวานศึกเซิร์ฟเวอร์","hand":"main","style":"blade","price":200,"atk":1.14,"spd":0.9,"range":2.2},{"id":"Bow_Wooden2","th":"ธนูพรานแบนด์วิดท์","hand":"both","style":"ranged","price":120,"atk":0.94,"spd":1.05,"range":9.5},{"id":"Staff_Crystal","th":"คทาคริสตัลควอนตัม","hand":"both","style":"magic","price":180,"atk":1.03,"spd":0.95,"range":9,"code":true},{"id":"Claymore","th":"ดาบใหญ่ไบนารี","hand":"both","style":"great","price":220,"atk":1.35,"spd":0.8,"range":2.7},{"id":"Bow_Golden","th":"ธนูทองเฟิร์มแวร์","hand":"both","style":"ranged","price":240,"atk":0.98,"spd":1.05,"range":10},{"id":"Axe_Double","th":"ขวานคู่โอเวอร์คล็อก","hand":"both","style":"great","price":260,"atk":1.48,"spd":0.76,"range":2.6},{"id":"Hammer_Double","th":"ค้อนยักษ์คอมไพล์","hand":"both","style":"great","price":280,"atk":1.54,"spd":0.72,"range":2.6},{"id":"Twin_Shade","th":"ดาบคู่เงาควอนตัม","hand":"both","style":"dual","twin":true,"mesh":"Claymore","scale":0.66,"tint":"#7a3cff","tintK":0.7,"price":280,"atk":1.04,"spd":1.18,"range":2.0},{"id":"Staff_Nova","th":"คทาโนวาซูเปอร์โนวา","hand":"both","style":"magic","price":300,"atk":1.18,"spd":0.95,"range":10,"code":true},{"id":"Bow_Evil","th":"ธนูไวรัสสีเลือด","hand":"both","style":"ranged","price":300,"atk":1.05,"spd":1.0,"range":10},{"id":"Scythe","th":"เคียวคอมไพเลอร์","hand":"both","style":"great","price":320,"atk":1.46,"spd":0.85,"range":2.9}],"offhands":[{"id":"none","th":"มือว่าง","price":0,"def":0,"block":false},{"id":"Shield_Round","th":"โล่กลมพิทักษ์","price":0,"def":0.1,"block":true},{"id":"Shield_Round_2","th":"โล่กลมขาวไฟร์วอลล์","price":140,"def":0.12,"block":true},{"id":"Shield_Heater","th":"โล่หยดน้ำแอนตี้ไวรัส","price":160,"def":0.14,"block":true},{"id":"Shield_Heater_2","th":"โล่เหล็กเข้ารหัส","price":180,"def":0.16,"block":true},{"id":"Shield_Celtic_Golden","th":"โล่ทองเคลติก","price":260,"def":0.18,"block":true},{"id":"Dagger_Off","th":"มีดมือรอง","mesh":"Dagger","price":150,"atk":0.1,"def":0,"block":false,"dual":true,"legacy":true},{"id":"Orb_Off","th":"ลูกแก้วเสริมพลัง","code":true,"price":160,"atk":0.06,"def":0.06,"block":false}],"forge":{"max":5,"price":[80,140,220,320,450],"atk":0.05,"names":["มาตรฐาน","นีออน","พลาสมา","ทองคำ","ควอนตัม","ตำนาน"],"glow":["#9fb3c8","#38e8ff","#7b6cff","#ffd34f","#ff4fd8","#ffffff"]},"dyes":[{"id":"none","th":"สีเดิม","hex":"","price":0},{"id":"cyan","th":"ฟ้านีออน","hex":"#29d9ff","price":40},{"id":"pink","th":"ชมพูไรเดอร์","hex":"#ff3fa4","price":40},{"id":"violet","th":"ม่วงจักรวาล","hex":"#8b5cff","price":40},{"id":"lime","th":"เขียวไบต์","hex":"#7dff5a","price":40},{"id":"amber","th":"ส้มอำพัน","hex":"#ffab2e","price":40},{"id":"crimson","th":"แดงเพลิง","hex":"#ff3b4e","price":40},{"id":"ice","th":"ขาวน้ำแข็ง","hex":"#dff6ff","price":50},{"id":"night","th":"ดำราตรี","hex":"#2a2f45","price":50},{"id":"teal","th":"เขียวทะเล","hex":"#19c9a6","price":40},{"id":"sky","th":"น้ำเงินฟ้า","hex":"#3d7bff","price":40},{"id":"rose","th":"ทองชมพู","hex":"#ffb3c8","price":50}],"finishes":[{"id":"matte","th":"การ์ตูนมาตรฐาน","price":0},{"id":"chrome","th":"โครเมียม","price":160},{"id":"gold","th":"ทองคำ","price":260},{"id":"holo","th":"โฮโลแกรม","price":320},{"id":"obsidian","th":"หินออบซิเดียน","price":300},{"id":"crystal","th":"คริสตัล","price":380}],"auras":[{"id":"none","th":"ไม่มี","price":0},{"id":"frost","th":"เกล็ดน้ำแข็ง","color":"#9fe8ff","price":150},{"id":"flame","th":"เปลวเพลิง","color":"#ff7a2e","price":150},{"id":"volt","th":"สายฟ้า","color":"#fff06a","price":170},{"id":"leaf","th":"ใบไม้ผลิ","color":"#7dff8a","price":150},{"id":"void","th":"ความว่างเปล่า","color":"#b26bff","price":220},{"id":"star","th":"ฝุ่นดาว","color":"#ffe9a8","price":260}],"trails":[{"id":"cyan","th":"ฟ้า","color":"#38e8ff","price":0},{"id":"pink","th":"ชมพู","color":"#ff4fb8","price":60},{"id":"gold","th":"ทอง","color":"#ffd34f","price":60},{"id":"green","th":"เขียว","color":"#6dff8e","price":60},{"id":"violet","th":"ม่วง","color":"#a77bff","price":60},{"id":"white","th":"ขาวแสง","color":"#ffffff","price":90}],"families":[{"id":"CS","th":"เทคโนโลยี","match":["เทคโนโลยี","วิทยาการ","P"],"color":"#38b6ff","icon":"IT"},{"id":"MATH","th":"คณิตศาสตร์","match":["คณิต","MATH"],"color":"#ff4fb8","icon":"123"},{"id":"GEN","th":"วิชาอื่น","match":[],"color":"#a77bff","icon":"A"}],"skills":[{"id":"loop_strike","family":"GEN","th":"ฟันวนสามรอบ","desc":"พุ่งฟันวนซ้ำ 3 รอบ เหมือนคำสั่งทำซ้ำ","unlock":40,"cd":9,"kind":"dash3","power":0.75},{"id":"maker_turret","family":"GEN","th":"ป้อมยิงนักประดิษฐ์","desc":"สร้างป้อมยิงอัตโนมัติ 7 วินาที","unlock":100,"cd":14,"kind":"turret","power":0.35},{"id":"firewall","family":"GEN","th":"วงไฟป้องกัน","desc":"วงไฟเผาศัตรูรอบตัว","unlock":170,"cd":11,"kind":"ring","power":0.22},{"id":"vector_lance","family":"GEN","th":"ลำแสงเส้นตรง","desc":"ลำแสงพุ่งตรงทะลุทุกอย่าง","unlock":250,"cd":10,"kind":"beam","power":1.5},{"id":"if_shield","family":"GEN","th":"โล่เงื่อนไข","desc":"ถ้าโดนโจมตีภายใน 3 วินาที สะท้อนความเสียหายกลับ","unlock":340,"cd":13,"kind":"reflect","power":1.2},{"id":"proto_wall","family":"GEN","th":"กำแพงต้นแบบ","desc":"ตั้งกำแพงกันกระสุนและดันศัตรูออก","unlock":440,"cd":12,"kind":"wall","power":0.4},{"id":"packet_storm","family":"GEN","th":"ลูกบอลตามเป้า","desc":"ยิงลูกพลังติดตามเป้า 6 ลูก","unlock":550,"cd":12,"kind":"homing","power":0.38},{"id":"prime_crit","family":"GEN","th":"สามทีแรงพิเศษ","desc":"การโจมตี 3 ครั้งถัดไปแรงพิเศษแน่นอน","unlock":670,"cd":14,"kind":"crit3","power":1.0},{"id":"nova","family":"GEN","th":"Nova Burst","desc":"ระเบิดพลังรอบตัว ผลักศัตรูกระเด็น","unlock":800,"cd":10,"kind":"nova","power":1.1},{"id":"recover","family":"GEN","th":"Recover","desc":"ฟื้นพลังชีวิต 18%","unlock":950,"cd":16,"kind":"heal","power":0.18}],"ults":{"blade":{"th":"ฟันฟ้าผ่า","desc":"กระโดดฟันลงพื้นเกิดคลื่นกระแทก"},"great":{"th":"ทุบแผ่นดิน","desc":"ทุบพื้นแตก ศัตรูรอบตัวลอยขึ้น"},"magic":{"th":"ฝนดาวตก","desc":"เรียกดาวตก 5 ลูกถล่มเป้าหมาย"},"ranged":{"th":"ฝนธนูแสง","desc":"ห่าธนูแสงตกลงรอบเป้าหมาย"},"dual":{"th":"ระบำเงา","desc":"หายตัวฟันรอบเป้า 6 ครั้ง"}},"names":{"bad":["ควย","เหี้ย","สัส","มึง","กู","ส้นตีน","หี","แตด","fuck","shit","bitch"]},"chars":[{"id":"student_m","th":"นักเรียนชาย","note":"เสื้อขาว กางเกงขาสั้น พร้อมเป้ไปเรียน","need":0,"parts":["base","hair","top","bottom","shoes","back"],"g":{"body":"body_classic","head":"head_sunny","skin":"#EDB894","eyes":"#3B2A24","fit":"classic","hair":{"part":"hair_tousled","color":"#2B2630","colors":{}},"top":{"part":"top_tshirt","colors":{"primary":"#FBF8F3","secondary":"#FBF8F3","accent":"#2F3E6E"}},"bottom":{"part":"bottom_shorts","colors":{"primary":"#A9855A","secondary":"#6E5334"}},"shoes":{"part":"shoes_sneakers","colors":{"primary":"#7A5230","secondary":"#FBF8F3","accent":"#FBF8F3"}},"back":{"part":"back_backpack","colors":{"primary":"#3D7BFF","secondary":"#2F3E6E","accent":"#F6D272","metal":"#E8C15A"}}}},{"id":"student_f","th":"นักเรียนหญิง","note":"เสื้อขาว กระโปรงพลีต ใส่แว่นตั้งใจเรียน","need":0,"parts":["base","hair","top","bottom","shoes","back","acc"],"g":{"body":"body_classic","head":"head_dreamy","skin":"#F8CFB2","eyes":"#3B2A24","fit":"classic","hair":{"part":"hair_bob","color":"#3B2A24","colors":{}},"top":{"part":"top_tshirt","colors":{"primary":"#FBF8F3","secondary":"#FBF8F3","accent":"#2F3E6E"}},"bottom":{"part":"bottom_skirt","colors":{"primary":"#2F3E6E","secondary":"#FBF8F3"}},"shoes":{"part":"shoes_sneakers","colors":{"primary":"#3C3F4A","secondary":"#FBF8F3","accent":"#FBF8F3"}},"back":{"part":"back_backpack","colors":{"primary":"#F4A6C1","secondary":"#B8577A","accent":"#FBF8F3","metal":"#E8C15A"}},"acc":{"part":"face_glasses","colors":{"metal":"#C0392B"}}}},{"id":"explorer","th":"นักสำรวจป่า","note":"หมวกปีกกว้างกับเป้ใบโต พร้อมออกผจญภัย","need":60,"parts":["base","hair","hat","top","bottom","shoes","back"],"g":{"body":"body_classic","head":"head_sunny","skin":"#D9A074","eyes":"#4A3220","fit":"classic","hair":{"part":"hair_tousled","color":"#6B4431","colors":{}},"hat":{"part":"hat_explorer","colors":{"primary":"#E9D9A8","secondary":"#8C5A3C","accent":"#EE7B6C"}},"top":{"part":"top_tunic","colors":{"primary":"#C9B26B","secondary":"#7A8C4A","accent":"#EE7B6C","metal":"#E8C15A"}},"bottom":{"part":"bottom_cargo","colors":{"primary":"#6F8246","secondary":"#4E5E30","metal":"#E8C15A"}},"shoes":{"part":"shoes_boots","colors":{"primary":"#8C5A3C","secondary":"#5A3A22","metal":"#E8C15A","accent":"#E9D9A8"}},"back":{"part":"back_backpack","colors":{"primary":"#E08A3C","secondary":"#8C5A3C","accent":"#F6D272","metal":"#E8C15A"}}}},{"id":"chef","th":"เชฟอารมณ์ดี","note":"หมวกเชฟสูงกับหนวดโค้ง","need":120,"parts":["base","hair","hat","top","bottom","shoes","acc"],"g":{"body":"body_chubby","head":"head_cheeky","skin":"#EDB894","eyes":"#3B2A24","fit":"chubby","hair":{"part":"hair_curly","color":"#6B4431","colors":{}},"hat":{"part":"hat_chef","colors":{"primary":"#FBF8F3","secondary":"#E84C3D"}},"top":{"part":"top_chef","colors":{"primary":"#FBF8F3","secondary":"#E84C3D","accent":"#E84C3D"}},"bottom":{"part":"bottom_pants","colors":{"primary":"#3E4A63","secondary":"#FBF8F3"}},"shoes":{"part":"shoes_sneakers","colors":{"primary":"#E84C3D","secondary":"#FBF8F3","accent":"#FBF8F3"}},"acc":{"part":"face_mustache","colors":{}}}},{"id":"ranger","th":"พรานธนู","note":"เสื้อพรานกับกระบอกลูกธนู","need":200,"parts":["base","hair","top","bottom","shoes","back"],"g":{"body":"body_slim","head":"head_scamp","skin":"#E3AE88","eyes":"#2F6B45","fit":"slim","hair":{"part":"hair_ponytail","color":"#7A3F24","colors":{"accent":"#E84C3D"}},"top":{"part":"top_tunic","colors":{"primary":"#3F8F5A","secondary":"#2C6441","accent":"#F6D272","metal":"#E8C15A"}},"bottom":{"part":"bottom_shorts","colors":{"primary":"#EADDBE","secondary":"#8C5A3C"}},"shoes":{"part":"shoes_boots","colors":{"primary":"#8C5A3C","secondary":"#5A3A22","metal":"#E8C15A","accent":"#F6D272"}},"back":{"part":"back_quiver","colors":{"primary":"#8C5A3C","secondary":"#E84C3D","accent":"#FBF8F3","metal":"#E8C15A"}}}},{"id":"winter","th":"สาวหมวกไหมพรม","note":"เสื้อไหมพรมอุ่น ๆ กับหมวกปอมปอม","need":300,"parts":["base","hair","hat","top","bottom","shoes","back"],"g":{"body":"body_classic","head":"head_dreamy","skin":"#F8CFB2","eyes":"#2F4F86","fit":"classic","hair":{"part":"hair_braids","color":"#E8B04A","colors":{"accent":"#E84C3D"}},"hat":{"part":"hat_beanie","colors":{"primary":"#E84C3D","secondary":"#FBF8F3","accent":"#FBF8F3"}},"top":{"part":"top_sweater","colors":{"primary":"#58B7C9","secondary":"#FBF8F3","accent":"#E84C3D"}},"bottom":{"part":"bottom_skirt","colors":{"primary":"#3E5C9A","secondary":"#FBF8F3"}},"shoes":{"part":"shoes_boots","colors":{"primary":"#C98A4E","secondary":"#F6EDDF","metal":"#E8C15A","accent":"#F6EDDF"}},"back":{"part":"back_teddy","colors":{"primary":"#C98A4E","secondary":"#F6EDDF","accent":"#E84C3D"}}}},{"id":"pirate","th":"โจรสลัดร่าเริง","note":"เสื้อคลุมกัปตันกับผ้าปิดตา","need":420,"parts":["base","hair","hat","top","bottom","shoes","acc"],"g":{"body":"body_classic","head":"head_scamp","skin":"#DDA07A","eyes":"#3F6B3A","fit":"classic","hair":{"part":"hair_braids","color":"#C9563F","colors":{"accent":"#E8C15A"}},"hat":{"part":"hat_pirate","colors":{"primary":"#2A2D3A","secondary":"#E8C15A","accent":"#FBF8F3"}},"top":{"part":"top_pirate","colors":{"primary":"#C0392B","secondary":"#F6EDDF","accent":"#E8C15A","metal":"#E8C15A"}},"bottom":{"part":"bottom_puffy","colors":{"primary":"#2F3E6E","secondary":"#F6EDDF"}},"shoes":{"part":"shoes_boots","colors":{"primary":"#3A2A22","secondary":"#26222A","accent":"#8C5A3C","metal":"#E8C15A"}},"acc":{"part":"face_eyepatch","colors":{}}}},{"id":"space","th":"นักบินอวกาศ","note":"ชุดอวกาศพร้อมจรวดสะพายหลัง","need":560,"parts":["base","hair","hat","top","bottom","shoes","back"],"g":{"body":"body_classic","head":"head_sunny","skin":"#A0694A","eyes":"#3B2A24","fit":"classic","hair":{"part":"hair_buns","color":"#26222A","colors":{}},"hat":{"part":"hat_space","colors":{"primary":"#FBF8F3","secondary":"#FF8A3C","accent":"#3D7BFF","metal":"#C9D3E0"}},"top":{"part":"top_spacesuit","colors":{"primary":"#FBF8F3","secondary":"#FF8A3C","accent":"#3D7BFF","metal":"#C9D3E0"}},"bottom":{"part":"bottom_pants","colors":{"primary":"#FBF8F3","secondary":"#FF8A3C"}},"shoes":{"part":"shoes_space","colors":{"primary":"#FF8A3C","secondary":"#FBF8F3","metal":"#C9D3E0","accent":"#3D7BFF"}},"back":{"part":"back_jetpack","colors":{"primary":"#3D7BFF","secondary":"#FBF8F3","accent":"#FF8A3C","metal":"#C9D3E0"}}}},{"id":"wizard","th":"จอมเวทดารา","note":"ชุดคลุมยาวกับปีกขนนก","need":720,"parts":["base","hair","hat","top","shoes","back"],"g":{"body":"body_slim","head":"head_dreamy","skin":"#E3AE88","eyes":"#6A4C93","fit":"slim","hair":{"part":"hair_long","color":"#F4A6C1","colors":{}},"hat":{"part":"hat_wizard","colors":{"primary":"#5B3FA8","secondary":"#E8C15A","accent":"#F6D272"}},"top":{"part":"top_robe","colors":{"primary":"#5B3FA8","secondary":"#3A2A78","accent":"#F6D272"}},"shoes":{"part":"shoes_curly","colors":{"primary":"#3A2A78","secondary":"#E8C15A","accent":"#F6D272"}},"back":{"part":"back_wings","colors":{"primary":"#FBF8F3","secondary":"#B6E3F4","accent":"#F6D272"}}},"dress":true},{"id":"knight","th":"อัศวินกล้า","note":"เกราะเหล็กเต็มตัวกับผ้าคลุมแดง","need":900,"parts":["base","hair","hat","top","bottom","shoes","back"],"g":{"body":"body_classic","head":"head_sunny","skin":"#F8CFB2","eyes":"#2F4F86","fit":"classic","hair":{"part":"hair_tousled","color":"#E2B566","colors":{}},"hat":{"part":"hat_knight","colors":{"metal":"#B9C4D6","accent":"#E84C3D","secondary":"#E8C15A"}},"top":{"part":"top_armor","colors":{"metal":"#B9C4D6","primary":"#2F5FC4","secondary":"#E8C15A","accent":"#E8C15A"}},"bottom":{"part":"bottom_armor","colors":{"primary":"#2F5FC4","metal":"#B9C4D6","secondary":"#E8C15A"}},"shoes":{"part":"shoes_sabatons","colors":{"metal":"#B9C4D6","secondary":"#2F5FC4","accent":"#E8C15A"}},"back":{"part":"back_cape","colors":{"primary":"#D8342A","secondary":"#F6D272","metal":"#E8C15A"}}}},{"id":"royal","th":"ราชาตัวน้อย","note":"มงกุฎทองกับผ้าคลุมแดง","need":1200,"parts":["base","hair","hat","top","bottom","shoes","back","acc"],"g":{"body":"body_chubby","head":"head_cheeky","skin":"#F8CFB2","eyes":"#3B2A24","fit":"chubby","hair":{"part":"hair_long","color":"#E6E1DA","colors":{}},"hat":{"part":"hat_crown","colors":{"metal":"#E8C15A","accent":"#E84C3D","secondary":"#6A4C93"}},"top":{"part":"top_pirate","colors":{"primary":"#6A4C93","secondary":"#FBF8F3","accent":"#E8C15A","metal":"#E8C15A"}},"bottom":{"part":"bottom_pants","colors":{"primary":"#4B5A8C","secondary":"#E8C15A"}},"shoes":{"part":"shoes_sabatons","colors":{"metal":"#E8C15A","secondary":"#6A4C93","accent":"#FBF8F3"}},"back":{"part":"back_cape","colors":{"primary":"#C0392B","secondary":"#FBF8F3","metal":"#E8C15A"}},"acc":{"part":"face_beard","colors":{}}}}],"dyeSlots":["hair","hat","top","bottom","shoes","back"],"starter":[{"code":"P-DEMO","title":"บทเรียนเทคโนโลยี","family":"CS","xp":150}],"team":{"tpWin":3,"tpLose":1,"bxpWin":12,"bxpLose":5,"secs":150},"mini":{"bxp":8,"tp":2,"perDay":6}};
+const ArenaCfg = {};
+const KH_DATA = {"num":{"say":{"hello":"hello","map":"map","cats":"cats","locked":"locked","learn":"learn","next":"tapnext","speak":"speak","mic":"mic","yours":"yours","spoke":"spoke","trace":"trace","tracemore":"tracemore","wrong":["wrong1","wrong2","wrong3"],"again":"again","praise":["pr1","pr2","pr3","pr4","pr5","pr6","pr7","pr8"],"win":"win1","win3":"win3","n_learn":"n_learn","n_count":"n_count","n_listen":"n_listen","t_intro":"t_intro","t_match":"t_match","s_hint":"s_hint","add_intro":"add_intro","sub_intro":"sub_intro","plus":"plus","minus":"minus","howadd":"howadd","howsub":"howsub","eq":"eq","n":["n0","n1","n2","n3","n4","n5","n6","n7","n8","n9","n10"]},"items":{"n1":{"g":"1","n":1,"obj":"apple"},"t1":{"g":"๑","n":1,"ar":"1","obj":"egg"},"n2":{"g":"2","n":2,"obj":"star"},"t2":{"g":"๒","n":2,"ar":"2","obj":"fish"},"n3":{"g":"3","n":3,"obj":"ball"},"t3":{"g":"๓","n":3,"ar":"3","obj":"orange"},"n4":{"g":"4","n":4,"obj":"flower"},"t4":{"g":"๔","n":4,"ar":"4","obj":"duck"},"n5":{"g":"5","n":5,"obj":"egg"},"t5":{"g":"๕","n":5,"ar":"5","obj":"strawberry"},"n6":{"g":"6","n":6,"obj":"fish"},"t6":{"g":"๖","n":6,"ar":"6","obj":"bee"},"n7":{"g":"7","n":7,"obj":"orange"},"t7":{"g":"๗","n":7,"ar":"7","obj":"apple"},"n8":{"g":"8","n":8,"obj":"duck"},"t8":{"g":"๘","n":8,"ar":"8","obj":"star"},"n9":{"g":"9","n":9,"obj":"strawberry"},"t9":{"g":"๙","n":9,"ar":"9","obj":"ball"},"n10":{"g":"10","n":10,"obj":"bee"},"t10":{"g":"๑๐","n":10,"ar":"10","obj":"flower"}},"objs":["apple","star","ball","flower","egg","fish","orange","duck","strawberry","bee"]},"thai":{"say":{"hello":"hello","map":"map","cats":"cats","locked":"locked","learn":"learn","next":"tapnext","speak":"speak","mic":"mic","yours":"yours","spoke":"spoke","trace":"trace","tracemore":"tracemore","wrong":["wrong1","wrong2","wrong3"],"again":"again","praise":["pr1","pr2","pr3","pr4","pr5","pr6","pr7","pr8"],"win":"win1","win3":"win3","c_listen":"c_listen","c_read":"c_read","v_listen":"v_listen","w_learn":"w_learn","w_listen":"w_listen","w_read":"w_read"},"items":{"c01":{"g":"ก","pic":"chicken","a":"cn01"},"c02":{"g":"ข","pic":"egg","a":"cn02"},"c03":{"g":"ฃ","pic":"bottle","a":"cn03"},"c04":{"g":"ค","pic":"buffalo","a":"cn04"},"c05":{"g":"ฅ","pic":"person","a":"cn05"},"c06":{"g":"ฆ","pic":"bell","a":"cn06"},"c07":{"g":"ง","pic":"snake","a":"cn07"},"c08":{"g":"จ","pic":"plate","a":"cn08"},"c09":{"g":"ฉ","pic":"cymbals","a":"cn09"},"c10":{"g":"ช","pic":"elephant","a":"cn10"},"c11":{"g":"ซ","pic":"chain","a":"cn11"},"c12":{"g":"ฌ","pic":"tree","a":"cn12"},"c13":{"g":"ญ","pic":"woman","a":"cn13"},"c14":{"g":"ฎ","pic":"chada","a":"cn14"},"c15":{"g":"ฏ","pic":"goad","a":"cn15"},"c16":{"g":"ฐ","pic":"pedestal","a":"cn16"},"c17":{"g":"ฑ","pic":"montho","a":"cn17"},"c18":{"g":"ฒ","pic":"oldman","a":"cn18"},"c19":{"g":"ณ","pic":"novice","a":"cn19"},"c20":{"g":"ด","pic":"child","a":"cn20"},"c21":{"g":"ต","pic":"turtle","a":"cn21"},"c22":{"g":"ถ","pic":"sack","a":"cn22"},"c23":{"g":"ท","pic":"soldier","a":"cn23"},"c24":{"g":"ธ","pic":"flag","a":"cn24"},"c25":{"g":"น","pic":"mouse","a":"cn25"},"c26":{"g":"บ","pic":"leaf","a":"cn26"},"c27":{"g":"ป","pic":"fish","a":"cn27"},"c28":{"g":"ผ","pic":"bee","a":"cn28"},"c29":{"g":"ฝ","pic":"lid","a":"cn29"},"c30":{"g":"พ","pic":"tray","a":"cn30"},"c31":{"g":"ฟ","pic":"tooth","a":"cn31"},"c32":{"g":"ภ","pic":"junk","a":"cn32"},"c33":{"g":"ม","pic":"horse","a":"cn33"},"c34":{"g":"ย","pic":"giant","a":"cn34"},"c35":{"g":"ร","pic":"boat","a":"cn35"},"c36":{"g":"ล","pic":"monkey","a":"cn36"},"c37":{"g":"ว","pic":"ring","a":"cn37"},"c38":{"g":"ศ","pic":"pavilion","a":"cn38"},"c39":{"g":"ษ","pic":"hermit","a":"cn39"},"c40":{"g":"ส","pic":"tiger","a":"cn40"},"c41":{"g":"ห","pic":"chest","a":"cn41"},"c42":{"g":"ฬ","pic":"kite","a":"cn42"},"c43":{"g":"อ","pic":"basin","a":"cn43"},"c44":{"g":"ฮ","pic":"owl","a":"cn44"},"v_aa":{"g":"อา","vowel":1,"a":"vn_aa","snd":"vs_aa","trace":"า"},"v_ii":{"g":"อี","vowel":1,"a":"vn_ii","snd":"vs_ii","trace":null},"v_uu":{"g":"อู","vowel":1,"a":"vn_uu","snd":"vs_uu","trace":null},"v_oo":{"g":"โอ","vowel":1,"a":"vn_oo","snd":"vs_oo","trace":"โ"},"v_a":{"g":"อะ","vowel":1,"a":"vn_a","snd":"vs_a","trace":"ะ"},"v_i":{"g":"อิ","vowel":1,"a":"vn_i","snd":"vs_i","trace":null},"v_u":{"g":"อุ","vowel":1,"a":"vn_u","snd":"vs_u","trace":null},"v_ee":{"g":"เอ","vowel":1,"a":"vn_ee","snd":"vs_ee","trace":"เ"},"v_aae":{"g":"แอ","vowel":1,"a":"vn_aae","snd":"vs_aae","trace":"แ"},"v_ai2":{"g":"ไอ","vowel":1,"a":"vn_ai2","snd":"vs_ai2","trace":"ไ"},"v_ai1":{"g":"ใอ","vowel":1,"a":"vn_ai1","snd":"vs_ai1","trace":"ใ"},"v_ao":{"g":"เอา","vowel":1,"a":"vn_ao","snd":"vs_ao","trace":null},"w01":{"g":"กา","pic":"crow","a":"w01","spell":"w01s"},"w02":{"g":"ตา","pic":"eye","a":"w02","spell":"w02s"},"w03":{"g":"ขา","pic":"leg","a":"w03","spell":"w03s"},"w04":{"g":"นา","pic":"ricefield","a":"w04","spell":"w04s"},"w05":{"g":"ปู","pic":"crab","a":"w05","spell":"w05s"},"w06":{"g":"งู","pic":"snake","a":"w06","spell":"w06s"},"w07":{"g":"หู","pic":"ear","a":"w07","spell":"w07s"},"w08":{"g":"ยา","pic":"medicine","a":"w08","spell":"w08s"},"w09":{"g":"มือ","pic":"hand","a":"w09","spell":"w09s"},"w10":{"g":"ผี","pic":"ghost","a":"w10","spell":"w10s"},"w11":{"g":"ชา","pic":"tea","a":"w11","spell":"w11s"},"w12":{"g":"ไฟ","pic":"fire","a":"w12","spell":"w12s"}},"objs":[]},"abc":{"say":{"hello":"hello","map":"map","cats":"cats","locked":"locked","learn":"learn","next":"tapnext","speak":"speak","mic":"mic","yours":"yours","spoke":"spoke","trace":"trace","tracemore":"tracemore","wrong":["wrong1","wrong2","wrong3"],"again":"again","praise":["pr1","pr2","pr3","pr4","pr5","pr6","pr7","pr8"],"win":"win1","win3":"win3","l_listen":"l_listen","l_read":"l_read","e_listen":"e_listen","e_read":"e_read","means":"means"},"items":{"l_a":{"g":"A","lo":"a","pic":"apple","a":"ltr_a","isfor":"for_a","word":"e_apple"},"l_b":{"g":"B","lo":"b","pic":"ball","a":"ltr_b","isfor":"for_b","word":"e_ball"},"l_c":{"g":"C","lo":"c","pic":"cat","a":"ltr_c","isfor":"for_c","word":"e_cat"},"l_d":{"g":"D","lo":"d","pic":"dog","a":"ltr_d","isfor":"for_d","word":"e_dog"},"l_e":{"g":"E","lo":"e","pic":"egg","a":"ltr_e","isfor":"for_e","word":"e_egg"},"l_f":{"g":"F","lo":"f","pic":"fish","a":"ltr_f","isfor":"for_f","word":"e_fish"},"l_g":{"g":"G","lo":"g","pic":"goat","a":"ltr_g","isfor":"for_g","word":"e_goat"},"l_h":{"g":"H","lo":"h","pic":"hat","a":"ltr_h","isfor":"for_h","word":"e_hat"},"l_i":{"g":"I","lo":"i","pic":"ice_cream","a":"ltr_i","isfor":"for_i","word":"e_ice_cream"},"l_j":{"g":"J","lo":"j","pic":"juice","a":"ltr_j","isfor":"for_j","word":"e_juice"},"l_k":{"g":"K","lo":"k","pic":"kite","a":"ltr_k","isfor":"for_k","word":"e_kite"},"l_l":{"g":"L","lo":"l","pic":"lion","a":"ltr_l","isfor":"for_l","word":"e_lion"},"l_m":{"g":"M","lo":"m","pic":"monkey","a":"ltr_m","isfor":"for_m","word":"e_monkey"},"l_n":{"g":"N","lo":"n","pic":"nose","a":"ltr_n","isfor":"for_n","word":"e_nose"},"l_o":{"g":"O","lo":"o","pic":"orange","a":"ltr_o","isfor":"for_o","word":"e_orange"},"l_p":{"g":"P","lo":"p","pic":"pig","a":"ltr_p","isfor":"for_p","word":"e_pig"},"l_q":{"g":"Q","lo":"q","pic":"queen","a":"ltr_q","isfor":"for_q","word":"e_queen"},"l_r":{"g":"R","lo":"r","pic":"rabbit","a":"ltr_r","isfor":"for_r","word":"e_rabbit"},"l_s":{"g":"S","lo":"s","pic":"sun","a":"ltr_s","isfor":"for_s","word":"e_sun"},"l_t":{"g":"T","lo":"t","pic":"tiger","a":"ltr_t","isfor":"for_t","word":"e_tiger"},"l_u":{"g":"U","lo":"u","pic":"umbrella","a":"ltr_u","isfor":"for_u","word":"e_umbrella"},"l_v":{"g":"V","lo":"v","pic":"van","a":"ltr_v","isfor":"for_v","word":"e_van"},"l_w":{"g":"W","lo":"w","pic":"water","a":"ltr_w","isfor":"for_w","word":"e_water"},"l_x":{"g":"X","lo":"x","pic":"xylophone","a":"ltr_x","isfor":"for_x","word":"e_xylophone"},"l_y":{"g":"Y","lo":"y","pic":"yoyo","a":"ltr_y","isfor":"for_y","word":"e_yo_yo"},"l_z":{"g":"Z","lo":"z","pic":"zebra","a":"ltr_z","isfor":"for_z","word":"e_zebra"},"e_cat":{"g":"cat","pic":"cat","a":"e_cat","th":"th_cat"},"e_dog":{"g":"dog","pic":"dog","a":"e_dog","th":"th_dog"},"e_bird":{"g":"bird","pic":"bird","a":"e_bird","th":"th_bird"},"e_fish":{"g":"fish","pic":"fish","a":"e_fish","th":"th_fish"},"e_apple":{"g":"apple","pic":"apple","a":"e_apple","th":"th_apple"},"e_banana":{"g":"banana","pic":"banana","a":"e_banana","th":"th_banana"},"e_egg":{"g":"egg","pic":"egg","a":"e_egg","th":"th_egg"},"e_milk":{"g":"milk","pic":"milk","a":"e_milk","th":"th_milk"},"e_eyes":{"g":"eyes","pic":"eyes","a":"e_eyes","th":"th_eyes"},"e_nose":{"g":"nose","pic":"nose","a":"e_nose","th":"th_nose"},"e_mouth":{"g":"mouth","pic":"mouth","a":"e_mouth","th":"th_mouth"},"e_hands":{"g":"hands","pic":"hands","a":"e_hands","th":"th_hands"},"e_ball":{"g":"ball","pic":"ball","a":"e_ball","th":"th_ball"},"e_car":{"g":"car","pic":"car","a":"e_car","th":"th_car"},"e_book":{"g":"book","pic":"book","a":"e_book","th":"th_book"},"e_hat":{"g":"hat","pic":"hat","a":"e_hat","th":"th_hat"},"e_red":{"g":"red","pic":"red","a":"e_red","th":"th_red"},"e_blue":{"g":"blue","pic":"color_blue","a":"e_blue","th":"th_blue"},"e_yellow":{"g":"yellow","pic":"yellow","a":"e_yellow","th":"th_yellow"},"e_green":{"g":"green","pic":"green","a":"e_green","th":"th_green"}},"objs":[]}};
+/* ---- primary-arena/10-engine.js ---- */
+/* ===== Engine: ตัววาด 3D + แสงเรือง (bloom) + โทนสีภาพยนตร์ + มุมมืด + ภาพสั่นตอนโดนตี =====
+   วาดฉากลงเป้า HDR แล้วผ่านชุดเชดเดอร์: ตัดส่วนสว่าง › เบลอแบบลดขนาดหลายชั้น › รวมกลับ › ACES › sRGB
+   ความละเอียดภาพปรับเองตามความเร็วเครื่อง (dynamic resolution): เครื่องแรงวาดละเอียดกว่าจอ (คมขึ้น) เครื่องช้าลดทีละขั้นให้ลื่น
+   ผู้เล่นเลือกเองได้: อัตโนมัติ / คมสุด / สูง / ประหยัด (เก็บในเครื่อง) · มีเชดเดอร์เพิ่มความคมแบบไม่เกิดขอบขาว */
+const Engine = (() => {
+  const E = {};
+  let renderer, W = 1, H = 1, dpr = 1, rtScene, bloomRTs = [], fsGeo, fsCam, fsScene, fsMesh;
+  let matBright, matDown, matUp, matComp;
+  const clock = { t: 0, dt: 0, last: performance.now(), scale: 1, hitstop: 0 };
+  E.clock = clock;
+  E.quality = 2; // 2 = สูง 1 = กลาง 0 = ประหยัด
+  E.fx = { bloom: 0.3, threshold: 1.55, exposure: 1.04, vignette: 0.16, aberr: 0, flash: 0, flashColor: new THREE.Color(1, 1, 1), sat: 1.1, sharp: 0.3 };
+  E.GFX = { auto: 'อัตโนมัติ', ultra: 'คมสุด', high: 'สูง', low: 'ประหยัด' };
+  let dprTarget = 1, dprWant = 1, dprMin = 0.7, slowStreak = 0, fastStreak = 0, downs = 0;
+  E.loops = new Set();
+  let scene = null, camera = null, fpsAcc = 0, fpsN = 0, fpsT = 0, autoQ = true, fpsSkip = 2;
+
+  const vsFull = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+
+  function fsMat(frag, uniforms) {
+    return new THREE.ShaderMaterial({ vertexShader: vsFull, fragmentShader: frag, uniforms, depthTest: false, depthWrite: false });
+  }
+
+  function makeTargets() {
+    rtScene && rtScene.dispose(); bloomRTs.forEach(r => r.dispose()); bloomRTs = [];
+    const w = Math.max(1, Math.floor(W * dpr)), h = Math.max(1, Math.floor(H * dpr));
+    rtScene = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: E.quality >= 1 ? 4 : 0, depthBuffer: true });
+    rtScene.texture.colorSpace = THREE.LinearSRGBColorSpace;
+    const levels = E.quality >= 1 ? 5 : 4;
+    let bw = Math.max(1, w >> 1), bh = Math.max(1, h >> 1);
+    for (let i = 0; i < levels; i++) {
+      bloomRTs.push(new THREE.WebGLRenderTarget(bw, bh, { type: THREE.HalfFloatType, depthBuffer: false }));
+      bw = Math.max(1, bw >> 1); bh = Math.max(1, bh >> 1);
+    }
+  }
+
+  E.init = function (canvas) {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', alpha: false });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.setClearColor(0xbfe0f7, 1);
+    const mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && innerWidth < 1100);
+    E.mobile = mobile;
+    E.quality = mobile ? 1 : 2;
+    E.renderer = renderer;
+    let g = 'low'; try { g = localStorage.getItem('kkhero_gfx') || 'low'; } catch (e) { }
+    const q = new URLSearchParams(location.search).get('q');
+    if (q !== null) g = ['low', 'high', 'ultra'][Math.max(0, Math.min(2, +q))];
+    applyGfx(E.GFX[g] ? g : 'low');
+    fsGeo = new THREE.BufferGeometry();
+    fsGeo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+    fsGeo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+    fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    fsScene = new THREE.Scene();
+    fsMesh = new THREE.Mesh(fsGeo, null); fsMesh.frustumCulled = false; fsScene.add(fsMesh);
+    matBright = fsMat(`uniform sampler2D tSrc; uniform float uTh; varying vec2 vUv;
+      void main(){ vec3 c = texture2D(tSrc, vUv).rgb; float l = max(c.r, max(c.g, c.b));
+        float k = smoothstep(uTh, uTh + 0.6, l); gl_FragColor = vec4(min(c * k, vec3(24.0)), 1.0); }`, { tSrc: { value: null }, uTh: { value: 0.8 } });
+    /* เบลอแบบ dual-kawase: ลดขนาดทีละครึ่งแล้วขยายกลับ ได้แสงฟุ้งกว้างแต่เบาเครื่อง */
+    matDown = fsMat(`uniform sampler2D tSrc; uniform vec2 uTexel; varying vec2 vUv;
+      void main(){ vec2 o = uTexel; vec3 s = texture2D(tSrc, vUv).rgb * 4.0;
+        s += texture2D(tSrc, vUv + vec2(-o.x, -o.y)).rgb; s += texture2D(tSrc, vUv + vec2(o.x, -o.y)).rgb;
+        s += texture2D(tSrc, vUv + vec2(-o.x, o.y)).rgb; s += texture2D(tSrc, vUv + vec2(o.x, o.y)).rgb;
+        gl_FragColor = vec4(s / 8.0, 1.0); }`, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() } });
+    matUp = fsMat(`uniform sampler2D tSrc; uniform sampler2D tBase; uniform vec2 uTexel; uniform float uMix; varying vec2 vUv;
+      void main(){ vec2 o = uTexel; vec3 s = vec3(0.0);
+        s += texture2D(tSrc, vUv + vec2(-o.x * 2.0, 0.0)).rgb; s += texture2D(tSrc, vUv + vec2(o.x * 2.0, 0.0)).rgb;
+        s += texture2D(tSrc, vUv + vec2(0.0, -o.y * 2.0)).rgb; s += texture2D(tSrc, vUv + vec2(0.0, o.y * 2.0)).rgb;
+        s += texture2D(tSrc, vUv + vec2(-o.x, o.y)).rgb * 2.0; s += texture2D(tSrc, vUv + vec2(o.x, o.y)).rgb * 2.0;
+        s += texture2D(tSrc, vUv + vec2(-o.x, -o.y)).rgb * 2.0; s += texture2D(tSrc, vUv + vec2(o.x, -o.y)).rgb * 2.0;
+        gl_FragColor = vec4(s / 12.0 + texture2D(tBase, vUv).rgb * uMix, 1.0); }`,
+      { tSrc: { value: null }, tBase: { value: null }, uTexel: { value: new THREE.Vector2() }, uMix: { value: 1 } });
+    matComp = fsMat(`uniform sampler2D tScene; uniform sampler2D tBloom; uniform float uBloom, uExp, uVig, uAb, uFlash, uSat, uTime, uSharp;
+      uniform vec3 uFlashC; uniform vec2 uRes, uTexel; varying vec2 vUv;
+      vec3 aces(vec3 x){ const float a=2.51, b=0.03, c=2.43, d=0.59, e=0.14; return clamp((x*(a*x+b))/(x*(c*x+d)+e), 0.0, 1.0); }
+      vec3 toSRGB(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1.0/2.4)) - 0.055, step(0.0031308, c)); }
+      vec3 tm(vec3 c, vec3 b){ return aces((c + b) * uExp); }
+      void main(){
+        vec2 d = vUv - 0.5; vec3 col;
+        if (uAb > 0.0005) { vec2 off = d * uAb; col = vec3(texture2D(tScene, vUv + off).r, texture2D(tScene, vUv).g, texture2D(tScene, vUv - off).b); }
+        else col = texture2D(tScene, vUv).rgb;
+        vec3 bl = texture2D(tBloom, vUv).rgb * uBloom;
+        col = tm(col, bl);
+        if (uSharp > 0.001) { /* เพิ่มความคมแบบจำกัดในช่วงสีรอบข้าง (ไม่เกิดขอบขาว/ดำ) */
+          vec3 n1 = tm(texture2D(tScene, vUv + vec2(uTexel.x, 0.0)).rgb, bl), n2 = tm(texture2D(tScene, vUv - vec2(uTexel.x, 0.0)).rgb, bl);
+          vec3 n3 = tm(texture2D(tScene, vUv + vec2(0.0, uTexel.y)).rgb, bl), n4 = tm(texture2D(tScene, vUv - vec2(0.0, uTexel.y)).rgb, bl);
+          vec3 mn = min(col, min(min(n1, n2), min(n3, n4))), mx = max(col, max(max(n1, n2), max(n3, n4)));
+          col = clamp(col + (col * 4.0 - n1 - n2 - n3 - n4) * uSharp, mn, mx);
+        }
+        float l = dot(col, vec3(0.2126, 0.7152, 0.0722)); col = mix(vec3(l), col, uSat);
+        float v = smoothstep(0.95, 0.25, length(d * vec2(uRes.x / uRes.y, 1.0)) * 1.05); col *= mix(1.0 - uVig, 1.0, v);
+        col = mix(col, uFlashC, uFlash);
+        gl_FragColor = vec4(toSRGB(clamp(col, 0.0, 1.0)), 1.0);
+      }`, {
+      tScene: { value: null }, tBloom: { value: null }, uBloom: { value: 1 }, uExp: { value: 1 }, uVig: { value: 0.4 }, uAb: { value: 0 },
+      uFlash: { value: 0 }, uFlashC: { value: new THREE.Color() }, uSat: { value: 1 }, uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) },
+      uSharp: { value: 0 }, uTexel: { value: new THREE.Vector2(1, 1) }
+    });
+    E.resize();
+    addEventListener('resize', E.resize);
+    renderer.setAnimationLoop(frame);
+  };
+
+  E.setQuality = function (q) {
+    E.quality = q;
+    renderer.shadowMap.enabled = q >= 1;
+    E.resize();
+    E.onQuality && E.onQuality(q);
+  };
+  /* ตั้งค่าภาพตามโหมด: ความละเอียดเป้าหมาย (เท่าของพิกเซลจอ) คุณภาพเงา/แสง และภาพผิวตัวละครชุดละเอียดสูง */
+  function applyGfx(g) {
+    E.gfx = g;
+    const sys = devicePixelRatio || 1, mem = navigator.deviceMemory || 4;
+    autoQ = g === 'auto'; slowStreak = fastStreak = downs = 0;
+    if (g === 'ultra') { E.quality = 2; dprTarget = Math.max(1.5, Math.min(sys, 2)); E.hd = true; }
+    else if (g === 'high') { E.quality = 2; dprTarget = Math.min(sys, E.mobile ? 1.5 : 1.6); E.hd = !E.mobile || mem >= 6; }
+    else if (g === 'low') { E.quality = 0; dprTarget = Math.min(sys, 0.85); E.hd = false; }
+    else { E.quality = E.mobile ? 1 : 2; dprTarget = E.mobile ? Math.min(sys, 1.75) : Math.max(1.25, Math.min(sys, 2)); E.hd = !E.mobile || mem >= 8; }
+    dprWant = dprTarget; dprMin = Math.min(dprTarget, 0.7);
+    renderer.shadowMap.enabled = E.quality >= 1;
+    E.fx.sharp = E.quality >= 2 ? 0.3 : E.quality === 1 ? 0.22 : 0;
+  }
+  E.setGfx = function (g) {
+    try { localStorage.setItem('kkhero_gfx', g); } catch (e) { }
+    const hd0 = E.hd; applyGfx(g); E.resize(); E.onQuality && E.onQuality(E.quality);
+    return hd0 !== E.hd; // true = ต้องเปิดเกมใหม่เพื่อเปลี่ยนชุดภาพผิวตัวละคร
+  };
+  E.pixelRatio = () => dpr;
+  E.aniso = () => Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1);
+
+  E.resize = function () {
+    const el = renderer.domElement;
+    W = el.clientWidth || innerWidth; H = el.clientHeight || innerHeight;
+    /* จำกัดจำนวนพิกเซลรวม (จอใหญ่มาก ๆ ไม่ให้เกิน ~5 ล้านพิกเซล) */
+    dpr = Math.min(dprWant, Math.sqrt(5.2e6 / Math.max(1, W * H)));
+    renderer.setPixelRatio(1);
+    renderer.setSize(Math.floor(W * dpr), Math.floor(H * dpr), false);
+    makeTargets();
+    if (camera) { camera.aspect = W / H; camera.updateProjectionMatrix(); }
+    matComp.uniforms.uRes.value.set(W, H);
+    matComp.uniforms.uTexel.value.set(1 / Math.max(1, Math.floor(W * dpr)), 1 / Math.max(1, Math.floor(H * dpr)));
+    E.W = W; E.H = H;
+  };
+
+  E.use = function (sc, cam) { if (sc !== scene) { fpsSkip = 2; fpsAcc = fpsN = fpsT = 0; } scene = sc; camera = cam; if (cam) { cam.aspect = W / H; cam.updateProjectionMatrix(); } };
+  E.scene = () => scene;
+  E.camera = () => camera;
+
+  function pass(mat, target) { fsMesh.material = mat; renderer.setRenderTarget(target); renderer.render(fsScene, fsCam); }
+
+  function render() {
+    if (!scene || !camera) { renderer.setRenderTarget(null); renderer.clear(); return; }
+    renderer.setRenderTarget(rtScene); renderer.clear(); renderer.render(scene, camera);
+    const fx = E.fx;
+    let bloomTex = null;
+    if (fx.bloom > 0.01) {
+      matBright.uniforms.tSrc.value = rtScene.texture; matBright.uniforms.uTh.value = fx.threshold;
+      pass(matBright, bloomRTs[0]);
+      for (let i = 1; i < bloomRTs.length; i++) {
+        matDown.uniforms.tSrc.value = bloomRTs[i - 1].texture;
+        matDown.uniforms.uTexel.value.set(1 / bloomRTs[i - 1].width, 1 / bloomRTs[i - 1].height);
+        pass(matDown, bloomRTs[i]);
+      }
+      /* ขยายกลับ: ผสมชั้นเล็กเข้าชั้นใหญ่ทีละขั้น (เขียนทับเป้าชั้นใหญ่ ใช้ชั้นเดิมเป็นฐาน) */
+      for (let i = bloomRTs.length - 1; i > 0; i--) {
+        matUp.uniforms.tSrc.value = bloomRTs[i].texture;
+        matUp.uniforms.tBase.value = bloomRTs[i - 1].texture;
+        matUp.uniforms.uTexel.value.set(1 / bloomRTs[i].width, 1 / bloomRTs[i].height);
+        matUp.uniforms.uMix.value = 1;
+        // เขียนลงเป้าชั่วคราวไม่ได้เพราะอ่านเป้าเดียวกัน › ใช้ swap กับ rtScene ไม่ได้ จึงผสมแบบบวกลงชั้นเล็กกว่าถัดไป
+        pass(matUp, upTarget(i - 1));
+        swapUp(i - 1);
+      }
+      bloomTex = bloomRTs[0].texture;
+    }
+    const u = matComp.uniforms;
+    u.tScene.value = rtScene.texture; u.tBloom.value = bloomTex || blackTex(); u.uBloom.value = bloomTex ? fx.bloom : 0;
+    u.uExp.value = fx.exposure; u.uVig.value = fx.vignette; u.uAb.value = fx.aberr; u.uFlash.value = fx.flash;
+    u.uFlashC.value.copy(fx.flashColor); u.uSat.value = fx.sat; u.uTime.value = clock.t; u.uSharp.value = fx.sharp || 0;
+    pass(matComp, null);
+  }
+  /* เป้าสำรองสำหรับขั้นขยาย (ขนาดเท่าชั้นนั้น) แล้วสลับเข้าแทน */
+  const upRTs = [];
+  function upTarget(i) {
+    const b = bloomRTs[i];
+    if (!upRTs[i] || upRTs[i].width !== b.width || upRTs[i].height !== b.height) {
+      upRTs[i] && upRTs[i].dispose();
+      upRTs[i] = new THREE.WebGLRenderTarget(b.width, b.height, { type: THREE.HalfFloatType, depthBuffer: false });
+    }
+    return upRTs[i];
+  }
+  function swapUp(i) { const t = bloomRTs[i]; bloomRTs[i] = upRTs[i]; upRTs[i] = t; }
+  let _black = null;
+  function blackTex() { if (!_black) { _black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); _black.needsUpdate = true; } return _black; }
+
+  E.paused = false; // หยุดทั้งเกมชั่วคราว (เช่น มือถือหมุนเป็นแนวตั้ง) ไม่เดินเวลาและไม่วาดภาพ
+  function frame() {
+    const now = performance.now();
+    if (E.paused) { clock.last = now; return; }
+    let raw = Math.min(0.05, (now - clock.last) / 1000); clock.last = now;
+    if (clock.hitstop > 0) { clock.hitstop -= raw; raw *= 0.06; }
+    clock.raw = raw;
+    clock.dt = raw * clock.scale;
+    clock.t += clock.dt;
+    E.fx.flash = Math.max(0, E.fx.flash - raw * 3.2);
+    E.fx.aberr = Math.max(0, E.fx.aberr - raw * 0.03);
+    E.loops.forEach(fn => { try { fn(clock.dt, raw); } catch (e) { console.error(e); } });
+    render();
+    /* ความละเอียดอัตโนมัติ: วัดทุก 2 วินาที ช้า › ลดความละเอียดทีละ 15% (สุดแล้วจึงลดเงา/แสง) เร็วต่อเนื่อง › เพิ่มกลับทีละ 10% */
+    if (autoQ && !document.hidden) {
+      fpsAcc += raw; fpsN++; fpsT += raw;
+      if (fpsT > 2) {
+        const fps = fpsN / fpsAcc;
+        if (fpsSkip > 0) { fpsSkip--; } /* ช่วงแรกของฉากใหม่มีการคอมไพล์เชดเดอร์ ไม่นับ */
+        else if (fps < 45) {
+          slowStreak++; fastStreak = 0;
+          if (slowStreak >= 2) {
+            if (dprWant > dprMin + 0.01) { dprWant = Math.max(dprMin, dprWant * 0.85); downs++; E.resize(); }
+            else if (E.quality > 0) { E.setQuality(E.quality - 1); }
+            slowStreak = 0;
+          }
+        } else if (fps > 56) {
+          fastStreak++; slowStreak = 0;
+          if (fastStreak >= 3 && dprWant < dprTarget - 0.01 && downs < 4) { dprWant = Math.min(dprTarget, dprWant * 1.1); E.resize(); fastStreak = 0; }
+        } else { slowStreak = 0; fastStreak = 0; }
+        E.fps = Math.round(fps);
+        fpsAcc = 0; fpsN = 0; fpsT = 0;
+      }
+    }
+  }
+
+  E.hitstop = (s) => { clock.hitstop = Math.max(clock.hitstop, s); };
+  E.flash = (hex, a) => { E.fx.flashColor.set(hex); E.fx.flash = Math.max(E.fx.flash, a); };
+  E.kick = (a) => { E.fx.aberr = Math.max(E.fx.aberr, a); };
+  E.slowmo = (s) => { clock.scale = s; };
+  E.snapshot = () => renderer.domElement.toDataURL('image/png');
+  return E;
+})();
+
+/* ---- primary-arena/15-sfx.js ---- */
+/* ===== Sfx: เสียงประกอบสมจริง (6 ธ.ค. 69)
+   - เสียงจริงจากไฟล์ assets/sfx/*.mp3 (Mixkit + CC0 ดู assets/sfx/README.txt) ผสมเสียงสังเคราะห์เป็นชั้นเนื้อเสียง (แรงกระแทกต่ำ ๆ)
+   - เสียงมีตำแหน่ง: ดังซ้าย/ขวาตามทิศที่เกิดเมื่อเทียบกับกล้อง ไกลแล้วเบาและทุ้มลง + เสียงก้องสนามกลางแจ้ง (convolver สร้างเอง)
+   - สุ่มระดับเสียงและความดังทุกครั้ง ไม่ให้ซ้ำแบบเครื่องจักร · จำกัดจำนวนเสียงพร้อมกัน · บรรยากาศป่าวนต่อเนื่อง
+   - ไฟล์ยังโหลดไม่เสร็จ: ใช้เสียงสังเคราะห์แทน เกมไม่ต้องรอ ===== */
+const Sfx = (() => {
+  const S = {};
+  S.base = 'assets/sfx/';
+  let ctx = null, out = null, bus = null, revIn = null, noiseBuf = null, muted = false, voices = 0;
+  try { muted = localStorage.getItem('kkhero_mute') === '1'; } catch (e) { }
+  const bufs = {};
+  const IDS = ['v3', 'v2', 'v1', 'vfight', 'vhunt', 'swish1', 'swish2', 'swish3', 'swish4', 'heavyswing', 'swoosh', 'slash1', 'slash2', 'pierce', 'clash1', 'clash2', 'clash3', 'ring', 'shieldhit',
+    'thunk1', 'thunk2', 'spell1', 'spell2', 'zap', 'shatter', 'thunder', 'boom1', 'boom2', 'stomp', 'rock1', 'rock2', 'rock3', 'rock4', 'fire1', 'fire2', 'fire3',
+    'incoming', 'slime1', 'slime2', 'gem1', 'gem2', 'coins', 'howl', 'bark1', 'bark2', 'growl1', 'growl2', 'growl3', 'growl4', 'roar1', 'roar2', 'roar3',
+    'roar4', 'roar5', 'roar6', 'mgrowl1', 'mgrowl2', 'breath', 'hurt1', 'hurt2', 'hurt3', 'die'];
+  S.muted = () => muted;
+  S.debug = () => ({ state: ctx && ctx.state, loaded: Object.keys(bufs).length, of: IDS.length, voices, amb: !!ambSrc, ambLoaded: !!ambBuf });
+  S.level = () => { if (!S.meter) return 0; const a = new Float32Array(S.meter.fftSize); S.meter.getFloatTimeDomainData(a); let m = 0; for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i])); return m; };
+  S.ready = () => Object.keys(bufs).length;
+
+  /* เสียงก้อง: ลานหินกลางแจ้ง (สั้น สะท้อนเบา ไม่ก้องแบบห้องปิด) */
+  function makeIR(dur, decay) {
+    const sr = ctx.sampleRate, n = Math.floor(sr * dur), b = ctx.createBuffer(2, n, sr);
+    for (let c = 0; c < 2; c++) {
+      const d = b.getChannelData(c); let lp = 0;
+      for (let i = 0; i < n; i++) {
+        const t = i / n, w = Math.random() * 2 - 1;
+        lp += (w - lp) * (0.12 + 0.5 * (1 - t)); // ยิ่งท้ายยิ่งทุ้ม
+        d[i] = (i < sr * 0.012 ? 0 : lp) * Math.pow(1 - t, decay);
+      }
+    }
+    return b;
+  }
+  function decode(ab) { return new Promise((ok, bad) => { const p = ctx.decodeAudioData(ab, ok, bad); if (p && p.then) p.then(ok, bad); }); }
+  function loadAll() {
+    let i = 0;
+    const next = () => {
+      if (i >= IDS.length) return;
+      const id = IDS[i++];
+      fetch(S.base + id + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(decode).then(b => { bufs[id] = b; }).catch(() => { }).then(next);
+    };
+    for (let k = 0; k < 4; k++) next(); // โหลดขนาน 4 ไฟล์
+  }
+  function init() {
+    if (ctx) return true;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    try { ctx = new AC(); } catch (e) { return false; }
+    out = ctx.createGain(); out.gain.value = muted ? 0 : 1;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.2;
+    bus = ctx.createGain(); bus.gain.value = 0.8;
+    bus.connect(comp); comp.connect(out); out.connect(ctx.destination);
+    S.meter = ctx.createAnalyser(); S.meter.fftSize = 2048; out.connect(S.meter); // ใช้ตรวจว่ามีเสียงออกจริง (ทดสอบ)
+    const rev = ctx.createConvolver(); rev.buffer = makeIR(1.5, 3.2);
+    revIn = ctx.createGain(); revIn.gain.value = 1; revIn.connect(rev); const rg = ctx.createGain(); rg.gain.value = 0.32; rev.connect(rg); rg.connect(comp);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    loadAll();
+    if (ambWant) ambStart();
+    return true;
+  }
+  const wake = () => { if (init() && ctx.state === 'suspended') ctx.resume(); };
+  addEventListener('pointerdown', wake, { capture: true });
+  addEventListener('keydown', wake, { capture: true });
+  S.mute = (m) => {
+    muted = m; try { localStorage.setItem('kkhero_mute', m ? '1' : '0'); } catch (e) { }
+    if (out) out.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.05);
+  };
+
+  /* ---------- ตำแหน่งเสียงเทียบกับกล้อง ---------- */
+  const camP = { x: 0, y: 0, z: 0 }, camR = { x: 1, y: 0, z: 0 };
+  function space(at) {
+    if (!at || typeof Engine === 'undefined' || !Engine.camera || !Engine.camera()) return { g: 1, pan: 0, lp: 22000, send: 0.18 };
+    const cam = Engine.camera(); const e = cam.matrixWorld.elements;
+    camP.x = e[12]; camP.y = e[13]; camP.z = e[14]; camR.x = e[0]; camR.y = e[1]; camR.z = e[2];
+    const dx = at.x - camP.x, dy = (at.y || 0) - camP.y, dz = at.z - camP.z, d = Math.hypot(dx, dy, dz) || 1;
+    const ref = 9; // ระยะกล้องถึงตัวผู้เล่น: ดังเต็มที่
+    const g = Math.max(0.06, Math.min(1, ref / Math.max(ref, d)));
+    const pan = Math.max(-1, Math.min(1, (dx * camR.x + dy * camR.y + dz * camR.z) / d)) * 0.8;
+    return { g, pan, lp: Math.max(1400, 22000 * Math.pow(g, 1.6)), send: 0.16 + (1 - g) * 0.45 };
+  }
+  /* ปลายทางของเสียงหนึ่งเสียง: gain › (lowpass) › pan › bus + ส่งเข้าเสียงก้อง */
+  function chain(vol, sp, o, t, life) {
+    const g = ctx.createGain(); g.gain.value = vol;
+    let node = g;
+    const lpF = Math.min(sp.lp, o.lp || 22000);
+    if (lpF < 20000) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lpF; f.Q.value = 0.5; node.connect(f); node = f; }
+    if (o.hp) { const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = o.hp; node.connect(f); node = f; }
+    let p = node;
+    if (ctx.createStereoPanner && sp.pan) { p = ctx.createStereoPanner(); p.pan.value = sp.pan; node.connect(p); }
+    p.connect(bus);
+    const s = ctx.createGain(); s.gain.value = (o.wet != null ? o.wet : sp.send); p.connect(s); s.connect(revIn);
+    voices++; setTimeout(() => { voices--; }, (t - ctx.currentTime + life) * 1000 + 50);
+    return g;
+  }
+  const last = {};
+  const pickId = (ids) => {
+    if (typeof ids === 'string') return ids;
+    const ok = ids.filter(i => bufs[i]); if (!ok.length) return null;
+    const key = ids.join(); let i = Math.floor(Math.random() * ok.length);
+    if (ok.length > 1 && ok[i] === last[key]) i = (i + 1) % ok.length;
+    return (last[key] = ok[i]);
+  };
+  /* เล่นไฟล์เสียง: คืน false ถ้ายังไม่มีไฟล์ (ให้ผู้เรียกใช้เสียงสังเคราะห์แทน) */
+  function smp(ids, o) {
+    o = o || {};
+    const id = pickId(ids), b = id && bufs[id]; if (!b) return false;
+    if (voices > 28 && !o.must) return true;
+    const sp = o.sp || space(o.at);
+    const t = ctx.currentTime + (o.delay || 0);
+    const src = ctx.createBufferSource(); src.buffer = b;
+    const vary = o.vary != null ? o.vary : 0.07;
+    src.playbackRate.value = (o.rate || 1) * (1 + (Math.random() * 2 - 1) * vary);
+    const vol = (o.vol != null ? o.vol : 1) * (0.88 + Math.random() * 0.24) * sp.g;
+    const life = Math.min(b.duration, o.dur || 99) / src.playbackRate.value;
+    const g = chain(vol, sp, o, t, life);
+    if (o.dur) { g.gain.setValueAtTime(vol, t + Math.max(0, life - 0.12)); g.gain.linearRampToValueAtTime(0.0001, t + life); }
+    src.connect(g); src.start(t, o.off || 0, o.dur ? o.dur : undefined);
+    return true;
+  }
+  /* เสียงสังเคราะห์ (ชั้นเนื้อเสียง/สำรอง) */
+  function env(g, t, a, peak, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); }
+  function tone(type, f0, f1, dur, vol, o) {
+    o = o || {}; const sp = o.sp || space(o.at);
+    const t = ctx.currentTime + (o.delay || 0); const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(f0, t); if (f1) osc.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    env(g, t, o.a || 0.005, vol * sp.g, dur); osc.connect(g); g.connect(chain(1, sp, o, t, dur + 0.1)); osc.start(t); osc.stop(t + dur + 0.05);
+  }
+  function noise(dur, vol, fType, f0, f1, o) {
+    o = o || {}; const sp = o.sp || space(o.at);
+    const t = ctx.currentTime + (o.delay || 0); const s = ctx.createBufferSource(); s.buffer = noiseBuf;
+    const fl = ctx.createBiquadFilter(); fl.type = fType || 'bandpass'; fl.frequency.setValueAtTime(f0 || 2000, t); if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t + dur); fl.Q.value = o.q || 0.9;
+    const g = ctx.createGain(); env(g, t, o.a || 0.004, vol * sp.g, dur); s.connect(fl); fl.connect(g); g.connect(chain(1, sp, o, t, dur + 0.1));
+    s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+  }
+  /* แรงกระแทกต่ำ ๆ (เนื้อเสียงหนัก) */
+  const thump = (vol, o, f0) => tone('sine', f0 || 110, 38, 0.22, vol, o);
+  /* สายธนูดีด: Karplus-Strong (สายสั่นจริงทางฟิสิกส์ ไม่ใช่เสียงบี๊บ) */
+  let bowBuf = null;
+  function bowString() {
+    if (!bowBuf) {
+      const sr = ctx.sampleRate, n = Math.floor(sr * 0.32), P = Math.floor(sr / 128); bowBuf = ctx.createBuffer(1, n, sr);
+      const d = bowBuf.getChannelData(0), ring = new Float32Array(P); for (let i = 0; i < P; i++) ring[i] = Math.random() * 2 - 1;
+      for (let i = 0; i < n; i++) { const j = i % P, nx = (j + 1) % P; const v = ring[j]; ring[j] = (ring[j] + ring[nx]) * 0.496; d[i] = v * (1 - i / n); }
+    }
+    return bowBuf;
+  }
+
+  /* ---------- เสียงมอนสเตอร์แต่ละตัว: [ไฟล์], อัตราเร็ว (ต่ำ = ทุ้มใหญ่), ความดัง ---------- */
+  const MV = {
+    wolf: { growl: [['growl1', 'growl4'], 1.05, 0.7], roar: [['howl'], 0.92, 0.95], bite: [['bark1', 'bark2'], 0.82, 0.85], hurt: [['hurt2', 'hurt1'], 1.05, 0.7], die: [['die'], 1.35, 0.9] },
+    bull: { growl: [['breath', 'growl2'], 0.7, 0.8], roar: [['roar2', 'roar1'], 0.95, 1], bite: [['growl2'], 0.75, 0.7], hurt: [['hurt1'], 0.78, 0.8], die: [['die'], 1.0, 1] },
+    mush: { growl: [['growl3', 'growl4'], 0.82, 0.7], roar: [['roar6', 'roar5'], 0.8, 1], bite: [['growl3'], 0.9, 0.6], hurt: [['hurt3'], 0.85, 0.8], die: [['die'], 0.9, 1] },
+    ogre: { growl: [['growl1', 'growl2'], 0.68, 0.85], roar: [['roar3', 'roar5'], 0.72, 1], bite: [['growl2'], 0.7, 0.75], hurt: [['hurt1', 'hurt3'], 0.68, 0.85], die: [['die'], 0.75, 1] },
+    dragon: { growl: [['mgrowl1', 'mgrowl2'], 0.72, 0.85], roar: [['roar4', 'roar2', 'roar5'], 0.66, 1], bite: [['roar4'], 0.85, 0.8], hurt: [['hurt3'], 0.62, 0.9], die: [['die', 'roar2'], 0.6, 1] },
+    // บอสเพิ่ม 7 ธ.ค. 69: ใช้เสียงชุดเดิม ปรับระดับเสียงตามขนาดและชนิดตัว (หุ่นยนต์ใช้เสียงไฟฟ้า/โลหะ)
+    spider: { growl: [['slime1', 'growl3'], 1.5, 0.6], roar: [['roar6', 'growl4'], 1.45, 0.85], bite: [['slime2'], 1.3, 0.7], hurt: [['hurt3'], 1.5, 0.7], die: [['die'], 1.5, 0.8] },
+    raptor: { growl: [['growl1', 'growl4'], 1.35, 0.7], roar: [['roar4', 'roar2'], 1.4, 0.95], bite: [['bark1', 'bark2'], 1.1, 0.8], hurt: [['hurt2'], 1.3, 0.7], die: [['die'], 1.4, 0.9] },
+    snake: { growl: [['breath'], 1.7, 0.75], roar: [['breath', 'roar6'], 1.35, 0.85], bite: [['slime2'], 1.2, 0.7], hurt: [['hurt3'], 1.4, 0.7], die: [['die'], 1.3, 0.8] },
+    orc: { growl: [['growl1', 'growl2'], 0.85, 0.85], roar: [['roar3', 'roar5'], 0.88, 1], bite: [['growl2'], 0.85, 0.75], hurt: [['hurt1', 'hurt3'], 0.85, 0.85], die: [['die'], 0.9, 1] },
+    stego: { growl: [['breath', 'growl2'], 0.62, 0.85], roar: [['roar2', 'roar1'], 0.74, 1], bite: [['growl2'], 0.66, 0.7], hurt: [['hurt1'], 0.66, 0.8], die: [['die'], 0.8, 1] },
+    skel: { growl: [['mgrowl1', 'mgrowl2'], 1.25, 0.6], roar: [['roar5'], 1.15, 0.85], bite: [['growl3'], 1.3, 0.6], hurt: [['hurt3'], 1.25, 0.7], die: [['die'], 1.2, 0.9] },
+    trice: { growl: [['breath', 'growl2'], 0.56, 0.9], roar: [['roar1', 'roar2'], 0.7, 1], bite: [['growl2'], 0.6, 0.75], hurt: [['hurt1'], 0.6, 0.85], die: [['die'], 0.7, 1] },
+    leela: { growl: [['zap'], 0.7, 0.45], roar: [['zap', 'spell2'], 0.55, 0.8], bite: [['zap'], 0.9, 0.5], hurt: [['ring'], 0.75, 0.5], die: [['thunder'], 1.2, 0.8] },
+    titan: { growl: [['zap'], 0.5, 0.5], roar: [['zap', 'spell2'], 0.42, 0.9], bite: [['zap'], 0.7, 0.55], hurt: [['ring'], 0.55, 0.55], die: [['thunder'], 0.9, 0.9] },
+    trex: { growl: [['mgrowl1', 'mgrowl2'], 0.6, 0.95], roar: [['roar4', 'roar2', 'roar5'], 0.55, 1], bite: [['roar4'], 0.75, 0.85], hurt: [['hurt3'], 0.55, 0.9], die: [['die', 'roar2'], 0.5, 1] },
+    // บอสเกมประถม 13 ตัว (8 ธ.ค. 69): ใช้ไฟล์เสียงชุดเดิม ปรับระดับเสียงให้เข้ากับตัว ตัวเล็กเสียงแหลม ตัวใหญ่เสียงทุ้ม
+    slime: { growl: [['slime1', 'slime2'], 1.3, 0.65], roar: [['slime2', 'growl3'], 1.1, 0.85], bite: [['slime1'], 1.5, 0.7], hurt: [['slime2'], 1.7, 0.7], die: [['slime1'], 0.8, 0.8] },
+    cactoro: { growl: [['growl3', 'swish2'], 1.5, 0.65], roar: [['roar6'], 1.5, 0.85], bite: [['pierce'], 1.2, 0.7], hurt: [['hurt3'], 1.6, 0.7], die: [['die'], 1.6, 0.8] },
+    bunny: { growl: [['bark2', 'growl4'], 1.7, 0.65], roar: [['bark1', 'howl'], 1.6, 0.85], bite: [['bark1'], 1.8, 0.7], hurt: [['hurt2'], 1.7, 0.7], die: [['die'], 1.7, 0.8] },
+    bee: { growl: [['zap'], 1.6, 0.5], roar: [['zap', 'roar6'], 1.4, 0.7], bite: [['pierce'], 1.5, 0.55], hurt: [['hurt3'], 1.8, 0.55], die: [['die'], 1.7, 0.65] },
+    yeti: { growl: [['breath', 'growl2'], 0.8, 0.75], roar: [['roar1', 'roar3'], 0.9, 0.95], bite: [['growl2'], 0.85, 0.8], hurt: [['hurt1'], 0.85, 0.8], die: [['die'], 0.9, 0.9] },
+    alien: { growl: [['spell1', 'zap'], 1.2, 0.55], roar: [['spell2', 'roar6'], 1.25, 0.75], bite: [['zap'], 1.3, 0.6], hurt: [['ring'], 1.2, 0.6], die: [['die'], 1.4, 0.7] },
+    squidle: { growl: [['slime2', 'breath'], 1.1, 0.65], roar: [['slime1', 'roar6'], 1.0, 0.85], bite: [['slime2'], 1.3, 0.7], hurt: [['hurt3'], 1.4, 0.7], die: [['slime1'], 0.7, 0.8] },
+    glub: { growl: [['slime1', 'growl4'], 1.0, 0.65], roar: [['roar6', 'slime2'], 0.95, 0.85], bite: [['slime2'], 1.1, 0.7], hurt: [['hurt3'], 1.2, 0.7], die: [['die'], 1.2, 0.8] },
+    hywirl: { growl: [['swish3', 'breath'], 1.3, 0.65], roar: [['howl', 'swoosh'], 1.2, 0.85], bite: [['bark2'], 1.3, 0.7], hurt: [['hurt2'], 1.4, 0.7], die: [['die'], 1.4, 0.8] },
+    goleling: { growl: [['rock1', 'rock2'], 0.9, 0.75], roar: [['rock3', 'roar5'], 0.8, 0.95], bite: [['rock4'], 0.9, 0.8], hurt: [['rock2'], 1.1, 0.8], die: [['shatter'], 0.8, 0.9] },
+    ghost: { growl: [['breath'], 1.5, 0.55], roar: [['howl', 'breath'], 1.3, 0.75], bite: [['swoosh'], 1.2, 0.6], hurt: [['hurt3'], 1.5, 0.6], die: [['breath'], 0.7, 0.7] },
+    tribal: { growl: [['growl1', 'growl4'], 1.15, 0.65], roar: [['roar3', 'roar5'], 1.1, 0.85], bite: [['growl2'], 1.1, 0.7], hurt: [['hurt1'], 1.15, 0.7], die: [['die'], 1.1, 0.8] },
+    alpaking: { growl: [['breath', 'mgrowl1'], 0.9, 0.8], roar: [['roar2', 'roar4'], 0.85, 1.0], bite: [['growl2'], 0.9, 0.85], hurt: [['hurt1', 'hurt3'], 0.9, 0.85], die: [['die'], 0.85, 0.95] }
+  };
+  function mvoice(o) {
+    const v = (MV[o.mon] || MV.ogre)[o.kind] || MV.ogre.growl;
+    const sp = space(o.at);
+    const ok = smp(v[0], { sp, rate: v[1], vol: v[2] * (o.vol || 1), vary: 0.05, wet: sp.send + 0.12, must: true });
+    // ตัวใหญ่: ซ้อนเสียงคำรามอีกชั้นต่ำลงหนึ่งช่วง ให้ฟังหนักแน่น
+    if (ok && o.kind === 'roar' && o.mon !== 'wolf') smp(v[0], { sp, rate: v[1] * 0.62, vol: v[2] * 0.55, delay: 0.03, vary: 0.02 });
+    if (ok && o.kind === 'roar' && o.mon === 'wolf') smp(['howl'], { sp, rate: 0.78, vol: 0.5, delay: 0.42 });
+    if (!ok) { tone('sawtooth', 95, 62, o.kind === 'roar' ? 1.0 : 0.45, 0.16, { sp }); noise(o.kind === 'roar' ? 1.0 : 0.45, 0.25, 'bandpass', 520, 260, { sp, q: 2 }); }
+    if (o.kind === 'roar') thump(0.35, { sp }, 70);
+  }
+
+  /* ---------- ตัวเลือกเสียงตามเหตุการณ์ ---------- */
+  S.play = function (name, o) {
+    if (muted || !init()) return;
+    o = o || {};
+    const key = name + (o.kind || o.style || o.mon || '');
+    const now = performance.now(); if (last['t' + key] && now - last['t' + key] < (o.gap || 45)) return; last['t' + key] = now;
+    const at = o.at, sp = space(at), q = o.quiet ? 0.45 : 1;
+    switch (name) {
+      case 'swing': {
+        if (o.style === 'great' || o.heavy) { smp('heavyswing', { sp, rate: o.style === 'great' ? 0.8 : 1.05, vol: 0.75 * q }) || noise(0.3, 0.3 * q, 'bandpass', 500, 1600, { sp }); noise(0.25, 0.08 * q, 'lowpass', 300, 120, { sp }); }
+        else smp(['swish1', 'swish2', 'swish3', 'swish4'], { sp, rate: o.style === 'dual' ? 1.18 : 1, vol: 0.6 * q }) || noise(0.16, 0.25 * q, 'bandpass', 900, 3800, { sp });
+        break;
+      }
+      case 'bow': {
+        const t = ctx.currentTime, src = ctx.createBufferSource(); src.buffer = bowString(); src.playbackRate.value = 0.9 + Math.random() * 0.2;
+        const g = chain(0.5 * sp.g * q, sp, { lp: 3800 }, t, 0.35); src.connect(g); src.start(t);
+        smp(['swish2', 'swish3'], { sp, rate: 1.55, vol: 0.45 * q, delay: 0.015 }) || noise(0.1, 0.15 * q, 'highpass', 3000, 0, { sp });
+        break;
+      }
+      case 'cast': smp(['spell1', 'spell2'], { sp, rate: o.big ? 0.78 : 1.05, vol: 0.55 * q }) || tone('sine', 700, 1500, 0.14, 0.18 * q, { sp }); break;
+      case 'shoot': smp(['spell2'], { sp, vol: 0.5 * q }) || tone('sine', 700, 1500, 0.14, 0.18 * q, { sp }); break;
+      case 'hit': {
+        const big = o.big ? 1 : 0;
+        if (o.style === 'boss') { smp('stomp', { sp, vol: 0.7, rate: 1.35, dur: 0.4 }) || noise(0.15, 0.5, 'lowpass', 1800, 200, { sp }); smp(['thunk1', 'thunk2'], { sp, vol: 0.5, rate: 0.6 }); }
+        else if (o.proj === 'arrow') { smp(['thunk1', 'thunk2'], { sp, vol: 0.85, rate: 1 - big * 0.2 }); smp('pierce', { sp, vol: 0.35, rate: 1.25 }); }
+        else if (o.proj) { smp('zap', { sp, vol: 0.4, rate: 0.85 }); smp('spell2', { sp, vol: 0.45, rate: 0.62 }) || noise(0.12, 0.35, 'lowpass', 2600, 300, { sp }); }
+        else if (o.style === 'great' || o.heavy) { smp(['slash1', 'slash2'], { sp, vol: 0.85, rate: 0.78 }) || noise(0.12, 0.5, 'lowpass', 2600, 300, { sp }); smp('rock4', { sp, vol: 0.3, rate: 0.7 }); }
+        else smp(['slash1', 'slash2', 'pierce'], { sp, vol: 0.72, rate: o.style === 'dual' ? 1.12 : 1 }) || noise(0.09, 0.5, 'lowpass', 2600, 300, { sp });
+        thump((o.heavy || big ? 0.42 : 0.26) * (o.style === 'boss' ? 1.4 : 1), { sp }, big ? 85 : 120);
+        if (o.crit) { smp('ring', { sp, vol: 0.5, rate: 1 + Math.random() * 0.25 }) || tone('sine', 1200, 1800, 0.12, 0.12, { sp }); }
+        break;
+      }
+      case 'crit': S.play('hit', Object.assign({}, o, { crit: true })); break;
+      case 'block': (o.shield ? smp(['shieldhit', 'clash2', 'clash3'], { sp, vol: 0.85, rate: 0.82 }) : smp(['clash1', 'clash2'], { sp, vol: 0.8 })) || tone('triangle', 900, 700, 0.12, 0.25, { sp }); thump(0.18, { sp }, 160); break;
+      case 'dodge': smp('swoosh', { sp, rate: 1.7, vol: 0.32, dur: 0.5 }) || noise(0.22, 0.18, 'bandpass', 500, 1400, { sp }); noise(0.16, 0.08, 'bandpass', 700, 300, { sp, delay: 0.12 }); break;
+      case 'step': { // รองเท้าบนลานหิน
+        noise(0.045, 0.07 * (o.vol || 1), 'bandpass', 1500 + Math.random() * 1600, 0, { sp, q: 1.4, wet: 0.06 });
+        tone('sine', 95 + Math.random() * 20, 60, 0.05, 0.05 * (o.vol || 1), { sp, wet: 0 });
+        break;
+      }
+      case 'skill': skill(o.kind, sp); break;
+      case 'ult': smp('thunder', { sp, vol: 0.75, dur: 2.4 }) || noise(0.7, 0.3, 'lowpass', 600, 4000, { sp }); tone('sawtooth', 110, 440, 0.6, 0.12, { sp }); smp('swoosh', { sp, vol: 0.5, rate: 0.8 }); break;
+      case 'boom': smp(['boom1', 'boom2'], { sp, vol: 0.9 * (o.vol || 1), dur: o.short ? 1.3 : 2.4 }) || noise(0.5, 0.6, 'lowpass', 1200, 80, { sp }); thump(0.5 * (o.vol || 1), { sp }, 80); break;
+      case 'heal': [523, 659, 784].forEach((f, i) => tone('sine', f, 0, 0.3, 0.11, { sp, delay: i * 0.07 })); smp('gem1', { sp, rate: 1.3, vol: 0.35 }); break;
+      case 'right': smp('gem2', { rate: 1.25, vol: 0.55 }); [660, 880, 1320].forEach((f, i) => tone('triangle', f, 0, 0.2, 0.15, { delay: i * 0.08 })); break;
+      case 'wrong': tone('square', 220, 150, 0.3, 0.16); tone('square', 165, 120, 0.32, 0.12, { delay: 0.05 }); break;
+      case 'crystal': smp(['gem1', 'gem2'], { sp, vol: 0.7 }); [1046, 1568, 2093].forEach((f, i) => tone('sine', f, 0, 0.35, 0.07, { sp, delay: i * 0.06 })); break;
+      case 'buy': smp('coins', { vol: 0.8 }) || [784, 988, 1175, 1568].forEach((f, i) => tone('triangle', f, 0, 0.16, 0.15, { delay: i * 0.06 })); break;
+      case 'count': { // นับถอยหลังก่อนสู้: เสียงพาก (ไฟล์ v3 v2 v1 vfight vhunt) + เสียงจังหวะสังเคราะห์
+        if (o.n > 0) { smp('v' + o.n, { vol: 1.15, vary: 0, wet: 0.2, must: true }); tone('triangle', 392, 392, 0.16, 0.16); tone('sine', 196, 150, 0.22, 0.2); }
+        else { smp(o.voice || 'vfight', { vol: 1.2, vary: 0, wet: 0.25, must: true }); [523, 784, 1046].forEach((f, i) => tone('triangle', f, 0, 0.5, 0.2, { delay: i * 0.03 })); noise(0.5, 0.22, 'highpass', 2500, 0); thump(0.4, { g: 1, pan: 0, lp: 22000, send: 0.2 }, 60); }
+        break;
+      }
+      case 'win': [523, 659, 784, 1046].forEach((f, i) => { tone('triangle', f, 0, 0.45, 0.34, { delay: i * 0.12 }); tone('sine', f * 2, 0, 0.3, 0.1, { delay: i * 0.12 }); }); smp('coins', { vol: 0.5, delay: 0.5 }); break;
+      case 'lose': [392, 330, 262].forEach((f, i) => { tone('sine', f, 0, 0.5, 0.3, { delay: i * 0.18 }); tone('triangle', f / 2, 0, 0.5, 0.12, { delay: i * 0.18 }); }); break;
+      case 'ko': smp(['thunk1', 'thunk2'], { sp, rate: 0.55, vol: 0.75 }); thump(0.45, { sp, delay: 0.05 }, 90); smp('rock4', { sp, rate: 0.6, vol: 0.25, delay: 0.08 }); break;
+      case 'click': tone('sine', 1200, 900, 0.05, 0.07); break;
+      // ---------- มอนสเตอร์ ----------
+      case 'mvoice': mvoice(o); break;
+      case 'mstep': { // เท้าตัวใหญ่กระทบพื้น (ยิ่งใหญ่ยิ่งทุ้ม)
+        const s = o.size || 3;
+        smp('stomp', { sp, rate: 2.1 - s * 0.28, vol: (0.12 + s * 0.05) * (o.vol || 1), dur: 0.45, wet: 0.08 }) || thump(0.12 + s * 0.04, { sp }, 70);
+        if (s > 3.2) thump(0.08 * s, { sp }, 60);
+        break;
+      }
+      case 'wing': smp('heavyswing', { sp, rate: 0.48, vol: 0.3, vary: 0.04 }) || noise(0.4, 0.2, 'lowpass', 500, 150, { sp }); break;
+      case 'mswing': smp('heavyswing', { sp, rate: 0.62, vol: 0.85 }) || noise(0.35, 0.3, 'bandpass', 400, 1200, { sp }); noise(0.3, 0.1, 'lowpass', 260, 100, { sp }); break;
+      case 'mimpact': {
+        const fx = o.fx || '';
+        if (fx === 'fireRing') { smp(['boom1', 'boom2'], { sp, vol: 1, dur: 2.0 }); smp(['fire1', 'fire2'], { sp, vol: 0.9, rate: 0.7 }); thump(0.6, { sp }, 65); break; }
+        if (o.kind === 'claw') { smp(['slash1', 'slash2'], { sp, rate: 0.62, vol: 0.85 }); break; }
+        smp('stomp', { sp, vol: o.heavy ? 1 : 0.75, rate: o.heavy ? 0.85 : 1.1 }) || noise(0.4, 0.6, 'lowpass', 900, 80, { sp });
+        smp(['rock1', 'rock2', 'rock3'], { sp, vol: fx ? 0.8 : 0.45, delay: 0.03 });
+        if (fx === 'spikes' || fx === 'spikesLine') smp(['rock2', 'rock3'], { sp, vol: 0.7, rate: 1.2, delay: 0.12 });
+        thump(o.heavy ? 0.55 : 0.35, { sp }, 70);
+        break;
+      }
+      case 'rockhit': smp('rock1', { sp, vol: 0.95 }); smp('stomp', { sp, vol: 0.8, rate: 0.95 }); thump(0.5, { sp }, 70); break;
+      case 'firehit': smp(['boom1', 'boom2'], { sp, vol: 0.7, dur: 1.3, rate: 1.15 }); smp('fire3', { sp, vol: 0.7 }); thump(0.4, { sp }, 80); break;
+      case 'throw': smp('heavyswing', { sp, rate: 0.7, vol: 0.7 }); break;
+      case 'firecast': smp(['fire1', 'fire2'], { sp, vol: 0.9, rate: 0.85 }) || noise(0.8, 0.35, 'lowpass', 1600, 300, { sp }); noise(0.6, 0.12, 'lowpass', 400, 120, { sp }); break;
+      case 'incoming': smp('incoming', { sp, vol: 0.5, rate: o.rate || 1 }); break;
+      case 'spore': smp(['slime1', 'slime2'], { sp, vol: 0.7, rate: 0.85 }); noise(0.7, 0.12, 'highpass', 3500, 0, { sp, a: 0.1 }); break;
+      case 'topple': smp('stomp', { sp, vol: 1, rate: 0.7 }); smp(['rock1', 'rock3'], { sp, vol: 0.7, delay: 0.06 }); thump(0.7, { sp }, 55); break;
+      case 'charge': smp('swoosh', { sp, rate: 0.6, vol: 0.6 }); break;
+    }
+  };
+  /* สกิลแต่ละชนิดมีเสียงของตัวเอง */
+  function skill(kind, sp) {
+    switch (kind) {
+      case 'dash3': case 'flash': smp('swoosh', { sp, rate: 1.4, vol: 0.6, dur: 0.6 }); smp(['swish2', 'swish3'], { sp, vol: 0.5, delay: 0.08 }); break;
+      case 'reflect': smp(['shieldhit', 'clash2'], { sp, vol: 0.7 }); smp('ring', { sp, vol: 0.5, rate: 1.2, delay: 0.05 }); break;
+      case 'turret': smp('clash3', { sp, vol: 0.6, rate: 0.7 }); smp('zap', { sp, vol: 0.35, delay: 0.15 }); break;
+      case 'wall': smp('stomp', { sp, vol: 0.8 }); smp(['rock1', 'rock3'], { sp, vol: 0.7, delay: 0.04 }); break;
+      case 'ring': case 'nova': smp('spell1', { sp, vol: 0.7, rate: 0.75 }); smp('swoosh', { sp, rate: 0.9, vol: 0.4, dur: 0.8 }); break;
+      case 'homing': [0, 0.09, 0.18].forEach(d => smp('spell2', { sp, vol: 0.45, rate: 1.1 + d, delay: d })); break;
+      case 'beam': smp('zap', { sp, vol: 0.5, rate: 0.7 }); tone('sawtooth', 110, 90, 0.8, 0.07, { sp, a: 0.05 }); noise(0.8, 0.15, 'bandpass', 2200, 1200, { sp, a: 0.05 }); break;
+      case 'crit3': smp('ring', { sp, vol: 0.55, rate: 1.3 }); smp('spell2', { sp, vol: 0.4, rate: 1.35 }); break;
+      case 'heal': [523, 659, 784].forEach((f, i) => tone('sine', f, 0, 0.3, 0.1, { sp, delay: i * 0.07 })); break;
+      case 'shadow': smp('swoosh', { sp, rate: 0.7, vol: 0.55, dur: 0.8 }); smp('spell1', { sp, vol: 0.4, rate: 0.6 }); break;
+      case 'charge': smp('swoosh', { sp, rate: 1.0, vol: 0.6, dur: 0.8 }); thump(0.3, { sp }, 90); break;
+      case 'leapshot': smp('swoosh', { sp, rate: 1.3, vol: 0.5, dur: 0.6 }); break;
+      case 'frost': smp('shatter', { sp, vol: 0.75, rate: 0.9 }); noise(0.5, 0.1, 'highpass', 5000, 0, { sp }); break;
+      default: smp(['spell1', 'spell2'], { sp, vol: 0.6 }) || tone('sawtooth', 220, 880, 0.3, 0.12, { sp });
+    }
+  }
+
+  /* ---------- บรรยากาศป่า (วนต่อเนื่อง ทำรอยต่อให้กลืนด้วยการซ้อนเสียงท้ายเข้าหัว) ---------- */
+  let ambWant = false, ambSrc = null, ambG = null, ambF = null, ambBuf = null, ambLoading = false, ambDusk = false;
+  function loopable(b) {
+    const sr = b.sampleRate, skip = Math.floor(sr * 0.06), X = Math.floor(sr * 1.5), N = b.length - skip, L = N - X;
+    const o = ctx.createBuffer(b.numberOfChannels, L, sr);
+    for (let c = 0; c < b.numberOfChannels; c++) {
+      const s = b.getChannelData(c), d = o.getChannelData(c);
+      for (let i = 0; i < L; i++) d[i] = s[i + skip];
+      for (let i = 0; i < X; i++) { const t = i / X; d[i] = s[i + skip] * Math.sin(t * Math.PI / 2) + s[L + i + skip] * Math.cos(t * Math.PI / 2); }
+    }
+    return o;
+  }
+  function ambStart() {
+    if (!ctx || ambSrc) return;
+    if (!ambBuf) {
+      if (ambLoading) return; ambLoading = true;
+      fetch(S.base + 'amb_forest.mp3').then(r => r.arrayBuffer()).then(decode).then(b => { ambBuf = loopable(b); ambLoading = false; if (ambWant) ambStart(); }).catch(() => { ambLoading = false; });
+      return;
+    }
+    ambSrc = ctx.createBufferSource(); ambSrc.buffer = ambBuf; ambSrc.loop = true;
+    ambF = ctx.createBiquadFilter(); ambF.type = 'lowpass'; ambF.frequency.value = ambDusk ? 1500 : 12000;
+    ambG = ctx.createGain(); ambG.gain.value = 0.0001;
+    ambSrc.connect(ambF); ambF.connect(ambG); ambG.connect(out);
+    ambSrc.start(ctx.currentTime, Math.random() * 30);
+    ambG.gain.setTargetAtTime(ambDusk ? 0.32 : 0.6, ctx.currentTime, 1.2);
+  }
+  /* on: เปิด/ปิด · dusk: ฉากพลบค่ำ (เบาลง ทุ้มลง) */
+  S.ambient = function (on, o) {
+    ambWant = !!on; ambDusk = !!(o && o.dusk);
+    if (!ctx) return;
+    if (!on) { if (ambSrc) { const s = ambSrc; ambG.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.4); setTimeout(() => { try { s.stop(); } catch (e) { } }, 1600); ambSrc = null; } return; }
+    if (ambSrc) { ambF.frequency.setTargetAtTime(ambDusk ? 1500 : 12000, ctx.currentTime, 0.5); ambG.gain.setTargetAtTime(ambDusk ? 0.32 : 0.6, ctx.currentTime, 0.8); return; }
+    ambStart();
+  };
+  return S;
+})();
+
+/* ---- primary-arena/20-materials.js ---- */
+/* ===== Materials: เชดเดอร์ตัวละครแนวอนิเมะ (แสงเงา 3 ขั้น + แสงขอบ) ย้อมสีเฉพาะผ้า/เกราะ ไม่ย้อมผิว
+   วัสดุพิเศษ: โครเมียม ทองคำ โฮโลแกรม ออบซิเดียน คริสตัล · เส้นขอบตัวละครแบบการ์ตูน (inverted hull) ===== */
+const Mats = (() => {
+  const M = {};
+  const FIN = { matte: 0, chrome: 1, gold: 2, holo: 3, obsidian: 4, crystal: 5 };
+  M.FIN = FIN;
+  M.time = { value: 0 };
+
+  let grad = null;
+  M.gradient = function () {
+    if (grad) return grad;
+    const d = new Uint8Array([172, 172, 172, 255, 216, 216, 216, 255, 244, 244, 244, 255, 255, 255, 255, 255]); // เงาอนิเมะ 2 ชั้น นุ่มกว่าเดิม
+    grad = new THREE.DataTexture(d, 4, 1, THREE.RGBAFormat);
+    grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.generateMipmaps = false; grad.needsUpdate = true;
+    return grad;
+  };
+
+  const GLSL_HSV = `
+    vec3 ar_rgb2hsv(vec3 c){ vec4 K = vec4(0.0, -1.0/3.0, 2.0/3.0, -1.0); vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
+      vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r)); float d = q.x - min(q.w, q.y); float e = 1.0e-10;
+      return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + e)), d / (q.x + e), q.x); }
+    vec3 ar_hsv2rgb(vec3 c){ vec3 p = abs(fract(c.xxx + vec3(1.0, 2.0/3.0, 1.0/3.0)) * 6.0 - 3.0); return c.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y); }
+  `;
+
+  /* สร้างวัสดุตัวละคร: map = แผ่นสีของ KayKit · opts: dye (hex|''), dyeOn (bool), finish, rim (hex), glow (hex|null) */
+  M.hero = function (map, opts) {
+    opts = opts || {};
+    if (map && !map.userData.arAniso && Engine.renderer) { map.anisotropy = Engine.aniso(); map.userData.arAniso = 1; map.needsUpdate = true; }
+    const mat = new THREE.MeshToonMaterial({ map: map || null, gradientMap: M.gradient() });
+    if (opts.base) mat.color.copy(opts.base);
+    const src = opts.src;
+    if (src) { // ความโปร่งของวัสดุต้นฉบับ (ผม ขนตา ไฮไลต์ตา)
+      mat.transparent = !!src.transparent; mat.alphaTest = src.alphaTest || 0; mat.depthWrite = src.depthWrite !== false; mat.side = src.side;
+      mat.name = src.name;
+    }
+    const u = {
+      uTime: M.time,
+      uDye: { value: new THREE.Color(opts.dye || '#ffffff') },
+      uDyeOn: { value: opts.dye && opts.dyeOn !== false ? 1 : 0 },
+      uFin: { value: FIN[opts.finish] || 0 },
+      uRim: { value: new THREE.Color(opts.rim || '#fff0d6') },
+      uRimAmt: { value: opts.rimAmt != null ? opts.rimAmt : 0.4 },
+      uGlitch: { value: opts.glitch || 0 },
+      uHit: { value: 0 },
+      uFade: { value: 1 }
+    };
+    mat.userData.u = u;
+    if (opts.finish === 'holo' || opts.finish === 'crystal' || opts.glitch) { mat.transparent = true; mat.depthWrite = true; }
+    mat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, u);
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vArW; uniform float uTime; uniform float uGlitch;')
+        .replace('#include <skinning_vertex>', `#include <skinning_vertex>
+          if (uGlitch > 0.0) { float band = step(0.93, fract(sin(floor(transformed.y * 9.0 + uTime * 13.0) * 91.7) * 4375.5));
+            transformed.x += band * 0.12 * uGlitch * sin(uTime * 60.0); }`)
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvArW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vArW; uniform float uTime; uniform vec3 uDye; uniform float uDyeOn; uniform float uFin; uniform vec3 uRim; uniform float uRimAmt; uniform float uGlitch; uniform float uHit; uniform float uFade;' + GLSL_HSV)
+        .replace('#include <map_fragment>', `#include <map_fragment>
+          if (uDyeOn > 0.5) { // ย้อมทั้งชิ้น (ใช้เฉพาะผ้า/ผม) เก็บความสว่างเดิมไว้ ลายเส้นเข้มยังอยู่
+            float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+            vec3 nc = uDye * clamp(l * 1.45, 0.0, 1.25) + vec3(0.04) * l;
+            diffuseColor.rgb = mix(diffuseColor.rgb, nc, 0.88);
+          }
+          if (uFin > 3.5 && uFin < 4.5) diffuseColor.rgb = diffuseColor.rgb * 0.28 + vec3(0.02, 0.0, 0.05);
+          if (uFin > 1.5 && uFin < 2.5) { float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = vec3(1.0, 0.74, 0.28) * (0.45 + l * 0.9); }
+          if (uFin > 0.5 && uFin < 1.5) { float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l * 1.1), 0.75); }
+          if (uFin > 4.5) { diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.85, 1.0), 0.42); }`)
+        .replace('#include <dithering_fragment>', `#include <dithering_fragment>
+          vec3 nV = normalize(normal); vec3 vV = normalize(vViewPosition);
+          float fres = pow(1.0 - clamp(abs(dot(nV, vV)), 0.0, 1.0), 2.6);
+          vec3 col = gl_FragColor.rgb;
+          col += uRim * fres * uRimAmt;
+          if (uFin > 0.5 && uFin < 2.5) { vec3 r = reflect(-vV, nV); float sky = smoothstep(-0.2, 0.9, r.y);
+            vec3 env = mix(vec3(0.05, 0.06, 0.12), vec3(1.2, 1.25, 1.4), sky) + vec3(2.2) * pow(max(0.0, r.y), 24.0);
+            if (uFin > 1.5) env *= vec3(1.25, 0.92, 0.45);
+            col = mix(col, col * 0.35 + env * 0.75, 0.62); }
+          if (uFin > 2.5 && uFin < 3.5) { float scan = 0.55 + 0.45 * sin(vArW.y * 70.0 - uTime * 5.0);
+            col = col * 0.35 + vec3(0.2, 0.95, 1.2) * (0.35 + scan * 0.35) + vec3(0.6, 0.3, 1.4) * fres * 1.6;
+            gl_FragColor.a = 0.62 + fres * 0.35; }
+          if (uFin > 3.5 && uFin < 4.5) { col += vec3(0.7, 0.25, 1.6) * pow(fres, 1.5) * 1.4;
+            float sp = step(0.985, fract(sin(dot(floor(vArW * 40.0), vec3(12.9, 78.2, 37.7))) * 43758.5)); col += vec3(1.4, 1.0, 2.0) * sp * (0.5 + 0.5 * sin(uTime * 3.0 + vArW.x * 9.0)); }
+          if (uFin > 4.5) { float f2 = fract(dot(nV, vec3(3.1, 2.3, 1.7))); col = col * 0.85 + vec3(0.4, 0.75, 1.2) * fres * 1.1 + vec3(0.3, 0.5, 0.9) * step(0.82, f2) * 0.22;
+            gl_FragColor.a = 0.78 + fres * 0.2; }
+          if (uGlitch > 0.0) { float sc = step(0.5, fract(vArW.y * 22.0 + uTime * 3.0));
+            col = mix(col, vec3(0.75, 0.15, 1.1) * (0.6 + sc * 0.8) + vec3(0.1, 0.9, 1.0) * fres * 2.0, 0.55 * uGlitch);
+            gl_FragColor.a = 0.92; }
+          col = mix(col, vec3(2.6, 2.4, 2.4), uHit);
+          gl_FragColor.rgb = col; gl_FragColor.a *= uFade;`);
+    };
+    mat.customProgramCacheKey = () => 'arhero' + (mat.transparent ? 't' : 'o') + (mat.alphaTest ? 'a' : '');
+    return mat;
+  };
+
+  /* เส้นขอบการ์ตูน: วาดด้านหลังของโมเดลที่ดันออกตามแนวตั้งฉากเล็กน้อย */
+  M.outline = function (width, color) {
+    const mat = new THREE.MeshBasicMaterial({ color: color || 0x0a0a1a, side: THREE.BackSide });
+    const u = { uOut: { value: width }, uFade: { value: 1 } };
+    mat.userData.u = u;
+    mat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, u);
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform float uOut;')
+        .replace('#include <skinning_vertex>', `#include <skinning_vertex>
+          #ifdef USE_SKINNING
+            transformed += normalize(objectNormal) * uOut;
+          #else
+            transformed += normalize(normal) * uOut;
+          #endif`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFade;')
+        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a *= uFade;');
+    };
+    mat.customProgramCacheKey = () => 'arout';
+    return mat;
+  };
+
+  /* วัสดุเรืองแสง (ใช้กับ VFX/ของประดับ) สีเกิน 1 ทำให้ bloom ทำงาน */
+  M.glow = function (hex, intensity, opts) {
+    const c = new THREE.Color(hex).multiplyScalar(intensity || 3);
+    return new THREE.MeshBasicMaterial(Object.assign({ color: c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }, opts || {}));
+  };
+
+  /* ไล่สีพื้นผิวอาวุธตามระดับตีบวก: ขอบเรืองสีประจำระดับ */
+  M.weapon = function (color, glowHex, level, finish) {
+    const fin = finish && finish !== 'matte' ? finish : (level >= 3 ? 'gold' : level >= 1 ? 'chrome' : 'matte');
+    return M.hero(null, { base: new THREE.Color(color), finish: fin, rim: glowHex, rimAmt: 0.35 + level * 0.3 });
+  };
+  return M;
+})();
+
+/* ---- primary-arena/30-models.js ---- */
+/* ===== Models: ฮีโร่ตัวจิ๋วประกอบชิ้นส่วน (Grab3D Character Mixer สไตล์ Cozy, CC0) + ท่าทาง Quaternius UAL (CC0)
+   - ชิ้นส่วนทุกชิ้นเป็นไฟล์ GLB แยก ผูกกับโครงกระดูกร่วม 19 ชิ้น จึงผสมชุดข้ามเซ็ตได้ (ชุดแฟชั่น)
+   - "เซ็ต" ใน Catalog.chars = ชุดแฟชั่น 1 ชุด บอกว่าแต่ละช่อง (base hair hat top bottom shoes back acc) ใช้ชิ้นไหน สีอะไร
+   - look = { base, hair, hat, top, bottom, shoes, back, acc : รหัสเซ็ต | 'none', dye, finish, weapon, offhand, aura, trail }
+   - สีของชิ้นส่วนกำหนดตามชื่อวัสดุ: skin hair eyes primary secondary accent metal
+   - ท่าทางของหุ่น UAL แปลงลงโครงนี้ครั้งเดียวตอนโหลด (เทียบท่าอ้างอิงของสองโครงในพิกัดโลก + ปรับแนวแขนขา) ===== */
+const Models = (() => {
+  const Mo = {};
+  const SCALE = 1.35;                 // ขยายตัวจิ๋วให้สูงพอดีกับฉากและอาวุธ
+  const SLOTS = ['base', 'hair', 'hat', 'top', 'bottom', 'shoes', 'back', 'acc'];
+  const OPTIONAL = ['hat', 'back', 'acc'];
+  Mo.SLOTS = SLOTS;
+  const parts = {};      // ไฟล์ › [{geo, skinNames, inverses, bindMatrix, mat:{name,color}, morph}]
+  const loading = {};
+  let clips = {};
+  const footLift = {};
+  let manifest = null, meta = {}, skelScene = null;
+  let baseUrl = 'assets/';
+  let sockLocal = null;  // ตำแหน่ง+มุมจุดจับอาวุธในมือ (คำนวณจากท่าอ้างอิงตอนโหลด)
+  Mo.ready = false;
+
+  const loader = () => new THREE.GLTFLoader();
+  async function loadGlb(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('โหลดไฟล์ ' + url.split('/').pop() + ' ไม่สำเร็จ');
+    const ab = await res.arrayBuffer();
+    return await new Promise((ok, bad) => loader().parse(ab, '', ok, bad));
+  }
+  const setOf = (id) => (Catalog.chars || []).find(c => c.id === id);
+  const G3 = () => baseUrl + 'grab3d/';
+
+  /* ไฟล์ของชิ้นส่วน (ผมมีรุ่นสั้นไว้ใส่คู่กับหมวก) */
+  function fileOf(partId, variant) {
+    const m = meta[partId]; if (!m) return null;
+    return (variant && m.variants && m.variants[variant]) ? m.variants[variant].file : m.file;
+  }
+  function loadPart(file) {
+    if (parts[file]) return Promise.resolve(parts[file]);
+    if (!loading[file]) loading[file] = loadGlb(G3() + file).then(g => {
+      const list = [];
+      g.scene.updateMatrixWorld(true);
+      g.scene.traverse(o => {
+        if (!o.isSkinnedMesh) return;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        list.push({ geo: o.geometry, skinNames: o.skeleton.bones.map(b => b.name), inverses: o.skeleton.boneInverses, bindMatrix: o.bindMatrix.clone(),
+          mat: { name: mats[0].name || '', color: mats[0].color ? mats[0].color.clone() : new THREE.Color(1, 1, 1) },
+          morphDict: o.morphTargetDictionary || null, pos: o.position.clone(), quat: o.quaternion.clone(), scl: o.scale.clone() });
+      });
+      parts[file] = list; return list;
+    }).catch(e => { console.warn('โหลดชิ้นส่วนไม่ได้', file, e); parts[file] = []; return parts[file]; });
+    return loading[file];
+  }
+  /* ชิ้นส่วนทั้งหมดของเซ็ต (ทุกช่อง + ผมรุ่นสั้น) */
+  function filesOfSet(id) {
+    const s = setOf(id); if (!s) return [];
+    const out = [];
+    const g = s.g || {};
+    [g.body, g.head].forEach(p => { const f = fileOf(p); if (f) out.push(f); });
+    SLOTS.forEach(sl => { const d = g[sl]; if (!d || sl === 'base') return; const f = fileOf(d.part); if (f) out.push(f); if (sl === 'hair') { const f2 = fileOf(d.part, 'short'); if (f2 && f2 !== f) out.push(f2); } });
+    return out;
+  }
+
+  /* โหลดเริ่มต้น: รายการชิ้นส่วน + โครงกระดูก + ท่าทาง + เซ็ตเริ่มต้น */
+  Mo.load = async function (base, onProgress) {
+    baseUrl = base;
+    let done = 0; const tick = () => { done++; onProgress && onProgress(Math.min(1, done / 5)); };
+    manifest = await (await fetch(G3() + 'manifest.json')).json();
+    const st = manifest.styles[0]; st.parts.forEach(p => { meta[p.id] = p; });
+    const [sk, a1, a2] = await Promise.all([loadGlb(G3() + st.skeleton).then(g => (tick(), g)), loadGlb(base + 'anim/ual1.glb').then(g => (tick(), g)), loadGlb(base + 'anim/ual2.glb').then(g => (tick(), g)),
+      Weapons.load(base)]);
+    skelScene = sk.scene; skelScene.updateMatrixWorld(true);
+    retargetAll([a1, a2]); tick();
+    await Mo.need([(Catalog.chars[0] || {}).id]); tick();
+    Mo.ready = true;
+  };
+  Mo.manifest = () => { const o = {}; (Catalog.chars || []).forEach(c => { o[c.id] = c; }); return o; };
+  Mo.partMeta = (id) => meta[id];
+  Mo.thumb = (setId, slot) => {
+    const s = setOf(setId); if (!s) return '';
+    const g = s.g || {}; const pid = slot === 'base' ? g.head : (g[slot] && g[slot].part);
+    return pid ? G3() + 'cozy/thumbs/' + pid + '.webp' : '';
+  };
+
+  /* โหลดชิ้นส่วนของเซ็ตตามรายการ id */
+  Mo.need = function (ids) {
+    const files = new Set();
+    [...new Set(ids)].forEach(id => filesOfSet(id).forEach(f => files.add(f)));
+    return Promise.all([...files].map(loadPart));
+  };
+  Mo.has = (id) => filesOfSet(id).every(f => parts[f]);
+  Mo.lookIds = function (look) {
+    const l = normLook(look);
+    return SLOTS.map(s => l[s]).filter(x => x && x !== 'none');
+  };
+
+  /* ---------- แปลงท่าทาง UAL › โครง Grab3D ---------- */
+  const MAP = { pelvis: 'hips', spine_01: 'spine', spine_03: 'chest', neck_01: 'neck', Head: 'head' };
+  ['l', 'r'].forEach(x => { const X = x.toUpperCase(); Object.assign(MAP, { ['clavicle_' + x]: 'shoulder' + X, ['upperarm_' + x]: 'upperArm' + X, ['lowerarm_' + x]: 'lowerArm' + X, ['hand_' + x]: 'hand' + X, ['thigh_' + x]: 'upperLeg' + X, ['calf_' + x]: 'lowerLeg' + X, ['foot_' + x]: 'foot' + X }); });
+  /* กระดูกที่ต้องหมุนปรับแนว (ท่าอ้างอิงของสองโครงต่างกัน: UAL กางแขนตรง ตัวจิ๋วแขนเฉียงลง) · มือใช้ค่าปรับของปลายแขน */
+  const SCHILD = { upperarm_l: 'lowerarm_l', lowerarm_l: 'hand_l', upperarm_r: 'lowerarm_r', lowerarm_r: 'hand_r', thigh_l: 'calf_l', calf_l: 'foot_l', thigh_r: 'calf_r', calf_r: 'foot_r', clavicle_l: 'upperarm_l', clavicle_r: 'upperarm_r' };
+  const DCOPY = { hand_l: 'lowerarm_l', hand_r: 'lowerarm_r' };
+  function retargetAll(anims) {
+    const tScene = skelScene;
+    const tB = {}; tScene.traverse(o => { if (o.isBone) tB[o.name] = o; });
+    const inv = {}; Object.keys(MAP).forEach(k => { inv[MAP[k]] = k; });
+    const order = []; (function walk(o) { if (o.isBone) order.push(o); o.children.forEach(walk); })(tScene);
+    const tRefW = {}; order.forEach(b => { tRefW[b.name] = b.getWorldQuaternion(new THREE.Quaternion()); });
+    const wp = (o) => o.getWorldPosition(new THREE.Vector3());
+    const tHips = tB.hips, tHipsRestPos = tHips.position.clone(), tHipsH = wp(tHips).y;
+    const tmpQ = new THREE.Quaternion(), tmpQ2 = new THREE.Quaternion(), tmpV = new THREE.Vector3();
+    /* กันมือและศอกจมลำตัว: ตัวจิ๋วลำตัวอ้วนกว่าหุ่นต้นทาง ท่าที่แขนแนบตัวหรือไพล่หลังจะทำให้มือและอาวุธทะลุอก
+       จึงหมุนต้นแขนออกจนมือพ้นทรงรีของลำตัว (คิดในแกนของลำตัว ณ เฟรมนั้น) */
+    const rest = order.map(b => [b, b.quaternion.clone()]);
+    const spRestInv = tB.spine ? tRefW.spine.clone().invert() : null;
+    const RX = 0.228, RZ = 0.235, Y0 = -0.16, Y1 = 0.17;
+    function armClear(qs, i) {
+      if (!tB.spine) return;
+      ['L', 'R'].forEach(S => {
+        const ua = tB['upperArm' + S], la = tB['lowerArm' + S], hd = tB['hand' + S]; if (!ua || !la || !hd || !qs[ua.name]) return;
+        const side = S === 'L' ? 1 : -1; let moved = false;
+        for (let k = 0; k < 8; k++) {
+          tScene.updateMatrixWorld(true);
+          const bodyQ = tB.spine.getWorldQuaternion(new THREE.Quaternion()).multiply(spRestInv), bodyI = bodyQ.clone().invert(), org = wp(tB.spine);
+          let worst = null;
+          [[hd, 1], [la, 0.68]].forEach(([b, sc]) => {
+            const q = wp(b).sub(org).applyQuaternion(bodyI); if (q.y < Y0 || q.y > Y1) return;
+            const e = Math.hypot(q.x / (RX * sc), q.z / (RZ * sc)); if (e < 1 && (!worst || e < worst.e)) worst = { e, q, sc, b };
+          });
+          if (!worst) break;
+          const gdir = new THREE.Vector3(worst.q.x / (RX * RX), 0, worst.q.z / (RZ * RZ)); if (gdir.lengthSq() < 1e-6) gdir.set(side, 0, 0);
+          gdir.normalize(); gdir.x += side * 0.7; gdir.normalize().applyQuaternion(bodyQ);
+          const arm = wp(worst.b).sub(wp(ua)), len = Math.max(0.05, arm.length());
+          const axis = arm.cross(gdir); if (axis.lengthSq() < 1e-8) break; axis.normalize();
+          const ang = Math.min(0.3, ((1 - worst.e) * Math.min(RX, RZ) * worst.sc + 0.004) / len);
+          const wq = ua.getWorldQuaternion(new THREE.Quaternion()).premultiply(new THREE.Quaternion().setFromAxisAngle(axis, ang));
+          ua.quaternion.copy(ua.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(wq)); moved = true;
+        }
+        if (moved) ua.quaternion.toArray(qs[ua.name], i * 4);
+      });
+    }
+    anims.forEach((g, gi) => {
+      const src = g.scene; const sB = {}; src.traverse(o => { sB[o.name] = o; });
+      const mixer = new THREE.AnimationMixer(src);
+      const refClip = g.animations.find(c => c.name === 'A_TPose') || g.animations[0];
+      const ref = mixer.clipAction(refClip); ref.play(); mixer.setTime(0); src.updateMatrixWorld(true);
+      const sRefW = {}; Object.keys(MAP).forEach(k => { if (sB[k]) sRefW[k] = sB[k].getWorldQuaternion(new THREE.Quaternion()); });
+      const D = {};
+      Object.keys(SCHILD).forEach(k => {
+        const tn = MAP[k], tc = MAP[SCHILD[k]]; if (!sB[k] || !sB[SCHILD[k]] || !tB[tn] || !tB[tc]) return;
+        const sd = wp(sB[SCHILD[k]]).sub(wp(sB[k])).normalize(), td = wp(tB[tc]).sub(wp(tB[tn])).normalize();
+        D[k] = new THREE.Quaternion().setFromUnitVectors(td, sd);
+      });
+      Object.keys(DCOPY).forEach(k => { if (D[DCOPY[k]]) D[k] = D[DCOPY[k]]; });
+      /* จุดจับอาวุธ: ในท่าอ้างอิง (กางแขน) ใบอาวุธ (+Y) ชี้ไปข้างหน้าตัวละคร สันขึ้นฟ้า เหมือนเอนจินต้นทาง */
+      if (!sockLocal && D.hand_r && D.hand_l) {
+        sockLocal = {};
+        const want = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0)));
+        [['r', 'hand_r', -1], ['l', 'hand_l', 1]].forEach(([side, sn, sx]) => {
+          const hq = D[sn].clone().multiply(tRefW[MAP[sn]]), hi = hq.clone().invert();
+          sockLocal[side] = { q: hi.clone().multiply(want), p: new THREE.Vector3(sx * 0.052, -0.006, 0.004).applyQuaternion(hi) };
+        });
+      }
+      const sHipsRef = wp(sB.pelvis);
+      const scale = tHipsH / Math.max(0.01, sHipsRef.y);
+      const sFeet = ['foot_l', 'ball_l', 'foot_r', 'ball_r'].filter(n => sB[n]);
+      const sFeetRest = sFeet.map(n => wp(sB[n]).y);
+      ref.stop();
+      g.animations.forEach(clip => {
+        if (clip.name === 'A_TPose') return;
+        const act = mixer.clipAction(clip); act.play();
+        const fps = 30, n = Math.max(2, Math.ceil(clip.duration * fps) + 1);
+        const times = new Float32Array(n), qs = {}, hp = new Float32Array(n * 3), fh = new Float32Array(n);
+        order.forEach(b => { if (inv[b.name] && sB[inv[b.name]]) qs[b.name] = new Float32Array(n * 4); });
+        const curW = {};
+        for (let i = 0; i < n; i++) {
+          const t = Math.min(clip.duration, i / fps); times[i] = t;
+          mixer.setTime(t); src.updateMatrixWorld(true);
+          order.forEach(b => {
+            const pW = b.parent && curW[b.parent.name] ? curW[b.parent.name] : (b.parent ? b.parent.getWorldQuaternion(new THREE.Quaternion()) : new THREE.Quaternion());
+            const sn = inv[b.name];
+            let w;
+            if (sn && sB[sn] && qs[b.name]) {
+              sB[sn].getWorldQuaternion(tmpQ);
+              w = tmpQ.clone().multiply(tmpQ2.copy(sRefW[sn]).invert());
+              if (D[sn]) w.multiply(D[sn]);
+              w.multiply(tRefW[b.name]);
+              pW.clone().invert().multiply(w).toArray(qs[b.name], i * 4);
+            } else w = pW.clone().multiply(b.quaternion);
+            curW[b.name] = w;
+          });
+          const p = wp(sB.pelvis);
+          hp[i * 3] = tHipsRestPos.x; hp[i * 3 + 1] = tHipsRestPos.y + (p.y - sHipsRef.y) * scale; hp[i * 3 + 2] = tHipsRestPos.z;
+          order.forEach(b => { if (qs[b.name]) b.quaternion.fromArray(qs[b.name], i * 4); });
+          tHips.position.set(hp[i * 3], hp[i * 3 + 1], hp[i * 3 + 2]);
+          armClear(qs, i);
+          let lift = Infinity;
+          sFeet.forEach((nm, k) => { lift = Math.min(lift, sB[nm].getWorldPosition(tmpV).y - sFeetRest[k]); });
+          fh[i] = sFeet.length ? Math.max(0, lift) / Math.max(0.01, sHipsRef.y) : 0;
+        }
+        footLift[clip.name] = fh;
+        const tracks = [new THREE.VectorKeyframeTrack('hips.position', times, hp)];
+        Object.keys(qs).forEach(nm => tracks.push(new THREE.QuaternionKeyframeTrack(nm + '.quaternion', times, qs[nm])));
+        clips[clip.name] = new THREE.AnimationClip(clip.name, clip.duration, tracks);
+        act.stop();
+      });
+      mixer.stopAllAction();
+    });
+    rest.forEach(([b, q]) => b.quaternion.copy(q)); tHips.position.copy(tHipsRestPos); tScene.updateMatrixWorld(true);
+  }
+  Mo.clips = () => clips;
+
+  /* ---------- ชุดแต่งตัว ---------- */
+  function normLook(l) {
+    l = JSON.parse(JSON.stringify(l || {}));
+    const ch = Catalog.chars || [];
+    const has = (id, slot) => { const c = setOf(id); return !!(c && c.parts.includes(slot)); };
+    if (!setOf(l.base)) l.base = ch[0].id;
+    const b = setOf(l.base);
+    ['hair', 'top', 'shoes'].forEach(s => { if (!has(l[s], s)) l[s] = has(l.base, s) ? l.base : (ch.find(c => c.parts.includes(s)) || b).id; });
+    OPTIONAL.forEach(s => { if (l[s] !== 'none' && !has(l[s], s)) l[s] = l[s] == null && has(l.base, s) ? l.base : 'none'; });
+    // ชุดยาว (เซ็ตที่ไม่มีท่อนล่าง) ใส่ท่อนล่างไม่ได้
+    const top = setOf(l.top);
+    if (top && top.dress) l.bottom = 'none';
+    else if (!has(l.bottom, 'bottom')) l.bottom = has(l.base, 'bottom') ? l.base : (ch.find(c => c.parts.includes('bottom')) || b).id;
+    l.dye = l.dye || {};
+    l.finish = l.finish || 'matte';
+    l.weapon = (Catalog.weapons.find(w => w.id === l.weapon) || Catalog.weapons[0]).id;
+    l.offhand = (Catalog.offhands.find(o => o.id === l.offhand) || Catalog.offhands[0]).id;
+    {
+      const oh = Catalog.offhands.find(o => o.id === l.offhand); let wp = Catalog.weapons.find(w => w.id === l.weapon);
+      if (oh && oh.dual) { if (wp.hand !== 'both') { const tw = Catalog.weapons.find(w => w.style === 'dual'); if (tw) { l.weapon = tw.id; wp = tw; } } l.offhand = 'none'; }
+      if (wp.hand === 'both') l.offhand = 'none';
+    }
+    l.aura = l.aura || 'none';
+    l.trail = l.trail || (Catalog.trails[0] || {}).id;
+    return l;
+  }
+  Mo.normLook = normLook;
+  /* ชุดเต็มของเซ็ต (ตอนสร้างฮีโร่/เปลี่ยนตัวละคร) */
+  Mo.fullSet = function (id, keep) {
+    const c = setOf(id) || Catalog.chars[0]; const l = Object.assign({}, keep || {}, { base: c.id });
+    SLOTS.forEach(s => { if (s !== 'base') l[s] = c.parts.includes(s) ? c.id : 'none'; });
+    l.dye = {};
+    return normLook(l);
+  };
+
+  function dyeHex(id) { const d = Catalog.dyes.find(x => x.id === id); return d ? d.hex : ''; }
+  const METAL_GOLD = (c) => c.r > c.b * 1.35; // โลหะสีทอง (แดงมากกว่าน้ำเงินชัดเจน)
+
+  /* look · opts: {outline, glitch, forge, rim, scale} · ต้องเรียก Models.need(Models.lookIds(look)) ก่อน */
+  Mo.buildHero = function (look, opts) {
+    opts = opts || {};
+    look = normLook(look);
+    const B = setOf(look.base), bg = B.g || {};
+    const base = skelScene.clone(true);
+    base.scale.setScalar(SCALE);
+    const bones = {};
+    base.traverse(o => { if (o.isBone) bones[o.name] = o; });
+    const hero = { root: new THREE.Group(), base, bones, meshes: [], mats: [], outlines: [], look, sockets: {}, springs: [], spring: null, face: null };
+    const holder = new THREE.Group(); base.add(holder);
+
+    // ชิ้นส่วนที่จะใส่ + กติกาซ่อน (หมวกเกราะซ่อนผมและหนวด หมวกอื่นใช้ผมรุ่นสั้น)
+    const wear = []; // {slot, part, colors, set}
+    wear.push({ slot: 'body', part: bg.body, colors: bg.bodyColors || {}, set: B });
+    wear.push({ slot: 'head', part: bg.head, colors: {}, set: B });
+    SLOTS.forEach(sl => {
+      if (sl === 'base' || !look[sl] || look[sl] === 'none') return;
+      const c = setOf(look[sl]), d = c && c.g && c.g[sl]; if (!d) return;
+      wear.push({ slot: sl, part: d.part, colors: d.colors || {}, set: c, hairColor: d.color });
+    });
+    const hide = new Set(), hideTags = new Set(); let hairVar = null;
+    wear.forEach(w => { const m = meta[w.part]; if (!m) return; (m.hides || []).forEach(x => hide.add(x)); (m.hidesTags || []).forEach(x => hideTags.add(x)); if (m.hairVariant) hairVar = m.hairVariant; });
+    const hairW = wear.find(w => w.slot === 'hair');
+    const C = { skin: bg.skin || '#F8CFB2', eyes: bg.eyes || '#3B2A24', hair: (look.dye.hair && dyeHex(look.dye.hair)) || (hairW && hairW.hairColor) || '#6B4431' };
+    const fit = bg.fit && bg.fit !== 'classic' ? bg.fit : null;
+    const CLOTH = { top: 1, bottom: 1, shoes: 1, hat: 1, back: 1 };
+
+    wear.forEach(w => {
+      const m = meta[w.part]; if (!m) return;
+      const mslot = m.slot; // ช่องของ Grab3D (face = ของแต่งหน้า ตรงกับช่อง acc ของเกม)
+      if (hide.has(mslot)) return;
+      if ((m.tags || []).some(t => hideTags.has(t))) return;
+      const file = fileOf(w.part, w.slot === 'hair' ? hairVar : null);
+      const list = parts[file]; if (!list) { console.warn('ยังไม่ได้โหลดชิ้นส่วน', file); return; }
+      const dye = CLOTH[w.slot] && look.dye[w.slot] ? dyeHex(look.dye[w.slot]) : '';
+      list.forEach(src => {
+        const n = src.mat.name;
+        let hex = null;
+        if (n === 'skin' || n === 'hair' || n === 'eyes') hex = C[n];
+        else hex = (n === 'primary' && dye) || w.colors[n] || (m.defaultColors || {})[n] || null;
+        const col = hex ? new THREE.Color(hex) : src.mat.color.clone();
+        const isMetal = n === 'metal', isSkin = n === 'skin' || n === 'eyes' || /^fix_/.test(n);
+        const fin = isMetal ? (METAL_GOLD(col) ? 'gold' : 'matte') : (CLOTH[w.slot] && !isSkin ? look.finish : 'matte');
+        if (isMetal && fin === 'matte') col.multiplyScalar(0.86);
+        const mat = Mats.hero(null, { finish: fin, glitch: opts.glitch, rim: opts.rim, rimAmt: isSkin ? 0.1 : (isMetal ? 0.6 : 0.22), base: col });
+        mat.name = n;
+        const sk = new THREE.Skeleton(src.skinNames.map(nm => bones[nm] || bones.hips), src.inverses);
+        const mesh = new THREE.SkinnedMesh(src.geo, mat);
+        if (src.morphDict) { mesh.morphTargetDictionary = src.morphDict; mesh.morphTargetInfluences = new Array(Object.keys(src.morphDict).length).fill(0); if (fit && fit in src.morphDict) mesh.morphTargetInfluences[src.morphDict[fit]] = 1; }
+        mesh.position.copy(src.pos); mesh.quaternion.copy(src.quat); mesh.scale.copy(src.scl);
+        mesh.bind(sk, src.bindMatrix);
+        mesh.name = w.slot + ':' + n; mesh.castShadow = true; mesh.frustumCulled = false;
+        holder.add(mesh); hero.meshes.push(mesh); hero.mats.push(mat);
+        /* ชิ้นแปะบนหน้า (ตา คิ้ว ปาก แก้ม) ไม่ใส่เส้นขอบ: เส้นขอบดำจะบวมออกนอกดวงตาและทำให้ตาดำดูเบี้ยว */
+        if (opts.outline !== false && !(w.slot === 'head' && n !== 'skin')) {
+          const om = Mats.outline(opts.outlineW || 0.0036, opts.outlineC);
+          const o = new THREE.SkinnedMesh(src.geo, om);
+          if (src.morphDict) { o.morphTargetDictionary = src.morphDict; o.morphTargetInfluences = mesh.morphTargetInfluences; }
+          o.position.copy(mesh.position); o.quaternion.copy(mesh.quaternion); o.scale.copy(mesh.scale);
+          o.bind(sk, src.bindMatrix); o.frustumCulled = false; holder.add(o); hero.outlines.push(o);
+        }
+      });
+    });
+
+    // ชื่อกระดูกแบบเอนจินเดิม (โค้ดบางจุดยังอ้างชื่อเหล่านี้)
+    bones.J_Bip_L_Hand = bones.handL; bones.J_Bip_R_Hand = bones.handR; bones.J_Bip_C_Head = bones.head; bones.J_Bip_C_Hips = bones.hips; bones.J_Bip_C_Chest = bones.chest;
+
+    // อาวุธ
+    const forge = opts.forge || 0;
+    const wp = Catalog.weapons.find(w => w.id === look.weapon) || Catalog.weapons[0];
+    let oh = Catalog.offhands.find(o => o.id === look.offhand) || Catalog.offhands[0];
+    if (wp.hand === 'both') oh = Catalog.offhands[0];
+    hero.weapon = wp; hero.offhand = oh;
+    hero.style = wp.style;
+    const mkSock = (side) => {
+      const s = new THREE.Object3D(); s.name = 'sock_' + side;
+      const hb = side === 'r' ? bones.handR : bones.handL, sl = sockLocal && sockLocal[side];
+      if (sl) { s.position.copy(sl.p); s.quaternion.copy(sl.q); }
+      s.scale.setScalar(1 / SCALE); // อาวุธขนาดจริงเท่าเอนจินเดิม ไม่ขยายตามตัว
+      hb.add(s); return s;
+    };
+    hero.sockets.r = mkSock('r'); hero.sockets.l = mkSock('l');
+    hero.sockets.head = bones.head; hero.sockets.chest = bones.chest;
+    hero.weaponMeshes = [];
+    const wm = Weapons.build(wp.id, forge, look.finish, Object.assign({}, opts, { rig: false }));
+    hero.wpSide = wp.style === 'magic' || (wm && wm.bow) ? 'l' : 'r';
+    if (wm) { hero.sockets[hero.wpSide].add(wm.obj); hero.weaponMeshes.push(wm.obj); hero.mats.push(...wm.mats); hero.outlines.push(...wm.outlines); hero.tip = wm.tip; }
+    hero.staff = wm && wp.style === 'magic' ? wm.obj : null;
+    if (wp.twin) { const tm = Weapons.build(wp.id, forge, look.finish, opts); if (tm) { hero.sockets.l.add(tm.obj); hero.weaponMeshes.push(tm.obj); hero.mats.push(...tm.mats); hero.outlines.push(...tm.outlines); } }
+    if (oh.id !== 'none') {
+      const om = Weapons.build(oh.id, forge, look.finish, opts, true);
+      if (om) { hero.sockets.l.add(om.obj); hero.weaponMeshes.push(om.obj); hero.mats.push(...om.mats); hero.outlines.push(...om.outlines); }
+    }
+    hero.root.add(base);
+    hero.root.scale.setScalar(opts.scale || 1);
+    hero.height = 1.42;
+
+    /* ตรึงเท้าแตะพื้น: ท่าทางมาจากหุ่นขายาว ตัวจิ๋วขาสั้น จึงเลื่อนสะโพกให้เท้าข้างที่ต่ำสุดลอยเท่าท่าต้นฉบับ */
+    const hipsB = bones.hips, feetB = [bones.footL, bones.footR].filter(Boolean);
+    const invB = new THREE.Matrix4(), gv = new THREE.Vector3();
+    base.updateMatrixWorld(true); invB.copy(base.matrixWorld).invert();
+    const feetRest = feetB.map(b => gv.setFromMatrixPosition(b.matrixWorld).applyMatrix4(invB).y);
+    const hipH = gv.setFromMatrixPosition(hipsB.matrixWorld).applyMatrix4(invB).y;
+    const ground = () => {
+      let s = 0, ws = 0;
+      for (const k in hero.actions) {
+        const a = hero.actions[k], fl = footLift[k];
+        if (!fl || !a.enabled || !hero.mixer._isActiveAction(a)) continue;
+        const w = a.getEffectiveWeight(); if (w < 1e-3) continue;
+        const f = Math.min(fl.length - 1, Math.max(0, a.time * 30)), i0 = Math.floor(f), i1 = Math.min(fl.length - 1, i0 + 1);
+        s += w * (fl[i0] + (fl[i1] - fl[i0]) * (f - i0)); ws += w;
+      }
+      if (ws < 1e-3) return;
+      base.updateMatrixWorld(true); invB.copy(base.matrixWorld).invert();
+      let lift = Infinity;
+      feetB.forEach((b, k) => { lift = Math.min(lift, gv.setFromMatrixPosition(b.matrixWorld).applyMatrix4(invB).y - feetRest[k]); });
+      hipsB.position.y += (s / ws) * hipH - lift;
+    };
+
+    // ท่าทาง
+    hero.mixer = new THREE.AnimationMixer(base);
+    hero.actions = {};
+    hero.play = (name, o) => playAnim(hero, name, o || {});
+    /* ท่าครึ่งบน (ยิงขณะเดิน / ยกโล่ขณะเดิน) + บิดเอวหันไปหาเป้า (hero.twist เรเดียน) */
+    const upMixer = new THREE.AnimationMixer(base);
+    const upBones = []; base.traverse(o => { if (o.isBone && UPPER_BONE.test(o.name)) upBones.push(o); });
+    const upSave = upBones.map(() => new THREE.Quaternion());
+    const spineB = [bones.spine, bones.chest].filter(Boolean);
+    const qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), WUP = new THREE.Vector3(0, 1, 0);
+    let up = null, twistV = 0;
+    hero.twist = 0;
+    hero.upper = (name, o) => {
+      o = o || {}; const c = upperClip(name); if (!c) return;
+      const a = upMixer.clipAction(c);
+      if (up && up.a !== a) up.a.stop();
+      a.reset(); a.setLoop(o.loop ? THREE.LoopRepeat : THREE.LoopOnce, o.loop ? Infinity : 1); a.clampWhenFinished = true;
+      a.timeScale = o.speed || 1; a.enabled = true; a.setEffectiveWeight(1); a.play();
+      up = { a, name, w: up ? up.w : 0, on: true, fin: o.fade || 0.07, fout: 0.15 };
+    };
+    hero.upperOff = (fade) => { if (up) { up.on = false; up.fout = fade || 0.15; } };
+    hero.upperName = () => (up && up.on ? up.name : null);
+    const applyUpper = (dt) => {
+      if (up) {
+        up.w = up.on ? Math.min(1, up.w + dt / up.fin) : Math.max(0, up.w - dt / up.fout);
+        if (up.w <= 0 && !up.on) { up.a.stop(); up = null; }
+        else {
+          upBones.forEach((b, i) => upSave[i].copy(b.quaternion));
+          upMixer.update(dt);
+          if (up.w < 1) upBones.forEach((b, i) => { qA.copy(b.quaternion); b.quaternion.copy(upSave[i]).slerp(qA, up.w); });
+        }
+      }
+      twistV += (hero.twist - twistV) * Math.min(1, dt * 14);
+      if (Math.abs(twistV) > 0.004 && spineB.length) {
+        const per = twistV / spineB.length;
+        spineB.forEach(b => {
+          b.parent.getWorldQuaternion(qA);
+          qB.setFromAxisAngle(WUP, per);
+          b.quaternion.premultiply(qB.premultiply(qA.clone().invert()).multiply(qA));
+        });
+      }
+    };
+    hero.setExpr = () => { };
+    hero.rigSnap = () => { };
+    /* คทาตั้งตรงในมือเสมอ: หมุนคทารอบจุดจับให้หัวคทาชี้ขึ้นฟ้า เอนไปข้างหน้าเล็กน้อย */
+    const _sq = new THREE.Quaternion(), _sd = new THREE.Vector3(), _sf = new THREE.Vector3(), _st = new THREE.Vector3(), _sy = new THREE.Vector3(0, 1, 0);
+    function holdStaff() {
+      const st = hero.staff; if (!st || !st.parent) return;
+      st.parent.getWorldQuaternion(_sq);
+      _st.set(0, 1, 0).applyQuaternion(_sq);
+      hero.root.getWorldDirection(_sf); _sf.y = 0; if (_sf.lengthSq() > 1e-6) _sf.normalize();
+      _sd.set(0, 1, 0).addScaledVector(_sf, 0.18).addScaledVector(_st, 0.3).normalize();
+      _sd.applyQuaternion(_sq.invert());
+      st.quaternion.setFromUnitVectors(_sy, _sd);
+      st.updateMatrixWorld(true);
+    }
+    hero.update = (dt) => {
+      hero.mixer.update(dt);
+      ground();
+      applyUpper(dt);
+      hero.weaponMeshes.forEach(w => Weapons.tick(w, Engine.clock.t));
+      base.updateMatrixWorld(true);
+      holdStaff();
+    };
+    hero.setHit = (v) => hero.mats.forEach(m => m.userData.u && (m.userData.u.uHit.value = v));
+    hero.setFade = (v) => { hero.mats.forEach(m => { m.transparent = true; m.userData.u && (m.userData.u.uFade.value = v); }); hero.outlines.forEach(o => { o.material.transparent = true; o.material.userData.u.uFade.value = v; }); };
+    hero.dispose = () => { hero.mats.forEach(m => m.dispose()); hero.outlines.forEach(o => o.material.dispose()); };
+    hero.play(idleFor(hero.style), { loop: true });
+    return hero;
+  };
+
+  const IDLE = { blade: 'Sword_Idle', great: 'Sword_Idle', dual: 'Sword_Idle', magic: 'Spell_Simple_Idle_Loop', ranged: 'Idle_Loop', fist: 'Idle_Loop' };
+  function idleFor(style) { return IDLE[style] || 'Idle_Loop'; }
+  Mo.idleFor = idleFor;
+
+  function playAnim(hero, name, o) {
+    const clip = clips[name]; if (!clip) return null;
+    if (o.loop && clip.duration < 1e-3) o = Object.assign({}, o, { loop: false });
+    let a = hero.actions[name];
+    if (!a) { a = hero.mixer.clipAction(clip); hero.actions[name] = a; }
+    const prev = hero.cur;
+    if (prev === a && !o.restart) { if (o.speed != null) a.timeScale = o.speed; return a; }
+    a.reset();
+    a.setLoop(o.loop ? THREE.LoopRepeat : THREE.LoopOnce, o.loop ? Infinity : 1);
+    a.clampWhenFinished = !o.loop;
+    a.timeScale = o.speed || 1;
+    a.enabled = true; a.setEffectiveWeight(1);
+    if (prev && prev !== a) { a.crossFadeFrom(prev, o.fade != null ? o.fade : 0.16, false); }
+    a.play();
+    hero.cur = a; hero.curName = name;
+    return a;
+  }
+  Mo.clipDur = (n) => clips[n] ? clips[n].duration : 0.6;
+  /* ท่าเฉพาะครึ่งบน: ตัดแทร็กให้เหลือกระดูกเอว อก คอ หัว แขน มือ */
+  const UPPER_BONE = /^(spine|chest|neck|head|(shoulder|upperArm|lowerArm|hand)[LR])$/;
+  const upClips = {};
+  function upperClip(name) {
+    if (upClips[name]) return upClips[name];
+    const c = clips[name]; if (!c) return null;
+    return (upClips[name] = new THREE.AnimationClip(name + '__up', c.duration, c.tracks.filter(t => /\.quaternion$/.test(t.name) && UPPER_BONE.test(t.name.replace(/\.quaternion$/, '')))));
+  }
+  return Mo;
+})();
+
+/* ---- primary-arena/32-monsters.js ---- */
+/* ===== Monsters: โมเดลมอนสเตอร์สำหรับโหมดล่าบอส (Quaternius Ultimate Monsters / Animated Animals · CC0)
+   แต่ละไฟล์มีท่าทางของตัวเอง ไม่ต้องแปลงโครง · ใช้วัสดุการ์ตูนชุดเดียวกับฮีโร่ + เส้นขอบ
+   คืนวัตถุหน้าตาเหมือนฮีโร่ (root, play, update, setHit, setFade, dispose ...) ให้ระบบต่อสู้เรียกได้เหมือนกัน ===== */
+const Monsters = (() => {
+  const M = {};
+  const cache = {}, loading = {};
+  M.base = 'assets/';
+  /* ชื่อท่าในไฟล์ › ชื่อกลางที่โหมดล่าใช้ · h = ความสูงในเกม (เมตร) · tint = ย้อมสีตามชื่อวัสดุ */
+  const CA = (n) => 'CharacterArmature|' + n;
+  const UP = new THREE.Vector3(0, 1, 0);
+  M.DEFS = {
+    wolf: { file: 'Wolf', h: 2.4, rim: '#cfe2ff',
+      clips: { idle: 'Idle', idle2: 'Idle_2', walk: 'Walk', run: 'Gallop', hit: 'Idle_HitReact_Left', hit2: 'Idle_HitReact_Right', death: 'Death', bite: 'Attack' },
+      tint: { Main: '#4f5f86', Main_Light: '#c9d6f0', Nose: '#1d2233' } },
+    bull: { file: 'Bull', h: 2.55, rim: '#ffd9a8',
+      clips: { idle: 'Idle', idle2: 'Idle_2', walk: 'Walk', run: 'Gallop', hit: 'Idle_HitReact_Left', hit2: 'Idle_HitReact_Right', death: 'Death', butt: 'Attack_Headbutt', kick: 'Attack_Kick' },
+      tint: { Main: '#4b5262', Main_Light: '#8d96a8', Horns: '#f1e2a8', Hooves: '#3a3027' } },
+    mush: { file: 'Mushroom_King', h: 3.55, rim: '#f2d6ff',
+      clips: { idle: CA('Idle'), walk: CA('Walk'), run: CA('Run'), hit: CA('HitReact'), death: CA('Death'), jump: CA('Jump'), punch: CA('Punch'), swing: CA('Weapon') },
+      tint: { MushroomKing_Secondary: '#8a3fd0', MushroomKing_Main: '#d2ad86', Orc_Main: '#6f8f3a' } },
+    ogre: { file: 'Blue_Demon', h: 3.9, rim: '#bfe9ff',
+      clips: { idle: CA('Idle'), walk: CA('Walk'), run: CA('Run'), hit: CA('HitReact'), death: CA('Death'), jump: CA('Jump'), punch: CA('Punch'), swing: CA('Weapon') },
+      tint: { BlueDemon_Main: '#2f6f9a', BlueDemon_Secondary: '#d9a425' } },
+    dragon: { file: 'Dragon_Evolved', h: 4.3, rim: '#ffe0a0', fly: true,
+      clips: { idle: CA('Flying_Idle'), walk: CA('Flying_Idle'), run: CA('Fast_Flying'), hit: CA('HitReact'), death: CA('Death'), butt: CA('Headbutt'), punch: CA('Punch') },
+      tint: { Dragon_Main: '#c8401f', Dragon_Secondary: '#ffb648', Dragon_Horn: '#3a2a2a' } }
+  };
+
+  async function loadGlb(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('โหลดไฟล์ ' + url.split('/').pop() + ' ไม่สำเร็จ');
+    const ab = await res.arrayBuffer();
+    return new Promise((ok, bad) => new THREE.GLTFLoader().parse(ab, '', ok, bad));
+  }
+  M.load = function (id) {
+    const d = M.DEFS[id]; if (!d) return Promise.reject(new Error('ไม่รู้จักมอนสเตอร์ ' + id));
+    if (cache[id]) return Promise.resolve(cache[id]);
+    if (!loading[id]) loading[id] = loadGlb(M.base + 'monsters/' + d.file + '.glb').then(g => (cache[id] = g));
+    return loading[id];
+  };
+
+  M.build = function (id) {
+    const d = M.DEFS[id], g = cache[id];
+    if (!g) throw new Error('ยังไม่ได้โหลดมอนสเตอร์ ' + id);
+    const root = new THREE.Group();
+    const base = THREE.SkeletonUtils.clone(g.scene);
+    base.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(base, true);
+    const k = d.h / Math.max(0.1, box.max.y - (d.fly ? 0 : Math.min(0, box.min.y)));
+    base.scale.multiplyScalar(k);
+    // ตัวยาว (ไดโนเสาร์): ตัวไม่ได้อยู่กลางจุดหมุน › เลื่อนให้กลางลำตัวอยู่ที่จุดยืน · rotY = โมเดลที่หันคนละทางกับเกม
+    const pivot = new THREE.Group(); pivot.add(base);
+    if (d.rotY) pivot.rotation.y = d.rotY;
+    if (d.center) { const c = box.getCenter(new THREE.Vector3()); base.position.x -= c.x * k; base.position.z -= c.z * k; }
+    if (d.shiftZ) base.position.z += d.shiftZ * d.h;
+    root.add(pivot);
+    root.updateMatrixWorld(true);
+    const hero = { root, base, pivot, meshes: [], mats: [], outlines: [], sockets: {}, weaponMeshes: [], tip: null, twist: 0, height: d.h, curName: null, def: d, id };
+    const list = []; base.traverse(o => { if (o.isSkinnedMesh || o.isMesh) list.push(o); });
+    list.forEach(src => {
+      const mats = Array.isArray(src.material) ? src.material : [src.material];
+      const nm = mats.map(m => {
+        const tint = d.tint && d.tint[m.name];
+        // โมเดลที่ใช้ภาพลายผิว (หุ่นยนต์ โครงกระดูก) เก็บภาพเดิมไว้ · ที่เหลือใช้สีเรียบตามชื่อวัสดุ
+        const map = d.map && m.map ? m.map : null;
+        const mat = Mats.hero(map, { base: tint ? new THREE.Color(tint) : map ? new THREE.Color('#ffffff') : m.color, rim: d.rim, rimAmt: 0.32 });
+        if (d.glow && d.glow[m.name]) { mat.emissive = new THREE.Color(d.glow[m.name]); mat.emissiveIntensity = 1; }
+        mat.name = m.name; mat.side = m.side; // บางชิ้น (หมวกเห็ด) เป็นแผ่นสองหน้า ต้องวาดทั้งสองด้าน
+        hero.mats.push(mat); return mat;
+      });
+      src.material = Array.isArray(src.material) ? nm : nm[0];
+      src.castShadow = true; src.frustumCulled = false;
+      hero.meshes.push(src);
+      // เส้นขอบการ์ตูน (หนาตามขนาดจริงในโลก ไม่ใส่ที่ตา)
+      if (/Eye/.test(mats[0].name) || mats.some(m => m.side === THREE.DoubleSide)) return; // แผ่นสองหน้าใส่เส้นขอบไม่ได้ (จะบังผิวจริง)
+      const ws = src.matrixWorld.getMaxScaleOnAxis() || 1;
+      const om = Mats.outline(d.h * 0.0042 / ws, '#14121c');
+      const o = src.isSkinnedMesh ? new THREE.SkinnedMesh(src.geometry, om) : new THREE.Mesh(src.geometry, om);
+      if (src.isSkinnedMesh) o.bind(src.skeleton, src.bindMatrix);
+      o.position.copy(src.position); o.quaternion.copy(src.quaternion); o.scale.copy(src.scale);
+      o.frustumCulled = false; src.parent.add(o); hero.outlines.push(o);
+    });
+    // กระดูกสำคัญ: หัว (ปากพ่นไฟ/ปาหิน) มือขวา
+    const bones = {}; base.traverse(o => { if (o.isBone) bones[o.name] = o; });
+    hero.bones = bones;
+    const find = (re) => Object.keys(bones).find(n => re.test(n));
+    hero.sockets.head = bones[find(/^Head$|Head$/) || find(/Head/i) || find(/Neck/i)] || base;
+    hero.sockets.r = bones[find(/(Hand|Fist|Wrist).*R$|R.*(Hand|Fist)|Hand\.R|HandR/i) || ''] || hero.sockets.head;
+    hero.sockets.chest = bones[find(/Chest|Spine|Body/i) || ''] || base;
+    const neck = bones[find(/^Neck$|^Neck2$|^Neck1$/) || ''] || null;
+    // อาวุธในมือ (โครงกระดูกไม่มีอาวุธในไฟล์) ใช้อาวุธชุดเดียวกับฮีโร่ ขยายตามตัว
+    if (d.weapon && typeof Weapons !== 'undefined') {
+      const wp = Weapons.build(d.weapon.id, d.weapon.forge || 0, d.weapon.finish || 'matte', {});
+      const hand = bones[find(/handslot\.r/i) || ''] || hero.sockets.r;
+      if (wp && hand) {
+        const ws = new THREE.Vector3(); hand.getWorldScale(ws);
+        wp.obj.scale.setScalar((d.weapon.scale || 1) / Math.max(1e-4, ws.y));
+        if (d.weapon.rot) wp.obj.rotation.set(d.weapon.rot[0], d.weapon.rot[1], d.weapon.rot[2]);
+        hand.add(wp.obj); hero.weapon = wp; hero.tip = wp.tip;
+        wp.mats.forEach(m => hero.mats.push(m)); wp.outlines.forEach(o => hero.outlines.push(o));
+      }
+    }
+
+    // ท่าทาง
+    hero.mixer = new THREE.AnimationMixer(base);
+    const clipBy = {}; g.animations.forEach(c => { clipBy[c.name] = c; });
+    const keyOf = (name) => {
+      if (d.clips[name]) return name;
+      if (/Death/i.test(name)) return 'death';
+      if (/Hit/i.test(name)) return 'hit';
+      if (/Jog|Run/i.test(name)) return 'run';
+      if (/Walk/i.test(name)) return 'walk';
+      return 'idle';
+    };
+    hero.actions = {};
+    hero.clipDur = (key) => { const c = clipBy[d.clips[keyOf(key)]]; return c ? c.duration : 0.6; };
+    hero.play = (name, o) => {
+      o = o || {};
+      const key = keyOf(name), clip = clipBy[d.clips[key]];
+      // ไม่มีท่าล้มในไฟล์ (งู): ล้มตัวลงด้วยการเอียงทั้งตัว · เล่นท่าอื่นเมื่อไรก็ลุกขึ้น
+      if (!clip) { if (key === 'death') hero.lean.topT = 1; return null; }
+      if (key !== 'death') hero.lean.topT = 0;
+      let a = hero.actions[key];
+      if (!a) { a = hero.mixer.clipAction(clip); hero.actions[key] = a; }
+      const prev = hero.cur;
+      if (prev === a && !o.restart) { if (o.speed != null) a.timeScale = o.speed; return a; }
+      a.reset();
+      a.setLoop(o.loop ? THREE.LoopRepeat : THREE.LoopOnce, o.loop ? Infinity : 1);
+      a.clampWhenFinished = !o.loop;
+      a.timeScale = o.speed || 1; a.enabled = true; a.setEffectiveWeight(1);
+      if (o.at) a.time = clip.duration * o.at;
+      if (prev && prev !== a) a.crossFadeFrom(prev, o.fade != null ? o.fade : 0.18, false);
+      a.play();
+      hero.cur = a; hero.curName = key;
+      return a;
+    };
+    /* ค้างท่าไว้ที่ช่วงหนึ่งของท่า (เช่น ล้มนอนอยู่) */
+    hero.hold = (frac) => { const a = hero.cur; if (!a) return; a.time = a.getClip().duration * frac; a.timeScale = 0; };
+    hero.has = (name) => !!clipBy[d.clips[name]];
+    /* ท่าทางเสริมด้วยโค้ด (ทุกตัว แม้ตัวที่ไม่มีท่าสะดุ้งในไฟล์):
+       lean = เอียงตัวเข้าโค้ง/โน้มไปหน้าตอนวิ่ง · flinch = สะดุ้งถอยตอนโดนตี (สปริง) · look = หันหัวมองเป้าหมาย */
+    const L = hero.lean = { roll: 0, pitch: 0, rollT: 0, pitchT: 0, fl: 0, flv: 0, look: 0, lookT: 0, tp: 0, topT: 0 };
+    const head = hero.sockets.head !== base ? hero.sockets.head : null;
+    const hq0 = new THREE.Quaternion(), nq0 = new THREE.Quaternion(), pq = new THREE.Quaternion(), qw = new THREE.Quaternion(), qd = new THREE.Quaternion();
+    let looked = false;
+    const turnBone = (bone, a) => {
+      bone.parent.getWorldQuaternion(pq);
+      qw.setFromAxisAngle(UP, a);
+      qd.copy(pq).invert().multiply(qw).multiply(pq);
+      bone.quaternion.premultiply(qd);
+    };
+    hero.update = (dt) => {
+      // คืนค่ากระดูกก่อนเล่นท่า (กันหมุนสะสมถ้าท่านั้นไม่ได้ขยับกระดูกหัว)
+      if (looked) { head.quaternion.copy(hq0); if (neck) neck.quaternion.copy(nq0); looked = false; }
+      hero.mixer.update(dt);
+      const e = Math.min(1, dt * 7);
+      L.roll += (L.rollT - L.roll) * e; L.pitch += (L.pitchT - L.pitch) * e;
+      L.flv += (-L.fl * 160 - L.flv * 15) * dt; L.fl += L.flv * dt;
+      if (Math.abs(L.fl) < 1e-4 && Math.abs(L.flv) < 1e-3) { L.fl = 0; L.flv = 0; }
+      L.tp += (L.topT - L.tp) * Math.min(1, dt * 3.2);
+      pivot.rotation.x = L.pitch + L.fl; pivot.rotation.z = L.roll + L.tp * 1.45;
+      L.look += (L.lookT - L.look) * Math.min(1, dt * 5);
+      if (head && dt > 0 && Math.abs(L.look) > 0.003) {
+        hq0.copy(head.quaternion); if (neck) nq0.copy(neck.quaternion); looked = true;
+        root.updateMatrixWorld(true);
+        if (neck) { turnBone(neck, L.look * 0.45); neck.updateMatrixWorld(true); turnBone(head, L.look * 0.55); }
+        else turnBone(head, L.look);
+      }
+    };
+    hero.flinch = (k) => { L.flv -= 2.6 * Math.min(1.4, k || 1); };
+    hero.setHit = (v) => hero.mats.forEach(m => m.userData.u && (m.userData.u.uHit.value = v));
+    hero.setRim = (hex, amt) => hero.mats.forEach(m => { const u = m.userData.u; if (!u) return; u.uRim.value.set(hex); u.uRimAmt.value = amt; });
+    hero.setFade = (v) => { hero.mats.forEach(m => { m.transparent = true; m.userData.u && (m.userData.u.uFade.value = v); }); hero.outlines.forEach(o => { o.material.transparent = true; o.material.userData.u.uFade.value = v; }); };
+    hero.setExpr = () => { };
+    hero.upper = () => { }; hero.upperOff = () => { }; hero.upperName = () => null;
+    hero.dispose = () => { hero.mats.forEach(m => m.dispose()); hero.outlines.forEach(o => o.material.dispose()); };
+    hero.play('idle', { loop: true });
+    return hero;
+  };
+  return M;
+})();
+
+/* ---- primary-arena/35-weapons.js ---- */
+/* ===== Weapons: อาวุธ Quaternius (CC0) + อาวุธเวทสร้างด้วยโค้ด (คทา ลูกแก้ว เป็นของประกอบ ไม่ใช่ตัวละคร)
+   ทุกชิ้นใช้เชดเดอร์ตัวละคร (ผิวพิเศษ + แสงขอบตามระดับตีบวก) และมีจุดปลายอาวุธ (tip) ไว้ปล่อยแสง/กระสุน ===== */
+const Weapons = (() => {
+  const W = {};
+  const src = {}; // id › {meshes:[{geo,color}], size}
+  const SCALE = 0.19;
+  const STAFF_HOLD = 0.76; // จุดจับคทาวัดจากปลายล่าง (หัวคทาอยู่ที่ 1.08)
+  const FILES = ['Axe', 'Axe_Double', 'Axe_Small', 'Bow_Evil', 'Bow_Golden', 'Bow_Wooden', 'Bow_Wooden2', 'Claymore', 'Dagger', 'Dagger_2',
+    'Hammer_Double', 'Hammer_Small', 'Scythe', 'Shield_Celtic_Golden', 'Shield_Heater', 'Shield_Heater_2', 'Shield_Round', 'Shield_Round_2', 'Arrow'];
+
+  W.load = async function (base) {
+    const loader = new THREE.GLTFLoader();
+    await Promise.all(FILES.map(async (f) => {
+      try {
+        const g = await new Promise((ok, bad) => loader.load(base + 'weapons/' + f + '.glb', ok, null, bad));
+        const meshes = [];
+        g.scene.updateMatrixWorld(true);
+        g.scene.traverse(o => {
+          if (!o.isMesh) return;
+          const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
+          meshes.push({ geo, color: o.material.color ? o.material.color.clone() : new THREE.Color(0.7, 0.7, 0.7) });
+        });
+        const box = new THREE.Box3(); meshes.forEach(m => { m.geo.computeBoundingBox(); box.union(m.geo.boundingBox); });
+        src[f] = { meshes, box };
+      } catch (e) { console.warn('โหลดอาวุธไม่ได้', f, e); }
+    }));
+  };
+
+  /* จุดจับอาวุธในฝ่ามือ: ใบอาวุธ (แกน +Y ของโมเดล) ชี้ไปทางนิ้วโป้ง (หน้าตัวละคร -Z ของโครง VRoid) */
+  W.socket = function (hand, side) {
+    const s = new THREE.Object3D(); s.name = 'sock_' + side;
+    if (!hand) return s;
+    s.position.set(side === 'r' ? 0.055 : -0.055, -0.022, 0.004);
+    s.rotation.set(-Math.PI / 2, 0, 0);
+    hand.add(s);
+    return s;
+  };
+
+  /* จุดจับของอาวุธสองมือ (ใช้เมื่อ opts.rig): dx dy = เลื่อนโมเดลในมือ (เมตร) · lh = ระยะมือซ้ายจากมือขวาตามแนวด้าม (+ ไปทางหัวอาวุธ) · pole = อาวุธด้ามยาว */
+  const GRIP = { Claymore: { dy: -0.2, lh: -0.115 }, Axe_Double: { dx: -0.125, dy: 0.34, lh: 0.3, pole: 1 }, Hammer_Double: { dy: 0.2, lh: 0.28, pole: 1 }, Scythe: { dy: 0, lh: 0.28, pole: 1 } };
+  W.grip = (id) => GRIP[id] || null;
+  /* ธนูที่ง้างได้: สายเป็นเส้น 3 จุด (ปลายคันบน จุดพาดลูก ปลายคันล่าง) + ลูกธนูพาดสาย (ของประกอบ วาดด้วยโค้ดได้) */
+  function makeBow(grp, sb, K) {
+    const sx = (sb.min.x + sb.max.x) / 2 * K, sy = sb.max.y * K;
+    const pos = new Float32Array([sx, sy, 0, sx, 0, 0, sx, -sy, 0]);
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const line = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0xf4f1e6 })); line.frustumCulled = false; grp.add(line);
+    const arrow = new THREE.Group(), L = 0.62;
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, L, 6), new THREE.MeshBasicMaterial({ color: 0xe6d6b0 })); shaft.rotation.z = Math.PI / 2; shaft.position.x = -L / 2; arrow.add(shaft);
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.017, 0.07, 6), new THREE.MeshBasicMaterial({ color: 0xdfe6f2 })); head.rotation.z = Math.PI / 2; head.position.x = -L - 0.03; arrow.add(head);
+    [0, 1, 2].forEach(i => { const f = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.022), new THREE.MeshBasicMaterial({ color: 0xff5a6a, side: THREE.DoubleSide })); f.position.set(-0.06, 0, 0); f.rotation.x = i * Math.PI / 3; arrow.add(f); });
+    arrow.position.x = sx; arrow.visible = false; grp.add(arrow);
+    return { sx, set(p, show) { pos[3] = sx + p; lg.attributes.position.needsUpdate = true; arrow.position.x = sx + p; arrow.visible = !!show; } };
+  }
+
+  function glowOf(forge) { return Catalog.forge.glow[Math.min(forge || 0, 5)]; }
+
+  /* สร้างอาวุธ · isOff = ของมือรอง */
+  W.build = function (id, forge, finish, opts, isOff) {
+    opts = opts || {};
+    const def = (isOff ? Catalog.offhands : Catalog.weapons).find(x => x.id === id);
+    if (!def) return null;
+    const grp = new THREE.Group(); grp.name = 'wp_' + id;
+    const mats = [], outlines = [];
+    const glowHex = glowOf(forge);
+    let tip = new THREE.Object3D(), bow = null;
+    if (def.code) {
+      buildMagic(id, grp, mats, glowHex, forge, finish);
+      // คทา: จับตรงใกล้หัวคทา (ใต้หัวราว 0.3 ม.) ไม่ใช่ปลายล่าง (ผู้ใช้สั่ง 6 ธ.ค. 69) › เลื่อนทั้งคทาลงให้มือตรงจุดนั้น
+      const hold = id === 'Orb_Off' ? 0 : STAFF_HOLD;
+      if (hold) grp.children.forEach(c => { c.position.y -= hold; });
+      tip.position.set(0, id === 'Orb_Off' ? 0.12 : 1.08 - hold, 0);
+    } else {
+      const s = src[def.mesh || id]; if (!s) return null;
+      const inner = new THREE.Group();
+      const isShield = /^Shield/.test(id), isBow = /^Bow/.test(id);
+      const K = SCALE * (def.scale || 1), tint = def.tint ? new THREE.Color(def.tint) : null; // scale/tint: อาวุธที่ใช้โมเดลร่วมกันแต่ขนาดและสีของตัวเอง
+      const gp = opts.rig ? GRIP[id] : null;
+      let strBox = null;
+      s.meshes.forEach(m => {
+        // ธนูของฮีโร่: ตัดสายแข็งของโมเดลออก (เส้นบางยาว) แล้วใช้สายที่ง้างได้แทน
+        if (isBow && opts.rig) { const bb = m.geo.boundingBox; if (bb && (bb.max.x - bb.min.x) < (bb.max.y - bb.min.y) * 0.02) { strBox = bb; return; } }
+        const mat = Mats.weapon(tint ? m.color.clone().lerp(tint, def.tintK != null ? def.tintK : 0.65) : m.color, glowHex, forge || 0, finish);
+        if (isShield) mat.side = THREE.DoubleSide; // โมเดลโล่มีผิวด้านเดียว มองจากหลังจะทะลุ
+        const mesh = new THREE.Mesh(m.geo, mat); mesh.castShadow = true; inner.add(mesh); mats.push(mat);
+        if (opts.outline !== false) { const o = new THREE.Mesh(m.geo, Mats.outline(0.035, opts.outlineC)); inner.add(o); outlines.push(o); }
+        if ((forge || 0) >= 1) { const gm = new THREE.Mesh(m.geo, Mats.glow(glowHex, 0.3 + forge * 0.2, { side: THREE.BackSide })); gm.scale.setScalar(1.06); inner.add(gm); }
+      });
+      inner.scale.setScalar(K);
+      /* โล่: หน้าโล่ = แกน +Z ของโมเดล ให้ตรงแกน +Z ของซ็อกเก็ต (ด้านหลังมือ/นอกแขน ท่าตั้งโล่ชี้ไปหาศัตรู)
+         ด้านบนโล่ = +Y · เลื่อนศูนย์กลางไปทางข้อศอก (+X) ให้ด้ามจับอยู่ในกำมือ */
+      if (isShield) { inner.rotation.set(0, 0, 0); inner.position.set(0.04, 0, 0.08); }
+      if (isBow) { if (opts.rig && strBox) { bow = makeBow(grp, strBox, K); } else inner.rotation.set(0, Math.PI, 0); }
+      if (gp) inner.position.set(gp.dx || 0, gp.dy || 0, 0);
+      grp.add(inner);
+      // ธนู: ลูกออกจากกลางคัน (ตรงด้ามจับที่วางลูกธนู) ไม่ใช่ปลายคันด้านบน · อาวุธอื่นใช้ปลายใบ
+      if (isBow) { tip.position.set(0, (s.box.min.y + s.box.max.y) / 2 * K, 0); tip.userData.bow = true; }
+      else tip.position.set(0, s.box.max.y * K * 0.92 + (gp ? gp.dy || 0 : 0), 0);
+    }
+    grp.add(tip);
+    if (opts.glitch) mats.forEach(m => m.userData.u && (m.userData.u.uGlitch.value = opts.glitch));
+    return { obj: grp, mats, outlines, tip, bow };
+  };
+
+  /* อาวุธเวท (คทาสองมือทุกชิ้น): คทาข้อมูล (ตัวเริ่มต้น) / คทาคริสตัล / คทาโนวา · ลูกแก้วเสริมพลัง = ของมือรองของสายดาบ */
+  function buildMagic(id, grp, mats, glowHex, forge, finish) {
+    const coreCol = id === 'Staff_Nova' ? '#ff5cd6' : id === 'Staff_Crystal' ? '#5ef2ff' : '#7fb4ff';
+    const addGlow = (geo, col, k, pos, rot) => { const m = new THREE.Mesh(geo, Mats.glow(col, k)); if (pos) m.position.copy(pos); if (rot) m.rotation.copy(rot); grp.add(m); return m; };
+    if (id === 'Orb_Data') {
+      /* คทาไม้ปลายแยกสองง่าม ประคองลูกแก้วข้อมูลไว้ตรงกลาง (ยาวเท่าคทาอื่น จับสองมือ) */
+      const wood = Mats.weapon('#8a5a34', glowHex, forge || 0, finish);
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.024, 1.08, 8), wood); shaft.position.y = 0.37; grp.add(shaft); mats.push(wood);
+      const band = Mats.weapon('#cfd8e6', glowHex, forge || 0, 'chrome');
+      [0.08, 0.84].forEach(y => { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.035, 8), band); r.position.y = y; grp.add(r); }); mats.push(band);
+      [-1, 1].forEach(s => { const prong = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.015, 0.26, 6), wood); prong.position.set(s * 0.05, 1.0, 0); prong.rotation.z = -s * 0.42; grp.add(prong); });
+      const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(0.07, 1), Mats.hero(null, { base: new THREE.Color('#9fd8ff'), finish: 'crystal', rim: glowHex, rimAmt: 0.9 }));
+      shell.position.y = 1.08; grp.add(shell); mats.push(shell.material);
+      addGlow(new THREE.IcosahedronGeometry(0.036, 0), coreCol, 3.2, new THREE.Vector3(0, 1.08, 0));
+      const ring = addGlow(new THREE.TorusGeometry(0.105, 0.005, 6, 40), glowHex, 2.4, new THREE.Vector3(0, 1.08, 0), new THREE.Euler(Math.PI / 2.4, 0, 0));
+      grp.userData.spin = [ring, shell];
+      return;
+    }
+    if (id === 'Orb_Off') {
+      const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(0.075, 1), Mats.hero(null, { base: new THREE.Color('#9fd8ff'), finish: 'crystal', rim: glowHex, rimAmt: 0.9 }));
+      shell.position.y = 0.11; grp.add(shell); mats.push(shell.material);
+      addGlow(new THREE.IcosahedronGeometry(0.04, 0), coreCol, 3.2, new THREE.Vector3(0, 0.11, 0));
+      const ring = addGlow(new THREE.TorusGeometry(0.11, 0.006, 6, 40), glowHex, 2.4, new THREE.Vector3(0, 0.11, 0), new THREE.Euler(Math.PI / 2.4, 0, 0));
+      grp.userData.spin = [ring, shell];
+      return;
+    }
+    const shaftMat = Mats.weapon(id === 'Staff_Nova' ? '#2a2140' : '#dfe6f5', glowHex, forge || 0, finish);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 1.1, 8), shaftMat); shaft.position.y = 0.38; grp.add(shaft); mats.push(shaftMat);
+    const capMat = Mats.weapon(id === 'Staff_Nova' ? '#ffd34f' : '#7fe8ff', glowHex, forge || 0, 'chrome');
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.02, 0.08, 6), capMat); cap.position.y = 0.95; grp.add(cap); mats.push(capMat);
+    const crystal = addGlow(new THREE.OctahedronGeometry(0.075, 0), coreCol, 2.6, new THREE.Vector3(0, 1.08, 0));
+    crystal.scale.y = 1.7;
+    const r1 = addGlow(new THREE.TorusGeometry(0.12, 0.006, 6, 48), coreCol, 2.2, new THREE.Vector3(0, 1.08, 0), new THREE.Euler(Math.PI / 2, 0, 0));
+    const r2 = id === 'Staff_Nova' ? addGlow(new THREE.TorusGeometry(0.16, 0.005, 6, 48), '#ffd34f', 2.0, new THREE.Vector3(0, 1.08, 0), new THREE.Euler(Math.PI / 3, 0.4, 0)) : null;
+    grp.userData.spin = [crystal, r1, r2].filter(Boolean);
+  }
+
+  /* หมุนของประดับอาวุธเวท (เรียกทุกเฟรมจาก hero.update) */
+  W.tick = function (obj, t) {
+    obj.traverse(o => { if (o.userData.spin) o.userData.spin.forEach((m, i) => { m.rotation.y = t * (1.2 + i * 0.7); }); });
+  };
+  W.arrowGeo = () => src.Arrow ? src.Arrow.meshes : null;
+  return W;
+})();
+
+/* ---- primary-arena/40-world.js ---- */
+/* ===== World: ฉากธรรมชาติโทนกลางวันสว่าง แบบเกมแฟนตาซีอนิเมะ (ไม่มีตัวละครวาดด้วยโค้ด มีแต่ฉาก/แสง)
+   ท้องฟ้า: ไล่สีกลางวัน ดวงอาทิตย์ เมฆปุยเคลื่อนช้า · พื้นดิน: เนินหญ้า ทะเลสาบ ภูเขาไกลในหมอก
+   สนาม: ลานหินโบราณปูเป็นวง วงเวทกลางลาน เสาหินพัง คริสตัลลอย · ต้นไม้/พุ่มไม้/หญ้าไหวตามลม ดอกไม้ กลีบไม้ปลิว
+   เกาะลอยฟ้ามีน้ำตก · แต่ละกลุ่มวิชาได้ฤดู/ภูมิประเทศคนละแบบ ===== */
+const World = (() => {
+  const Wd = {};
+  const C = (h) => new THREE.Color(h);
+  const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+  /* ---------- สัญญาณรบกวนแบบกำหนดผลได้ (ฉากเดิมทุกครั้ง) ---------- */
+  function hash2(x, y) { let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
+  function vnoise(x, y) {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  function fbm(x, y, o) { let s = 0, a = 0.5, f = 1; for (let i = 0; i < (o || 4); i++) { s += a * vnoise(x * f, y * f); f *= 2.03; a *= 0.5; } return s / (1 - Math.pow(0.5, o || 4)); }
+  function rng(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const GLSL_NOISE = `
+    float w_h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float w_n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(w_h21(i), w_h21(i + vec2(1.0, 0.0)), f.x), mix(w_h21(i + vec2(0.0, 1.0)), w_h21(i + vec2(1.0, 1.0)), f.x), f.y); }
+    float w_fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * w_n2(p); p = p * 2.02 + vec2(17.0, 9.0); a *= 0.5; } return s / 0.97; }`;
+
+  /* ---------- ธีมประจำกลุ่มวิชา (ฤดู/ภูมิประเทศ) ---------- */
+  Wd.THEMES = {
+    CS: { name: 'ทุ่งหญ้าฟ้าใส', skyTop: '#2c74d8', skyMid: '#6fb2f0', horizon: '#d9f1ff', cloud: '#ffffff', sun: '#fff1d2', sunDir: [0.62, 0.6, -0.5], fog: '#c3e2f8',
+      grass: ['#3f8f2c', '#6db53a', '#a9d955'], sand: '#e6d7a4', rock: '#8d919b', snow: '#f4f8ff', stone: '#e3dccd', stone2: '#b9ae9a', inlay: '#e0b44a',
+      tree: 'round', leaf: ['#2f7f34', '#4fa03c', '#79c04a'], trunk: '#76503a', flowers: ['#ffffff', '#ffe066', '#8fc6ff', '#ff9ec7'], petal: ['#ffffff', '#fff3b0', '#d8ffd0'],
+      accent: '#2fc8ff', line: '#7fe6ff', lake: 0.6, water: ['#3fb0e0', '#8fe8ee'] },
+    DT: { name: 'หุบเขาใบไม้แดง', skyTop: '#3a78d0', skyMid: '#86b8ea', horizon: '#ffe9cc', cloud: '#fff8ee', sun: '#ffe2b8', sunDir: [0.7, 0.5, -0.5], fog: '#f2dcc4',
+      grass: ['#8a8f2e', '#b3a63c', '#dcc462'], sand: '#e8d2a0', rock: '#9a8f86', snow: '#fff8f0', stone: '#e8dcc6', stone2: '#c0a98a', inlay: '#e88a2e',
+      tree: 'round', leaf: ['#c9461c', '#e9792a', '#f4b23c'], trunk: '#5c3a26', flowers: ['#fff2d0', '#ffcf5a', '#ff8f5a'], petal: ['#f08a2a', '#e0541e', '#f6c04a'],
+      accent: '#ff9a2e', line: '#ffcf7a', lake: 0.4, water: ['#3d8fc0', '#86d0d8'] },
+    IT: { name: 'ทะเลสาบป่าสน', skyTop: '#2a70d2', skyMid: '#68b0ee', horizon: '#d6f6ff', cloud: '#ffffff', sun: '#f6fbff', sunDir: [0.55, 0.65, -0.52], fog: '#bfe6f0',
+      grass: ['#2f8a52', '#4fae5c', '#8fd468'], sand: '#dccf9e', rock: '#88929a', snow: '#f8fcff', stone: '#dfe0d6', stone2: '#a9ada0', inlay: '#3ee0b0',
+      tree: 'pine', leaf: ['#1f5f45', '#2e7d55', '#4a9e62'], trunk: '#5e4030', flowers: ['#ffffff', '#c8f0ff', '#fff59a'], petal: ['#ffffff', '#d8fff0'],
+      accent: '#2fe0b0', line: '#9affde', lake: 1, water: ['#1f8fc0', '#6fe0d8'] },
+    MATH: { name: 'เนินดอกซากุระ', skyTop: '#4a82dc', skyMid: '#8fbcf2', horizon: '#ffe6f2', cloud: '#fff6fb', sun: '#fff0f4', sunDir: [0.6, 0.58, -0.55], fog: '#f4dcea',
+      grass: ['#5aa040', '#82bf4c', '#bfe07a'], sand: '#f0dcc0', rock: '#9c95a0', snow: '#fff6fb', stone: '#f0e6e0', stone2: '#c8b4b0', inlay: '#ff6fae',
+      tree: 'round', leaf: ['#ff9fc4', '#ffbfd6', '#ffdbe8'], trunk: '#6a4436', flowers: ['#ffffff', '#ffc4dc', '#fff0a0'], petal: ['#ffc4dc', '#ffe0ec', '#ffffff'],
+      accent: '#ff5fa8', line: '#ffb0d6', lake: 0.5, water: ['#4a9fd8', '#a0e4ee'] },
+    GEN: { name: 'ทุ่งดอกไม้ยามเย็น', skyTop: '#4e78cc', skyMid: '#9bb6e8', horizon: '#ffd7a2', cloud: '#fff1de', sun: '#ffcf8a', sunDir: [0.78, 0.3, -0.55], fog: '#f2d8b8',
+      grass: ['#6f9a34', '#a2b848', '#dccf62'], sand: '#ecd6a0', rock: '#9a8e86', snow: '#fff4e8', stone: '#efe0c8', stone2: '#c4a888', inlay: '#a77bff',
+      tree: 'round', leaf: ['#4f8a34', '#7cae42', '#d8b848'], trunk: '#6a4630', flowers: ['#ffffff', '#ffd25a', '#c79aff', '#ff8fa8'], petal: ['#ffe9a0', '#ffffff', '#e0c8ff'],
+      accent: '#a77bff', line: '#d6c4ff', lake: 0.5, water: ['#3f86c8', '#f0c890'] },
+    RAID: { name: 'ลานศิลาโบราณยามพลบ', skyTop: '#3c3f9c', skyMid: '#8a74c8', horizon: '#ffb592', cloud: '#ffe0d8', sun: '#ffb07a', sunDir: [0.3, 0.2, -0.93], fog: '#d8aab8',
+      grass: ['#4f7f46', '#6f9a52', '#a3bf6a'], sand: '#d8c09a', rock: '#8a8296', snow: '#ffeef0', stone: '#ddd0d0', stone2: '#a8949a', inlay: '#ff3e6c',
+      tree: 'round', leaf: ['#5e4c9c', '#7c62b8', '#a888d8'], trunk: '#4a3640', flowers: ['#ffffff', '#ffb0c8', '#c8b0ff'], petal: ['#ffd0e0', '#e0d0ff'],
+      accent: '#ff3e6c', line: '#ffa0b8', lake: 0.6, water: ['#4a5fb0', '#ffb0a0'] }
+  };
+  const SUN = (th) => new THREE.Vector3().fromArray(th.sunDir).normalize();
+
+  /* ---------- ท้องฟ้ากลางวัน + เมฆปุย + ดวงอาทิตย์ ---------- */
+  function skyMat(th, dim) {
+    return new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false,
+      uniforms: { uTime: Mats.time, uTop: { value: C(th.skyTop) }, uMid: { value: C(th.skyMid) }, uHor: { value: C(th.horizon) }, uCloud: { value: C(th.cloud) },
+        uSunC: { value: C(th.sun) }, uSun: { value: SUN(th) }, uGround: { value: C(th.grass[0]) }, uDim: { value: dim || 1 } },
+      vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = gl_Position.w; }`,
+      fragmentShader: `uniform float uTime, uDim; uniform vec3 uTop, uMid, uHor, uCloud, uSunC, uSun, uGround; varying vec3 vP;` + GLSL_NOISE + `
+        void main(){
+          vec3 d = normalize(vP); float y = d.y;
+          vec3 col = mix(uHor, uMid, smoothstep(0.0, 0.2, y)); col = mix(col, uTop, smoothstep(0.16, 0.8, y));
+          col = mix(col, uGround * 0.8, smoothstep(0.0, -0.2, y));
+          float sd = max(dot(d, uSun), 0.0);
+          col += uSunC * (pow(sd, 5.0) * 0.22 + pow(sd, 48.0) * 0.6);
+          col = mix(col, uSunC * 1.1, pow(sd, 3.0) * 0.22 * (1.0 - smoothstep(0.0, 0.45, y)));
+          if (y > 0.0) {
+            vec2 uv = d.xz / (y + 0.14) * 1.1 + vec2(uTime * 0.008, uTime * 0.003);
+            float n = w_fbm(uv * 0.85);
+            float cov = smoothstep(0.6, 0.7, n) * smoothstep(0.0, 0.1, y);
+            float under = smoothstep(0.55, 0.85, w_fbm(uv * 0.85 + vec2(0.05, -0.04)));
+            vec3 cc = mix(uCloud * 1.05, mix(uCloud, uHor, 0.45) * 0.86, under);
+            cc += uSunC * pow(sd, 6.0) * 0.55;
+            col = mix(col, cc, cov * 0.95);
+          }
+          col += uSunC * smoothstep(0.9992, 0.9996, sd) * 14.0;
+          gl_FragColor = vec4(col * uDim, 1.0);
+        }`
+    });
+  }
+  function sky(th) { const s = new THREE.Mesh(new THREE.SphereGeometry(400, 48, 24), skyMat(th)); s.renderOrder = -10; s.frustumCulled = false; return s; }
+
+  /* แผนที่สะท้อนแสงรอบตัว (ให้หิน/โลหะสะท้อนฟ้า) สร้างครั้งเดียวต่อธีม */
+  const envCache = {};
+  function envFor(id, th) {
+    if (envCache[id]) return envCache[id];
+    const r = Engine.renderer; if (!r) return null;
+    const sc = new THREE.Scene(); const m = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), skyMat(th)); sc.add(m);
+    const pm = new THREE.PMREMGenerator(r);
+    const rt = pm.fromScene(sc, 0.03, 0.1, 200);
+    pm.dispose(); m.geometry.dispose(); m.material.dispose();
+    return (envCache[id] = rt.texture);
+  }
+
+  /* ---------- ความสูงพื้นดิน: ลานราบ › เนินหญ้า › ทะเลสาบ › ภูเขาไกล ---------- */
+  function makeHeight(R, th, seed) {
+    const sx = seed * 13.1, sz = seed * 7.7;
+    const la = (seed * 2.399) % (Math.PI * 2);
+    const lake = th.lake ? { x: Math.cos(la) * (R + 52), z: Math.sin(la) * (R + 52), r: 18 + 16 * th.lake } : null;
+    return (x, z) => {
+      const r = Math.hypot(x, z);
+      const n1 = fbm(x * 0.035 + sx, z * 0.035 + sz, 4), n2 = fbm(x * 0.009 + sz, z * 0.009 + sx, 3);
+      let h = smooth(R + 3, R + 36, r) * (1.2 + n1 * 7.5) + smooth(55, 170, r) * (n2 * 44 - 6) + (n1 - 0.5) * 0.9 * smooth(R + 1, R + 7, r);
+      const rid = 1 - Math.abs(2 * fbm(x * 0.0055 + sx, z * 0.0055 - sz, 4) - 1);
+      h += smooth(240, 420, r) * (22 + Math.pow(rid, 2.2) * 130);
+      if (lake) { const d = Math.hypot(x - lake.x, z - lake.z); h = h + (-3.2 - h) * smooth(lake.r, lake.r * 0.35, d); }
+      return -0.32 + (h + 0.32) * smooth(R + 0.6, R + 3.2, r);
+    };
+  }
+  const WATER_Y = -1.0;
+
+  /* พื้นดินแบบตาข่ายวงกลม: ละเอียดใกล้สนาม หยาบไกลออกไป ระบายสีตามความชัน/ความสูง/สัญญาณรบกวน */
+  function terrain(th, H, R, far) {
+    const rings = []; let rr = Math.max(0.5, R - 2), step = 0.7;
+    while (rr < far) { rings.push(rr); rr += step; step *= 1.05; }
+    rings.push(far);
+    const seg = 192, nV = rings.length * seg + 1;
+    const pos = new Float32Array(nV * 3), col = new Float32Array(nV * 3), idx = [];
+    pos[0] = 0; pos[1] = H(0, 0); pos[2] = 0;
+    rings.forEach((r, i) => { for (let j = 0; j < seg; j++) { const a = j / seg * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r, k = (1 + i * seg + j) * 3; pos[k] = x; pos[k + 1] = H(x, z); pos[k + 2] = z; } });
+    for (let j = 0; j < seg; j++) idx.push(0, 1 + (j + 1) % seg, 1 + j);
+    for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < seg; j++) {
+      const a = 1 + i * seg + j, b = 1 + i * seg + (j + 1) % seg, c = 1 + (i + 1) * seg + j, d = 1 + (i + 1) * seg + (j + 1) % seg;
+      idx.push(a, b, c, b, d, c);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const nor = g.attributes.normal.array;
+    const G0 = C(th.grass[0]), G1 = C(th.grass[1]), G2 = C(th.grass[2]), SA = C(th.sand), RO = C(th.rock), SN = C(th.snow), SKY = C(th.skyMid), tmp = new THREE.Color();
+    for (let v = 0; v < nV; v++) {
+      const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2], ny = nor[v * 3 + 1];
+      const p = fbm(x * 0.06 + 3.1, z * 0.06 - 1.7, 3), big = fbm(x * 0.012, z * 0.012, 3);
+      tmp.copy(G0).lerp(G1, Math.min(1, p * 1.25)).lerp(G2, smooth(0.55, 0.85, big) * 0.7 + smooth(0.9, 1, ny) * 0.12);
+      tmp.lerp(RO, smooth(0.86, 0.66, ny));
+      tmp.lerp(SA, smooth(WATER_Y + 0.9, WATER_Y + 0.1, y));
+      tmp.lerp(RO, smooth(38, 70, y) * 0.85);
+      tmp.lerp(SN, smooth(105, 135, y + p * 18) * smooth(0.4, 0.7, ny));
+      tmp.lerp(SKY, smooth(220, 430, Math.hypot(x, z)) * 0.32);
+      col[v * 3] = tmp.r; col[v * 3 + 1] = tmp.g; col[v * 3 + 2] = tmp.b;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true;
+    return mesh;
+  }
+
+  /* ---------- น้ำ: พื้นน้ำเต็มแผนที่ เห็นเฉพาะที่พื้นดินต่ำ (ทะเลสาบ) ---------- */
+  function water(th) {
+    const m = new THREE.ShaderMaterial({
+      fog: true,
+      uniforms: Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog), { uTime: Mats.time, uDeep: { value: C(th.water[0]) }, uShal: { value: C(th.water[1]) }, uSky: { value: C(th.skyMid) }, uSunC: { value: C(th.sun) } }),
+      vertexShader: `varying vec3 vW;
+        #include <fog_pars_vertex>
+        void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+        }`,
+      fragmentShader: `uniform float uTime; uniform vec3 uDeep, uShal, uSky, uSunC; varying vec3 vW;` + GLSL_NOISE + `
+        #include <fog_pars_fragment>
+        void main(){
+          vec3 V = normalize(cameraPosition - vW); float fres = pow(1.0 - clamp(V.y, 0.0, 1.0), 4.0);
+          vec2 uv = vW.xz * 0.07; float w = w_n2(uv + uTime * 0.04) * 0.6 + w_n2(uv * 2.7 - uTime * 0.06) * 0.4;
+          vec3 c = mix(uDeep, uShal, 0.2 + smoothstep(0.25, 0.85, w) * 0.5);
+          c = mix(c, uSky * 1.15, fres * 0.75);
+          float gl = smoothstep(0.82, 0.9, w_n2(vW.xz * 0.8 + vec2(uTime * 0.5, uTime * 0.35)) * w_n2(vW.xz * 1.7 - uTime * 0.3));
+          c += uSunC * gl * 1.6;
+          gl_FragColor = vec4(c, 1.0);
+          #include <fog_fragment>
+        }`
+    });
+    const g = new THREE.CircleGeometry(700, 64); g.rotateX(-Math.PI / 2);
+    const mesh = new THREE.Mesh(g, m); mesh.position.y = WATER_Y;
+    return mesh;
+  }
+
+  /* ---------- รวมรูปทรงหลายชิ้นเป็นชิ้นเดียว พร้อมสีประจำจุด และแนวตั้งฉากแบบทรงกลม (ใบไม้ดูนุ่ม) ---------- */
+  function merge(parts) {
+    let n = 0;
+    const list = parts.map(p => { const g = p.g.index ? p.g.toNonIndexed() : p.g; if (!p.sphere) g.computeVertexNormals(); n += g.attributes.position.count; return { g, p }; });
+    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    let o = 0; const v = new THREE.Vector3();
+    list.forEach(({ g, p }) => {
+      const P = g.attributes.position, N = g.attributes.normal;
+      for (let i = 0; i < P.count; i++) {
+        v.fromBufferAttribute(P, i);
+        pos.set([v.x, v.y, v.z], (o + i) * 3);
+        if (p.sphere) { const s = v.clone().sub(p.sphere).normalize(); nor.set([s.x, s.y, s.z], (o + i) * 3); }
+        else nor.set([N.getX(i), N.getY(i), N.getZ(i)], (o + i) * 3);
+        const k = p.shade ? p.shade(v) : 1;
+        col.set([p.c.r * k, p.c.g * k, p.c.b * k], (o + i) * 3);
+      }
+      o += P.count;
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    return g;
+  }
+  function blob(r, cx, cy, cz, seed, detail) {
+    const g = new THREE.IcosahedronGeometry(r, detail == null ? 2 : detail); const P = g.attributes.position; const v = new THREE.Vector3();
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const n = fbm(v.x * 1.7 + seed, v.y * 1.7 + v.z * 1.3 - seed, 3); v.multiplyScalar(0.84 + n * 0.32); P.setXYZ(i, v.x + cx, v.y + cy, v.z + cz); }
+    return g;
+  }
+
+  /* ต้นไม้แบบต่าง ๆ (สร้างรูปทรงครั้งเดียว ใช้ซ้ำแบบ instancing) */
+  function treeGeo(th, kind) {
+    const L = th.leaf.map(C), T = C(th.trunk), parts = [];
+    const tr = new THREE.CylinderGeometry(0.16, 0.3, 2.6, 7); tr.translate(0, 1.3, 0); parts.push({ g: tr, c: T });
+    if (kind === 'pine') {
+      const lv = [[1.9, 2.6, 1.6], [1.5, 2.3, 2.9], [1.1, 2.0, 4.0], [0.7, 1.6, 4.9]];
+      lv.forEach(([r, h, y], i) => { const cg = new THREE.ConeGeometry(r, h, 10, 1); cg.translate(0, y + h * 0.5 - 0.4, 0); parts.push({ g: cg, c: L[Math.min(2, i === 3 ? 2 : i === 0 ? 0 : 1)], shade: (p) => 0.7 + 0.3 * smooth(y - 0.4, y + h - 0.4, p.y) }); });
+    } else {
+      const b1 = new THREE.CylinderGeometry(0.07, 0.12, 1.4, 5); b1.rotateZ(0.8); b1.translate(0.45, 2.3, 0); parts.push({ g: b1, c: T });
+      const b2 = new THREE.CylinderGeometry(0.07, 0.12, 1.3, 5); b2.rotateZ(-0.75); b2.rotateY(1.9); b2.translate(-0.3, 2.4, 0.3); parts.push({ g: b2, c: T });
+      const bl = [[1.35, 0, 3.4, 0, 0], [1.0, 0.95, 3.0, 0.3, 1], [1.0, -0.85, 3.1, -0.4, 2], [0.95, 0.1, 4.25, -0.2, 2], [0.85, -0.2, 2.9, 0.9, 1], [0.8, 0.5, 3.1, -0.85, 0]];
+      bl.forEach(([r, x, y, z, ci], i) => {
+        const g = blob(r, x, y, z, i * 3.7 + 1); const ctr = new THREE.Vector3(x, y, z);
+        parts.push({ g, c: L[ci], sphere: ctr, shade: (p) => 0.72 + 0.28 * smooth(2.2, 4.8, p.y) });
+      });
+    }
+    return merge(parts);
+  }
+  function bushGeo(th) {
+    const L = th.leaf.map(C), parts = [];
+    [[0.7, 0, 0.45, 0, 1], [0.55, 0.6, 0.35, 0.1, 2], [0.5, -0.55, 0.32, -0.15, 0]].forEach(([r, x, y, z, ci], i) => parts.push({ g: blob(r, x, y, z, i * 5.1 + 2, 1), c: L[ci], sphere: new THREE.Vector3(x, y - 0.1, z), shade: (p) => 0.7 + 0.3 * smooth(0, 1, p.y) }));
+    return merge(parts);
+  }
+  function rockGeo(th) {
+    const g = new THREE.DodecahedronGeometry(1, 1); const P = g.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); v.multiplyScalar(0.8 + fbm(v.x * 2 + 5, v.z * 2 + v.y, 2) * 0.4); v.y *= 0.62; P.setXYZ(i, v.x, v.y, v.z); }
+    return merge([{ g, c: C(th.rock), shade: (p) => 0.75 + 0.25 * smooth(-0.6, 0.6, p.y) }]);
+  }
+
+  /* วัสดุฉากแบบอนิเมะ (แสงเงา 4 ขั้นนุ่ม) + ไหวตามลม */
+  let sceneGrad = null;
+  function sceneGradient() {
+    if (sceneGrad) return sceneGrad;
+    sceneGrad = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 196, 196, 196, 255, 236, 236, 236, 255, 255, 255, 255, 255]), 4, 1, THREE.RGBAFormat);
+    sceneGrad.minFilter = sceneGrad.magFilter = THREE.LinearFilter; sceneGrad.generateMipmaps = false; sceneGrad.needsUpdate = true;
+    return sceneGrad;
+  }
+  function foliageMat(wind) {
+    const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: sceneGradient() });
+    if (wind) {
+      m.onBeforeCompile = (sh) => {
+        sh.uniforms.uTime = Mats.time;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;')
+          .replace('#include <begin_vertex>', `#include <begin_vertex>
+            { float sw = max(0.0, transformed.y - ${wind.toFixed(2)}); vec3 ip = vec3(0.0);
+              #ifdef USE_INSTANCING
+                ip = instanceMatrix[3].xyz;
+              #endif
+              transformed.x += sin(uTime * 1.25 + ip.x * 0.21 + ip.z * 0.13) * 0.045 * sw;
+              transformed.z += cos(uTime * 1.05 + ip.x * 0.17) * 0.032 * sw; }`);
+      };
+      m.customProgramCacheKey = () => 'wfol' + wind;
+    }
+    return m;
+  }
+
+  function scatter(geo, mat, items) {
+    const im = new THREE.InstancedMesh(geo, mat, items.length);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
+    items.forEach((it, i) => {
+      e.set(it.tilt || 0, it.yaw || 0, (it.tilt2 || 0)); q.setFromEuler(e); s.setScalar(it.s); if (it.sy) s.y *= it.sy; p.set(it.x, it.y, it.z);
+      m4.compose(p, q, s); im.setMatrixAt(i, m4);
+      c.setRGB(it.k, it.k, it.k); if (it.tint) c.multiply(it.tint); im.setColorAt(i, c);
+    });
+    im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    im.frustumCulled = false;
+    return im;
+  }
+
+  /* ---------- หญ้าไหวตามลม (ทุกใบรวมเป็นชิ้นเดียว วาดครั้งเดียว) ---------- */
+  function grass(th, H, opts) {
+    const { count, rIn, rOut, seed, avoid } = opts;
+    const R = rng(seed), G = th.grass.map(C), tmp = new THREE.Color();
+    const pos = [], hh = [], col = [], ph = [], idx = [];
+    let made = 0, tries = 0;
+    while (made < count && tries < count * 6) {
+      tries++;
+      const a = R() * Math.PI * 2, r = rIn + (rOut - rIn) * Math.pow(R(), 1.7);
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      if (avoid && avoid(x, z)) continue;
+      const y = H(x, z); if (y < WATER_Y + 0.25 || y > 30) continue;
+      const patch = fbm(x * 0.16 + seed, z * 0.16, 3); if (patch < 0.38 && R() < 0.7) continue;
+      const ht = (0.28 + R() * 0.36) * (0.7 + patch * 0.55) * (opts.hMul || 1), wd = 0.06 + R() * 0.05, yaw = R() * Math.PI * 2, bend = (R() - 0.5) * 0.5;
+      const cx = Math.cos(yaw), sz = Math.sin(yaw), base = pos.length / 3;
+      tmp.copy(G[0]).lerp(G[1], R()).lerp(G[2], smooth(0.5, 0.9, patch) * R());
+      const lv = [[0, 1], [0.38, 0.78], [0.72, 0.46], [1, 0]];
+      lv.forEach(([t, w], k) => {
+        const off = bend * t * t * ht;
+        if (k < 3) {
+          pos.push(x - cx * wd * w + sz * off, y + t * ht, z - sz * wd * w - cx * off, x + cx * wd * w + sz * off, y + t * ht, z + sz * wd * w - cx * off);
+          hh.push(t, t); col.push(tmp.r, tmp.g, tmp.b, tmp.r, tmp.g, tmp.b); ph.push(a * 7.0, a * 7.0);
+        } else { pos.push(x + sz * off, y + ht, z - cx * off); hh.push(1); col.push(tmp.r, tmp.g, tmp.b); ph.push(a * 7.0); }
+      });
+      for (let k = 0; k < 2; k++) { const b = base + k * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+      idx.push(base + 4, base + 5, base + 6);
+      made++;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aH', new THREE.Float32BufferAttribute(hh, 1));
+    g.setAttribute('aC', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('aPh', new THREE.Float32BufferAttribute(ph, 1));
+    g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
+    const sun = SUN(th);
+    const m = new THREE.ShaderMaterial({
+      fog: true, side: THREE.DoubleSide,
+      uniforms: Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog), { uTime: Mats.time, uSunC: { value: C(th.sun) }, uLift: { value: sun.y } }),
+      vertexShader: `attribute float aH; attribute vec3 aC; attribute float aPh; uniform float uTime; varying vec3 vC; varying float vH;
+        #include <fog_pars_vertex>
+        void main(){ vec3 p = position;
+          float w = sin(uTime * 1.9 + aPh + p.x * 0.18 + p.z * 0.11) * 0.6 + sin(uTime * 0.8 + p.x * 0.05 + p.z * 0.04) * 0.5;
+          p.x += w * 0.16 * aH * aH; p.z += w * 0.09 * aH * aH; vC = aC; vH = aH;
+          vec4 mvPosition = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mvPosition;
+          #include <fog_vertex>
+        }`,
+      fragmentShader: `uniform vec3 uSunC; uniform float uLift; varying vec3 vC; varying float vH;
+        #include <fog_pars_fragment>
+        void main(){ vec3 c = vC * (0.5 + 0.62 * vH) * (0.75 + 0.35 * uLift) + uSunC * vH * vH * 0.08; gl_FragColor = vec4(c, 1.0);
+          #include <fog_fragment>
+        }`
+    });
+    const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false;
+    return mesh;
+  }
+
+  /* ดอกไม้เล็ก ๆ ในหญ้า (กลีบ 5 แฉก แบน หันขึ้นฟ้า) */
+  function flowerGeo() {
+    const parts = [];
+    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; const p = new THREE.CircleGeometry(0.06, 6); p.rotateX(-Math.PI / 2); p.scale(1, 1, 1.6); p.translate(0, 0, 0.07); p.rotateY(a); parts.push({ g: p, c: C('#ffffff') }); }
+    const c = new THREE.CircleGeometry(0.04, 6); c.rotateX(-Math.PI / 2); c.translate(0, 0.005, 0); parts.push({ g: c, c: C('#ffd23a') });
+    const st = new THREE.CylinderGeometry(0.008, 0.01, 0.3, 3); st.translate(0, -0.15, 0); parts.push({ g: st, c: C('#4f8f30') });
+    const g = merge(parts); g.translate(0, 0.3, 0);
+    return g;
+  }
+
+  /* ---------- กลีบไม้/ใบไม้ปลิวตามลม ---------- */
+  function petals(th, count, R, hTop) {
+    const g = new THREE.BufferGeometry(), r = rng(91);
+    const p = new Float32Array(count * 3), s = new Float32Array(count), cc = new Float32Array(count * 3);
+    const P = th.petal.map(C);
+    for (let i = 0; i < count; i++) {
+      const a = r() * 6.283, d = Math.sqrt(r()) * R; p[i * 3] = Math.cos(a) * d; p[i * 3 + 1] = r() * hTop; p[i * 3 + 2] = Math.sin(a) * d; s[i] = r();
+      const c = P[i % P.length]; cc[i * 3] = c.r; cc[i * 3 + 1] = c.g; cc[i * 3 + 2] = c.b;
+    }
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aS', new THREE.BufferAttribute(s, 1)); g.setAttribute('aC', new THREE.BufferAttribute(cc, 3));
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: { uTime: Mats.time, uH: { value: hTop }, uR: { value: R }, uPx: { value: 1 } },
+      vertexShader: `attribute float aS; attribute vec3 aC; uniform float uTime, uH, uR, uPx; varying vec3 vC; varying float vA; varying float vRot;
+        void main(){ vec3 p = position; float t = uTime * (0.35 + aS * 0.4);
+          p.y = mod(p.y - t * 1.2, uH); p.x = mod(p.x + t * 2.2 + sin(uTime * 0.9 + aS * 30.0) * 0.8 + uR, 2.0 * uR) - uR; p.z += cos(uTime * 0.7 + aS * 20.0) * 0.6;
+          vC = aC; vA = smoothstep(0.0, 1.5, p.y) * smoothstep(uH, uH - 3.0, p.y); vRot = uTime * (1.0 + aS * 2.0) + aS * 10.0;
+          vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_PointSize = clamp((0.16 + aS * 0.1) * 300.0 / -mv.z, 1.5, 11.0) * uPx; gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `varying vec3 vC; varying float vA; varying float vRot;
+        void main(){ vec2 q = gl_PointCoord - 0.5; float cs = cos(vRot), sn = sin(vRot); q = vec2(q.x * cs - q.y * sn, q.x * sn + q.y * cs);
+          float d = length(q * vec2(1.0, 2.1)); float a = smoothstep(0.5, 0.38, d) * vA; if (a < 0.02) discard;
+          gl_FragColor = vec4(vC * (0.85 + 0.3 * q.y), a); }`
+    });
+    m.onBeforeRender = () => { m.uniforms.uPx.value = Engine.pixelRatio ? Engine.pixelRatio() : 1; };
+    const pts = new THREE.Points(g, m); pts.frustumCulled = false;
+    return pts;
+  }
+
+  /* ---------- ลานหินโบราณ (สนาม) ปูหินเป็นวง วงเวทกลางลาน ขอบฝังทอง ---------- */
+  function plaza(th, R) {
+    const g = new THREE.CircleGeometry(R + 0.55, 160); g.rotateX(-Math.PI / 2);
+    const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0.0, envMapIntensity: 0.3 });
+    const u = { uMoss: { value: C(th.grass[0]) }, uTime: Mats.time, uA: { value: C(th.stone) }, uB: { value: C(th.stone2) }, uIn: { value: C(th.inlay) }, uAcc: { value: C(th.accent) }, uR: { value: R }, uPulse: { value: 0 } };
+    m.userData.u = u;
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, u);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPl = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec3 vPl; uniform float uTime, uR, uPulse; uniform vec3 uA, uB, uIn, uAcc, uMoss;
+        float pl_h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 9973.1); }
+        float pl_n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(pl_h(i), pl_h(i + vec2(1.0, 0.0)), f.x), mix(pl_h(i + vec2(0.0, 1.0)), pl_h(i + vec2(1.0, 1.0)), f.x), f.y); }
+        float pl_line(float d, float w){ float fw = fwidth(d) + 1e-4; return 1.0 - smoothstep(w - fw, w + fw, abs(d)); }`)
+        .replace('#include <map_fragment>', `#include <map_fragment>
+          vec3 plEm = vec3(0.0);
+          { vec2 p = vPl.xz; float r = length(p); float ang = atan(p.y, p.x);
+            float rw = 1.45, rr = max(r - 3.7, 0.0); float ri = floor(rr / rw), rf = fract(rr / rw);
+            float circ = 6.2832 * (3.7 + (ri + 0.5) * rw); float ns = max(8.0, floor(circ / 1.65));
+            float af = (ang / 6.2832 + 0.5) * ns + ri * 0.37; float si = floor(af), sf = fract(af);
+            float tid = pl_h(vec2(ri, si));
+            float dEdge = min(min(rf, 1.0 - rf) * rw, min(sf, 1.0 - sf) * circ / ns);
+            float inner = step(r, 3.7);
+            dEdge = mix(dEdge, abs(r - 3.7), inner);
+            float fw = fwidth(dEdge) + 1e-4;
+            float grout = 1.0 - smoothstep(0.035 - fw, 0.035 + fw, dEdge);
+            float grain = pl_n(p * 3.1) * 0.5 + pl_n(p * 9.0) * 0.25;
+            vec3 st = mix(uA, uB, clamp(tid * 0.55 * (1.0 - inner) + grain * 0.45 + inner * 0.15, 0.0, 1.0));
+            st *= 0.9 + 0.1 * smoothstep(0.0, 0.3, dEdge);
+            float moss = smoothstep(0.55, 0.8, pl_n(p * 0.35 + 7.0)) * (1.0 - inner);
+            st = mix(st, mix(st * 0.4, uMoss * 0.55, moss * 0.8), grout);
+            st = mix(st, st * mix(vec3(1.0), uMoss * 1.6, 0.25), moss * smoothstep(0.25, 0.0, dEdge) * 0.6);
+            st *= 0.8 + 0.12 * pl_n(p * 0.22);
+            // ร่องสลักวงเวทกลางลาน (สีทอง) + เส้นเรืองบาง ๆ
+            float rune = pl_line(r - 3.2, 0.05) + pl_line(r - 2.55, 0.035) + pl_line(r - 1.2, 0.03) * step(0.5, fract(ang * 8.0 / 6.2832 + 0.25));
+            float spokes = pl_line(fract(ang * 12.0 / 6.2832) - 0.5, 0.012 / max(r, 0.4) * 12.0) * step(1.2, r) * step(r, 2.55);
+            float edge = pl_line(r - (uR + 0.15), 0.07) + pl_line(r - (uR - 0.35), 0.03);
+            st = mix(st, uIn, clamp(rune + spokes + edge, 0.0, 1.0) * 0.85);
+            diffuseColor.rgb *= st;
+            float glow = 0.5 + 0.5 * sin(uTime * 1.4);
+            plEm = uAcc * (rune * (0.35 + glow * 0.35) + spokes * 0.3 + edge * 0.25);
+            plEm += uAcc * uPulse * pl_line(r - uPulse * uR, 0.5) * 2.2;
+          }`)
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += plEm;');
+    };
+    m.customProgramCacheKey = () => 'arplaza';
+    const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.position.y = 0; // ผิวลาน = ระดับเท้าฮีโร่พอดี
+    // ขอบลาน: ขั้นหินยกสูง
+    const curbM = new THREE.MeshStandardMaterial({ color: C(th.stone2), roughness: 0.9, flatShading: true, envMapIntensity: 0.5 });
+    const top = new THREE.Mesh(new THREE.RingGeometry(R + 0.55, R + 1.25, 128, 1), curbM); top.rotation.x = -Math.PI / 2; top.position.y = 0.17; top.receiveShadow = true;
+    const side = new THREE.Mesh(new THREE.CylinderGeometry(R + 1.25, R + 1.35, 0.7, 128, 1, true), curbM); side.position.y = -0.18;
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.55, R + 0.55, 0.16, 128, 1, true), curbM); inner.position.y = 0.09;
+    const grp = new THREE.Group(); grp.add(mesh, top, side, inner);
+    grp.userData.floorMat = m;
+    return grp;
+  }
+
+  /* เสาหินโบราณ (บางต้นหัก) + คริสตัลลอยบนยอด */
+  function pillars(th, R, n) {
+    const grp = new THREE.Group();
+    const r = rng(17);
+    const stoneM = new THREE.MeshStandardMaterial({ color: C(th.stone2), roughness: 0.92, flatShading: true, envMapIntensity: 0.5 });
+    const mossM = new THREE.MeshStandardMaterial({ color: C(th.grass[1]), roughness: 1, flatShading: true });
+    const crysM = Mats.glow(th.accent, 2.4, { blending: THREE.NormalBlending, transparent: false });
+    const ringM = Mats.glow(th.line, 1.3, { side: THREE.DoubleSide });
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.PI / n;
+      const p = new THREE.Group(); p.position.set(Math.cos(a) * (R + 2.4), 0, Math.sin(a) * (R + 2.4)); p.rotation.y = -a;
+      const broken = i % 3 === 1, hgt = broken ? 2.2 + r() * 1.4 : 5.2 + r() * 0.8;
+      const base = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.55, 1.7), stoneM); base.position.y = 0.27; base.castShadow = true; base.receiveShadow = true; p.add(base);
+      const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.58, hgt, 10, 3), stoneM); sh.position.y = 0.55 + hgt / 2; sh.castShadow = true; p.add(sh);
+      if (broken) { const chunk = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 0), stoneM); chunk.position.set(1.2, 0.3, 0.4); chunk.rotation.set(r() * 3, r() * 3, 0); chunk.castShadow = true; p.add(chunk); }
+      else {
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.4, 1.35), stoneM); cap.position.y = 0.55 + hgt + 0.2; cap.castShadow = true; p.add(cap);
+        const crys = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), crysM); crys.position.y = 0.55 + hgt + 1.5; crys.scale.y = 1.7; p.add(crys);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.025, 6, 40), ringM); ring.position.y = crys.position.y; ring.rotation.x = Math.PI / 2; p.add(ring);
+        p.userData = { crys, ring, y0: crys.position.y, ph: i };
+      }
+      const moss = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.66, 0.22, 10), mossM); moss.position.y = 0.62; p.add(moss);
+      grp.add(p);
+    }
+    grp.userData.tick = (t) => grp.children.forEach(p => { const u = p.userData; if (!u.crys) return; u.crys.rotation.y = t * 0.8 + u.ph; u.crys.position.y = u.y0 + Math.sin(t * 1.2 + u.ph) * 0.2; u.ring.rotation.z = t * 0.5 + u.ph; });
+    return grp;
+  }
+
+  /* เกาะลอยฟ้าไกล ๆ มีหญ้า ต้นไม้ และน้ำตก */
+  function islands(th, tGeo, tMat) {
+    const grp = new THREE.Group(), r = rng(29);
+    const rock = new THREE.MeshLambertMaterial({ color: C(th.rock) });
+    const top = new THREE.MeshLambertMaterial({ color: C(th.grass[1]) });
+    const fallM = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime: Mats.time },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform float uTime; varying vec2 vUv; float h(float x){ return fract(sin(x * 91.7) * 4375.5); }
+        void main(){ float col = floor(vUv.x * 9.0); float s = fract(vUv.y * 3.0 + uTime * (0.9 + h(col) * 0.5) + h(col) * 3.0);
+          float a = (0.55 + 0.45 * smoothstep(0.2, 0.0, s)) * smoothstep(0.0, 0.25, vUv.y) * smoothstep(0.0, 0.15, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
+          gl_FragColor = vec4(vec3(0.92, 0.97, 1.0) * 1.1, a * 0.85); }`
+    });
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * Math.PI * 2 + r() * 0.6, d = 120 + r() * 80, s = 6 + r() * 7;
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.ConeGeometry(s, s * 2.1, 8, 3), rock); body.rotation.x = Math.PI; body.position.y = -s * 1.05;
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(s * 1.02, s, s * 0.28, 12), top);
+      g.add(body, cap);
+      const t1 = new THREE.Mesh(tGeo, tMat); t1.scale.setScalar(s * 0.22); t1.position.set(s * 0.3, s * 0.14, -s * 0.2); g.add(t1);
+      if (r() > 0.4) { const t2 = new THREE.Mesh(tGeo, tMat); t2.scale.setScalar(s * 0.16); t2.position.set(-s * 0.4, s * 0.14, s * 0.3); g.add(t2); }
+      if (i % 2 === 0) { const f = new THREE.Mesh(new THREE.PlaneGeometry(s * 0.35, s * 3.2), fallM); f.position.set(0, -s * 1.5, s * 0.92); g.add(f); }
+      g.position.set(Math.cos(a) * d, 40 + r() * 40, Math.sin(a) * d); g.rotation.y = r() * 6; g.userData = { b: g.position.y, ph: r() * 6 };
+      grp.add(g);
+    }
+    grp.userData.tick = (t) => grp.children.forEach(g => { g.position.y = g.userData.b + Math.sin(t * 0.2 + g.userData.ph) * 1.2; });
+    return grp;
+  }
+
+  /* ---------- ประกอบภูมิประเทศรอบพื้นที่กลาง (ใช้ทั้งสนามและห้องแต่งตัว) ---------- */
+  function land(scene, id, th, o) {
+    const q = Engine.quality, R = o.R, seed = o.seed || 3;
+    const H = makeHeight(R, th, seed);
+    scene.add(terrain(th, H, R, 650));
+    scene.add(water(th));
+    const tMat = foliageMat(1.6), tGeo = treeGeo(th, th.tree);
+    const r = rng(seed * 101 + 7), trees = [], bushes = [], rocks = [];
+    const avoid = o.avoid || (() => false);
+    const okAt = (x, z, minR) => { const d = Math.hypot(x, z); if (d < minR || avoid(x, z)) return null; const y = H(x, z); return y > WATER_Y + 0.35 && y < 60 ? y : null; };
+    const nT = q >= 2 ? 130 : q === 1 ? 80 : 45;
+    const centers = []; for (let i = 0; i < 9; i++) { const a = r() * 6.283, d = R + 16 + r() * 70; centers.push([Math.cos(a) * d, Math.sin(a) * d]); }
+    for (let i = 0; i < nT * 3 && trees.length < nT; i++) {
+      let x, z;
+      if (i % 3 === 0) { const a = r() * 6.283, d = R + 7 + r() * 130; x = Math.cos(a) * d; z = Math.sin(a) * d; }
+      else { const c = centers[i % centers.length], a = r() * 6.283, d = Math.sqrt(r()) * 16; x = c[0] + Math.cos(a) * d; z = c[1] + Math.sin(a) * d; }
+      const y = okAt(x, z, R + 6.5); if (y == null) continue;
+      trees.push({ x, y: y - 0.15, z, s: 0.9 + r() * 0.9, yaw: r() * 6.283, tilt: (r() - 0.5) * 0.08, k: 0.85 + r() * 0.3 });
+    }
+    scene.add(scatter(tGeo, tMat, trees));
+    const bMat = foliageMat(0.2), bGeo = bushGeo(th);
+    for (let i = 0; i < 90 && bushes.length < (q >= 1 ? 50 : 28); i++) { const a = r() * 6.283, d = R + 2.2 + Math.pow(r(), 1.5) * 26; const x = Math.cos(a) * d, z = Math.sin(a) * d; const y = okAt(x, z, R + (o.bushMin || 2)); if (y == null) continue; bushes.push({ x, y: y - 0.05, z, s: 0.7 + r() * 0.8, yaw: r() * 6.283, k: 0.85 + r() * 0.3 }); }
+    scene.add(scatter(bGeo, bMat, bushes));
+    const rMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true, envMapIntensity: 0.4 }), rGeo = rockGeo(th);
+    for (let i = 0; i < 80 && rocks.length < 34; i++) { const a = r() * 6.283, d = R + 2.5 + Math.pow(r(), 1.3) * 60; const x = Math.cos(a) * d, z = Math.sin(a) * d; const y = H(x, z); if (Math.hypot(x, z) < R + 2 || avoid(x, z)) continue; rocks.push({ x, y: y - 0.1, z, s: 0.35 + Math.pow(r(), 2) * 1.6, yaw: r() * 6.283, tilt: r() * 0.4, k: 0.85 + r() * 0.3 }); }
+    scene.add(scatter(rGeo, rMat, rocks));
+    // หญ้า + ดอกไม้
+    const nG = Math.round((q >= 2 ? 22000 : q === 1 ? 10000 : 4000) * (o.grassMul || 1));
+    scene.add(grass(th, H, { count: nG, rIn: R + 0.75, rOut: R + (o.grassSpan || 40), seed: seed * 31, avoid, hMul: o.grassH || 1 }));
+    const fl = [], FC = th.flowers.map(C);
+    for (let i = 0; i < 1400 && fl.length < (q >= 1 ? 420 : 160); i++) { const a = r() * 6.283, d = R + 1 + Math.pow(r(), 1.6) * (o.grassSpan || 40) * 0.8; const x = Math.cos(a) * d, z = Math.sin(a) * d; if (avoid(x, z)) continue; const y = H(x, z); if (y < WATER_Y + 0.3 || fbm(x * 0.2 + 9, z * 0.2, 2) < 0.45) continue; fl.push({ x, y, z, s: 0.55 + r() * 0.45, yaw: r() * 6.283, tilt: (r() - 0.5) * 0.3, k: 1, tint: FC[Math.floor(r() * FC.length)] }); }
+    scene.add(scatter(flowerGeo(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), fl));
+    const isl = islands(th, tGeo, tMat); scene.add(isl);
+    return { H, ticks: [isl.userData.tick] };
+  }
+
+  function lights(scene, th, shadowR, mapSize) {
+    const sun = SUN(th);
+    scene.add(new THREE.HemisphereLight(C(th.skyMid), C(th.grass[0]), 0.9));
+    const key = new THREE.DirectionalLight(C(th.sun), 2.9);
+    key.position.copy(sun).multiplyScalar(30); key.castShadow = true;
+    key.shadow.mapSize.set(mapSize, mapSize);
+    Object.assign(key.shadow.camera, { left: -shadowR, right: shadowR, top: shadowR, bottom: -shadowR, near: 1, far: 80 });
+    key.shadow.bias = -0.0003; key.shadow.normalBias = 0.03; key.shadow.radius = 3;
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(C(th.skyMid), 0.4); fill.position.set(-sun.x * 20, 8, -sun.z * 20); scene.add(fill);
+    return key;
+  }
+
+  /* สร้างสนามประลอง · R = รัศมีสนาม */
+  Wd.arena = function (themeId, R) {
+    R = R || 15;
+    const id = Wd.THEMES[themeId] ? themeId : 'CS', th = Wd.THEMES[id];
+    const scene = new THREE.Scene(); scene.userData.theme = th;
+    scene.fog = new THREE.Fog(C(th.fog), 110, 950);
+    scene.add(sky(th));
+    scene.environment = envFor(id, th);
+    const q = Engine.quality;
+    const key = lights(scene, th, R + 3, q >= 2 ? 4096 : q === 1 ? 2048 : 1024);
+    const ld = land(scene, id, th, { R: R + 1.3, seed: 3 + (id.charCodeAt(0) % 5) });
+    const fl = plaza(th, R); scene.add(fl);
+    const pl = pillars(th, R, 8); scene.add(pl);
+    const pe = petals(th, q >= 1 ? 260 : 120, R + 10, 14); scene.add(pe);
+    const ticks = [pl.userData.tick].concat(ld.ticks);
+    return { scene, theme: th, R, floorMat: fl.userData.floorMat, key, tick: (t) => ticks.forEach(f => f(t)) };
+  };
+
+  /* ห้องแต่งตัว/หน้าหลัก: แท่นหินกลางสวน หญ้า ดอกไม้ ต้นไม้ เนินเขา ฟ้าใส */
+  Wd.hall = function (themeId) {
+    const id = Wd.THEMES[themeId] ? themeId : 'CS', th = Wd.THEMES[id];
+    const scene = new THREE.Scene(); scene.userData.theme = th;
+    scene.fog = new THREE.Fog(C(th.fog), 70, 900);
+    scene.add(sky(th));
+    scene.environment = envFor(id, th);
+    lights(scene, th, 4, Engine.quality >= 1 ? 2048 : 1024);
+    // ไม่วางต้นไม้/หญ้าสูงบังกล้อง (กล้องอยู่ทาง +z)
+    const avoid = (x, z) => z > 1.2 && Math.abs(x) < 9 + z * 0.4;
+    const ld = land(scene, id, th, { R: 3.2, seed: 5 + (id.charCodeAt(0) % 5), grassMul: 0.5, grassSpan: 26, grassH: 0.6, bushMin: 6, avoid });
+    const stoneM = new THREE.MeshStandardMaterial({ color: C(th.stone), roughness: 0.8, envMapIntensity: 0.6 });
+    const stone2 = new THREE.MeshStandardMaterial({ color: C(th.stone2), roughness: 0.9, flatShading: true, envMapIntensity: 0.5 });
+    const ped = new THREE.Group();
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.68, 0.3, 64), stoneM); top.position.y = -0.15; top.receiveShadow = true; top.castShadow = true; ped.add(top);
+    const step = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.25, 0.32, 12), stone2); step.position.y = -0.45; step.receiveShadow = true; ped.add(step);
+    const inlay = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.022, 6, 96), new THREE.MeshStandardMaterial({ color: C(th.inlay), roughness: 0.35, metalness: 0.8, emissive: C(th.accent), emissiveIntensity: 0.35 }));
+    inlay.rotation.x = Math.PI / 2; inlay.position.y = 0.005; ped.add(inlay);
+    const ring2 = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.1, 64, 1, 0, Math.PI * 1.4), Mats.glow(th.accent, 1.6, { side: THREE.DoubleSide })); ring2.rotation.x = -Math.PI / 2; ring2.position.y = 0.012; ped.add(ring2);
+    ped.position.y = 0; // ผิวแท่น = ระดับเท้าฮีโร่พอดี
+    scene.add(ped);
+    const pe = petals(th, 110, 7, 6); pe.position.y = -0.5; scene.add(pe);
+    return { scene, theme: th, ped, tick: (t) => { ring2.rotation.z = t * 0.4; ld.ticks.forEach(f => f(t)); } };
+  };
+  return Wd;
+})();
+
+/* ---- primary-arena/44-phys.js ---- */
+/* ===== Phys: วัตถุจริงประกอบเอฟเฟกต์สกิล (ไม่ใช้แสงอย่างเดียว)
+   เศษหิน คริสตัลแตก ลูกบาศก์ข้อมูล ปลอกกระสุน ใบไม้ ฝุ่นควัน รอยร้าวบนพื้น หนามหิน ลูกธนูปักพื้น อุกกาบาต
+   ของทุกชิ้นมีแรงโน้มถ่วง เด้งพื้น หมุน ทอดเงา แล้วหดหาย/จมดินเอง
+   (ฉากและของประกอบวาดด้วยโค้ดได้ ตัวละครยังเป็นโมเดลจริงเท่านั้น) ===== */
+const Phys = (() => {
+  const P = {};
+  let root = null, theme = null;
+  const V3 = () => new THREE.Vector3();
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = V3(), _v = V3(), _e = new THREE.Euler(), _c = new THREE.Color();
+  const UP = new THREE.Vector3(0, 1, 0), ZERO = V3(), WHITE = new THREE.Color(1, 1, 1);
+  const qual = () => (typeof Engine !== 'undefined' && Engine.quality != null ? Engine.quality : 1);
+  const many = (n) => Math.max(1, Math.round(n * [0.5, 0.8, 1][Math.max(0, Math.min(2, qual()))]));
+  const TH = () => theme || { rock: '#8d919b', stone: '#e3dccd', stone2: '#b9ae9a', sand: '#e6d7a4', grass: ['#3f8f2c', '#6db53a', '#a9d955'], accent: '#2fc8ff' };
+
+  /* ---------- รูปทรง/วัสดุที่ใช้ซ้ำ (สร้างครั้งเดียว ไม่ต้องทิ้ง) ---------- */
+  const G = {}, M = {};
+  const geo = (k, mk) => G[k] || (G[k] = mk());
+  const mat = (k, mk) => M[k] || (M[k] = mk());
+  function jitter(g, amt, squash) {
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const h = Math.sin(x * 12.99 + y * 78.23 + z * 37.72) * 43758.55, k = 1 - amt + (h - Math.floor(h)) * amt * 2;
+      p.setXYZ(i, x * k, y * k * (squash || 1), z * k);
+    }
+    g.computeVertexNormals(); return g;
+  }
+  /* ให้สีของแต่ละชิ้น (instance color) เรืองแสงอ่อน ๆ ด้วย เช่น คริสตัล */
+  function instGlow(m, k, key) {
+    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      #ifdef USE_COLOR
+        totalEmissiveRadiance += vColor * ${k.toFixed(3)};
+      #endif`); };
+    m.customProgramCacheKey = () => key;
+    return m;
+  }
+  /* ลูกบาศก์ข้อมูล: ตัวโลหะเข้ม ขอบ/ร่องเส้นเรืองสี */
+  function cubeMat(inst, hex) {
+    const m = new THREE.MeshStandardMaterial({ color: '#1c2436', roughness: 0.35, metalness: 0.6, envMapIntensity: 0.9 });
+    const u = { uEdge: { value: new THREE.Color(hex || '#6dff8e').multiplyScalar(2.4) } };
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, u);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLoc;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLoc = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLoc;\nuniform vec3 uEdge;')
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          { vec3 a = abs(vLoc) * 2.0; vec3 e = smoothstep(0.8, 0.92, a); float edge = clamp(e.x * e.y + e.y * e.z + e.x * e.z, 0.0, 1.0);
+            vec3 gl = step(vec3(0.9), fract(vLoc * 5.0 + 0.5)); float grid = clamp(gl.x + gl.y + gl.z, 0.0, 1.0);
+            ${inst ? 'vec3 ec = vColor * 2.4;' : 'vec3 ec = uEdge;'}
+            totalEmissiveRadiance += ec * (edge + grid * 0.3); }`);
+    };
+    m.customProgramCacheKey = () => 'phcube' + (inst ? 'i' : 'u');
+    return m;
+  }
+  const crystalMat = (hex) => mat('cry' + hex, () => new THREE.MeshStandardMaterial({ color: hex, roughness: 0.08, metalness: 0.1, flatShading: true, emissive: hex, emissiveIntensity: 0.55, envMapIntensity: 1.6 }));
+  const leafGeo = () => geo('leaf', () => { const s = new THREE.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(0.55, 0.35, 0, 1); s.quadraticCurveTo(-0.55, 0.35, 0, 0); return new THREE.ShapeGeometry(s, 4); });
+
+  /* ---------- ชิ้นส่วนกระเด็น (InstancedMesh ใช้ซ้ำวนไป) ---------- */
+  const pools = {};
+  function pool(name, g, m, n, shadow) {
+    const mesh = new THREE.InstancedMesh(g, m, n);
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.frustumCulled = false; mesh.castShadow = !!shadow; mesh.name = 'phys_' + name;
+    const bodies = [];
+    _m.makeScale(0, 0, 0);
+    for (let i = 0; i < n; i++) { mesh.setMatrixAt(i, _m); mesh.setColorAt(i, _c.set(1, 1, 1)); bodies.push({ i, on: false, p: V3(), v: V3(), q: new THREE.Quaternion(), w: V3(), sc: V3() }); }
+    pools[name] = { mesh, bodies, head: 0, n, dirty: true };
+  }
+  function initPools() {
+    if (pools.rock) return;
+    const sh = qual() >= 1;
+    pool('rock', jitter(new THREE.IcosahedronGeometry(0.5, 0), 0.3, 0.78), new THREE.MeshStandardMaterial({ roughness: 0.92, flatShading: true, envMapIntensity: 0.5 }), many(260), sh);
+    pool('shard', (() => { const g = new THREE.OctahedronGeometry(0.5, 0); g.scale(0.55, 1.7, 0.55); return g; })(),
+      instGlow(new THREE.MeshStandardMaterial({ roughness: 0.08, metalness: 0.15, flatShading: true, envMapIntensity: 1.6 }), 0.45, 'phshard'), many(140), sh);
+    pool('cube', new THREE.BoxGeometry(1, 1, 1), cubeMat(true), many(90), sh);
+    pool('casing', (() => { const g = new THREE.CylinderGeometry(0.5, 0.5, 1, 8); return g; })(), new THREE.MeshStandardMaterial({ color: '#e2ad4a', metalness: 0.9, roughness: 0.28 }), many(50), false);
+    pool('leaf', leafGeo(), instGlow(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.6 }), 0.12, 'phleaf'), many(110), false);
+  }
+  P.emit = function (name, o) {
+    const pl = pools[name]; if (!pl) return null;
+    const b = pl.bodies[pl.head]; pl.head = (pl.head + 1) % pl.n;
+    b.on = true; b.p.copy(o.p); b.v.copy(o.v || ZERO);
+    if (o.q) b.q.copy(o.q); else b.q.setFromEuler(_e.set(rnd(0, 6.28), rnd(0, 6.28), rnd(0, 6.28)));
+    b.w.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(o.spin != null ? o.spin : 9);
+    if (typeof o.s === 'number' || o.s == null) b.sc.setScalar(o.s || 0.2); else b.sc.copy(o.s);
+    b.r = o.r != null ? o.r : Math.min(b.sc.x, b.sc.y, b.sc.z) * 0.42;
+    b.life = b.max = o.life || 2.5; b.grav = o.grav != null ? o.grav : 16; b.bounce = o.bounce != null ? o.bounce : 0.35;
+    b.rest = false; b.drag = o.drag || 0; b.fn = o.fn || null; b.age = 0; b.fade = o.fade || 'shrink'; b.data = o.data || null;
+    pl.mesh.setColorAt(b.i, _c.set(o.color || '#ffffff')); pl.mesh.instanceColor.needsUpdate = true;
+    return b;
+  };
+  function updPool(pl, dt) {
+    const m = pl.mesh; let any = false;
+    for (let j = 0; j < pl.n; j++) {
+      const b = pl.bodies[j]; if (!b.on) continue;
+      any = true; b.age += dt; b.life -= dt;
+      if (b.fn) b.fn(b, dt);
+      else if (!b.rest) {
+        b.v.y -= b.grav * dt;
+        if (b.drag) b.v.multiplyScalar(Math.exp(-b.drag * dt));
+        b.p.addScaledVector(b.v, dt);
+        const wl = b.w.length(); if (wl > 1e-3) { _q.setFromAxisAngle(_v.copy(b.w).divideScalar(wl), wl * dt); b.q.premultiply(_q); }
+        if (b.p.y < b.r && b.grav > 0) {
+          b.p.y = b.r;
+          if (b.v.y < -1.4) { b.v.y = -b.v.y * b.bounce; b.v.x *= 0.55; b.v.z *= 0.55; b.w.multiplyScalar(0.55); }
+          else { b.v.set(0, 0, 0); b.w.set(0, 0, 0); b.rest = true; }
+        }
+      }
+      if (b.life <= 0) { b.on = false; _m.makeScale(0, 0, 0); m.setMatrixAt(b.i, _m); continue; }
+      let k = 1;
+      if (b.life < 0.55) { const f = b.life / 0.55; if (b.fade === 'sink') b.p.y -= dt * b.sc.y * 1.6; else k = f; }
+      if (P.cam) { const dc = b.p.distanceTo(P.cam.position); if (dc < 3.2) k *= Math.max(0, (dc - 1.4) / 1.8); } // ชิ้นที่บินเข้าใกล้กล้องหดหาย ไม่บังจอ
+      _s.copy(b.sc).multiplyScalar(k);
+      _m.compose(b.p, b.q, _s); m.setMatrixAt(b.i, _m);
+    }
+    if (any || pl.dirty) { m.instanceMatrix.needsUpdate = true; pl.dirty = any; }
+  }
+
+  /* สีหินตามธีมฉาก (หินลาน + หินภูเขา คละกัน) */
+  P.rockColor = (dark) => new THREE.Color(TH().stone2).lerp(_c.set(TH().rock), Math.random() * 0.7).multiplyScalar((dark ? 0.55 : 0.85) + Math.random() * 0.25);
+
+  /* เศษหินกระเด็นจากพื้น · o: {n, speed, up, size, ring (รัศมีจุดเกิด), dir (ทิศหลัก), cone, color, dark, life} */
+  P.rocks = function (pos, o) {
+    o = o || {};
+    const n = many(o.n || 10);
+    for (let k = 0; k < n; k++) {
+      const a = Math.random() * 6.283, rr = (o.ring || 0) * (0.6 + Math.random() * 0.5);
+      const p = V3().set(pos.x + Math.cos(a) * rr, Math.max(0.05, pos.y || 0) + 0.08, pos.z + Math.sin(a) * rr);
+      let dx = Math.cos(a), dz = Math.sin(a);
+      if (o.dir) { const sp = o.cone == null ? 0.6 : o.cone; dx = o.dir.x + (Math.random() - 0.5) * sp * 2; dz = o.dir.z + (Math.random() - 0.5) * sp * 2; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; }
+      const s = (o.size || 0.2) * rnd(0.45, 1.35), sp = (o.speed || 5) * rnd(0.45, 1.05);
+      P.emit('rock', { p, v: V3().set(dx * sp, (o.up || 5) * rnd(0.55, 1.2), dz * sp), s: V3().set(s * rnd(0.8, 1.3), s * rnd(0.6, 1), s * rnd(0.8, 1.3)), color: o.color || P.rockColor(o.dark), life: (o.life || 2.6) * rnd(0.8, 1.2), spin: rnd(5, 14) });
+    }
+  };
+  /* คริสตัลแตกกระจาย */
+  P.shards = function (pos, o) {
+    o = o || {};
+    const n = many(o.n || 7);
+    for (let k = 0; k < n; k++) {
+      const v = V3().set(Math.random() - 0.5, Math.random() * 0.8 + 0.1, Math.random() - 0.5).normalize().multiplyScalar((o.speed || 5) * rnd(0.5, 1.1));
+      const s = (o.size || 0.12) * rnd(0.5, 1.3);
+      P.emit('shard', { p: pos, v, s: V3().set(s, s, s), color: o.color || '#9fe8ff', life: rnd(1.2, 2), spin: rnd(8, 18), bounce: 0.45 });
+    }
+  };
+  /* ลูกบาศก์ข้อมูลแตกเป็นก้อนเล็ก */
+  P.cubes = function (pos, o) {
+    o = o || {};
+    const n = many(o.n || 6);
+    for (let k = 0; k < n; k++) {
+      const v = V3().set(Math.random() - 0.5, Math.random() * 0.9 + 0.2, Math.random() - 0.5).normalize().multiplyScalar((o.speed || 4.5) * rnd(0.5, 1.1));
+      P.emit('cube', { p: pos, v, s: (o.size || 0.09) * rnd(0.6, 1.3), color: o.color || '#6dff8e', life: rnd(1.4, 2.2), spin: rnd(6, 14), bounce: 0.4 });
+    }
+  };
+  /* ปลอกกระสุนเด้งออกข้างป้อม */
+  P.casing = function (pos, side) {
+    const v = V3().copy(side).multiplyScalar(rnd(1.6, 2.6)); v.y = rnd(2.2, 3.4);
+    P.emit('casing', { p: pos, v, s: V3().set(0.026, 0.075, 0.026), r: 0.014, life: 2.4, spin: rnd(14, 24), bounce: 0.45 });
+  };
+
+  /* ---------- ฝุ่นควัน (ก้อนนุ่ม ไม่ใช่แสง) ---------- */
+  let dust = null;
+  function initDust() {
+    if (dust) return;
+    const n = many(220);
+    const base = new THREE.PlaneGeometry(1, 1);
+    const g = new THREE.InstancedBufferGeometry();
+    g.index = base.index; g.setAttribute('position', base.attributes.position); g.setAttribute('uv', base.attributes.uv);
+    const mk = (k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * k), k); a.setUsage(THREE.DynamicDrawUsage); return a; };
+    const iPos = mk(3), iDat = mk(4), iCol = mk(3);
+    g.setAttribute('iPos', iPos); g.setAttribute('iDat', iDat); g.setAttribute('iCol', iCol);
+    g.instanceCount = n;
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      vertexShader: `attribute vec3 iPos; attribute vec4 iDat; attribute vec3 iCol; varying vec2 vUv; varying float vA; varying vec3 vC; varying float vS;
+        void main(){ vUv = uv; vA = iDat.y; vC = iCol; vS = iDat.w;
+          vec4 mv = modelViewMatrix * vec4(iPos, 1.0); float c = cos(iDat.z), s = sin(iDat.z);
+          vec2 o = position.xy * iDat.x; mv.xy += vec2(c * o.x - s * o.y, s * o.x + c * o.y);
+          gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `varying vec2 vUv; varying float vA; varying vec3 vC; varying float vS;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+        void main(){ if (vA < 0.004) discard;
+          vec2 p = vUv - 0.5; float r = length(p) * 2.0;
+          float lump = n(p * 4.0 + vS * 31.0) * 0.6 + n(p * 9.0 - vS * 17.0) * 0.4;
+          float a = smoothstep(1.0, 0.3, r + (lump - 0.5) * 0.7);
+          float shade = 0.72 + 0.36 * vUv.y + (lump - 0.5) * 0.2;
+          gl_FragColor = vec4(vC * shade, a * vA); }`
+    });
+    const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 4; mesh.name = 'phys_dust';
+    const ps = []; for (let i = 0; i < n; i++) ps.push({ on: false });
+    dust = { mesh, ps, n, head: 0, iPos, iDat, iCol };
+  }
+  P.puff = function (p, o) {
+    if (!dust) return;
+    const k = dust.head; dust.head = (dust.head + 1) % dust.n;
+    const q = dust.ps[k];
+    q.on = true; q.x = p.x; q.y = p.y; q.z = p.z;
+    q.vx = o.vx || 0; q.vy = o.vy || 0; q.vz = o.vz || 0; q.drag = o.drag == null ? 2.2 : o.drag; q.rise = o.rise == null ? 0.35 : o.rise;
+    q.size = o.size || 0.8; q.grow = o.grow == null ? q.size * 1.2 : o.grow; q.life = q.max = o.life || 1.2; q.age = 0;
+    q.a0 = o.alpha == null ? 0.6 : o.alpha; q.rot = rnd(0, 6.28); q.vr = rnd(-0.8, 0.8); q.seed = Math.random();
+    _c.set(o.color || TH().sand).lerp(WHITE, o.light == null ? 0.25 : o.light);
+    q.r = _c.r; q.g = _c.g; q.b = _c.b;
+  };
+  /* กลุ่มฝุ่น · o: {n, spread, size, up, out, life, alpha, color} */
+  P.dust = function (pos, o) {
+    o = o || {};
+    const n = many(o.n || 6);
+    for (let k = 0; k < n; k++) {
+      const a = Math.random() * 6.283, r = Math.random() * (o.spread || 0.5);
+      const out = (o.out || 1.2) * rnd(0.5, 1.1);
+      P.puff(V3().set(pos.x + Math.cos(a) * r, Math.max(0.15, pos.y || 0) + Math.random() * 0.2, pos.z + Math.sin(a) * r),
+        { vx: Math.cos(a) * out, vz: Math.sin(a) * out, vy: (o.up || 0.6) * rnd(0.5, 1.2), size: (o.size || 0.7) * rnd(0.7, 1.3), life: (o.life || 1.1) * rnd(0.8, 1.25), alpha: o.alpha, color: o.color, light: o.light, rise: o.rise });
+    }
+  };
+  /* วงฝุ่นกระจายออกจากจุดกระแทก */
+  P.dustRing = function (c, r, o) {
+    o = o || {};
+    const n = many(o.n || 12);
+    for (let k = 0; k < n; k++) {
+      const a = k / n * 6.283 + Math.random() * 0.4, out = (o.out || 4) * rnd(0.7, 1.1);
+      P.puff(V3().set(c.x + Math.cos(a) * r, 0.25 + Math.random() * 0.15, c.z + Math.sin(a) * r),
+        { vx: Math.cos(a) * out, vz: Math.sin(a) * out, vy: rnd(0.2, 0.8), size: (o.size || 0.9) * rnd(0.75, 1.25), life: (o.life || 1.3) * rnd(0.85, 1.2), alpha: o.alpha == null ? 0.65 : o.alpha, color: o.color, light: o.light, drag: 2.6 });
+    }
+  };
+  function updDust(dt) {
+    if (!dust) return;
+    const P3 = dust.iPos.array, D = dust.iDat.array, Cc = dust.iCol.array;
+    for (let i = 0; i < dust.n; i++) {
+      const q = dust.ps[i];
+      if (!q.on) { D[i * 4 + 1] = 0; continue; }
+      q.life -= dt; q.age += dt;
+      if (q.life <= 0) { q.on = false; D[i * 4 + 1] = 0; continue; }
+      const dr = Math.exp(-q.drag * dt); q.vx *= dr; q.vz *= dr; q.vy = q.vy * dr + q.rise * dt;
+      q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.size += q.grow * dt; q.rot += q.vr * dt;
+      P3[i * 3] = q.x; P3[i * 3 + 1] = q.y; P3[i * 3 + 2] = q.z;
+      let near = 1; if (P.cam) { const dx = q.x - P.cam.position.x, dy = q.y - P.cam.position.y, dz = q.z - P.cam.position.z, dc = Math.sqrt(dx * dx + dy * dy + dz * dz) - q.size * 0.5; if (dc < 3) near = Math.max(0, (dc - 0.8) / 2.2); }
+      D[i * 4] = q.size; D[i * 4 + 1] = near * q.a0 * Math.min(1, q.age / 0.08) * Math.pow(Math.max(0, q.life / q.max), 1.3); D[i * 4 + 2] = q.rot; D[i * 4 + 3] = q.seed;
+      Cc[i * 3] = q.r; Cc[i * 3 + 1] = q.g; Cc[i * 3 + 2] = q.b;
+    }
+    dust.iPos.needsUpdate = dust.iDat.needsUpdate = dust.iCol.needsUpdate = true;
+  }
+
+  /* ---------- รอยบนพื้น: รอยร้าว+หลุม / รอยไหม้ / ร่องยาว (ร้อนเรืองแล้วค่อยเย็นลง) ---------- */
+  const decals = [];
+  function makeDecal() {
+    const u = { uA: { value: 0 }, uSeed: { value: 0 }, uKind: { value: 0 }, uHot: { value: 0 }, uCol: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() } };
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, uniforms: u,
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform float uA; uniform float uSeed; uniform float uKind; uniform float uHot; uniform vec3 uCol; uniform vec3 uGlow; varying vec2 vUv;
+        float h1(float x){ return fract(sin(x * 91.345 + uSeed * 13.7) * 43758.5453); }
+        float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)) + uSeed * 7.1) * 43758.5453); }
+        float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hh(i), hh(i + vec2(1, 0)), f.x), mix(hh(i + vec2(0, 1)), hh(i + vec2(1, 1)), f.x), f.y); }
+        void main(){
+          vec2 p = vUv * 2.0 - 1.0; float a = 0.0, hot = 0.0;
+          if (uKind < 0.5) {
+            float r = length(p), ang = atan(p.y, p.x), cr = 0.0;
+            for (int k = 0; k < 10; k++) {
+              float fk = float(k);
+              float base = (fk + h1(fk) * 0.8) / 10.0 * 6.2832;
+              float wob = (vn(vec2(r * 4.0, fk * 3.1)) - 0.5) * 0.7 + (vn(vec2(r * 12.0, fk * 7.7)) - 0.5) * 0.2;
+              float d = abs(mod(ang - base - wob / max(r, 0.15) * 0.25 + 3.1416, 6.2832) - 3.1416) * r;
+              float len = 0.5 + h1(fk + 20.0) * 0.48;
+              float w = mix(0.05, 0.008, clamp(r / len, 0.0, 1.0));
+              cr = max(cr, (1.0 - smoothstep(w * 0.35, w, d)) * step(r, len) * smoothstep(0.1, 0.22, r));
+            }
+            float crater = smoothstep(0.36, 0.05, r + (vn(p * 6.0) - 0.5) * 0.14);
+            float rim = smoothstep(0.3, 0.38, r) * smoothstep(0.5, 0.38, r) * 0.25;
+            a = max(max(cr * 0.92, crater * 0.6), rim);
+            hot = max(cr * smoothstep(0.75, 0.05, r), crater * 0.8);
+          } else if (uKind < 1.5) {
+            float r = length(p); float nn = vn(p * 4.0) * 0.6 + vn(p * 9.0) * 0.4;
+            a = smoothstep(1.0, 0.3, r + (nn - 0.5) * 0.55) * 0.7;
+            hot = smoothstep(0.55, 0.0, r + (nn - 0.5) * 0.3) * 0.8;
+          } else {
+            float x = vUv.x; float y = p.y + (vn(vec2(x * 16.0, 1.0)) - 0.5) * 0.4;
+            float w = 0.42 * smoothstep(0.0, 0.07, x) * smoothstep(1.0, 0.82, x);
+            float core = 1.0 - smoothstep(w * 0.25, w * 0.55, abs(y));
+            a = max(core * 0.9, (1.0 - smoothstep(w * 0.5, w, abs(y))) * 0.45);
+            hot = core;
+          }
+          vec3 col = mix(uCol, uGlow, clamp(hot * uHot, 0.0, 1.0));
+          gl_FragColor = vec4(col, a * uA); if (gl_FragColor.a < 0.004) discard; }`
+    });
+    const g = new THREE.PlaneGeometry(2, 2); g.rotateX(-Math.PI / 2);
+    const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 1; mesh.visible = false; mesh.name = 'phys_decal';
+    return { mesh, u, life: 0, max: 1, hot0: 0 };
+  }
+  /* o: {r, kind 0 ร้าว/1 ไหม้/2 ร่อง, hot (0..1), glow, life, yaw, len, w} */
+  P.decal = function (pos, o) {
+    o = o || {};
+    if (!root) return;
+    let d = decals.find(x => x.life <= 0);
+    if (!d) { if (decals.length < 12) { d = makeDecal(); decals.push(d); root.add(d.mesh); } else d = decals.reduce((a, b) => (a.life < b.life ? a : b)); }
+    const k = o.kind || 0;
+    d.u.uKind.value = k; d.u.uSeed.value = Math.random() * 100; d.hot0 = o.hot == null ? 0.8 : o.hot;
+    d.u.uCol.value.set(o.col || TH().rock).multiplyScalar(k === 1 ? 0.16 : 0.22);
+    d.u.uGlow.value.set(o.glow || '#ff8a3a').multiplyScalar(2.6);
+    d.life = d.max = o.life || 4;
+    const mesh = d.mesh; mesh.visible = true; mesh.rotation.set(0, 0, 0);
+    if (k === 2) {
+      const len = o.len || 4, yaw = o.yaw || 0, w = o.w || 0.8;
+      mesh.scale.set(len / 2, 1, w / 2); mesh.rotation.y = yaw - Math.PI / 2;
+      mesh.position.set(pos.x + Math.sin(yaw) * len / 2, 0.012, pos.z + Math.cos(yaw) * len / 2);
+    } else {
+      const r = o.r || 2; mesh.scale.set(r, 1, r); mesh.rotation.y = Math.random() * 6.283; mesh.position.set(pos.x, 0.012, pos.z);
+    }
+  };
+  function updDecals(dt) {
+    decals.forEach(d => {
+      if (d.life <= 0) { d.mesh.visible = false; return; }
+      d.life -= dt; const age = d.max - d.life;
+      d.u.uA.value = Math.min(1, age / 0.06) * Math.min(1, d.life / 1.0);
+      d.u.uHot.value = d.hot0 * Math.exp(-age * 1.4);
+    });
+  }
+
+  /* ---------- หนามหินพุ่งจากพื้น ---------- */
+  const spikes = [];
+  function spikeGeo() { return geo('spike', () => { const g = new THREE.ConeGeometry(0.5, 1, 6, 3); g.translate(0, 0.5, 0); return jitter(g, 0.22); }); }
+  /* o: {h, r, delay, hold, out:{x,z} ทิศเอียงออก, tilt} */
+  P.spike = function (pos, o) {
+    o = o || {};
+    if (!root) return;
+    let s = spikes.find(x => !x.on);
+    if (!s) {
+      if (spikes.length >= 30) return;
+      const m = new THREE.Mesh(spikeGeo(), mat('spikeM', () => new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true, envMapIntensity: 0.5 })));
+      m.castShadow = qual() >= 1; m.receiveShadow = true; m.visible = false; root.add(m);
+      s = { m }; spikes.push(s);
+    }
+    const h = o.h || 1.4, r = o.r || 0.45, t = o.tilt == null ? 0.35 : o.tilt, out = o.out || { x: 0, z: 0 };
+    s.on = true; s.t = -(o.delay || 0); s.h = h; s.hold = o.hold || 1.1; s.pos = V3().copy(pos); s.started = false;
+    s.m.scale.set(r * rnd(0.8, 1.2), h, r * rnd(0.8, 1.2)); s.m.rotation.set(out.z * t, Math.random() * 6.283, -out.x * t);
+    s.m.position.set(pos.x, -h, pos.z); s.m.visible = false;
+    M.spikeM.color.set(TH().rock).lerp(_c.set(TH().stone2), 0.35).multiplyScalar(0.8);
+  };
+  function updSpikes(dt) {
+    spikes.forEach(s => {
+      if (!s.on) return;
+      s.t += dt; if (s.t < 0) return;
+      if (!s.started) { s.started = true; s.m.visible = true; P.rocks(s.pos, { n: 3, speed: 3, up: 6, size: 0.16 }); P.dust(s.pos, { n: 2, size: 0.6 }); }
+      const rise = 0.14, t = s.t;
+      let k;
+      if (t < rise) { const x = t / rise; k = 1 + 0.12 * Math.sin(x * Math.PI) - Math.pow(1 - x, 3); }
+      else if (t < rise + s.hold) k = 1;
+      else k = Math.max(0, 1 - (t - rise - s.hold) / 0.4);
+      s.m.position.y = -s.h * (1 - Math.min(1.12, k));
+      if (t > rise + s.hold + 0.4) { s.on = false; s.m.visible = false; }
+    });
+  }
+
+  /* ---------- ของชิ้นเดี่ยว: ปักพื้นแล้วจม / หลุดร่วงตามแรงโน้มถ่วง / แอนิเมชันทั่วไป ---------- */
+  const kept = [], loose = [], anims = [];
+  /* ของปักพื้น (ลูกธนู หอก ดาบเงา) ค้างไว้ life วินาที แล้วจมดิน */
+  P.stick = function (obj, o) {
+    o = o || {};
+    if (obj.parent !== root) { obj.updateMatrixWorld(true); const w = obj.matrixWorld.clone(); root.add(obj); obj.matrix.copy(w); obj.matrix.decompose(obj.position, obj.quaternion, obj.scale); }
+    kept.push({ obj, life: o.life || 2.2, sink: o.sink || 0.6, wob: o.wobble == null ? 0.12 : o.wobble, t: 0, q0: obj.quaternion.clone(), ax: V3().set(Math.random() - 0.5, 0, Math.random() - 0.5).normalize(), onEnd: o.onEnd });
+  };
+  /* ของหลุดร่วง (แผ่นโล่ บล็อกกำแพง) · o: {v, w, life, r, bounce} */
+  P.loose = function (obj, o) {
+    o = o || {};
+    if (obj.parent !== root) { obj.updateMatrixWorld(true); const w = obj.matrixWorld.clone(); root.add(obj); w.decompose(obj.position, obj.quaternion, obj.scale); }
+    loose.push({ obj, v: V3().copy(o.v || ZERO), w: V3().copy(o.w || ZERO), life: o.life || 1.6, max: o.life || 1.6, r: o.r || 0.15, bounce: o.bounce == null ? 0.3 : o.bounce, s0: obj.scale.clone(), onEnd: o.onEnd });
+  };
+  P.anim = (o) => anims.push(o);
+  function updObjs(dt) {
+    for (let i = kept.length - 1; i >= 0; i--) {
+      const k = kept[i]; k.t += dt;
+      if (k.t < 0.35 && k.wob) { _q.setFromAxisAngle(k.ax, Math.sin(k.t * 40) * k.wob * (1 - k.t / 0.35)); k.obj.quaternion.copy(k.q0).multiply(_q); }
+      if (k.t > k.life) k.obj.position.y -= dt * k.sink * 2.2;
+      if (k.t > k.life + 0.5) { root.remove(k.obj); k.onEnd && k.onEnd(); kept.splice(i, 1); }
+    }
+    for (let i = loose.length - 1; i >= 0; i--) {
+      const L = loose[i], o = L.obj; L.life -= dt;
+      L.v.y -= 16 * dt; o.position.addScaledVector(L.v, dt);
+      const wl = L.w.length(); if (wl > 1e-3) { _q.setFromAxisAngle(_v.copy(L.w).divideScalar(wl), wl * dt); o.quaternion.premultiply(_q); }
+      if (o.position.y < L.r) { o.position.y = L.r; if (L.v.y < -1.4) { L.v.y *= -L.bounce; L.v.x *= 0.6; L.v.z *= 0.6; L.w.multiplyScalar(0.5); } else { L.v.set(0, 0, 0); L.w.multiplyScalar(0.8); } }
+      if (L.life < 0.45) o.scale.copy(L.s0).multiplyScalar(Math.max(0.001, L.life / 0.45));
+      if (L.life <= 0) { root.remove(o); L.onEnd && L.onEnd(); loose.splice(i, 1); }
+    }
+    for (let i = anims.length - 1; i >= 0; i--) { let keep = true; try { keep = anims[i].update(dt); } catch (e) { console.error(e); keep = false; } if (keep === false) anims.splice(i, 1); }
+  }
+
+  /* ---------- ชุดผลกระทบสำเร็จรูป ---------- */
+  /* แรงกระแทกพื้น: รอยร้าว + หินกระเด็น + วงฝุ่น · o: {r, rocks, dust, crack, hot, glow, speed, up, size, dark} */
+  P.impact = function (pos, o) {
+    o = o || {};
+    const r = o.r || 3;
+    if (o.crack !== false) P.decal(pos, { r, kind: 0, hot: o.hot == null ? 0.9 : o.hot, glow: o.glow, life: o.life || 4.5 });
+    P.rocks(pos, { n: o.rocks || 14, speed: o.speed || r * 1.8, up: o.up || 6, size: o.size || 0.2, ring: r * 0.18, dark: o.dark });
+    P.dustRing(pos, r * 0.25, { n: o.dust || 12, out: r * 1.2, size: o.dsize || 0.95, color: o.dcol, light: o.light });
+  };
+  /* ใบไม้หมุนวนขึ้นรอบตัว (ฟื้นพลัง) */
+  P.leaves = function (c, o) {
+    o = o || {};
+    const n = many(o.n || 16), cols = o.colors || TH().grass.concat(['#9be36a']);
+    for (let k = 0; k < n; k++) {
+      const a0 = Math.random() * 6.283, r0 = rnd(0.6, 1.1), y0 = rnd(0.05, 0.5), sp = rnd(2.2, 3.6), up = rnd(1.0, 1.8), sz = rnd(0.12, 0.2);
+      P.emit('leaf', {
+        p: V3().set(c.x, y0, c.z), s: sz, color: cols[k % cols.length], life: rnd(1.4, 2.0), spin: 0,
+        fn: (b, dt) => { const a = a0 + b.age * sp, r = r0 * Math.max(0.25, 1 - b.age * 0.35); b.p.set(c.x + Math.cos(a) * r, y0 + b.age * up, c.z + Math.sin(a) * r); _e.set(b.age * 6 + a0, a, b.age * 3); b.q.setFromEuler(_e); }
+      });
+    }
+  };
+  /* ต้นกล้าโผล่จากพื้นรอบเท้า (ฟื้นพลัง) */
+  P.sprouts = function (c, o) {
+    o = o || {};
+    const n = many(o.n || 10), cols = TH().grass;
+    for (let k = 0; k < n; k++) {
+      const a = k / n * 6.283 + Math.random() * 0.4, r = rnd(0.55, 1.05), x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r, sz = rnd(0.16, 0.28), dl = Math.random() * 0.25;
+      [-1, 1].forEach(sd => {
+        const q = new THREE.Quaternion().setFromEuler(_e.set(0, a + sd * 0.9, sd * 0.75, 'YXZ'));
+        P.emit('leaf', {
+          p: V3().set(x, 0.01, z), q, s: 0.001, color: cols[(k + (sd > 0 ? 1 : 0)) % cols.length], life: 2.2, spin: 0,
+          fn: (b) => { const g = Math.max(0, Math.min(1, (b.age - dl) / 0.35)); const e = 1 - Math.pow(1 - g, 3); b.sc.setScalar(sz * (e + Math.sin(g * Math.PI) * 0.15) + 0.001); }
+        });
+      });
+    }
+  };
+
+  /* ---------- โมเดลของประกอบ ---------- */
+  function stdM(k, o) { return mat(k, () => new THREE.MeshStandardMaterial(o)); }
+  /* ลูกธนูจริง: ด้ามไม้ หัวโลหะ ขนหางสีตามฮีโร่ (หัวชี้ +Z) */
+  P.arrow = function (col, scale) {
+    const g = new THREE.Group();
+    const shaft = new THREE.Mesh(geo('arShaft', () => { const x = new THREE.CylinderGeometry(0.012, 0.012, 0.74, 6); x.rotateX(Math.PI / 2); return x; }), stdM('arWood', { color: '#8b5e34', roughness: 0.75 }));
+    const head = new THREE.Mesh(geo('arHead', () => { const x = new THREE.ConeGeometry(0.034, 0.12, 6); x.rotateX(Math.PI / 2); x.translate(0, 0, 0.42); return x; }), stdM('arMetal', { color: '#d7dde6', metalness: 0.85, roughness: 0.26 }));
+    g.add(shaft, head);
+    const fm = mat('arFl' + col, () => new THREE.MeshStandardMaterial({ color: col, side: THREE.DoubleSide, roughness: 0.6, emissive: col, emissiveIntensity: 0.3 }));
+    const fg = geo('arFlG', () => { const x = new THREE.PlaneGeometry(0.035, 0.14); x.rotateX(Math.PI / 2); x.translate(0, 0.022, -0.3); return x; });
+    for (let k = 0; k < 3; k++) { const f = new THREE.Mesh(fg, fm); f.rotation.z = k * 2.094; g.add(f); }
+    g.traverse(o => { if (o.isMesh) o.castShadow = qual() >= 1; });
+    g.scale.setScalar(scale || 1);
+    return g;
+  };
+  /* หินอุกกาบาต: เปลือกหินเข้ม มีแกนลาวาเรืองโผล่ตามร่อง */
+  /* หินอุกกาบาต: เปลือกหินเข้มอมสีธาตุ แกนเรืองใหญ่กว่าเปลือกเล็กน้อยเป็นรัศมีรอบก้อน (ไม่โผล่เป็นรูตา/ปาก) · col = สีแกน */
+  P.meteor = function (size, col) {
+    col = col || '#ff7a2e';
+    const g = new THREE.Group();
+    const shell = new THREE.Color(col).lerp(_c.set('#14182a'), 0.78);
+    const rock = new THREE.Mesh(geo('meteor', () => jitter(new THREE.IcosahedronGeometry(1, 1), 0.28)), stdM('meteorM' + col, { color: shell, roughness: 0.9, flatShading: true, emissive: col, emissiveIntensity: 0.35 }));
+    const halo = new THREE.Mesh(geo('meteorHalo', () => new THREE.SphereGeometry(1.4, 16, 12)), mat('meteorHaloM' + col, () => new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uC: { value: new THREE.Color(col).multiplyScalar(2.2) } },
+      vertexShader: `varying float vF; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vF = abs(dot(normalize(normalMatrix * normal), normalize(-mv.xyz))); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform vec3 uC; varying float vF; void main(){ float a = pow(clamp(vF, 0.0, 1.0), 2.4); gl_FragColor = vec4(uC * a, a); }` })));
+    rock.castShadow = qual() >= 1; g.add(halo, rock); g.userData.halo = halo; g.scale.setScalar(size);
+    return g;
+  };
+  /* หัวกระสุนพลังคริสตัล (ชี้ +Z) */
+  P.crystalBolt = function (col, size) {
+    const g = new THREE.Group();
+    const c = new THREE.Mesh(geo('bolt', () => { const x = new THREE.OctahedronGeometry(1, 0); x.scale(0.42, 0.42, 1.5); return x; }), crystalMat(col));
+    c.scale.setScalar(size * 1.25); g.add(c);
+    const halo = new THREE.Mesh(geo('boltHalo', () => new THREE.SphereGeometry(1, 10, 8)), mat('halo' + col, () => Mats.glow(col, 1.1)));
+    halo.scale.setScalar(size * 1.5); g.add(halo);
+    g.userData.spinObj = c;
+    return g;
+  };
+  /* ลูกบาศก์ข้อมูล (แพ็กเก็ต) */
+  P.packet = function (col, size) {
+    const m = new THREE.Mesh(geo('pkt', () => new THREE.BoxGeometry(1, 1, 1)), mat('pktM' + col, () => cubeMat(false, col)));
+    m.scale.setScalar(size * 1.7); m.castShadow = qual() >= 1;
+    return m;
+  };
+  /* หัวกระสุนโลหะ + เส้นแสงสั้น ๆ ด้านหลัง (ชี้ +Z) */
+  P.bullet = function (col) {
+    const g = new THREE.Group();
+    const slug = new THREE.Mesh(geo('slug', () => { const x = new THREE.CapsuleGeometry(0.035, 0.1, 3, 8); x.rotateX(Math.PI / 2); return x; }), stdM('slugM', { color: '#c9a85a', metalness: 0.9, roughness: 0.25 }));
+    const tr = new THREE.Mesh(geo('tracer', () => { const x = new THREE.CylinderGeometry(0.012, 0.004, 0.6, 6); x.rotateX(Math.PI / 2); x.translate(0, 0, -0.36); return x; }), mat('tr' + col, () => Mats.glow(col, 2.2)));
+    g.add(slug, tr);
+    return g;
+  };
+  /* กระสุนตามชนิด › {obj, align (หันตามทาง), tick, hit, keep (ปักพื้นได้), spark} */
+  P.proj = function (kind, col, size) {
+    size = size || 0.16;
+    if (kind === 'arrow') {
+      const sc = size >= 0.28 ? 1.7 : size >= 0.2 ? 1.25 : 1.05;
+      return { obj: P.arrow(col, sc), align: true, keep: true, spark: 0.35, sparkSize: 0.12,
+        hit: (p, v, ground) => { if (!ground) P.rocks(p, { n: 2, speed: 2, up: 3, size: 0.05, color: '#8b5e34' }); else P.dust(p, { n: 1, size: 0.35, life: 0.7 }); } };
+    }
+    if (kind === 'meteor') {
+      const m = P.meteor(size * 1.25, col);
+      return { obj: m, align: false, spark: 1, sparkCol: col, sparkSize: size * 1.4,
+        tick: (grp, v, dt) => { m.rotation.x += dt * 3; m.rotation.z += dt * 2; if (Math.random() < 0.45) P.puff(grp.position, { size: size * 1.1, grow: size * 1.6, life: 0.5, alpha: 0.3, color: '#b9c3d8', light: 0.4, rise: 0.3, drag: 1.5 }); },
+        hit: (p) => P.impact(p, { r: 2.8, rocks: 12, dust: 10, hot: 1, glow: col, dark: true, light: 0.3, size: 0.18 }) };
+    }
+    if (kind === 'packet') {
+      const m = P.packet(col, size);
+      const ax = V3().set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
+      return { obj: m, align: false, spark: 1, sparkSize: size * 1.3, tick: (grp, v, dt) => m.rotateOnAxis(ax, dt * 9), hit: (p) => P.cubes(p, { n: 6, color: col, size: size * 0.55 }) };
+    }
+    if (kind === 'bullet') return { obj: P.bullet(col), align: true, spark: 0.25, sparkSize: 0.08, hit: (p) => P.rocks(p, { n: 2, speed: 2.5, up: 2.5, size: 0.045, color: '#b8bcc6' }) };
+    const b = P.crystalBolt(col, size);
+    return { obj: b, align: true, spark: 0.8, sparkSize: size * 1.3, tick: (grp, v, dt) => { b.userData.spinObj.rotation.z += dt * 12; }, hit: (p) => P.shards(p, { n: size > 0.2 ? 10 : 6, color: col, size: size * 0.7 }) };
+  };
+
+  /* ป้อมปืนช่าง (ขาตั้งสามขา หัวป้อม ลำกล้องคู่ ตาเซนเซอร์) หันหัวเองได้ */
+  P.turretModel = function () {
+    const g = new THREE.Group();
+    const white = stdM('tuW', { color: '#eef2f7', roughness: 0.42, metalness: 0.05 }), orange = stdM('tuO', { color: '#ff8a1f', roughness: 0.5 }), dark = stdM('tuD', { color: '#3a4152', roughness: 0.4, metalness: 0.7 });
+    const legG = geo('tuLeg', () => { const x = new THREE.CylinderGeometry(0.03, 0.04, 0.8, 6); x.translate(0, -0.4, 0); return x; });
+    for (let k = 0; k < 3; k++) { const L = new THREE.Mesh(legG, dark); L.position.y = 0.6; L.rotation.set(0.5, k * 2.094 + 0.5, 0, 'YXZ'); g.add(L); }
+    const hub = new THREE.Mesh(geo('tuHub', () => new THREE.CylinderGeometry(0.15, 0.19, 0.16, 10)), orange); hub.position.y = 0.6; g.add(hub);
+    const head = new THREE.Group(); head.position.y = 0.8; g.add(head);
+    // หัวป้อมทรงโดมสีส้มมีเกราะหน้าเอียง ข้างเป็นแผ่นเกราะเข้ม แถบไฟฟ้าเรืองฟ้า (ไม่เป็นกล่องขาวเหมือนกล้อง)
+    const body = new THREE.Mesh(geo('tuDome', () => { const x = new THREE.SphereGeometry(0.24, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2); x.scale(1, 0.85, 1.1); return x; }), orange); body.position.y = -0.06; head.add(body);
+    const base = new THREE.Mesh(geo('tuBase', () => new THREE.CylinderGeometry(0.25, 0.22, 0.08, 14)), dark); base.position.y = -0.09; head.add(base);
+    const plate = new THREE.Mesh(geo('tuPlate', () => new THREE.BoxGeometry(0.34, 0.16, 0.05)), white); plate.position.set(0, 0.0, 0.2); plate.rotation.x = -0.45; head.add(plate);
+    const sideG = geo('tuSide', () => new THREE.BoxGeometry(0.05, 0.16, 0.26));
+    [-1, 1].forEach(s => { const p = new THREE.Mesh(sideG, dark); p.position.set(s * 0.25, 0.0, 0); head.add(p); });
+    const strip = new THREE.Mesh(geo('tuStrip', () => new THREE.TorusGeometry(0.245, 0.012, 6, 28)), mat('tuStripM', () => new THREE.MeshBasicMaterial({ color: new THREE.Color('#38e8ff').multiplyScalar(2.2) }))); strip.rotation.x = Math.PI / 2; strip.position.y = -0.05; head.add(strip);
+    const box = new THREE.Mesh(geo('tuAmmo', () => new THREE.BoxGeometry(0.13, 0.12, 0.16)), dark); box.position.set(-0.33, -0.02, -0.06); head.add(box);
+    const barG = geo('tuBar', () => { const x = new THREE.CylinderGeometry(0.028, 0.032, 0.42, 8); x.rotateX(Math.PI / 2); x.translate(0, 0, 0.21); return x; });
+    const flashG = geo('tuFl', () => { const x = new THREE.ConeGeometry(0.07, 0.22, 7); x.rotateX(-Math.PI / 2); x.translate(0, 0, 0.11); return x; });
+    const barrels = [-0.08, 0.08].map(x => {
+      const b = new THREE.Group(); b.position.set(x, 0.02, 0.14); head.add(b);
+      const tube = new THREE.Mesh(barG, dark); b.add(tube);
+      const fl = new THREE.Mesh(flashG, mat('tuFlM', () => Mats.glow('#ffcf6a', 3))); fl.position.z = 0.43; fl.visible = false; b.add(fl);
+      return { g: b, fl, z0: 0.14, kick: 0 };
+    });
+    const lens = new THREE.Mesh(geo('tuLens', () => new THREE.SphereGeometry(0.04, 10, 8)), mat('tuLensM', () => new THREE.MeshBasicMaterial({ color: new THREE.Color('#38e8ff').multiplyScalar(2.5) }))); lens.position.set(0, 0.09, 0.18); head.add(lens);
+    g.traverse(o => { if (o.isMesh && o !== lens && o.material.blending !== THREE.AdditiveBlending) o.castShadow = qual() >= 1; });
+    return { g, head, barrels };
+  };
+  /* บล็อกกำแพงต้นแบบ (หินตัดเป็นก้อน คละสี) */
+  /* หินต้นแบบ: เนื้อหินเข้มคละสี + ร่องรอยต่อเรืองทองบาง ๆ วิ่งเป็นจังหวะ (ดูเป็นกำแพงพลังงาน ไม่ใช่กล่องเทาเรียบ) */
+  function protoStoneMat(tone) {
+    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color('#a39a90').lerp(new THREE.Color(TH().rock), 0.3).multiplyScalar(0.72 + tone * 0.12), roughness: 0.96, flatShading: true, envMapIntensity: 0.18 });
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uTime = Mats.time;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLoc;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLoc = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLoc;\nuniform float uTime;\nfloat sh3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\nfloat sn3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(sh3(i), sh3(i + vec3(1.0, 0.0, 0.0)), f.x), mix(sh3(i + vec3(0.0, 1.0, 0.0)), sh3(i + vec3(1.0, 1.0, 0.0)), f.x), f.y), mix(mix(sh3(i + vec3(0.0, 0.0, 1.0)), sh3(i + vec3(1.0, 0.0, 1.0)), f.x), mix(sh3(i + vec3(0.0, 1.0, 1.0)), sh3(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }')
+        .replace('#include <color_fragment>', '#include <color_fragment>\n{ float g = sn3(vLoc * 6.0) * 0.6 + sn3(vLoc * 17.0) * 0.4; diffuseColor.rgb *= 0.62 + 0.55 * g - step(0.8, sn3(vLoc * 31.0)) * 0.12; }')
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          { vec3 d = 0.5 - abs(vLoc); float lo = min(d.x, min(d.y, d.z)), hi = max(d.x, max(d.y, d.z)), mid = d.x + d.y + d.z - lo - hi;
+            float edge = smoothstep(0.055, 0.0, mid);
+            float run = pow(max(0.5 + 0.5 * sin((vLoc.x + vLoc.y) * 9.0 - uTime * 5.0), 0.0), 6.0);
+            totalEmissiveRadiance += vec3(1.0, 0.72, 0.22) * edge * (0.55 + 1.6 * run); }`);
+    };
+    m.customProgramCacheKey = () => 'phproto';
+    return m;
+  }
+  P.block = function (w, h, d, tone) {
+    const m = new THREE.Mesh(geo('blk', () => jitter(new THREE.BoxGeometry(1, 1, 1, 3, 3, 2), 0.035)), mat('blkP' + tone + TH().stone2, () => protoStoneMat(tone)));
+    m.scale.set(w, h, d); m.castShadow = qual() >= 1; m.receiveShadow = true;
+    return m;
+  };
+  /* หอกเวกเตอร์ (ชี้ +Z) */
+  P.lance = function (col) {
+    const g = new THREE.Group();
+    const shaft = new THREE.Mesh(geo('lnShaft', () => { const x = new THREE.CylinderGeometry(0.035, 0.035, 2.0, 8); x.rotateX(Math.PI / 2); return x; }), stdM('lnSh', { color: '#e9edf5', metalness: 0.8, roughness: 0.25 }));
+    const head = new THREE.Mesh(geo('lnHead', () => { const x = new THREE.OctahedronGeometry(1, 0); x.scale(0.16, 0.16, 0.6); x.translate(0, 0, 1.5); return x; }), crystalMat(col));
+    const guard = new THREE.Mesh(geo('lnGuard', () => { const x = new THREE.TorusGeometry(0.12, 0.025, 6, 20); x.translate(0, 0, 0); return x; }), stdM('lnG', { color: '#ffd34f', metalness: 0.9, roughness: 0.2 }));
+    guard.position.z = 0.85;
+    const tail = new THREE.Mesh(geo('lnTail', () => { const x = new THREE.ConeGeometry(0.09, 0.3, 4); x.rotateX(-Math.PI / 2); x.translate(0, 0, -1.1); return x; }), crystalMat(col));
+    g.add(shaft, head, guard, tail);
+    g.traverse(o => { if (o.isMesh) o.castShadow = qual() >= 1; });
+    return g;
+  };
+  /* อัญมณีลอย (เลขจำนวนเฉพาะ › คริติคอล) */
+  /* แท่งน้ำแข็งงอกจากพื้นล้อมเป้า (แช่แข็ง) ค้าง hold วินาที แล้วแตกเป็นเกล็ด · o: {n, r, h, hold} */
+  P.ice = function (c, o) {
+    o = o || {};
+    if (!root) return;
+    const n = o.n || 7, cm = crystalMat('#bfefff'), g = geo('icePr', () => { const x = new THREE.OctahedronGeometry(1, 0); x.scale(0.32, 1, 0.32); x.translate(0, 0.6, 0); return x; });
+    const parts = [];
+    for (let k = 0; k < n; k++) {
+      const a = k / n * 6.283 + Math.random() * 0.5, r = (o.r || 0.55) * rnd(0.7, 1.1), h = (o.h || 1.1) * rnd(0.6, 1.15);
+      const m = new THREE.Mesh(g, cm); m.castShadow = qual() >= 1;
+      m.position.set(c.x + Math.cos(a) * r, 0, c.z + Math.sin(a) * r);
+      m.rotation.set(Math.sin(a) * 0.45, Math.random() * 6.283, -Math.cos(a) * 0.45, 'YXZ');
+      m.scale.set(0.001, 0.001, 0.001); root.add(m); parts.push({ m, h, w: rnd(0.35, 0.55), d: k * 0.015 });
+    }
+    P.decal(c, { kind: 0, r: (o.r || 0.55) * 2.4, hot: 0.5, glow: '#bfefff', col: '#dff6ff', life: (o.hold || 1.1) + 1 });
+    let t = 0; const hold = o.hold || 1.1;
+    P.anim({
+      update(dt) {
+        t += dt;
+        parts.forEach(p => { const k = Math.min(1, Math.max(0, (t - p.d) / 0.12)); const e = 1 - Math.pow(1 - k, 3); p.m.scale.set(p.w * e + 0.001, p.h * e + 0.001, p.w * e + 0.001); });
+        if (t >= hold) {
+          parts.forEach(p => { const wp = p.m.position.clone(); wp.y = p.h * 0.5; P.shards(wp, { n: 3, color: '#cfefff', size: 0.09, speed: 3.5 }); root.remove(p.m); });
+          P.dust(c, { n: 3, size: 0.55, color: '#e8f8ff', light: 1, out: 1.2 });
+          return false;
+        }
+        return true;
+      }
+    });
+  };
+
+  P.gem = function (col) {
+    const m = new THREE.Mesh(geo('gem', () => { const x = new THREE.OctahedronGeometry(0.13, 0); x.scale(1, 1.6, 1); return x; }), crystalMat(col));
+    m.castShadow = qual() >= 1;
+    return m;
+  };
+
+  /* ---------- วงจรชีวิต ---------- */
+  P.attach = function (sc) {
+    initPools(); initDust();
+    theme = (sc.userData && sc.userData.theme) || theme;
+    if (root && root.parent) root.parent.remove(root);
+    root = new THREE.Group(); root.name = 'phys'; sc.add(root);
+    Object.values(pools).forEach(pl => root.add(pl.mesh));
+    root.add(dust.mesh);
+    decals.length = 0; spikes.length = 0;
+    P.clear();
+  };
+  P.clear = function () {
+    Object.values(pools).forEach(pl => { pl.bodies.forEach(b => { if (b.on) { b.on = false; _m.makeScale(0, 0, 0); pl.mesh.setMatrixAt(b.i, _m); } }); pl.dirty = true; });
+    if (dust) dust.ps.forEach(q => q.on = false);
+    decals.forEach(d => { d.life = 0; d.mesh.visible = false; });
+    spikes.forEach(s => { s.on = false; s.m.visible = false; });
+    kept.forEach(k => root && root.remove(k.obj)); loose.forEach(l => root && root.remove(l.obj));
+    kept.length = 0; loose.length = 0; anims.length = 0;
+  };
+  P.update = function (dt) {
+    if (!root) return;
+    Object.values(pools).forEach(pl => updPool(pl, dt));
+    updDust(dt); updDecals(dt); updSpikes(dt); updObjs(dt);
+  };
+  P.root = () => root;
+  return P;
+})();
+
+/* ---- primary-arena/45-vfx.js ---- */
+/* ===== VFX: ประกายไฟ คลื่นกระแทก รอยฟัน กระสุน ห่าธนู ออร่า แสงตามอาวุธ ตัวเลขดาเมจ
+   แสงเรือง (additive + bloom) ไม่มีเส้นขอบหนา · วัตถุจริงประกอบ (หิน ฝุ่น รอยร้าว ลูกธนู ฯลฯ) อยู่ใน Phys ===== */
+const Vfx = (() => {
+  const V = {};
+  let scene = null, root = null, camera = null;
+  const live = []; // {update(dt) › false = จบ}
+  const MAXP = 2200;
+  let pts = null, pPos, pCol, pSize, pAlpha, pData = [], pHead = 0;
+
+  function makePoints() {
+    const g = new THREE.BufferGeometry();
+    pPos = new Float32Array(MAXP * 3); pCol = new Float32Array(MAXP * 3); pSize = new Float32Array(MAXP); pAlpha = new Float32Array(MAXP);
+    g.setAttribute('position', new THREE.BufferAttribute(pPos, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('aCol', new THREE.BufferAttribute(pCol, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('aSize', new THREE.BufferAttribute(pSize, 1).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('aAlpha', new THREE.BufferAttribute(pAlpha, 1).setUsage(THREE.DynamicDrawUsage));
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uScale: { value: 1 } },
+      vertexShader: `attribute vec3 aCol; attribute float aSize; attribute float aAlpha; varying vec3 vC; varying float vA; uniform float uScale;
+        void main(){ vC = aCol; vA = aAlpha; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aSize * uScale * (300.0 / -mv.z); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `varying vec3 vC; varying float vA; void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d); float a = smoothstep(0.5, 0.0, r); a = a * a * (0.6 + 0.4 * smoothstep(0.25, 0.0, r) * 2.0); gl_FragColor = vec4(vC * a * vA, a * vA); }`
+    });
+    pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 5;
+    for (let i = 0; i < MAXP; i++) pData.push({ life: 0 });
+  }
+
+  V.attach = function (sc, cam) {
+    if (!pts) makePoints();
+    scene = sc; camera = cam; Phys.cam = cam;
+    if (root && root.parent) root.parent.remove(root);
+    root = new THREE.Group(); root.name = 'vfx'; sc.add(root); root.add(pts);
+    live.length = 0; pData.forEach(p => p.life = 0);
+    Phys.attach(sc);
+  };
+  V.camera = (c) => { camera = c; Phys.cam = c; };
+
+  /* ---------- อนุภาค ---------- */
+  const tmpC = new THREE.Color(), UPV = new THREE.Vector3(0, 1, 0);
+  V.spark = function (pos, vel, col, size, life, grav, drag) {
+    const i = pHead; pHead = (pHead + 1) % MAXP;
+    const p = pData[i];
+    p.x = pos.x; p.y = pos.y; p.z = pos.z; p.vx = vel.x; p.vy = vel.y; p.vz = vel.z;
+    tmpC.set(col); p.r = tmpC.r * 2.2; p.g = tmpC.g * 2.2; p.b = tmpC.b * 2.2;
+    p.size = size; p.life = life; p.max = life; p.grav = grav || 0; p.drag = drag == null ? 1.6 : drag;
+  };
+  V.burst = function (pos, o) {
+    o = o || {};
+    const n = o.n || 24, sp = o.speed || 5, col = o.color || '#38e8ff', col2 = o.color2 || col;
+    for (let k = 0; k < n; k++) {
+      const a = Math.random() * Math.PI * 2, b = (Math.random() - (o.up ? 0.1 : 0.5)) * Math.PI * (o.flat ? 0.15 : 0.9);
+      const s = sp * (0.35 + Math.random() * 0.75);
+      V.spark(pos, { x: Math.cos(a) * Math.cos(b) * s, y: Math.sin(b) * s + (o.up || 0), z: Math.sin(a) * Math.cos(b) * s },
+        Math.random() < 0.5 ? col : col2, (o.size || 0.28) * (0.5 + Math.random()), (o.life || 0.55) * (0.6 + Math.random() * 0.6), o.grav == null ? 6 : o.grav, o.drag);
+    }
+  };
+  function updParticles(dt) {
+    for (let i = 0; i < MAXP; i++) {
+      const p = pData[i];
+      if (p.life <= 0) { pAlpha[i] = 0; continue; }
+      p.life -= dt;
+      const dr = Math.exp(-p.drag * dt);
+      p.vx *= dr; p.vy = p.vy * dr - p.grav * dt; p.vz *= dr;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+      if (p.y < 0.02) { p.y = 0.02; p.vy *= -0.3; }
+      const k = Math.max(0, p.life / p.max);
+      pPos[i * 3] = p.x; pPos[i * 3 + 1] = p.y; pPos[i * 3 + 2] = p.z;
+      pCol[i * 3] = p.r; pCol[i * 3 + 1] = p.g; pCol[i * 3 + 2] = p.b;
+      pSize[i] = p.size * (0.4 + k * 0.6); pAlpha[i] = Math.min(1, k * 1.6);
+    }
+    const g = pts.geometry;
+    g.attributes.position.needsUpdate = g.attributes.aCol.needsUpdate = g.attributes.aSize.needsUpdate = g.attributes.aAlpha.needsUpdate = true;
+  }
+
+  /* ---------- วัสดุแสงไล่จาง ---------- */
+  function fadeMat(hex, k, opts) {
+    return new THREE.ShaderMaterial(Object.assign({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      uniforms: { uC: { value: new THREE.Color(hex).multiplyScalar(k || 2.5) }, uA: { value: 1 }, uT: { value: 0 } },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform vec3 uC; uniform float uA; uniform float uT; varying vec2 vUv;
+        void main(){ float edge = smoothstep(0.0, 0.35, vUv.y) * smoothstep(1.0, 0.6, vUv.y); float sweep = smoothstep(uT - 0.6, uT, vUv.x) * step(vUv.x, uT + 0.02);
+          float a = edge * sweep * uA; gl_FragColor = vec4(uC * a, a); }`
+    }, opts || {}));
+  }
+
+  /* รอยฟันโค้ง: ring segment รอบตัวผู้โจมตี หมุนตามทิศหน้า */
+  V.slash = function (origin, yaw, o) {
+    o = o || {};
+    const r = o.radius || 1.4, w = o.width || 0.55, arc = o.arc || 2.3;
+    const g = new THREE.RingGeometry(r - w, r, 40, 1, -arc / 2, arc);
+    // uv ของ RingGeometry: ทำใหม่ให้ x = ตามแนวโค้ง y = ตามรัศมี
+    const pos = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); const a = Math.atan2(y, x); const rr = Math.hypot(x, y); uv.setXY(i, (a + arc / 2) / arc, (rr - (r - w)) / w); }
+    const m = fadeMat(o.color || '#bff6ff', o.k || 3.2);
+    const mesh = new THREE.Mesh(g, m);
+    mesh.position.copy(origin); mesh.position.y += o.y != null ? o.y : 1.0;
+    mesh.rotation.order = 'YXZ'; mesh.rotation.y = yaw - Math.PI / 2; mesh.rotation.x = -Math.PI / 2 + (o.tilt || 0.25); mesh.rotation.z = o.roll || 0;
+    if (o.flip) mesh.scale.x = -1;
+    root.add(mesh);
+    let t = 0; const dur = o.dur || 0.22;
+    live.push({ update(dt) { t += dt; const k = t / dur; m.uniforms.uT.value = Math.min(1.2, k * 1.4); m.uniforms.uA.value = k < 0.6 ? 1 : Math.max(0, 1 - (k - 0.6) / 0.6); mesh.scale.setScalar(1 + k * 0.12); if (o.flip) mesh.scale.x *= -1; if (k > 1.25) { root.remove(mesh); g.dispose(); m.dispose(); return false; } return true; } });
+  };
+
+  /* คลื่นกระแทกบนพื้น */
+  /* o.dark = สีเข้มด้านนอกของวง (ผสม premultiplied เห็นชัดบนพื้นหินสว่าง) ขอบในสว่าง · วงสีขาวล้วนให้วาบสั้นไม่ค้างเป็นแผ่นขาว */
+  V.ring = function (pos, o) {
+    o = o || {};
+    const white = /^#f{6}$/i.test(o.color || '');
+    const dark = o.dark || (white ? null : RING_DARK[(o.color || '').toLowerCase()]);
+    let g, m;
+    if (dark) {
+      g = new THREE.RingGeometry(0.62, 1, 72);
+      m = new THREE.ShaderMaterial(Object.assign({
+        side: THREE.DoubleSide,
+        uniforms: { uC: { value: new THREE.Color(o.color || '#38e8ff').multiplyScalar(Math.min(2.2, o.k || 2)) }, uD: { value: new THREE.Color(dark) }, uA: { value: 1 } },
+        vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `uniform vec3 uC; uniform vec3 uD; uniform float uA; varying vec2 vP;
+          void main(){ float x = clamp((length(vP) - 0.62) / 0.38, 0.0, 1.0);
+            float I = smoothstep(0.0, 0.16, x) * smoothstep(1.0, 0.5, x) * uA;
+            vec3 c = mix(uC, uD, smoothstep(0.12, 0.62, x));
+            gl_FragColor = vec4(c * I, I * 0.78); }`
+      }, PREMUL));
+    } else {
+      g = new THREE.RingGeometry(0.85, 1, 64);
+      m = new THREE.MeshBasicMaterial({ color: new THREE.Color(o.color || '#38e8ff').multiplyScalar(white ? Math.min(1.3, o.k || 3) : (o.k || 3)), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    }
+    const mesh = new THREE.Mesh(g, m); mesh.rotation.x = -Math.PI / 2; mesh.position.copy(pos); mesh.position.y = (o.y || 0.06); mesh.renderOrder = 2;
+    root.add(mesh);
+    let t = 0; const dur = white ? Math.min(0.2, o.dur || 0.5) : (o.dur || 0.5), R = o.radius || 3;
+    live.push({ update(dt) { t += dt; const k = t / dur; const e = 1 - Math.pow(1 - Math.min(1, k), 3); mesh.scale.setScalar(0.2 + e * R); const a = Math.max(0, 1 - k); if (m.uniforms) m.uniforms.uA.value = a; else m.opacity = a; if (k >= 1) { root.remove(mesh); g.dispose(); m.dispose(); return false; } return true; } });
+  };
+  /* สีเข้มคู่ของสีสกิลที่ใช้บ่อย (ขอบนอกวงคลื่น) */
+  const RING_DARK = { '#9fe8ff': '#1f7fd1', '#4fb8ff': '#1b4fa8', '#5ef2d6': '#0f8f86', '#a77bff': '#4b1fa8', '#6dff8e': '#1f9a4a', '#ff8a3a': '#9a2a08', '#ffd34f': '#a86400', '#ffc93a': '#a86400', '#d42cff': '#5a0f7a', '#38e8ff': '#0b5f9a', '#ff4fb8': '#8a1f6b', '#ff2e63': '#7a0f2a', '#4fc3ff': '#1b2f8f', '#ffab2e': '#9a4a00', '#5dff7a': '#1f8a3a' };
+
+  /* ลำแสงตั้งจากพื้น (สกิล/อัลติ/ฟื้นพลัง) */
+  V.pillar = function (pos, o) {
+    o = o || {};
+    const h = o.h || 6, rad = o.r || 0.7;
+    const g = new THREE.CylinderGeometry(rad, rad * 1.25, h, 28, 1, true); g.translate(0, h / 2, 0);
+    const col = new THREE.Color(o.color || '#ffd34f');
+    const m = new THREE.ShaderMaterial(Object.assign({
+      side: THREE.DoubleSide,
+      uniforms: { uC: { value: col.clone().multiplyScalar(1.8) }, uD: { value: new THREE.Color(o.dark || RING_DARK[(o.color || '').toLowerCase()] || col.clone().multiplyScalar(0.4)) }, uA: { value: 1 }, uTime: Mats.time, uSeed: { value: Math.random() * 40 } },
+      // เสาแสงนุ่ม: กลางเสาสว่าง ขอบจางตามมุมมอง ริ้วแสงไหลขึ้นจาก noise (ไม่มีลายเส้นประ) · clamp ทุกฐานของ pow กันค่า NaN ที่ขอบบน
+      vertexShader: `varying vec2 vUv; varying float vF; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vF = abs(dot(normalize(normalMatrix * normal), normalize(-mv.xyz))); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform vec3 uC; uniform vec3 uD; uniform float uA; uniform float uTime; uniform float uSeed; varying vec2 vUv; varying float vF;` + NOISE + `
+        void main(){ float y = clamp(vUv.y, 0.0, 1.0), an = vUv.x * 6.2832;
+          float prof = smoothstep(0.0, 0.12, y) * pow(1.0 - y, 1.25);
+          float face = pow(clamp(vF, 0.0, 1.0), 1.4);
+          float str = n3(vec3(cos(an) * 1.7 + uSeed, sin(an) * 1.7, y * 2.8 - uTime * 2.6));
+          float I = prof * face * (0.4 + 0.8 * smoothstep(0.3, 0.85, str)) * uA;
+          vec3 c = mix(uD, uC, smoothstep(0.1, 0.5, I)) + smoothstep(0.5, 0.95, I) * 0.7;
+          gl_FragColor = vec4(c * I, I * 0.6); }`
+    }, PREMUL));
+    const mesh = new THREE.Mesh(g, m); mesh.position.copy(pos); mesh.position.y = 0; root.add(mesh);
+    let t = 0; const dur = o.dur || 0.8;
+    live.push({ update(dt) { t += dt; const k = t / dur; mesh.scale.set(1 + k * 0.4, Math.min(1, k * 5), 1 + k * 0.4); m.uniforms.uA.value = Math.max(0, 1 - k); mesh.rotation.y += dt * 2; if (k >= 1) { root.remove(mesh); g.dispose(); m.dispose(); return false; } return true; } });
+  };
+
+  /* ลำแสงหนา (เลเซอร์บอส): ท่อแสงจากจุดยิงถึงปลาย แกนสว่างขาว ขอบจางตามมุมมอง ริ้วแสงไหลตามลำ พองออกเร็วแล้วหดหาย (ไม่มีเส้นขอบ)
+     o: {color, dark, r รัศมีลำ, dur} */
+  V.beam = function (from, to, o) {
+    o = o || {};
+    const L = from.distanceTo(to), rad = o.r || 0.45;
+    if (L < 0.05) return;
+    const g = new THREE.CylinderGeometry(rad, rad, L, 24, 1, true); g.translate(0, L / 2, 0); g.rotateX(Math.PI / 2);
+    const col = new THREE.Color(o.color || '#38e8ff');
+    const m = new THREE.ShaderMaterial(Object.assign({
+      side: THREE.DoubleSide,
+      uniforms: { uC: { value: col.clone().multiplyScalar(1.8) }, uD: { value: new THREE.Color(o.dark || col.clone().multiplyScalar(0.4)) }, uA: { value: 1 }, uL: { value: L }, uTime: Mats.time, uSeed: { value: Math.random() * 40 } },
+      vertexShader: `varying vec2 vUv; varying float vF; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vF = abs(dot(normalize(normalMatrix * normal), normalize(-mv.xyz))); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform vec3 uC; uniform vec3 uD; uniform float uA; uniform float uL; uniform float uTime; uniform float uSeed; varying vec2 vUv; varying float vF;` + NOISE + `
+        void main(){ float y = clamp(vUv.y, 0.0, 1.0), an = vUv.x * 6.2832;
+          float prof = smoothstep(0.0, 0.03, y) * (1.0 - smoothstep(0.82, 1.0, y));
+          float face = clamp(vF, 0.0, 1.0);
+          float str = n3(vec3(cos(an) * 1.4 + uSeed, sin(an) * 1.4, y * uL * 0.35 - uTime * 9.0));
+          float I = prof * (0.3 + 0.7 * pow(face, 1.2)) * (0.55 + 0.6 * smoothstep(0.3, 0.85, str)) * uA;
+          vec3 c = mix(uD, uC, smoothstep(0.1, 0.5, I)) + pow(face, 5.0) * 0.9 * uA;
+          gl_FragColor = vec4(c * I, I * 0.72); }`
+    }, PREMUL));
+    const mesh = new THREE.Mesh(g, m); mesh.position.copy(from); mesh.lookAt(to); mesh.renderOrder = 7; mesh.frustumCulled = false; root.add(mesh);
+    let t = 0; const dur = o.dur || 0.5;
+    live.push({ update(dt) { t += dt; const k = t / dur;
+      const w = k < 0.15 ? 0.35 + k / 0.15 * 0.9 : 1.25 * Math.max(0, 1 - (k - 0.15) / 0.85) + 0.05;
+      mesh.scale.set(w, w, 1); m.uniforms.uA.value = Math.max(0, 1 - Math.max(0, k - 0.3) / 0.7);
+      if (k >= 1) { root.remove(mesh); g.dispose(); m.dispose(); return false; } return true; } });
+  };
+
+  /* โดมกันโจมตี (block / if_shield) ติดตัวฮีโร่ */
+  V.bubble = function (parent, o) {
+    o = o || {};
+    const g = new THREE.IcosahedronGeometry(o.r || 1.05, 2);
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uC: { value: new THREE.Color(o.color || '#38e8ff').multiplyScalar(1.8) }, uA: { value: 0 }, uTime: Mats.time },
+      vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = normalize(-mv.xyz); vP = position; gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform vec3 uC; uniform float uA; uniform float uTime; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+        void main(){ float f = pow(max(1.0 - abs(dot(vN, vV)), 0.0), 2.2); float hex = step(0.92, fract(vP.y * 9.0 + uTime)) * 0.4; float a = (f + hex * f) * uA; gl_FragColor = vec4(uC * a, a); }`
+    });
+    const mesh = new THREE.Mesh(g, m); mesh.position.y = o.y || 0.9; parent.add(mesh);
+    return { mesh, set(v) { m.uniforms.uA.value = v; mesh.visible = v > 0.01; }, dispose() { parent.remove(mesh); g.dispose(); m.dispose(); } };
+  };
+
+  /* ---------- ไฟจริงจาก noise (ใช้ร่วมหลายสกิล) ----------
+     ผสมแบบ premultiplied: สีเข้มบังพื้นได้ (เห็นชัดบนพื้นหินสว่าง) + แกนสว่างบวกแสงให้ bloom */
+  const NOISE = `
+    float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+    float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(mix(h3(i), h3(i + vec3(1.0, 0.0, 0.0)), f.x), mix(h3(i + vec3(0.0, 1.0, 0.0)), h3(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+                 mix(mix(h3(i + vec3(0.0, 0.0, 1.0)), h3(i + vec3(1.0, 0.0, 1.0)), f.x), mix(h3(i + vec3(0.0, 1.0, 1.0)), h3(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }
+    float fbm3(vec3 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * n3(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return v; }
+    float fbm2o(vec3 p){ return n3(p) * 0.66 + n3(p * 2.1 + vec3(4.1, 1.3, 7.7)) * 0.34; }
+    vec3 fireRamp(float I){
+      vec3 c = mix(vec3(0.5, 0.04, 0.02), vec3(0.98, 0.22, 0.03), smoothstep(0.03, 0.36, I));
+      c = mix(c, vec3(1.0, 0.5, 0.06), smoothstep(0.36, 0.7, I));
+      c = mix(c, vec3(1.0, 0.84, 0.42), smoothstep(0.8, 0.99, I));
+      return c * (1.0 + smoothstep(0.6, 1.0, I) * 0.75); }`;
+  const PREMUL = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
+  V.NOISE = NOISE; V.PREMUL = PREMUL;
+
+  /* กำแพงไฟวงกลม (ไฟร์วอลล์): เปลวไฟ 2 ชั้นไหวขึ้นและวนรอบตัว + พื้นวงไฟร้อน + ตารางหกเหลี่ยมไฟร์วอลล์สแกนเป็นคลื่น
+     คืน {grp, set(grow, alpha), dispose()} · grow 0..1.3 = ความสูงเปลว (ลุกพรึ่บ/มอดลง) */
+  const _fwP = new THREE.Vector3();
+  V.fireWall = function (R) {
+    const grp = new THREE.Group();
+    const H = 1.7;
+    const wallMat = (seed, spin, front) => new THREE.ShaderMaterial(Object.assign({
+      side: THREE.DoubleSide,
+      uniforms: { uTime: Mats.time, uGrow: { value: 0 }, uA: { value: 1 }, uSeed: { value: seed }, uSpin: { value: spin }, uFront: { value: front }, uCam: { value: new THREE.Vector2(0, 1) } },
+      vertexShader: `varying vec2 vUv; varying vec3 vP; void main(){ vUv = uv; vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: NOISE + `
+        uniform float uTime, uGrow, uA, uSeed, uSpin, uFront; uniform vec2 uCam; varying vec2 vUv; varying vec3 vP;
+        void main(){
+          float y = vUv.y;
+          float near = smoothstep(0.2, 0.85, dot(normalize(vP.xz + vec2(1e-4)), uCam));   // ฝั่งที่ใกล้กล้อง: เปลวเตี้ยและบางลง ไม่บังศัตรู
+          float ang = atan(vP.z, vP.x) + uTime * uSpin;
+          vec2 cs = vec2(cos(ang), sin(ang));
+          vec3 q = vec3(cs * 3.4, y * 1.5 - uTime * 1.9) + uSeed;
+          float f = fbm3(q) * 0.8 + fbm2o(vec3(cs * 7.0, y * 3.2 - uTime * 3.1) + uSeed) * 0.4;
+          float tall = 0.55 + 0.75 * n3(vec3(cs * 2.6, uTime * 0.9 + uSeed));   // ลิ้นไฟสูงต่ำไม่เท่ากัน
+          float hgt = y / max(uGrow * tall * mix(1.0, 0.42, near), 0.001);
+          float x = max(0.0, f * 1.7 - hgt * 1.3 - 0.16);
+          float lick = n3(vec3(cs * 19.0, y * 3.5 - uTime * 4.2 + uSeed));   // ริ้วเปลวแนวตั้งละเอียด ไม่ให้โคนไฟเป็นแผ่นเรียบ
+          float I = (1.0 - exp(-x * 1.9)) * (0.55 + 0.6 * lick) * smoothstep(0.0, 0.1, y);
+          if (I < 0.02) discard;
+          float a = smoothstep(0.02, 0.38, I) * uA * (gl_FrontFacing ? uFront : 1.0) * mix(1.0, 0.6, near);
+          vec3 c = fireRamp(I);
+          gl_FragColor = vec4(c * a, a * 0.92);
+        }`
+    }, PREMUL));
+    const gWall = new THREE.CylinderGeometry(R * 1.1, R, H, 96, 1, true); gWall.translate(0, H / 2, 0);
+    const gInner = new THREE.CylinderGeometry(R * 0.98, R * 0.9, H * 0.8, 96, 1, true); gInner.translate(0, H * 0.4, 0);
+    const outer = new THREE.Mesh(gWall, wallMat(0, 0.55, 0.3)), inner = new THREE.Mesh(gInner, wallMat(13.7, -0.8, 0.22));
+    outer.renderOrder = 6; inner.renderOrder = 5;
+    // พื้น: แถบไฟร้อนใต้กำแพง + รัศมีไหม้ + ตารางหกเหลี่ยมสว่างเป็นคลื่นวิ่งออก (ไม่มีเส้นขอบหนา ใช้ไล่สีในช่อง)
+    const S = R + 1.3, gFloor = new THREE.PlaneGeometry(S * 2, S * 2); gFloor.rotateX(-Math.PI / 2);
+    const floorMat = new THREE.ShaderMaterial(Object.assign({
+      uniforms: { uTime: Mats.time, uA: { value: 0 }, uR: { value: R }, uK: { value: 0 } },
+      vertexShader: `varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: NOISE + `
+        uniform float uTime, uA, uR, uK; varying vec2 vP;
+        float hexD(vec2 p){ p = abs(p); return max(dot(p, vec2(0.5, 0.8660254)), p.x); }
+        void main(){
+          float r = length(vP), Rk = uR * uK;
+          float n = n3(vec3(vP * 1.3, uTime * 0.8));
+          float db = (r - Rk) / (0.28 + n * 0.12), dh = (r - Rk) / 0.7;
+          float band = exp(-db * db);
+          float halo = exp(-dh * dh) * 0.5;
+          vec2 s = vec2(1.0, 1.7320508), hp = vP * 1.7;
+          vec2 a = mod(hp, s) - s * 0.5, b = mod(hp - s * 0.5, s) - s * 0.5, gv = dot(a, a) < dot(b, b) ? a : b;
+          vec2 id = hp - gv; float e = 0.5 - hexD(gv);
+          float cid = fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453);
+          float wave = pow(max(0.5 + 0.5 * sin(r * 2.6 - uTime * 6.0), 0.0), 5.0);
+          float inside = smoothstep(Rk + 0.05, Rk - 0.6, r) * smoothstep(0.35, 1.3, r);
+          float fill = smoothstep(0.0, 0.5, e) * (0.25 + 0.75 * wave) * (0.55 + 0.45 * sin(uTime * 4.0 + cid * 6.283));
+          float seam = smoothstep(0.07, 0.0, e) * (0.35 + 0.65 * wave);
+          float hex = inside * (fill * 0.22 + seam * 0.7);
+          vec3 hot = vec3(1.0, 0.45, 0.08) * band * 1.6 + vec3(1.0, 0.36, 0.04) * hex * 1.5 + vec3(1.0, 0.8, 0.4) * band * band * 0.9;
+          float cov = clamp(band * 0.6 + halo * 0.22, 0.0, 1.0) * uA, hc = clamp(hex, 0.0, 1.0) * 0.45 * uA;
+          vec3 col = mix(vec3(0.28, 0.04, 0.02), vec3(0.85, 0.22, 0.04), band) * cov + vec3(1.0, 0.42, 0.06) * hc + hot * uA * 0.5;
+          cov = clamp(cov + hc, 0.0, 1.0);
+          gl_FragColor = vec4(col, cov);
+        }`
+    }, PREMUL));
+    const floor = new THREE.Mesh(gFloor, floorMat); floor.position.y = 0.025; floor.renderOrder = 3;
+    grp.add(floor, inner, outer);
+    return {
+      grp,
+      set(grow, alpha, spread) {
+        if (camera) { grp.getWorldPosition(_fwP); const c = outer.material.uniforms.uCam.value.set(camera.position.x - _fwP.x, camera.position.z - _fwP.z); if (c.lengthSq() > 1e-6) c.normalize(); inner.material.uniforms.uCam.value.copy(c); }
+        outer.material.uniforms.uGrow.value = grow; inner.material.uniforms.uGrow.value = grow * 0.9;
+        outer.material.uniforms.uA.value = inner.material.uniforms.uA.value = alpha;
+        floorMat.uniforms.uA.value = alpha; floorMat.uniforms.uK.value = spread;
+        const sp = Math.max(0.05, spread); outer.scale.set(sp, 1, sp); inner.scale.set(sp, 1, sp);
+      },
+      dispose() { grp.parent && grp.parent.remove(grp); [gWall, gInner, gFloor].forEach(g => g.dispose()); [outer.material, inner.material, floorMat].forEach(m => m.dispose()); }
+    };
+  };
+
+  /* โดมรังผึ้งพลังงาน (If Shield): ช่องหกเหลี่ยมประกอบตัวจากล่างขึ้นบน ขอบช่องเป็นแสงบาง ๆ (ไม่ใช่เส้นทึบ)
+     แถบสแกนวิ่งขึ้น ช่องสุ่มประกาย สว่างวาบทั้งโดมเมื่อสะท้อน · คืน {mesh, set(k ประกอบ 0..1, alpha), hit(), dispose()} */
+  V.hexDome = function (parent, o) {
+    o = o || {};
+    const R = o.r || 1.2, g = new THREE.SphereGeometry(R, 48, 28);
+    const m = new THREE.ShaderMaterial(Object.assign({
+      side: THREE.DoubleSide,
+      uniforms: { uC: { value: new THREE.Color(o.color || '#ffc93a') }, uA: { value: 1 }, uK: { value: 0 }, uFlash: { value: 0 }, uTime: Mats.time },
+      vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec2 vUv;
+        void main(){ vUv = uv; vP = position / ${R.toFixed(3)}; vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform vec3 uC; uniform float uA, uK, uFlash, uTime; varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec2 vUv;
+        float hexD(vec2 p){ p = abs(p); return max(dot(p, vec2(0.5, 0.8660254)), p.x); }
+        void main(){
+          float fres = pow(max(1.0 - abs(dot(normalize(vN), normalize(vV))), 0.0), 2.2);
+          vec2 hp = vec2(vUv.x * 24.0, vUv.y * 13.0);
+          vec2 s = vec2(1.0, 1.7320508), a = mod(hp, s) - s * 0.5, b = mod(hp - s * 0.5, s) - s * 0.5, gv = dot(a, a) < dot(b, b) ? a : b;
+          vec2 id = hp - gv; float e = 0.5 - hexD(gv);
+          float cid = fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453);
+          float h = vP.y * 0.5 + 0.5;
+          float appear = smoothstep(0.0, 0.1, uK * 1.5 - h - cid * 0.35);
+          float seam = smoothstep(0.075, 0.0, e), fill = smoothstep(0.02, 0.4, e);
+          float scan = pow(max(0.5 + 0.5 * sin(vP.y * 7.0 - uTime * 4.5), 0.0), 10.0);
+          float tw = smoothstep(0.9, 1.0, fract(cid * 7.13 + uTime * 0.7));
+          float al = ((fres * 0.75 + 0.1) * (fill * 0.32 + seam) + scan * (seam * 0.7 + fill * 0.12) + tw * fill * 0.3) * appear;
+          al += uFlash * (seam * 0.7 + fill * 0.12 + fres * 0.25);
+          al = clamp(al, 0.0, 1.0) * uA * smoothstep(-0.12, 0.05, vP.y * ${R.toFixed(3)} + 0.85);
+          vec3 c = uC * (0.9 + seam * 1.1 + uFlash * seam * 1.2 + scan * 0.5);
+          gl_FragColor = vec4(c * al, al * 0.55);
+        }`
+    }, PREMUL));
+    const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 6; parent.add(mesh);
+    let flash = 0;
+    return {
+      mesh,
+      set(k, a) { m.uniforms.uK.value = k; m.uniforms.uA.value = a; },
+      hit() { flash = 1; },
+      tick(dt) { flash = Math.max(0, flash - dt * 3.5); m.uniforms.uFlash.value = flash; },
+      dispose() { parent.remove(mesh); g.dispose(); m.dispose(); }
+    };
+  };
+
+  /* ฟื้นพลัง: วงแสงเขียวนุ่มบนพื้น + เกลียวละอองแสงลอยขึ้นรอบตัว + เสาแสงนุ่ม (ไม่เป็นกล่อง) */
+  V.heal = function (pos, o) {
+    o = o || {};
+    const col = o.color || '#6dff8e';
+    V.pillar(pos, { color: col, h: 3.2, r: 0.75, dur: 0.9 });
+    V.ring(pos, { color: col, radius: 1.9, dur: 0.55, k: 1.8 });
+    const p = new THREE.Vector3();
+    for (let k = 0; k < 26; k++) {
+      const a = k / 26 * 6.283 * 2, r = 0.55 + (k % 3) * 0.12;
+      p.set(pos.x + Math.cos(a) * r, 0.1 + k * 0.03, pos.z + Math.sin(a) * r);
+      V.spark(p, { x: -Math.sin(a) * 1.1, y: 1.6 + Math.random() * 1.4, z: Math.cos(a) * 1.1 }, k % 4 ? col : '#eaffd6', 0.16 + Math.random() * 0.1, 0.9 + Math.random() * 0.5, -0.4, 0.9);
+    }
+  };
+
+  /* หางแสงตามวัตถุ (ลูกธนู ขวานขว้าง ลูกเวท): ริบบอนหันหากล้องเสมอ หัวสว่างแกนขาว หางจางนุ่ม ไม่มีขอบแข็ง
+     o: {color, width, n จุด, fade วินาทีหลังหยุด} · คืน {push(pos), stop(), alive} ต้องเรียก push ทุกเฟรม (อัปเดตใน live เอง) */
+  V.ribbon = function (o) {
+    o = o || {};
+    const N = o.n || 16, Wd = o.width || 0.22;
+    const g = new THREE.BufferGeometry(), pos = new Float32Array(N * 2 * 3), uv = new Float32Array(N * 2 * 2), idx = [];
+    for (let i = 0; i < N; i++) { uv.set([i / (N - 1), 0, i / (N - 1), 1], i * 4); if (i < N - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
+    const m = new THREE.ShaderMaterial(Object.assign({
+      side: THREE.DoubleSide,
+      uniforms: { uC: { value: new THREE.Color(o.color || '#38e8ff') }, uD: { value: o.dark ? new THREE.Color(o.dark) : new THREE.Color(o.color || '#38e8ff').multiplyScalar(0.42) }, uA: { value: 1 } },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform vec3 uC; uniform vec3 uD; uniform float uA; varying vec2 vUv;
+        void main(){ float along = pow(clamp(1.0 - vUv.x, 0.0, 1.0), 1.4); float across = 1.0 - pow(min(abs(vUv.y * 2.0 - 1.0), 1.0), 1.6);
+          float core = pow(max(across, 0.0), 6.0) * smoothstep(0.4, 1.0, 1.0 - vUv.x);
+          float a = along * across * uA;
+          vec3 c = mix(mix(uD, uC * 1.6, smoothstep(0.05, 0.6, across)), vec3(1.6), core);
+          gl_FragColor = vec4(c * a, a * 0.78); }`
+    }, PREMUL));
+    const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 7; root.add(mesh);
+    const hist = []; let stopT = -1; const side = new THREE.Vector3(), seg = new THREE.Vector3(), view = new THREE.Vector3(), flat = new THREE.Vector3();
+    const api = { alive: true, push(p) { if (hist.length && hist[0].distanceToSquared(p) < 1e-4) { hist[0].copy(p); return; } hist.unshift(p.clone()); if (hist.length > N) hist.pop(); }, stop() { if (stopT < 0) stopT = 0; } }; // ตำแหน่งซ้ำ (วัตถุหยุด/เฟรมเวลาหยุด) ไม่เพิ่มจุด กันริบบอนพับเป็นเส้น
+    live.push({
+      update(dt) {
+        if (stopT >= 0) { stopT += dt; hist.push(hist[hist.length - 1]); hist.shift(); m.uniforms.uA.value = Math.max(0, 1 - stopT / (o.fade || 0.22)); if (stopT > (o.fade || 0.22)) { root.remove(mesh); g.dispose(); m.dispose(); api.alive = false; return false; } }
+        if (hist.length < 2) return true;
+        for (let i = 0; i < N; i++) {
+          const p = hist[Math.min(i, hist.length - 1)], q = hist[Math.min(i + 1, hist.length - 1)], pr = hist[Math.max(0, Math.min(i, hist.length - 1) - 1)];
+          seg.subVectors(pr, q); if (seg.lengthSq() < 1e-6) seg.set(0, 0, 1);
+          if (camera) view.subVectors(camera.position, p); else view.set(0, 1, 0);
+          /* หันหากล้อง แต่ถ้าแนวบินเกือบขนานกับสายตา (ยิงพุ่งออกจากกล้อง) ให้ค่อย ๆ วางแบนกับพื้น จะยังเห็นเป็นแถบจากด้านหลัง */
+          seg.normalize(); view.normalize();
+          side.crossVectors(seg, view); const sl = side.length();
+          flat.crossVectors(seg, UPV); const fl = flat.length();
+          if (sl > 1e-4) side.divideScalar(sl);
+          if (fl > 1e-4) { flat.divideScalar(fl); if (side.dot(flat) < 0) flat.negate(); const w = Math.min(1, Math.max(0, (0.6 - sl) / 0.45)); side.lerp(flat, w).normalize(); }
+          side.multiplyScalar(Wd * (1 - i / N * 0.5));
+          pos.set([p.x + side.x, p.y + side.y, p.z + side.z, p.x - side.x, p.y - side.y, p.z - side.z], i * 6);
+        }
+        g.attributes.position.needsUpdate = true;
+        return true;
+      }
+    });
+    return api;
+  };
+  /* เส้นแสงพุ่ง (ท่าพุ่ง/วาร์ป): แถบแสงจากจุดเริ่มถึงจุดหยุด จางหายเร็ว */
+  /* o: {color, dark, width, dur, rev หัวสว่างอยู่ที่จุดเริ่ม, jit สั่นข้างแบบสายฟ้า (เมตร)} */
+  V.streak = function (from, to, o) {
+    o = o || {};
+    const n = o.jit ? 14 : 10;
+    const r = V.ribbon({ color: o.color, dark: o.dark, width: o.width || 0.32, n: n + 1, fade: o.dur || 0.3 });
+    const a = o.rev ? to : from, b = o.rev ? from : to, d = new THREE.Vector3().subVectors(b, a), sd = new THREE.Vector3(-d.z, 0, d.x).normalize();
+    for (let i = 0; i <= n; i++) {
+      const p = new THREE.Vector3().lerpVectors(a, b, i / n);
+      if (o.jit && i > 0 && i < n) { p.addScaledVector(sd, (Math.random() - 0.5) * 2 * o.jit); p.y += (Math.random() - 0.5) * o.jit; }
+      r.push(p);
+    }
+    r.stop();
+  };
+
+  /* ---------- วงเตือนบนพื้น (เห็นก่อนโดน หลบได้) ----------
+     พื้นวงนุ่มสีเข้ม + แสงเติมจากกลางออกขอบตามเวลานับถอยหลัง ขอบเป็นประกายแสงวิ่ง (ไม่ใช่เส้นทึบ) ครบเวลาแล้ววาบหาย
+     o: {r, dur, color, dark, hold (วินาทีค้างหลังครบ)} · คืน {pos, end()} */
+  V.tele = function (pos, o) {
+    o = o || {};
+    const R = o.r || 3, col = new THREE.Color(o.color || '#ff8a3a');
+    const g = new THREE.PlaneGeometry(2, 2); g.rotateX(-Math.PI / 2);
+    const m = new THREE.ShaderMaterial(Object.assign({
+      uniforms: { uC: { value: col.clone().multiplyScalar(1.7) }, uD: { value: new THREE.Color(o.dark || RING_DARK[(o.color || '').toLowerCase()] || col.clone().multiplyScalar(0.38)) }, uK: { value: 0 }, uA: { value: 0 }, uF: { value: 0 }, uTime: Mats.time },
+      vertexShader: `varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform vec3 uC; uniform vec3 uD; uniform float uK; uniform float uA; uniform float uF; uniform float uTime; varying vec2 vP;
+        void main(){ float r = length(vP); if (r > 1.0) discard; float an = atan(vP.y, vP.x);
+          float body = smoothstep(1.0, 0.9, r) * (0.14 + 0.14 * r);
+          float fill = smoothstep(uK, uK - 0.05, r) * (0.08 + 0.16 * r);
+          float de = (r - 0.955) / 0.03, edge = exp(-de * de);
+          float sp = pow(max(0.5 + 0.5 * sin(an * 12.0 - uTime * 9.0), 0.0), 5.0) + pow(max(0.5 + 0.5 * sin(an * 7.0 + uTime * 6.0), 0.0), 8.0) * 0.6;
+          float df = (r - uK) / 0.04, front = exp(-df * df) * step(0.03, uK) * (1.0 - step(0.999, uK));
+          float I = (body + fill + edge * (0.12 + 0.95 * sp) + front * 0.7 + uF * smoothstep(1.0, 0.2, r) * 0.6) * uA;
+          vec3 c = mix(uD, uC, clamp(edge * sp + front + fill * 1.2 + uF, 0.0, 1.0));
+          gl_FragColor = vec4(c * I, min(1.0, I) * 0.8); }`
+    }, PREMUL));
+    const mesh = new THREE.Mesh(g, m); mesh.position.set(pos.x, 0.03, pos.z); mesh.scale.set(R, 1, R); mesh.renderOrder = 2; root.add(mesh);
+    let t = 0, out = -1; const dur = o.dur || 0.6, hold = o.hold || 0;
+    const api = { pos: mesh.position, end() { if (out < 0) out = 0; } };
+    live.push({ update(dt) {
+      t += dt; const u = m.uniforms;
+      if (out < 0) { u.uA.value = Math.min(1, t / 0.1); u.uK.value = Math.min(1, t / dur); if (t >= dur + hold) out = 0; return true; }
+      out += dt; u.uK.value = 1; u.uF.value = Math.max(0, 1 - out / 0.12); u.uA.value = Math.max(0, 1 - out / 0.22);
+      if (out > 0.22) { root.remove(mesh); g.dispose(); m.dispose(); return false; }
+      return true;
+    } });
+    return api;
+  };
+  /* แนวเตือนยาวบนพื้น (ธนูทะลวง): แถบนุ่มเติมแสงจากต้นถึงปลาย ประกายวิ่งตามขอบ · คืน {set(from, dir), fire(), end()} */
+  V.lane = function (from, dir, o) {
+    o = o || {};
+    const L = o.len || 18, W = o.w || 1.4, col = new THREE.Color(o.color || '#ffc93a');
+    const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); g.translate(0, 0, 0.5);
+    const m = new THREE.ShaderMaterial(Object.assign({
+      uniforms: { uC: { value: col.clone().multiplyScalar(1.8) }, uD: { value: new THREE.Color(o.dark || RING_DARK[(o.color || '').toLowerCase()] || col.clone().multiplyScalar(0.38)) }, uK: { value: 0 }, uA: { value: 0 }, uF: { value: 0 }, uTime: Mats.time, uL: { value: L } },
+      vertexShader: `varying vec2 vP; void main(){ vP = vec2(position.x * 2.0, position.z); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform vec3 uC; uniform vec3 uD; uniform float uK; uniform float uA; uniform float uF; uniform float uTime; uniform float uL; varying vec2 vP;
+        void main(){ float ax = abs(vP.x), x = vP.y;
+          float ends = smoothstep(0.0, 0.03, x) * smoothstep(1.0, 0.86, x);
+          float body = smoothstep(1.0, 0.6, ax) * ends;
+          float fill = smoothstep(uK, uK - 0.04, x);
+          float core = exp(-ax * ax / 0.05);
+          float de = (ax - 0.88) / 0.08, edge = exp(-de * de);
+          float sp = pow(max(0.5 + 0.5 * sin(x * uL * 1.4 - uTime * 16.0), 0.0), 6.0);
+          float I = (body * (0.2 + 0.25 * fill) + core * fill * ends * (0.35 + uF * 1.4) + edge * sp * ends * 0.9) * uA;
+          vec3 c = mix(uD, uC, clamp(core * fill + edge * sp + uF, 0.0, 1.0));
+          gl_FragColor = vec4(c * I, min(1.0, I) * 0.8); }`
+    }, PREMUL));
+    const mesh = new THREE.Mesh(g, m); mesh.scale.set(W, 1, L); mesh.renderOrder = 2; root.add(mesh);
+    const set = (p, d) => { mesh.position.set(p.x, 0.035, p.z); mesh.rotation.y = Math.atan2(d.x, d.z); };
+    set(from, dir);
+    let t = 0, out = -1; const dur = o.dur || 0.5;
+    live.push({ update(dt) {
+      t += dt; const u = m.uniforms;
+      if (out < 0) { u.uA.value = Math.min(1, t / 0.08); u.uK.value = Math.min(1, t / dur); return true; }
+      out += dt; u.uK.value = 1; u.uF.value = Math.max(0, 1 - out / 0.25); u.uA.value = Math.max(0, 1 - out / 0.45);
+      if (out > 0.45) { root.remove(mesh); g.dispose(); m.dispose(); return false; }
+      return true;
+    } });
+    return { set, fire() { if (out < 0) out = 0; }, end() { if (out < 0) out = 0.2; } };
+  };
+  /* จานหมุนเกลียว (หลุมดำ/พายุหมุน): แขนเกลียวจาก noise ไล่สีเข้ม › สว่าง ขอบในเรือง ไม่มีเส้นขอบ
+     o: {r, inner (0..1 สัดส่วนรูใน), color, dark, hot, spin, twist, alpha} · คืน {mesh, set(alpha), dispose()} (mesh วางเองได้) */
+  V.swirl = function (o) {
+    o = o || {};
+    const col = new THREE.Color(o.color || '#9b5cff');
+    const g = new THREE.PlaneGeometry(2, 2);
+    const m = new THREE.ShaderMaterial(Object.assign({
+      side: THREE.DoubleSide,
+      uniforms: { uC: { value: col.clone().multiplyScalar(1.5) }, uD: { value: new THREE.Color(o.dark || '#1c0838') }, uH: { value: new THREE.Color(o.hot || '#ffd6ff').multiplyScalar(1.6) }, uA: { value: 0 }, uIn: { value: o.inner == null ? 0.35 : o.inner }, uSpin: { value: o.spin || 3 }, uTw: { value: o.twist || 2.2 }, uTime: Mats.time, uSeed: { value: Math.random() * 30 } },
+      vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform vec3 uC; uniform vec3 uD; uniform vec3 uH; uniform float uA; uniform float uIn; uniform float uSpin; uniform float uTw; uniform float uTime; uniform float uSeed; varying vec2 vP;` + NOISE + `
+        void main(){ float r = length(vP); if (r > 1.0) discard; float an = atan(vP.y, vP.x);
+          float sp = an + log(r + 0.04) * uTw - uTime * uSpin;
+          float n = fbm2o(vec3(cos(sp) * 1.8 + uSeed, sin(sp) * 1.8, r * 2.5 - uTime * 0.4));
+          float band = smoothstep(uIn * 0.8, uIn * 1.15, r) * smoothstep(1.0, 0.5, r);
+          float arms = smoothstep(0.38, 0.78, n);
+          float dl = (r - uIn * 1.08) / 0.07, lip = exp(-dl * dl);
+          float I = (band * (0.28 + 0.85 * arms) + lip * 0.9) * uA;
+          vec3 c = mix(uD, uC, smoothstep(0.15, 0.75, arms * band)) + uH * lip;
+          gl_FragColor = vec4(c * I, min(1.0, I) * 0.85); }`
+    }, PREMUL));
+    const mesh = new THREE.Mesh(g, m); mesh.scale.setScalar(o.r || 2); mesh.renderOrder = 3;
+    return { mesh, set(a) { m.uniforms.uA.value = (o.alpha || 1) * a; }, dispose() { mesh.parent && mesh.parent.remove(mesh); g.dispose(); m.dispose(); } };
+  };
+
+  /* ---------- กระสุน: เป็นวัตถุจริง (ลูกธนู คริสตัล ลูกบาศก์ข้อมูล หัวกระสุน อุกกาบาต) มีแสงประกอบเล็กน้อย ---------- */
+  /* opts: {from, to(Vector3|fn), speed, color, size, homing, onHit(pos), arc, kind:'orb'|'arrow'|'packet'|'bullet'|'meteor', maxT, ground} */
+  V.shoot = function (o) {
+    const grp = new THREE.Group(); grp.position.copy(o.from);
+    const col = o.color || '#38e8ff';
+    const pj = Phys.proj(o.kind || 'orb', col, o.size || 0.16);
+    grp.add(pj.obj);
+    root.add(grp);
+    const vel = new THREE.Vector3(); const tgt = new THREE.Vector3();
+    const prevP = new THREE.Vector3().copy(o.from), segL = new THREE.Line3(), segC = new THREE.Vector3();
+    const getT = () => typeof o.to === 'function' ? o.to() : o.to;
+    const getHit = o.hitTo || getT; // จุดตรวจโดน (ตัวเป้าจริง) แยกจากจุดเล็งได้ ลูกที่เล็งพลาดจะบินเลยไป
+    tgt.copy(getT()); vel.subVectors(tgt, o.from).normalize().multiplyScalar(o.speed || 16);
+    if (o.arc) vel.y += o.arc;
+    let t = 0;
+    const rb = o.trail ? V.ribbon({ color: o.trail === true ? col : o.trail, width: o.trailW || 0.16, n: o.trailN || 14 }) : null;
+    if (rb) rb.push(grp.position);
+    live.push({
+      update(dt) {
+        t += dt;
+        if (o.homing) { tgt.copy(getT()); const want = tgt.clone().sub(grp.position).normalize().multiplyScalar(o.speed || 14); vel.lerp(want, Math.min(1, dt * (o.homing || 4))); }
+        if (o.grav) vel.y -= o.grav * dt;
+        prevP.copy(grp.position);
+        grp.position.addScaledVector(vel, dt);
+        if (pj.align) grp.lookAt(grp.position.clone().add(vel)); // หัวชี้ตามทางบิน
+        if (rb) rb.push(grp.position);
+        pj.tick && pj.tick(grp, vel, dt);
+        if (Math.random() < pj.spark) V.spark(grp.position, { x: (Math.random() - 0.5) * 0.6, y: (Math.random() - 0.5) * 0.6, z: (Math.random() - 0.5) * 0.6 }, pj.sparkCol || col, pj.sparkSize || 0.2, 0.28, 0, 2);
+        // ระยะจากเป้าถึงช่วงทางที่บินผ่านเฟรมนี้ (ลูกเร็วหรือเฟรมตกก็ไม่ทะลุผ่านเป้า)
+        const hp = getHit(); segL.set(prevP, grp.position); segL.closestPointToPoint(hp, true, segC);
+        const d = segC.distanceTo(hp);
+        const hit = d < (o.hitR || 0.6) || (o.ground && grp.position.y <= 0.1);
+        if (hit || t > (o.maxT || 2.2)) {
+          const p = grp.position.clone();
+          if (hit && o.onHit) o.onHit(p.clone());
+          if (hit && pj.hit) pj.hit(p, vel, !!o.ground);
+          if (hit && o.ground && pj.keep) { grp.position.y = 0.22 * pj.obj.scale.x; Phys.stick(grp, { life: o.stay || 2.2 }); }
+          else root.remove(grp);
+          if (rb) rb.stop();
+          return false;
+        }
+        return true;
+      }
+    });
+  };
+
+  /* ---------- ออร่าและแสงตามอาวุธ ---------- */
+  V.aura = function (hero, id) {
+    const a = Catalog.auras.find(x => x.id === id); if (!a || !a.color) return null;
+    let acc = 0; const p = new THREE.Vector3();
+    const obj = {
+      update(dt) {
+        acc += dt * 26;
+        while (acc > 1) {
+          acc--;
+          hero.root.getWorldPosition(p);
+          const ang = Math.random() * 6.283, r = 0.35 + Math.random() * 0.35;
+          p.x += Math.cos(ang) * r; p.z += Math.sin(ang) * r; p.y += Math.random() * 0.4;
+          const up = id === 'flame' ? 2.6 : id === 'void' ? 0.6 : 1.4;
+          V.spark(p, { x: (Math.random() - 0.5) * 0.3, y: up * (0.5 + Math.random() * 0.6), z: (Math.random() - 0.5) * 0.3 }, a.color, id === 'star' ? 0.12 : 0.17, 0.9 + Math.random() * 0.5, id === 'frost' ? 0.6 : -0.3, 0.6);
+        }
+        return true;
+      }
+    };
+    return obj;
+  };
+
+  /* ริบบอนแสงตามปลายอาวุธ (เปิดระหว่างฟัน) */
+  V.trail = function (hero, hex) {
+    const N = 18;
+    const g = new THREE.BufferGeometry();
+    const pos = new Float32Array(N * 2 * 3), uv = new Float32Array(N * 2 * 2), idx = [];
+    for (let i = 0; i < N; i++) { uv[i * 4] = i / (N - 1); uv[i * 4 + 1] = 0; uv[i * 4 + 2] = i / (N - 1); uv[i * 4 + 3] = 1; if (i < N - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      uniforms: { uC: { value: new THREE.Color(hex || '#38e8ff').multiplyScalar(2.6) }, uA: { value: 0 } },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform vec3 uC; uniform float uA; varying vec2 vUv; void main(){ float a = pow(clamp(1.0 - vUv.x, 0.0, 1.0), 1.4) * smoothstep(0.0, 0.5, vUv.y) * uA; gl_FragColor = vec4(uC * a, a); }`
+    });
+    const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; root.add(mesh);
+    const hist = []; const a = new THREE.Vector3(), b = new THREE.Vector3();
+    let on = 0;
+    return {
+      set(v) { on = v; },
+      update() {
+        if (!hero.tip || !hero.tip.parent) return true;
+        hero.tip.parent.getWorldPosition(a); hero.tip.getWorldPosition(b);
+        a.lerp(b, 0.25);
+        hist.unshift([a.clone(), b.clone()]); if (hist.length > N) hist.pop();
+        for (let i = 0; i < N; i++) { const h = hist[Math.min(i, hist.length - 1)]; pos.set([h[0].x, h[0].y, h[0].z, h[1].x, h[1].y, h[1].z], i * 6); }
+        g.attributes.position.needsUpdate = true;
+        m.uniforms.uA.value += ((on ? 1 : 0) - m.uniforms.uA.value) * 0.35;
+        return true;
+      },
+      dispose() { root.remove(mesh); g.dispose(); m.dispose(); }
+    };
+  };
+
+  /* ---------- ตัวเลขดาเมจ (DOM) ---------- */
+  const layer = () => document.getElementById('fx-layer');
+  const pv = new THREE.Vector3();
+  V.num = function (pos, text, cls) {
+    if (!camera) return;
+    const el = document.createElement('div'); el.className = 'dmg ' + (cls || ''); el.textContent = text;
+    layer().appendChild(el);
+    const base = pos.clone(); const dx = (Math.random() - 0.5) * 50; let t = 0;
+    live.push({
+      update(dt) {
+        t += dt;
+        pv.copy(base); pv.y += t * 0.9; pv.project(camera);
+        const x = (pv.x * 0.5 + 0.5) * innerWidth + dx * t, y = (-pv.y * 0.5 + 0.5) * innerHeight;
+        const s = t < 0.12 ? 0.6 + t / 0.12 * 0.8 : Math.max(1, 1.4 - (t - 0.12) * 2);
+        el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${s})`;
+        el.style.opacity = String(Math.max(0, 1 - Math.max(0, t - 0.6) / 0.4));
+        if (t > 1.0 || pv.z > 1) { el.remove(); return false; }
+        return true;
+      }
+    });
+  };
+
+  /* ป้ายตัดฉาก (คัตอิน) และป้ายกลางจอ */
+  /* ป้ายท่าไม้ตาย: แถบเฉียงสีประจำท่า (--uc) ไอคอนท่า + ชื่อ + คำอธิบาย แสงกวาดผ่านหนึ่งครั้ง และแสงเรืองขอบจอสั้น ๆ (ไม่มีลายเส้น) */
+  V.cutin = function (title, sub, color, icon) {
+    const el = document.createElement('div'); el.className = 'cutin';
+    if (color) el.style.setProperty('--uc', color);
+    const ic = icon && typeof SKILL_ICONS !== 'undefined' && SKILL_ICONS.has(icon) ? `<img class="cic" src="assets/skill-icons/${icon}.webp" alt="">` : '';
+    el.innerHTML = `<div class="sw"></div>${ic}<div class="tx">${esc(title)}<small>${esc(sub || '')}</small></div>`;
+    const edge = document.createElement('div'); edge.className = 'cutin-edge'; if (color) edge.style.setProperty('--uc', color);
+    document.body.appendChild(edge); document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1250); setTimeout(() => edge.remove(), 600);
+  };
+  /* ตัวเลขนับถอยหลังกลางจอ: ตัวเลขไล่สี + วงแสงนุ่มขยายออก + ประกายแสงวิ่งออกรอบตัว (ไม่มีเส้นขอบ) · n = 0 แสดงข้อความเริ่ม */
+  V.count = function (n, text) {
+    document.querySelectorAll('.cnt').forEach(e => e.remove());
+    const el = document.createElement('div'); el.className = 'cnt' + (n ? ' n' + n : ' go');
+    let sp = ''; const N = n ? 10 : 18;
+    for (let i = 0; i < N; i++) sp += `<i style="--a:${Math.round(i / N * 360 + (n * 17) % 36)}deg;--d:${(30 + (i * 37 % 20))}vmin;--s:${6 + (i * 13 % 7)}px"></i>`;
+    el.innerHTML = `<span class="gl"></span>${n ? '' : '<span class="bd"></span>'}${sp}<b>${esc(n ? String(n) : (text || 'FIGHT!'))}</b>`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), n ? 780 : 1300);
+  };
+  /* หมดสติ: นับถอยหลังก่อนฟื้น (ผู้ใช้ 9 ธ.ค. 69 "เพิ่มระยะเวลาการตายให้มีนับถอยหลัง 10 วินาที ยิ่งตายครั้งที่ 2 - 3 ยิ่งนานขึ้น")
+     downSecs(ครั้งที่) = 10, 15, 20 ... ไม่เกิน 30 วินาที · down(เวลาที่เหลือ, ครั้งที่) เรียกทุกเฟรม เหลือ 0 = ซ่อน */
+  V.downSecs = (n) => Math.min(30, 10 + 5 * (Math.max(1, n | 0) - 1));
+  V.down = function (left, nth) {
+    let el = document.getElementById('downc');
+    if (!(left > 0)) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'downc'; el.className = 'downc'; el.innerHTML = '<small></small><b></b><span>วินาที</span>'; document.body.appendChild(el); }
+    const n = Math.ceil(left);
+    if (el._n !== n) { el._n = n; el.querySelector('b').textContent = n; el.querySelector('small').textContent = 'หมดสติครั้งที่ ' + (nth || 1) + ' · ฟื้นใน'; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  };
+  V.banner = function (text, cls) {
+    const el = document.createElement('div'); el.className = 'banner ' + (cls || ''); el.textContent = text;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 1450);
+  };
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  V.esc = esc;
+
+  V.add = (o) => live.push(o);
+  V.clear = function () { live.length = 0; pData.forEach(p => p.life = 0); const l = layer(); if (l) l.innerHTML = ''; Phys.clear(); };
+  V.update = function (dt, raw) {
+    if (!root) return;
+    for (let i = live.length - 1; i >= 0; i--) { let keep = true; try { keep = live[i].update(dt, raw); } catch (e) { console.error(e); keep = false; } if (keep === false) live.splice(i, 1); }
+    updParticles(dt);
+    Phys.update(dt);
+  };
+  return V;
+})();
+
+/* ---- 50-friends.js ---- */
+/* ===== เพื่อนตัวกลม: โมเดลมอนสเตอร์ของเกมประถม (Quaternius CC0) มาเล่นบทเพื่อนที่ฮีโร่จิ๋วไปช่วย ไม่มีการต่อสู้ ===== */
+const Friends = (() => {
+  const CA = (n) => 'CharacterArmature|' + n;
+  const WALK = { idle: CA('Idle'), walk: CA('Walk'), run: CA('Run'), jump: CA('Jump') };
+  const FLY = { idle: CA('Flying_Idle'), walk: CA('Flying_Idle'), run: CA('Fast_Flying') };
+  const BLOB = { idle: CA('Idle'), walk: CA('Walk'), run: CA('Walk'), jump: CA('Jump'), dance: CA('Dance') };
+  const D = Monsters.DEFS; Object.keys(D).forEach(k => delete D[k]);
+  Object.assign(D, {
+    slime: { file: 'Pink_Slime', h: 0.84, rim: '#ffd6ea', clips: BLOB },
+    bunny: { file: 'Bunny', h: 1.12, rim: '#ffffff', clips: WALK },
+    cactoro: { file: 'Cactoro', h: 0.99, rim: '#e6ffc8', clips: BLOB },
+    bee: { file: 'Armabee_Evolved', h: 1.05, rim: '#fff0a8', fly: true, clips: FLY },
+    yeti: { file: 'Yeti', h: 1.30, rim: '#dff6ff', clips: WALK },
+    hywirl: { file: 'Hywirl', h: 1.18, rim: '#f0d0ff', fly: true, clips: FLY },
+  });
+  const F = {};
+  F.LIST = [['slime', 'สไลม์ชมพู'], ['bunny', 'กระต่ายขาว'], ['cactoro', 'กระบองเพชรหมวกปีก'], ['bee', 'ผึ้งน้อย'], ['yeti', 'เยติขนฟู'], ['hywirl', 'เจ้าม่วงขี้เล่น']]
+    .map(x => ({ id: x[0], th: x[1] }));
+  F.make = async function (id) {
+    await Monsters.load(id);
+    const m = Monsters.build(id);
+    m.play('idle', { loop: true });
+    return m;
+  };
+  return F;
+})();
+
+/* ---- 55-voice.js ---- */
+/* ===== เสียงพูด: ไฟล์ที่เจนไว้แล้วของชุดหนูน้อย (assets/voice/<ชุด>/<id>.m4a) เล่นต่อกันเป็นลำดับ
+   say(ชุด, [id, 250, id, ...]) ตัวเลข = เว้นช่วงกี่มิลลิวินาที · เรียกใหม่ = ตัดเสียงเก่าทิ้ง · ไม่ใช้เสียงสังเคราะห์ของเบราว์เซอร์ ===== */
+const Voice = (() => {
+  const V = { on: true };
+  let token = 0, cur = null;
+  const cache = {};
+  const url = (set, id) => 'assets/voice/' + set + '/' + id + '.m4a';
+  V.preload = (set, ids) => ids.forEach(id => { if (typeof id !== 'string') return; const k = set + '/' + id; if (!cache[k]) { const a = new Audio(); a.preload = 'auto'; a.src = url(set, id); cache[k] = a; } });
+  V.stop = () => { token++; if (cur) { try { cur.pause(); } catch (e) { } cur = null; } };
+  V.say = async function (set, seq) {
+    V.stop(); const my = token;
+    if (!V.on) return false;
+    for (const x of [].concat(seq)) {
+      if (my !== token) return false;
+      if (typeof x === 'number') { await new Promise(r => setTimeout(r, x)); continue; }
+      if (!x) continue;
+      const k = set + '/' + x; const a = cache[k] || (cache[k] = new Audio(url(set, x)));
+      cur = a;
+      await new Promise(res => {
+        let fin = false; const done = () => { if (fin) return; fin = true; a.onended = a.onerror = null; res(); };
+        a.onended = done; a.onerror = () => { console.warn('ไม่มีไฟล์เสียง', k); done(); };
+        try { a.currentTime = 0; } catch (e) { }
+        const p = a.play(); if (p && p.catch) p.catch(done);
+        const iv = setInterval(() => { if (my !== token || fin) { clearInterval(iv); if (!fin) { try { a.pause(); } catch (e) { } done(); } } }, 60);
+        setTimeout(done, 9000);
+      });
+    }
+    return my === token;
+  };
+  return V;
+})();
+
+/* ---- 60-quiz.js ---- */
+/* ===== โจทย์: สร้างจากเนื้อหาชุดหนูน้อย (KH_DATA) แยก 3 วิชา × 3 ชั้น
+   ทุกข้อ = ฟังเสียง แล้วแตะ 1 ครั้ง · { set, ask:[เสียง], stim, opts:[{g}|{img}], ok, okSay:[เสียง], hint:[เสียง] }
+   อ.1 ตัวเลือก 2 อัน เนื้อหาชุดแรก · อ.2 ตัวเลือก 3 อัน เนื้อหากว้างขึ้น · อ.3 ตัวเลือก 3 อัน มีบวกลบ อ่านคำ และจับคู่ตัวอักษรกับภาพ ===== */
+const Kq = (() => {
+  const Q = {};
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pickN = (a, n) => shuffle(a).slice(0, n);
+  const T = KH_DATA.thai, N = KH_DATA.num, A = KH_DATA.abc;
+  const ids = (D, re) => Object.keys(D.items).filter(k => re.test(k));
+  const CONS = ids(T, /^c\d/), VOW = ids(T, /^v_/), WORD = ids(T, /^w\d/);
+  const NUM = ids(N, /^n\d/).sort((a, b) => N.items[a].n - N.items[b].n), TNUM = ids(N, /^t\d/).sort((a, b) => N.items[a].n - N.items[b].n);
+  const LET = ids(A, /^l_/), VOC = ids(A, /^e_/);
+  /* ข้อเลือก 1 จากหลายอัน: it = ข้อถูก · pool = ที่มาของตัวลวง · face = หน้าตาตัวเลือก */
+  function pick(D, set, id, pool, nOpt, face, step) {
+    const it = D.items[id];
+    const same = (a, b) => JSON.stringify(face(D.items[a])) === JSON.stringify(face(D.items[b]));
+    const wrong = pickN(pool.filter(x => x !== id && !same(x, id)), nOpt - 1);
+    const order = shuffle([id].concat(wrong));
+    return Object.assign({ set, opts: order.map(x => face(D.items[x])), ok: order.indexOf(id) }, step(it));
+  }
+  const g = (it) => ({ g: it.g }), img = (it) => ({ img: it.pic });
+  const R = {
+    /* ---------- คณิต ---------- */
+    count: (max, nOpt, min) => { const pool = NUM.filter(k => N.items[k].n <= max && N.items[k].n >= (min || 1)), id = pool[rnd(pool.length)];
+      return pick(N, 'num', id, NUM.filter(k => N.items[k].n <= Math.max(max, 3)), nOpt, g, it => ({ stim: { n: it.n, obj: N.objs[rnd(N.objs.length)] }, ask: [N.say.n_count], okSay: [N.say.n[it.n]], hint: [N.say.s_hint] })); },
+    hearNum: (max, nOpt) => { const pool = NUM.filter(k => N.items[k].n <= max), id = pool[rnd(pool.length)];
+      return pick(N, 'num', id, pool, nOpt, g, it => ({ ask: [N.say.n_listen, 250, N.say.n[it.n]], okSay: [N.say.n[it.n]], hint: [N.say.n[it.n]] })); },
+    thaiNum: (max, nOpt) => { const pool = TNUM.filter(k => N.items[k].n <= max), id = pool[rnd(pool.length)];
+      return pick(N, 'num', id, pool, nOpt, g, it => ({ stim: { g: it.ar }, ask: [N.say.t_match], okSay: [N.say.n[it.n]], hint: [N.say.n[it.n]] })); },
+    sum: (op, max, nOpt) => {
+      let a, b, c; if (op === '+') { c = 2 + rnd(max - 1); a = 1 + rnd(c - 1); b = c - a; } else { a = 2 + rnd(max - 1); b = 1 + rnd(a - 1); c = a - b; }
+      const wrong = pickN([c - 1, c + 1, c + 2, c - 2].filter(v => v >= 0 && v <= 10 && v !== c), nOpt - 1), order = shuffle([c].concat(wrong));
+      return { set: 'num', stim: { sum: [a, op, b], obj: N.objs[rnd(N.objs.length)] }, opts: order.map(v => ({ g: String(v) })), ok: order.indexOf(c),
+        ask: [N.say.n[a], 120, op === '+' ? N.say.plus : N.say.minus, 120, N.say.n[b], 200, op === '+' ? N.say.howadd : N.say.howsub], okSay: [N.say.eq, 120, N.say.n[c]], hint: [op === '+' ? N.say.add_intro : N.say.sub_intro] };
+    },
+    /* ---------- ไทย ---------- */
+    consPic: (pool, nOpt) => { const id = pool[rnd(pool.length)]; return pick(T, 'thai', id, pool, nOpt, img, it => ({ ask: [T.say.w_listen, 250, it.a], okSay: [it.a], hint: [it.a] })); },
+    consHear: (pool, nOpt) => { const id = pool[rnd(pool.length)]; return pick(T, 'thai', id, pool, nOpt, g, it => ({ ask: [T.say.c_listen, 250, it.a], okSay: [it.a], hint: [it.a] })); },
+    vowHear: (pool, nOpt) => { const id = pool[rnd(pool.length)]; return pick(T, 'thai', id, pool, nOpt, g, it => ({ ask: [T.say.v_listen, 250, it.snd], okSay: [it.a], hint: [it.snd] })); },
+    wordPic: (pool, nOpt) => { const id = pool[rnd(pool.length)]; return pick(T, 'thai', id, pool, nOpt, img, it => ({ ask: [T.say.w_listen, 250, it.a], okSay: [it.spell || it.a], hint: [it.a] })); },
+    wordRead: (pool, nOpt) => { const id = pool[rnd(pool.length)]; return pick(T, 'thai', id, pool, nOpt, img, it => ({ stim: { g: it.g }, ask: [T.say.w_read], okSay: [it.spell || it.a], hint: [it.a] })); },
+    /* ---------- อังกฤษ ---------- */
+    vocPic: (pool, nOpt) => { const id = pool[rnd(pool.length)]; return pick(A, 'abc', id, pool, nOpt, img, it => ({ ask: [A.say.e_listen, 250, it.a], okSay: it.th ? [it.a, 200, A.say.means, 120, it.th] : [it.a], hint: [it.a] })); },
+    letHear: (pool, nOpt) => { const id = pool[rnd(pool.length)]; return pick(A, 'abc', id, pool, nOpt, g, it => ({ ask: [A.say.l_listen, 250, it.a], okSay: [it.a], hint: [it.a] })); },
+    letPic: (pool, nOpt) => { const id = pool[rnd(pool.length)]; return pick(A, 'abc', id, pool, nOpt, img, it => ({ stim: { g: it.g + ' ' + it.lo }, ask: [A.say.l_read], okSay: [it.isfor], hint: [it.isfor] })); },
+    vocRead: (pool, nOpt) => { const id = pool[rnd(pool.length)]; return pick(A, 'abc', id, pool, nOpt, img, it => ({ stim: { g: it.g, small: 1 }, ask: [A.say.e_read], okSay: it.th ? [it.a, 200, A.say.means, 120, it.th] : [it.a], hint: [it.a] })); }
+  };
+  /* สูตรของแต่ละวิชา แต่ละชั้น: รายการชนิดโจทย์ที่สุ่มหยิบ */
+  const PLAN = {
+    math: {
+      1: [() => R.count(5, 2), () => R.count(5, 2), () => R.hearNum(5, 2)],
+      2: [() => R.count(10, 3), () => R.hearNum(10, 3), () => R.thaiNum(5, 3), () => R.count(10, 3, 4)],
+      3: [() => R.count(10, 3, 6), () => R.sum('+', 5, 3), () => R.sum('+', 10, 3), () => R.sum('-', 5, 3), () => R.sum('-', 10, 3), () => R.thaiNum(10, 3)]
+    },
+    thai: {
+      1: [() => R.consPic(CONS.slice(0, 12), 2), () => R.consHear(CONS.slice(0, 12), 2)],
+      2: [() => R.consHear(CONS, 3), () => R.consPic(CONS, 3), () => R.vowHear(VOW.slice(0, 4), 3)],
+      3: [() => R.vowHear(VOW, 3), () => R.wordPic(WORD, 3), () => R.wordRead(WORD, 3), () => R.consHear(CONS.slice(20), 3)]
+    },
+    eng: {
+      1: [() => R.vocPic(VOC.slice(0, 8), 2)],
+      2: [() => R.letHear(LET, 3), () => R.vocPic(VOC, 3), () => R.letHear(LET.slice(0, 13), 3)],
+      3: [() => R.letPic(LET, 3), () => R.vocPic(VOC, 3), () => R.vocRead(VOC, 3)]
+    }
+  };
+  Q.SUBJ = { math: { th: 'เกาะคณิต', set: 'num', theme: 'MATH', color: '#ff7aa8' }, thai: { th: 'เกาะภาษาไทย', set: 'thai', theme: 'DT', color: '#ffb020' }, eng: { th: 'เกาะอังกฤษ', set: 'abc', theme: 'IT', color: '#38b6ff' } };
+  Q.make = function (subj, grade, n) {
+    const plan = PLAN[subj][grade], out = []; let guard = 0;
+    while (out.length < n && guard++ < 200) {
+      const q = plan[(out.length + rnd(plan.length)) % plan.length]();
+      const key = JSON.stringify([q.ask, q.stim, q.opts[q.ok]]);
+      if (out.some(o => o.key === key)) continue; // ไม่ถามซ้ำข้อเดิมในรอบเดียว
+      q.key = key; out.push(q);
+    }
+    return out;
+  };
+  /* รายการเสียงและภาพที่รอบนี้ต้องใช้ (โหลดไว้ก่อน เด็กจะได้ไม่ต้องรอ) */
+  Q.assets = function (qs) {
+    const au = new Set(), im = new Set();
+    qs.forEach(q => { [].concat(q.ask, q.okSay, q.hint).forEach(x => typeof x === 'string' && au.add(x)); q.opts.forEach(o => o.img && im.add(q.set + '/' + o.img)); if (q.stim && q.stim.obj) im.add(q.set + '/' + q.stim.obj); });
+    return { audio: [...au], img: [...im] };
+  };
+  return Q;
+})();
+
+/* ---- 70-game.js ---- */
+/* ===== สนามเล่น 3D: ฮีโร่จิ๋ว + เพื่อนตัวกลม + ป้ายคำตอบลอยบนแท่น
+   เด็กแตะป้าย 1 ครั้ง › ฮีโร่วิ่งไปหา › ถูก = ดาว พลุกระดาษ เพื่อนดีใจ · ผิด = ป้ายสั่น จางลง ลองใหม่ได้ ไม่มีแพ้ ===== */
+const Kid = (() => {
+  const K = {};
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const SLOT_COL = ['#ff7aa8', '#ffc21a', '#38b6ff'];
+  const HOME = V3(-3.4, 0, 3.6), FRIEND = V3(3.4, 0, 2.6);
+  let w = null, cam = null, theme = '', hero = null, heroId = '', friend = null, friendId = '';
+  let loop = null, tweens = [], cards = [], pals = [], pv = new THREE.Vector3(), pr = new THREE.Vector3(), onTap = null, heroMove = null, friendHop = 0;
+  const imgs = {}; let curQ = null, atHome = true;
+  K.loadImg = (key) => imgs[key] || (imgs[key] = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => { console.warn('โหลดภาพไม่ได้', key); res(null); }; im.src = 'assets/pic/' + key + '.webp'; }));
+
+  /* ---------- ตัวช่วยเคลื่อนไหว ---------- */
+  const ease = { out: t => 1 - Math.pow(1 - t, 3), back: t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }, io: t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2 };
+  const tween = (dur, fn, e) => new Promise(res => tweens.push({ t: 0, dur, fn, e: e || ease.out, res }));
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+  function ensure(th) {
+    if (w && th === theme) return;
+    theme = th; cards.forEach(c => c.el.remove()); cards = []; pals = [];
+    w = World.arena(th, 9);
+    cam = new THREE.PerspectiveCamera(36, 1, 0.1, 1200);
+    if (hero) w.scene.add(hero.root);
+    friend = null; friendId = '';
+    Engine.use(w.scene, cam); Vfx.attach(w.scene, cam);
+  }
+  function placeCam() {
+    // ให้เห็นแถวป้ายคำตอบ (กว้าง ~10 ม.) ครบทุกสัดส่วนจอ: จอตั้งถอยกล้องออก
+    const asp = Engine.W / Math.max(1, Engine.H), half = 5.4, fov = cam.fov * Math.PI / 180;
+    const d = Math.max(11.5, half / (Math.tan(fov / 2) * asp));
+    if (atHome) { const dh = Math.max(7.4, 3.3 / (Math.tan(fov / 2) * asp)); cam.position.set(0, 1.5 + dh * 0.16, dh); cam.lookAt(0, asp < 0.8 ? 0.35 : -0.35, 0); return; } // หน้าบ้าน: ฮีโร่อยู่ครึ่งบนของจอ เมนูอยู่ครึ่งล่าง
+    cam.position.set(0, 2.2 + d * 0.3, 2 + d * 0.92); cam.lookAt(0, 1.8, 0);
+  }
+  function start() {
+    if (loop) return;
+    loop = (dt, raw) => {
+      if (!w) return;
+      placeCam();
+      hero && hero.update(dt); friend && friend.update(dt); pals.forEach(p => p.update(dt));
+      w.tick(Engine.clock.t); Vfx.update(dt, raw);
+      for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]; tw.t += raw; const k = Math.min(1, tw.t / tw.dur); tw.fn(tw.e(k), k); if (k >= 1) { tweens.splice(i, 1); tw.res(); } }
+      const t = Engine.clock.t;
+      cards.forEach((c, i) => {
+        if (!c.grp.visible) { if (c.shown) { c.el.style.display = 'none'; c.shown = false; } return; }
+        // ป้ายเป็นปุ่ม HTML วางทับตำแหน่งเหนือแท่น 3D: ตัวหนังสือและภาพคมชัดทุกระดับกราฟิก และแตะง่าย
+        const y = c.y0 + Math.sin(t * 2 + i * 1.3) * 0.07, gp = c.grp.position, sc = c.grp.scale.x;
+        pv.set(gp.x, y, gp.z).project(cam); const cx = (pv.x * 0.5 + 0.5) * Engine.W, cy = (-pv.y * 0.5 + 0.5) * Engine.H;
+        pv.set(gp.x, y, gp.z).add(pr.set(1.12, 0, 0).applyQuaternion(cam.quaternion)).project(cam); const wd = Math.max(40, Math.abs((pv.x * 0.5 + 0.5) * Engine.W - cx) * 2 * sc);
+        if (!c.shown) { c.el.style.display = ''; c.shown = true; }
+        c.el.style.setProperty('--w', wd.toFixed(1) + 'px'); c.el.style.transform = `translate(${(cx - wd / 2).toFixed(1)}px, ${(cy - wd / 2).toFixed(1)}px)`;
+      });
+      if (heroMove) { const m = heroMove, p = hero.root.position, dx = m.to.x - p.x, dz = m.to.z - p.z, d = Math.hypot(dx, dz), st = m.speed * dt;
+        if (d <= st || d < 0.02) { p.x = m.to.x; p.z = m.to.z; heroMove = null; hero.play('Idle_Loop', { loop: true, fade: 0.2 }); m.res(); }
+        else { p.x += dx / d * st; p.z += dz / d * st; hero.root.rotation.y = Math.atan2(dx, dz); } }
+      if (friend) { friendHop = Math.max(0, friendHop - raw); friend.root.position.y = (friend.def.fly ? 0.25 + Math.sin(t * 2.2) * 0.12 : 0) + Math.abs(Math.sin(friendHop * 9)) * 0.55 * Math.min(1, friendHop * 2); }
+    };
+    Engine.loops.add(loop);
+  }
+
+  /* ---------- ฮีโร่ ---------- */
+  K.setHero = async function (id) {
+    const look = Models.fullSet(id);
+    await Models.need(Models.lookIds(look));
+    const nh = Models.buildHero(look, {});
+    nh.weaponMeshes.forEach(m => { m.visible = false; }); // เกมนี้ไม่มีการต่อสู้ ฮีโร่ไม่ถืออาวุธ
+    if (hero) { nh.root.position.copy(hero.root.position); nh.root.rotation.y = hero.root.rotation.y; w && w.scene.remove(hero.root); hero.dispose(); }
+    hero = nh; heroId = id; w && w.scene.add(hero.root);
+    hero.play('Idle_Loop', { loop: true });
+    return hero;
+  };
+  const face = (obj, to) => { obj.root.rotation.y = Math.atan2(to.x - obj.root.position.x, to.z - obj.root.position.z); };
+  const run = (to, speed) => new Promise(res => { if (heroMove) heroMove.res(); hero.play('Jog_Fwd_Loop', { loop: true, fade: 0.12, speed: 1.15 }); heroMove = { to, speed: speed || 6.5, res }; });
+  const pose = async (name, ms) => { hero.play(name, { restart: true, fade: 0.12 }); await wait(ms || Models.clipDur(name) * 900); hero.play('Idle_Loop', { loop: true, fade: 0.25 }); };
+
+  /* ---------- เพื่อน ---------- */
+  async function setFriend(id) {
+    if (friend && friendId === id) return friend;
+    const m = await Friends.make(id);
+    if (friend) w.scene.remove(friend.root);
+    friend = m; friendId = id; w.scene.add(m.root);
+    m.root.position.copy(FRIEND); face(m, V3(0, 0, 9));
+    return m;
+  }
+  const cheer = () => { friendHop = 1.3; friend && friend.play(friend.def.clips.dance ? 'dance' : friend.def.clips.jump ? 'jump' : 'idle', { loop: !!friend.def.clips.dance, restart: true }); setTimeout(() => friend && friend.play('idle', { loop: true, fade: 0.3 }), 1300); };
+
+  /* ---------- ป้ายคำตอบ ---------- */
+  function layer() { let l = document.getElementById('kc-layer'); if (!l) { l = document.createElement('div'); l.id = 'kc-layer'; document.body.insertBefore(l, document.getElementById('ui')); } return l; }
+  function makeCard(i) {
+    const grp = new THREE.Group();
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 0.5, 28), new THREE.MeshStandardMaterial({ color: SLOT_COL[i], roughness: 0.55 }));
+    ped.position.y = 0.25; ped.castShadow = true; ped.receiveShadow = true; grp.add(ped);
+    const el = document.createElement('button'); el.className = 'kc'; el.style.display = 'none'; el.style.setProperty('--c', SLOT_COL[i]); el.innerHTML = '<span class="in"></span>';
+    el.addEventListener('click', () => onTap && onTap(i)); layer().appendChild(el);
+    grp.visible = false;
+    const c = { grp, ped, el, y0: 1.85, shown: false, i, _dead: false, _pulse: false };
+    Object.defineProperty(c, 'dead', { get: () => c._dead, set: (v) => { c._dead = v; el.classList.toggle('dead', v); el.disabled = v; } });
+    Object.defineProperty(c, 'pulse', { get: () => c._pulse, set: (v) => { c._pulse = v; el.classList.toggle('pulse', v); } });
+    return c;
+  }
+  function drawFace(c, opt, set) {
+    const inn = c.el.firstChild; c.el.className = 'kc'; c.el.disabled = false;
+    if (opt.img) { inn.innerHTML = `<img alt="" draggable="false" src="assets/pic/${set}/${opt.img}.webp">`; c.el.setAttribute('aria-label', 'ภาพตัวเลือก ' + (c.i + 1)); }
+    else { const t = String(opt.g); inn.innerHTML = `<b class="l${Math.min(4, t.length)}">${Vfx.esc(t)}</b>`; c.el.setAttribute('aria-label', t); }
+  }
+  async function showCards(q) {
+    while (cards.length < 3) { const c = makeCard(cards.length); cards.push(c); w.scene.add(c.grp); }
+    const n = q.opts.length, xs = n === 2 ? [-2.3, 2.3] : [-3.5, 0, 3.5];
+    await Promise.all(q.opts.map(o => o.img ? K.loadImg(q.set + '/' + o.img) : null));
+    cards.forEach((c, i) => {
+      c.grp.visible = i < n; if (i >= n) return;
+      c.grp.position.set(xs[i], 0, -0.6); c.dead = false; c.pulse = false; c.ped.material.color.set(SLOT_COL[i]);
+      drawFace(c, q.opts[i], q.set);
+      c.grp.scale.setScalar(0.001);
+      setTimeout(() => { Sfx.play('click'); tween(0.42, k => c.grp.scale.setScalar(Math.max(0.001, k)), ease.back); }, 130 * i);
+    });
+    await wait(130 * n + 420);
+  }
+  const hideCards = () => Promise.all(cards.filter(c => c.grp.visible).map(c => tween(0.22, k => c.grp.scale.setScalar(Math.max(0.001, 1 - k))).then(() => { c.grp.visible = false; })));
+  const confetti = (pos) => { ['#ff7aa8', '#ffc21a', '#38b6ff', '#6ddc7a'].forEach((c, i) => Vfx.burst(pos.clone().add(V3(0, 0.3 * i, 0)), { n: 14, color: c, speed: 5.5, up: true })); };
+
+  /* ---------- หน้าบ้าน: ฮีโร่กับเพื่อนที่ช่วยมาแล้ว ---------- */
+  K.home = async function (o) {
+    onTap = null; heroMove = null; tweens.length = 0; atHome = true;
+    ensure(o.theme || 'CS'); start();
+    cards.forEach(c => { c.grp.visible = false; });
+    if (friend) { w.scene.remove(friend.root); friend = null; friendId = ''; }
+    if (!hero || heroId !== o.hero) await K.setHero(o.hero);
+    w.scene.add(hero.root); hero.root.position.set(0, 0, 0); hero.root.rotation.y = 0; hero.play('Idle_Loop', { loop: true });
+    pals.forEach(p => w.scene.remove(p.root)); pals = [];
+    const ids = (o.friends || []).slice(-4), PX = [-1.7, 1.7, -3.0, 3.0];
+    for (let i = 0; i < ids.length; i++) {
+      const m = await Friends.make(ids[i]); 
+      m.root.position.set(PX[i], m.def.fly ? 0.25 : 0, i < 2 ? -0.2 : -0.9); m.root.rotation.y = -PX[i] * 0.12; w.scene.add(m.root); pals.push(m);
+    }
+  };
+  K.wave = () => hero && pose('Jump', 900);
+
+  /* ---------- เล่น 1 รอบ: qs = โจทย์ · ui = { stim(q), star(n), busy(on) } · say = (ลำดับเสียง) › Promise ---------- */
+  K.play = async function (o) {
+    const qs = o.qs, ui = o.ui, say = o.say; let stars = 0, wrongAll = 0, alive = true;
+    K.stop = () => { alive = false; onTap = null; Voice.stop(); };
+    ensure(o.theme); start(); atHome = false;
+    pals.forEach(p => w.scene.remove(p.root)); pals = [];
+    cards.forEach(c => { c.grp.visible = false; });
+    if (!hero || heroId !== o.hero) await K.setHero(o.hero);
+    w.scene.add(hero.root); hero.root.position.copy(HOME); face(hero, V3(0, 0, 9));
+    await setFriend(o.friend);
+    if (!alive) return null;
+    for (let qi = 0; qi < qs.length && alive; qi++) {
+      const q = qs[qi]; let wrong = 0; curQ = q;
+      ui.stim(q); face(hero, V3(0, 0, 9));
+      await showCards(q); if (!alive) return null;
+      say(q.ask);
+      const answered = await new Promise(resolve => {
+        let busy = false;
+        K.replay = () => { if (!busy && alive) say(q.ask); };
+        onTap = async (i) => {
+          if (busy || !alive) return; const c = cards[i]; if (!c || c.dead) return;
+          busy = true; Voice.stop(); Sfx.play('click');
+          await run(V3(c.grp.position.x, 0, 1.5)); if (!alive) return resolve(false);
+          face(hero, V3(c.grp.position.x, 0, -3));
+          if (i === q.ok) {
+            onTap = null; Sfx.play('right'); stars++; ui.star(stars);
+            cards.forEach(x => { x.pulse = false; if (x !== c && x.grp.visible) x.el.classList.add('fade'); }); c.el.classList.add('win');
+            confetti(c.grp.position.clone().setY(2.6)); cheer();
+            pose('Jump', 800);
+            await say([].concat(q.okSay, 150, KH_DATA[q.set].say.praise[Math.floor(Math.random() * KH_DATA[q.set].say.praise.length)]));
+            resolve(true);
+          } else {
+            wrong++; wrongAll++; c.el.classList.add('shake'); c.dead = true; Sfx.play('dodge'); c.ped.material.color.set('#b9c2d0');
+            await say([KH_DATA[q.set].say.wrong[Math.floor(Math.random() * 3)]]); if (!alive) return resolve(false);
+            run(HOME).then(() => alive && face(hero, V3(0, 0, 9)));
+            if (wrong >= 1) cards[q.ok].pulse = true; // ใบ้: ป้ายที่ถูกเต้นเบา ๆ
+            if (alive) say([KH_DATA[q.set].say.again, 200].concat(q.hint));
+            busy = false;
+          }
+        };
+      });
+      if (!answered || !alive) return null;
+      await Promise.all([hideCards(), run(HOME)]);
+    }
+    if (!alive) return null;
+    // จบรอบ: เพื่อนวิ่งมาหา ฮีโร่เต้น พลุกระดาษ
+    onTap = null; ui.stim(null);
+    const f0 = friend.root.position.clone(), f1 = V3(-1.2, 0, 3.6);
+    face(friend, f1); friend.play('walk', { loop: true }); await tween(0.9, k => { friend.root.position.x = f0.x + (f1.x - f0.x) * k; friend.root.position.z = f0.z + (f1.z - f0.z) * k; }, ease.io);
+    friend.play('idle', { loop: true, fade: 0.2 }); face(friend, V3(0, 0, 9)); face(hero, V3(0, 0, 9));
+    hero.play('Dance_Loop', { loop: true, fade: 0.2 }); cheer(); Sfx.play('win');
+    for (let i = 0; i < 3; i++) setTimeout(() => alive && confetti(V3(-2.4 + i * 1.2, 3 + (i % 2), 3)), i * 350);
+    return { stars, wrong: wrongAll, n: qs.length, rate: wrongAll <= 1 ? 3 : wrongAll <= 4 ? 2 : 1 };
+  };
+  K.stop = () => { };
+  K.replay = () => { };
+  K.debug = () => ({ cards, hero, friend, cam, tap: (i) => onTap && onTap(i), canTap: () => !!onTap, q: () => curQ });
+  return K;
+})();
+
+/* ---- 80-ui.js ---- */
+/* ===== หน้าจอ: หน้าบ้าน (เลือกชั้น เลือกเกาะ) · แถบระหว่างเล่น · หน้าจบรอบ
+   ปุ่มใหญ่ แตะง่าย ตัวหนังสือน้อย ทุกอย่างมีเสียงพูดกำกับ · ไม่มีอะไรชิดขอบจอ ===== */
+const KUI = (() => {
+  const U = {};
+  const ui = () => document.getElementById('ui');
+  const svg = (p, vb) => `<svg viewBox="${vb || '0 0 24 24'}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const IC = {
+    home: svg('<path d="M3 11l9-7 9 7"/><path d="M5.5 10v9h13v-9"/><path d="M10 19v-5h4v5"/>'),
+    ear: svg('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7"/><path d="M19 6a8.5 8.5 0 010 12"/>'),
+    mute: svg('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/>'),
+    full: svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+    swap: svg('<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.6-4 3.4-6 7-6s6.4 2 7 6"/>'),
+    star: '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8z" fill="currentColor"/></svg>',
+    math: svg('<path d="M7 5v8M3 9h8M14 9h7M5 17l5 4M10 17l-5 4M14 17h7M14 21h7"/>'),
+    thai: '<svg viewBox="0 0 24 24"><text x="12" y="19" text-anchor="middle" font-family="Kanit,sans-serif" font-weight="900" font-size="21" fill="currentColor">ก</text></svg>',
+    eng: '<svg viewBox="0 0 24 24"><text x="12" y="19" text-anchor="middle" font-family="Kanit,sans-serif" font-weight="900" font-size="18" fill="currentColor">Ab</text></svg>',
+    go: svg('<path d="M8 5l8 7-8 7z" fill="currentColor"/>'), again: svg('<path d="M19 12a7 7 0 11-2.3-5.2M17.5 3.5v3.8h-3.8"/>')
+  };
+  U.IC = IC;
+  U.clear = () => { ui().innerHTML = ''; };
+  const mount = (html, cls) => { const d = document.createElement('div'); d.className = cls || ''; d.innerHTML = html; ui().appendChild(d); return d; };
+  const fsToggle = () => { const d = document, el = d.documentElement; try { if (d.fullscreenElement) d.exitFullscreen(); else (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch (e) { } };
+
+  /* หน้าบ้าน: o = { save, subjects, onGrade(g), onPlay(subj), onHero(), onMute() } */
+  U.home = function (o) {
+    U.clear();
+    const s = o.save;
+    const el = mount(`
+      <div class="kh-top"><div class="kh-logo"><b>ฮีโร่จิ๋ว</b><span>ผจญภัย 3 เกาะ</span></div>
+        <div class="kh-tools"><button class="kb ic" data-a="hero" aria-label="เปลี่ยนตัวละคร">${IC.swap}</button><button class="kb ic" data-a="mute" aria-label="เปิดปิดเสียง">${Sfx.muted() ? IC.mute : IC.ear}</button><button class="kb ic" data-a="full" aria-label="เต็มจอ">${IC.full}</button></div></div>
+      <div class="kh-menu">
+        <div class="kh-grades" role="group" aria-label="เลือกชั้น">${[1, 2, 3].map(g => `<button class="kg${s.grade === g ? ' on' : ''}" data-g="${g}">อ.${g}</button>`).join('')}</div>
+        <div class="kh-isles">${Object.keys(o.subjects).map(k => { const S = o.subjects[k], n = (s.done[k + s.grade] || 0); return `<button class="ki" data-s="${k}" style="--c:${S.color}"><span class="ic">${IC[k]}</span><b>${S.th}</b><span class="st">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">${IC.star}</i>`).join('')}</span></button>`; }).join('')}</div>
+        <div class="kh-pals">${IC.star}<b>${s.stars}</b><span>ดาว</span><em>ช่วยเพื่อนแล้ว ${s.friends.length} ตัว</em></div>
+      </div>`, 'kh-home');
+    el.querySelectorAll('.kg').forEach(b => b.onclick = () => o.onGrade(+b.dataset.g));
+    el.querySelectorAll('.ki').forEach(b => b.onclick = () => o.onPlay(b.dataset.s));
+    el.querySelector('[data-a=hero]').onclick = () => o.onHero();
+    el.querySelector('[data-a=mute]').onclick = (e) => { o.onMute(); e.currentTarget.innerHTML = Sfx.muted() ? IC.mute : IC.ear; };
+    el.querySelector('[data-a=full]').onclick = fsToggle;
+    return el;
+  };
+
+  /* แถบระหว่างเล่น: คืน { stim(q), star(n) } */
+  U.hud = function (o) {
+    U.clear();
+    const el = mount(`
+      <button class="kb ic kh-back" aria-label="กลับบ้าน">${IC.home}</button>
+      <div class="kh-stars">${Array.from({ length: o.n }, () => `<i>${IC.star}</i>`).join('')}</div>
+      <button class="kb ic kh-ear" aria-label="ฟังโจทย์อีกครั้ง">${IC.ear}</button>
+      <div class="kh-stim" hidden></div>`, 'kh-hud');
+    el.querySelector('.kh-back').onclick = o.onBack; el.querySelector('.kh-ear').onclick = o.onReplay;
+    const st = el.querySelector('.kh-stim'), stars = [...el.querySelectorAll('.kh-stars i')];
+    const objs = (n, obj, set, gone) => Array.from({ length: n }, (_, i) => `<img class="${i >= n - (gone || 0) ? 'gone' : ''}" alt="" draggable="false" src="assets/pic/${set}/${obj}.webp">`).join('');
+    return {
+      stim(q) {
+        const s = q && q.stim; if (!s) { st.hidden = true; return; }
+        st.hidden = false; st.className = 'kh-stim';
+        if (s.sum) { const [a, op, b] = s.sum; st.classList.add('sum');
+          st.innerHTML = op === '+' ? `<span class="grp">${objs(a, s.obj, q.set)}</span><b>+</b><span class="grp">${objs(b, s.obj, q.set)}</span><b>= ?</b>` : `<span class="grp">${objs(a, s.obj, q.set, b)}</span><b>= ?</b>`;
+          st.insertAdjacentHTML('afterbegin', `<em>${a} ${op === '+' ? '+' : '−'} ${b}</em>`); }
+        else if (s.n) { st.classList.add('cnt'); st.innerHTML = `<span class="grp n${s.n > 5 ? 'b' : 'a'}">${objs(s.n, s.obj, q.set)}</span>`; }
+        else { st.classList.add('gl'); if (s.small) st.classList.add('sm'); st.innerHTML = `<b>${Vfx.esc(s.g)}</b>`; }
+      },
+      star(n) { stars.forEach((x, i) => { if (i < n && !x.classList.contains('on')) { x.classList.add('on'); } }); }
+    };
+  };
+
+  /* จบรอบ */
+  U.end = function (o) {
+    const el = mount(`<div class="kh-card">
+      <div class="kh-big">เก่งมาก!</div>
+      <div class="kh-rate">${[1, 2, 3].map(i => `<i class="${i <= o.rate ? 'on' : ''}" style="animation-delay:${i * 0.18}s">${IC.star}</i>`).join('')}</div>
+      <p>${o.newFriend ? 'ได้เพื่อนใหม่ ' + Vfx.esc(o.friendName) : 'ช่วย ' + Vfx.esc(o.friendName) + ' ได้อีกครั้ง'}</p>
+      <div class="kh-row"><button class="kb big alt" data-a="home">${IC.home}<span>กลับบ้าน</span></button><button class="kb big" data-a="again">${IC.again}<span>เล่นอีก</span></button></div></div>`, 'kh-end');
+    el.querySelector('[data-a=home]').onclick = o.onHome; el.querySelector('[data-a=again]').onclick = o.onAgain;
+    return el;
+  };
+  U.busy = (on) => { let b = document.querySelector('.kh-busy'); if (on && !b) { b = document.createElement('div'); b.className = 'kh-busy'; b.innerHTML = '<i></i><i></i><i></i>'; document.body.appendChild(b); } else if (!on && b) b.remove(); };
+  return U;
+})();
+
+/* ---- 90-app.js ---- */
+/* ===== ตัวเกม: จำค่า (ชั้น ตัวละคร ดาว เพื่อน) ในเครื่อง ไม่มีล็อกอิน ไม่เก็บข้อมูลส่วนตัว ===== */
+const KApp = (() => {
+  const A = {};
+  const KEY = 'kinder_hero_v1', ROUND = 6;
+  const HEROES = ['student_m', 'student_f', 'explorer', 'chef', 'ranger', 'winter', 'pirate', 'space', 'wizard', 'knight', 'royal'].filter(id => (Catalog.chars || []).some(c => c.id === id));
+  let save = { grade: 1, hero: HEROES[0], friends: [], stars: 0, done: {}, rounds: 0 };
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') save = Object.assign(save, s); } catch (e) { }
+  if (HEROES.indexOf(save.hero) < 0) save.hero = HEROES[0]; if ([1, 2, 3].indexOf(save.grade) < 0) save.grade = 1;
+  if (!Array.isArray(save.friends)) save.friends = []; if (!save.done || typeof save.done !== 'object') save.done = {};
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };
+  let greeted = false, busy = false;
+
+  A.home = async function () {
+    Kid.stop(); Voice.stop();
+    await Kid.home({ hero: save.hero, friends: save.friends, theme: 'CS' });
+    KUI.home({ save, subjects: Kq.SUBJ,
+      onGrade: (g) => { save.grade = g; store(); Sfx.play('click'); A.home(); },
+      onPlay: (k) => A.play(k),
+      onHero: async () => { if (busy) return; busy = true; Sfx.play('click'); save.hero = HEROES[(HEROES.indexOf(save.hero) + 1) % HEROES.length]; store(); KUI.busy(true); try { await Kid.setHero(save.hero); Kid.wave(); } finally { KUI.busy(false); busy = false; } },
+      onMute: () => { Sfx.mute(!Sfx.muted()); Voice.on = !Sfx.muted(); if (!Voice.on) Voice.stop(); }
+    });
+    Voice.on = !Sfx.muted();
+    // ทักทายเมื่อเด็กแตะจอครั้งแรก (เบราว์เซอร์ไม่ให้เล่นเสียงก่อนแตะ)
+    if (!greeted) { const hi = () => { removeEventListener('pointerdown', hi, true); if (!greeted) { greeted = true; if (!document.querySelector('.kh-hud')) Voice.say('thai', ['cats']); } }; addEventListener('pointerdown', hi, true); }
+  };
+
+  A.play = async function (subj) {
+    if (busy) return; busy = true; greeted = true;
+    const S = Kq.SUBJ[subj], grade = save.grade, qs = Kq.make(subj, grade, ROUND);
+    // เพื่อนของรอบนี้: ตัวที่ยังไม่เคยช่วยก่อน ครบแล้ววนใหม่
+    const left = Friends.LIST.filter(f => save.friends.indexOf(f.id) < 0), fr = left.length ? left[0] : Friends.LIST[save.rounds % Friends.LIST.length];
+    Voice.stop(); Sfx.play('click'); KUI.clear(); KUI.busy(true);
+    const as = Kq.assets(qs); Voice.preload(S.set, as.audio.concat(KH_DATA[S.set].say.praise, KH_DATA[S.set].say.wrong, [KH_DATA[S.set].say.again, KH_DATA[S.set].say.win]));
+    await Promise.all(as.img.map(Kid.loadImg));
+    let hud = null;
+    const ui = { stim: (q) => hud && hud.stim(q), star: (n) => hud && hud.star(n) };
+    const say = (seq) => Voice.say(S.set, seq);
+    hud = KUI.hud({ n: qs.length, onBack: () => { Sfx.play('click'); A.home(); }, onReplay: () => Kid.replay() });
+    busy = false;
+    let r = null;
+    try { const p = Kid.play({ qs, ui, say, theme: S.theme, hero: save.hero, friend: fr.id }); KUI.busy(false); r = await p; }
+    catch (e) { console.error(e); KUI.busy(false); return A.home(); }
+    if (!r) return; // เด็กกดกลับบ้านกลางรอบ
+    const isNew = save.friends.indexOf(fr.id) < 0;
+    if (isNew) save.friends.push(fr.id);
+    save.stars += r.stars; save.rounds++; save.done[subj + grade] = Math.max(save.done[subj + grade] || 0, r.rate); store();
+    say([KH_DATA[S.set].say[r.rate === 3 ? 'win3' : 'win']]);
+    document.querySelector('.kh-back') && (document.querySelector('.kh-back').hidden = true); document.querySelector('.kh-ear') && (document.querySelector('.kh-ear').hidden = true);
+    setTimeout(() => { if (!document.querySelector('.kh-hud')) return; KUI.end({ rate: r.rate, newFriend: isNew, friendName: fr.th, onHome: () => { Sfx.play('click'); A.home(); }, onAgain: () => A.play(subj) }); }, 1100);
+  };
+  A.save = () => save;
+  A.reset = () => { try { localStorage.removeItem(KEY); } catch (e) { } };
+  return A;
+})();
+
+/* ---- 99-main.js ---- */
+/* ===== บูตเกม ===== */
+(async function main() {
+  const fill = document.getElementById('boot-fill'), msg = document.getElementById('boot-msg');
+  const setP = (p, m) => { fill.style.width = Math.round(p * 100) + '%'; if (m) msg.textContent = m; };
+  try {
+    Engine.init(document.getElementById('gl'));
+    Engine.loops.add((dt) => { Mats.time.value += dt; });
+    setP(0.08, 'กำลังโหลดฮีโร่จิ๋วและเกาะ');
+    await Models.load('assets/', p => setP(0.08 + p * 0.8));
+    setP(0.92, 'กำลังจัดฉาก');
+    Sfx.ambient && Sfx.ambient(true);
+    await KApp.home();
+    setP(1, 'พร้อมแล้ว');
+    setTimeout(() => document.getElementById('boot').classList.add('out'), 250);
+  } catch (e) {
+    console.error(e);
+    msg.textContent = 'เปิดเกมไม่สำเร็จ: ' + (e && e.message ? e.message : e) + ' ลองโหลดหน้าใหม่อีกครั้ง';
+  }
+})();
