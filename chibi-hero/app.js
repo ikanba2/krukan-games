@@ -49,10 +49,10 @@ const Engine = (() => {
     E.mobile = mobile;
     E.quality = mobile ? 1 : 2;
     E.renderer = renderer;
-    let g = 'auto'; try { g = localStorage.getItem('kkhero_gfx') || 'auto'; } catch (e) { }
+    let g = 'low'; try { g = localStorage.getItem('kkhero_gfx') || 'low'; } catch (e) { }
     const q = new URLSearchParams(location.search).get('q');
     if (q !== null) g = ['low', 'high', 'ultra'][Math.max(0, Math.min(2, +q))];
-    applyGfx(E.GFX[g] ? g : 'auto');
+    applyGfx(E.GFX[g] ? g : 'low');
     fsGeo = new THREE.BufferGeometry();
     fsGeo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     fsGeo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
@@ -331,7 +331,7 @@ const Sfx = (() => {
   let ctx = null, out = null, bus = null, revIn = null, noiseBuf = null, muted = false, voices = 0;
   try { muted = localStorage.getItem('kkhero_mute') === '1'; } catch (e) { }
   const bufs = {};
-  const IDS = ['swish1', 'swish2', 'swish3', 'swish4', 'heavyswing', 'swoosh', 'slash1', 'slash2', 'pierce', 'clash1', 'clash2', 'clash3', 'ring', 'shieldhit',
+  const IDS = ['v3', 'v2', 'v1', 'vfight', 'vhunt', 'swish1', 'swish2', 'swish3', 'swish4', 'heavyswing', 'swoosh', 'slash1', 'slash2', 'pierce', 'clash1', 'clash2', 'clash3', 'ring', 'shieldhit',
     'thunk1', 'thunk2', 'spell1', 'spell2', 'zap', 'shatter', 'thunder', 'boom1', 'boom2', 'stomp', 'rock1', 'rock2', 'rock3', 'rock4', 'fire1', 'fire2', 'fire3',
     'incoming', 'slime1', 'slime2', 'gem1', 'gem2', 'coins', 'howl', 'bark1', 'bark2', 'growl1', 'growl2', 'growl3', 'growl4', 'roar1', 'roar2', 'roar3',
     'roar4', 'roar5', 'roar6', 'mgrowl1', 'mgrowl2', 'breath', 'hurt1', 'hurt2', 'hurt3', 'die'];
@@ -560,6 +560,11 @@ const Sfx = (() => {
       case 'wrong': tone('square', 220, 150, 0.3, 0.16); tone('square', 165, 120, 0.32, 0.12, { delay: 0.05 }); break;
       case 'crystal': smp(['gem1', 'gem2'], { sp, vol: 0.7 }); [1046, 1568, 2093].forEach((f, i) => tone('sine', f, 0, 0.35, 0.07, { sp, delay: i * 0.06 })); break;
       case 'buy': smp('coins', { vol: 0.8 }) || [784, 988, 1175, 1568].forEach((f, i) => tone('triangle', f, 0, 0.16, 0.15, { delay: i * 0.06 })); break;
+      case 'count': { // นับถอยหลังก่อนสู้: เสียงพาก (ไฟล์ v3 v2 v1 vfight vhunt) + เสียงจังหวะสังเคราะห์
+        if (o.n > 0) { smp('v' + o.n, { vol: 1.15, vary: 0, wet: 0.2, must: true }); tone('triangle', 392, 392, 0.16, 0.16); tone('sine', 196, 150, 0.22, 0.2); }
+        else { smp(o.voice || 'vfight', { vol: 1.2, vary: 0, wet: 0.25, must: true }); [523, 784, 1046].forEach((f, i) => tone('triangle', f, 0, 0.5, 0.2, { delay: i * 0.03 })); noise(0.5, 0.22, 'highpass', 2500, 0); thump(0.4, { g: 1, pan: 0, lp: 22000, send: 0.2 }, 60); }
+        break;
+      }
       case 'win': [523, 659, 784, 1046].forEach((f, i) => { tone('triangle', f, 0, 0.45, 0.34, { delay: i * 0.12 }); tone('sine', f * 2, 0, 0.3, 0.1, { delay: i * 0.12 }); }); smp('coins', { vol: 0.5, delay: 0.5 }); break;
       case 'lose': [392, 330, 262].forEach((f, i) => { tone('sine', f, 0, 0.5, 0.3, { delay: i * 0.18 }); tone('triangle', f / 2, 0, 0.5, 0.12, { delay: i * 0.18 }); }); break;
       case 'ko': smp(['thunk1', 'thunk2'], { sp, rate: 0.55, vol: 0.75 }); thump(0.45, { sp, delay: 0.05 }, 90); smp('rock4', { sp, rate: 0.6, vol: 0.25, delay: 0.08 }); break;
@@ -3433,6 +3438,15 @@ const Vfx = (() => {
     document.body.appendChild(edge); document.body.appendChild(el);
     setTimeout(() => el.remove(), 1250); setTimeout(() => edge.remove(), 600);
   };
+  /* ตัวเลขนับถอยหลังกลางจอ: ตัวเลขไล่สี + วงแสงนุ่มขยายออก + ประกายแสงวิ่งออกรอบตัว (ไม่มีเส้นขอบ) · n = 0 แสดงข้อความเริ่ม */
+  V.count = function (n, text) {
+    document.querySelectorAll('.cnt').forEach(e => e.remove());
+    const el = document.createElement('div'); el.className = 'cnt' + (n ? ' n' + n : ' go');
+    let sp = ''; const N = n ? 10 : 18;
+    for (let i = 0; i < N; i++) sp += `<i style="--a:${Math.round(i / N * 360 + (n * 17) % 36)}deg;--d:${(30 + (i * 37 % 20))}vmin;--s:${6 + (i * 13 % 7)}px"></i>`;
+    el.innerHTML = `<span class="gl"></span>${n ? '' : '<span class="bd"></span>'}${sp}<b>${esc(n ? String(n) : (text || 'FIGHT!'))}</b>`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), n ? 780 : 1300);
+  };
   V.banner = function (text, cls) {
     const el = document.createElement('div'); el.className = 'banner ' + (cls || ''); el.textContent = text;
     document.body.appendChild(el); setTimeout(() => el.remove(), 1450);
@@ -5530,7 +5544,10 @@ const Battle = (() => {
     if (S.camPull > 0) S.camPull = Math.max(0, S.camPull - raw);
     const pull = 1 + 0.32 * Math.min(1, (S.camPull || 0) / 0.25); // ท่ากระโดด/วาร์ปถอยหลัง: กล้องถอยออกชั่วครู่ ตัวละครไม่ชนกล้อง
     const dist = (S.mode.camDist || 5.4) * (port ? 1.5 : 1) * pull, hgt = (S.mode.camH || 2.7) * (port ? 1.45 : 1) * (1 + (pull - 1) * 0.5);
-    const want = tmp.set(p.pos.x + Math.sin(S.camYaw) * dist, hgt + p.pos.y * 0.5, p.pos.z + Math.cos(S.camYaw) * dist);
+    // ช่วงนับถอยหลัง: กล้องเริ่มจากด้านข้างที่ไกลกว่า แล้วกวาดเข้ามาอยู่หลังตัวละครพอดีตอนเริ่มสู้
+    let ik = 0; if (S.introK > 0) { S.introK = Math.max(0, S.introK - raw / 2.7); ik = S.introK * S.introK * (3 - 2 * S.introK); }
+    const cy = S.camYaw + ik * 0.95, cd = dist * (1 + ik * 0.5);
+    const want = tmp.set(p.pos.x + Math.sin(cy) * cd, hgt * (1 + ik * 0.25) + p.pos.y * 0.5, p.pos.z + Math.cos(cy) * cd);
     cam.position.lerp(want, Math.min(1, raw * 6));
     const look = tmp2.copy(p.pos); if (t) look.lerp(t.pos, Math.max(S.mode.lookMix || 0.38, port ? 0.5 : 0)); look.y = (port ? 0.15 : 1.1) + (t ? (t.scale - 1) * 0.8 : 0);
     S.look.lerp(look, Math.min(1, raw * 8));
@@ -5599,8 +5616,19 @@ const Battle = (() => {
     // โฟกัสค้างบนปุ่มที่เพิ่งกด (เช่น ปุ่มเต็มจอ) จะทำให้ Space/Enter ไปกดปุ่มนั้นซ้ำระหว่างเล่น
     try { const ae = document.activeElement; if (ae && ae !== document.body && ae.blur && !/INPUT|TEXTAREA|SELECT/.test(ae.tagName)) ae.blur(); } catch (e) { }
     B._loop = loop; Engine.loops.add(loop);
-    Vfx.banner(mode.intro || 'FIGHT!', 'go');
-    S.frozen = true; setTimeout(() => { if (S) S.frozen = false; }, 900);
+    /* นับถอยหลัง 3 2 1 ก่อนเริ่มสู้ (9 ธ.ค. 69): ทุกคนขยับไม่ได้ กล้องกวาดเข้าหาตัว มีเสียงพากและแสงตามจังหวะ
+       โหมดที่มีจังหวะเริ่มของตัวเอง (count: false) ใช้ป้ายเปิดฉากแบบเดิม */
+    const mine = S;
+    if (mode.count === false || o.noCount) { Vfx.banner(mode.intro || 'FIGHT!', 'go'); S.frozen = true; setTimeout(() => { if (S === mine) S.frozen = false; }, 900); }
+    else {
+      S.frozen = true; S.introK = 1;
+      const tick = (n) => {
+        if (S !== mine) return;
+        if (n > 0) { B.countFx(n); setTimeout(() => tick(n - 1), 780); }
+        else { S.frozen = false; B.countFx(0, mode.intro || 'FIGHT!', mode.boss || mode.id === 'hunt' || mode.id === 'party' ? 'vhunt' : 'vfight'); }
+      };
+      setTimeout(() => tick(3), 420);
+    }
     return S;
   };
   B.stop = function () {
@@ -5618,6 +5646,16 @@ const Battle = (() => {
     S.mode.dispose && S.mode.dispose();
     Sfx.ambient(true); // กลับเสียงป่ากลางวัน
     S = null;
+  };
+  /* จังหวะนับถอยหลัง 1 ครั้ง: ตัวเลขใหญ่กลางจอ + เสียง + พื้นสนามกะพริบ · n = 0 คือสัญญาณเริ่ม (เสาแสงขึ้นที่นักสู้ทุกคน) */
+  B.countFx = function (n, text, voice) {
+    if (!S) return;
+    Vfx.count(n, text); Sfx.play('count', { n, voice, gap: 0 });
+    const fm = S.world.floorMat; if (fm && fm.userData.u) fm.userData.u.uPulse.value = n ? 0.55 : 1;
+    if (!n) {
+      Engine.flash('#ffffff', 0.2); S.shake = Math.max(S.shake, 0.12);
+      S.fighters.forEach(f => { if (f.alive && !f.boss && f.scale < 1.6) Vfx.pillar(f.pos, { color: f.team === S.player.team ? '#38e8ff' : '#ff4f7a', h: 5, r: 0.7, dur: 0.6 }); });
+    }
   };
   B.state = () => S;
   B.spawnCrystal = (p) => spawnCrystal(p);
@@ -5781,7 +5819,7 @@ const Battle = (() => {
     raid(o) {
       const raid = o.raid; let qT = 3, busy = false, myDmg = 0, respawn = 0, poll = 0;
       const m = {
-        id: 'raid', time: 9999, intro: 'BOSS RAID', crystals: false, firstCrystal: 9999, camDist: 8.5, camH: 4.4, lookMix: 0.5, quizTime: 25,
+        id: 'raid', count: false, time: 9999, intro: 'BOSS RAID', crystals: false, firstCrystal: 9999, camDist: 8.5, camH: 4.4, lookMix: 0.5, quizTime: 25,
         setup(S) {
           const f = makeFighter({ name: raid.title || 'บอสกลิตช์', look: o.bossLook, lvl: 30, glitch: 1, scale: 2.3, hpMul: 1, atkMul: 0.25, immortal: true, ai: { skill: 0.35, want: 3.2 }, rawSkills: ['nova'] }, 1);
           f.pos.set(0, 0, -4); f.radius = 1.1;
@@ -7900,7 +7938,7 @@ const Party = (() => {
     }
     /* ----- ตัวโหมด ----- */
     const m = {
-      id: 'party', time: T0, intro: G ? 'ด่าน ' + G.f : 'HUNT!', R: 20, camDist: 7.4, camH: 3.8, lookMix: 0.42,
+      id: 'party', count: !(G && G.f > 1), time: T0, intro: G ? 'ด่าน ' + G.f : 'HUNT!', R: 20, camDist: 7.4, camH: 3.8, lookMix: 0.42,
       crystals: true, crystalEvery: G ? 18 : 24, firstCrystal: G ? 9 : 16, quizTime: 20,
       async setup(s) {
         HK().clearTeles();
@@ -8060,7 +8098,7 @@ const Party = (() => {
     const roster = (ctx.members || []).map(x => x.id);
     const nameOf = (id) => { const x = (ctx.members || []).find(m => m.id === id); return x ? x.n : 'เพื่อน'; };
     let tl = PVP_SECS, t0 = now(), endR = null, netMsg = '', lastPv = 0, lastHud = 0, hudEl = null, hudKey = '';
-    let ring = null, R0 = 15, ringOn = false, graceT = GRACE, tgId = '';
+    let ring = null, R0 = 15, ringOn = false, graceT = GRACE, graceN = 0, tgId = '';
     const out = [], kills = {}, dealt = {}, leftAt = {}, feed = [];
     const cnt = { pd: 0, rf: 0, hitG: 0 }; // ให้สคริปต์ทดสอบอ่าน
     const C = crew(ctx, { pvp: true, lv: ctx.lv, allow: (id) => roster.includes(id), tg: () => tgId, tagTg: (g) => g.pid === tgId, onDrop: (g) => { leftAt[g.pid] = now(); } });
@@ -8143,7 +8181,7 @@ const Party = (() => {
 
     /* ----- ตัวโหมด ----- */
     const m = {
-      id: 'pvp', pvp: true, time: PVP_SECS, intro: 'PVP!', R: 13 + Math.max(2, roster.length), camDist: 6.2, camH: 3.1, lookMix: 0.36,
+      id: 'pvp', pvp: true, count: false, time: PVP_SECS, intro: 'PVP!', R: 13 + Math.max(2, roster.length), camDist: 6.2, camH: 3.1, lookMix: 0.36,
       crystals: false, firstCrystal: 9999,
       async setup(s) {
         R0 = s.R;
@@ -8185,7 +8223,7 @@ const Party = (() => {
         if (host) { if (!s.over) tl = PVP_SECS - (t - t0) / 1000; }
         else if (!s.over) tl -= raw;
         // เริ่มเกม: ยืนนิ่งพร้อมกันครู่หนึ่ง (เครื่องที่โหลดช้ากว่าไม่เสียเปรียบ)
-        if (graceT > 0) { graceT -= raw; s.frozen = true; p.iframe = Math.max(p.iframe, 0.6); if (graceT <= 0) { s.frozen = false; Vfx.banner('สู้!', 'go'); } }
+        if (graceT > 0) { const gc = Math.ceil(graceT); if (gc !== graceN && gc >= 1 && gc <= 3) { graceN = gc; Battle.countFx(gc); } graceT -= raw; s.frozen = true; p.iframe = Math.max(p.iframe, 0.6); if (graceT <= 0) { s.frozen = false; Battle.countFx(0, 'สู้!'); } }
         ghosts.forEach(g => C.ghostTick(g, raw));
         const tg = K().target(p); tgId = tg && tg.ghost ? tg.pid : '';
         if (p.state === 'ult') p.iframe = Math.max(p.iframe, 0.15); // ท่าไม้ตาย: จอเราช้าลงคนเดียว
