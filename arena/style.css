@@ -887,3 +887,36 @@ body.rot-gate #fsbtn { display: none; }
   .scp .h-sub { display: none; } .scb { gap: 6px; margin: 4px 0 6px; } .sc-r h5 { font-size: 12px; margin-bottom: 3px; }
   .sc-c { padding: 4px 10px 4px 9px; } .sc-c b { font-size: 12.5px; } .sc-c small { font-size: 10.5px; } .sc-l { gap: 4px; } .scf .cnt2 { font-size: 12px; }
 }
+
+/* ---------- ควิซทีม: แถบสถานะคำตอบของทุกคน (9 ธ.ค. 69) ---------- */
+.tq { position: absolute; left: 50%; top: calc(58px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 46; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 330px);
+  padding: 7px 16px; color: #fff; background: linear-gradient(120deg, rgba(31, 42, 68, .92), rgba(74, 52, 140, .92)); clip-path: var(--cut-s); font-size: 13px; pointer-events: none; animation: tqIn .3s ease-out both; }
+.tq.out { animation: tqOut .5s 1.2s ease-in both; }
+.tq b { font-weight: 900; letter-spacing: .05em; color: #ffd34f; }
+.tq .g { opacity: .85; }
+.tq .l { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+.tq .l i { font-style: normal; font-weight: 800; padding: 2px 9px; background: rgba(255, 255, 255, .14); clip-path: var(--cut-s); transition: background .2s; }
+.tq .l i em { font-style: normal; font-weight: 600; opacity: .8; margin-left: 5px; font-size: 11.5px; }
+.tq .l i.ok { background: #1fae68; animation: tqPop .35s ease-out; }
+.tq .l i.no { background: #e0486a; animation: tqShake .35s ease-out; }
+.tq .sc { display: flex; gap: 8px; font-weight: 900; }
+.tq .sc u { text-decoration: none; } .tq .sc .ok { color: #7dffb5; } .tq .sc .no { color: #ff9db1; }
+@keyframes tqIn { from { opacity: 0; transform: translate(-50%, -14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes tqOut { to { opacity: 0; transform: translate(-50%, -14px); } }
+@keyframes tqPop { 0% { transform: scale(.7); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes tqShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@media (max-width: 700px), (max-height: 520px) { .tq { top: calc(40px + env(safe-area-inset-top, 0px)); padding: 4px 10px; font-size: 11.5px; gap: 6px; } .tq .g { display: none; } }
+
+/* ---------- หน้าโหลด: บอกเมื่อช้า + ตอนสร้างห้อง/เข้าห้องมีแถบเวลาและปุ่มยกเลิก (9 ธ.ค. 69) ---------- */
+.loading .lslow { margin-top: 8px; font-size: 13px; font-weight: 700; color: #c2410c; }
+.loading .lout { margin-top: 12px; pointer-events: auto; }
+.pty-st.load { display: grid; gap: 7px; padding: 10px 12px; background: rgba(29, 40, 64, .07); clip-path: var(--cut-s); text-align: left; }
+.pty-st.load .ld { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.pty-st.load .spin { width: 20px; height: 20px; border-width: 3px; flex: none; display: inline-block; }
+.pty-st.load .pb { display: block; height: 5px; background: rgba(29, 40, 64, .12); overflow: hidden; }
+.pty-st.load .pb u { display: block; height: 100%; background: linear-gradient(90deg, #38e8ff, #8a5cff); transition: width .5s linear; }
+.pty-st.load .ft { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pty-st.load small { font-size: 12.5px; color: var(--dim); font-weight: 700; }
+
+.tq-on .hpbox .rsub, .tq-on .hpbox .bf { visibility: hidden; }
+@media (max-width: 700px), (max-height: 520px) { .tq { max-width: calc(100vw - 250px); } }
