@@ -21,6 +21,23 @@ function play(vol) {
   if (st.mute) return;
   try { sfx.pause(); sfx.currentTime = 0; sfx.volume = vol == null ? .9 : vol; const p = sfx.play(); p && p.catch(() => { }); } catch (e) { }
 }
+/* เสียงคลิกเมนู: สังเคราะห์สั้น ๆ นุ่ม ไม่ใช้เพลง (ผู้ใช้ 10 ธ.ค. 69 "เอาเสียงเพลงตอนคลิกเมนูออก ใช้เสียง effect สั้นๆ ไม่แสบหู") */
+let actx = null;
+function tap() {
+  if (st.mute) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    actx = actx || new AC(); if (actx.state === 'suspended') actx.resume();
+    const t = actx.currentTime, lp = actx.createBiquadFilter(), g = actx.createGain();
+    lp.type = 'lowpass'; lp.frequency.value = 1800; lp.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    [[523, 0], [784, 0.06]].forEach(([f, d]) => {
+      const o = actx.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(f, t + d); o.frequency.exponentialRampToValueAtTime(f * 1.12, t + d + 0.08);
+      o.connect(lp); o.start(t + d); o.stop(t + 0.24);
+    });
+  } catch (e) { }
+}
 function setMute(m) { st.mute = m; store.set('mute', m ? '1' : '0'); body.classList.toggle('muted', m); $('#mute').setAttribute('aria-label', m ? 'เปิดเสียง' : 'ปิดเสียง'); if (m) sfx.pause(); }
 
 /* ---------- ภาพ ---------- */
@@ -290,14 +307,14 @@ async function openRoom(id, quick) {
   const i = roomIdx(id); if (i < 0 || !eng) return;
   if (st.room === id) return;
   if (st.room) return switchRoom(id);
-  if (st.busy) return; st.busy = true; hideBubble(); featOpen(false);
+  if (st.busy) return; st.busy = true; hideBubble(); featOpen(false); if (!quick) tap();
   const r = ROOMS[i];
   if (location.hash !== '#/' + id) { history.pushState({ room: id }, '', '#/' + id); st.pushed = true; }
   if (quick) {
     eng.setFront(i, true); eng.locked = true; showForm(r.form);
     await shutClose(r, r.name);
   } else {
-    await eng.enter(i, () => { play(); showForm(r.form); });   // การ์ดเสียบเข็มขัด › แปลงร่าง ให้เห็นร่างใหม่ก่อนชัตเตอร์ปิด
+    await eng.enter(i, () => { showForm(r.form); });   // การ์ดเสียบเข็มขัด › แปลงร่าง ให้เห็นร่างใหม่ก่อนชัตเตอร์ปิด
     await wait(420);
     await shutClose(r, FORMS[r.form].shout || 'เฮนชิน!');
   }
@@ -308,7 +325,7 @@ async function openRoom(id, quick) {
   $('#back').focus({ preventScroll: true });
 }
 async function switchRoom(id) {
-  if (st.busy || st.room === id) return; st.busy = true;
+  if (st.busy || st.room === id) return; st.busy = true; tap();
   const i = roomIdx(id), r = ROOMS[i];
   if (location.hash !== '#/' + id) history.replaceState({ room: id }, '', '#/' + id);
   await shutClose(r, r.name);
