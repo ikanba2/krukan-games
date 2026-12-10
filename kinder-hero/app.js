@@ -4821,7 +4821,7 @@ const KUI = (() => {
   U.IC = IC;
   U.clear = () => { ui().innerHTML = ''; };
   const mount = (html, cls) => { const d = document.createElement('div'); d.className = cls || ''; d.innerHTML = html; ui().appendChild(d); return d; };
-  const fsToggle = () => { const d = document, el = d.documentElement; try { if (d.fullscreenElement) d.exitFullscreen(); else (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch (e) { } };
+  const fsToggle = () => { const d = document, el = d.documentElement; try { if (d.fullscreenElement) d.exitFullscreen(); else Landscape.full(); } catch (e) { } };   // 10 ธ.ค. 69 เต็มจอแล้วล็อกแนวนอน
 
   /* หน้าบ้าน: o = { save, subjects, onGrade(g), onPlay(subj), onHero(), onMute() } */
   U.home = function (o) {
@@ -5454,6 +5454,40 @@ const KApp = (() => {
   A.save = () => save;
   A.reset = () => { try { localStorage.removeItem(KEY); } catch (e) { } };
   return A;
+})();
+
+/* ---- 98-landscape.js ---- */
+/* ===== ล็อกจอแนวนอน (ครูสั่ง 10 ธ.ค. 69: หมุนจอไปมาแล้วมีปัญหา ให้เล่นแนวนอนอย่างเดียว) =====
+   มือถือ/แท็บเล็ตที่ถือแนวตั้ง › ขึ้นจอบอกให้หมุนเป็นแนวนอน ทับเกมทั้งหมด (คอมไม่ขึ้น แม้หน้าต่างแคบ)
+   กดเต็มจอ › ขอล็อกแนวนอนด้วย (Android ได้ iPhone ไม่รองรับ จึงพึ่งจอบอกให้หมุน) */
+const Landscape = (() => {
+  const touchy = () => matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints || 0) > 1;
+  const el = document.createElement('div'); el.id = 'kh-rot'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-label', 'หมุนจอเป็นแนวนอน');
+  el.innerHTML = `<div class="kr-card">
+      <svg class="kr-ph" viewBox="0 0 120 120" aria-hidden="true"><g class="kr-dev"><rect x="38" y="14" width="44" height="80" rx="9" fill="#fff" stroke="#1f6fd0" stroke-width="6"/><rect x="45" y="24" width="30" height="56" rx="3" fill="#bfe3ff"/><circle cx="60" cy="87" r="3" fill="#1f6fd0"/></g>
+        <path class="kr-arc" d="M96 70 A40 40 0 0 0 70 22" fill="none" stroke="#ff8a3d" stroke-width="7" stroke-linecap="round"/><path class="kr-arc" d="M62 14 L72 22 L62 31" fill="none" stroke="#ff8a3d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b>หมุนจอเป็นแนวนอน</b><span>เกมนี้เล่นแบบจอนอนนะ</span>
+      <button class="kb big kr-fs" type="button">เต็มจอแนวนอน</button></div>`;
+  const lock = async () => { try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) { } };
+  const full = async () => { const d = document, r = d.documentElement; try { if (!d.fullscreenElement && (r.requestFullscreen || r.webkitRequestFullscreen)) await (r.requestFullscreen || r.webkitRequestFullscreen).call(r); } catch (e) { } await lock(); };
+  let was = null;
+  const check = () => {
+    const port = touchy() && innerHeight > innerWidth * 1.05;
+    if (port === was) return; was = port;
+    document.documentElement.classList.toggle('kh-portrait', port);
+    if (port) { try { Voice.stop(); } catch (e) { } }
+  };
+  const init = () => {
+    document.body.appendChild(el); el.querySelector('.kr-fs').onclick = full;
+    // ปุ่มเต็มจอแบบเดิมไม่มีในบางเบราว์เซอร์ (iPhone) ซ่อนปุ่มในจอหมุน
+    if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) el.querySelector('.kr-fs').hidden = true;
+    addEventListener('resize', check); addEventListener('orientationchange', () => setTimeout(check, 120));
+    if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', () => setTimeout(check, 120));
+    document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) lock(); });
+    check();
+  };
+  if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
+  return { check, lock, full, isPortrait: () => !!was };
 })();
 
 /* ---- 99-main.js ---- */

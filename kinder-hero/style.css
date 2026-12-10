@@ -459,3 +459,12 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; padding: 0; 
 .ky-got { display: grid; justify-items: center; gap: 4px; animation: kyPop2 .4s; } .ky-got img { width: 150px; height: 150px; object-fit: contain; } .ky-got b { font-size: 30px; font-weight: 900; color: #1f2a44; } .ky-got span { font-size: 20px; color: #5b6784; font-weight: 700; }
 @media (max-width: 700px) { .ky-games { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .ky-paint { flex-direction: column; align-items: center; } .ky-art { width: min(260px, 60vw); } .ky-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; } .ky-eggs { gap: 10px; } .ky-eg { width: 100px; height: 124px; } .ky-eg img { height: 86px; } }
 @media (max-height: 520px) { .ky-box { padding: 8px 12px 10px; gap: 6px; } .ky-food, .ky-tool, .ky-ing { width: 66px; height: 66px; } .ky-plate, .ky-dish { height: 76px; } .ky-g img, .ky-ico { width: 46px; height: 46px; } .ky-think img { width: 52px; height: 52px; } .ky-think b { font-size: 40px; } .ky-art { width: min(220px, 52vh); } .ky-pc .dot { width: 32px; height: 32px; } .ky-cols { gap: 6px; } .ky-big { width: 150px; height: 160px; } .ky-pals { top: calc(var(--padt) + 60px); } .ky-pal { width: 50px; height: 50px; } }
+/* ===== จอบอกให้หมุนเป็นแนวนอน (10 ธ.ค. 69) ===== */
+#kh-rot { position: fixed; inset: 0; z-index: 9999; display: none; place-items: center; padding: 24px; background: linear-gradient(180deg, #8fd3ff, #c9f0ff 55%, #fff4d6); touch-action: none; }
+.kh-portrait #kh-rot { display: grid; }
+.kr-card { display: grid; justify-items: center; gap: 10px; max-width: 340px; padding: 28px 26px 26px; border-radius: 34px; background: #fff; box-shadow: 0 8px 0 rgba(31, 42, 68, .12), 0 18px 40px rgba(31, 42, 68, .18); text-align: center; }
+.kr-ph { width: 150px; height: 150px; } .kr-dev { transform-origin: 60px 54px; animation: krTurn 2.4s ease-in-out infinite; }
+@keyframes krTurn { 0%, 25% { transform: rotate(0deg); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
+.kr-card b { white-space: nowrap; font-size: clamp(24px, 8vw, 34px); font-weight: 900; color: #1f2a44; -webkit-text-stroke: .03em currentColor; paint-order: stroke fill; }
+.kr-card span { font-size: 22px; font-weight: 700; color: #5b6784; }
+.kr-fs { margin-top: 6px; }
