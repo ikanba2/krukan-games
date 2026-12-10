@@ -3812,16 +3812,24 @@ const Kq = (() => {
         teach: M.slice(0, 3).map(m => ({ face: { mix: [CLR[m[0]].pic, CLR[m[1]].pic, CLR[m[2]].pic] }, say: [rv(m[3])] })),
         guided: shuffle(M).slice(0, 3).map(m => R.colMix(m, nOpt)), solo: shuffle(M).slice(0, 3).map(m => R.colMix(m, nOpt)) };
     }
+    /* 10 ธ.ค. 69 ครูขอ "ทุกบทเลือกเกมย่อยได้": บทแผงงานมีคำถามจากของชุดเดียวกัน › เลือกฝึกตอบ ฟองสบู่ จับคู่ ได้เหมือนบทอื่น */
+    function ewQs(ew, items) {
+      const ids = items.map(x => x.id), three = (a) => shuffle(a).slice(0, 3);
+      if (ew === 'paint' || ew === 'sort') { const cs = [...new Set([].concat(...items.map(x => x.bins || [x.color])))], pool = Object.keys(CLR);
+        return { guided: three(cs).map(c => R.colHear(c, pool, nOpt)), solo: three(cs).map(c => R.colPic(c, pool, nOpt)) }; }
+      if (ew === 'sent') return { guided: three(ids).map(id => R.e2Sen(id, ids, nOpt, true)), solo: three(ids).map(id => R.e2Sen(id, ids, nOpt, false)) };
+      return { guided: three(ids).map(id => R.e2Pic(id, ids, nOpt)), solo: three(ids).map(id => R.e2Read(id, ids, nOpt)) };
+    }
     if (u.k === 'ew' && (u.ew === 'paint' || u.ew === 'sort')) {   // ระบายสี / จัดของตามสี (แผงงาน)
       const items = u.ew === 'paint' ? u.its.map(o => ({ id: o, t: CLR[OBJC[o]].th, img: o, color: OBJC[o], au: cAu(OBJC[o]), pots: shuffle([OBJC[o]].concat(pickN(Object.keys(CLR).filter(x => x !== OBJC[o] && x !== 'white' && x !== 'black'), 2))) }))
         : u.its.map(cs => ({ id: cs.join('_'), t: cs.map(c => CLR[c].th).join(' '), img: CLR[cs[0]].pic, au: null, bins: cs, objs: shuffle([].concat(...cs.map(c => pickN(objsOf(c), cs.length > 2 ? 2 : 3)))) }));
       return { set: 'eng', kind: 'ew', ew: u.ew, t: u.t, s: u.s, items, intro: [rv(u.ew === 'paint' ? 'k_paint' : 'k_sort')],
-        teach: items.map(x => ({ face: { g: x.t, img: x.img }, say: x.au ? [x.au] : [] })), guided: [], solo: [] };
+        teach: items.map(x => ({ face: { g: x.t, img: x.img }, say: x.au ? [x.au] : [] })), ...ewQs(u.ew, items) };
     }
     if (u.k === 'ew') {   // แผงงานลากวาง/เขียน: ข้อมูลของแต่ละข้อ (คำ/ประโยค ภาพ เสียง) เก็บใน items
       const items = u.its.map(id => u.ew === 'sent' ? { id, t: ESN[id].t, img: ESN[id].pic, au: ev(id) } : { id, t: EWD[id].w, img: EWD[id].pic, au: ev(id) });
       return { set: 'eng', kind: 'ew', ew: u.ew, t: u.t, s: u.s, items, intro: [rv({ spell: 'e2_spell', write: 'e2_write', sent: 'e2_sent' }[u.ew])].concat(u.ew === 'sent' ? [300, rv('e2_cap')] : []),
-        teach: items.map(x => ({ face: u.ew === 'sent' ? { img: x.img, g: x.t, sen: 1 } : { g: x.t, img: x.img }, say: [x.au] })), guided: [], solo: [] };
+        teach: items.map(x => ({ face: u.ew === 'sent' ? { img: x.img, g: x.t, sen: 1 } : { g: x.t, img: x.img }, say: [x.au] })), ...ewQs(u.ew, items) };
     }
     if (u.k === 'col') {
       const ex = cols(u.op, u.carry, 3), more = cols(u.op, u.carry, 3), pl = u.op === '+' ? N.say.plus : N.say.minus;
@@ -3855,6 +3863,11 @@ const Kq = (() => {
     L.guided.concat(L.solo).forEach(q => { [].concat(q.ask, q.okSay, q.hint).forEach(add); q.opts.forEach(o => o.img && im.add(q.set + '/' + o.img)); if (q.stim && q.stim.obj) im.add(q.set + '/' + q.stim.obj); if (q.stim && q.stim.img) im.add(q.set + '/' + q.stim.img); if (q.stim && q.stim.pic) im.add(q.set + '/' + q.stim.pic); mx(q.set, q.stim); mx(q.set, q.bigFace); const b = q.bigFace; if (b && b.img) im.add(q.set + '/' + b.img); if (b && b.cnt) im.add(q.set + '/' + b.cnt.obj); });
     return { audio: [...au], img: [...im] };
   };
+  /* 10 ธ.ค. 69 ครูแจ้ง "เรื่องสีมีกรอบสีด้วย เด็กจะงง": บทที่ตัวเลือกเป็นสี › ช่องคำตอบ พาหนะ และป้ายใช้สีกลางสีเดียว (neutral) */
+  const lesson0 = Q.lesson, CPIC = new Set(Object.keys(CLR).map(c => CLR[c].pic));
+  Q.lesson = function (subj, L) { const les = lesson0(subj, L);
+    les.neutral = les.guided.concat(les.solo).some(q => q.opts.some(o => CPIC.has(o.img))) || (les.items || []).some(x => x.color || x.bins) || /สี/.test(les.t || '');
+    return les; };
   return Q;
 })();
 
@@ -3895,7 +3908,10 @@ const Rail = (() => {
   }
   function setSprite(sp, name) { const t = tex[name] || (tex[name] = new THREE.TextureLoader().load('assets/pet/' + name + '.webp')); t.encoding = THREE.sRGBEncoding; sp.material.map = t; sp.material.needsUpdate = true; }
 
-  R.build = function (real, md, def) {
+  /* 10 ธ.ค. 69 ครูแจ้ง "เรื่องสีมีกรอบสีด้วย เด็กจะงง": บทที่คำตอบเป็นสี ทุกช่องใช้สีกลางเดียวกัน (ตู้ เรือ รถ บอลลูน อัญมณี จานบิน) */
+  let NEU = false; const neu = (a) => NEU ? JSON.parse(JSON.stringify(a).replace(/#[0-9a-f]{6}/gi, (m, i, str) => '#f1f3f8')) : a;
+  R.build = function (real, md, def, neutral) {
+    if (neutral != null && !!neutral !== NEU) { NEU = !!neutral; md = md || (scene === real ? mode : def); mode = ''; }
     md = md || (scene === real ? mode : def) || 'rail'; if (!FAR[md]) md = 'rail';
     if (scene === real && mode === md && root) return;
     if (root) { root.parent && root.parent.remove(root); root.traverse(o => { if (o.isMesh || o.isSprite || o.isInstancedMesh) { o.geometry && o.geometry.dispose(); const m = o.material; (Array.isArray(m) ? m : [m]).forEach(x => x && x !== undefined && x.dispose && x.dispose()); } }); }
@@ -3966,7 +3982,7 @@ const Rail = (() => {
     driver = sprite('pig', 0.62); driver.position.set(-0.8, 1.3, 0.68); loco.add(driver);
     for (let i = 0; i < 3; i++) {
       const g = new THREE.Group(); train.add(g); wag.push(g);
-      mesh(box(2.3, 0.14, 0.9), '#2b3350', 0, 0.42, 0, g); mesh(box(2.7, 0.33, 1.25), WCOL[i], 0, 0.64, 0, g);
+      mesh(box(2.3, 0.14, 0.9), '#2b3350', 0, 0.42, 0, g); mesh(box(2.7, 0.33, 1.25), neu(WCOL)[i], 0, 0.64, 0, g);
       [-0.6, 0.6].forEach(z => mesh(box(2.7, 0.22, 0.08), '#ffffff', 0, 0.9, z, g)); mesh(box(0.9, 0.1, 0.12), '#2b3350', 1.6, 0.5, 0, g);
       [-0.85, 0.85].forEach(x => [-0.5, 0.5].forEach(z => wheel(g, x, z, 0.3)));
     }
@@ -3975,7 +3991,7 @@ const Rail = (() => {
   }
   /* บอลลูนลมร้อน 3 ลูก ลอยลงมาส่งป้ายตัวเลข แล้วลอยขึ้นฟ้าไป (คณิต: นับ ลอย เบา) */
   function buildSky(sc, st) {   // (ก้อนเมฆด้านหลังสร้างเองในฟังก์ชันนี้)
-    const COL = [['#ff7aa8', '#fff1f6'], ['#ffc21a', '#fff8dc'], ['#38b6ff', '#e8f7ff']];
+    const COL = neu([['#ff7aa8', '#fff1f6'], ['#ffc21a', '#fff8dc'], ['#38b6ff', '#e8f7ff']]);
     for (let i = 0; i < 3; i++) {
       const g = new THREE.Group(); sc.add(g); pods.push(g);
       const env = new THREE.Group(); env.position.y = 4.35; g.add(env);
@@ -3997,7 +4013,7 @@ const Rail = (() => {
   }
   /* แท่นคริสตัลเวทมนตร์ 3 แท่น ผุดขึ้นจากพื้นพร้อมวงอักษรเรืองแสง แล้วลอยขึ้นฟ้า (อังกฤษ: คำศัพท์ = คาถา) */
   function buildMagic(sc, st) {
-    const COL = ['#ff4d5e', '#ffc21a', '#2f9bff'];
+    const COL = neu(['#ff4d5e', '#ffc21a', '#2f9bff']);
     for (let i = 0; i < 3; i++) {
       const g = new THREE.Group(); sc.add(g); pods.push(g);
       mesh(cyl(0.95, 1.1, 0.3, 6), '#f4f0ff', 0, 0.15, 0, g, { roughness: 0.4 });
@@ -4029,7 +4045,7 @@ const Rail = (() => {
     const lamp = mesh(new THREE.SphereGeometry(0.3, 14, 10), '#fff6c8', 0, 3.1, 0, lh, { emissive: '#ffe680', emissiveIntensity: 1.2 }); mesh(new THREE.ConeGeometry(0.42, 0.4, 16), '#ff5a5a', 0, 3.55, 0, lh); balloons.push({ g: lamp, ph: 0, lamp: 1 });
     for (let i = 0; i < 3; i++) {
       const g = new THREE.Group(); sc.add(g); pods.push(g);
-      const hull = mesh(cyl(1.0, 0.72, 0.55, 24), WCOL[i], 0, 0.42, 0, g, { roughness: 0.4 }); hull.scale.set(1.35, 1, 0.72);
+      const hull = mesh(cyl(1.0, 0.72, 0.55, 24), neu(WCOL)[i], 0, 0.42, 0, g, { roughness: 0.4 }); hull.scale.set(1.35, 1, 0.72);
       const rim = mesh(new THREE.TorusGeometry(1.0, 0.08, 8, 32), '#ffffff', 0, 0.7, 0, g); rim.rotation.x = Math.PI / 2; rim.scale.set(1.35, 0.72, 1);
       mesh(cyl(0.92, 0.92, 0.06, 24), '#f6e7c8', 0, 0.66, 0, g).scale.set(1.3, 1, 0.66);
       mesh(cyl(0.035, 0.035, 1.5, 6), '#8a5a3a', -0.95, 1.4, -0.1, g);
@@ -4051,7 +4067,7 @@ const Rail = (() => {
     [[-6.2, 0.9], [-5.4, 0.9], [6.0, 0.9], [6.8, 0.9]].forEach(([x, z]) => { mesh(new THREE.ConeGeometry(0.22, 0.55, 14), '#ff8a3d', x, 0.3, z, st); mesh(cyl(0.2, 0.2, 0.06, 14), '#ffffff', x, 0.28, z, st).scale.setScalar(0.8); });
     for (let i = 0; i < 3; i++) {
       const g = new THREE.Group(); sc.add(g); pods.push(g); g.userData.wh = [];
-      mesh(box(2.4, 0.55, 1.25), WCOL[i], 0, 0.62, 0, g, { roughness: 0.35 });
+      mesh(box(2.4, 0.55, 1.25), neu(WCOL)[i], 0, 0.62, 0, g, { roughness: 0.35 });
       mesh(box(1.25, 0.52, 1.1), '#ffffff', -0.2, 1.12, 0, g, { roughness: 0.3 });
       [[-0.2, 0.56], [-0.2, -0.56]].forEach(([x, z]) => mesh(box(1.0, 0.34, 0.02), '#9fdcff', x, 1.14, z, g, { roughness: 0.1 }).castShadow = false);
       mesh(box(0.02, 0.34, 0.9), '#9fdcff', 0.43, 1.14, 0, g).castShadow = false;
@@ -4082,7 +4098,7 @@ const Rail = (() => {
   function buildUfo(sc, st) {
     for (let i = 0; i < 14; i++) { const s = mesh(new THREE.OctahedronGeometry(0.16, 0), ['#ffe066', '#ffffff', '#9fdcff'][i % 3], -11 + i * 1.7, 4.6 + (i % 4) * 0.7, -6.5 - (i % 3), st, { emissive: '#fff6c8', emissiveIntensity: 0.9 }); s.castShadow = false; balloons.push({ g: s, ph: i * 0.7, star: 1 }); }
     clouds(sc);
-    const COL = ['#ff8fc0', '#ffd23f', '#5ec8ff'];
+    const COL = neu(['#ff8fc0', '#ffd23f', '#5ec8ff']);
     skyPads = [-3.5, 0, 3.5].map((x, i) => { const pad = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.05, 40), new THREE.MeshBasicMaterial({ color: COL[i], transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide })); pad.rotation.x = -Math.PI / 2; pad.position.set(x, 0.05, ZT); st.add(pad); runes.push(pad); return pad; });
     for (let i = 0; i < 3; i++) {
       const g = new THREE.Group(); sc.add(g); pods.push(g);
@@ -4446,7 +4462,9 @@ const Kid = (() => {
   const K = {};
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   /* 10 ธ.ค. 69 ผู้ใช้สั่ง: แยกสีคำตอบให้ชัด ครูใช้หน้าห้องให้นักเรียนตอบเป็นสี (แดง เหลือง ฟ้า) ทุกฉาก ทุกโหมด */
-  const SLOT_COL = ['#ff4d5e', '#ffc21a', '#2f9bff'], SLOT_NAME = ['แดง', 'เหลือง', 'ฟ้า'];
+  const SLOT_C0 = ['#ff4d5e', '#ffc21a', '#2f9bff'], SLOT_SH = ['●', '▲', '■'], NEU_C = '#8b95ab';
+  /* 10 ธ.ค. 69 ครูแจ้ง: ป้ายใต้ช่อง "● แดง ▲ เหลือง" ทำเด็กงงในบทเรื่องสี › ป้ายเหลือแค่รูปร่าง ไม่มีชื่อสีทุกบท · บทเรื่องสีทุกช่องสีกลางสีเดียว */
+  let NEUT = false; const SLOT_COL = new Proxy(SLOT_C0, { get: (a, k) => (NEUT && /^\d+$/.test(k)) ? NEU_C : a[k] });
   const HOME = V3(-3.9, 0, 3.3), FRIEND = V3(4.7, 0, 3.0), CARD_Y = 2.5;
   let narrow = false; // จอตั้ง: ให้ฮีโร่ เพื่อน หมา แมว ยืนชิดกลางเข้ามา จะได้ไม่หลุดขอบจอ
   function stand() { narrow = Engine.W < Engine.H; HOME.set(narrow ? -2.1 : -3.9, 0, narrow ? 2.6 : 3.3); FRIEND.set(narrow ? 2.2 : 4.7, 0, narrow ? 2.4 : 3.0); }
@@ -4462,7 +4480,7 @@ const Kid = (() => {
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
   function ensure(th, md) {
-    if (w && th === theme) { Rail.build(w.scene, md); return; }
+    if (w && th === theme) { Rail.build(w.scene, md, undefined, NEUT); return; }
     theme = th; cards.forEach(c => c.el.remove()); cards = []; pals = [];
     // 10 ธ.ค. 69 รอบ 2: ด่านเปลี่ยนโลกบ่อยขึ้น (โลกตามพาหนะ) › คืนหน่วยความจำโลกเก่า (เรขาคณิต+วัสดุ ไม่แตะ texture/env ที่แชร์)
     if (w) { const old = w.scene; if (hero) old.remove(hero.root); if (friend) old.remove(friend.root);
@@ -4470,7 +4488,7 @@ const Kid = (() => {
     w = World.arena(th, 11);
     // เอาเสาหินรอบลานออก (ขวางทางรถไฟ) เหลือลานโล่งเป็นลานสถานี
     w.scene.children.slice().forEach(c => { if (c.isGroup && c.userData.tick && c.children.length) { const b = new THREE.Box3().setFromObject(c); if (Math.max(Math.abs(b.min.x), Math.abs(b.max.x), Math.abs(b.min.z), Math.abs(b.max.z)) < 22) w.scene.remove(c); } });
-    Rail.build(w.scene, md, { MATH: 'sky', IT: 'magic' }[th] || 'rail');
+    Rail.build(w.scene, md, { MATH: 'sky', IT: 'magic' }[th] || 'rail', NEUT);
     cam = new THREE.PerspectiveCamera(36, 1, 0.1, 1200);
     if (hero) w.scene.add(hero.root);
     friend = null; friendId = '';
@@ -4649,7 +4667,7 @@ const Kid = (() => {
   /* ---------- ป้ายบนตู้รถไฟ ---------- */
   function layer() { let l = document.getElementById('kc-layer'); if (!l) { l = document.createElement('div'); l.id = 'kc-layer'; document.body.insertBefore(l, document.getElementById('ui')); } return l; }
   function makeCard(i) {
-    const el = document.createElement('button'); el.className = 'kc'; el.style.display = 'none'; el.style.setProperty('--c', SLOT_COL[i]); el.innerHTML = '<span class="in"></span><i class="cname">' + SLOT_NAME[i] + '</i>';
+    const el = document.createElement('button'); el.className = 'kc'; el.style.display = 'none'; el.style.setProperty('--c', SLOT_COL[i]); el.dataset.s = i % 3; if (NEUT) el.classList.add('neu'); el.innerHTML = '<span class="in"></span><i class="cname" aria-label="ช่อง ' + (i + 1) + '">' + '</i>';
     el.addEventListener('click', () => onTap && onTap(i)); layer().appendChild(el);
     const c = { el, vis: false, shown: false, i, _dead: false, _pulse: false };
     Object.defineProperty(c, 'dead', { get: () => c._dead, set: (v) => { c._dead = v; el.classList.toggle('dead', v); el.disabled = v; } });
@@ -4693,7 +4711,7 @@ const Kid = (() => {
     return h;
   };
   function drawFace(c, f, set) {
-    c.el.className = 'kc' + (f.g != null && (f.img || f.cnt) ? ' mix' : ''); c.el.disabled = false; c._dead = false; c._pulse = false;
+    c.el.className = 'kc' + (f.g != null && (f.img || f.cnt) ? ' mix' : '') + (NEUT ? ' neu' : ''); c.el.style.setProperty('--c', SLOT_COL[cards.indexOf(c)]); c.el.disabled = false; c._dead = false; c._pulse = false;
     c.el.firstChild.innerHTML = K.faceHTML(f, set);
     c.el.setAttribute('aria-label', f.g != null ? String(f.g) : 'ภาพตัวเลือก ' + (c.i + 1));
   }
@@ -4705,6 +4723,10 @@ const Kid = (() => {
     await Rail.arrive(faces.length);
   }
   /* รถไฟออกจากสถานี ป้ายไปกับรถ */
+  /* สีช่องตามบท (บทเรื่องสีใช้สีกลาง) + ซ่อนทุกการ์ดทันที (กดกลับจากด่านแล้วการ์ดเคยค้างบนแผนที่) */
+  function tint() { cards.forEach((c, i) => { c.el.style.setProperty('--c', SLOT_COL[i]); c.el.classList.toggle('neu', NEUT); }); document.body.classList.toggle('kh-neu', NEUT); }
+  function hideAll() { cards.forEach(c => { c.vis = false; c.shown = false; c.el.style.display = 'none'; c.el.classList.remove('ok', 'no', 'dead'); }); curQ = null; onTap = null; }
+  K.hideAll = hideAll; K.leave = () => { hideAll(); mapOff(); };
   async function hideCards() { await Rail.depart(); cards.forEach(c => { c.vis = false; }); }
   const confetti = (pos) => { ['#ff7aa8', '#ffc21a', '#38b6ff', '#6ddc7a'].forEach((c, i) => Vfx.burst(pos.clone().add(V3(0, 0.3 * i, 0)), { n: 14, color: c, speed: 5.5, up: true })); };
   function reset() { ballState = 'hide'; orbOn = false; onTap = null; heroMove = null; tweens.length = 0; riders = []; friendY = 0; Rail.clear(); cards.forEach(c => { c.vis = false; }); pals.forEach(p => w.scene.remove(p.root)); pals = []; }
@@ -4723,7 +4745,7 @@ const Kid = (() => {
   /* ---------- หน้าบ้าน: ฮีโร่กับเพื่อนที่ช่วยมาแล้ว รถไฟวิ่งผ่านด้านหลังเป็นระยะ ---------- */
   K.home = async function (o) {
     atHome = true; phase = ''; passT = 5;
-    mapOff(); ensure(o.theme || 'CS', 'rail'); useWorld(); start(); reset();
+    NEUT = false; hideAll(); mapOff(); ensure(o.theme || 'CS', 'rail'); useWorld(); start(); reset();
     if (friend) { w.scene.remove(friend.root); friend = null; friendId = ''; }
     if (!hero || heroId !== hkey(o.hero)) await K.setHero(o.hero);
     w.scene.add(hero.root); hero.root.position.set(0, 0, 5); hero.root.scale.setScalar(1); hero.root.rotation.y = 0; hero.play('Idle_Loop', { loop: true });
@@ -4791,7 +4813,7 @@ const Kid = (() => {
     const L = o.lesson, ui = o.ui, say = o.say; let stars = 0, wrongAll = 0, wrongSolo = 0, alive = true; saidIns = new Set();
     K.stop = () => { alive = false; onTap = null; Voice.stop(); };
     const st = { ui, say, alive: () => alive, star: () => { stars++; ui.star(stars); }, wrong: (sc) => { wrongAll++; if (!sc) wrongSolo++; } };
-    mapOff(); atHome = false; ensure(o.carrier ? Rail.WORLD[o.carrier] || o.theme : o.theme, o.carrier); useWorld(); start(); reset(); stand();
+    NEUT = !!L.neutral; tint(); mapOff(); atHome = false; ensure(o.carrier ? Rail.WORLD[o.carrier] || o.theme : o.theme, o.carrier); useWorld(); start(); reset(); stand();
     if (!hero || heroId !== hkey(o.hero)) await K.setHero(o.hero);
     w.scene.add(hero.root); hero.root.position.copy(HOME); hero.root.scale.setScalar(1.3); face(hero, V3(0, 0, 12)); hero.play('Idle_Loop', { loop: true });
     await setFriend(o.friend);
@@ -4900,6 +4922,7 @@ const Kid = (() => {
   const mPos = (k) => MP === MPT ? V3(MP[k][0] * 0.15, 0, MP[k][1] + 0.5) : V3(MP[k][0] + 1.35, 0, MP[k][1] + 0.15);   // ยืนข้างบท ไม่บังป้ายเรื่องใต้บท   // จอตั้ง: ยืนกลางทางระหว่างสองแถว ไม่ให้ป้ายบทบัง   // ยืนข้างหน้าหิน ไม่ให้ป้ายบทบังตัวฮีโร่
   /* o = { theme, hero, set, total, next(บทที่เปิดถึง), stars(L), face(L), cur, onPick(L, el), say } */
   K.map = async function (o) {
+    hideAll(); try { K.stop(); } catch (e) { }
     mO = o; mw = mapWorld(o.place || 'park'); if (!mcam) mcam = new THREE.PerspectiveCamera(38, 1, 0.1, 1200);
     if (!hero || heroId !== hkey(o.hero)) await K.setHero(o.hero);
     reset(); if (friend) { friend.root.parent && friend.root.parent.remove(friend.root); }
@@ -4944,7 +4967,7 @@ const Kid = (() => {
   const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.2);
   function screenToWorld(x, y) { ray.setFromCamera({ x: x / Engine.W * 2 - 1, y: -(y / Engine.H) * 2 + 1 }, cam); const p = new THREE.Vector3(); return ray.ray.intersectPlane(plane, p) ? p : V3(0, 2.5, 0.2); }
   async function prepGame(o) {
-    mapOff(); atHome = false; ensure(o.theme); useWorld(); start(); reset(); stand();
+    NEUT = !!(o.lesson && o.lesson.neutral); tint(); mapOff(); atHome = false; ensure(o.theme); useWorld(); start(); reset(); stand();
     if (!hero || heroId !== hkey(o.hero)) await K.setHero(o.hero);
     w.scene.add(hero.root); hero.root.position.copy(HOME); hero.root.scale.setScalar(1.3); face(hero, V3(0, 0, 12)); hero.play('Idle_Loop', { loop: true });
     await setFriend(o.friend);
@@ -5065,7 +5088,7 @@ const Kid = (() => {
     for (const q of qs) {
       if (!alive) return null; curQ = q; ui.stim(q); ensureOrb(); orbOn = true;
       box.innerHTML = ''; const n = q.opts.length;
-      const bs = q.opts.map((f, i) => { const b = document.createElement('button'); b.className = 'bb'; b.style.setProperty('--c', SLOT_COL[i % 3]); b.dataset.cn = SLOT_NAME[i % 3]; b.style.left = ((i + 0.5) / n * 80 + 10) + '%'; b.style.setProperty('--d', (9 + Math.random() * 3).toFixed(2) + 's'); b.style.animationDelay = (-Math.random() * 4).toFixed(2) + 's'; b.innerHTML = `<span class="in kf${f.g != null && (f.img || f.cnt) ? ' mix' : ''}">${K.faceHTML(f, q.set)}</span>`; box.appendChild(b); return b; });
+      const bs = q.opts.map((f, i) => { const b = document.createElement('button'); b.className = 'bb'; b.style.setProperty('--c', SLOT_COL[i % 3]); b.dataset.cn = SLOT_SH[i % 3]; b.style.left = ((i + 0.5) / n * 80 + 10) + '%'; b.style.setProperty('--d', (9 + Math.random() * 3).toFixed(2) + 's'); b.style.animationDelay = (-Math.random() * 4).toFixed(2) + 's'; b.innerHTML = `<span class="in kf${f.g != null && (f.img || f.cnt) ? ' mix' : ''}">${K.faceHTML(f, q.set)}</span>`; box.appendChild(b); return b; });
       { const a = askNow(q); box.classList.add('wait'); const go = () => box.classList.remove('wait'); setTimeout(go, 5000); if (a.length) say(a).then(go, go); else go(); }   // ฟองรอจนพูดโจทย์จบก่อนค่อยลอย
       const ok = await new Promise(resolve => {
         let busy = false; K.replay = () => alive && say(q.ask);
@@ -5150,6 +5173,7 @@ const KUI = (() => {
     ear: svg('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7"/><path d="M19 6a8.5 8.5 0 010 12"/>'),
     mute: svg('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/>'),
     full: svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+    unfull: svg('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'),
     swap: svg('<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.6-4 3.4-6 7-6s6.4 2 7 6"/>'),
     star: '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8z" fill="currentColor"/></svg>',
     math: svg('<path d="M7 5v8M3 9h8M14 9h7M5 17l5 4M10 17l-5 4M14 17h7M14 21h7"/>'),
@@ -5163,13 +5187,25 @@ const KUI = (() => {
     chart: svg('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'), again: svg('<path d="M19 12a7 7 0 11-2.3-5.2M17.5 3.5v3.8h-3.8"/>')
   };
   U.IC = IC;
-  U.clear = () => { ui().innerHTML = ''; };
+  U.clear = () => { ui().innerHTML = ''; document.documentElement.classList.remove('kh-athome'); };
   const mount = (html, cls) => { const d = document.createElement('div'); d.className = cls || ''; d.innerHTML = html; ui().appendChild(d); return d; };
+  /* 10 ธ.ค. 69 ครูขอ "ปุ่มฟูลสกรีนควรมีทุกหน้า": ปุ่มเดียวลอยอยู่ที่เดิมทุกหน้า (ขวาของปุ่มกลับ/บ้าน) ไม่ถูกล้างเมื่อเปลี่ยนหน้า
+     iPhone ที่ยังไม่ได้เปิดจากไอคอน › เปิดหน้าสอนเพิ่มไปหน้าจอโฮม (KKFull) · เปิดจากไอคอนแล้ว (kk-standalone) ซ่อนปุ่ม */
+  const fsBtn = () => {
+    const de = document.documentElement, api = !!(de.requestFullscreen || de.webkitRequestFullscreen), K = window.KKFull;
+    if ((K && K.standalone) || de.classList.contains('kk-standalone')) return;
+    if (!api && !(K && K.needGuide)) return;
+    const b = document.createElement('button'); b.className = 'kb ic kh-fsb'; b.type = 'button';
+    const draw = () => { const on = !!document.fullscreenElement; b.innerHTML = on ? IC.unfull : IC.full; b.setAttribute('aria-label', on ? 'ออกจากเต็มจอ' : 'เต็มจอ'); de.classList.toggle('kh-isfs', on); };
+    b.onclick = () => { try { Sfx.play('click'); } catch (e) { } if (!api && K && K.needGuide) { K.guide(); return; } fsToggle(); };
+    document.addEventListener('fullscreenchange', draw); draw(); document.body.appendChild(b); de.classList.add('kh-hasfs');
+  };
+  if (document.body) setTimeout(fsBtn, 0); else document.addEventListener('DOMContentLoaded', fsBtn);
   const fsToggle = () => { const d = document, el = d.documentElement; try { if (d.fullscreenElement) d.exitFullscreen(); else Landscape.full(); } catch (e) { } };   // 10 ธ.ค. 69 เต็มจอแล้วล็อกแนวนอน
 
   /* หน้าบ้าน: o = { save, subjects, onGrade(g), onPlay(subj), onHero(), onMute() } */
   U.home = function (o) {
-    U.clear();
+    U.clear(); document.documentElement.classList.add('kh-athome');   // หน้าแรกไม่มีปุ่มกลับ › ปุ่มเต็มจอชิดมุม
     const s = o.save;
     const el = mount(`
       <div class="kh-top"><div class="kh-lefts"><div class="kh-logo"><b>ฮีโร่จิ๋ว</b><span>ผจญภัย 3 เกาะ</span></div>
@@ -5205,7 +5241,7 @@ const KUI = (() => {
     let tab = o.tab, sel = null;
     const el = mount(`<button class="kb ic kh-back" data-a="x" aria-label="กลับหน้าบ้าน">${IC.back}</button>
       <div class="kh-coins" aria-label="ดาวที่ใช้ได้">${IC.star}<b></b></div>
-      <div class="kh-shop"><div class="sh-top"><button class="kb sh-gen" data-a="gen" style="--c:${o.gender === 'f' ? '#ff5fa2' : '#2f9bff'}"><img src="assets/portraits/${o.gender === 'f' ? 'student_f' : 'student_m'}.webp" alt=""><span>เปลี่ยน<br>ชาย/หญิง</span></button>
+      <div class="kh-shop"><div class="sh-top"><button class="kb sh-gen" data-a="gen" aria-label="เปลี่ยนชาย/หญิง" style="--c:${o.gender === 'f' ? '#ff5fa2' : '#2f9bff'}"><img src="assets/portraits/${o.gender === 'f' ? 'student_f' : 'student_m'}.webp" alt=""><span>ชาย/หญิง</span></button>
         <div class="sh-tabs" role="tablist"></div></div>
         <div class="sh-grid"></div>
         <div class="sh-buy" hidden><button class="kb big" data-a="buy"></button></div></div>`, 'kh-dress');
@@ -5252,10 +5288,13 @@ const KUI = (() => {
     const st = el.querySelector('.kh-stim'), stars = [...el.querySelectorAll('.kh-stars i')];
     // ย่อแผงโจทย์ให้พอดีช่องว่างเหนือป้ายบนรถไฟเสมอ (ไม่ทับป้ายทุกขนาดจอ)
     const fit = () => { if (!el.isConnected) return; requestAnimationFrame(fit); if (st.hidden) return;
+      // 10 ธ.ค. 69 ครูแจ้ง "โจทย์เล็กเกินไป" (มือถือแนวนอน โจทย์เป็นป้ายเล็กมุมซ้ายบน): จอแนวนอนทุกขนาด › โจทย์เป็นแผงใหญ่ซ้ายของช่องคำตอบ ขยายเต็มช่องว่าง (ทับตัวละครได้)
+      const short = innerWidth > innerHeight * 1.25 && !/(hear|sen)/.test(st.className) && !document.querySelector('.kh-bub');
+      if (short && !st.classList.contains('side')) st.classList.add('side', 'auto'); else if (!short && st.classList.contains('auto')) st.classList.remove('side', 'auto');
       // 10 ธ.ค. 69 รอบ 2: โจทย์ตั้งบวกลบ/แผ่นแท่งก้อน สูงเกินช่องเหนือป้าย › วางเป็นแผงข้างซ้าย ย่อให้พอดีช่องซ้ายของป้าย
       if (st.classList.contains('side')) { const b = Kid.cardBox(), r = st.getBoundingClientRect(), k0 = parseFloat(st.style.getPropertyValue('--k')) || 1, w = r.width / k0, h = r.height / k0;
-        const kw = (Math.min(b.left, innerWidth) - r.left - 14) / w, kh = (innerHeight * 0.74 - r.top) / h;
-        st.style.setProperty('--k', Math.max(0.4, Math.min(1, kw, kh)).toFixed(3)); return; }
+        const big = short, kw = (Math.min(b.left, innerWidth) - r.left - 14) / w, kh = ((big ? innerHeight - 12 : innerHeight * 0.74) - r.top) / h;
+        st.style.setProperty('--k', Math.max(0.4, Math.min(big ? 5 : 1, kw, kh)).toFixed(3)); return; }
       const top = st.offsetTop, h = st.offsetHeight, gap = Kid.cardTop() - top - 8; st.style.setProperty('--k', (h > 0 && gap < h ? Math.max(0.35, gap / h) : 1).toFixed(3)); };
     requestAnimationFrame(fit);
     const objs = (n, obj, set, gone) => Array.from({ length: n }, (_, i) => `<img class="${i >= n - (gone || 0) ? 'gone' : ''}" alt="" draggable="false" src="assets/pic/${set}/${obj}.webp">`).join('');
@@ -5318,7 +5357,8 @@ const KUI = (() => {
   };
   U.modes = function (o) {
     document.querySelectorAll('.kh-modes').forEach(x => x.remove());
-    const M = [o.story ? ['learn', 'อ่านนิทาน', 'อ่านทั้งเรื่อง › ตอบคำถาม'] : ['learn', 'เรียน', 'รู้จัก › ฝึก › ทำเอง'], ['practice', 'ฝึกตอบ', 'ตอบคำถามเลย'], ['bubble', 'ฟองสบู่', 'ยิงเวทใส่ฟองที่ถูก'], ['match', 'จับคู่', 'เปิดการ์ดหาคู่']];
+    const EWN = { spell: ['สะกดคำ', 'ลากตัวอักษรเรียงเป็นคำ'], write: ['เขียนคำ', 'ลากนิ้วเขียนตามรอย'], sent: ['แต่งประโยค', 'ลากคำเรียงเป็นประโยค'], paint: ['ระบายสี', 'ลากสีไประบายภาพ'], sort: ['จัดของ', 'ลากของลงตะกร้าสี'] };
+    const M = [o.story ? ['learn', 'อ่านนิทาน', 'อ่านทั้งเรื่อง › ตอบคำถาม'] : o.ew && EWN[o.ew] ? ['learn'].concat(EWN[o.ew]) : ['learn', 'เรียน', 'รู้จัก › ฝึก › ทำเอง'], ['practice', 'ฝึกตอบ', 'ตอบคำถามเลย'], ['bubble', 'ฟองสบู่', 'ยิงเวทใส่ฟองที่ถูก'], ['match', 'จับคู่', 'เปิดการ์ดหาคู่']];
     const el = mount(`<div class="kh-card km-card"><div class="kh-h">บทที่ ${o.L + 1}${o.label ? ` <span class="km-lt">${Vfx.esc(o.label.t)}</span>` : ''}</div>${o.label && o.label.s ? `<div class="km-ls">${Vfx.esc(o.label.s)}</div>` : ''}<div class="km-pv">${o.preview || ''}</div>
       <div class="km-modes">${M.map(m => `<button class="kb km-m ${m[0]}" data-m="${m[0]}"><span class="ic">${MI[m[0]]}</span><b>${m[1]}</b><span>${m[2]}</span></button>`).join('')}</div>
       <button class="kb big alt" data-a="x"><span>ปิด</span></button></div>`, 'kh-end kh-pop kh-modes');
@@ -5452,6 +5492,14 @@ const Yard = (() => {
     const p = mount(`<button class="kb ic kh-back" aria-label="กลับลานเล่น">${IC().back}</button><button class="kb ic ky-ear" aria-label="ฟังคำสั่งอีกครั้ง">${IC().ear}</button><div class="ky-box ${cls}"></div>`, 'kh-hud ky-play');
     p.querySelector('.kh-back').onclick = () => { Sfx.play('click'); alive++; Voice.stop(); p.remove(); hub(); };
     p.querySelector('.ky-ear').onclick = () => { Sfx.play('click'); again && again(); };
+    // 10 ธ.ค. 69 ครูแจ้ง "ส่วนที่ใช้เล่นเล็ก เด็กกดยาก ตัวละครไม่ได้ทำอะไร": ขยายแผงเกมให้เต็มที่ว่าง (ทับตัวละครได้)
+    // ให้อาหาร/อาบน้ำ เพื่อนต้องเห็น (ป้อน/ถูคราบที่ตัวเพื่อน) › ขยายได้ถึงครึ่งจอ · เกมเขียนโค้ดใช้กระดาน 3D ไม่ขยาย
+    const box = p.querySelector('.ky-box'), half = /ky-(feed|bath)/.test(cls), BIGG = !/ky-code/.test(cls);
+    const fitBox = () => { if (!p.isConnected) return; requestAnimationFrame(fitBox); if (!BIGG) return;
+      const w = box.offsetWidth, h = box.offsetHeight; if (!w || !h) return;
+      const pad = 12, top = (innerHeight <= 480 ? 62 : 80), availH = (half ? innerHeight * 0.56 : innerHeight - top - pad), k = Math.max(1, Math.min((innerWidth - 2 * pad) / w, availH / h, 2.4));
+      const v = k.toFixed(3); if (box.dataset.k !== v) { box.dataset.k = v; box.style.transform = `scale(${v})`; box.style.transformOrigin = '50% 100%'; } };
+    requestAnimationFrame(fitBox);
     return p;
   }
   const shake = (b) => { b.classList.remove('ky-no'); void b.offsetWidth; b.classList.add('ky-no'); };
@@ -6177,7 +6225,7 @@ const KApp = (() => {
         stars: (L) => ls[G(L)] || 0, face: (L) => faceOf(subj, G(L)), label: lab, onPage: (p, n) => hud.page(p, n),
         onPick: (L) => {
           const les = Kq.lesson(subj, G(L));
-          KUI.modes({ L, label: lab(L), story: les.kind === 'story', preview: les.teach.map(t => `<span class="kf${t.face.g != null && (t.face.img || t.face.cnt) ? ' mix' : ''}">${Kid.faceHTML(t.face, les.set)}</span>`).join(''), onPick: (m) => A.play(subj, G(L), m) });
+          KUI.modes({ L, label: lab(L), story: les.kind === 'story', ew: les.kind === 'ew' && les.ew, preview: les.teach.map(t => `<span class="kf${t.face.g != null && (t.face.img || t.face.cnt) ? ' mix' : ''}">${Kid.faceHTML(t.face, les.set)}</span>`).join(''), onPick: (m) => A.play(subj, G(L), m) });
           if (!Coach.at('mode', document.querySelector('.km-m[data-m=learn]'))) Voice.say('thai', ['read/p_mode']);
         } });
     } finally { KUI.busy(false); busy = false; }
@@ -6200,21 +6248,21 @@ const KApp = (() => {
       return;
     }
     const left = Friends.LIST.filter(f => save.friends.indexOf(f.id) < 0), fr = left.length ? left[0] : Friends.LIST[save.rounds % Friends.LIST.length];
-    if (lesson.kind === 'ew') mode = 'learn';   // 10 ธ.ค. 69 รอบ 2 แผงงานอังกฤษ (สะกด/เขียน/แต่งประโยค) เล่นได้แบบเดียว
+    const ew = lesson.kind === 'ew' && mode === 'learn';   // แผงงาน (สะกด เขียน แต่งประโยค ระบายสี จัดของ) = โหมดเรียน · โหมดอื่นใช้คำถามของบทเดียวกัน
     Voice.stop(); Sfx.play('click'); KUI.clear(); KUI.busy(true);
     const as = Kq.assets(lesson); Voice.preload(S.set, as.audio.concat(KH_DATA[S.set].say.praise, KH_DATA[S.set].say.wrong, [KH_DATA[S.set].say.again, KH_DATA[S.set].say.win]));
     await Promise.all(as.img.map(Kid.loadImg));
     let hud = null;
     const ui = { stim: (q) => hud && hud.stim(q), star: (n) => hud && hud.star(n), phase: (p) => hud && hud.phase(p) };
     const say = (seq) => Voice.say(S.set, seq);
-    if (lesson.kind === 'ew') await Kid.home({ theme: S.theme, hero: heroLook(), friends: [] });
+    if (ew) await Kid.home({ theme: S.theme, hero: heroLook(), friends: [] });
     const steps = mode === 'bubble' ? { steps: ['ยิงฟองสบู่'], per: 6 } : mode === 'match' ? { steps: ['จับคู่การ์ด'], per: 3 } : mode === 'practice' ? { steps: lesson.kind === 'story' ? ['อ่านพร้อมครู', 'อ่านเอง'] : ['ฝึกด้วยกัน', 'ทำเอง'], shift: 1 } : {};
-    if (lesson.kind !== 'ew') hud = KUI.hud(Object.assign({ onBack: () => { Sfx.play('click'); Kid.stop(); A.map(subj); }, onReplay: () => Kid.replay() }, steps));
+    if (!ew) hud = KUI.hud(Object.assign({ onBack: () => { Sfx.play('click'); Kid.stop(); A.map(subj); }, onReplay: () => Kid.replay() }, steps));
     busy = false;
     let r = null;
     /* พาหนะส่งคำตอบหมุนเวียนตามบท: บทติดกันไม่ซ้ำกัน แต่ละเกาะเริ่มคนละแบบ */
     const carrier = Rail.MODES[(({ thai: 0, math: 2, eng: 5 }[subj] || 0) + (+L || 0)) % Rail.MODES.length];
-    try { const o = { lesson, ui, say, theme: S.theme, hero: heroLook(), friend: fr.id, mode, carrier, onBack: () => A.map(subj) }; const p = lesson.kind === 'ew' ? Ework.run(o) : mode === 'bubble' ? Kid.bubble(o) : mode === 'match' ? Kid.match(o) : Kid.play(o); KUI.busy(false); r = await p; }
+    try { const o = { lesson, ui, say, theme: S.theme, hero: heroLook(), friend: fr.id, mode, carrier, onBack: () => A.map(subj) }; const p = ew ? Ework.run(o) : mode === 'bubble' ? Kid.bubble(o) : mode === 'match' ? Kid.match(o) : Kid.play(o); KUI.busy(false); r = await p; }
     catch (e) { console.error(e); KUI.busy(false); return A.home(); }
     if (!r) return; // เด็กกดกลับกลางรอบ
     const isNew = save.friends.indexOf(fr.id) < 0;
@@ -6255,7 +6303,7 @@ const KApp = (() => {
   };
   /* ลานเล่นกับเพื่อนสัตว์ (10 ธ.ค. 69): ใช้ดาวที่เก็บจากการเรียน แลกไข่สุ่ม เล่นเกมฝึกทำตามคำสั่ง */
   A.yard = function () {
-    if (busy) return; greeted = true; Voice.stop();
+    if (busy) return; greeted = true; Voice.stop(); Kid.leave();
     Yard.open({ hero: heroLook(), save, store, coins, spend: (n) => spend(n), earn: (n) => earnPlay(n), onHome: () => A.home(), onLearn: () => A.goLearn(),
       outfits: () => DSLOTS.map(s => { const L = items(s).filter(it => it.id !== 'none'); return { slot: s, th: SLOT_TH[s], total: L.length, own: L.filter(owns).map(it => it.thumb) }; }) });
   };
@@ -6267,7 +6315,7 @@ const KApp = (() => {
   };
   /* ห้องแต่งตัว: แตะของ = ลองใส่ทันที · ของที่มีแล้วใส่เลย · ของใหม่กดแลกด้วยดาว */
   A.dress = async function () {
-    if (busy) return; Voice.stop(); Sfx.play('click'); KUI.clear(); Kid.dress(true);
+    if (busy) return; Voice.stop(); Sfx.play('click'); KUI.clear(); Kid.leave(); Kid.dress(true);
     Voice.say('thai', ['read/p_shop']);
     let tab = 'top', trial = null;
     const back = async () => { if (trial) { trial = null; await Kid.tryOn(heroLook()); } };
@@ -6290,6 +6338,16 @@ const KApp = (() => {
   const recSubj = () => Object.keys(Kq.SUBJ).map(k => [k, Object.keys(save.ls[k] || {}).length]).sort((a, b) => a[1] - b[1])[0][0];
   A.save = () => save;
   A.reset = () => { try { localStorage.removeItem(KEY); } catch (e) { } };
+  /* 10 ธ.ค. 69 ปุ่มย้อนกลับของ Android: ไม่ออกจากเกม แต่กดปุ่มกลับที่อยู่บนจอแทน (ปิดหน้าต่างเลือกก่อน) · หน้าแรกไม่มีปุ่มกลับ › ออกตามปกติ
+     ใส่ประวัติหน้าตอนเด็กแตะจอ (ต้องมีการแตะ ไม่งั้นเบราว์เซอร์ข้ามรายการนี้) */
+  let armed = false;
+  addEventListener('pointerdown', () => { if (armed) return; try { history.pushState({ kh: 1 }, ''); armed = true; } catch (e) { } }, true);
+  addEventListener('popstate', () => {
+    armed = false;
+    const vis = (b) => b && b.offsetParent !== null && !b.disabled;
+    const b = [...document.querySelectorAll('.kh-pop [data-a=x]')].filter(vis).pop() || [...document.querySelectorAll('#ui .kh-back')].filter(vis).pop();
+    if (b) b.click(); else history.back();
+  });
   return A;
 })();
 

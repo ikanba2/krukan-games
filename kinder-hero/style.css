@@ -721,3 +721,34 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; padding: 0; 
 .kh-stim.side.mixs { flex-direction: row; padding: 10px 16px; } .kh-stim.side.mixs .mixb img { width: clamp(70px, 17vh, 130px); height: clamp(70px, 17vh, 130px); }
 .kh-stim.side.pics img { width: clamp(110px, 30vh, 230px); height: clamp(110px, 30vh, 230px); }
 .kh-stim.side.mixs, .kh-stim.side.mixs .mixb { flex-direction: column; gap: 0; } .kh-stim.side.mixs b { line-height: 1; }
+/* 10 ธ.ค. 69 ป้ายช่องเหลือแค่รูปร่าง (ไม่มีชื่อสี) · บทเรื่องสีทุกช่องสีกลาง */
+.kc .cname { min-width: 0; padding: calc(var(--w) * .035) calc(var(--w) * .1); }
+.kc .cname::before { width: 1.05em; height: 1.05em; border-radius: 0; background: #fff; }
+.kc[data-s="0"] .cname::before { border-radius: 50%; }
+.kc[data-s="1"] .cname::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0; }
+.kc[data-s="2"] .cname::before { border-radius: 3px; }
+.kc[data-s="1"]:not(.neu) .cname::before { background: #5a3a00; }
+.kc.neu .cname { background: #6f7a92; }
+.kh-neu .kh-bub .bb { --c: #8b95ab !important; }
+/* จอเตี้ย: แผงโจทย์ใหญ่ซ้ายของช่องคำตอบ (ขนาดตั้งต้น แล้ว JS ขยาย/ย่อให้เต็มช่องว่าง) */
+.kh-stim.side.auto { top: calc(var(--padt) + 58px); padding: 10px 14px; gap: 6px; }
+.kh-stim.side.auto .grp, .kh-stim.side.auto.sum .grp { grid-template-columns: repeat(3, auto); gap: 4px; }
+.kh-stim.side.auto .grp img, .kh-stim.side.auto.sum .grp img { width: 34px; height: 34px; }
+.kh-stim.side.auto b { font-size: 40px; } .kh-stim.side.auto.gl b { font-size: 56px; } .kh-stim.side.auto.gl.sm b { font-size: 44px; }
+.kh-stim.side.auto.bld img { width: 70px; height: 70px; }
+/* 10 ธ.ค. 69 ครูแจ้ง "เลือกหมวดใหญ่จนเลือกไอเทมยาก": หมวดเป็นแถวเดียวเลื่อนได้ ไอคอนเล็ก + ปุ่มชาย/หญิงเล็ก › การ์ดชุดได้พื้นที่หลายแถว */
+.sh-top { align-items: center; gap: 6px; flex: none; }
+.sh-gen { grid-auto-flow: row; gap: 1px; padding: 3px 4px 2px; border-radius: 14px; } .sh-gen img { width: 40px; height: 40px; border-radius: 12px; } .sh-gen span { font-size: 11px; line-height: 1.1; white-space: nowrap; }
+.sh-tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; gap: 4px; align-content: normal; align-items: center; padding: 2px 1px 4px; }
+.sh-tabs::-webkit-scrollbar { display: none; }
+.sh-tabs .st { flex: none; flex-direction: column; justify-content: center; gap: 0; min-height: 0; padding: 3px 7px 2px; border-radius: 14px; }
+.sh-tabs .st img { width: 30px; height: 30px; border-radius: 9px; } .sh-tabs .st b { font-size: 12.5px; line-height: 1.15; white-space: nowrap; }
+@media (min-height: 600px) { .sh-gen img { width: 48px; height: 48px; } .sh-tabs .st img { width: 38px; height: 38px; } .sh-tabs .st b { font-size: 14px; } }
+/* ปุ่มเต็มจอทุกหน้า: ขวาของปุ่มกลับ/บ้าน ที่เดิมทุกหน้า */
+.kh-fsb { position: fixed; z-index: 60; left: calc(var(--pad) + 70px); top: var(--padt); }
+@media (max-height: 480px) { .kh-fsb { left: calc(var(--pad) + 56px); } }
+.kh-hasfs .kh-tools [data-a=full] { display: none; }
+.kh-hasfs .kh-home .kh-lefts { margin-left: 70px; } .kh-athome .kh-fsb { left: var(--pad); }
+.kh-hasfs .km-title:not(.kt-title) { left: calc(var(--pad) + 144px); }
+@media (max-height: 480px) { .kh-hasfs .kh-home .kh-lefts { margin-left: 56px; } .kh-athome .kh-fsb { left: var(--pad); } .kh-hasfs .km-title:not(.kt-title) { left: calc(var(--pad) + 118px); } }
+html.kh-portrait .kh-fsb { display: none; }
