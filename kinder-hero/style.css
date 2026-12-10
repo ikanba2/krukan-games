@@ -405,7 +405,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; padding: 0; 
 .ky-ico.mix { border-radius: 50%; background: conic-gradient(#ff4d4d 0 33%, #ffd23f 0 66%, #2f7bff 0); box-shadow: inset 0 0 0 6px #fff; }
 .ky-ico.paint { border-radius: 26%; background: radial-gradient(circle at 30% 30%, #ff4d4d 14%, transparent 15%), radial-gradient(circle at 70% 30%, #ffd23f 14%, transparent 15%), radial-gradient(circle at 30% 70%, #3fbf5f 14%, transparent 15%), radial-gradient(circle at 70% 70%, #2f7bff 14%, transparent 15%), #fff3e0; }
 /* แผงเกม: ครึ่งล่างของจอ ตัวละครอยู่ครึ่งบน */
-.ky-box { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--padb); max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 14px 16px 16px; border-radius: 30px; background: rgba(255, 255, 255, .9); box-shadow: 0 8px 0 rgba(31, 42, 68, .12), 0 14px 30px rgba(31, 42, 68, .18); }
+.ky-box { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: var(--padb); width: max-content; min-width: min(420px, calc(100% - 2 * var(--pad))); max-width: min(1000px, calc(100% - 2 * var(--pad))); display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 14px 16px 16px; border-radius: 30px; background: rgba(255, 255, 255, .9); box-shadow: 0 8px 0 rgba(31, 42, 68, .12), 0 14px 30px rgba(31, 42, 68, .18); }
 .ky-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 .ky-food, .ky-tool, .ky-ing { width: clamp(78px, 11vw, 112px); height: clamp(78px, 11vw, 112px); padding: 8px; border-radius: 26px; } .ky-food img, .ky-tool img, .ky-ing img { width: 100%; height: 100%; object-fit: contain; }
 .ky-tool.on { box-shadow: 0 0 0 4px #3fbf5f, 0 0 16px rgba(63, 191, 95, .7); }
@@ -421,15 +421,16 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; padding: 0; 
 .ky-go:disabled { opacity: .45; filter: grayscale(.6); }
 .ky-fly { position: fixed; z-index: 50; width: 110px; height: 110px; object-fit: contain; transform: translate(-50%, -50%); transition: left .6s cubic-bezier(.3, .8, .4, 1), top .6s cubic-bezier(.5, -0.4, .6, 1), transform .6s, opacity .6s; pointer-events: none; }
 .ky-steps { display: flex; align-items: center; gap: 6px; } .ky-ar { font-style: normal; font-size: 30px; font-weight: 900; color: #b0b8c8; }
-.ky-st { position: relative; width: 64px; height: 64px; padding: 6px; border-radius: 20px; background: #eef0f5; opacity: .6; transition: transform .2s; } .ky-st img { width: 100%; height: 100%; object-fit: contain; }
+.ky-st { position: relative; width: 70px; height: 70px; padding: 6px; border-radius: 20px; background: #eef0f5; opacity: .85; transition: transform .2s; } .ky-st img { width: 100%; height: 100%; object-fit: contain; }
 .ky-st b { position: absolute; left: -6px; top: -8px; width: 26px; height: 26px; border-radius: 50%; background: #1f6fd0; color: #fff; font-size: 16px; display: grid; place-items: center; }
 .ky-st.now { opacity: 1; background: #fff; transform: scale(1.12); box-shadow: 0 0 0 4px #ffb020, 0 0 16px rgba(255, 176, 32, .8); animation: kyBlink 1s infinite; } .ky-st.ok { opacity: 1; background: #dcf6e1; }
 @keyframes kyBlink { 50% { box-shadow: 0 0 0 4px #ffe066, 0 0 26px rgba(255, 176, 32, 1); } }
-.ky-mud { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
-.ky-spot { position: absolute; width: 70px; height: 56px; margin: -28px 0 0 -35px; border-radius: 48% 52% 45% 55%; background: radial-gradient(circle at 40% 40%, #a8743f, #7a4f24); pointer-events: auto; box-shadow: 0 0 0 0 transparent; }
+.ky-mud, .ky-play > .ky-mud { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+.ky-spot { position: absolute; width: 60px; height: 50px; transform: translate(-50%, -50%); border-radius: 46% 54% 42% 58% / 55% 45% 55% 45%; background: radial-gradient(circle at 38% 36%, #b98250 0 22%, #8a5a2b 48%, rgba(122, 79, 36, .85) 68%, rgba(122, 79, 36, 0) 72%); pointer-events: auto; touch-action: none; }
 .ky-mud.rub .ky-spot:not(.soap) { animation: kyBlink2 1s infinite; } @keyframes kyBlink2 { 50% { transform: scale(1.15); } }
+.ky-mud.rub .ky-spot:not(.soap) { animation-name: kySpot; } @keyframes kySpot { 50% { transform: translate(-50%, -50%) scale(1.15); } }
 .ky-spot.soap { background: radial-gradient(circle at 30% 35%, #fff 18%, transparent 19%), radial-gradient(circle at 65% 40%, #fff 22%, transparent 23%), radial-gradient(circle at 45% 70%, #fff 20%, transparent 21%), rgba(220, 240, 255, .7); }
-.ky-mud.rinse .ky-spot { transition: opacity .8s, transform .8s; opacity: 0; transform: translateY(30px); }
+.ky-mud.rinse .ky-spot { transition: opacity .8s, transform .8s; opacity: 0; transform: translate(-50%, 0); }
 .ky-dish { position: relative; width: min(300px, 60vw); height: 120px; display: grid; place-items: center; } .ky-dish .pl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .ky-dish .on { position: relative; width: 140px; height: 100px; } .ky-dish .on img { position: absolute; left: 50%; bottom: calc(10px + var(--i, 0) * 9px); width: 96px; height: 96px; object-fit: contain; transform: translateX(-50%); animation: kyDrop .35s; }
 .ky-dish .on img.fin { width: 130px; height: 130px; bottom: 0; } .ky-dish.tap { cursor: pointer; animation: kyBlink2 1s infinite; }
@@ -444,7 +445,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; padding: 0; 
 .ky-can { position: relative; display: grid; justify-items: center; gap: 4px; width: 110px; padding: 10px 6px 8px; border-radius: 24px; } .ky-can .pt { width: 70px; height: 62px; border-radius: 10px 10px 18px 18px; background: var(--c); box-shadow: inset 0 8px 0 rgba(255, 255, 255, .35); }
 .ky-can.pour { animation: kyPour .5s; } @keyframes kyPour { 50% { transform: rotate(-28deg) translateY(-12px); } }
 .ky-box .cname { font-style: normal; display: inline-block; padding: 1px 12px; border-radius: 999px; background: #1f2a44; color: #fff; font-weight: 800; font-size: 18px; }
-.ky-paint { flex-direction: row; align-items: stretch; } .ky-art { flex: 0 0 auto; width: min(300px, 42vh); aspect-ratio: 1; border-radius: 22px; background: #fff; padding: 6px; } .ky-art svg { width: 100%; height: 100%; }
+.ky-paint { flex-direction: row; align-items: stretch; } .ky-art { flex: 0 0 auto; width: min(230px, 32vh); aspect-ratio: 1; border-radius: 22px; background: #fff; padding: 6px; } .ky-art svg { width: 100%; height: 100%; }
 .ky-art [data-r] { cursor: pointer; transition: fill .25s; } .ky-art [data-r].hint { animation: kyHint 1s infinite; } @keyframes kyHint { 50% { fill: #fff3a8; } }
 .ky-art.done { animation: kyBlink2 .8s 2; }
 .ky-cols { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-content: center; }
@@ -468,3 +469,30 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; padding: 0; 
 .kr-card b { white-space: nowrap; font-size: clamp(24px, 8vw, 34px); font-weight: 900; color: #1f2a44; -webkit-text-stroke: .03em currentColor; paint-order: stroke fill; }
 .kr-card span { font-size: 22px; font-weight: 700; color: #5b6784; }
 .kr-fs { margin-top: 6px; }
+/* 10 ธ.ค. 69 จอเตี้ย (มือถือแนวนอน): แผงเกมเรียงแนวนอน ไม่สูงจนบังเพื่อนสัตว์ */
+@media (max-height: 520px) {
+  .ky-box { flex-direction: row; align-items: center; justify-content: center; gap: 12px; padding: 8px 14px; }
+  .ky-box .ky-row { flex-wrap: nowrap; gap: 8px; }
+  .ky-food, .ky-tool, .ky-ing { width: 58px; height: 58px; padding: 5px; border-radius: 18px; }
+  .ky-plate { width: 150px; height: 70px; } .ky-plate .on img { width: 34px; height: 34px; } .ky-plate .ct { min-width: 34px; height: 34px; font-size: 20px; top: -4px; right: -4px; }
+  .ky-go { padding: 8px 16px; font-size: 20px; }
+  .ky-st { width: 48px; height: 48px; padding: 4px; border-radius: 14px; } .ky-st b { width: 20px; height: 20px; font-size: 13px; } .ky-ar { font-size: 20px; }
+  .ky-dish { width: 130px; height: 110px; } .ky-dish .on { width: 100px; height: 90px; } .ky-dish .on img { width: 64px; height: 64px; bottom: calc(6px + var(--i, 0) * 6px); } .ky-dish .on img.fin { width: 100px; height: 100px; } .ky-dish .ov { width: 100px; height: 100px; }
+  .ky-goal { flex-direction: column; gap: 4px; } .ky-goal .sw { width: 46px; height: 46px; }
+  .ky-bowl { width: 130px; height: 70px; } .ky-can { width: 78px; padding: 6px 4px; } .ky-can .pt { width: 50px; height: 42px; }
+  .ky-art { width: min(170px, 44vh); } .ky-cols { grid-template-columns: repeat(4, 62px); gap: 6px; } .ky-pc { padding: 5px 2px; }
+  .ky-big { width: 130px; height: 140px; } .ky-eg { width: 96px; height: 116px; } .ky-eg img { height: 80px; }
+  .ky-got { grid-template-columns: auto auto; column-gap: 12px; align-items: center; } .ky-got img { width: 96px; height: 96px; grid-row: span 2; } .ky-got b { font-size: 24px; }
+  .ky-pals { max-height: calc(100% - var(--padt) - 60px - 96px); gap: 6px; }
+  .ky-think { padding: 4px 16px 4px 8px; } .ky-think img { width: 44px; height: 44px; } .ky-think b { font-size: 34px; }
+}
+.ky-g { grid-auto-flow: row; } .ky-g b { white-space: nowrap; }
+@media (max-height: 520px) { .ky-g { padding: 6px 4px; } .ky-g b { font-size: 17px; } }
+/* ทำอาหาร: ลำดับ+ของอยู่ซ้าย จานอยู่ขวา (ทุกขนาดจอ) แผงไม่สูงจนบังตัวละคร */
+.ky-box.ky-cook { display: grid; grid-template-columns: auto auto; grid-template-areas: "st dish" "ing dish"; justify-items: center; align-items: center; column-gap: 14px; row-gap: 8px; }
+.ky-box.ky-cook .ky-steps { grid-area: st; } .ky-box.ky-cook .ky-dish { grid-area: dish; width: 190px; height: 170px; } .ky-box.ky-cook .ky-row { grid-area: ing; flex-wrap: nowrap; }
+@media (max-height: 520px) { .ky-box.ky-cook .ky-dish { width: 130px; height: 110px; } }
+@media (max-width: 700px) and (min-height: 521px) {
+  .ky-box.ky-cook { display: flex; flex-direction: column; } .ky-box.ky-cook .ky-row { flex-wrap: wrap; } .ky-box.ky-cook .ky-dish { width: 160px; height: 120px; }
+  .ky-box.ky-cook .ky-st { width: 52px; height: 52px; } .ky-box.ky-cook .ky-steps { gap: 3px; } .ky-box.ky-cook .ky-ar { font-size: 18px; }
+}

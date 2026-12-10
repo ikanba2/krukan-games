@@ -4674,9 +4674,9 @@ const Kid = (() => {
   let yardOn = false, yw = null, ywKey = '', ycam = null, ymon = null, ymonId = '';
   const YH = () => Engine.W < Engine.H ? V3(-0.85, 0, 2.2) : V3(-1.35, 0, 2.2), YM = () => Engine.W < Engine.H ? V3(0.85, 0, 2.2) : V3(1.35, 0, 2.2);
   function yardCam() {
-    const asp = Engine.W / Math.max(1, Engine.H), tall = asp < 1, half = tall ? 1.9 : 2.6, fov = ycam.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(fov / 2) * asp), d = Math.max(5.2, half / Math.tan(hf / 2));
+    const asp = Engine.W / Math.max(1, Engine.H), tall = asp < 1, half = tall ? 1.9 : 2.2, fov = ycam.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(fov / 2) * asp), d = Math.max(5.2, half / Math.tan(hf / 2));
     // ตัวละครอยู่ครึ่งบนของจอ ครึ่งล่างเป็นแผงเกม
-    ycam.position.set(0, 1.2 + d * 0.22, 2.2 + d); ycam.lookAt(0, tall ? -0.55 : -0.25, 2.2);
+    ycam.position.set(0, 1.2 + d * 0.22, 2.2 + d); ycam.lookAt(0, tall ? -0.55 : innerHeight < 520 ? 0 : 0.02, 2.2);   // 10 ธ.ค. 69 ใกล้ขึ้น ตัวละครใหญ่ขึ้น
   }
   function yardTick(dt, raw) {
     const t = Engine.clock.t; yw.tick(t); hero && hero.update(dt); ymon && ymon.update(dt); Vfx.update(dt, raw); yardCam();
@@ -5135,16 +5135,28 @@ const Yard = (() => {
     box.innerHTML = `<div class="ky-steps">${STEP.map((s, i) => `<span class="ky-st" data-i="${i}"><img src="${PIC(s[0])}" alt=""><b>${i + 1}</b></span>`).join('<i class="ky-ar">›</i>')}</div>
       <div class="ky-row">${shuf(STEP.map(s => s[0])).map(t => `<button class="kb ky-tool" data-t="${t}"><img src="${PIC(t)}" alt=""></button>`).join('')}</div>`;
     // คราบเลอะรอบตัวเพื่อน (ตำแหน่งจากจุดบนจอของเพื่อน)
-    const mp = Kid.yardPt('mon'), mud = mount('', 'ky-mud'); const S = Math.min(innerWidth, innerHeight) * 0.07;
-    [[-1, -0.6], [0.9, -0.3], [-0.5, 0.5], [0.6, 0.7], [0, -1.2]].forEach(([dx, dy]) => { const d = document.createElement('button'); d.className = 'ky-spot'; d.setAttribute('aria-label', 'คราบเลอะ'); d.style.left = (mp.x + dx * S) + 'px'; d.style.top = (mp.y + 40 + dy * S) + 'px'; mud.appendChild(d); });
+    // 10 ธ.ค. 69 แก้: คราบเคยทับกันบนมือถือ (กดไม่ครบ อาบไม่จบ) และค้างบนจอเมื่อกดกลับ › อยู่ในแผงเกม ขนาดและระยะห่างตามจอ ไม่ทับกัน
+    const mud = document.createElement('div'); mud.className = 'ky-mud'; p.appendChild(mud);
+    const OFF = [[-1, -0.45], [1, -0.45], [-0.62, 0.75], [0.62, 0.75], [0, -1.25]];
+    OFF.forEach(() => { const d = document.createElement('button'); d.className = 'ky-spot'; d.setAttribute('aria-label', 'คราบเลอะ'); mud.appendChild(d); });
+    const place = () => { const mp = Kid.yardPt('mon'), D = Math.round(Math.max(44, Math.min(72, Math.min(innerWidth, innerHeight) * 0.12))), R = D * 1.02;
+      mud.querySelectorAll('.ky-spot').forEach((d, i) => { d.style.width = D + 'px'; d.style.height = Math.round(D * 0.82) + 'px'; d.style.left = (mp.x + OFF[i][0] * R) + 'px'; d.style.top = (mp.y + OFF[i][1] * R) + 'px'; }); };
+    place(); addEventListener('resize', place);
     let left = 5, sel = '';
     const mark = () => box.querySelectorAll('.ky-st').forEach((s, i) => { s.classList.toggle('now', i === st); s.classList.toggle('ok', i < st); });
     mark();
-    mud.querySelectorAll('.ky-spot').forEach(d => d.onclick = () => {
-      if (st !== 0 || sel !== 'soap') { say([st === 0 ? 'y_soap' : 'y_order']); return; }
+    const soapTool = box.querySelector('.ky-tool[data-t=soap]');
+    const rub = (d) => {
+      if (st !== 0 || sel !== 'soap') { shake(soapTool); say([st === 0 ? 'y_soap' : 'y_order']); return; }
       if (d.classList.contains('soap')) return; d.classList.add('soap'); Sfx.play('click'); left--;
       if (!left) { st = 1; mark(); say(['y_rinse']); }
-    });
+    };
+    mud.querySelectorAll('.ky-spot').forEach(d => d.onclick = () => rub(d));
+    // ลากนิ้วถูไปบนคราบก็ได้ (เหมือนถูสบู่จริง)
+    let down = false;
+    const mv = (e) => { if (!down || sel !== 'soap' || st !== 0) return; const t = document.elementFromPoint(e.clientX, e.clientY); if (t && t.classList && t.classList.contains('ky-spot') && !t.classList.contains('soap')) rub(t); };
+    mud.addEventListener('pointerdown', (e) => { down = true; try { e.target.releasePointerCapture && e.target.releasePointerCapture(e.pointerId); } catch (_) { } });
+    addEventListener('pointerup', () => { down = false; }); addEventListener('pointermove', mv);
     box.querySelectorAll('.ky-tool').forEach(b => b.onclick = async () => {
       const t = b.dataset.t; if (t !== STEP[st][0]) { Sfx.play('wrong'); shake(b); say(['y_order']); return; }
       box.querySelectorAll('.ky-tool').forEach(x => x.classList.toggle('on', x === b)); sel = t; Sfx.play('click');
@@ -5152,7 +5164,7 @@ const Yard = (() => {
       if (t === 'shower') { Kid.yardDo('wash'); mud.classList.add('rinse'); await wait(900); mud.innerHTML = ''; st = 2; mark(); say(['y_towel']); return; }
       if (t === 'towel') { Kid.yardDo('shine'); st = 3; mark(); Sfx.play('right'); await say(['y_clean']); done(true); }
     });
-    say(['y_bath', 300, 'y_soap']); await fin; mud.remove(); p.remove(); return live();
+    say(['y_bath', 300, 'y_soap']); await fin; removeEventListener('resize', place); removeEventListener('pointermove', mv); p.remove(); return live();
   }
   /* ---------- 3) ทำอาหาร: สูตรเป็นภาพเรียงลำดับ › หยิบใส่ทีละอย่าง › (อบ) › ให้เพื่อนกิน ---------- */
   const RECIPE = { sandwich: ['bread', 'friedegg', 'lettuce', 'tomato', 'bread'], pizza: ['dough', 'sauce', 'cheese', 'tomato'], salad: ['abc/banana', 'abc/apple', 'abc/orange'] };
