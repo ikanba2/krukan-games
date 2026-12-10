@@ -5938,7 +5938,7 @@ const Ework = (() => {
       if (e.button > 0 || el.classList.contains('used')) return;
       const x0 = e.clientX, y0 = e.clientY, r = el.getBoundingClientRect(); let g = null;
       const mv = (ev) => {
-        if (!g) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return; g = el.cloneNode(true); g.classList.add('ew-ghost'); g.style.width = r.width + 'px'; g.style.height = r.height + 'px'; document.body.appendChild(g); el.classList.add('lift'); }
+        if (!g) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return; g = el.cloneNode(true); g.classList.add('ew-ghost'); const z = +((el.closest('.ew-card') || {}).dataset || {}).z || 1; g.style.scale = z; g.style.width = r.width / z + 'px'; g.style.height = r.height / z + 'px'; document.body.appendChild(g); el.classList.add('lift'); }
         ev.preventDefault(); g.style.left = (ev.clientX - r.width / 2) + 'px'; g.style.top = (ev.clientY - r.height / 2) + 'px';
         document.querySelectorAll('.ew-slot.hov').forEach(s => s.classList.remove('hov')); const s = under(ev); if (s) s.classList.add('hov');
       };
@@ -5957,12 +5957,18 @@ const Ework = (() => {
     const p = document.createElement('div'); p.className = 'kh-hud ew-p ew-' + L.ew; ui().appendChild(p); cur = p;
     const title = { spell: 'สะกดคำ', write: 'เขียนคำ', sent: 'แต่งประโยค', paint: 'ระบายสี', sort: 'จัดของตามสี' }[L.ew];
     p.innerHTML = `<button class="kb ic kh-back" aria-label="กลับ">${KUI.IC.back}</button><button class="kb ic kh-ear" aria-label="ฟังอีกครั้ง">${KUI.IC.ear}</button>
-      <div class="ew-top"><b>${title}</b><span class="ew-dots">${L.items.map(() => '<i></i>').join('')}</span></div><div class="ew-card"></div>`;
-    const card = p.querySelector('.ew-card'), dots = [...p.querySelectorAll('.ew-dots i')];
+      <div class="ew-top"><b>${title}</b><span class="ew-dots">${L.items.map(() => '<i></i>').join('')}</span></div><div class="ew-box"><div class="ew-card"></div></div>`;
+    const card = p.querySelector('.ew-card'), box = p.querySelector('.ew-box'), dots = [...p.querySelectorAll('.ew-dots i')];
     let replay = () => {};
     p.querySelector('.kh-back').onclick = () => { Sfx.play('click'); E.stop(); done(null); o.onBack && o.onBack(); };
     p.querySelector('.kh-ear').onclick = () => { Sfx.play('click'); replay(); };
     const live = () => alive === my && p.isConnected;
+    // 10 ธ.ค. 69 ครูแจ้ง "UI เล็กไป ด่านควรเต็มจอ": แผงงานเต็มจอ (ไม่เว้นฉาก 3D) + ขยายของในแผงให้เต็มพื้นที่ (เขียนคำใช้เต็มพื้นที่เองอยู่แล้ว)
+    const fit = () => { if (!p.isConnected) return; requestAnimationFrame(fit);
+      if (L.ew === 'write') { if (card.style.scale) { card.style.scale = ''; card.dataset.z = 1; } return; }
+      const w = card.offsetWidth, h = card.offsetHeight, bw = box.clientWidth - 16, bh = box.clientHeight - 16; if (!w || !h) return;
+      const z = Math.max(0.6, Math.min(2.4, bw / w, bh / h)).toFixed(3); if (card.dataset.z !== z) { card.dataset.z = z; card.style.scale = z; } };
+    requestAnimationFrame(fit);
     await say(L.intro); if (!live()) return fin;
     for (let i = 0; i < L.items.length; i++) {
       dots.forEach((d, j) => { d.classList.toggle('on', j === i); d.classList.toggle('done', j < i); });
@@ -6006,21 +6012,22 @@ const Ework = (() => {
   /* ---------- เขียนคำ: ตัวอักษรจางบนผืนเขียน › ใช้นิ้วเขียนทับ ตรวจว่าทับเส้นพอ และไม่ขีดมั่วนอกเส้น ---------- */
   async function write(it, card, c) {
     const w = it.t.toLowerCase();
-    card.innerHTML = `<div class="ew-row"><img class="ew-pic sm" src="assets/pic/eng/${it.img}.webp" alt=""><div class="ew-pad"><canvas class="ew-guide"></canvas><canvas class="ew-ink"></canvas></div></div>
-      <div class="ew-acts"><button class="kb ew-btn clr">ลบเขียนใหม่</button><button class="kb ew-btn ok">เขียนเสร็จแล้ว</button></div>`;
+    // 10 ธ.ค. 69 ครูแจ้ง "เขียนยากมาก ตัวเล็ก": กระดานเขียนเต็มความสูงจอ ปุ่มกับภาพย้ายไปแถบขวา รอยจางเข้มและหนาขึ้น
+    card.innerHTML = `<div class="ew-wr"><div class="ew-pad"><canvas class="ew-guide"></canvas><canvas class="ew-ink"></canvas></div>
+      <div class="ew-side"><img class="ew-pic sm" src="assets/pic/eng/${it.img}.webp" alt=""><button class="kb ew-btn ok">เขียนเสร็จแล้ว</button><button class="kb ew-btn clr">ลบเขียนใหม่</button></div></div>`;
     const pad = card.querySelector('.ew-pad'), gc = card.querySelector('.ew-guide'), ic = card.querySelector('.ew-ink');
     const R = pad.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(R.width), H = Math.round(R.height);
     [gc, ic].forEach(cv => { cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.getContext('2d').scale(dpr, dpr); });
     const g = gc.getContext('2d'), k = ic.getContext('2d');
-    let fs = H * 0.62; g.font = `700 ${fs}px 'Comic Sans MS','Chalkboard SE','Segoe Print',sans-serif`; const tw = g.measureText(w).width; if (tw > W * 0.9) fs *= W * 0.9 / tw;
-    const font = `700 ${fs}px 'Comic Sans MS','Chalkboard SE','Segoe Print',sans-serif`, lw = Math.max(10, fs * 0.15);
+    let fs = H * 0.6; g.font = `700 ${fs}px 'Comic Sans MS','Chalkboard SE','Segoe Print',sans-serif`; const tw = g.measureText(w).width; if (tw > W * 0.92) fs *= W * 0.92 / tw;
+    const font = `700 ${fs}px 'Comic Sans MS','Chalkboard SE','Segoe Print',sans-serif`, lw = Math.max(12, fs * 0.17);   // ปากกาหนาขึ้น (ครูแจ้งเขียนยาก)
     // เส้นบรรทัด 4 เส้นแบบสมุดคัดลายมือ + ตัวอักษรจาง
     g.strokeStyle = '#cfe0ff'; g.lineWidth = 2; [0.2, 0.42, 0.7, 0.9].forEach((y, i) => { g.setLineDash(i === 1 ? [8, 8] : []); g.beginPath(); g.moveTo(8, H * y); g.lineTo(W - 8, H * y); g.stroke(); }); g.setLineDash([]);
-    g.font = font; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#d9dff0'; g.fillText(w, W / 2, H * 0.7);
-    g.setLineDash([3, 6]); g.lineWidth = 2; g.strokeStyle = '#9fb0d6'; g.strokeText(w, W / 2, H * 0.7); g.setLineDash([]);
+    g.font = font; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#cbd6f2'; g.fillText(w, W / 2, H * 0.7);
+    g.setLineDash([6, 7]); g.lineWidth = Math.max(3, fs * 0.025); g.strokeStyle = '#7f93c8'; g.strokeText(w, W / 2, H * 0.7); g.setLineDash([]);
     // หน้ากากตรวจ (ความละเอียดต่ำ): ตัวอักษรเต็ม + ตัวอักษรขยาย (ขอบเผื่อ)
     const S = 4, mw = Math.ceil(W / S), mh = Math.ceil(H / S), mask = (extra) => { const cv = document.createElement('canvas'); cv.width = mw; cv.height = mh; const x = cv.getContext('2d'); x.scale(1 / S, 1 / S); x.font = font; x.textAlign = 'center'; x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineJoin = 'round'; x.fillText(w, W / 2, H * 0.7); if (extra) { x.lineWidth = extra; x.strokeText(w, W / 2, H * 0.7); } return x.getImageData(0, 0, mw, mh).data; };
-    const core = mask(0), wide = mask(lw * 2.6);
+    const core = mask(0), wide = mask(lw * 3.2);
     k.lineCap = 'round'; k.lineJoin = 'round'; k.strokeStyle = '#ff5fa2'; k.lineWidth = lw;
     let last = null, inked = false;
     ic.addEventListener('pointerdown', (e) => { if (!c.live()) return; ic.setPointerCapture(e.pointerId); const b = ic.getBoundingClientRect(); last = [e.clientX - b.left, e.clientY - b.top]; k.beginPath(); k.arc(last[0], last[1], lw / 2, 0, 7); k.fillStyle = '#ff5fa2'; k.fill(); inked = true; });
@@ -6034,7 +6041,7 @@ const Ework = (() => {
     return new Promise(res => {
       card.querySelector('.clr').onclick = () => { Sfx.play('click'); k.clearRect(0, 0, W, H); inked = false; };
       card.querySelector('.ok').onclick = () => { if (!c.live()) return; const s = score(); E.lastScore = s;
-        if (inked && s.cover >= 0.55 && s.mess <= 0.35) { res(true); return; }
+        if (inked && s.cover >= 0.5 && s.mess <= 0.42) { res(true); return; }
         c.oops(); Sfx.play('wrong'); shake(pad); c.say([rv('e2_write_more')]); };
     });
   }
