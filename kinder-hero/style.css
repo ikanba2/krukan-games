@@ -496,3 +496,42 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; padding: 0; 
   .ky-box.ky-cook { display: flex; flex-direction: column; } .ky-box.ky-cook .ky-row { flex-wrap: wrap; } .ky-box.ky-cook .ky-dish { width: 160px; height: 120px; }
   .ky-box.ky-cook .ky-st { width: 52px; height: 52px; } .ky-box.ky-cook .ky-steps { gap: 3px; } .ky-box.ky-cook .ky-ar { font-size: 18px; }
 }
+/* ===== เกมเขียนโค้ด (10 ธ.ค. 69) ===== */
+.ky-games { grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: 1120px; }
+.ky-ico.code { border-radius: 26%; background: #e9f7ee url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg fill='%231f6fd0'%3E%3Cpath d='M6 12h10V6l9 9-9 9v-6H6z'/%3E%3Cpath d='M35 6h10v10h6l-9 9-9-9h6z' fill='%23ff8a3d'/%3E%3Cpath d='M6 40h10v-6l9 9-9 9v-6H6z' fill='%233fbf5f'/%3E%3Cpath d='M54 40H44v-6l-9 9 9 9v-6h10z' fill='%23e0457b'/%3E%3C/g%3E%3C/svg%3E") center / 78% no-repeat; }
+.ky-box.ky-code { flex-direction: row; align-items: center; gap: 16px; --cs: 56px; }
+.ky-board { position: relative; flex: 0 0 auto; width: calc(var(--cw) * var(--cs)); height: calc(var(--ch) * var(--cs)); border-radius: 18px; overflow: hidden; box-shadow: 0 4px 0 rgba(31, 42, 68, .12); }
+.ky-cell { position: absolute; left: calc(var(--x) * var(--cs)); top: calc(var(--y) * var(--cs)); width: var(--cs); height: var(--cs); background: #9fe08a; }
+.ky-cell.b { background: #86d474; }
+.ky-cell.wet::after { content: ''; position: absolute; inset: 22% 6% 18%; border-radius: 50% 46% 52% 48% / 60% 55% 45% 40%; background: radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, .7) 0 8%, #7fd0f7 9% 26%, rgba(255, 255, 255, .55) 27% 31%, #55b8ee 32% 58%, #3b9fe0 59%); box-shadow: inset 0 -3px 0 rgba(0, 60, 120, .18); }
+.ky-food-c, .ky-tok, .ky-dot { position: absolute; left: calc(var(--x) * var(--cs)); top: calc(var(--y) * var(--cs)); width: var(--cs); height: var(--cs); }
+.ky-food-c { padding: 6px; object-fit: contain; animation: kyFood 1.4s ease-in-out infinite; transition: opacity .3s; } @keyframes kyFood { 50% { transform: translateY(-4px) scale(1.06); } }
+.ky-tok { display: grid; place-items: center; z-index: 2; transition: left .38s cubic-bezier(.4, 1.4, .6, 1), top .38s cubic-bezier(.4, 1.4, .6, 1); }
+.ky-tok img { width: 84%; height: 84%; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 3px #fff, 0 4px 8px rgba(31, 42, 68, .3); }
+.ky-tok.bump { animation: kyNo .4s; } .ky-tok.wet img { filter: saturate(.4) brightness(1.1); box-shadow: 0 0 0 3px #4fb4f0; }
+.ky-dot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 30%; height: 30%; margin: -15% 0 0 -15%; border-radius: 50%; background: #ffd23f; box-shadow: 0 0 10px #ffb020; animation: kyDot 1.2s calc(var(--i) * .15s) infinite; }
+@keyframes kyDot { 50% { transform: scale(1.35); } }
+.ky-cside { display: grid; gap: 10px; justify-items: center; }
+.ky-prog { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 52px; max-width: 360px; padding: 6px; border-radius: 18px; background: #eef3fb; }
+.ky-card, .ky-slot { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; }
+.ky-card { background: #fff; color: #1f6fd0; box-shadow: 0 3px 0 rgba(31, 42, 68, .14); transition: transform .15s; } .ky-card svg { width: 30px; height: 30px; }
+.ky-card.now { transform: translateY(-4px) scale(1.12); box-shadow: 0 0 0 3px #ffb020, 0 0 14px rgba(255, 176, 32, .9); } .ky-card.ok { background: #dcf6e1; color: #1f9b4f; } .ky-card.bad { background: #ffe0e0; color: #e0453a; }
+.ky-slot { border: 3px dashed #b8c6dc; }
+.ky-pad { display: flex; gap: 10px; }
+.ky-dir { width: 64px; height: 64px; border-radius: 20px; color: #fff; background: linear-gradient(180deg, #5aa8ff, #1f6fd0); } .ky-dir svg { width: 44px; height: 44px; }
+.ky-arw.r { transform: none; } .ky-arw.l { transform: rotate(180deg); } .ky-arw.u { transform: rotate(-90deg); } .ky-arw.d { transform: rotate(90deg); }
+.ky-act { display: flex; gap: 10px; align-items: center; }
+.ky-undo { width: 56px; height: 56px; border-radius: 18px; color: #5b6784; } .ky-undo svg { width: 34px; height: 34px; }
+.ky-run { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(180deg, #5fd49a, #1fae6a); } .ky-run svg { width: 26px; height: 26px; }
+.ky-code.running .ky-dir, .ky-code.running .ky-undo, .ky-code.running .ky-run { opacity: .5; pointer-events: none; }
+@media (max-height: 520px) { .ky-box.ky-code { --cs: 36px; gap: 10px; } .ky-prog { min-height: 40px; max-width: 300px; padding: 4px; gap: 4px; } .ky-card, .ky-slot { width: 30px; height: 30px; border-radius: 9px; } .ky-card svg { width: 22px; height: 22px; }
+  .ky-dir { width: 46px; height: 46px; border-radius: 14px; } .ky-dir svg { width: 32px; height: 32px; } .ky-undo { width: 42px; height: 42px; } .ky-undo svg { width: 26px; height: 26px; } .ky-run { padding: 6px 14px; font-size: 19px; } .ky-cside { gap: 6px; }
+  .ky-g b { font-size: 15px; } }
+@media (max-width: 700px) and (min-height: 521px) { .ky-box.ky-code { flex-direction: column; --cs: 50px; } }
+/* 10 ธ.ค. 69 ข้ออ่านเอง: การ์ดโจทย์เด่น (พื้นครีม แสงเรืองสีทอง ป้าย "อ่านเอง") + ส่ายเรียกให้ดูเมื่อใบ้ */
+.kh-stim.rd { overflow: visible; background: linear-gradient(180deg, #fffef6, #fff6d6); box-shadow: 0 0 0 3px #ffd23f, 0 0 26px rgba(255, 190, 40, .75), 0 8px 20px rgba(31, 42, 68, .16); }
+.kh-stim.rd b { color: #1a4fa8; }
+.kh-stim .rdtag { position: absolute; left: 50%; top: -15px; translate: -50% 0; padding: 2px 14px; border-radius: 999px; background: linear-gradient(180deg, #ffb84d, #ff8a1f); color: #fff; font-style: normal; font-size: 17px; font-weight: 900; white-space: nowrap; box-shadow: 0 3px 8px rgba(255, 138, 31, .45); }
+.kh-stim.rd { margin-top: 8px; }
+.kh-stim.look { animation: khLook .9s ease-in-out; } @keyframes khLook { 15% { rotate: -3deg; scale: 1.06; } 35% { rotate: 3deg; scale: 1.08; } 55% { rotate: -2deg; scale: 1.06; } 75% { rotate: 2deg; scale: 1.03; } }
+@media (max-height: 480px) { .kh-stim .rdtag { font-size: 15px; top: -13px; padding: 1px 12px; } .kh-stim.rd { box-shadow: 0 0 0 3px #ffd23f, 0 0 20px rgba(255, 190, 40, .85); } }
