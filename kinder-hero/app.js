@@ -1,7 +1,7 @@
 /* ฮีโร่จิ๋วผจญภัย 3 เกาะ · KruKan.in.th · สร้างด้วย tools/kinder-hero/build.py */
 const Catalog = {"version":3,"note":"แค็ตตาล็อกเกมฮีโร่จิ๋ว ป.1–6 (แยกจาก Techno Arena) แก้ผ่าน tools/make_sets.py และ tools/make_catalog_primary.py","xp":{"perCourse":1000,"chapter":{"prac":40,"battle":30,"pre":10,"postPass":30,"postScore":20,"workGraded":50,"workPending":20},"final":150,"postPassAt":60},"level":{"div":25,"max":60},"grind":{"secs":300,"stageBase":4,"stageStep":1,"quiz":3,"runMax":30,"dayMax":60},"lesson":{"expShare":0.5,"tpShare":0.5,"floorExp":75,"floorTp":30},"duel":{"start":1000,"k":28,"perDay":10,"tpWin":3,"tpLose":1,"weekWin":3,"weekLose":1},"leagues":[{"id":"bronze","name":"Bronze","th":"บรอนซ์","min":0,"color":"#d08a52"},{"id":"silver","name":"Silver","th":"ซิลเวอร์","min":1050,"color":"#c8d4e6"},{"id":"gold","name":"Gold","th":"โกลด์","min":1150,"color":"#ffd34f"},{"id":"platinum","name":"Platinum","th":"แพลทินัม","min":1250,"color":"#5ef2d6"},{"id":"diamond","name":"Diamond","th":"ไดมอนด์","min":1350,"color":"#7fb4ff"},{"id":"legend","name":"Legend","th":"ตำนาน","min":1450,"color":"#ff5cc8"}],"slots":[{"id":"base","th":"ร่างและใบหน้า"},{"id":"hair","th":"ทรงผม"},{"id":"hat","th":"หมวก"},{"id":"top","th":"เสื้อ/ชุด"},{"id":"bottom","th":"ท่อนล่าง"},{"id":"shoes","th":"รองเท้า"},{"id":"back","th":"ของสะพายหลัง"},{"id":"acc","th":"ของแต่งหน้า"}],"partPrice":{"base":0,"hair":60,"hat":90,"top":120,"bottom":90,"shoes":60,"back":110,"acc":50},"weapons":[{"id":"Dagger","th":"มีดสั้นไบต์","hand":"main","style":"blade","price":0,"atk":0.95,"spd":1.15,"range":1.9},{"id":"Bow_Wooden","th":"ธนูไม้สัญญาณ","hand":"both","style":"ranged","price":0,"atk":0.9,"spd":1.0,"range":9},{"id":"Orb_Data","th":"คทาข้อมูล","hand":"both","style":"magic","price":0,"atk":0.92,"spd":1.0,"range":8,"code":true},{"id":"Twin_Blade","th":"ดาบคู่สายลม","hand":"both","style":"dual","twin":true,"mesh":"Claymore","scale":0.6,"tint":"#2fd3c4","tintK":0.7,"price":0,"atk":0.9,"spd":1.15,"range":1.9},{"id":"Axe_Small","th":"ขวานพิกเซล","hand":"main","style":"blade","price":120,"atk":1.05,"spd":1.0,"range":2.0},{"id":"Dagger_2","th":"มีดทองคำ","hand":"main","style":"blade","price":140,"atk":1.02,"spd":1.2,"range":1.9},{"id":"Hammer_Small","th":"ค้อนดีบัก","hand":"main","style":"blade","price":150,"atk":1.08,"spd":0.92,"range":2.0},{"id":"Twin_Fang","th":"เขี้ยวคู่ทองคำ","hand":"both","style":"dual","twin":true,"mesh":"Dagger_2","scale":1.25,"price":150,"atk":1.02,"spd":1.2,"range":1.85,"grant":"offhand:Dagger_Off"},{"id":"Axe","th":"ขวานศึกเซิร์ฟเวอร์","hand":"main","style":"blade","price":200,"atk":1.14,"spd":0.9,"range":2.2},{"id":"Bow_Wooden2","th":"ธนูพรานแบนด์วิดท์","hand":"both","style":"ranged","price":120,"atk":0.94,"spd":1.05,"range":9.5},{"id":"Staff_Crystal","th":"คทาคริสตัลควอนตัม","hand":"both","style":"magic","price":180,"atk":1.03,"spd":0.95,"range":9,"code":true},{"id":"Claymore","th":"ดาบใหญ่ไบนารี","hand":"both","style":"great","price":220,"atk":1.35,"spd":0.8,"range":2.7},{"id":"Bow_Golden","th":"ธนูทองเฟิร์มแวร์","hand":"both","style":"ranged","price":240,"atk":0.98,"spd":1.05,"range":10},{"id":"Axe_Double","th":"ขวานคู่โอเวอร์คล็อก","hand":"both","style":"great","price":260,"atk":1.48,"spd":0.76,"range":2.6},{"id":"Hammer_Double","th":"ค้อนยักษ์คอมไพล์","hand":"both","style":"great","price":280,"atk":1.54,"spd":0.72,"range":2.6},{"id":"Twin_Shade","th":"ดาบคู่เงาควอนตัม","hand":"both","style":"dual","twin":true,"mesh":"Claymore","scale":0.66,"tint":"#7a3cff","tintK":0.7,"price":280,"atk":1.04,"spd":1.18,"range":2.0},{"id":"Staff_Nova","th":"คทาโนวาซูเปอร์โนวา","hand":"both","style":"magic","price":300,"atk":1.18,"spd":0.95,"range":10,"code":true},{"id":"Bow_Evil","th":"ธนูไวรัสสีเลือด","hand":"both","style":"ranged","price":300,"atk":1.05,"spd":1.0,"range":10},{"id":"Scythe","th":"เคียวคอมไพเลอร์","hand":"both","style":"great","price":320,"atk":1.46,"spd":0.85,"range":2.9}],"offhands":[{"id":"none","th":"มือว่าง","price":0,"def":0,"block":false},{"id":"Shield_Round","th":"โล่กลมพิทักษ์","price":0,"def":0.1,"block":true},{"id":"Shield_Round_2","th":"โล่กลมขาวไฟร์วอลล์","price":140,"def":0.12,"block":true},{"id":"Shield_Heater","th":"โล่หยดน้ำแอนตี้ไวรัส","price":160,"def":0.14,"block":true},{"id":"Shield_Heater_2","th":"โล่เหล็กเข้ารหัส","price":180,"def":0.16,"block":true},{"id":"Shield_Celtic_Golden","th":"โล่ทองเคลติก","price":260,"def":0.18,"block":true},{"id":"Dagger_Off","th":"มีดมือรอง","mesh":"Dagger","price":150,"atk":0.1,"def":0,"block":false,"dual":true,"legacy":true},{"id":"Orb_Off","th":"ลูกแก้วเสริมพลัง","code":true,"price":160,"atk":0.06,"def":0.06,"block":false}],"forge":{"max":5,"price":[80,140,220,320,450],"atk":0.05,"names":["มาตรฐาน","นีออน","พลาสมา","ทองคำ","ควอนตัม","ตำนาน"],"glow":["#9fb3c8","#38e8ff","#7b6cff","#ffd34f","#ff4fd8","#ffffff"]},"dyes":[{"id":"none","th":"สีเดิม","hex":"","price":0},{"id":"cyan","th":"ฟ้านีออน","hex":"#29d9ff","price":40},{"id":"pink","th":"ชมพูไรเดอร์","hex":"#ff3fa4","price":40},{"id":"violet","th":"ม่วงจักรวาล","hex":"#8b5cff","price":40},{"id":"lime","th":"เขียวไบต์","hex":"#7dff5a","price":40},{"id":"amber","th":"ส้มอำพัน","hex":"#ffab2e","price":40},{"id":"crimson","th":"แดงเพลิง","hex":"#ff3b4e","price":40},{"id":"ice","th":"ขาวน้ำแข็ง","hex":"#dff6ff","price":50},{"id":"night","th":"ดำราตรี","hex":"#2a2f45","price":50},{"id":"teal","th":"เขียวทะเล","hex":"#19c9a6","price":40},{"id":"sky","th":"น้ำเงินฟ้า","hex":"#3d7bff","price":40},{"id":"rose","th":"ทองชมพู","hex":"#ffb3c8","price":50}],"finishes":[{"id":"matte","th":"การ์ตูนมาตรฐาน","price":0},{"id":"chrome","th":"โครเมียม","price":160},{"id":"gold","th":"ทองคำ","price":260},{"id":"holo","th":"โฮโลแกรม","price":320},{"id":"obsidian","th":"หินออบซิเดียน","price":300},{"id":"crystal","th":"คริสตัล","price":380}],"auras":[{"id":"none","th":"ไม่มี","price":0},{"id":"frost","th":"เกล็ดน้ำแข็ง","color":"#9fe8ff","price":150},{"id":"flame","th":"เปลวเพลิง","color":"#ff7a2e","price":150},{"id":"volt","th":"สายฟ้า","color":"#fff06a","price":170},{"id":"leaf","th":"ใบไม้ผลิ","color":"#7dff8a","price":150},{"id":"void","th":"ความว่างเปล่า","color":"#b26bff","price":220},{"id":"star","th":"ฝุ่นดาว","color":"#ffe9a8","price":260}],"trails":[{"id":"cyan","th":"ฟ้า","color":"#38e8ff","price":0},{"id":"pink","th":"ชมพู","color":"#ff4fb8","price":60},{"id":"gold","th":"ทอง","color":"#ffd34f","price":60},{"id":"green","th":"เขียว","color":"#6dff8e","price":60},{"id":"violet","th":"ม่วง","color":"#a77bff","price":60},{"id":"white","th":"ขาวแสง","color":"#ffffff","price":90}],"families":[{"id":"CS","th":"เทคโนโลยี","match":["เทคโนโลยี","วิทยาการ","P"],"color":"#38b6ff","icon":"IT"},{"id":"MATH","th":"คณิตศาสตร์","match":["คณิต","MATH"],"color":"#ff4fb8","icon":"123"},{"id":"GEN","th":"วิชาอื่น","match":[],"color":"#a77bff","icon":"A"}],"skills":[{"id":"loop_strike","family":"GEN","th":"ฟันวนสามรอบ","desc":"พุ่งฟันวนซ้ำ 3 รอบ เหมือนคำสั่งทำซ้ำ","unlock":40,"cd":9,"kind":"dash3","power":0.75},{"id":"maker_turret","family":"GEN","th":"ป้อมยิงนักประดิษฐ์","desc":"สร้างป้อมยิงอัตโนมัติ 7 วินาที","unlock":100,"cd":14,"kind":"turret","power":0.35},{"id":"firewall","family":"GEN","th":"วงไฟป้องกัน","desc":"วงไฟเผาศัตรูรอบตัว","unlock":170,"cd":11,"kind":"ring","power":0.22},{"id":"vector_lance","family":"GEN","th":"ลำแสงเส้นตรง","desc":"ลำแสงพุ่งตรงทะลุทุกอย่าง","unlock":250,"cd":10,"kind":"beam","power":1.5},{"id":"if_shield","family":"GEN","th":"โล่เงื่อนไข","desc":"ถ้าโดนโจมตีภายใน 3 วินาที สะท้อนความเสียหายกลับ","unlock":340,"cd":13,"kind":"reflect","power":1.2},{"id":"proto_wall","family":"GEN","th":"กำแพงต้นแบบ","desc":"ตั้งกำแพงกันกระสุนและดันศัตรูออก","unlock":440,"cd":12,"kind":"wall","power":0.4},{"id":"packet_storm","family":"GEN","th":"ลูกบอลตามเป้า","desc":"ยิงลูกพลังติดตามเป้า 6 ลูก","unlock":550,"cd":12,"kind":"homing","power":0.38},{"id":"prime_crit","family":"GEN","th":"สามทีแรงพิเศษ","desc":"การโจมตี 3 ครั้งถัดไปแรงพิเศษแน่นอน","unlock":670,"cd":14,"kind":"crit3","power":1.0},{"id":"nova","family":"GEN","th":"Nova Burst","desc":"ระเบิดพลังรอบตัว ผลักศัตรูกระเด็น","unlock":800,"cd":10,"kind":"nova","power":1.1},{"id":"recover","family":"GEN","th":"Recover","desc":"ฟื้นพลังชีวิต 18%","unlock":950,"cd":16,"kind":"heal","power":0.18}],"ults":{"blade":{"th":"ฟันฟ้าผ่า","desc":"กระโดดฟันลงพื้นเกิดคลื่นกระแทก"},"great":{"th":"ทุบแผ่นดิน","desc":"ทุบพื้นแตก ศัตรูรอบตัวลอยขึ้น"},"magic":{"th":"ฝนดาวตก","desc":"เรียกดาวตก 5 ลูกถล่มเป้าหมาย"},"ranged":{"th":"ฝนธนูแสง","desc":"ห่าธนูแสงตกลงรอบเป้าหมาย"},"dual":{"th":"ระบำเงา","desc":"หายตัวฟันรอบเป้า 6 ครั้ง"}},"names":{"bad":["ควย","เหี้ย","สัส","มึง","กู","ส้นตีน","หี","แตด","fuck","shit","bitch"]},"chars":[{"id":"student_m","th":"นักเรียนชาย","note":"เสื้อขาว กางเกงขาสั้น พร้อมเป้ไปเรียน","need":0,"parts":["base","hair","top","bottom","shoes","back"],"g":{"body":"body_classic","head":"head_sunny","skin":"#EDB894","eyes":"#3B2A24","fit":"classic","hair":{"part":"hair_tousled","color":"#2B2630","colors":{}},"top":{"part":"top_tshirt","colors":{"primary":"#FBF8F3","secondary":"#FBF8F3","accent":"#2F3E6E"}},"bottom":{"part":"bottom_shorts","colors":{"primary":"#A9855A","secondary":"#6E5334"}},"shoes":{"part":"shoes_sneakers","colors":{"primary":"#7A5230","secondary":"#FBF8F3","accent":"#FBF8F3"}},"back":{"part":"back_backpack","colors":{"primary":"#3D7BFF","secondary":"#2F3E6E","accent":"#F6D272","metal":"#E8C15A"}}}},{"id":"student_f","th":"นักเรียนหญิง","note":"เสื้อขาว กระโปรงพลีต ใส่แว่นตั้งใจเรียน","need":0,"parts":["base","hair","top","bottom","shoes","back","acc"],"g":{"body":"body_classic","head":"head_dreamy","skin":"#F8CFB2","eyes":"#3B2A24","fit":"classic","hair":{"part":"hair_bob","color":"#3B2A24","colors":{}},"top":{"part":"top_tshirt","colors":{"primary":"#FBF8F3","secondary":"#FBF8F3","accent":"#2F3E6E"}},"bottom":{"part":"bottom_skirt","colors":{"primary":"#2F3E6E","secondary":"#FBF8F3"}},"shoes":{"part":"shoes_sneakers","colors":{"primary":"#3C3F4A","secondary":"#FBF8F3","accent":"#FBF8F3"}},"back":{"part":"back_backpack","colors":{"primary":"#F4A6C1","secondary":"#B8577A","accent":"#FBF8F3","metal":"#E8C15A"}},"acc":{"part":"face_glasses","colors":{"metal":"#C0392B"}}}},{"id":"explorer","th":"นักสำรวจป่า","note":"หมวกปีกกว้างกับเป้ใบโต พร้อมออกผจญภัย","need":60,"parts":["base","hair","hat","top","bottom","shoes","back"],"g":{"body":"body_classic","head":"head_sunny","skin":"#D9A074","eyes":"#4A3220","fit":"classic","hair":{"part":"hair_tousled","color":"#6B4431","colors":{}},"hat":{"part":"hat_explorer","colors":{"primary":"#E9D9A8","secondary":"#8C5A3C","accent":"#EE7B6C"}},"top":{"part":"top_tunic","colors":{"primary":"#C9B26B","secondary":"#7A8C4A","accent":"#EE7B6C","metal":"#E8C15A"}},"bottom":{"part":"bottom_cargo","colors":{"primary":"#6F8246","secondary":"#4E5E30","metal":"#E8C15A"}},"shoes":{"part":"shoes_boots","colors":{"primary":"#8C5A3C","secondary":"#5A3A22","metal":"#E8C15A","accent":"#E9D9A8"}},"back":{"part":"back_backpack","colors":{"primary":"#E08A3C","secondary":"#8C5A3C","accent":"#F6D272","metal":"#E8C15A"}}}},{"id":"chef","th":"เชฟอารมณ์ดี","note":"หมวกเชฟสูงกับหนวดโค้ง","need":120,"parts":["base","hair","hat","top","bottom","shoes","acc"],"g":{"body":"body_chubby","head":"head_cheeky","skin":"#EDB894","eyes":"#3B2A24","fit":"chubby","hair":{"part":"hair_curly","color":"#6B4431","colors":{}},"hat":{"part":"hat_chef","colors":{"primary":"#FBF8F3","secondary":"#E84C3D"}},"top":{"part":"top_chef","colors":{"primary":"#FBF8F3","secondary":"#E84C3D","accent":"#E84C3D"}},"bottom":{"part":"bottom_pants","colors":{"primary":"#3E4A63","secondary":"#FBF8F3"}},"shoes":{"part":"shoes_sneakers","colors":{"primary":"#E84C3D","secondary":"#FBF8F3","accent":"#FBF8F3"}},"acc":{"part":"face_mustache","colors":{}}}},{"id":"ranger","th":"พรานธนู","note":"เสื้อพรานกับกระบอกลูกธนู","need":200,"parts":["base","hair","top","bottom","shoes","back"],"g":{"body":"body_slim","head":"head_scamp","skin":"#E3AE88","eyes":"#2F6B45","fit":"slim","hair":{"part":"hair_ponytail","color":"#7A3F24","colors":{"accent":"#E84C3D"}},"top":{"part":"top_tunic","colors":{"primary":"#3F8F5A","secondary":"#2C6441","accent":"#F6D272","metal":"#E8C15A"}},"bottom":{"part":"bottom_shorts","colors":{"primary":"#EADDBE","secondary":"#8C5A3C"}},"shoes":{"part":"shoes_boots","colors":{"primary":"#8C5A3C","secondary":"#5A3A22","metal":"#E8C15A","accent":"#F6D272"}},"back":{"part":"back_quiver","colors":{"primary":"#8C5A3C","secondary":"#E84C3D","accent":"#FBF8F3","metal":"#E8C15A"}}}},{"id":"winter","th":"สาวหมวกไหมพรม","note":"เสื้อไหมพรมอุ่น ๆ กับหมวกปอมปอม","need":300,"parts":["base","hair","hat","top","bottom","shoes","back"],"g":{"body":"body_classic","head":"head_dreamy","skin":"#F8CFB2","eyes":"#2F4F86","fit":"classic","hair":{"part":"hair_braids","color":"#E8B04A","colors":{"accent":"#E84C3D"}},"hat":{"part":"hat_beanie","colors":{"primary":"#E84C3D","secondary":"#FBF8F3","accent":"#FBF8F3"}},"top":{"part":"top_sweater","colors":{"primary":"#58B7C9","secondary":"#FBF8F3","accent":"#E84C3D"}},"bottom":{"part":"bottom_skirt","colors":{"primary":"#3E5C9A","secondary":"#FBF8F3"}},"shoes":{"part":"shoes_boots","colors":{"primary":"#C98A4E","secondary":"#F6EDDF","metal":"#E8C15A","accent":"#F6EDDF"}},"back":{"part":"back_teddy","colors":{"primary":"#C98A4E","secondary":"#F6EDDF","accent":"#E84C3D"}}}},{"id":"pirate","th":"โจรสลัดร่าเริง","note":"เสื้อคลุมกัปตันกับผ้าปิดตา","need":420,"parts":["base","hair","hat","top","bottom","shoes","acc"],"g":{"body":"body_classic","head":"head_scamp","skin":"#DDA07A","eyes":"#3F6B3A","fit":"classic","hair":{"part":"hair_braids","color":"#C9563F","colors":{"accent":"#E8C15A"}},"hat":{"part":"hat_pirate","colors":{"primary":"#2A2D3A","secondary":"#E8C15A","accent":"#FBF8F3"}},"top":{"part":"top_pirate","colors":{"primary":"#C0392B","secondary":"#F6EDDF","accent":"#E8C15A","metal":"#E8C15A"}},"bottom":{"part":"bottom_puffy","colors":{"primary":"#2F3E6E","secondary":"#F6EDDF"}},"shoes":{"part":"shoes_boots","colors":{"primary":"#3A2A22","secondary":"#26222A","accent":"#8C5A3C","metal":"#E8C15A"}},"acc":{"part":"face_eyepatch","colors":{}}}},{"id":"space","th":"นักบินอวกาศ","note":"ชุดอวกาศพร้อมจรวดสะพายหลัง","need":560,"parts":["base","hair","hat","top","bottom","shoes","back"],"g":{"body":"body_classic","head":"head_sunny","skin":"#A0694A","eyes":"#3B2A24","fit":"classic","hair":{"part":"hair_buns","color":"#26222A","colors":{}},"hat":{"part":"hat_space","colors":{"primary":"#FBF8F3","secondary":"#FF8A3C","accent":"#3D7BFF","metal":"#C9D3E0"}},"top":{"part":"top_spacesuit","colors":{"primary":"#FBF8F3","secondary":"#FF8A3C","accent":"#3D7BFF","metal":"#C9D3E0"}},"bottom":{"part":"bottom_pants","colors":{"primary":"#FBF8F3","secondary":"#FF8A3C"}},"shoes":{"part":"shoes_space","colors":{"primary":"#FF8A3C","secondary":"#FBF8F3","metal":"#C9D3E0","accent":"#3D7BFF"}},"back":{"part":"back_jetpack","colors":{"primary":"#3D7BFF","secondary":"#FBF8F3","accent":"#FF8A3C","metal":"#C9D3E0"}}}},{"id":"wizard","th":"จอมเวทดารา","note":"ชุดคลุมยาวกับปีกขนนก","need":720,"parts":["base","hair","hat","top","shoes","back"],"g":{"body":"body_slim","head":"head_dreamy","skin":"#E3AE88","eyes":"#6A4C93","fit":"slim","hair":{"part":"hair_long","color":"#F4A6C1","colors":{}},"hat":{"part":"hat_wizard","colors":{"primary":"#5B3FA8","secondary":"#E8C15A","accent":"#F6D272"}},"top":{"part":"top_robe","colors":{"primary":"#5B3FA8","secondary":"#3A2A78","accent":"#F6D272"}},"shoes":{"part":"shoes_curly","colors":{"primary":"#3A2A78","secondary":"#E8C15A","accent":"#F6D272"}},"back":{"part":"back_wings","colors":{"primary":"#FBF8F3","secondary":"#B6E3F4","accent":"#F6D272"}}},"dress":true},{"id":"knight","th":"อัศวินกล้า","note":"เกราะเหล็กเต็มตัวกับผ้าคลุมแดง","need":900,"parts":["base","hair","hat","top","bottom","shoes","back"],"g":{"body":"body_classic","head":"head_sunny","skin":"#F8CFB2","eyes":"#2F4F86","fit":"classic","hair":{"part":"hair_tousled","color":"#E2B566","colors":{}},"hat":{"part":"hat_knight","colors":{"metal":"#B9C4D6","accent":"#E84C3D","secondary":"#E8C15A"}},"top":{"part":"top_armor","colors":{"metal":"#B9C4D6","primary":"#2F5FC4","secondary":"#E8C15A","accent":"#E8C15A"}},"bottom":{"part":"bottom_armor","colors":{"primary":"#2F5FC4","metal":"#B9C4D6","secondary":"#E8C15A"}},"shoes":{"part":"shoes_sabatons","colors":{"metal":"#B9C4D6","secondary":"#2F5FC4","accent":"#E8C15A"}},"back":{"part":"back_cape","colors":{"primary":"#D8342A","secondary":"#F6D272","metal":"#E8C15A"}}}},{"id":"royal","th":"ราชาตัวน้อย","note":"มงกุฎทองกับผ้าคลุมแดง","need":1200,"parts":["base","hair","hat","top","bottom","shoes","back","acc"],"g":{"body":"body_chubby","head":"head_cheeky","skin":"#F8CFB2","eyes":"#3B2A24","fit":"chubby","hair":{"part":"hair_long","color":"#E6E1DA","colors":{}},"hat":{"part":"hat_crown","colors":{"metal":"#E8C15A","accent":"#E84C3D","secondary":"#6A4C93"}},"top":{"part":"top_pirate","colors":{"primary":"#6A4C93","secondary":"#FBF8F3","accent":"#E8C15A","metal":"#E8C15A"}},"bottom":{"part":"bottom_pants","colors":{"primary":"#4B5A8C","secondary":"#E8C15A"}},"shoes":{"part":"shoes_sabatons","colors":{"metal":"#E8C15A","secondary":"#6A4C93","accent":"#FBF8F3"}},"back":{"part":"back_cape","colors":{"primary":"#C0392B","secondary":"#FBF8F3","metal":"#E8C15A"}},"acc":{"part":"face_beard","colors":{}}}}],"dyeSlots":["hair","hat","top","bottom","shoes","back"],"starter":[{"code":"P-DEMO","title":"บทเรียนเทคโนโลยี","family":"CS","xp":150}],"team":{"tpWin":3,"tpLose":1,"bxpWin":12,"bxpLose":5,"secs":150},"mini":{"bxp":8,"tp":2,"perDay":6}};
 const ArenaCfg = {};
-const KH_DATA = {"num":{"say":{"hello":"hello","map":"map","cats":"cats","locked":"locked","learn":"learn","next":"tapnext","speak":"speak","mic":"mic","yours":"yours","spoke":"spoke","trace":"trace","tracemore":"tracemore","wrong":["wrong1","wrong2","wrong3"],"again":"again","praise":["pr1","pr2","pr3","pr4","pr5","pr6","pr7","pr8"],"win":"win1","win3":"win3","n_learn":"n_learn","n_count":"n_count","n_listen":"n_listen","t_intro":"t_intro","t_match":"t_match","s_hint":"s_hint","add_intro":"add_intro","sub_intro":"sub_intro","plus":"plus","minus":"minus","howadd":"howadd","howsub":"howsub","eq":"eq","n":["n0","n1","n2","n3","n4","n5","n6","n7","n8","n9","n10"]},"items":{"n1":{"g":"1","n":1,"obj":"apple"},"t1":{"g":"๑","n":1,"ar":"1","obj":"egg"},"n2":{"g":"2","n":2,"obj":"star"},"t2":{"g":"๒","n":2,"ar":"2","obj":"fish"},"n3":{"g":"3","n":3,"obj":"ball"},"t3":{"g":"๓","n":3,"ar":"3","obj":"orange"},"n4":{"g":"4","n":4,"obj":"flower"},"t4":{"g":"๔","n":4,"ar":"4","obj":"duck"},"n5":{"g":"5","n":5,"obj":"egg"},"t5":{"g":"๕","n":5,"ar":"5","obj":"strawberry"},"n6":{"g":"6","n":6,"obj":"fish"},"t6":{"g":"๖","n":6,"ar":"6","obj":"bee"},"n7":{"g":"7","n":7,"obj":"orange"},"t7":{"g":"๗","n":7,"ar":"7","obj":"apple"},"n8":{"g":"8","n":8,"obj":"duck"},"t8":{"g":"๘","n":8,"ar":"8","obj":"star"},"n9":{"g":"9","n":9,"obj":"strawberry"},"t9":{"g":"๙","n":9,"ar":"9","obj":"ball"},"n10":{"g":"10","n":10,"obj":"bee"},"t10":{"g":"๑๐","n":10,"ar":"10","obj":"flower"}},"objs":["apple","star","ball","flower","egg","fish","orange","duck","strawberry","bee"]},"thai":{"say":{"hello":"hello","map":"map","cats":"cats","locked":"locked","learn":"learn","next":"tapnext","speak":"speak","mic":"mic","yours":"yours","spoke":"spoke","trace":"trace","tracemore":"tracemore","wrong":["wrong1","wrong2","wrong3"],"again":"again","praise":["pr1","pr2","pr3","pr4","pr5","pr6","pr7","pr8"],"win":"win1","win3":"win3","c_listen":"c_listen","c_read":"c_read","v_listen":"v_listen","w_learn":"w_learn","w_listen":"w_listen","w_read":"w_read"},"items":{"c01":{"g":"ก","pic":"chicken","a":"cn01"},"c02":{"g":"ข","pic":"egg","a":"cn02"},"c03":{"g":"ฃ","pic":"bottle","a":"cn03"},"c04":{"g":"ค","pic":"buffalo","a":"cn04"},"c05":{"g":"ฅ","pic":"person","a":"cn05"},"c06":{"g":"ฆ","pic":"bell","a":"cn06"},"c07":{"g":"ง","pic":"snake","a":"cn07"},"c08":{"g":"จ","pic":"plate","a":"cn08"},"c09":{"g":"ฉ","pic":"cymbals","a":"cn09"},"c10":{"g":"ช","pic":"elephant","a":"cn10"},"c11":{"g":"ซ","pic":"chain","a":"cn11"},"c12":{"g":"ฌ","pic":"tree","a":"cn12"},"c13":{"g":"ญ","pic":"woman","a":"cn13"},"c14":{"g":"ฎ","pic":"chada","a":"cn14"},"c15":{"g":"ฏ","pic":"goad","a":"cn15"},"c16":{"g":"ฐ","pic":"pedestal","a":"cn16"},"c17":{"g":"ฑ","pic":"montho","a":"cn17"},"c18":{"g":"ฒ","pic":"oldman","a":"cn18"},"c19":{"g":"ณ","pic":"novice","a":"cn19"},"c20":{"g":"ด","pic":"child","a":"cn20"},"c21":{"g":"ต","pic":"turtle","a":"cn21"},"c22":{"g":"ถ","pic":"sack","a":"cn22"},"c23":{"g":"ท","pic":"soldier","a":"cn23"},"c24":{"g":"ธ","pic":"flag","a":"cn24"},"c25":{"g":"น","pic":"mouse","a":"cn25"},"c26":{"g":"บ","pic":"leaf","a":"cn26"},"c27":{"g":"ป","pic":"fish","a":"cn27"},"c28":{"g":"ผ","pic":"bee","a":"cn28"},"c29":{"g":"ฝ","pic":"lid","a":"cn29"},"c30":{"g":"พ","pic":"tray","a":"cn30"},"c31":{"g":"ฟ","pic":"tooth","a":"cn31"},"c32":{"g":"ภ","pic":"junk","a":"cn32"},"c33":{"g":"ม","pic":"horse","a":"cn33"},"c34":{"g":"ย","pic":"giant","a":"cn34"},"c35":{"g":"ร","pic":"boat","a":"cn35"},"c36":{"g":"ล","pic":"monkey","a":"cn36"},"c37":{"g":"ว","pic":"ring","a":"cn37"},"c38":{"g":"ศ","pic":"pavilion","a":"cn38"},"c39":{"g":"ษ","pic":"hermit","a":"cn39"},"c40":{"g":"ส","pic":"tiger","a":"cn40"},"c41":{"g":"ห","pic":"chest","a":"cn41"},"c42":{"g":"ฬ","pic":"kite","a":"cn42"},"c43":{"g":"อ","pic":"basin","a":"cn43"},"c44":{"g":"ฮ","pic":"owl","a":"cn44"},"v_aa":{"g":"-า","vowel":1,"a":"vn_aa","snd":"vs_aa","trace":"า"},"v_ii":{"g":"-ี","vowel":1,"a":"vn_ii","snd":"vs_ii","trace":null},"v_uu":{"g":"-ู","vowel":1,"a":"vn_uu","snd":"vs_uu","trace":null},"v_oo":{"g":"โ-","vowel":1,"a":"vn_oo","snd":"vs_oo","trace":"โ"},"v_a":{"g":"-ะ","vowel":1,"a":"vn_a","snd":"vs_a","trace":"ะ"},"v_i":{"g":"-ิ","vowel":1,"a":"vn_i","snd":"vs_i","trace":null},"v_u":{"g":"-ุ","vowel":1,"a":"vn_u","snd":"vs_u","trace":null},"v_ee":{"g":"เ-","vowel":1,"a":"vn_ee","snd":"vs_ee","trace":"เ"},"v_aae":{"g":"แ-","vowel":1,"a":"vn_aae","snd":"vs_aae","trace":"แ"},"v_ai2":{"g":"ไ-","vowel":1,"a":"vn_ai2","snd":"vs_ai2","trace":"ไ"},"v_ai1":{"g":"ใ-","vowel":1,"a":"vn_ai1","snd":"vs_ai1","trace":"ใ"},"v_ao":{"g":"เ-า","vowel":1,"a":"vn_ao","snd":"vs_ao","trace":null},"w01":{"g":"กา","pic":"crow","a":"w01","spell":"w01s"},"w02":{"g":"ตา","pic":"eye","a":"w02","spell":"w02s"},"w03":{"g":"ขา","pic":"leg","a":"w03","spell":"w03s"},"w04":{"g":"นา","pic":"ricefield","a":"w04","spell":"w04s"},"w05":{"g":"ปู","pic":"crab","a":"w05","spell":"w05s"},"w06":{"g":"งู","pic":"snake","a":"w06","spell":"w06s"},"w07":{"g":"หู","pic":"ear","a":"w07","spell":"w07s"},"w08":{"g":"ยา","pic":"medicine","a":"w08","spell":"w08s"},"w09":{"g":"มือ","pic":"hand","a":"w09","spell":"w09s"},"w10":{"g":"ผี","pic":"ghost","a":"w10","spell":"w10s"},"w11":{"g":"ชา","pic":"tea","a":"w11","spell":"w11s"},"w12":{"g":"ไฟ","pic":"fire","a":"w12","spell":"w12s"}},"objs":[]},"abc":{"say":{"hello":"hello","map":"map","cats":"cats","locked":"locked","learn":"learn","next":"tapnext","speak":"speak","mic":"mic","yours":"yours","spoke":"spoke","trace":"trace","tracemore":"tracemore","wrong":["wrong1","wrong2","wrong3"],"again":"again","praise":["pr1","pr2","pr3","pr4","pr5","pr6","pr7","pr8"],"win":"win1","win3":"win3","l_listen":"l_listen","l_read":"l_read","e_listen":"e_listen","e_read":"e_read","means":"means"},"items":{"l_a":{"g":"A","lo":"a","pic":"apple","a":"ltr_a","isfor":"for_a","word":"e_apple"},"l_b":{"g":"B","lo":"b","pic":"ball","a":"ltr_b","isfor":"for_b","word":"e_ball"},"l_c":{"g":"C","lo":"c","pic":"cat","a":"ltr_c","isfor":"for_c","word":"e_cat"},"l_d":{"g":"D","lo":"d","pic":"dog","a":"ltr_d","isfor":"for_d","word":"e_dog"},"l_e":{"g":"E","lo":"e","pic":"egg","a":"ltr_e","isfor":"for_e","word":"e_egg"},"l_f":{"g":"F","lo":"f","pic":"fish","a":"ltr_f","isfor":"for_f","word":"e_fish"},"l_g":{"g":"G","lo":"g","pic":"goat","a":"ltr_g","isfor":"for_g","word":"e_goat"},"l_h":{"g":"H","lo":"h","pic":"hat","a":"ltr_h","isfor":"for_h","word":"e_hat"},"l_i":{"g":"I","lo":"i","pic":"ice_cream","a":"ltr_i","isfor":"for_i","word":"e_ice_cream"},"l_j":{"g":"J","lo":"j","pic":"juice","a":"ltr_j","isfor":"for_j","word":"e_juice"},"l_k":{"g":"K","lo":"k","pic":"kite","a":"ltr_k","isfor":"for_k","word":"e_kite"},"l_l":{"g":"L","lo":"l","pic":"lion","a":"ltr_l","isfor":"for_l","word":"e_lion"},"l_m":{"g":"M","lo":"m","pic":"monkey","a":"ltr_m","isfor":"for_m","word":"e_monkey"},"l_n":{"g":"N","lo":"n","pic":"nose","a":"ltr_n","isfor":"for_n","word":"e_nose"},"l_o":{"g":"O","lo":"o","pic":"orange","a":"ltr_o","isfor":"for_o","word":"e_orange"},"l_p":{"g":"P","lo":"p","pic":"pig","a":"ltr_p","isfor":"for_p","word":"e_pig"},"l_q":{"g":"Q","lo":"q","pic":"queen","a":"ltr_q","isfor":"for_q","word":"e_queen"},"l_r":{"g":"R","lo":"r","pic":"rabbit","a":"ltr_r","isfor":"for_r","word":"e_rabbit"},"l_s":{"g":"S","lo":"s","pic":"sun","a":"ltr_s","isfor":"for_s","word":"e_sun"},"l_t":{"g":"T","lo":"t","pic":"tiger","a":"ltr_t","isfor":"for_t","word":"e_tiger"},"l_u":{"g":"U","lo":"u","pic":"umbrella","a":"ltr_u","isfor":"for_u","word":"e_umbrella"},"l_v":{"g":"V","lo":"v","pic":"van","a":"ltr_v","isfor":"for_v","word":"e_van"},"l_w":{"g":"W","lo":"w","pic":"water","a":"ltr_w","isfor":"for_w","word":"e_water"},"l_x":{"g":"X","lo":"x","pic":"xylophone","a":"ltr_x","isfor":"for_x","word":"e_xylophone"},"l_y":{"g":"Y","lo":"y","pic":"yoyo","a":"ltr_y","isfor":"for_y","word":"e_yo_yo"},"l_z":{"g":"Z","lo":"z","pic":"zebra","a":"ltr_z","isfor":"for_z","word":"e_zebra"},"e_cat":{"g":"cat","pic":"cat","a":"e_cat","th":"th_cat"},"e_dog":{"g":"dog","pic":"dog","a":"e_dog","th":"th_dog"},"e_bird":{"g":"bird","pic":"bird","a":"e_bird","th":"th_bird"},"e_fish":{"g":"fish","pic":"fish","a":"e_fish","th":"th_fish"},"e_apple":{"g":"apple","pic":"apple","a":"e_apple","th":"th_apple"},"e_banana":{"g":"banana","pic":"banana","a":"e_banana","th":"th_banana"},"e_egg":{"g":"egg","pic":"egg","a":"e_egg","th":"th_egg"},"e_milk":{"g":"milk","pic":"milk","a":"e_milk","th":"th_milk"},"e_eyes":{"g":"eyes","pic":"eyes","a":"e_eyes","th":"th_eyes"},"e_nose":{"g":"nose","pic":"nose","a":"e_nose","th":"th_nose"},"e_mouth":{"g":"mouth","pic":"mouth","a":"e_mouth","th":"th_mouth"},"e_hands":{"g":"hands","pic":"hands","a":"e_hands","th":"th_hands"},"e_ball":{"g":"ball","pic":"ball","a":"e_ball","th":"th_ball"},"e_car":{"g":"car","pic":"car","a":"e_car","th":"th_car"},"e_book":{"g":"book","pic":"book","a":"e_book","th":"th_book"},"e_hat":{"g":"hat","pic":"hat","a":"e_hat","th":"th_hat"},"e_red":{"g":"red","pic":"red","a":"e_red","th":"th_red"},"e_blue":{"g":"blue","pic":"color_blue","a":"e_blue","th":"th_blue"},"e_yellow":{"g":"yellow","pic":"yellow","a":"e_yellow","th":"th_yellow"},"e_green":{"g":"green","pic":"green","a":"e_green","th":"th_green"}},"objs":[]},"read":{"say":{"hello":"hello","map":"map","cats":"cats","locked":"locked","learn":"learn","next":"tapnext","speak":"speak","mic":"mic","yours":"yours","spoke":"spoke","trace":"trace","tracemore":"tracemore","wrong":["wrong1","wrong2","wrong3"],"again":"again","praise":["pr1","pr2","pr3","pr4","pr5","pr6","pr7","pr8"],"win":"win1","win3":"win3","c_listen":"c_listen","c_read":"c_read","v_listen":"v_listen","w_learn":"w_learn","w_listen":"w_listen","w_read":"w_read","p_w_learn":"read/p_w_learn","p_w_hear":"read/p_w_hear","p_w_w2pic":"read/p_w_w2pic","p_sen_learn":"read/p_sen_learn","p_sen_pic":"read/p_sen_pic","p_build":"read/p_build","p_read_again":"read/p_read_again","p_look_again":"read/p_look_again","p_topic":"read/p_topic","p_map":"read/p_map","p_mode":"read/p_mode","p_bub":"read/p_bub","p_mem":"read/p_mem","p_mem_ok":"read/p_mem_ok","p_gender":"read/p_gender","p_shop":"read/p_shop","p_buy":"read/p_buy","p_need":"read/p_need"},"words":{"ตา":{"st":"eye","parts":[["ต","c"],["า","v"]]},"กา":{"st":"crow","parts":[["ก","c"],["า","v"]]},"ขา":{"st":"leg","parts":[["ข","c"],["า","v"]]},"นา":{"st":"ricefield","parts":[["น","c"],["า","v"]]},"ยา":{"st":"medicine","parts":[["ย","c"],["า","v"]]},"ชา":{"st":"tea","parts":[["ช","c"],["า","v"]]},"ปู":{"st":"crab","parts":[["ป","c"],["ู","v"]]},"งู":{"st":"snake","parts":[["ง","c"],["ู","v"]]},"หู":{"st":"ear","parts":[["ห","c"],["ู","v"]]},"ผี":{"st":"ghost","parts":[["ผ","c"],["ี","v"]]},"ปี":{"st":"calendar","parts":[["ป","c"],["ี","v"]]},"สี":{"st":"crayons","parts":[["ส","c"],["ี","v"]]},"มือ":{"st":"hand","parts":[["ม","c"],["ื","v"],["อ","v"]]},"เสือ":{"st":"tiger","parts":[["เ","v"],["ส","c"],["ื","v"],["อ","v"]]},"เรือ":{"st":"boat","parts":[["เ","v"],["ร","c"],["ื","v"],["อ","v"]]},"โบ":{"st":"bow","parts":[["โ","v"],["บ","c"]]},"แพ":{"st":"raft","parts":[["แ","v"],["พ","c"]]},"ลา":{"st":"donkey","parts":[["ล","c"],["า","v"]]},"เตา":{"st":"stove","parts":[["เ","v"],["ต","c"],["า","v"]]},"เสา":{"st":"pole","parts":[["เ","v"],["ส","c"],["า","v"]]},"เขา":{"st":"mountain","parts":[["เ","v"],["ข","c"],["า","v"]]},"ไฟ":{"st":"fire","parts":[["ไ","v"],["ฟ","c"]]},"ใบ":{"st":"leaf","parts":[["ใ","v"],["บ","c"]]},"ดำ":{"st":"black","parts":[["ด","c"],["ำ","v"]]},"วัว":{"st":"cow","parts":[["ว","c"],["ั","v"],["ว","v"]]},"หัว":{"st":"head","parts":[["ห","c"],["ั","v"],["ว","v"]]},"บัว":{"st":"lotus","parts":[["บ","c"],["ั","v"],["ว","v"]]},"แพะ":{"st":"goat","parts":[["แ","v"],["พ","c"],["ะ","v"]]},"แกะ":{"st":"sheep","parts":[["แ","v"],["ก","c"],["ะ","v"]]},"เกาะ":{"st":"island","parts":[["เ","v"],["ก","c"],["า","v"],["ะ","v"]]},"เงาะ":{"st":"rambutan","parts":[["เ","v"],["ง","c"],["า","v"],["ะ","v"]]},"เท":{"st":"pour","parts":[["เ","v"],["ท","c"]]},"ไก่":{"st":"chicken","parts":[["ไ","v"],["ก","c"],["่","t"]]},"ไข่":{"st":"egg","parts":[["ไ","v"],["ข","c"],["่","t"]]},"แม่":{"st":"mother","parts":[["แ","v"],["ม","c"],["่","t"]]},"พ่อ":{"st":"father","parts":[["พ","c"],["่","t"],["อ","v"]]},"ม้า":{"st":"horse","parts":[["ม","c"],["้","t"],["า","v"]]},"ป่า":{"st":"forest","parts":[["ป","c"],["่","t"],["า","v"]]},"ป้า":{"st":"aunt","parts":[["ป","c"],["้","t"],["า","v"]]},"น้า":{"st":"uncle","parts":[["น","c"],["้","t"],["า","v"]]},"เสื่อ":{"st":"mat","parts":[["เ","v"],["ส","c"],["ื","v"],["่","t"],["อ","v"]]},"เสื้อ":{"st":"shirt","parts":[["เ","v"],["ส","c"],["ื","v"],["้","t"],["อ","v"]]},"ผ้า":{"st":"cloth","parts":[["ผ","c"],["้","t"],["า","v"]]},"ห้า":{"st":"five","parts":[["ห","c"],["้","t"],["า","v"]]},"เก้า":{"st":"nine","parts":[["เ","v"],["ก","c"],["้","t"],["า","v"]]},"เต่า":{"st":"turtle","parts":[["เ","v"],["ต","c"],["่","t"],["า","v"]]},"ข้าว":{"st":"rice","parts":[["ข","c"],["้","t"],["า","v"],["ว","f"]]},"น้ำ":{"st":"water","parts":[["น","c"],["้","t"],["ำ","v"]]},"หมู":{"st":"pig","parts":[["ห","c"],["ม","c"],["ู","v"]]},"หมา":{"st":"dog","parts":[["ห","c"],["ม","c"],["า","v"]]},"ข่า":{"st":"galangal","parts":[["ข","c"],["่","t"],["า","v"]]},"ค่า":{"st":"coins","parts":[["ค","c"],["่","t"],["า","v"]]},"เก่า":{"st":"old","parts":[["เ","v"],["ก","c"],["่","t"],["า","v"]]},"ขี่":{"st":"ride","parts":[["ข","c"],["ี","v"],["่","t"]]},"กางเกง":{"st":"pants","parts":[["ก","c"],["า","v"],["ง","f"],["เ","x"],["ก","f"],["ง","f"]]},"ลิง":{"st":"monkey","parts":[["ล","c"],["ิ","v"],["ง","f"]]},"ยุง":{"st":"mosquito","parts":[["ย","c"],["ุ","v"],["ง","f"]]},"ถุง":{"st":"sack","parts":[["ถ","c"],["ุ","v"],["ง","f"]]},"ลุง":{"st":"olduncle","parts":[["ล","c"],["ุ","v"],["ง","f"]]},"ทาง":{"st":"road","parts":[["ท","c"],["า","v"],["ง","f"]]},"หาง":{"st":"tail","parts":[["ห","c"],["า","v"],["ง","f"]]},"ยาง":{"st":"tire","parts":[["ย","c"],["า","v"],["ง","f"]]},"จาน":{"st":"plate","parts":[["จ","c"],["า","v"],["น","f"]]},"กิน":{"st":"eat","parts":[["ก","c"],["ิ","v"],["น","f"]]},"ดิน":{"st":"soil","parts":[["ด","c"],["ิ","v"],["น","f"]]},"หิน":{"st":"rock","parts":[["ห","c"],["ิ","v"],["น","f"]]},"บิน":{"st":"fly","parts":[["บ","c"],["ิ","v"],["น","f"]]},"ยืน":{"st":"stand","parts":[["ย","c"],["ื","v"],["น","f"]]},"นอน":{"st":"sleep","parts":[["น","c"],["อ","v"],["น","f"]]},"พาน":{"st":"tray","parts":[["พ","c"],["า","v"],["น","f"]]},"ดม":{"st":"smell","parts":[["ด","c"],["ม","f"]]},"ลม":{"st":"wind","parts":[["ล","c"],["ม","f"]]},"นม":{"st":"milk","parts":[["น","c"],["ม","f"]]},"ตาม":{"st":"follow","parts":[["ต","c"],["า","v"],["ม","f"]]},"ยาย":{"st":"grandma","parts":[["ย","c"],["า","v"],["ย","f"]]},"สาย":{"st":"string","parts":[["ส","c"],["า","v"],["ย","f"]]},"ลอย":{"st":"float","parts":[["ล","c"],["อ","v"],["ย","f"]]},"ควาย":{"st":"buffalo","parts":[["ค","c"],["ว","c"],["า","v"],["ย","f"]]},"ดาว":{"st":"star","parts":[["ด","c"],["า","v"],["ว","f"]]},"ขาว":{"st":"white","parts":[["ข","c"],["า","v"],["ว","f"]]},"ยาว":{"st":"long","parts":[["ย","c"],["า","v"],["ว","f"]]},"แมว":{"st":"cat","parts":[["แ","v"],["ม","c"],["ว","f"]]},"แถว":{"st":"queue","parts":[["แ","v"],["ถ","c"],["ว","f"]]},"หิว":{"st":"hungry","parts":[["ห","c"],["ิ","v"],["ว","f"]]},"เอว":{"st":"waist","parts":[["เ","v"],["อ","c"],["ว","f"]]},"ปาก":{"st":"mouth","parts":[["ป","c"],["า","v"],["ก","f"]]},"มาก":{"st":"many","parts":[["ม","c"],["า","v"],["ก","f"]]},"ลูก":{"st":"ball","parts":[["ล","c"],["ู","v"],["ก","f"]]},"ผูก":{"st":"tie","parts":[["ผ","c"],["ู","v"],["ก","f"]]},"นก":{"st":"bird","parts":[["น","c"],["ก","f"]]},"กบ":{"st":"frog","parts":[["ก","c"],["บ","f"]]},"มีด":{"st":"knife","parts":[["ม","c"],["ี","v"],["ด","f"]]},"พูด":{"st":"talk","parts":[["พ","c"],["ู","v"],["ด","f"]]},"ปิด":{"st":"close","parts":[["ป","c"],["ิ","v"],["ด","f"]]},"แปด":{"st":"eight","parts":[["แ","v"],["ป","c"],["ด","f"]]},"ดาบ":{"st":"sword","parts":[["ด","c"],["า","v"],["บ","f"]]},"อาบ":{"st":"bath","parts":[["อ","c"],["า","v"],["บ","f"]]},"ชอบ":{"st":"like","parts":[["ช","c"],["อ","v"],["บ","f"]]},"ตอบ":{"st":"answer","parts":[["ต","c"],["อ","v"],["บ","f"]]},"รูป":{"st":"picture","parts":[["ร","c"],["ู","v"],["ป","f"]]},"ปลา":{"st":"fish","parts":[["ป","c"],["ล","c"],["า","v"]]},"เป็ด":{"st":"duck","parts":[["เ","v"],["ป","c"],["็","v"],["ด","f"]]},"ช้าง":{"st":"elephant","parts":[["ช","c"],["้","t"],["า","v"],["ง","f"]]},"ผึ้ง":{"st":"bee","parts":[["ผ","c"],["ึ","v"],["้","t"],["ง","f"]]},"มด":{"st":"ant","parts":[["ม","c"],["ด","f"]]},"หนู":{"st":"mouse","parts":[["ห","c"],["น","c"],["ู","v"]]},"พี่":{"st":"sibling","parts":[["พ","c"],["ี","v"],["่","t"]]},"น้อง":{"st":"baby","parts":[["น","c"],["้","t"],["อ","v"],["ง","f"]]},"ครู":{"st":"teacher","parts":[["ค","c"],["ร","c"],["ู","v"]]},"เพื่อน":{"st":"friends","parts":[["เ","v"],["พ","c"],["ื","v"],["่","t"],["อ","v"],["น","f"]]},"เด็ก":{"st":"child","parts":[["เ","v"],["ด","c"],["็","v"],["ก","f"]]},"ปู่":{"st":"grandpa","parts":[["ป","c"],["ู","v"],["่","t"]]},"ฟัน":{"st":"tooth","parts":[["ฟ","c"],["ั","v"],["น","f"]]},"ผม":{"st":"hair","parts":[["ผ","c"],["ม","f"]]},"แขน":{"st":"arm","parts":[["แ","v"],["ข","c"],["น","f"]]},"เท้า":{"st":"foot","parts":[["เ","v"],["ท","c"],["้","t"],["า","v"]]},"ผัก":{"st":"vegetable","parts":[["ผ","c"],["ั","v"],["ก","f"]]},"กล้วย":{"st":"banana","parts":[["ก","c"],["ล","c"],["้","t"],["ว","f"],["ย","f"]]},"ส้ม":{"st":"orange","parts":[["ส","c"],["้","t"],["ม","f"]]},"แตงโม":{"st":"watermelon","parts":[["แ","v"],["ต","c"],["ง","f"],["โ","x"],["ม","f"]]},"มะม่วง":{"st":"mango","parts":[["ม","c"],["ะ","v"],["ม","f"],["่","t"],["ว","f"],["ง","f"]]},"โต๊ะ":{"st":"desk","parts":[["โ","v"],["ต","c"],["๊","t"],["ะ","v"]]},"เก้าอี้":{"st":"chair","parts":[["เ","v"],["ก","c"],["้","t"],["า","v"],["อ","f"],["ี","v"],["้","t"]]},"ดินสอ":{"st":"pencil","parts":[["ด","c"],["ิ","v"],["น","f"],["ส","f"],["อ","f"]]},"หนังสือ":{"st":"book","parts":[["ห","c"],["น","c"],["ั","v"],["ง","f"],["ส","f"],["ื","v"],["อ","f"]]},"กระเป๋า":{"st":"schoolbag","parts":[["ก","c"],["ร","c"],["ะ","v"],["เ","x"],["ป","f"],["๋","t"],["า","v"]]},"ธง":{"st":"flag","parts":[["ธ","c"],["ง","f"]]},"ประตู":{"st":"door","parts":[["ป","c"],["ร","c"],["ะ","v"],["ต","f"],["ู","v"]]},"บ้าน":{"st":"house","parts":[["บ","c"],["้","t"],["า","v"],["น","f"]]},"โรงเรียน":{"st":"school","parts":[["โ","v"],["ร","c"],["ง","f"],["เ","x"],["ร","f"],["ี","v"],["ย","f"],["น","f"]]},"วัด":{"st":"temple","parts":[["ว","c"],["ั","v"],["ด","f"]]},"สวน":{"st":"garden","parts":[["ส","c"],["ว","f"],["น","f"]]},"ฟ้า":{"st":"sky","parts":[["ฟ","c"],["้","t"],["า","v"]]},"ฝน":{"st":"rain","parts":[["ฝ","c"],["น","f"]]},"ต้นไม้":{"st":"tree","parts":[["ต","c"],["้","t"],["น","f"],["ไ","x"],["ม","f"],["้","t"]]},"ดอกไม้":{"st":"flower","parts":[["ด","c"],["อ","v"],["ก","f"],["ไ","x"],["ม","f"],["้","t"]]},"ทะเล":{"st":"sea","parts":[["ท","c"],["ะ","v"],["เ","x"],["ล","f"]]},"ภูเขา":{"st":"mountain","parts":[["ภ","c"],["ู","v"],["เ","x"],["ข","f"],["า","v"]]},"วิ่ง":{"st":"run","parts":[["ว","c"],["ิ","v"],["่","t"],["ง","f"]]},"เดิน":{"st":"walk","parts":[["เ","v"],["ด","c"],["ิ","v"],["น","f"]]},"อ่าน":{"st":"read","parts":[["อ","c"],["่","t"],["า","v"],["น","f"]]},"เขียน":{"st":"write","parts":[["เ","v"],["ข","c"],["ี","v"],["ย","v"],["น","f"]]},"เล่น":{"st":"play","parts":[["เ","v"],["ล","c"],["่","t"],["น","f"]]},"ร้องเพลง":{"st":"sing","parts":[["ร","c"],["้","t"],["อ","v"],["ง","f"],["เ","x"],["พ","f"],["ล","f"],["ง","f"]]},"นั่ง":{"st":"sit","parts":[["น","c"],["ั","v"],["่","t"],["ง","f"]]},"ดื่ม":{"st":"drink","parts":[["ด","c"],["ื","v"],["่","t"],["ม","f"]]},"หมอ":{"st":"doctor","parts":[["ห","c"],["ม","c"],["อ","v"]]},"รถ":{"st":"car","parts":[["ร","c"],["ถ","f"]]},"ช้อน":{"st":"spoon","parts":[["ช","c"],["้","t"],["อ","v"],["น","f"]]},"ถ้วย":{"st":"cup","parts":[["ถ","c"],["้","t"],["ว","f"],["ย","f"]]},"ตำรวจ":{"st":"police","parts":[["ต","c"],["ำ","v"],["ร","f"],["ว","f"],["จ","f"]]},"ชาม":{"st":"bowl","parts":[["ช","c"],["า","v"],["ม","f"]]},"กระต่าย":{"st":"rabbit","parts":[["ก","c"],["ร","c"],["ะ","v"],["ต","f"],["่","t"],["า","v"],["ย","f"]]},"พระ":{"st":"monk","parts":[["พ","c"],["ร","c"],["ะ","v"]]},"หม้อ":{"st":"pot","parts":[["ห","c"],["ม","c"],["้","t"],["อ","v"]]},"หมอน":{"st":"pillow","parts":[["ห","c"],["ม","c"],["อ","v"],["น","f"]]},"ผ้าห่ม":{"st":"blanket","parts":[["ผ","c"],["้","t"],["า","v"],["ห","f"],["่","t"],["ม","f"]]},"มะพร้าว":{"st":"coconut","parts":[["ม","c"],["ะ","v"],["พ","f"],["ร","f"],["้","t"],["า","v"],["ว","f"]]},"มะละกอ":{"st":"papaya","parts":[["ม","c"],["ะ","v"],["ล","f"],["ะ","v"],["ก","f"],["อ","f"]]},"ตู้":{"st":"cabinet","parts":[["ต","c"],["ู","v"],["้","t"]]},"แปรง":{"st":"toothbrush","parts":[["แ","v"],["ป","c"],["ร","c"],["ง","f"]]},"ชมพู่":{"st":"roseapple","parts":[["ช","c"],["ม","f"],["พ","f"],["ู","v"],["่","t"]]},"นักเรียน":{"st":"student","parts":[["น","c"],["ั","v"],["ก","f"],["เ","x"],["ร","f"],["ี","v"],["ย","f"],["น","f"]]},"ของเล่น":{"st":"toys","parts":[["ข","c"],["อ","v"],["ง","f"],["เ","x"],["ล","f"],["่","t"],["น","f"]]},"ลำไย":{"st":"longan","parts":[["ล","c"],["ำ","v"],["ไ","x"],["ย","f"]]},"ส้มโอ":{"st":"pomelo","parts":[["ส","c"],["้","t"],["ม","f"],["โ","x"],["อ","f"]]},"เตียง":{"st":"bed","parts":[["เ","v"],["ต","c"],["ี","v"],["ย","v"],["ง","f"]]},"มุ้ง":{"st":"mosquitonet","parts":[["ม","c"],["ุ","v"],["้","t"],["ง","f"]]},"พริก":{"st":"chili","parts":[["พ","c"],["ร","c"],["ิ","v"],["ก","f"]]},"มะเขือ":{"st":"eggplant","parts":[["ม","c"],["ะ","v"],["เ","x"],["ข","f"],["ื","v"],["อ","f"]]},"ตู้เย็น":{"st":"fridge","parts":[["ต","c"],["ู","v"],["้","t"],["เ","x"],["ย","f"],["็","v"],["น","f"]]},"กุหลาบ":{"st":"rose","parts":[["ก","c"],["ุ","v"],["ห","f"],["ล","f"],["า","v"],["บ","f"]]},"หญ้า":{"st":"grass","parts":[["ห","c"],["ญ","f"],["้","t"],["า","v"]]},"รถไฟ":{"st":"train","parts":[["ร","c"],["ถ","f"],["ไ","x"],["ฟ","f"]]},"ครัว":{"st":"kitchen","parts":[["ค","c"],["ร","c"],["ั","v"],["ว","v"]]},"นกแก้ว":{"st":"parrot","parts":[["น","c"],["ก","f"],["แ","x"],["ก","f"],["้","t"],["ว","f"]]},"หมี":{"st":"bear","parts":[["ห","c"],["ม","c"],["ี","v"]]},"ร่ม":{"st":"umbrella","parts":[["ร","c"],["่","t"],["ม","f"]]},"คิ้ว":{"st":"eyebrow","parts":[["ค","c"],["ิ","v"],["้","t"],["ว","f"]]},"สิงโต":{"st":"lion","parts":[["ส","c"],["ิ","v"],["ง","f"],["โ","x"],["ต","f"]]},"กวาง":{"st":"deer","parts":[["ก","c"],["ว","c"],["า","v"],["ง","f"]]},"มะขาม":{"st":"tamarind","parts":[["ม","c"],["ะ","v"],["ข","f"],["า","v"],["ม","f"]]},"ชาวนา":{"st":"farmer","parts":[["ช","c"],["า","v"],["ว","f"],["น","f"],["า","v"]]},"หมวก":{"st":"hat","parts":[["ห","c"],["ม","c"],["ว","f"],["ก","f"]]},"นิ้ว":{"st":"finger","parts":[["น","c"],["ิ","v"],["้","t"],["ว","f"]]},"ผักชี":{"st":"coriander","parts":[["ผ","c"],["ั","v"],["ก","f"],["ช","f"],["ี","v"]]},"มะลิ":{"st":"jasmine","parts":[["ม","c"],["ะ","v"],["ล","f"],["ิ","v"]]},"กุ้ง":{"st":"shrimp","parts":[["ก","c"],["ุ","v"],["้","t"],["ง","f"]]},"คอ":{"st":"neck","parts":[["ค","c"],["อ","v"]]},"หัวเข่า":{"st":"knee","parts":[["ห","c"],["ั","v"],["ว","v"],["เ","x"],["ข","f"],["่","t"],["า","v"]]},"ถั่ว":{"st":"beans","parts":[["ถ","c"],["ั","v"],["่","t"],["ว","f"]]},"ล้าง":{"st":"wash","parts":[["ล","c"],["้","t"],["า","v"],["ง","f"]]},"ซื้อ":{"st":"buy","parts":[["ซ","c"],["ื","v"],["้","t"],["อ","v"]]},"จับ":{"st":"catch","parts":[["จ","c"],["ั","v"],["บ","f"]]},"ปลูก":{"st":"plant","parts":[["ป","c"],["ล","c"],["ู","v"],["ก","f"]]},"ไหว้":{"st":"wai","parts":[["ไ","v"],["ห","c"],["ว","c"],["้","t"]]},"ร้องไห้":{"st":"cry","parts":[["ร","c"],["้","t"],["อ","v"],["ง","f"],["ไ","x"],["ห","f"],["้","t"]]},"กระโดด":{"st":"jump","parts":[["ก","c"],["ร","c"],["ะ","v"],["โ","x"],["ด","f"],["ด","f"]]},"กวาด":{"st":"sweep","parts":[["ก","c"],["ว","c"],["า","v"],["ด","f"]]},"หยิบ":{"st":"pick","parts":[["ห","c"],["ย","c"],["ิ","v"],["บ","f"]]},"ตัด":{"st":"cut","parts":[["ต","c"],["ั","v"],["ด","f"]]},"เจอ":{"st":"meet","parts":[["เ","v"],["จ","c"],["อ","v"]]},"ไข่เจียว":{"st":"omelet","parts":[["ไ","v"],["ข","c"],["่","t"],["เ","x"],["จ","f"],["ี","v"],["ย","f"],["ว","f"]]},"ก๋วยเตี๋ยว":{"st":"noodles","parts":[["ก","c"],["๋","t"],["ว","f"],["ย","f"],["เ","x"],["ต","f"],["ี","v"],["๋","t"],["ย","f"],["ว","f"]]},"ที่นอน":{"st":"mattress","parts":[["ท","c"],["ี","v"],["่","t"],["น","f"],["อ","f"],["น","f"]]},"ตะกร้า":{"st":"basket","parts":[["ต","c"],["ะ","v"],["ก","f"],["ร","f"],["้","t"],["า","v"]]},"ใหญ่":{"st":"big","parts":[["ใ","v"],["ห","c"],["ญ","f"],["่","t"]]},"เล็ก":{"st":"small","parts":[["เ","v"],["ล","c"],["็","v"],["ก","f"]]},"สูง":{"st":"tall","parts":[["ส","c"],["ู","v"],["ง","f"]]},"ร้อน":{"st":"hot","parts":[["ร","c"],["้","t"],["อ","v"],["น","f"]]},"เย็น":{"st":"cold","parts":[["เ","v"],["ย","c"],["็","v"],["น","f"]]},"แดง":{"st":"red","parts":[["แ","v"],["ด","c"],["ง","f"]]},"เขียว":{"st":"green","parts":[["เ","v"],["ข","c"],["ี","v"],["ย","v"],["ว","f"]]},"เหลือง":{"st":"yellow","parts":[["เ","v"],["ห","c"],["ล","c"],["ื","v"],["อ","v"],["ง","f"]]}},"kaka":["ตา","กา","ขา","นา","ยา","ชา","ปู","งู","หู","ผี","ปี","สี","มือ","เสือ","เรือ","โบ","แพ","ลา","เตา","เสา","เขา","ไฟ","ใบ","ดำ","วัว","หัว","บัว","แพะ","แกะ","เกาะ"],"easy":["เท","ไก่","ไข่","แม่","พ่อ","ม้า","ป่า","ป้า","น้า","ผ้า","ห้า","น้ำ","หมู","หมา","ข่า","ค่า","ขี่","ลิง","ยุง","ถุง","ลุง","ทาง","หาง","ยาง","จาน","กิน","ดิน","หิน","บิน","ยืน","นอน","พาน","ดม","ลม","นม","ตาม","ยาย","สาย","ลอย","ดาว","ขาว","ยาว","แมว","แถว","หิว","เอว","ปาก","มาก","ลูก","ผูก","นก","กบ","มีด","พูด","ปิด","แปด","ดาบ","อาบ","ชอบ","ตอบ","รูป","ปลา","มด","หนู","พี่","ครู","ปู่","ฟัน","ผม","แขน","ผัก","ส้ม","ธง","วัด","สวน","ฟ้า","ฝน","หมอ","รถ","ชาม","พระ","ตู้","หมี","ร่ม","คอ","จับ","ตัด","เจอ","สูง","แดง"],"hard":["เงาะ","เสื่อ","เสื้อ","เก้า","เต่า","ข้าว","เก่า","กางเกง","ควาย","เป็ด","ช้าง","ผึ้ง","น้อง","เพื่อน","เด็ก","เท้า","กล้วย","แตงโม","มะม่วง","โต๊ะ","เก้าอี้","ดินสอ","หนังสือ","กระเป๋า","ประตู","บ้าน","โรงเรียน","ต้นไม้","ดอกไม้","ทะเล","ภูเขา","วิ่ง","เดิน","อ่าน","เขียน","เล่น","ร้องเพลง","นั่ง","ดื่ม","ช้อน","ถ้วย","ตำรวจ","กระต่าย","หม้อ","หมอน","ผ้าห่ม","มะพร้าว","มะละกอ","แปรง","ชมพู่","นักเรียน","ของเล่น","ลำไย","ส้มโอ","เตียง","มุ้ง","พริก","มะเขือ","ตู้เย็น","กุหลาบ","หญ้า","รถไฟ","ครัว","นกแก้ว","คิ้ว","สิงโต","กวาง","มะขาม","ชาวนา","หมวก","นิ้ว","ผักชี","มะลิ","กุ้ง","หัวเข่า","ถั่ว","ล้าง","ซื้อ","ปลูก","ไหว้","ร้องไห้","กระโดด","กวาด","หยิบ","ไข่เจียว","ก๋วยเตี๋ยว","ที่นอน","ตะกร้า","ใหญ่","เล็ก","ร้อน","เย็น","เขียว","เหลือง"],"sents":{"s01":{"w":["ตา","มา"],"sc":"sc_ta-ma"},"n01":{"w":["เสือ","ดุ"],"sc":"sc_kh-n01"},"n02":{"w":["หมู","ดำ"],"sc":"sc_kh-n02"},"s11":{"w":["ตา","มา","หา"],"sc":"sc_ta-ma-ha"},"n03":{"w":["ปู","ไป","นา"],"sc":"sc_kh-n03"},"n04":{"w":["ตา","ดู","ปู"],"sc":"sc_kh-n04"},"n05":{"w":["หมา","ดู","งู"],"sc":"sc_kh-n05"},"n06":{"w":["กา","เกาะ","เสา"],"sc":"sc_kh-n06"},"n07":{"w":["แพะ","ดู","แกะ"],"sc":"sc_kh-n07"},"n08":{"w":["ป้า","มี","ไก่"],"sc":"sc_kh-n08"},"n09":{"w":["พ่อ","ขี่","ม้า"],"sc":"sc_kh-n09"},"n10":{"w":["แม่","เท","ชา"],"sc":"sc_kh-n10"},"n11":{"w":["ปู่","มี","เรือ"],"sc":"sc_kh-n11"},"n12":{"w":["แม่","ให้","ยา"],"sc":"sc_kh-n12"},"s21":{"w":["ตา","มา","หา","กา"],"sc":"sc_ta-ma-ha-ka"},"s26":{"w":["เขา","มี","หมา","ดำ"],"sc":"sc_khao-mi-ma"},"n13":{"w":["วัว","มา","หา","ตา"],"sc":"sc_kh-n13"},"n14":{"w":["ปลา","อยู่","ใต้","บัว"],"sc":"sc_kh-n14"},"s02":{"w":["กา","บิน"],"sc":"sc_ka-bin"},"s03":{"w":["ปู","เดิน"],"sc":"sc_pu-doen"},"s04":{"w":["แม่","นอน"],"sc":"sc_mae-non"},"s05":{"w":["พ่อ","อ่าน"],"sc":"sc_po-an"},"s06":{"w":["หมา","วิ่ง"],"sc":"sc_ma-wing"},"s07":{"w":["แมว","นอน"],"sc":"sc_maew-non"},"s31":{"w":["หมู","อ้วน"],"sc":"sc_mu-uan"},"s13":{"w":["ฉัน","มี","ปู"],"sc":"sc_chan-mi-pu"},"s15":{"w":["พี่","ดู","ดาว"],"sc":"sc_phi-du-dao"},"s09":{"w":["ไก่","กิน","ข้าว"],"sc":"sc_kai-kin"},"s12":{"w":["แม่","กิน","ข้าว"],"sc":"sc_mae-kin"},"s49":{"w":["แมว","กิน","ปลา"],"sc":"sc_maew-kin-pla"},"s41":{"w":["แม่","ซื้อ","ส้ม"],"sc":"sc_mae-sue-som"},"s34":{"w":["ช้าง","ตัว","ใหญ่"],"sc":"sc_chang-yai"},"s16":{"w":["น้อง","ดื่ม","นม"],"sc":"sc_nong-duem"},"s23":{"w":["พ่อ","พา","ฉัน","ไป"],"sc":"sc_po-pa-chan"},"s48":{"w":["ดาว","อยู่","บน","ฟ้า"],"sc":"sc_dao-bon-fa"},"s36":{"w":["ครู","ยืน","หน้า","ห้อง"],"sc":"sc_khru-yuen"},"s52":{"w":["ฉัน","มี","เพื่อน","ดี"],"sc":"sc_chan-mi-phuean"},"s53":{"w":["พี่","สูง","กว่า","น้อง"],"sc":"sc_phi-sung"},"s54":{"w":["ไก่","ขัน","ตอน","เช้า"],"sc":"sc_kai-khan"},"s08":{"w":["ฝน","ตก"],"sc":"sc_fon-tok"},"s33":{"w":["เป็ด","ว่ายน้ำ"],"sc":"sc_ped-wai"},"s20":{"w":["เรา","รัก","แม่"],"sc":"sc_rao-rak-mae"},"s57":{"w":["เรา","รัก","ครู"],"sc":"sc_rao-rak-khru"},"s51":{"w":["หนู","ตัว","เล็ก"],"sc":"sc_nu-lek"},"s14":{"w":["เธอ","ชอบ","นม"],"sc":"sc_thoe-chob-nom"},"s17":{"w":["ปู่","ปลูก","ผัก"],"sc":"sc_pu-pluk"},"s44":{"w":["น้อง","อาบ","น้ำ"],"sc":"sc_nong-ab-nam"},"s42":{"w":["พ่อ","ขับ","รถ"],"sc":"sc_po-khap-rot"},"s47":{"w":["เธอ","ชอบ","สี","แดง"],"sc":"sc_thoe-si-daeng"},"s30":{"w":["ฉัน","ชอบ","ดู","ดาว"],"sc":"sc_chan-du-dao"},"s25":{"w":["ฉัน","เห็น","นก","บิน"],"sc":"sc_chan-hen-nok"},"s28":{"w":["น้อง","เล่น","กับ","แมว"],"sc":"sc_nong-len-maew"},"s55":{"w":["ฝน","ตก","ฉัน","กาง","ร่ม"],"sc":"sc_fon-tok-rom"},"s58":{"w":["ฉัน","ชอบ","กิน","กล้วย"],"sc":"sc_chan-kin-kluai"},"L01":{"w":["พ่อ","ขับ","รถ","พา","ฉัน","ไป","โรงเรียน"],"sc":"sc_kh-L01"},"L02":{"w":["แม่","ไป","ตลาด","ซื้อ","ส้ม","กับ","กล้วย"],"sc":"sc_kh-L02"},"L03":{"w":["ยาย","นั่ง","อ่าน","หนังสือ","บน","เก้าอี้"],"sc":"sc_kh-L03"},"L04":{"w":["น้อง","เล่น","ลูกบอล","กับ","หมา","ใน","สวน"],"sc":"sc_kh-L04"},"L05":{"w":["ปู่","กับ","ยาย","ปลูก","ผัก","ใน","สวน"],"sc":"sc_kh-L05"},"L06":{"w":["นก","สี","เหลือง","บิน","ไป","เกาะ","ต้นไม้"],"sc":"sc_kh-L06"},"L07":{"w":["ลิง","ตัว","เล็ก","ปีน","ต้นไม้","ไป","กิน","กล้วย"],"sc":"sc_kh-L07"},"L08":{"w":["น้อง","อาบ","น้ำ","ใน","อ่าง","กับ","เป็ด"],"sc":"sc_kh-L08"},"L09":{"w":["ฝน","ตก","ฉัน","กาง","ร่ม","สี","แดง"],"sc":"sc_kh-L09"},"L10":{"w":["ครู","ยืน","อ่าน","หนังสือ","หน้า","ห้อง"],"sc":"sc_kh-L10"},"L11":{"w":["แมว","สี","ขาว","นอน","บน","ที่นอน"],"sc":"sc_kh-L11"},"L12":{"w":["ช้าง","ตัว","ใหญ่","เดิน","ไป","ดื่ม","น้ำ"],"sc":"sc_kh-L12"},"L13":{"w":["เรา","กิน","ข้าว","กับ","ไข่เจียว","ตอน","เช้า"],"sc":"sc_kh-L13"},"L14":{"w":["พี่","หยิบ","ดินสอ","มา","เขียน","หนังสือ"],"sc":"sc_kh-L14"},"L15":{"w":["ตำรวจ","ยืน","อยู่","บน","ถนน","หน้า","โรงเรียน"],"sc":"sc_kh-L15"},"L16":{"w":["แม่","พา","น้อง","ไป","หา","หมอ"],"sc":"sc_kh-L16"},"L17":{"w":["ผึ้ง","บิน","ไป","หา","ดอกไม้","ใน","สวน"],"sc":"sc_kh-L17"},"L18":{"w":["เด็ก","นักเรียน","ไหว้","ครู","ตอน","เช้า"],"sc":"sc_kh-L18"},"t1_1":{"w":["ตา","ไป","นา"],"sc":"st_t1_1","au":"st_t1_1"},"t1_2":{"w":["ตา","ดู","ปู"],"sc":"st_t1_2","au":"st_t1_2"},"t1_3":{"w":["ปู","ดู","ตา"],"sc":"st_t1_3","au":"st_t1_3"},"t1_4":{"w":["ตา","พา","ปู","มา"],"sc":"st_t1_4","au":"st_t1_4"},"t2_1":{"w":["เขา","มี","หมา","ดำ"],"sc":"st_t2_1","au":"st_t2_1"},"t2_2":{"w":["หมา","ดำ","ไป","นา"],"sc":"st_t2_2","au":"st_t2_2"},"t2_3":{"w":["หมา","ดู","งู"],"sc":"st_t2_3","au":"st_t2_3"},"t2_4":{"w":["หมา","ดำ","มา","หา","ตา"],"sc":"st_t2_4","au":"st_t2_4"},"t3_1":{"w":["แม่","เท","ชา"],"sc":"st_t3_1","au":"st_t3_1"},"t3_2":{"w":["ป้า","มา","หา","แม่"],"sc":"st_t3_2","au":"st_t3_2"},"t3_3":{"w":["แม่","ให้","ชา","ป้า"],"sc":"st_t3_3","au":"st_t3_3"},"t3_4":{"w":["ป้า","ให้","ไก่","แม่"],"sc":"st_t3_4","au":"st_t3_4"},"t4_1":{"w":["แมว","นอน"],"sc":"st_t4_1","au":"st_t4_1"},"t4_2":{"w":["แมว","ตื่น","นอน"],"sc":"st_t4_2","au":"st_t4_2"},"t4_3":{"w":["แมว","เห็น","ปลา"],"sc":"st_t4_3","au":"st_t4_3"},"t4_4":{"w":["แมว","กิน","ปลา"],"sc":"st_t4_4","au":"st_t4_4"},"t5_1":{"w":["ฝน","ตก"],"sc":"st_t5_1","au":"st_t5_1"},"t5_2":{"w":["ฉัน","กาง","ร่ม"],"sc":"st_t5_2","au":"st_t5_2"},"t5_3":{"w":["ฉัน","เดิน","ไป","โรงเรียน"],"sc":"st_t5_3","au":"st_t5_3"},"t5_4":{"w":["ฉัน","เห็น","ครู"],"sc":"st_t5_4","au":"st_t5_4"},"t6_1":{"w":["ไก่","ขัน","ตอน","เช้า"],"sc":"st_t6_1","au":"st_t6_1"},"t6_2":{"w":["แม่","หุง","ข้าว"],"sc":"st_t6_2","au":"st_t6_2"},"t6_3":{"w":["ไก่","กิน","ข้าว"],"sc":"st_t6_3","au":"st_t6_3"},"t6_4":{"w":["เรา","กิน","ข้าว","ด้วยกัน"],"sc":"st_t6_4","au":"st_t6_4"},"t7_1":{"w":["ตอน","เช้า","แม่","พา","ฉัน","ไป","ตลาด"],"sc":"st_t7_1","au":"st_t7_1"},"t7_2":{"w":["แม่","ซื้อ","ปลา","กับ","ผัก"],"sc":"st_t7_2","au":"st_t7_2"},"t7_3":{"w":["ฉัน","หยิบ","ส้ม","มา","ให้","แม่"],"sc":"st_t7_3","au":"st_t7_3"},"t7_4":{"w":["เรา","กิน","ข้าว","กับ","ปลา","ด้วยกัน"],"sc":"st_t7_4","au":"st_t7_4"},"t8_1":{"w":["ลิง","ตัว","เล็ก","หิว","มาก"],"sc":"st_t8_1","au":"st_t8_1"},"t8_2":{"w":["ลิง","เห็น","กล้วย","บน","ต้นไม้","ใหญ่"],"sc":"st_t8_2","au":"st_t8_2"},"t8_3":{"w":["ลิง","ปีน","ต้นไม้","ไป","หยิบ","กล้วย"],"sc":"st_t8_3","au":"st_t8_3"},"t8_4":{"w":["ลิง","นั่ง","กิน","กล้วย","บน","ต้นไม้"],"sc":"st_t8_4","au":"st_t8_4"},"t9_1":{"w":["ลูก","เป็ด","ตัว","เล็ก","เดิน","หา","แม่"],"sc":"st_t9_1","au":"st_t9_1"},"t9_2":{"w":["ลูก","เป็ด","เจอ","ไก่","ใน","สวน"],"sc":"st_t9_2","au":"st_t9_2"},"t9_3":{"w":["ไก่","พา","ลูก","เป็ด","ไป","หา","แม่"],"sc":"st_t9_3","au":"st_t9_3"},"t9_4":{"w":["ลูก","เป็ด","ว่ายน้ำ","กับ","แม่","เป็ด"],"sc":"st_t9_4","au":"st_t9_4"}},"s0":["s01","n01","n02","s11","n03","n04","n05","n06","n07","n08","n09","n10","n11","n12","s21","s26","n13","n14"],"sF":["s02","s03","s04","s05","s06","s07","s31","s13","s15","s09","s12","s49","s41","s34","s16","s23","s48","s36","s52","s53","s54","s08","s33","s20","s57","s51","s14","s17","s44","s42","s47","s30","s25","s28","s55","s58"],"sL":["L01","L02","L03","L04","L05","L06","L07","L08","L09","L10","L11","L12","L13","L14","L15","L16","L17","L18"],"stories":[{"id":"t1","g":2,"title":"ตา กับ ปู","pages":["ตา ไป นา","ตา ดู ปู","ปู ดู ตา","ตา พา ปู มา"]},{"id":"t2","g":2,"title":"หมา ดำ","pages":["เขา มี หมา ดำ","หมา ดำ ไป นา","หมา ดู งู","หมา ดำ มา หา ตา"]},{"id":"t3","g":2,"title":"ป้า มา หา แม่","pages":["แม่ เท ชา","ป้า มา หา แม่","แม่ ให้ ชา ป้า","ป้า ให้ ไก่ แม่"]},{"id":"t4","g":3,"title":"แมว กับ ปลา","pages":["แมว นอน","แมว ตื่น นอน","แมว เห็น ปลา","แมว กิน ปลา"]},{"id":"t5","g":3,"title":"ฝน ตก","pages":["ฝน ตก","ฉัน กาง ร่ม","ฉัน เดิน ไป โรงเรียน","ฉัน เห็น ครู"]},{"id":"t6","g":3,"title":"ตอน เช้า","pages":["ไก่ ขัน ตอน เช้า","แม่ หุง ข้าว","ไก่ กิน ข้าว","เรา กิน ข้าว ด้วยกัน"]},{"id":"t7","g":3,"title":"ไป ตลาด กับ แม่","pages":["ตอน เช้า แม่ พา ฉัน ไป ตลาด","แม่ ซื้อ ปลา กับ ผัก","ฉัน หยิบ ส้ม มา ให้ แม่","เรา กิน ข้าว กับ ปลา ด้วยกัน"],"long":1},{"id":"t8","g":3,"title":"ลิง หิว","pages":["ลิง ตัว เล็ก หิว มาก","ลิง เห็น กล้วย บน ต้นไม้ ใหญ่","ลิง ปีน ต้นไม้ ไป หยิบ กล้วย","ลิง นั่ง กิน กล้วย บน ต้นไม้"],"long":1},{"id":"t9","g":3,"title":"ลูก เป็ด หา แม่","pages":["ลูก เป็ด ตัว เล็ก เดิน หา แม่","ลูก เป็ด เจอ ไก่ ใน สวน","ไก่ พา ลูก เป็ด ไป หา แม่","ลูก เป็ด ว่ายน้ำ กับ แม่ เป็ด"],"long":1}]}};
+const KH_DATA = {"num":{"say":{"hello":"hello","map":"map","cats":"cats","locked":"locked","learn":"learn","next":"tapnext","speak":"speak","mic":"mic","yours":"yours","spoke":"spoke","trace":"trace","tracemore":"tracemore","wrong":["wrong1","wrong2","wrong3"],"again":"again","praise":["pr1","pr2","pr3","pr4","pr5","pr6","pr7","pr8"],"win":"win1","win3":"win3","n_learn":"n_learn","n_count":"n_count","n_listen":"n_listen","t_intro":"t_intro","t_match":"t_match","s_hint":"s_hint","add_intro":"add_intro","sub_intro":"sub_intro","plus":"plus","minus":"minus","howadd":"howadd","howsub":"howsub","eq":"eq","n":["n0","n1","n2","n3","n4","n5","n6","n7","n8","n9","n10","n11","n12","n13","n14","n15","n16","n17","n18","n19","n20","n21","n22","n23","n24","n25","n26","n27","n28","n29","n30","n31","n32","n33","n34","n35","n36","n37","n38","n39","n40","n41","n42","n43","n44","n45","n46","n47","n48","n49","n50","n51","n52","n53","n54","n55","n56","n57","n58","n59","n60","n61","n62","n63","n64","n65","n66","n67","n68","n69","n70","n71","n72","n73","n74","n75","n76","n77","n78","n79","n80","n81","n82","n83","n84","n85","n86","n87","n88","n89","n90","n91","n92","n93","n94","n95","n96","n97","n98","n99","n100","n101","n102","n103","n104","n105","n106","n107","n108","n109","n110","n111","n112","n113","n114","n115","n116","n117","n118","n119","n120","n121","n122","n123","n124","n125","n126","n127","n128","n129","n130","n131","n132","n133","n134","n135","n136","n137","n138","n139","n140","n141","n142","n143","n144","n145","n146","n147","n148","n149","n150","n151","n152","n153","n154","n155","n156"]},"items":{"n1":{"g":"1","n":1,"obj":"apple"},"t1":{"g":"๑","n":1,"ar":"1","obj":"egg"},"n2":{"g":"2","n":2,"obj":"star"},"t2":{"g":"๒","n":2,"ar":"2","obj":"fish"},"n3":{"g":"3","n":3,"obj":"ball"},"t3":{"g":"๓","n":3,"ar":"3","obj":"orange"},"n4":{"g":"4","n":4,"obj":"flower"},"t4":{"g":"๔","n":4,"ar":"4","obj":"duck"},"n5":{"g":"5","n":5,"obj":"egg"},"t5":{"g":"๕","n":5,"ar":"5","obj":"strawberry"},"n6":{"g":"6","n":6,"obj":"fish"},"t6":{"g":"๖","n":6,"ar":"6","obj":"bee"},"n7":{"g":"7","n":7,"obj":"orange"},"t7":{"g":"๗","n":7,"ar":"7","obj":"apple"},"n8":{"g":"8","n":8,"obj":"duck"},"t8":{"g":"๘","n":8,"ar":"8","obj":"star"},"n9":{"g":"9","n":9,"obj":"strawberry"},"t9":{"g":"๙","n":9,"ar":"9","obj":"ball"},"n10":{"g":"10","n":10,"obj":"bee"},"t10":{"g":"๑๐","n":10,"ar":"10","obj":"flower"}},"objs":["apple","star","ball","flower","egg","fish","orange","duck","strawberry","bee"]},"thai":{"say":{"hello":"hello","map":"map","cats":"cats","locked":"locked","learn":"learn","next":"tapnext","speak":"speak","mic":"mic","yours":"yours","spoke":"spoke","trace":"trace","tracemore":"tracemore","wrong":["wrong1","wrong2","wrong3"],"again":"again","praise":["pr1","pr2","pr3","pr4","pr5","pr6","pr7","pr8"],"win":"win1","win3":"win3","c_listen":"c_listen","c_read":"c_read","v_listen":"v_listen","w_learn":"w_learn","w_listen":"w_listen","w_read":"w_read"},"items":{"c01":{"g":"ก","pic":"chicken","a":"cn01"},"c02":{"g":"ข","pic":"egg","a":"cn02"},"c03":{"g":"ฃ","pic":"bottle","a":"cn03"},"c04":{"g":"ค","pic":"buffalo","a":"cn04"},"c05":{"g":"ฅ","pic":"person","a":"cn05"},"c06":{"g":"ฆ","pic":"bell","a":"cn06"},"c07":{"g":"ง","pic":"snake","a":"cn07"},"c08":{"g":"จ","pic":"plate","a":"cn08"},"c09":{"g":"ฉ","pic":"cymbals","a":"cn09"},"c10":{"g":"ช","pic":"elephant","a":"cn10"},"c11":{"g":"ซ","pic":"chain","a":"cn11"},"c12":{"g":"ฌ","pic":"tree","a":"cn12"},"c13":{"g":"ญ","pic":"woman","a":"cn13"},"c14":{"g":"ฎ","pic":"chada","a":"cn14"},"c15":{"g":"ฏ","pic":"goad","a":"cn15"},"c16":{"g":"ฐ","pic":"pedestal","a":"cn16"},"c17":{"g":"ฑ","pic":"montho","a":"cn17"},"c18":{"g":"ฒ","pic":"oldman","a":"cn18"},"c19":{"g":"ณ","pic":"novice","a":"cn19"},"c20":{"g":"ด","pic":"child","a":"cn20"},"c21":{"g":"ต","pic":"turtle","a":"cn21"},"c22":{"g":"ถ","pic":"sack","a":"cn22"},"c23":{"g":"ท","pic":"soldier","a":"cn23"},"c24":{"g":"ธ","pic":"flag","a":"cn24"},"c25":{"g":"น","pic":"mouse","a":"cn25"},"c26":{"g":"บ","pic":"leaf","a":"cn26"},"c27":{"g":"ป","pic":"fish","a":"cn27"},"c28":{"g":"ผ","pic":"bee","a":"cn28"},"c29":{"g":"ฝ","pic":"lid","a":"cn29"},"c30":{"g":"พ","pic":"tray","a":"cn30"},"c31":{"g":"ฟ","pic":"tooth","a":"cn31"},"c32":{"g":"ภ","pic":"junk","a":"cn32"},"c33":{"g":"ม","pic":"horse","a":"cn33"},"c34":{"g":"ย","pic":"giant","a":"cn34"},"c35":{"g":"ร","pic":"boat","a":"cn35"},"c36":{"g":"ล","pic":"monkey","a":"cn36"},"c37":{"g":"ว","pic":"ring","a":"cn37"},"c38":{"g":"ศ","pic":"pavilion","a":"cn38"},"c39":{"g":"ษ","pic":"hermit","a":"cn39"},"c40":{"g":"ส","pic":"tiger","a":"cn40"},"c41":{"g":"ห","pic":"chest","a":"cn41"},"c42":{"g":"ฬ","pic":"kite","a":"cn42"},"c43":{"g":"อ","pic":"basin","a":"cn43"},"c44":{"g":"ฮ","pic":"owl","a":"cn44"},"v_aa":{"g":"-า","vowel":1,"a":"vn_aa","snd":"vs_aa","trace":"า"},"v_ii":{"g":"-ี","vowel":1,"a":"vn_ii","snd":"vs_ii","trace":null},"v_uu":{"g":"-ู","vowel":1,"a":"vn_uu","snd":"vs_uu","trace":null},"v_oo":{"g":"โ-","vowel":1,"a":"vn_oo","snd":"vs_oo","trace":"โ"},"v_a":{"g":"-ะ","vowel":1,"a":"vn_a","snd":"vs_a","trace":"ะ"},"v_i":{"g":"-ิ","vowel":1,"a":"vn_i","snd":"vs_i","trace":null},"v_u":{"g":"-ุ","vowel":1,"a":"vn_u","snd":"vs_u","trace":null},"v_ee":{"g":"เ-","vowel":1,"a":"vn_ee","snd":"vs_ee","trace":"เ"},"v_aae":{"g":"แ-","vowel":1,"a":"vn_aae","snd":"vs_aae","trace":"แ"},"v_ai2":{"g":"ไ-","vowel":1,"a":"vn_ai2","snd":"vs_ai2","trace":"ไ"},"v_ai1":{"g":"ใ-","vowel":1,"a":"vn_ai1","snd":"vs_ai1","trace":"ใ"},"v_ao":{"g":"เ-า","vowel":1,"a":"vn_ao","snd":"vs_ao","trace":null},"w01":{"g":"กา","pic":"crow","a":"w01","spell":"w01s"},"w02":{"g":"ตา","pic":"eye","a":"w02","spell":"w02s"},"w03":{"g":"ขา","pic":"leg","a":"w03","spell":"w03s"},"w04":{"g":"นา","pic":"ricefield","a":"w04","spell":"w04s"},"w05":{"g":"ปู","pic":"crab","a":"w05","spell":"w05s"},"w06":{"g":"งู","pic":"snake","a":"w06","spell":"w06s"},"w07":{"g":"หู","pic":"ear","a":"w07","spell":"w07s"},"w08":{"g":"ยา","pic":"medicine","a":"w08","spell":"w08s"},"w09":{"g":"มือ","pic":"hand","a":"w09","spell":"w09s"},"w10":{"g":"ผี","pic":"ghost","a":"w10","spell":"w10s"},"w11":{"g":"ชา","pic":"tea","a":"w11","spell":"w11s"},"w12":{"g":"ไฟ","pic":"fire","a":"w12","spell":"w12s"}},"objs":[]},"abc":{"say":{"hello":"hello","map":"map","cats":"cats","locked":"locked","learn":"learn","next":"tapnext","speak":"speak","mic":"mic","yours":"yours","spoke":"spoke","trace":"trace","tracemore":"tracemore","wrong":["wrong1","wrong2","wrong3"],"again":"again","praise":["pr1","pr2","pr3","pr4","pr5","pr6","pr7","pr8"],"win":"win1","win3":"win3","l_listen":"l_listen","l_read":"l_read","e_listen":"e_listen","e_read":"e_read","means":"means"},"items":{"l_a":{"g":"A","lo":"a","pic":"apple","a":"ltr_a","isfor":"for_a","word":"e_apple"},"l_b":{"g":"B","lo":"b","pic":"ball","a":"ltr_b","isfor":"for_b","word":"e_ball"},"l_c":{"g":"C","lo":"c","pic":"cat","a":"ltr_c","isfor":"for_c","word":"e_cat"},"l_d":{"g":"D","lo":"d","pic":"dog","a":"ltr_d","isfor":"for_d","word":"e_dog"},"l_e":{"g":"E","lo":"e","pic":"egg","a":"ltr_e","isfor":"for_e","word":"e_egg"},"l_f":{"g":"F","lo":"f","pic":"fish","a":"ltr_f","isfor":"for_f","word":"e_fish"},"l_g":{"g":"G","lo":"g","pic":"goat","a":"ltr_g","isfor":"for_g","word":"e_goat"},"l_h":{"g":"H","lo":"h","pic":"hat","a":"ltr_h","isfor":"for_h","word":"e_hat"},"l_i":{"g":"I","lo":"i","pic":"ice_cream","a":"ltr_i","isfor":"for_i","word":"e_ice_cream"},"l_j":{"g":"J","lo":"j","pic":"juice","a":"ltr_j","isfor":"for_j","word":"e_juice"},"l_k":{"g":"K","lo":"k","pic":"kite","a":"ltr_k","isfor":"for_k","word":"e_kite"},"l_l":{"g":"L","lo":"l","pic":"lion","a":"ltr_l","isfor":"for_l","word":"e_lion"},"l_m":{"g":"M","lo":"m","pic":"monkey","a":"ltr_m","isfor":"for_m","word":"e_monkey"},"l_n":{"g":"N","lo":"n","pic":"nose","a":"ltr_n","isfor":"for_n","word":"e_nose"},"l_o":{"g":"O","lo":"o","pic":"orange","a":"ltr_o","isfor":"for_o","word":"e_orange"},"l_p":{"g":"P","lo":"p","pic":"pig","a":"ltr_p","isfor":"for_p","word":"e_pig"},"l_q":{"g":"Q","lo":"q","pic":"queen","a":"ltr_q","isfor":"for_q","word":"e_queen"},"l_r":{"g":"R","lo":"r","pic":"rabbit","a":"ltr_r","isfor":"for_r","word":"e_rabbit"},"l_s":{"g":"S","lo":"s","pic":"sun","a":"ltr_s","isfor":"for_s","word":"e_sun"},"l_t":{"g":"T","lo":"t","pic":"tiger","a":"ltr_t","isfor":"for_t","word":"e_tiger"},"l_u":{"g":"U","lo":"u","pic":"umbrella","a":"ltr_u","isfor":"for_u","word":"e_umbrella"},"l_v":{"g":"V","lo":"v","pic":"van","a":"ltr_v","isfor":"for_v","word":"e_van"},"l_w":{"g":"W","lo":"w","pic":"water","a":"ltr_w","isfor":"for_w","word":"e_water"},"l_x":{"g":"X","lo":"x","pic":"xylophone","a":"ltr_x","isfor":"for_x","word":"e_xylophone"},"l_y":{"g":"Y","lo":"y","pic":"yoyo","a":"ltr_y","isfor":"for_y","word":"e_yo_yo"},"l_z":{"g":"Z","lo":"z","pic":"zebra","a":"ltr_z","isfor":"for_z","word":"e_zebra"},"e_cat":{"g":"cat","pic":"cat","a":"e_cat","th":"th_cat"},"e_dog":{"g":"dog","pic":"dog","a":"e_dog","th":"th_dog"},"e_bird":{"g":"bird","pic":"bird","a":"e_bird","th":"th_bird"},"e_fish":{"g":"fish","pic":"fish","a":"e_fish","th":"th_fish"},"e_apple":{"g":"apple","pic":"apple","a":"e_apple","th":"th_apple"},"e_banana":{"g":"banana","pic":"banana","a":"e_banana","th":"th_banana"},"e_egg":{"g":"egg","pic":"egg","a":"e_egg","th":"th_egg"},"e_milk":{"g":"milk","pic":"milk","a":"e_milk","th":"th_milk"},"e_eyes":{"g":"eyes","pic":"eyes","a":"e_eyes","th":"th_eyes"},"e_nose":{"g":"nose","pic":"nose","a":"e_nose","th":"th_nose"},"e_mouth":{"g":"mouth","pic":"mouth","a":"e_mouth","th":"th_mouth"},"e_hands":{"g":"hands","pic":"hands","a":"e_hands","th":"th_hands"},"e_ball":{"g":"ball","pic":"ball","a":"e_ball","th":"th_ball"},"e_car":{"g":"car","pic":"car","a":"e_car","th":"th_car"},"e_book":{"g":"book","pic":"book","a":"e_book","th":"th_book"},"e_hat":{"g":"hat","pic":"hat","a":"e_hat","th":"th_hat"},"e_red":{"g":"red","pic":"red","a":"e_red","th":"th_red"},"e_blue":{"g":"blue","pic":"color_blue","a":"e_blue","th":"th_blue"},"e_yellow":{"g":"yellow","pic":"yellow","a":"e_yellow","th":"th_yellow"},"e_green":{"g":"green","pic":"green","a":"e_green","th":"th_green"}},"objs":[]},"read":{"say":{"hello":"hello","map":"map","cats":"cats","locked":"locked","learn":"learn","next":"tapnext","speak":"speak","mic":"mic","yours":"yours","spoke":"spoke","trace":"trace","tracemore":"tracemore","wrong":["wrong1","wrong2","wrong3"],"again":"again","praise":["pr1","pr2","pr3","pr4","pr5","pr6","pr7","pr8"],"win":"win1","win3":"win3","c_listen":"c_listen","c_read":"c_read","v_listen":"v_listen","w_learn":"w_learn","w_listen":"w_listen","w_read":"w_read","p_w_learn":"read/p_w_learn","p_w_hear":"read/p_w_hear","p_w_w2pic":"read/p_w_w2pic","p_sen_learn":"read/p_sen_learn","p_sen_pic":"read/p_sen_pic","p_build":"read/p_build","h_1":"read/h_1","h_2":"read/h_2","h_3":"read/h_3","h_4":"read/h_4","h_5":"read/h_5","h_6":"read/h_6","h_7":"read/h_7","h_8":"read/h_8","h_9":"read/h_9","h_10":"read/h_10","m_pv_learn":"read/m_pv_learn","m_h_learn":"read/m_h_learn","m_pv_ask":"read/m_pv_ask","m_hear":"read/m_hear","m_read":"read/m_read","m_add_learn":"read/m_add_learn","m_sub_learn":"read/m_sub_learn","m_carry":"read/m_carry","m_borrow":"read/m_borrow","m_col_ask":"read/m_col_ask","m_col_hint":"read/m_col_hint","m_carry_hint":"read/m_carry_hint","m_borrow_hint":"read/m_borrow_hint","e2_learn":"read/e2_learn","e2_listen":"read/e2_listen","e2_read":"read/e2_read","e2_spell":"read/e2_spell","e2_write":"read/e2_write","e2_write_more":"read/e2_write_more","e2_sent":"read/e2_sent","e2_sen_learn":"read/e2_sen_learn","e2_sen_pic":"read/e2_sen_pic","e2_sen_read":"read/e2_sen_read","e2_not_here":"read/e2_not_here","e2_cap":"read/e2_cap","e2_good":"read/e2_good","p_broke":"read/p_broke","p_tour_island":"read/p_tour_island","p_tour_topic":"read/p_tour_topic","p_tour_stone":"read/p_tour_stone","p_tour_mode":"read/p_tour_mode","p_tour_done":"read/p_tour_done","p_read_again":"read/p_read_again","p_look_again":"read/p_look_again","p_topic":"read/p_topic","p_map":"read/p_map","p_mode":"read/p_mode","p_bub":"read/p_bub","p_mem":"read/p_mem","p_mem_ok":"read/p_mem_ok","p_gender":"read/p_gender","p_shop":"read/p_shop","p_buy":"read/p_buy","p_need":"read/p_need"},"words":{"ตา":{"st":"eye","parts":[["ต","c"],["า","v"]]},"กา":{"st":"crow","parts":[["ก","c"],["า","v"]]},"ขา":{"st":"leg","parts":[["ข","c"],["า","v"]]},"นา":{"st":"ricefield","parts":[["น","c"],["า","v"]]},"ยา":{"st":"medicine","parts":[["ย","c"],["า","v"]]},"ชา":{"st":"tea","parts":[["ช","c"],["า","v"]]},"ปู":{"st":"crab","parts":[["ป","c"],["ู","v"]]},"งู":{"st":"snake","parts":[["ง","c"],["ู","v"]]},"หู":{"st":"ear","parts":[["ห","c"],["ู","v"]]},"ผี":{"st":"ghost","parts":[["ผ","c"],["ี","v"]]},"ปี":{"st":"calendar","parts":[["ป","c"],["ี","v"]]},"สี":{"st":"crayons","parts":[["ส","c"],["ี","v"]]},"มือ":{"st":"hand","parts":[["ม","c"],["ื","v"],["อ","v"]]},"เสือ":{"st":"tiger","parts":[["เ","v"],["ส","c"],["ื","v"],["อ","v"]]},"เรือ":{"st":"boat","parts":[["เ","v"],["ร","c"],["ื","v"],["อ","v"]]},"โบ":{"st":"bow","parts":[["โ","v"],["บ","c"]]},"แพ":{"st":"raft","parts":[["แ","v"],["พ","c"]]},"ลา":{"st":"donkey","parts":[["ล","c"],["า","v"]]},"เตา":{"st":"stove","parts":[["เ","v"],["ต","c"],["า","v"]]},"เสา":{"st":"pole","parts":[["เ","v"],["ส","c"],["า","v"]]},"เขา":{"st":"mountain","parts":[["เ","v"],["ข","c"],["า","v"]]},"ไฟ":{"st":"fire","parts":[["ไ","v"],["ฟ","c"]]},"ใบ":{"st":"leaf","parts":[["ใ","v"],["บ","c"]]},"ดำ":{"st":"black","parts":[["ด","c"],["ำ","v"]]},"วัว":{"st":"cow","parts":[["ว","c"],["ั","v"],["ว","v"]]},"หัว":{"st":"head","parts":[["ห","c"],["ั","v"],["ว","v"]]},"บัว":{"st":"lotus","parts":[["บ","c"],["ั","v"],["ว","v"]]},"แพะ":{"st":"goat","parts":[["แ","v"],["พ","c"],["ะ","v"]]},"แกะ":{"st":"sheep","parts":[["แ","v"],["ก","c"],["ะ","v"]]},"เกาะ":{"st":"island","parts":[["เ","v"],["ก","c"],["า","v"],["ะ","v"]]},"เงาะ":{"st":"rambutan","parts":[["เ","v"],["ง","c"],["า","v"],["ะ","v"]]},"เท":{"st":"pour","parts":[["เ","v"],["ท","c"]]},"ไก่":{"st":"chicken","parts":[["ไ","v"],["ก","c"],["่","t"]]},"ไข่":{"st":"egg","parts":[["ไ","v"],["ข","c"],["่","t"]]},"แม่":{"st":"mother","parts":[["แ","v"],["ม","c"],["่","t"]]},"พ่อ":{"st":"father","parts":[["พ","c"],["่","t"],["อ","v"]]},"ม้า":{"st":"horse","parts":[["ม","c"],["้","t"],["า","v"]]},"ป่า":{"st":"forest","parts":[["ป","c"],["่","t"],["า","v"]]},"ป้า":{"st":"aunt","parts":[["ป","c"],["้","t"],["า","v"]]},"น้า":{"st":"uncle","parts":[["น","c"],["้","t"],["า","v"]]},"เสื่อ":{"st":"mat","parts":[["เ","v"],["ส","c"],["ื","v"],["่","t"],["อ","v"]]},"เสื้อ":{"st":"shirt","parts":[["เ","v"],["ส","c"],["ื","v"],["้","t"],["อ","v"]]},"ผ้า":{"st":"cloth","parts":[["ผ","c"],["้","t"],["า","v"]]},"ห้า":{"st":"five","parts":[["ห","c"],["้","t"],["า","v"]]},"เก้า":{"st":"nine","parts":[["เ","v"],["ก","c"],["้","t"],["า","v"]]},"เต่า":{"st":"turtle","parts":[["เ","v"],["ต","c"],["่","t"],["า","v"]]},"ข้าว":{"st":"rice","parts":[["ข","c"],["้","t"],["า","v"],["ว","f"]]},"น้ำ":{"st":"water","parts":[["น","c"],["้","t"],["ำ","v"]]},"หมู":{"st":"pig","parts":[["ห","c"],["ม","c"],["ู","v"]]},"หมา":{"st":"dog","parts":[["ห","c"],["ม","c"],["า","v"]]},"ข่า":{"st":"galangal","parts":[["ข","c"],["่","t"],["า","v"]]},"ค่า":{"st":"coins","parts":[["ค","c"],["่","t"],["า","v"]]},"เก่า":{"st":"old","parts":[["เ","v"],["ก","c"],["่","t"],["า","v"]]},"ขี่":{"st":"ride","parts":[["ข","c"],["ี","v"],["่","t"]]},"กางเกง":{"st":"pants","parts":[["ก","c"],["า","v"],["ง","f"],["เ","x"],["ก","f"],["ง","f"]]},"ลิง":{"st":"monkey","parts":[["ล","c"],["ิ","v"],["ง","f"]]},"ยุง":{"st":"mosquito","parts":[["ย","c"],["ุ","v"],["ง","f"]]},"ถุง":{"st":"sack","parts":[["ถ","c"],["ุ","v"],["ง","f"]]},"ลุง":{"st":"olduncle","parts":[["ล","c"],["ุ","v"],["ง","f"]]},"ทาง":{"st":"road","parts":[["ท","c"],["า","v"],["ง","f"]]},"หาง":{"st":"tail","parts":[["ห","c"],["า","v"],["ง","f"]]},"ยาง":{"st":"tire","parts":[["ย","c"],["า","v"],["ง","f"]]},"จาน":{"st":"plate","parts":[["จ","c"],["า","v"],["น","f"]]},"กิน":{"st":"eat","parts":[["ก","c"],["ิ","v"],["น","f"]]},"ดิน":{"st":"soil","parts":[["ด","c"],["ิ","v"],["น","f"]]},"หิน":{"st":"rock","parts":[["ห","c"],["ิ","v"],["น","f"]]},"บิน":{"st":"fly","parts":[["บ","c"],["ิ","v"],["น","f"]]},"ยืน":{"st":"stand","parts":[["ย","c"],["ื","v"],["น","f"]]},"นอน":{"st":"sleep","parts":[["น","c"],["อ","v"],["น","f"]]},"พาน":{"st":"tray","parts":[["พ","c"],["า","v"],["น","f"]]},"ดม":{"st":"smell","parts":[["ด","c"],["ม","f"]]},"ลม":{"st":"wind","parts":[["ล","c"],["ม","f"]]},"นม":{"st":"milk","parts":[["น","c"],["ม","f"]]},"ตาม":{"st":"follow","parts":[["ต","c"],["า","v"],["ม","f"]]},"ยาย":{"st":"grandma","parts":[["ย","c"],["า","v"],["ย","f"]]},"สาย":{"st":"string","parts":[["ส","c"],["า","v"],["ย","f"]]},"ลอย":{"st":"float","parts":[["ล","c"],["อ","v"],["ย","f"]]},"ควาย":{"st":"buffalo","parts":[["ค","c"],["ว","c"],["า","v"],["ย","f"]]},"ดาว":{"st":"star","parts":[["ด","c"],["า","v"],["ว","f"]]},"ขาว":{"st":"white","parts":[["ข","c"],["า","v"],["ว","f"]]},"ยาว":{"st":"long","parts":[["ย","c"],["า","v"],["ว","f"]]},"แมว":{"st":"cat","parts":[["แ","v"],["ม","c"],["ว","f"]]},"แถว":{"st":"queue","parts":[["แ","v"],["ถ","c"],["ว","f"]]},"หิว":{"st":"hungry","parts":[["ห","c"],["ิ","v"],["ว","f"]]},"เอว":{"st":"waist","parts":[["เ","v"],["อ","c"],["ว","f"]]},"ปาก":{"st":"mouth","parts":[["ป","c"],["า","v"],["ก","f"]]},"มาก":{"st":"many","parts":[["ม","c"],["า","v"],["ก","f"]]},"ลูก":{"st":"ball","parts":[["ล","c"],["ู","v"],["ก","f"]]},"ผูก":{"st":"tie","parts":[["ผ","c"],["ู","v"],["ก","f"]]},"นก":{"st":"bird","parts":[["น","c"],["ก","f"]]},"กบ":{"st":"frog","parts":[["ก","c"],["บ","f"]]},"มีด":{"st":"knife","parts":[["ม","c"],["ี","v"],["ด","f"]]},"พูด":{"st":"talk","parts":[["พ","c"],["ู","v"],["ด","f"]]},"ปิด":{"st":"close","parts":[["ป","c"],["ิ","v"],["ด","f"]]},"แปด":{"st":"eight","parts":[["แ","v"],["ป","c"],["ด","f"]]},"ดาบ":{"st":"sword","parts":[["ด","c"],["า","v"],["บ","f"]]},"อาบ":{"st":"bath","parts":[["อ","c"],["า","v"],["บ","f"]]},"ชอบ":{"st":"like","parts":[["ช","c"],["อ","v"],["บ","f"]]},"ตอบ":{"st":"answer","parts":[["ต","c"],["อ","v"],["บ","f"]]},"รูป":{"st":"picture","parts":[["ร","c"],["ู","v"],["ป","f"]]},"ปลา":{"st":"fish","parts":[["ป","c"],["ล","c"],["า","v"]]},"เป็ด":{"st":"duck","parts":[["เ","v"],["ป","c"],["็","v"],["ด","f"]]},"ช้าง":{"st":"elephant","parts":[["ช","c"],["้","t"],["า","v"],["ง","f"]]},"ผึ้ง":{"st":"bee","parts":[["ผ","c"],["ึ","v"],["้","t"],["ง","f"]]},"มด":{"st":"ant","parts":[["ม","c"],["ด","f"]]},"หนู":{"st":"mouse","parts":[["ห","c"],["น","c"],["ู","v"]]},"พี่":{"st":"sibling","parts":[["พ","c"],["ี","v"],["่","t"]]},"น้อง":{"st":"baby","parts":[["น","c"],["้","t"],["อ","v"],["ง","f"]]},"ครู":{"st":"teacher","parts":[["ค","c"],["ร","c"],["ู","v"]]},"เพื่อน":{"st":"friends","parts":[["เ","v"],["พ","c"],["ื","v"],["่","t"],["อ","v"],["น","f"]]},"เด็ก":{"st":"child","parts":[["เ","v"],["ด","c"],["็","v"],["ก","f"]]},"ปู่":{"st":"grandpa","parts":[["ป","c"],["ู","v"],["่","t"]]},"ฟัน":{"st":"tooth","parts":[["ฟ","c"],["ั","v"],["น","f"]]},"ผม":{"st":"hair","parts":[["ผ","c"],["ม","f"]]},"แขน":{"st":"arm","parts":[["แ","v"],["ข","c"],["น","f"]]},"เท้า":{"st":"foot","parts":[["เ","v"],["ท","c"],["้","t"],["า","v"]]},"ผัก":{"st":"vegetable","parts":[["ผ","c"],["ั","v"],["ก","f"]]},"กล้วย":{"st":"banana","parts":[["ก","c"],["ล","c"],["้","t"],["ว","f"],["ย","f"]]},"ส้ม":{"st":"orange","parts":[["ส","c"],["้","t"],["ม","f"]]},"แตงโม":{"st":"watermelon","parts":[["แ","v"],["ต","c"],["ง","f"],["โ","x"],["ม","f"]]},"มะม่วง":{"st":"mango","parts":[["ม","c"],["ะ","v"],["ม","f"],["่","t"],["ว","f"],["ง","f"]]},"โต๊ะ":{"st":"desk","parts":[["โ","v"],["ต","c"],["๊","t"],["ะ","v"]]},"เก้าอี้":{"st":"chair","parts":[["เ","v"],["ก","c"],["้","t"],["า","v"],["อ","f"],["ี","v"],["้","t"]]},"ดินสอ":{"st":"pencil","parts":[["ด","c"],["ิ","v"],["น","f"],["ส","f"],["อ","f"]]},"หนังสือ":{"st":"book","parts":[["ห","c"],["น","c"],["ั","v"],["ง","f"],["ส","f"],["ื","v"],["อ","f"]]},"กระเป๋า":{"st":"schoolbag","parts":[["ก","c"],["ร","c"],["ะ","v"],["เ","x"],["ป","f"],["๋","t"],["า","v"]]},"ธง":{"st":"flag","parts":[["ธ","c"],["ง","f"]]},"ประตู":{"st":"door","parts":[["ป","c"],["ร","c"],["ะ","v"],["ต","f"],["ู","v"]]},"บ้าน":{"st":"house","parts":[["บ","c"],["้","t"],["า","v"],["น","f"]]},"โรงเรียน":{"st":"school","parts":[["โ","v"],["ร","c"],["ง","f"],["เ","x"],["ร","f"],["ี","v"],["ย","f"],["น","f"]]},"วัด":{"st":"temple","parts":[["ว","c"],["ั","v"],["ด","f"]]},"สวน":{"st":"garden","parts":[["ส","c"],["ว","f"],["น","f"]]},"ฟ้า":{"st":"sky","parts":[["ฟ","c"],["้","t"],["า","v"]]},"ฝน":{"st":"rain","parts":[["ฝ","c"],["น","f"]]},"ต้นไม้":{"st":"tree","parts":[["ต","c"],["้","t"],["น","f"],["ไ","x"],["ม","f"],["้","t"]]},"ดอกไม้":{"st":"flower","parts":[["ด","c"],["อ","v"],["ก","f"],["ไ","x"],["ม","f"],["้","t"]]},"ทะเล":{"st":"sea","parts":[["ท","c"],["ะ","v"],["เ","x"],["ล","f"]]},"ภูเขา":{"st":"mountain","parts":[["ภ","c"],["ู","v"],["เ","x"],["ข","f"],["า","v"]]},"วิ่ง":{"st":"run","parts":[["ว","c"],["ิ","v"],["่","t"],["ง","f"]]},"เดิน":{"st":"walk","parts":[["เ","v"],["ด","c"],["ิ","v"],["น","f"]]},"อ่าน":{"st":"read","parts":[["อ","c"],["่","t"],["า","v"],["น","f"]]},"เขียน":{"st":"write","parts":[["เ","v"],["ข","c"],["ี","v"],["ย","v"],["น","f"]]},"เล่น":{"st":"play","parts":[["เ","v"],["ล","c"],["่","t"],["น","f"]]},"ร้องเพลง":{"st":"sing","parts":[["ร","c"],["้","t"],["อ","v"],["ง","f"],["เ","x"],["พ","f"],["ล","f"],["ง","f"]]},"นั่ง":{"st":"sit","parts":[["น","c"],["ั","v"],["่","t"],["ง","f"]]},"ดื่ม":{"st":"drink","parts":[["ด","c"],["ื","v"],["่","t"],["ม","f"]]},"หมอ":{"st":"doctor","parts":[["ห","c"],["ม","c"],["อ","v"]]},"รถ":{"st":"car","parts":[["ร","c"],["ถ","f"]]},"ช้อน":{"st":"spoon","parts":[["ช","c"],["้","t"],["อ","v"],["น","f"]]},"ถ้วย":{"st":"cup","parts":[["ถ","c"],["้","t"],["ว","f"],["ย","f"]]},"ตำรวจ":{"st":"police","parts":[["ต","c"],["ำ","v"],["ร","f"],["ว","f"],["จ","f"]]},"ชาม":{"st":"bowl","parts":[["ช","c"],["า","v"],["ม","f"]]},"กระต่าย":{"st":"rabbit","parts":[["ก","c"],["ร","c"],["ะ","v"],["ต","f"],["่","t"],["า","v"],["ย","f"]]},"พระ":{"st":"monk","parts":[["พ","c"],["ร","c"],["ะ","v"]]},"หม้อ":{"st":"pot","parts":[["ห","c"],["ม","c"],["้","t"],["อ","v"]]},"หมอน":{"st":"pillow","parts":[["ห","c"],["ม","c"],["อ","v"],["น","f"]]},"ผ้าห่ม":{"st":"blanket","parts":[["ผ","c"],["้","t"],["า","v"],["ห","f"],["่","t"],["ม","f"]]},"มะพร้าว":{"st":"coconut","parts":[["ม","c"],["ะ","v"],["พ","f"],["ร","f"],["้","t"],["า","v"],["ว","f"]]},"มะละกอ":{"st":"papaya","parts":[["ม","c"],["ะ","v"],["ล","f"],["ะ","v"],["ก","f"],["อ","f"]]},"ตู้":{"st":"cabinet","parts":[["ต","c"],["ู","v"],["้","t"]]},"แปรง":{"st":"toothbrush","parts":[["แ","v"],["ป","c"],["ร","c"],["ง","f"]]},"ชมพู่":{"st":"roseapple","parts":[["ช","c"],["ม","f"],["พ","f"],["ู","v"],["่","t"]]},"นักเรียน":{"st":"student","parts":[["น","c"],["ั","v"],["ก","f"],["เ","x"],["ร","f"],["ี","v"],["ย","f"],["น","f"]]},"ของเล่น":{"st":"toys","parts":[["ข","c"],["อ","v"],["ง","f"],["เ","x"],["ล","f"],["่","t"],["น","f"]]},"ลำไย":{"st":"longan","parts":[["ล","c"],["ำ","v"],["ไ","x"],["ย","f"]]},"ส้มโอ":{"st":"pomelo","parts":[["ส","c"],["้","t"],["ม","f"],["โ","x"],["อ","f"]]},"เตียง":{"st":"bed","parts":[["เ","v"],["ต","c"],["ี","v"],["ย","v"],["ง","f"]]},"มุ้ง":{"st":"mosquitonet","parts":[["ม","c"],["ุ","v"],["้","t"],["ง","f"]]},"พริก":{"st":"chili","parts":[["พ","c"],["ร","c"],["ิ","v"],["ก","f"]]},"มะเขือ":{"st":"eggplant","parts":[["ม","c"],["ะ","v"],["เ","x"],["ข","f"],["ื","v"],["อ","f"]]},"ตู้เย็น":{"st":"fridge","parts":[["ต","c"],["ู","v"],["้","t"],["เ","x"],["ย","f"],["็","v"],["น","f"]]},"กุหลาบ":{"st":"rose","parts":[["ก","c"],["ุ","v"],["ห","f"],["ล","f"],["า","v"],["บ","f"]]},"หญ้า":{"st":"grass","parts":[["ห","c"],["ญ","f"],["้","t"],["า","v"]]},"รถไฟ":{"st":"train","parts":[["ร","c"],["ถ","f"],["ไ","x"],["ฟ","f"]]},"ครัว":{"st":"kitchen","parts":[["ค","c"],["ร","c"],["ั","v"],["ว","v"]]},"นกแก้ว":{"st":"parrot","parts":[["น","c"],["ก","f"],["แ","x"],["ก","f"],["้","t"],["ว","f"]]},"หมี":{"st":"bear","parts":[["ห","c"],["ม","c"],["ี","v"]]},"ร่ม":{"st":"umbrella","parts":[["ร","c"],["่","t"],["ม","f"]]},"คิ้ว":{"st":"eyebrow","parts":[["ค","c"],["ิ","v"],["้","t"],["ว","f"]]},"สิงโต":{"st":"lion","parts":[["ส","c"],["ิ","v"],["ง","f"],["โ","x"],["ต","f"]]},"กวาง":{"st":"deer","parts":[["ก","c"],["ว","c"],["า","v"],["ง","f"]]},"มะขาม":{"st":"tamarind","parts":[["ม","c"],["ะ","v"],["ข","f"],["า","v"],["ม","f"]]},"ชาวนา":{"st":"farmer","parts":[["ช","c"],["า","v"],["ว","f"],["น","f"],["า","v"]]},"หมวก":{"st":"hat","parts":[["ห","c"],["ม","c"],["ว","f"],["ก","f"]]},"นิ้ว":{"st":"finger","parts":[["น","c"],["ิ","v"],["้","t"],["ว","f"]]},"ผักชี":{"st":"coriander","parts":[["ผ","c"],["ั","v"],["ก","f"],["ช","f"],["ี","v"]]},"มะลิ":{"st":"jasmine","parts":[["ม","c"],["ะ","v"],["ล","f"],["ิ","v"]]},"กุ้ง":{"st":"shrimp","parts":[["ก","c"],["ุ","v"],["้","t"],["ง","f"]]},"คอ":{"st":"neck","parts":[["ค","c"],["อ","v"]]},"หัวเข่า":{"st":"knee","parts":[["ห","c"],["ั","v"],["ว","v"],["เ","x"],["ข","f"],["่","t"],["า","v"]]},"ถั่ว":{"st":"beans","parts":[["ถ","c"],["ั","v"],["่","t"],["ว","f"]]},"ล้าง":{"st":"wash","parts":[["ล","c"],["้","t"],["า","v"],["ง","f"]]},"ซื้อ":{"st":"buy","parts":[["ซ","c"],["ื","v"],["้","t"],["อ","v"]]},"จับ":{"st":"catch","parts":[["จ","c"],["ั","v"],["บ","f"]]},"ปลูก":{"st":"plant","parts":[["ป","c"],["ล","c"],["ู","v"],["ก","f"]]},"ไหว้":{"st":"wai","parts":[["ไ","v"],["ห","c"],["ว","c"],["้","t"]]},"ร้องไห้":{"st":"cry","parts":[["ร","c"],["้","t"],["อ","v"],["ง","f"],["ไ","x"],["ห","f"],["้","t"]]},"กระโดด":{"st":"jump","parts":[["ก","c"],["ร","c"],["ะ","v"],["โ","x"],["ด","f"],["ด","f"]]},"กวาด":{"st":"sweep","parts":[["ก","c"],["ว","c"],["า","v"],["ด","f"]]},"หยิบ":{"st":"pick","parts":[["ห","c"],["ย","c"],["ิ","v"],["บ","f"]]},"ตัด":{"st":"cut","parts":[["ต","c"],["ั","v"],["ด","f"]]},"เจอ":{"st":"meet","parts":[["เ","v"],["จ","c"],["อ","v"]]},"ไข่เจียว":{"st":"omelet","parts":[["ไ","v"],["ข","c"],["่","t"],["เ","x"],["จ","f"],["ี","v"],["ย","f"],["ว","f"]]},"ก๋วยเตี๋ยว":{"st":"noodles","parts":[["ก","c"],["๋","t"],["ว","f"],["ย","f"],["เ","x"],["ต","f"],["ี","v"],["๋","t"],["ย","f"],["ว","f"]]},"ที่นอน":{"st":"mattress","parts":[["ท","c"],["ี","v"],["่","t"],["น","f"],["อ","f"],["น","f"]]},"ตะกร้า":{"st":"basket","parts":[["ต","c"],["ะ","v"],["ก","f"],["ร","f"],["้","t"],["า","v"]]},"ใหญ่":{"st":"big","parts":[["ใ","v"],["ห","c"],["ญ","f"],["่","t"]]},"เล็ก":{"st":"small","parts":[["เ","v"],["ล","c"],["็","v"],["ก","f"]]},"สูง":{"st":"tall","parts":[["ส","c"],["ู","v"],["ง","f"]]},"ร้อน":{"st":"hot","parts":[["ร","c"],["้","t"],["อ","v"],["น","f"]]},"เย็น":{"st":"cold","parts":[["เ","v"],["ย","c"],["็","v"],["น","f"]]},"แดง":{"st":"red","parts":[["แ","v"],["ด","c"],["ง","f"]]},"เขียว":{"st":"green","parts":[["เ","v"],["ข","c"],["ี","v"],["ย","v"],["ว","f"]]},"เหลือง":{"st":"yellow","parts":[["เ","v"],["ห","c"],["ล","c"],["ื","v"],["อ","v"],["ง","f"]]}},"kaka":["ตา","กา","ขา","นา","ยา","ชา","ปู","งู","หู","ผี","ปี","สี","มือ","เสือ","เรือ","โบ","แพ","ลา","เตา","เสา","เขา","ไฟ","ใบ","ดำ","วัว","หัว","บัว","แพะ","แกะ","เกาะ"],"easy":["เท","ไก่","ไข่","แม่","พ่อ","ม้า","ป่า","ป้า","น้า","ผ้า","ห้า","น้ำ","หมู","หมา","ข่า","ค่า","ขี่","ลิง","ยุง","ถุง","ลุง","ทาง","หาง","ยาง","จาน","กิน","ดิน","หิน","บิน","ยืน","นอน","พาน","ดม","ลม","นม","ตาม","ยาย","สาย","ลอย","ดาว","ขาว","ยาว","แมว","แถว","หิว","เอว","ปาก","มาก","ลูก","ผูก","นก","กบ","มีด","พูด","ปิด","แปด","ดาบ","อาบ","ชอบ","ตอบ","รูป","ปลา","มด","หนู","พี่","ครู","ปู่","ฟัน","ผม","แขน","ผัก","ส้ม","ธง","วัด","สวน","ฟ้า","ฝน","หมอ","รถ","ชาม","พระ","ตู้","หมี","ร่ม","คอ","จับ","ตัด","เจอ","สูง","แดง"],"hard":["เงาะ","เสื่อ","เสื้อ","เก้า","เต่า","ข้าว","เก่า","กางเกง","ควาย","เป็ด","ช้าง","ผึ้ง","น้อง","เพื่อน","เด็ก","เท้า","กล้วย","แตงโม","มะม่วง","โต๊ะ","เก้าอี้","ดินสอ","หนังสือ","กระเป๋า","ประตู","บ้าน","โรงเรียน","ต้นไม้","ดอกไม้","ทะเล","ภูเขา","วิ่ง","เดิน","อ่าน","เขียน","เล่น","ร้องเพลง","นั่ง","ดื่ม","ช้อน","ถ้วย","ตำรวจ","กระต่าย","หม้อ","หมอน","ผ้าห่ม","มะพร้าว","มะละกอ","แปรง","ชมพู่","นักเรียน","ของเล่น","ลำไย","ส้มโอ","เตียง","มุ้ง","พริก","มะเขือ","ตู้เย็น","กุหลาบ","หญ้า","รถไฟ","ครัว","นกแก้ว","คิ้ว","สิงโต","กวาง","มะขาม","ชาวนา","หมวก","นิ้ว","ผักชี","มะลิ","กุ้ง","หัวเข่า","ถั่ว","ล้าง","ซื้อ","ปลูก","ไหว้","ร้องไห้","กระโดด","กวาด","หยิบ","ไข่เจียว","ก๋วยเตี๋ยว","ที่นอน","ตะกร้า","ใหญ่","เล็ก","ร้อน","เย็น","เขียว","เหลือง"],"sents":{"s01":{"w":["ตา","มา"],"sc":"sc_ta-ma"},"n01":{"w":["เสือ","ดุ"],"sc":"sc_kh-n01"},"n02":{"w":["หมู","ดำ"],"sc":"sc_kh-n02"},"s11":{"w":["ตา","มา","หา"],"sc":"sc_ta-ma-ha"},"n03":{"w":["ปู","ไป","นา"],"sc":"sc_kh-n03"},"n04":{"w":["ตา","ดู","ปู"],"sc":"sc_kh-n04"},"n05":{"w":["หมา","ดู","งู"],"sc":"sc_kh-n05"},"n06":{"w":["กา","เกาะ","เสา"],"sc":"sc_kh-n06"},"n07":{"w":["แพะ","ดู","แกะ"],"sc":"sc_kh-n07"},"n08":{"w":["ป้า","มี","ไก่"],"sc":"sc_kh-n08"},"n09":{"w":["พ่อ","ขี่","ม้า"],"sc":"sc_kh-n09"},"n10":{"w":["แม่","เท","ชา"],"sc":"sc_kh-n10"},"n11":{"w":["ปู่","มี","เรือ"],"sc":"sc_kh-n11"},"n12":{"w":["แม่","ให้","ยา"],"sc":"sc_kh-n12"},"s21":{"w":["ตา","มา","หา","กา"],"sc":"sc_ta-ma-ha-ka"},"s26":{"w":["เขา","มี","หมา","ดำ"],"sc":"sc_khao-mi-ma"},"n13":{"w":["วัว","มา","หา","ตา"],"sc":"sc_kh-n13"},"n14":{"w":["ปลา","อยู่","ใต้","บัว"],"sc":"sc_kh-n14"},"s02":{"w":["กา","บิน"],"sc":"sc_ka-bin"},"s03":{"w":["ปู","เดิน"],"sc":"sc_pu-doen"},"s04":{"w":["แม่","นอน"],"sc":"sc_mae-non"},"s05":{"w":["พ่อ","อ่าน"],"sc":"sc_po-an"},"s06":{"w":["หมา","วิ่ง"],"sc":"sc_ma-wing"},"s07":{"w":["แมว","นอน"],"sc":"sc_maew-non"},"s31":{"w":["หมู","อ้วน"],"sc":"sc_mu-uan"},"s13":{"w":["ฉัน","มี","ปู"],"sc":"sc_chan-mi-pu"},"s15":{"w":["พี่","ดู","ดาว"],"sc":"sc_phi-du-dao"},"s09":{"w":["ไก่","กิน","ข้าว"],"sc":"sc_kai-kin"},"s12":{"w":["แม่","กิน","ข้าว"],"sc":"sc_mae-kin"},"s49":{"w":["แมว","กิน","ปลา"],"sc":"sc_maew-kin-pla"},"s41":{"w":["แม่","ซื้อ","ส้ม"],"sc":"sc_mae-sue-som"},"s34":{"w":["ช้าง","ตัว","ใหญ่"],"sc":"sc_chang-yai"},"s16":{"w":["น้อง","ดื่ม","นม"],"sc":"sc_nong-duem"},"s23":{"w":["พ่อ","พา","ฉัน","ไป"],"sc":"sc_po-pa-chan"},"s48":{"w":["ดาว","อยู่","บน","ฟ้า"],"sc":"sc_dao-bon-fa"},"s36":{"w":["ครู","ยืน","หน้า","ห้อง"],"sc":"sc_khru-yuen"},"s52":{"w":["ฉัน","มี","เพื่อน","ดี"],"sc":"sc_chan-mi-phuean"},"s53":{"w":["พี่","สูง","กว่า","น้อง"],"sc":"sc_phi-sung"},"s54":{"w":["ไก่","ขัน","ตอน","เช้า"],"sc":"sc_kai-khan"},"s08":{"w":["ฝน","ตก"],"sc":"sc_fon-tok"},"s33":{"w":["เป็ด","ว่ายน้ำ"],"sc":"sc_ped-wai"},"s20":{"w":["เรา","รัก","แม่"],"sc":"sc_rao-rak-mae"},"s57":{"w":["เรา","รัก","ครู"],"sc":"sc_rao-rak-khru"},"s51":{"w":["หนู","ตัว","เล็ก"],"sc":"sc_nu-lek"},"s14":{"w":["เธอ","ชอบ","นม"],"sc":"sc_thoe-chob-nom"},"s17":{"w":["ปู่","ปลูก","ผัก"],"sc":"sc_pu-pluk"},"s44":{"w":["น้อง","อาบ","น้ำ"],"sc":"sc_nong-ab-nam"},"s42":{"w":["พ่อ","ขับ","รถ"],"sc":"sc_po-khap-rot"},"s47":{"w":["เธอ","ชอบ","สี","แดง"],"sc":"sc_thoe-si-daeng"},"s30":{"w":["ฉัน","ชอบ","ดู","ดาว"],"sc":"sc_chan-du-dao"},"s25":{"w":["ฉัน","เห็น","นก","บิน"],"sc":"sc_chan-hen-nok"},"s28":{"w":["น้อง","เล่น","กับ","แมว"],"sc":"sc_nong-len-maew"},"s55":{"w":["ฝน","ตก","ฉัน","กาง","ร่ม"],"sc":"sc_fon-tok-rom"},"s58":{"w":["ฉัน","ชอบ","กิน","กล้วย"],"sc":"sc_chan-kin-kluai"},"L01":{"w":["พ่อ","ขับ","รถ","พา","ฉัน","ไป","โรงเรียน"],"sc":"sc_kh-L01"},"L02":{"w":["แม่","ไป","ตลาด","ซื้อ","ส้ม","กับ","กล้วย"],"sc":"sc_kh-L02"},"L03":{"w":["ยาย","นั่ง","อ่าน","หนังสือ","บน","เก้าอี้"],"sc":"sc_kh-L03"},"L04":{"w":["น้อง","เล่น","ลูกบอล","กับ","หมา","ใน","สวน"],"sc":"sc_kh-L04"},"L05":{"w":["ปู่","กับ","ยาย","ปลูก","ผัก","ใน","สวน"],"sc":"sc_kh-L05"},"L06":{"w":["นก","สี","เหลือง","บิน","ไป","เกาะ","ต้นไม้"],"sc":"sc_kh-L06"},"L07":{"w":["ลิง","ตัว","เล็ก","ปีน","ต้นไม้","ไป","กิน","กล้วย"],"sc":"sc_kh-L07"},"L08":{"w":["น้อง","อาบ","น้ำ","ใน","อ่าง","กับ","เป็ด"],"sc":"sc_kh-L08"},"L09":{"w":["ฝน","ตก","ฉัน","กาง","ร่ม","สี","แดง"],"sc":"sc_kh-L09"},"L10":{"w":["ครู","ยืน","อ่าน","หนังสือ","หน้า","ห้อง"],"sc":"sc_kh-L10"},"L11":{"w":["แมว","สี","ขาว","นอน","บน","ที่นอน"],"sc":"sc_kh-L11"},"L12":{"w":["ช้าง","ตัว","ใหญ่","เดิน","ไป","ดื่ม","น้ำ"],"sc":"sc_kh-L12"},"L13":{"w":["เรา","กิน","ข้าว","กับ","ไข่เจียว","ตอน","เช้า"],"sc":"sc_kh-L13"},"L14":{"w":["พี่","หยิบ","ดินสอ","มา","เขียน","หนังสือ"],"sc":"sc_kh-L14"},"L15":{"w":["ตำรวจ","ยืน","อยู่","บน","ถนน","หน้า","โรงเรียน"],"sc":"sc_kh-L15"},"L16":{"w":["แม่","พา","น้อง","ไป","หา","หมอ"],"sc":"sc_kh-L16"},"L17":{"w":["ผึ้ง","บิน","ไป","หา","ดอกไม้","ใน","สวน"],"sc":"sc_kh-L17"},"L18":{"w":["เด็ก","นักเรียน","ไหว้","ครู","ตอน","เช้า"],"sc":"sc_kh-L18"},"t1_1":{"w":["ตา","ไป","นา"],"sc":"st_t1_1","au":"st_t1_1"},"t1_2":{"w":["ตา","ดู","ปู"],"sc":"st_t1_2","au":"st_t1_2"},"t1_3":{"w":["ปู","ดู","ตา"],"sc":"st_t1_3","au":"st_t1_3"},"t1_4":{"w":["ตา","พา","ปู","มา"],"sc":"st_t1_4","au":"st_t1_4"},"t2_1":{"w":["เขา","มี","หมา","ดำ"],"sc":"st_t2_1","au":"st_t2_1"},"t2_2":{"w":["หมา","ดำ","ไป","นา"],"sc":"st_t2_2","au":"st_t2_2"},"t2_3":{"w":["หมา","ดู","งู"],"sc":"st_t2_3","au":"st_t2_3"},"t2_4":{"w":["หมา","ดำ","มา","หา","ตา"],"sc":"st_t2_4","au":"st_t2_4"},"t3_1":{"w":["แม่","เท","ชา"],"sc":"st_t3_1","au":"st_t3_1"},"t3_2":{"w":["ป้า","มา","หา","แม่"],"sc":"st_t3_2","au":"st_t3_2"},"t3_3":{"w":["แม่","ให้","ชา","ป้า"],"sc":"st_t3_3","au":"st_t3_3"},"t3_4":{"w":["ป้า","ให้","ไก่","แม่"],"sc":"st_t3_4","au":"st_t3_4"},"t4_1":{"w":["แมว","นอน"],"sc":"st_t4_1","au":"st_t4_1"},"t4_2":{"w":["แมว","ตื่น","นอน"],"sc":"st_t4_2","au":"st_t4_2"},"t4_3":{"w":["แมว","เห็น","ปลา"],"sc":"st_t4_3","au":"st_t4_3"},"t4_4":{"w":["แมว","กิน","ปลา"],"sc":"st_t4_4","au":"st_t4_4"},"t5_1":{"w":["ฝน","ตก"],"sc":"st_t5_1","au":"st_t5_1"},"t5_2":{"w":["ฉัน","กาง","ร่ม"],"sc":"st_t5_2","au":"st_t5_2"},"t5_3":{"w":["ฉัน","เดิน","ไป","โรงเรียน"],"sc":"st_t5_3","au":"st_t5_3"},"t5_4":{"w":["ฉัน","เห็น","ครู"],"sc":"st_t5_4","au":"st_t5_4"},"t6_1":{"w":["ไก่","ขัน","ตอน","เช้า"],"sc":"st_t6_1","au":"st_t6_1"},"t6_2":{"w":["แม่","หุง","ข้าว"],"sc":"st_t6_2","au":"st_t6_2"},"t6_3":{"w":["ไก่","กิน","ข้าว"],"sc":"st_t6_3","au":"st_t6_3"},"t6_4":{"w":["เรา","กิน","ข้าว","ด้วยกัน"],"sc":"st_t6_4","au":"st_t6_4"},"t7_1":{"w":["ตอน","เช้า","แม่","พา","ฉัน","ไป","ตลาด"],"sc":"st_t7_1","au":"st_t7_1"},"t7_2":{"w":["แม่","ซื้อ","ปลา","กับ","ผัก"],"sc":"st_t7_2","au":"st_t7_2"},"t7_3":{"w":["ฉัน","หยิบ","ส้ม","มา","ให้","แม่"],"sc":"st_t7_3","au":"st_t7_3"},"t7_4":{"w":["เรา","กิน","ข้าว","กับ","ปลา","ด้วยกัน"],"sc":"st_t7_4","au":"st_t7_4"},"t8_1":{"w":["ลิง","ตัว","เล็ก","หิว","มาก"],"sc":"st_t8_1","au":"st_t8_1"},"t8_2":{"w":["ลิง","เห็น","กล้วย","บน","ต้นไม้","ใหญ่"],"sc":"st_t8_2","au":"st_t8_2"},"t8_3":{"w":["ลิง","ปีน","ต้นไม้","ไป","หยิบ","กล้วย"],"sc":"st_t8_3","au":"st_t8_3"},"t8_4":{"w":["ลิง","นั่ง","กิน","กล้วย","บน","ต้นไม้"],"sc":"st_t8_4","au":"st_t8_4"},"t9_1":{"w":["ลูก","เป็ด","ตัว","เล็ก","เดิน","หา","แม่"],"sc":"st_t9_1","au":"st_t9_1"},"t9_2":{"w":["ลูก","เป็ด","เจอ","ไก่","ใน","สวน"],"sc":"st_t9_2","au":"st_t9_2"},"t9_3":{"w":["ไก่","พา","ลูก","เป็ด","ไป","หา","แม่"],"sc":"st_t9_3","au":"st_t9_3"},"t9_4":{"w":["ลูก","เป็ด","ว่ายน้ำ","กับ","แม่","เป็ด"],"sc":"st_t9_4","au":"st_t9_4"}},"s0":["s01","n01","n02","s11","n03","n04","n05","n06","n07","n08","n09","n10","n11","n12","s21","s26","n13","n14"],"sF":["s02","s03","s04","s05","s06","s07","s31","s13","s15","s09","s12","s49","s41","s34","s16","s23","s48","s36","s52","s53","s54","s08","s33","s20","s57","s51","s14","s17","s44","s42","s47","s30","s25","s28","s55","s58"],"sL":["L01","L02","L03","L04","L05","L06","L07","L08","L09","L10","L11","L12","L13","L14","L15","L16","L17","L18"],"stories":[{"id":"t1","g":2,"title":"ตา กับ ปู","pages":["ตา ไป นา","ตา ดู ปู","ปู ดู ตา","ตา พา ปู มา"]},{"id":"t2","g":2,"title":"หมา ดำ","pages":["เขา มี หมา ดำ","หมา ดำ ไป นา","หมา ดู งู","หมา ดำ มา หา ตา"]},{"id":"t3","g":2,"title":"ป้า มา หา แม่","pages":["แม่ เท ชา","ป้า มา หา แม่","แม่ ให้ ชา ป้า","ป้า ให้ ไก่ แม่"]},{"id":"t4","g":3,"title":"แมว กับ ปลา","pages":["แมว นอน","แมว ตื่น นอน","แมว เห็น ปลา","แมว กิน ปลา"]},{"id":"t5","g":3,"title":"ฝน ตก","pages":["ฝน ตก","ฉัน กาง ร่ม","ฉัน เดิน ไป โรงเรียน","ฉัน เห็น ครู"]},{"id":"t6","g":3,"title":"ตอน เช้า","pages":["ไก่ ขัน ตอน เช้า","แม่ หุง ข้าว","ไก่ กิน ข้าว","เรา กิน ข้าว ด้วยกัน"]},{"id":"t7","g":3,"title":"ไป ตลาด กับ แม่","pages":["ตอน เช้า แม่ พา ฉัน ไป ตลาด","แม่ ซื้อ ปลา กับ ผัก","ฉัน หยิบ ส้ม มา ให้ แม่","เรา กิน ข้าว กับ ปลา ด้วยกัน"],"long":1},{"id":"t8","g":3,"title":"ลิง หิว","pages":["ลิง ตัว เล็ก หิว มาก","ลิง เห็น กล้วย บน ต้นไม้ ใหญ่","ลิง ปีน ต้นไม้ ไป หยิบ กล้วย","ลิง นั่ง กิน กล้วย บน ต้นไม้"],"long":1},{"id":"t9","g":3,"title":"ลูก เป็ด หา แม่","pages":["ลูก เป็ด ตัว เล็ก เดิน หา แม่","ลูก เป็ด เจอ ไก่ ใน สวน","ไก่ พา ลูก เป็ด ไป หา แม่","ลูก เป็ด ว่ายน้ำ กับ แม่ เป็ด"],"long":1}]},"eng2":{"cats":[["สัตว์",[{"w":"bee","pic":"bee","au":"bee"},{"w":"bird","pic":"bird","au":"bird"},{"w":"chicken","pic":"chicken","au":"chicken"},{"w":"cow","pic":"cow","au":"cow"},{"w":"duck","pic":"duck","au":"duck"},{"w":"elephant","pic":"elephant","au":"elephant"},{"w":"fish","pic":"fish","au":"fish"},{"w":"frog","pic":"frog","au":"frog"},{"w":"goat","pic":"goat","au":"goat"},{"w":"horse","pic":"horse","au":"horse"},{"w":"lion","pic":"lion","au":"lion"},{"w":"monkey","pic":"monkey","au":"monkey"},{"w":"mouse","pic":"mouse","au":"mouse"},{"w":"pig","pic":"pig","au":"pig"},{"w":"rabbit","pic":"rabbit","au":"rabbit"},{"w":"sheep","pic":"sheep","au":"sheep"},{"w":"snake","pic":"snake","au":"snake"},{"w":"tiger","pic":"tiger","au":"tiger"},{"w":"zebra","pic":"zebra","au":"zebra"}]],["ผลไม้และอาหาร",[{"w":"apple","pic":"apple","au":"apple"},{"w":"banana","pic":"banana","au":"banana"},{"w":"grapes","pic":"grapes","au":"grapes"},{"w":"mango","pic":"mango","au":"mango"},{"w":"papaya","pic":"papaya","au":"papaya"},{"w":"watermelon","pic":"watermelon","au":"watermelon"},{"w":"coconut","pic":"coconut","au":"coconut"},{"w":"cake","pic":"cake","au":"cake"},{"w":"cookie","pic":"cookie","au":"cookie"},{"w":"bread","pic":"bread","au":"bread"},{"w":"rice","pic":"rice","au":"rice"},{"w":"egg","pic":"egg","au":"egg"},{"w":"milk","pic":"milk","au":"milk"},{"w":"juice","pic":"juice","au":"juice"},{"w":"water","pic":"water","au":"water"}]],["ร่างกาย",[{"w":"head","pic":"body_head","au":"head"},{"w":"hair","pic":"body_hair","au":"hair"},{"w":"nose","pic":"body_nose","au":"nose"},{"w":"eyes","pic":"eyes","au":"eyes"},{"w":"ears","pic":"ears","au":"ears"},{"w":"mouth","pic":"mouth","au":"mouth"},{"w":"teeth","pic":"teeth","au":"teeth"},{"w":"hands","pic":"hands","au":"hands"},{"w":"fingers","pic":"fingers","au":"fingers"},{"w":"arms","pic":"arms","au":"arms"},{"w":"legs","pic":"legs","au":"legs"},{"w":"feet","pic":"feet","au":"feet"}]],["ของใช้ในห้องเรียน",[{"w":"book","pic":"book","au":"book"},{"w":"pen","pic":"pen","au":"pen"},{"w":"pencil","pic":"pencil","au":"pencil"},{"w":"ruler","pic":"ruler","au":"ruler"},{"w":"eraser","pic":"eraser","au":"eraser"},{"w":"glue","pic":"glue","au":"glue"},{"w":"paper","pic":"paper","au":"paper"},{"w":"scissors","pic":"scissors","au":"scissors"},{"w":"desk","pic":"desk","au":"desk"},{"w":"chair","pic":"chair","au":"chair"},{"w":"crayon","pic":"crayons","au":"crayon"},{"w":"bag","pic":"schoolbag","au":"bag"}]],["ของเล่น",[{"w":"ball","pic":"ball","au":"ball"},{"w":"blocks","pic":"blocks","au":"blocks"},{"w":"doll","pic":"doll","au":"doll"},{"w":"kite","pic":"kite","au":"kite"},{"w":"car","pic":"car","au":"car"},{"w":"van","pic":"van","au":"van"},{"w":"teddy bear","pic":"teddy_bear","au":"teddy_bear"},{"w":"yo-yo","pic":"yoyo","au":"yo_yo"}]],["สี",[{"w":"red","pic":"red","au":"red"},{"w":"green","pic":"green","au":"green"},{"w":"yellow","pic":"yellow","au":"yellow"},{"w":"white","pic":"white","au":"white"},{"w":"blue","pic":"color_blue","au":"blue"},{"w":"brown","pic":"color_brown","au":"brown"},{"w":"gray","pic":"color_gray","au":"gray"},{"w":"orange","pic":"color_orange","au":"orange"},{"w":"pink","pic":"color_pink","au":"pink"},{"w":"purple","pic":"color_purple","au":"purple"}]],["ครอบครัว",[{"w":"father","pic":"father","au":"father"},{"w":"mother","pic":"mother","au":"mother"},{"w":"brother","pic":"brother","au":"brother"},{"w":"sister","pic":"sister","au":"sister"},{"w":"baby","pic":"baby","au":"baby"},{"w":"family","pic":"family","au":"family"},{"w":"grandmother","pic":"grandma","au":"grandmother"},{"w":"grandfather","pic":"grandpa","au":"grandfather"}]],["ความรู้สึก",[{"w":"happy","pic":"happy","au":"happy"},{"w":"sad","pic":"sad","au":"sad"},{"w":"angry","pic":"angry","au":"angry"},{"w":"hungry","pic":"hungry","au":"hungry"},{"w":"sleepy","pic":"sleepy","au":"sleepy"},{"w":"tired","pic":"tired","au":"tired"}]],["ท่าทาง",[{"w":"run","pic":"run","au":"run"},{"w":"jump","pic":"jump","au":"jump"},{"w":"sing","pic":"sing","au":"sing"},{"w":"read","pic":"read","au":"read"},{"w":"write","pic":"write","au":"write"},{"w":"eat","pic":"eat","au":"eat"},{"w":"drink","pic":"drink","au":"drink"},{"w":"sleep","pic":"sleep","au":"sleep"},{"w":"walk","pic":"walk","au":"walk"},{"w":"sit","pic":"sit","au":"sit"},{"w":"stand","pic":"stand","au":"stand"},{"w":"wash","pic":"wash","au":"wash"},{"w":"swim","pic":"act_swim","au":"swim"},{"w":"dance","pic":"act_dance","au":"dance"},{"w":"clap","pic":"act_clap","au":"clap"}]],["รูปทรง",[{"w":"circle","pic":"shape_circle","au":"circle"},{"w":"square","pic":"shape_square","au":"square"},{"w":"triangle","pic":"shape_triangle","au":"triangle"},{"w":"rectangle","pic":"shape_rectangle","au":"rectangle"},{"w":"heart","pic":"shape_heart","au":"heart"},{"w":"star","pic":"star","au":"star"}]]],"sents":[["ทักทาย",[{"id":"hello","pic":"wave","t":"Hello."},{"id":"good_morning","pic":"morning","t":"Good morning."},{"id":"good_afternoon","pic":"afternoon","t":"Good afternoon."},{"id":"good_night","pic":"night","t":"Good night."},{"id":"goodbye","pic":"bye","t":"Goodbye."},{"id":"thank_you","pic":"thankyou","t":"Thank you."},{"id":"sorry","pic":"sorry","t":"Sorry."},{"id":"i_am_fine_thank_you","pic":"fine","t":"I am fine, thank you."},{"id":"nice_to_meet_you","pic":"friends","t":"Nice to meet you."}]],["แนะนำตัว",[{"id":"my_name_is_ann","pic":"ann","t":"My name is Ann."},{"id":"my_name_is_ben","pic":"ben","t":"My name is Ben."},{"id":"my_name_is_mei","pic":"mei","t":"My name is Mei."},{"id":"my_name_is_tom","pic":"tom","t":"My name is Tom."},{"id":"this_is_my_father","pic":"father","t":"This is my father."},{"id":"this_is_my_mother","pic":"mother","t":"This is my mother."},{"id":"i_love_my_family","pic":"family","t":"I love my family."}]],["ความรู้สึก",[{"id":"i_am_happy","pic":"happy","t":"I am happy."},{"id":"i_am_sad","pic":"sad","t":"I am sad."},{"id":"i_am_angry","pic":"angry","t":"I am angry."},{"id":"i_am_hungry","pic":"hungry","t":"I am hungry."},{"id":"i_am_sleepy","pic":"sleepy","t":"I am sleepy."},{"id":"i_am_tired","pic":"tired","t":"I am tired."}]],["ชอบ ไม่ชอบ",[{"id":"i_like_apples","pic":"apple","t":"I like apples."},{"id":"i_like_bananas","pic":"banana","t":"I like bananas."},{"id":"i_like_grapes","pic":"grapes","t":"I like grapes."},{"id":"i_like_mangoes","pic":"mango","t":"I like mangoes."},{"id":"i_like_cakes","pic":"cake","t":"I like cakes."},{"id":"i_like_cookies","pic":"cookie","t":"I like cookies."},{"id":"i_like_milk","pic":"milk","t":"I like milk."},{"id":"i_like_rice","pic":"rice","t":"I like rice."},{"id":"i_do_not_like_eggs","pic":"egg","t":"I do not like eggs."},{"id":"i_do_not_like_water","pic":"water","t":"I do not like water."},{"id":"i_do_not_like_bread","pic":"bread","t":"I do not like bread."},{"id":"i_do_not_like_juice","pic":"juice","t":"I do not like juice."}]],["นี่คืออะไร",[{"id":"this_is_a_ball","pic":"ball","t":"This is a ball."},{"id":"this_is_a_bird","pic":"bird","t":"This is a bird."},{"id":"this_is_a_car","pic":"car","t":"This is a car."},{"id":"this_is_a_doll","pic":"doll","t":"This is a doll."},{"id":"this_is_a_kite","pic":"kite","t":"This is a kite."},{"id":"this_is_a_rabbit","pic":"rabbit","t":"This is a rabbit."},{"id":"this_is_a_teddy_bear","pic":"teddy_bear","t":"This is a teddy bear."},{"id":"these_are_apples","pic":"apple","t":"These are apples."},{"id":"these_are_books","pic":"book","t":"These are books."},{"id":"these_are_eggs","pic":"egg","t":"These are eggs."},{"id":"these_are_fish","pic":"fish","t":"These are fish."}]],["สีและรูปทรง",[{"id":"it_is_red","pic":"red","t":"It is red."},{"id":"it_is_green","pic":"green","t":"It is green."},{"id":"it_is_yellow","pic":"yellow","t":"It is yellow."},{"id":"it_is_white","pic":"white","t":"It is white."},{"id":"it_is_blue","pic":"color_blue","t":"It is blue."},{"id":"it_is_pink","pic":"color_pink","t":"It is pink."},{"id":"it_is_purple","pic":"color_purple","t":"It is purple."},{"id":"it_is_a_circle","pic":"shape_circle","t":"It is a circle."},{"id":"it_is_a_star","pic":"star","t":"It is a star."},{"id":"it_is_a_pencil","pic":"pencil","t":"It is a pencil."}]],["ทำอะไรได้",[{"id":"i_can_run","pic":"run","t":"I can run."},{"id":"i_can_swim","pic":"act_swim","t":"I can swim."},{"id":"i_eat_rice","pic":"rice","t":"I eat rice."},{"id":"i_drink_milk","pic":"milk","t":"I drink milk."},{"id":"wash_your_hands","pic":"wash","t":"Wash your hands."},{"id":"sit_down","pic":"sit","t":"Sit down."},{"id":"stand_up","pic":"stand","t":"Stand up."},{"id":"open_your_book","pic":"act_open","t":"Open your book."},{"id":"close_your_book","pic":"act_close","t":"Close your book."},{"id":"clap_your_hands","pic":"act_clap","t":"Clap your hands."},{"id":"line_up","pic":"act_line_up","t":"Line up."}]],["ร่างกายของฉัน",[{"id":"touch_your_nose","pic":"body_nose","t":"Touch your nose."},{"id":"touch_your_head","pic":"body_head","t":"Touch your head."},{"id":"touch_your_hair","pic":"body_hair","t":"Touch your hair."},{"id":"touch_your_eyes","pic":"eyes","t":"Touch your eyes."},{"id":"touch_your_ears","pic":"ears","t":"Touch your ears."},{"id":"touch_your_mouth","pic":"mouth","t":"Touch your mouth."},{"id":"touch_your_hands","pic":"hands","t":"Touch your hands."},{"id":"touch_your_feet","pic":"feet","t":"Touch your feet."},{"id":"i_have_two_eyes","pic":"eyes","t":"I have two eyes."},{"id":"i_have_ten_fingers","pic":"fingers","t":"I have ten fingers."}]]]},"book":{"st":["apple","banana","cake","cookie","ice_cream","watermelon","grapes","mango","orange","coconut","milk","juice","egg","bread","rice","papaya","bee","bird","chicken","cow","duck","elephant","fish","frog","goat","horse","lion","monkey","mouse","pig","rabbit","sheep","snake","tiger","zebra","ball","blocks","doll","kite","teddy_bear","yoyo","xylophone","car","van","umbrella","star","sun","book","crayons","schoolbag","hat","ann","ben","mei","tom","baby","shape_heart"],"bg":["playground","zoo","home","classroom"],"jig":["read/sc_chan-du-dao","read/sc_chan-hen-nok","read/sc_chan-kin-kluai","read/sc_chan-mi-phuean","read/sc_chan-mi-pu","read/sc_chang-yai","read/sc_dao-bon-fa","read/sc_fon-tok","read/sc_fon-tok-rom","read/sc_ka-bin","read/sc_kai-khan","read/sc_kai-kin","read/sc_kh-L01","read/sc_kh-L02","read/sc_kh-L03","read/sc_kh-L04","read/sc_kh-L05","read/sc_kh-L06","read/sc_kh-L07","read/sc_kh-L08","read/sc_kh-L09","read/sc_kh-L10","read/sc_kh-L11","read/sc_kh-L12","read/sc_kh-L13","read/sc_kh-L14","read/sc_kh-L15","read/sc_kh-L16","read/sc_kh-L17","read/sc_kh-L18","read/sc_kh-n01","read/sc_kh-n02","read/sc_kh-n03","read/sc_kh-n04","read/sc_kh-n05","read/sc_kh-n06","read/sc_kh-n07","read/sc_kh-n08","read/sc_kh-n09","read/sc_kh-n10","read/sc_kh-n11","read/sc_kh-n12","read/sc_kh-n13","read/sc_kh-n14","read/sc_khao-mi-ma","read/sc_khru-yuen","read/sc_ma-wing","read/sc_mae-kin","read/sc_mae-non","read/sc_mae-sue-som","read/sc_maew-kin-pla","read/sc_maew-non","read/sc_mu-uan","read/sc_nong-ab-nam","read/sc_nong-duem","read/sc_nong-len-maew","read/sc_nu-lek","read/sc_ped-wai","read/sc_phi-du-dao","read/sc_phi-sung","read/sc_po-an","read/sc_po-khap-rot","read/sc_po-pa-chan","read/sc_pu-doen","read/sc_pu-pluk","read/sc_rao-rak-khru","read/sc_rao-rak-mae","read/sc_ta-ma","read/sc_ta-ma-ha","read/sc_ta-ma-ha-ka","read/sc_thoe-chob-nom","read/sc_thoe-si-daeng"]}};
 /* ---- primary-arena/10-engine.js ---- */
 /* ===== Engine: ตัววาด 3D + แสงเรือง (bloom) + โทนสีภาพยนตร์ + มุมมืด + ภาพสั่นตอนโดนตี =====
    วาดฉากลงเป้า HDR แล้วผ่านชุดเชดเดอร์: ตัดส่วนสว่าง › เบลอแบบลดขนาดหลายชั้น › รวมกลับ › ACES › sRGB
@@ -3402,6 +3402,7 @@ const Friends = (() => {
   const CA = (n) => 'CharacterArmature|' + n;
   const WALK = { idle: CA('Idle'), walk: CA('Walk'), run: CA('Run'), jump: CA('Jump'), yes: CA('Yes'), wave: CA('Wave'), no: CA('No') };
   const FLY = { idle: CA('Flying_Idle'), walk: CA('Flying_Idle'), run: CA('Fast_Flying'), yes: CA('Yes'), no: CA('No') };
+  const DINO = (n) => { const A = (x) => 'Armature|' + n + '_' + x; return { idle: A('Idle'), walk: A('Walk'), run: A('Run'), jump: A('Jump'), yes: A('Jump'), no: A('Idle') }; };
   const BLOB = { idle: CA('Idle'), walk: CA('Walk'), run: CA('Walk'), jump: CA('Jump'), dance: CA('Dance'), yes: CA('Yes'), no: CA('No') };
   const D = Monsters.DEFS; Object.keys(D).forEach(k => delete D[k]);
   Object.assign(D, {
@@ -3418,12 +3419,21 @@ const Friends = (() => {
     goleling: { file: 'Goleling_Evolved', h: 1.1, rim: '#e8e0ff', fly: true, clips: FLY },
     squidle: { file: 'Squidle', h: 1.05, rim: '#ffd8f0', fly: true, clips: FLY },
     tribal: { file: 'Tribal', h: 1.1, rim: '#e0ffd0', fly: true, clips: FLY },
+    // 10 ธ.ค. 69 รอบ 2 ครูสั่งมอนสเตอร์เยอะ ๆ: 7 ตัวจากโมเดลเกมมัธยม สีตรงกับภาพเหมือน ตัวเล็กเท่าเพื่อนเดิม
+    dragon: { file: 'Dragon_Evolved', h: 1.25, rim: '#ffe0a0', fly: true, clips: { idle: CA('Flying_Idle'), walk: CA('Flying_Idle'), run: CA('Fast_Flying'), yes: CA('Headbutt'), no: CA('HitReact') },
+      tint: { Dragon_Main: '#c8401f', Dragon_Secondary: '#ffb648', Dragon_Horn: '#3a2a2a' } },
+    mush: { file: 'Mushroom_King', h: 1.2, rim: '#f2d6ff', clips: { idle: CA('Idle'), walk: CA('Walk'), run: CA('Run'), jump: CA('Jump'), yes: CA('Jump'), no: CA('HitReact') },
+      tint: { MushroomKing_Secondary: '#8a3fd0', MushroomKing_Main: '#d2ad86', Orc_Main: '#6f8f3a' } },
+    stego: { file: 'Stegosaurus', h: 1.05, rim: '#ffe6b8', center: true, clips: DINO('Stegosaurus'), tint: { LightBrown: '#ecdcb0', DarkBrown: '#5f8f45', Brown: '#e8603a' } },
+    trice: { file: 'Triceratops', h: 1.0, rim: '#fff0c8', center: true, clips: DINO('Triceratops'), tint: { LightBrown: '#f2e6c8', Purple: '#5a4fb0', Brown: '#c98a3a' } },
+    trex: { file: 'Trex', h: 1.2, rim: '#ffe0a0', center: true, clips: DINO('TRex'), tint: { LightYellow: '#e8cf8a', LightGreen: '#9aae5a', Green: '#4f6f3a', Black: '#1a1a1a', Red: '#c8323c' } },
+    raptor: { file: 'Velociraptor', h: 1.05, rim: '#bff6ff', center: true, clips: DINO('Velociraptor'), tint: { LightBrown: '#8fc4e8', Brown: '#2f5f8f', Black: '#14182a' } },
   });
   const F = {};
   F.LIST = [['slime', 'สไลม์ชมพู'], ['bunny', 'กระต่ายขาว'], ['cactoro', 'กระบองเพชรหมวกปีก'], ['bee', 'ผึ้งน้อย'], ['yeti', 'เยติขนฟู'], ['hywirl', 'เจ้าม่วงขี้เล่น']]
     .map(x => ({ id: x[0], th: x[1] }));
   // ทุกตัว (เพื่อนจากบทเรียน 6 ตัวแรก + จากไข่สุ่ม)
-  F.ALL = F.LIST.concat([['alien', 'มนุษย์ต่างดาวน้อย'], ['alpaking', 'ราชาอัลปากา'], ['glub', 'ปลาปุ๊กปิ๊ก'], ['goleling', 'หินน้อยใจดี'], ['squidle', 'หมึกน้อย'], ['tribal', 'หน้ากากใบไม้']].map(x => ({ id: x[0], th: x[1] })));
+  F.ALL = F.LIST.concat([['alien', 'มนุษย์ต่างดาวน้อย'], ['alpaking', 'ราชาอัลปากา'], ['glub', 'ปลาปุ๊กปิ๊ก'], ['goleling', 'หินน้อยใจดี'], ['squidle', 'หมึกน้อย'], ['tribal', 'หน้ากากใบไม้'], ['dragon', 'มังกรน้อย'], ['mush', 'ราชาเห็ด'], ['stego', 'สเตโกหลังหนาม'], ['trice', 'ไทรเซราท็อปส์'], ['trex', 'ทีเร็กซ์ตัวจิ๋ว'], ['raptor', 'แร็พเตอร์สีฟ้า']].map(x => ({ id: x[0], th: x[1] })));
   F.make = async function (id) {
     await Monsters.load(id);
     const m = Monsters.build(id);
@@ -3556,6 +3566,61 @@ const Kq = (() => {
       ask: [RD.say.p_sen_pic], okSay: [sAu(id)], hint: [AGAIN()] }),   // ไม่อ่านประโยคให้ฟังทั้งสองขั้น
     letPic: (id, pool, n) => pick(A, 'abc', id, pool, n, img, it => ({ read: 1, stim: { g: it.g + ' ' + it.lo }, ask: [A.say.l_read], okSay: [it.isfor], hint: [AGAIN()] }))
   };
+  /* ===== 10 ธ.ค. 69 รอบ 2 อังกฤษชุดใหม่: คำศัพท์ 10 หมวด + ประโยคในชีวิตประจำวัน (ภาพ/เสียงชุด eng) =====
+     ข้อฟัง = ได้ยินคำ/ประโยคแล้วแตะภาพ · ข้ออ่าน (read) = อ่านเองเงียบๆ ไม่มีเสียงอ่านโจทย์ ใบ้แค่ชวนอ่านใหม่ */
+  const E2 = KH_DATA.eng2, ev = (id) => 'eng/' + id, EWD = {}, ESN = {};
+  E2.cats.forEach(([n, ws]) => ws.forEach(w => { EWD[w.au] = w; }));
+  E2.sents.forEach(([n, ss]) => ss.forEach(s => { ESN[s.id] = s; }));
+  Q.E2 = { words: EWD, sents: ESN, cats: E2.cats, groups: E2.sents };
+  // ชุด eng ใช้คำชม/ตอบผิดของชุด abc + คำสั่งชุดใหม่ (ระบบเกมจำว่าคำสั่งไหนพูดไปแล้ว จะไม่พูดซ้ำทุกข้อ)
+  KH_DATA.eng = KH_DATA.eng || { say: Object.assign({}, A.say, { e2_listen: rv('e2_listen'), e2_read: rv('e2_read'), e2_sen_pic: rv('e2_sen_pic'), e2_sen_read: rv('e2_sen_read'), e2_learn: rv('e2_learn'), e2_sen_learn: rv('e2_sen_learn') }) };
+  const e2opts = (id, pool, k, pic) => { const seen = new Set([pic(id)]), wrong = shuffle(pool).filter(x => !seen.has(pic(x)) && seen.add(pic(x))).slice(0, k - 1), order = shuffle([id].concat(wrong)); return { opts: order.map(x => ({ img: pic(x) })), ok: order.indexOf(id) }; };
+  Object.assign(R, {
+    e2Pic: (id, pool, k) => Object.assign({ set: 'eng', bigFace: { g: EWD[id].w, img: EWD[id].pic }, ask: [rv('e2_listen'), 250, ev(id)], okSay: [ev(id)], hint: [ev(id)] }, e2opts(id, pool, k, x => EWD[x].pic)),
+    e2Read: (id, pool, k) => Object.assign({ set: 'eng', read: 1, stim: { g: EWD[id].w, small: 1 }, bigFace: { g: EWD[id].w, img: EWD[id].pic }, ask: [rv('e2_read')], okSay: [ev(id)], hint: [AGAIN()] }, e2opts(id, pool, k, x => EWD[x].pic)),
+    e2Sen: (id, pool, k, hear) => Object.assign({ set: 'eng', bigFace: { img: ESN[id].pic, g: ESN[id].t, sen: 1 } }, e2opts(id, pool, k, x => ESN[x].pic),
+      hear ? { ask: [rv('e2_sen_pic'), 250, ev(id)], okSay: [ev(id)], hint: [ev(id)] } : { read: 1, stim: { g: ESN[id].t, sen: 1 }, ask: [rv('e2_sen_read')], okSay: [ev(id)], hint: [AGAIN()] })
+  });
+  /* ===== 10 ธ.ค. 69 รอบ 2 ครูสั่ง: คณิตจบที่บวกลบเลข 2 หลัก (มีทด มียืม) และอ่านเลขได้ถึง 1000 =====
+     ค่าประจำหลักแสดงเป็น แผ่นร้อย แท่งสิบ ก้อนหน่วย (pv) · ตั้งบวกตั้งลบแนวตั้ง (col) ทำทีละหลัก */
+  const DIG = ['ศูนย์', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
+  const thw = (n) => { if (n === 1000) return 'หนึ่งพัน'; if (!n) return DIG[0]; const h = Math.floor(n / 100), t = Math.floor(n % 100 / 10), o = n % 10; let s = '';
+    if (h) s += DIG[h] + 'ร้อย'; if (t) s += (t === 1 ? '' : t === 2 ? 'ยี่' : DIG[t]) + 'สิบ'; if (o) s += o === 1 && (t || h) ? 'เอ็ด' : DIG[o]; return s; };
+  Q.thw = thw;
+  /* เสียงอ่านเลข: ถึง 99 ใช้เสียงเลขทั้งคำ · ร้อยขึ้นไป = เสียง "สามร้อย" ต่อด้วยเสียงเลขที่เหลือ */
+  const numSay = (n) => n < 100 ? [N.say.n[n]] : n >= 1000 ? [rv('h_10')] : [rv('h_' + Math.floor(n / 100))].concat(n % 100 ? [40, N.say.n[n % 100]] : []);
+  const pvOf = (n) => n >= 1000 ? [10, 0, 0] : [Math.floor(n / 100), Math.floor(n % 100 / 10), n % 10];
+  const near = (n, cands, k) => { const out = []; cands.forEach(v => { if (v !== n && v >= 1 && v <= 1000 && out.indexOf(v) < 0) out.push(v); }); return shuffle(out).slice(0, k); };
+  const numFoils = (n, k) => { const t = Math.floor(n % 100 / 10), o = n % 10, h = Math.floor(n / 100), swap = h * 100 + o * 10 + t;
+    const pri = near(n, [swap, swap !== n ? swap : n + 10], 1), rest = near(n, [n + 10, n - 10, n + 1, n - 1, n >= 100 ? n + 100 : n + 2, n >= 100 ? n - 100 : n - 2].filter(v => pri.indexOf(v) < 0), k - pri.length);
+    return pri.concat(rest).slice(0, k); };
+  const numQ = (n, k, face) => { const order = shuffle([n].concat(numFoils(n, k - 1))); return { opts: order.map(face), ok: order.indexOf(n) }; };
+  Object.assign(R, {
+    pvCount: (n, k) => Object.assign({ set: 'num', stim: { pv: pvOf(n) }, bigFace: { g: String(n), pv: pvOf(n) }, ask: [rv('m_pv_ask')], okSay: numSay(n), hint: [rv(n >= 100 ? 'm_h_learn' : 'm_pv_learn')] }, numQ(n, k, v => ({ g: String(v) }))),
+    pvHear: (n, k) => Object.assign({ set: 'num', bigFace: { g: String(n), pv: pvOf(n) }, ask: [rv('m_hear'), 250].concat(numSay(n)), okSay: numSay(n), hint: numSay(n) }, numQ(n, k, v => ({ g: String(v) }))),
+    pvRead: (n, k) => Object.assign({ set: 'num', read: 1, stim: { g: String(n) }, bigFace: { g: thw(n), sub: String(n) }, ask: [rv('m_read')], okSay: numSay(n), hint: [LOOK()] }, numQ(n, k, v => ({ g: thw(v) }))),
+    col: (a, op, b, k) => {
+      const c = op === '+' ? a + b : a - b, ao = a % 10, bo = b % 10, carry = op === '+' ? ao + bo >= 10 : ao < bo;
+      // ตัวลวง = ข้อผิดที่เด็กทำบ่อย: ลืมทด (ได้น้อยไป 10) · ลืมยืม (เอาเลขมากลบเลขน้อยในหลักหน่วย) · ผิดหลักหน่วย 1
+      const forgot = op === '+' ? c - 10 : (Math.floor(a / 10) - Math.floor(b / 10)) * 10 + Math.abs(ao - bo);
+      const cand = (carry ? [forgot] : [c + 10]).concat([c + 1, c - 1, c + 10, c - 10]).filter(v => v !== c && v >= 0 && v <= 99);
+      const order = shuffle([c].concat([...new Set(cand)].slice(0, k - 1)));
+      return { set: 'num', stim: { col: [a, op, b] }, bigFace: { col: [a, op, b], res: c }, opts: order.map(v => ({ g: String(v) })), ok: order.indexOf(c),
+        ask: [N.say.n[a], 120, op === '+' ? N.say.plus : N.say.minus, 120, N.say.n[b], 250, rv('m_col_ask')], okSay: [N.say.n[a], 100, op === '+' ? N.say.plus : N.say.minus, 100, N.say.n[b], 120, N.say.eq, 100, N.say.n[c]],
+        hint: [rv(carry ? (op === '+' ? 'm_carry_hint' : 'm_borrow_hint') : 'm_col_hint')] };
+    }
+  });
+  /* โจทย์ตั้งบวก/ลบเลข 2 หลัก: carry = มีทด/มียืม · ผลลัพธ์ไม่เกิน 99 (มีเสียงอ่านครบ) */
+  function cols(op, carry, n) {
+    const out = []; let guard = 0;
+    while (out.length < n && guard++ < 500) {
+      const at = 1 + rnd(8), bt = 1 + rnd(8), ao = rnd(10), bo = rnd(10), a = at * 10 + ao, b = bt * 10 + bo;
+      if (op === '+') { if ((ao + bo >= 10) !== carry || at + bt + (carry ? 1 : 0) > 9) continue; }
+      else { if ((ao < bo) !== carry || at - bt - (carry ? 1 : 0) < 1) continue; }
+      if (!out.some(x => x[0] === a && x[1] === b)) out.push([a, b]);
+    }
+    return out;
+  }
   const countSeq = (n) => { const s = []; for (let i = 1; i <= n; i++) { s.push(N.say.n[i]); if (i < n) s.push(90); } return s; };
   /* ชนิดเนื้อหา: หน้าการ์ดตอนสอน + เสียงสอน + รูปแบบคำถามของขั้นฝึกด้วยกันและขั้นทำเอง */
   const KIND = {
@@ -3589,6 +3654,16 @@ const Kq = (() => {
     sen: { set: 'read', intro: () => [RD.say.p_sen_learn],
       teach: (id) => ({ face: { img: RD.sents[id].sc, g: sw(id).join(' '), sen: 1 }, say: senSay(id).concat([550, sAu(id)]) }),
       guided: (id, u, n) => R.senPic(id, u.pool, n, true), solo: (id, u, n) => R.senPic(id, u.pool, n, false) },
+    /* ค่าประจำหลัก: ดูแผ่น แท่ง ก้อน + ฟังครูอ่าน › นับแล้วหาตัวเลข › ฟังแล้วหาตัวเลข / อ่านตัวเลขแล้วหาคำอ่าน (อ่านเอง) */
+    pv: { set: 'num', intro: (u) => [rv(u && u.hund ? 'm_h_learn' : 'm_pv_learn')],
+      teach: (n) => ({ face: { g: String(n), pv: pvOf(n), sub: thw(n) }, say: numSay(n) }),
+      guided: (n, u, k) => R.pvCount(n, k), solo: (n, u, k, i) => i % 2 ? R.pvRead(n, k) : R.pvHear(n, k) },
+    ev: { set: 'eng', intro: () => [rv('e2_learn')],
+      teach: (id) => ({ face: { g: EWD[id].w, img: EWD[id].pic }, say: [ev(id), 500, ev(id)] }),
+      guided: (id, u, n) => R.e2Pic(id, u.pool, n), solo: (id, u, n) => R.e2Read(id, u.pool, n) },
+    es: { set: 'eng', intro: () => [rv('e2_sen_learn')],
+      teach: (id) => ({ face: { img: ESN[id].pic, g: ESN[id].t, sen: 1 }, say: [ev(id), 600, ev(id)] }),
+      guided: (id, u, n) => R.e2Sen(id, u.pool, n, true), solo: (id, u, n) => R.e2Sen(id, u.pool, n, false) },
     let: { set: 'abc', intro: () => [A.say.learn],
       teach: (id) => { const it = A.items[id]; return { face: { g: it.g + ' ' + it.lo, img: it.pic }, say: [it.a, 250, it.isfor] }; },
       guided: (id, u, n) => R.letHear(id, u.pool, n), solo: (id, u, n) => u.pic ? R.letPic(id, u.pool, n) : R.letHear(id, u.pool, n) }
@@ -3618,6 +3693,8 @@ const Kq = (() => {
   const NI = (n) => 'n' + n, TI = (n) => 't' + n, NG = (n) => N.items['n' + n].g, TG = (n) => N.items['t' + n].g;
   const NU = (t, ns, max) => ({ k: 'num', its: ns.map(NI), pool: nums(NUM, 1, max), t, s: sp(ns.map(NG)) });
   const TN = (t, ns, max) => ({ k: 'tnum', its: ns.map(TI), pool: nums(TNUM, 1, max), t, s: sp(ns.map(TG)) });
+  const PV = (t, ns, hund) => ({ k: 'pv', its: ns, hund, t, s: sp(ns.map(String)) });
+  const COL = (op, carry) => ({ k: 'col', op, carry, t: op === '+' ? (carry ? 'มีทด' : 'ไม่มีทด') : (carry ? 'มียืม' : 'ไม่มียืม'), s: op === '+' ? (carry ? '47 + 35' : '23 + 41') : (carry ? '52 − 17' : '68 − 25') });
   const SUM = (op, max) => ({ k: 'sum', op, max, t: op === '+' ? 'การบวก' : 'การลบ', s: 'ไม่เกิน ' + max });
   const CAT = [['สัตว์', ['e_cat', 'e_dog', 'e_bird', 'e_fish']], ['อาหาร', ['e_apple', 'e_banana', 'e_egg', 'e_milk']], ['ร่างกาย', ['e_eyes', 'e_nose', 'e_mouth', 'e_hands']],
     ['สิ่งของ', ['e_ball', 'e_car', 'e_book', 'e_hat']], ['สี', ['e_red', 'e_blue', 'e_yellow', 'e_green']]];
@@ -3626,6 +3703,16 @@ const Kq = (() => {
   const LT = (t, x) => chunk(LET).map(its => Object.assign({ k: 'let', its, pool: LET, t, s: EG(its) }, x || {}));
   /* 10 ธ.ค. 69 ครูสั่ง: แบ่งแค่วิชากับเรื่อง ไม่แบ่งชั้น · เรื่องเรียงตามลำดับการเรียนรู้ · o = จำนวนตัวเลือก (เรื่องแรกของวิชา 2 ตัวเลือก)
      t ของบท = หัวข้อย่อยในเรื่อง (เช่น มาตรา หมวดคำศัพท์) ว่างได้ */
+  const chunk3 = (a) => { const o = []; for (let i = 0; i + 3 <= a.length; i += 3) o.push(a.slice(i, i + 3)); return o; };
+  /* ชุดฝึกลากวาง/เขียน (เล่นบนแผงงาน 89-ework.js ไม่ใช่การ์ดบนพาหนะ) */
+  const EW_SPELL = [['สัตว์', ['pig', 'cow', 'bee', 'duck']], ['อาหาร', ['egg', 'cake', 'milk', 'rice']], ['ร่างกาย', ['eyes', 'nose', 'hair', 'feet']], ['ของใช้', ['pen', 'book', 'bag', 'glue']],
+    ['ของเล่น', ['ball', 'doll', 'kite', 'car']], ['สี', ['red', 'blue', 'pink', 'green']], ['ครอบครัว', ['baby', 'father', 'mother', 'sister']], ['ท่าทาง', ['run', 'jump', 'sing', 'swim']],
+    ['สัตว์', ['fish', 'frog', 'lion', 'goat']], ['อาหาร', ['apple', 'bread', 'juice', 'mango']]];
+  const EW_WRITE = [['สัตว์', ['pig', 'cow', 'bee']], ['อาหาร', ['egg', 'cake', 'milk']], ['ของเล่น', ['ball', 'car', 'kite']], ['สี', ['red', 'blue', 'pink']],
+    ['ร่างกาย', ['eyes', 'nose', 'hands']], ['ท่าทาง', ['run', 'sit', 'eat']], ['ครอบครัว', ['baby', 'mother', 'father']], ['ความรู้สึก', ['happy', 'sad', 'tired']]];
+  const EW_SENT = [['ทักทาย', ['good_morning', 'thank_you', 'nice_to_meet_you']], ['ความรู้สึก', ['i_am_happy', 'i_am_hungry', 'i_am_sleepy']], ['แนะนำตัว', ['my_name_is_ann', 'this_is_my_mother', 'i_love_my_family']],
+    ['ชอบ ไม่ชอบ', ['i_like_apples', 'i_like_milk', 'i_do_not_like_eggs']], ['นี่คืออะไร', ['this_is_a_ball', 'this_is_a_kite', 'these_are_books']], ['สีและรูปทรง', ['it_is_red', 'it_is_blue', 'it_is_a_star']],
+    ['ทำอะไรได้', ['i_can_run', 'i_eat_rice', 'wash_your_hands']], ['ร่างกายของฉัน', ['touch_your_nose', 'i_have_two_eyes', 'i_have_ten_fingers']]];
   const NT = (a) => a.map(u => Object.assign({}, u, { t: '' }));
   const TOP = {
     thai: [
@@ -3646,13 +3733,23 @@ const Kq = (() => {
       { n: 'นับเลข 6 ถึง 10', ls: NT([NU('', [6, 7, 8], 10), NU('', [8, 9, 10], 10), NU('', [6, 9, 7], 10), NU('', [2, 7, 10], 10), NU('', [4, 6, 9], 10), NU('', [3, 8, 10], 10)]) },
       { n: 'เลขไทย', ls: NT([TN('', [1, 2, 3], 5), TN('', [3, 4, 5], 5), TN('', [5, 2, 4], 5), TN('', [6, 7, 8], 10), TN('', [8, 9, 10], 10), TN('', [2, 7, 10], 10)]) },
       { n: 'การบวก', ls: [SUM('+', 5), SUM('+', 5), SUM('+', 10), SUM('+', 10)].map(u => Object.assign(u, { t: '' })) },
-      { n: 'การลบ', ls: [SUM('-', 5), SUM('-', 5), SUM('-', 10), SUM('-', 10)].map(u => Object.assign(u, { t: '' })) }
+      { n: 'การลบ', ls: [SUM('-', 5), SUM('-', 5), SUM('-', 10), SUM('-', 10)].map(u => Object.assign(u, { t: '' })) },
+      { n: 'เลข 11 ถึง 100', ls: [[11, 15, 19], [20, 30, 40], [23, 37, 45], [52, 68, 71], [84, 96, 100], [33, 58, 79]].map(ns => PV('', ns)) },
+      { n: 'อ่านเลขถึง 1000', ls: [[100, 200, 300], [120, 250, 408], [365, 512, 690], [700, 850, 999], [1000, 444, 609]].map(ns => PV('', ns, 1)) },
+      { n: 'บวกเลข 2 หลัก', ls: [COL('+', false), COL('+', false), COL('+', true), COL('+', true)] },
+      { n: 'ลบเลข 2 หลัก', ls: [COL('-', false), COL('-', false), COL('-', true), COL('-', true)] }
     ],
     eng: [
       { n: 'คำศัพท์', o: 2, ls: [].concat(...CAT.map(c => [VC(c[0], c[1].slice(0, 3)), VC(c[0], c[1].slice(1, 4))])) },
       { n: 'ตัวอักษร A ถึง Z', ls: NT(LT('')) },
       { n: 'ตัวอักษรกับคำ', ls: NT(LT('', { pic: 1 })) },
-      { n: 'อ่านคำศัพท์', ls: [].concat(...CAT.map(c => [VC(c[0], c[1].slice(0, 3), { read: 1 }), VC(c[0], c[1].slice(1, 4), { read: 1 })])) }
+      { n: 'อ่านคำศัพท์', ls: [].concat(...CAT.map(c => [VC(c[0], c[1].slice(0, 3), { read: 1 }), VC(c[0], c[1].slice(1, 4), { read: 1 })])) },
+      // 10 ธ.ค. 69 รอบ 2 (ต่อท้ายเพื่อไม่ให้ความก้าวหน้าเดิมของเด็กเลื่อน): คำศัพท์รอบตัว › สะกดคำ › เขียนคำ › ประโยค › แต่งประโยค
+      { n: 'คำศัพท์รอบตัว', ls: [].concat(...E2.cats.map(([n, ws]) => chunk3(ws.map(w => w.au)).slice(0, ws.length > 12 ? 3 : 2).map(its => ({ k: 'ev', its, pool: ws.map(w => w.au), t: n, s: sp(its.map(x => EWD[x].w)) })))) },
+      { n: 'สะกดคำ', ls: EW_SPELL.map(([t, its]) => ({ k: 'ew', ew: 'spell', its, t, s: sp(its.map(x => EWD[x].w)) })) },
+      { n: 'เขียนคำ', ls: EW_WRITE.map(([t, its]) => ({ k: 'ew', ew: 'write', its, t, s: sp(its.map(x => EWD[x].w)) })) },
+      { n: 'ประโยคในชีวิตประจำวัน', ls: [].concat(...E2.sents.map(([n, ss]) => chunk3(ss.map(s => s.id)).slice(0, 2).map(its => ({ k: 'es', its, pool: ss.map(s => s.id), t: n, s: ESN[its[0]].t })))) },
+      { n: 'แต่งประโยค', ls: EW_SENT.map(([t, its]) => ({ k: 'ew', ew: 'sent', its, t, s: ESN[its[0]].t })) }
     ]
   };
   /* รายการบทเรียงต่อกันทั้งวิชา (บทที่ L ของวิชา) + เรื่องของแต่ละบท */
@@ -3677,6 +3774,18 @@ const Kq = (() => {
         teach: ex.map(e => ({ face: { g: `${e[0]} ${sym} ${e[1]} = ${u.op === '+' ? e[0] + e[1] : e[0] - e[1]}` }, say: say(e) })),
         guided: ex.map(e => R.sum(e[0], u.op, e[1], nOpt)), solo: more.map(e => R.sum(e[0], u.op, e[1], nOpt)) };
     }
+    if (u.k === 'ew') {   // แผงงานลากวาง/เขียน: ข้อมูลของแต่ละข้อ (คำ/ประโยค ภาพ เสียง) เก็บใน items
+      const items = u.its.map(id => u.ew === 'sent' ? { id, t: ESN[id].t, img: ESN[id].pic, au: ev(id) } : { id, t: EWD[id].w, img: EWD[id].pic, au: ev(id) });
+      return { set: 'eng', kind: 'ew', ew: u.ew, t: u.t, s: u.s, items, intro: [rv({ spell: 'e2_spell', write: 'e2_write', sent: 'e2_sent' }[u.ew])].concat(u.ew === 'sent' ? [300, rv('e2_cap')] : []),
+        teach: items.map(x => ({ face: u.ew === 'sent' ? { img: x.img, g: x.t, sen: 1 } : { g: x.t, img: x.img }, say: [x.au] })), guided: [], solo: [] };
+    }
+    if (u.k === 'col') {
+      const ex = cols(u.op, u.carry, 3), more = cols(u.op, u.carry, 3), pl = u.op === '+' ? N.say.plus : N.say.minus;
+      const say = ([a, b]) => [N.say.n[a], 120, pl, 120, N.say.n[b], 300].concat(u.carry ? [rv(u.op === '+' ? 'm_carry' : 'm_borrow'), 300] : []).concat([N.say.eq, 120, N.say.n[u.op === '+' ? a + b : a - b]]);
+      return { set: 'num', kind: 'col', t: u.t, s: u.s, intro: [rv(u.op === '+' ? 'm_add_learn' : 'm_sub_learn')],
+        teach: ex.map(e => ({ face: { col: [e[0], u.op, e[1]], res: u.op === '+' ? e[0] + e[1] : e[0] - e[1], show: 1 }, say: say(e) })),
+        guided: ex.map(e => R.col(e[0], u.op, e[1], nOpt)), solo: more.map(e => R.col(e[0], u.op, e[1], nOpt)) };
+    }
     /* อ่านเรื่อง: เปิดนิทานอ่านทั้งเรื่องก่อน (A.play) แล้วอ่านทีละหน้าหาภาพ พร้อมครู 3 หน้า อ่านเอง 3 หน้า */
     if (u.k === 'story') {
       const st = RD.stories.find(x => x.id === u.id), pg = st.pages.map((_, i) => st.id + '_' + (i + 1)), gq = pg.slice(0, 3), sq = shuffle(pg).slice(0, 3);
@@ -3684,7 +3793,7 @@ const Kq = (() => {
         guided: gq.map(id => R.senPic(id, pg, nOpt, true)), solo: sq.map(id => R.senPic(id, pg, nOpt, false)) };
     }
     const K = KIND[u.k], its = u.its;
-    return { set: K.set, kind: u.k, t: u.t, s: u.s, intro: K.intro(), teach: its.map(id => K.teach(id)),
+    return { set: K.set, kind: u.k, t: u.t, s: u.s, intro: K.intro(u), teach: its.map(id => K.teach(id)),
       guided: its.map((id, i) => K.guided(id, u, nOpt, i)), solo: shuffle(its).map((id, i) => K.solo(id, u, nOpt, i)) };
   };
   Q.count = (subj) => FLAT[subj].length;
@@ -3712,7 +3821,16 @@ const Rail = (() => {
   R.ZT = ZT; R.TOP = TY + 0.82;
   let scene = null, train = null, loco = null, wag = [], wheels = [], puffs = [], puffT = 0, off = -40, last = -40, mv = null, wx = [-3.5, 0, 3.5];
   let mode = 'rail', pods = [], runes = [];   // rail = รถไฟ (ภาษาไทย) · sky = บอลลูน (คณิต) · magic = แท่นคริสตัลเวทมนตร์ (อังกฤษ)
-  const FAR = { rail: -40, sky: 16, magic: -4.5 };
+  /* 10 ธ.ค. 69 รอบ 2 ครูสั่ง: แต่ละด่านต้องต่างกัน ไม่ใช่มีแต่รถไฟ › พาหนะส่งคำตอบ 7 แบบ หมุนเวียนตามบทเรียน
+     แนวนอน (วิ่งเข้าจากซ้าย): rail รถไฟ · boat เรือในคลอง · car รถของเล่นบนถนน
+     ลงจากฟ้า: sky บอลลูน · cloud ก้อนเมฆ · ufo จานบิน · ผุดจากพื้น: magic แท่นคริสตัล */
+  const FAR = { rail: -40, boat: -30, car: -30, sky: 16, cloud: 16, ufo: 16, magic: -4.5 };
+  const HZ = { rail: 1, boat: 1, car: 1 }, CARDY = { rail: 2.5, sky: 2.3, magic: 2.5, boat: 2.55, car: 2.65, cloud: 2.55, ufo: 2.95 };
+  const TOPY = { rail: 1.02, sky: 1.6, magic: 1.36, boat: 0.8, car: 1.24, cloud: 1.5, ufo: 1.72 };
+  R.MODES = ['rail', 'boat', 'sky', 'car', 'cloud', 'magic', 'ufo'];
+  /* โลกของแต่ละด่าน (ท้องฟ้า พื้น ต้นไม้ต่างกัน): ทุ่งหญ้าฟ้าใส · ทะเลสาบป่าสน · เนินซากุระ · หุบเขาใบไม้แดง · ทุ่งดอกไม้ยามเย็น · ลานศิลายามพลบ */
+  R.WORLD = { rail: 'CS', boat: 'IT', sky: 'MATH', car: 'DT', cloud: 'GEN', magic: 'RAID', ufo: 'RAID' };
+  let root = null;
   let sigR = null, sigG = null, driver = null, pets = {}, strollers = [], balloons = [], actx = null;
   const tex = {};
   const M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, metalness: 0.05 }, o || {}));
@@ -3732,12 +3850,18 @@ const Rail = (() => {
   }
   function setSprite(sp, name) { const t = tex[name] || (tex[name] = new THREE.TextureLoader().load('assets/pet/' + name + '.webp')); t.encoding = THREE.sRGBEncoding; sp.material.map = t; sp.material.needsUpdate = true; }
 
-  R.build = function (sc, md) { skyPads = [];
-    if (scene === sc) return; scene = sc; mode = md || 'rail'; wag = []; wheels = []; puffs = []; strollers = []; balloons = []; pets = {}; pods = []; runes = []; mv = null; off = last = FAR[mode];
+  R.build = function (real, md, def) {
+    md = md || (scene === real ? mode : def) || 'rail'; if (!FAR[md]) md = 'rail';
+    if (scene === real && mode === md && root) return;
+    if (root) { root.parent && root.parent.remove(root); root.traverse(o => { if (o.isMesh || o.isSprite || o.isInstancedMesh) { o.geometry && o.geometry.dispose(); const m = o.material; (Array.isArray(m) ? m : [m]).forEach(x => x && x !== undefined && x.dispose && x.dispose()); } }); }
+    skyPads = []; sigR = sigG = null; train = loco = driver = null;
+    scene = real; root = new THREE.Group(); real.add(root); const sc = root;
+    mode = md; wag = []; wheels = []; puffs = []; strollers = []; balloons = []; pets = {}; pods = []; runes = []; mv = null; off = last = FAR[mode];
     R.mode = mode;
-    const th = sc.userData.theme || {}, grass = (th.grass && th.grass[0]) || '#69c04a';
+    const th = real.userData.theme || {}, grass = (th.grass && th.grass[0]) || '#69c04a';
     const st = new THREE.Group(); sc.add(st);
-    if (mode === 'rail') buildRail(sc, st, grass); else { if (mode === 'sky') buildSky(sc, st); else buildMagic(sc, st); layout(3); }
+    const B = { rail: buildRail, sky: buildSky, magic: buildMagic, boat: buildBoat, car: buildCar, cloud: buildCloud, ufo: buildUfo }[mode];
+    B(sc, st, grass); if (mode !== 'rail') layout(3);
     // สัตว์เลี้ยง: หมาตามฮีโร่ แมวนั่งข้างเพื่อน
     // 9 ธ.ค. 69 ผู้ใช้สั่ง: เอาหมาแมวที่เป็นภาพ 2D ออก (ฟังก์ชัน petTo/petRide/petsJump ไม่มีสัตว์ก็ไม่ทำอะไร)
     [].forEach(([n, s], i) => {
@@ -3805,7 +3929,7 @@ const Rail = (() => {
     layout(3);
   }
   /* บอลลูนลมร้อน 3 ลูก ลอยลงมาส่งป้ายตัวเลข แล้วลอยขึ้นฟ้าไป (คณิต: นับ ลอย เบา) */
-  function buildSky(sc, st) {
+  function buildSky(sc, st) {   // (ก้อนเมฆด้านหลังสร้างเองในฟังก์ชันนี้)
     const COL = [['#ff7aa8', '#fff1f6'], ['#ffc21a', '#fff8dc'], ['#38b6ff', '#e8f7ff']];
     for (let i = 0; i < 3; i++) {
       const g = new THREE.Group(); sc.add(g); pods.push(g);
@@ -3845,6 +3969,86 @@ const Rail = (() => {
       cr.scale.y = 1.6; balloons.push({ g: cr, ph: i * 0.9, gem: 1 });
     }
   }
+  /* ---------- เรือในคลอง: เรือ 3 สีแล่นเข้ามาจากซ้าย โยกตามคลื่น ---------- */
+  function water(st, col) {
+    const wt = mesh(box(34, 0.06, 2.7), col, 0, 0.03, ZT, st, { roughness: 0.15, metalness: 0.1, emissive: col, emissiveIntensity: 0.12 }); wt.castShadow = false;
+    [-1, 1].forEach(s => { const b = mesh(box(34, 0.14, 0.32), '#f3e2b5', 0, 0.07, ZT + s * 1.5, st, { roughness: 0.9 }); b.castShadow = false; });
+    for (let i = 0; i < 9; i++) { const r = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.26, 24), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.5, depthWrite: false })); r.rotation.x = -Math.PI / 2; r.position.set(-12 + i * 3.1, 0.07, ZT + ((i % 3) - 1) * 0.7); st.add(r); runes.push(r); }
+  }
+  function buildBoat(sc, st) {
+    water(st, '#4cc3ff');
+    // ใบบัวและดอกบัวลอยน้ำ ประภาคารเล็กปลายคลอง
+    [[-7.5, 0.5], [-6.6, -0.6], [6.8, 0.55], [7.7, -0.5], [-9.6, 0.1], [9.4, 0.2]].forEach(([x, z], i) => { const p = mesh(cyl(0.38, 0.38, 0.04, 18), '#58b84a', x, 0.08, ZT + z, st); p.castShadow = false; if (i % 2 === 0) mesh(new THREE.SphereGeometry(0.13, 10, 8), '#ff8fc0', x + 0.1, 0.17, ZT + z, st); });
+    const lh = new THREE.Group(); lh.position.set(-10.8, 0, -3.6); st.add(lh);
+    for (let k = 0; k < 4; k++) mesh(cyl(0.52 - k * 0.07, 0.58 - k * 0.07, 0.7, 18), k % 2 ? '#ffffff' : '#ff5a5a', 0, 0.35 + k * 0.7, 0, lh);
+    const lamp = mesh(new THREE.SphereGeometry(0.3, 14, 10), '#fff6c8', 0, 3.1, 0, lh, { emissive: '#ffe680', emissiveIntensity: 1.2 }); mesh(new THREE.ConeGeometry(0.42, 0.4, 16), '#ff5a5a', 0, 3.55, 0, lh); balloons.push({ g: lamp, ph: 0, lamp: 1 });
+    for (let i = 0; i < 3; i++) {
+      const g = new THREE.Group(); sc.add(g); pods.push(g);
+      const hull = mesh(cyl(1.0, 0.72, 0.55, 24), WCOL[i], 0, 0.42, 0, g, { roughness: 0.4 }); hull.scale.set(1.35, 1, 0.72);
+      const rim = mesh(new THREE.TorusGeometry(1.0, 0.08, 8, 32), '#ffffff', 0, 0.7, 0, g); rim.rotation.x = Math.PI / 2; rim.scale.set(1.35, 0.72, 1);
+      mesh(cyl(0.92, 0.92, 0.06, 24), '#f6e7c8', 0, 0.66, 0, g).scale.set(1.3, 1, 0.66);
+      mesh(cyl(0.035, 0.035, 1.5, 6), '#8a5a3a', -0.95, 1.4, -0.1, g);
+      const sail = mesh(new THREE.ConeGeometry(0.5, 1.15, 3), '#ffffff', -0.72, 1.5, -0.1, g); sail.scale.z = 0.12; sail.rotation.y = Math.PI / 2;
+      mesh(new THREE.BoxGeometry(0.3, 0.18, 0.02), ['#ffd23f', '#ff5a5a', '#ffd23f'][i], -0.8, 2.12, -0.1, g);
+      g.userData.boat = 1;
+    }
+  }
+  /* ---------- ถนนรถของเล่น: รถ 3 สีวิ่งเข้ามาจอดหน้าไฟเขียว ---------- */
+  function buildCar(sc, st) {
+    mesh(box(34, 0.06, 2.6), '#5b6274', 0, 0.03, ZT, st, { roughness: 0.85 }).castShadow = false;
+    const dl = new THREE.InstancedMesh(box(0.8, 0.02, 0.12), M('#ffffff'), 20), mx = new THREE.Matrix4();
+    for (let i = 0; i < 20; i++) { mx.makeTranslation(-15.2 + i * 1.6, 0.07, ZT); dl.setMatrixAt(i, mx); } st.add(dl);
+    [-1, 1].forEach(s => { for (let i = 0; i < 17; i++) mesh(box(1, 0.16, 0.26), i % 2 ? '#ffffff' : '#ff5a5a', -16 + i * 2, 0.08, ZT + s * 1.42, st).castShadow = false; });
+    // ไฟจราจร กรวยส้ม ป้ายจอด
+    mesh(cyl(0.07, 0.07, 2.6), '#5b6784', -8.2, 1.3, 0.6, st); mesh(box(0.42, 1.0, 0.28), '#2b3350', -8.2, 2.75, 0.6, st);
+    sigR = mesh(new THREE.SphereGeometry(0.13, 12, 10), '#ff4d5e', -8.2, 3.0, 0.76, st, { emissive: '#ff2030', emissiveIntensity: 1 });
+    sigG = mesh(new THREE.SphereGeometry(0.13, 12, 10), '#3fe07a', -8.2, 2.5, 0.76, st, { emissive: '#00ff60', emissiveIntensity: 0 });
+    [[-6.2, 0.9], [-5.4, 0.9], [6.0, 0.9], [6.8, 0.9]].forEach(([x, z]) => { mesh(new THREE.ConeGeometry(0.22, 0.55, 14), '#ff8a3d', x, 0.3, z, st); mesh(cyl(0.2, 0.2, 0.06, 14), '#ffffff', x, 0.28, z, st).scale.setScalar(0.8); });
+    for (let i = 0; i < 3; i++) {
+      const g = new THREE.Group(); sc.add(g); pods.push(g); g.userData.wh = [];
+      mesh(box(2.4, 0.55, 1.25), WCOL[i], 0, 0.62, 0, g, { roughness: 0.35 });
+      mesh(box(1.25, 0.52, 1.1), '#ffffff', -0.2, 1.12, 0, g, { roughness: 0.3 });
+      [[-0.2, 0.56], [-0.2, -0.56]].forEach(([x, z]) => mesh(box(1.0, 0.34, 0.02), '#9fdcff', x, 1.14, z, g, { roughness: 0.1 }).castShadow = false);
+      mesh(box(0.02, 0.34, 0.9), '#9fdcff', 0.43, 1.14, 0, g).castShadow = false;
+      [-0.35, 0.35].forEach(z => mesh(new THREE.SphereGeometry(0.11, 10, 8), '#fff6c8', 1.2, 0.68, z, g, { emissive: '#fff0a0', emissiveIntensity: 0.9 }));
+      [-0.75, 0.75].forEach(x => [-0.6, 0.6].forEach(z => { const w = new THREE.Group(); w.position.set(x, 0.32, z); g.add(w); mesh(cyl(0.3, 0.3, 0.2, 18), '#2b3350', 0, 0, 0, w).rotation.x = Math.PI / 2; mesh(box(0.3, 0.06, 0.22), '#ffd34f', 0, 0, 0, w); g.userData.wh.push(w); }));
+    }
+  }
+  /* ---------- ก้อนเมฆปุยลอยลงมา หลังสายรุ้ง ---------- */
+  function clouds(sc) {
+    for (let i = 0; i < 6; i++) {
+      const c = new THREE.Group(); c.position.set(-12 + i * 4.8, 6.5 + (i % 3) * 1.1, -8 - (i % 2) * 3); sc.add(c);
+      [[0, 0, 1], [0.9, -0.15, 0.75], [-0.9, -0.2, 0.7], [0.3, 0.45, 0.7]].forEach(([x, y, r]) => { const m = mesh(new THREE.SphereGeometry(r, 14, 10), '#ffffff', x, y, 0, c, { roughness: 1 }); m.castShadow = false; });
+      balloons.push({ g: c, ph: i * 1.3, cloud: 1 });
+    }
+  }
+  function buildCloud(sc, st) {
+    clouds(sc);
+    const RB = ['#ff5a5a', '#ff9a3d', '#ffd23f', '#4cc47a', '#5ec8ff', '#a77bff'];
+    RB.forEach((c, k) => { const a = mesh(new THREE.TorusGeometry(8.4 - k * 0.34, 0.17, 8, 60, Math.PI), c, 0, 0, -9, st, { roughness: 0.6, emissive: c, emissiveIntensity: 0.25 }); a.castShadow = false; });
+    const TINT = ['#fff0f6', '#fffbe6', '#eef8ff'];
+    for (let i = 0; i < 3; i++) {
+      const g = new THREE.Group(); sc.add(g); pods.push(g);
+      [[0, 0.95, 0, 0.72], [0.8, 0.82, 0.1, 0.58], [-0.8, 0.82, 0.1, 0.58], [1.35, 0.72, 0.05, 0.42], [-1.35, 0.72, 0.05, 0.42], [0.35, 1.15, -0.15, 0.55], [-0.4, 1.12, -0.2, 0.5], [0, 0.8, 0.42, 0.5]].forEach(([x, y, z, r]) => { const m = mesh(new THREE.SphereGeometry(r, 16, 12), TINT[i], x, y, z, g, { roughness: 1 }); m.scale.y = 0.78; });
+      const sh = new THREE.Mesh(new THREE.CircleGeometry(1.1, 24), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.12, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set(-3.5 + i * 3.5, 0.03, ZT); st.add(sh); skyPads.push(sh);
+    }
+  }
+  /* ---------- จานบินของเล่น ลงจอดบนแท่นวงแสง ---------- */
+  function buildUfo(sc, st) {
+    for (let i = 0; i < 14; i++) { const s = mesh(new THREE.OctahedronGeometry(0.16, 0), ['#ffe066', '#ffffff', '#9fdcff'][i % 3], -11 + i * 1.7, 4.6 + (i % 4) * 0.7, -6.5 - (i % 3), st, { emissive: '#fff6c8', emissiveIntensity: 0.9 }); s.castShadow = false; balloons.push({ g: s, ph: i * 0.7, star: 1 }); }
+    clouds(sc);
+    const COL = ['#ff8fc0', '#ffd23f', '#5ec8ff'];
+    skyPads = [-3.5, 0, 3.5].map((x, i) => { const pad = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.05, 40), new THREE.MeshBasicMaterial({ color: COL[i], transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide })); pad.rotation.x = -Math.PI / 2; pad.position.set(x, 0.05, ZT); st.add(pad); runes.push(pad); return pad; });
+    for (let i = 0; i < 3; i++) {
+      const g = new THREE.Group(); sc.add(g); pods.push(g);
+      const disc = mesh(new THREE.SphereGeometry(1.0, 28, 14), COL[i], 0, 1.25, 0, g, { roughness: 0.3, metalness: 0.25 }); disc.scale.set(1.6, 0.34, 1.35);
+      mesh(new THREE.TorusGeometry(1.32, 0.07, 8, 40), '#ffffff', 0, 1.25, 0, g).scale.set(1.2, 1, 1); g.children[g.children.length - 1].rotation.x = Math.PI / 2;
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.62, 22, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#cff2ff', transparent: true, opacity: 0.55, roughness: 0.05, metalness: 0.1 })); dome.position.y = 1.4; g.add(dome);
+      const lights = []; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; lights.push(mesh(new THREE.SphereGeometry(0.1, 8, 6), '#ffffff', Math.cos(a) * 1.42, 1.17, Math.sin(a) * 1.18, g, { emissive: '#fff6a0', emissiveIntensity: 1 })); }
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.05, 1.05, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#fff6c8', transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); beam.position.y = 0.55; g.add(beam);
+      g.userData.lights = lights; g.userData.beam = beam;
+    }
+  }
   let skyPads = [];
   function layout(n) {
     wx = n === 2 ? [-1.75, 1.75, 99] : [-3.5, 0, 3.5];
@@ -3857,27 +4061,30 @@ const Rail = (() => {
   const ANIMALS = ['pig', 'cow', 'rabbit', 'frog', 'duck'];
   function go(a, b, dur, ease) { if (mv) mv.res(); off = a; return new Promise(res => { mv = { a, b, t: 0, dur, ease, res }; }); }
   R.arrive = function (n, dur) { dur = dur || (mode === 'rail' ? 1.05 : 0.85);   // 10 ธ.ค. 69 เร็วขึ้น (ผลตรวจ UX: รอข้อละ 6–9 วิ)
+    if (mode === 'boat' || mode === 'car') { layout(n); R.toot(); return go(FAR[mode], 0, dur * 1.15, t => 1 - Math.pow(1 - t, 3)); }
+    if (mode === 'cloud' || mode === 'ufo') { layout(n); Sfx.play('dodge'); return go(16, 0, dur * 1.1, t => 1 - Math.pow(1 - t, 3)); }
     layout(n); if (mode === 'sky') { Sfx.play('dodge'); return go(16, 0, (dur || 1.7) * 1.1, t => 1 - Math.pow(1 - t, 3)); } if (mode === 'magic') { Sfx.play('right'); return go(-4.5, 0, dur || 1.4, t => 1 - Math.pow(1 - t, 3)); } setSprite(driver, ANIMALS[Math.floor(Math.random() * ANIMALS.length)]); R.toot(); return go(-26, 0, dur || 1.7, t => 1 - Math.pow(1 - t, 3)); };
-  R.depart = function (dur) { dur = dur || 0.7; if (mode !== 'rail') return go(off, 16, (dur || 1.25) * 1.2, t => t * t); R.toot(); return go(off, 24, dur || 1.25, t => t * t); };
+  R.depart = function (dur) { dur = dur || 0.7; if (!HZ[mode]) return go(off, 16, (dur || 1.25) * 1.2, t => t * t); R.toot(); return go(off, 24, dur || 1.25, t => t * t); };
   R.pass = function () { if (mode !== 'rail') return Promise.resolve(); layout(3); setSprite(driver, ANIMALS[Math.floor(Math.random() * ANIMALS.length)]); R.toot(); return go(-26, 26, 7.5, t => t); };
   R.clear = function () { if (mv) { const m = mv; mv = null; m.res(); } off = last = FAR[mode]; Object.keys(pets).forEach(k => { pets[k].ride = -1; }); };
   R.busy = () => !!mv;
   R.stopped = () => !mv && Math.abs(off) < 0.01;
-  R.wagonX = (i) => mode === 'rail' ? off + wx[i] : wx[i];
-  const lift = (i) => mode === 'rail' ? 0 : off * (1 + 0.22 * i);
+  R.wagonX = (i) => HZ[mode] ? off + wx[i] : wx[i];
+  const lift = (i) => HZ[mode] ? 0 : off * (1 + 0.22 * i);
   /* ความสูงป้าย / พื้นบนพาหนะ (ให้สัตว์และฮีโร่ขึ้นไปนั่ง) ของช่อง i */
-  R.cardY = (i) => (mode === 'sky' ? 2.3 : 2.5) + lift(i);
-  R.top = (i) => (mode === 'sky' ? 1.6 : mode === 'magic' ? 1.36 : TY + 0.82) + lift(i);
+  R.cardY = (i) => CARDY[mode] + lift(i);
+  R.top = (i) => TOPY[mode] + lift(i);
   R.petsJump = () => Object.keys(pets).forEach(k => { pets[k].hop = 1.1; });
   R.petTo = (name, x, z) => { const p = pets[name]; if (p) { p.tx = x; p.tz = z; } };
   R.petRide = (name, i, dx) => { const p = pets[name]; if (p) { p.ride = i; p.dx = dx || 0; } };
-  R.toot = function () { if (mode !== 'rail') return;
+  R.toot = function () { if (!HZ[mode]) return;
     if (Sfx.muted()) return;
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
       const t0 = actx.currentTime;
-      [[0, 0.2], [0.28, 0.46]].forEach(([d, len]) => [660, 880].forEach(f => {
-        const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = f;
+      const FQ = mode === 'boat' ? [220, 330] : mode === 'car' ? [520, 620] : [660, 880], TP = mode === 'car' ? [[0, 0.14], [0.2, 0.14]] : [[0, 0.2], [0.28, 0.46]];
+      TP.forEach(([d, len]) => FQ.forEach(f => {
+        const o = actx.createOscillator(), g = actx.createGain(); o.type = mode === 'car' ? 'square' : 'triangle'; o.frequency.value = f;
         g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(0.06, t0 + d + 0.03); g.gain.setValueAtTime(0.06, t0 + d + len - 0.05); g.gain.linearRampToValueAtTime(0, t0 + d + len);
         o.connect(g); g.connect(actx.destination); o.start(t0 + d); o.stop(t0 + d + len + 0.02);
       }));
@@ -3887,9 +4094,15 @@ const Rail = (() => {
     if (!scene) return;
     if (mv) { mv.t += raw; const k = Math.min(1, mv.t / mv.dur); off = mv.a + (mv.b - mv.a) * mv.ease(k); if (k >= 1) { const m = mv; mv = null; m.res(); } }
     const dx = off - last; last = off; const v = raw > 0 ? dx / raw : 0;
-    if (mode !== 'rail') {
-      pods.forEach((g, i) => { g.position.set(wx[i], lift(i) + (mode === 'sky' ? Math.sin(t * 1.6 + i) * 0.06 : 0), ZT); g.visible = !!g.userData.on && off < 15.5 && off > -4.4; if (g.userData.fl) g.userData.fl.scale.setScalar(0.8 + Math.abs(Math.sin(t * 9 + i)) * 0.5); if (g.userData.halo) { g.userData.halo.rotation.z = t * 0.8; g.userData.halo.material.opacity = 0.35 + Math.sin(t * 3 + i) * 0.2; } });
-      runes.forEach(r => { r.material.opacity = 0.35 + Math.sin(t * 1.7) * 0.15; });
+    if (sigR && mode !== 'rail') { const s = R.stopped(); sigG.material.emissiveIntensity = s ? 1.4 : 0; sigR.material.emissiveIntensity = s ? 0 : 1.2; }
+    if (mode === 'boat' || mode === 'car') {
+      pods.forEach((g, i) => { g.position.set(off + wx[i], mode === 'boat' ? Math.sin(t * 2.2 + i) * 0.05 : (Math.abs(v) > 0.3 ? Math.abs(Math.sin(t * 20 + i)) * 0.03 : 0), ZT); g.rotation.x = mode === 'boat' ? Math.sin(t * 1.8 + i * 2) * 0.04 : 0; g.visible = !!g.userData.on && off > FAR[mode] + 1 && off < 23;
+        if (g.userData.wh) g.userData.wh.forEach(w => { w.rotation.z -= dx / 0.3; }); });
+      runes.forEach((r, k) => { r.position.x += raw * 0.4; if (r.position.x > 14) r.position.x = -14; r.scale.setScalar(1 + ((t * 0.6 + k * 0.3) % 1) * 0.8); r.material.opacity = 0.5 * (1 - ((t * 0.6 + k * 0.3) % 1)); });
+    } else if (mode !== 'rail') {
+      pods.forEach((g, i) => { g.position.set(wx[i], lift(i) + (mode !== 'magic' ? Math.sin(t * 1.6 + i) * 0.06 : 0), ZT); g.visible = !!g.userData.on && off < 15.5 && off > -4.4;
+        if (g.userData.lights) { g.rotation.y = t * 0.6; g.userData.lights.forEach((l, k) => { l.material.emissiveIntensity = ((k + Math.floor(t * 6)) % 3 === 0) ? 1.6 : 0.3; }); g.userData.beam.material.opacity = off < 0.3 ? 0.18 + Math.sin(t * 4) * 0.06 : 0.04; } if (g.userData.fl) g.userData.fl.scale.setScalar(0.8 + Math.abs(Math.sin(t * 9 + i)) * 0.5); if (g.userData.halo) { g.userData.halo.rotation.z = t * 0.8; g.userData.halo.material.opacity = 0.35 + Math.sin(t * 3 + i) * 0.2; } });
+      runes.forEach(r => { r.material.opacity = (mode === 'ufo' ? 0.6 : 0.35) + Math.sin(t * 1.7) * 0.15; });
     } else {
     train.visible = off > -39; train.position.x = off; train.position.y = TY + (Math.abs(v) > 0.3 ? Math.abs(Math.sin(t * 22)) * 0.025 : 0);
     wheels.forEach(w => { w.g.rotation.z -= dx / w.r; });
@@ -3898,7 +4111,7 @@ const Rail = (() => {
     if (Math.abs(v) > 0.6 && puffT <= 0 && train.visible) { puffT = 0.11; const p = puffs.find(x => x.life > 1.1); if (p) { p.life = 0; p.m.visible = true; p.m.position.set(off + loco.position.x + 0.85, TY + 2.5, ZT); } }
     puffs.forEach(p => { if (p.life > 1.1) { p.m.visible = false; return; } p.life += raw; p.m.position.y += raw * 1.5; p.m.position.x -= raw * 0.8; p.m.scale.setScalar(1 + p.life * 1.8); p.m.material.opacity = 0.85 * (1 - p.life / 1.1); })
     };
-    balloons.forEach(b => { if (b.cloud) { b.g.position.x += raw * 0.3; if (b.g.position.x > 15) b.g.position.x = -15; return; } if (b.gem) { b.g.rotation.y = t + b.ph; b.g.position.y = 2.4 + Math.sin(t * 1.4 + b.ph) * 0.3; return; } b.g.rotation.z = Math.sin(t * 1.3 + b.ph) * 0.07; b.g.rotation.x = Math.cos(t * 1.1 + b.ph) * 0.05; });
+    balloons.forEach(b => { if (b.lamp) { b.g.material.emissiveIntensity = 0.8 + Math.sin(t * 3) * 0.5; return; } if (b.star) { b.g.rotation.y = t * 2 + b.ph; b.g.scale.setScalar(0.8 + Math.abs(Math.sin(t * 2 + b.ph)) * 0.5); return; } if (b.cloud) { b.g.position.x += raw * 0.3; if (b.g.position.x > 15) b.g.position.x = -15; return; } if (b.gem) { b.g.rotation.y = t + b.ph; b.g.position.y = 2.4 + Math.sin(t * 1.4 + b.ph) * 0.3; return; } b.g.rotation.z = Math.sin(t * 1.3 + b.ph) * 0.07; b.g.rotation.x = Math.cos(t * 1.1 + b.ph) * 0.05; });
     Object.keys(pets).forEach(k => {
       const p = pets[k]; let base = 0, bob = 0;
       if (p.ride >= 0) { p.x = R.wagonX(p.ride) + p.dx; p.z = ZT + 0.45; base = R.top(p.ride); }
@@ -4194,8 +4407,8 @@ const Kid = (() => {
   function stand() { narrow = Engine.W < Engine.H; HOME.set(narrow ? -2.1 : -3.9, 0, narrow ? 2.6 : 3.3); FRIEND.set(narrow ? 2.2 : 4.7, 0, narrow ? 2.4 : 3.0); }
   let w = null, cam = null, theme = '', hero = null, heroId = '', friend = null, friendId = '', friendY = 0;
   let loop = null, tweens = [], cards = [], pals = [], pv = new THREE.Vector3(), pr = new THREE.Vector3(), onTap = null, heroMove = null, friendHop = 0, riders = [], passT = 6;
-  const imgs = {}; let curQ = null, atHome = true, phase = '', cardTop = 1e9;
-  K.cardTop = () => cardTop;
+  const imgs = {}; let curQ = null, atHome = true, phase = '', cardTop = 1e9, cardLeft = 1e9, cardBot = 0;
+  K.cardTop = () => cardTop; K.cardBox = () => ({ top: cardTop, left: cardLeft, bottom: cardBot });
   K.loadImg = (key) => imgs[key] || (imgs[key] = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => { console.warn('โหลดภาพไม่ได้', key); res(null); }; im.src = 'assets/pic/' + key + '.webp'; }));
 
   /* ---------- ตัวช่วยเคลื่อนไหว ---------- */
@@ -4203,13 +4416,16 @@ const Kid = (() => {
   const tween = (dur, fn, e) => new Promise(res => tweens.push({ t: 0, dur, fn, e: e || ease.out, res }));
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
-  function ensure(th) {
-    if (w && th === theme) return;
+  function ensure(th, md) {
+    if (w && th === theme) { Rail.build(w.scene, md); return; }
     theme = th; cards.forEach(c => c.el.remove()); cards = []; pals = [];
+    // 10 ธ.ค. 69 รอบ 2: ด่านเปลี่ยนโลกบ่อยขึ้น (โลกตามพาหนะ) › คืนหน่วยความจำโลกเก่า (เรขาคณิต+วัสดุ ไม่แตะ texture/env ที่แชร์)
+    if (w) { const old = w.scene; if (hero) old.remove(hero.root); if (friend) old.remove(friend.root);
+      old.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach(x => x.dispose && x.dispose()); }); }
     w = World.arena(th, 11);
     // เอาเสาหินรอบลานออก (ขวางทางรถไฟ) เหลือลานโล่งเป็นลานสถานี
     w.scene.children.slice().forEach(c => { if (c.isGroup && c.userData.tick && c.children.length) { const b = new THREE.Box3().setFromObject(c); if (Math.max(Math.abs(b.min.x), Math.abs(b.max.x), Math.abs(b.min.z), Math.abs(b.max.z)) < 22) w.scene.remove(c); } });
-    Rail.build(w.scene, { MATH: 'sky', IT: 'magic' }[th] || 'rail');
+    Rail.build(w.scene, md, { MATH: 'sky', IT: 'magic' }[th] || 'rail');
     cam = new THREE.PerspectiveCamera(36, 1, 0.1, 1200);
     if (hero) w.scene.add(hero.root);
     friend = null; friendId = '';
@@ -4241,7 +4457,7 @@ const Kid = (() => {
       hero && hero.update(dt); friend && friend.update(dt); pals.forEach(p => p.update(dt));
       w.tick(t); Vfx.update(dt, raw);
       for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]; tw.t += raw; const k = Math.min(1, tw.t / tw.dur); tw.fn(tw.e(k), k); if (k >= 1) { tweens.splice(i, 1); tw.res(); } }
-      cardTop = 1e9;
+      cardTop = 1e9; cardLeft = 1e9; cardBot = 0;
       cards.forEach((c, i) => {
         if (!c.vis) { if (c.shown) { c.el.style.display = 'none'; c.shown = false; } return; }
         // ป้ายเป็นปุ่ม HTML วางทับตำแหน่งเหนือตู้รถไฟ: ตัวหนังสือและภาพคมชัดทุกระดับกราฟิก และแตะง่าย
@@ -4249,7 +4465,7 @@ const Kid = (() => {
         pv.set(x, y, Rail.ZT).project(cam); const cx = (pv.x * 0.5 + 0.5) * Engine.W, cy = (-pv.y * 0.5 + 0.5) * Engine.H;
         pv.set(x, y, Rail.ZT).add(pr.set(1.16, 0, 0).applyQuaternion(cam.quaternion)).project(cam); const wd = Math.max(40, Math.abs((pv.x * 0.5 + 0.5) * Engine.W - cx) * 2);
         if (!c.shown) { c.el.style.display = ''; c.shown = true; }
-        cardTop = Math.min(cardTop, cy - wd / 2);
+        cardTop = Math.min(cardTop, cy - wd / 2); cardLeft = Math.min(cardLeft, cx - wd / 2); cardBot = Math.max(cardBot, cy + wd / 2);
         c.el.style.setProperty('--w', wd.toFixed(1) + 'px'); c.el.style.transform = `translate(${(cx - wd / 2).toFixed(1)}px, ${(cy - wd / 2).toFixed(1)}px)`;
       });
       if (heroMove) { const m = heroMove, p = hero.root.position, dx = m.to.x - p.x, dz = m.to.z - p.z, d = Math.hypot(dx, dz), st = m.speed * dt;
@@ -4410,11 +4626,23 @@ const Kid = (() => {
     else if (/^read\/(sen_|st_)/.test(k)) ws.forEach(x => { x.classList.remove('done'); x.classList.add('lit'); });
     else if (k.indexOf('read/sp_') === 0) root.querySelectorAll('.pc, .pv, .pt, .pf').forEach(x => x.classList.add('lit'));
   };
+  /* 10 ธ.ค. 69 รอบ 2 ค่าประจำหลัก: แผ่นร้อย (ตาราง 10×10) แท่งสิบ (10 ช่อง) ก้อนหน่วย วาดด้วย CSS (เป็นของ ไม่ใช่ตัวละคร) */
+  K.pvHTML = (pv) => { const [h, t, o] = pv, rep = (n, c) => Array.from({ length: n }, () => `<i class="${c}"></i>`).join('');
+    return `<span class="pvb${h + t + o > 14 ? ' many' : ''}">${h ? `<span class="pvg ph">${rep(h, 'pvh')}</span>` : ''}${t ? `<span class="pvg pt">${rep(t, 'pvt')}</span>` : ''}${o ? `<span class="pvg po">${rep(o, 'pvo')}</span>` : ''}</span>`; };
+  /* ตั้งบวก/ลบแนวตั้ง: show = เฉลยพร้อมตัวทด/ตัวยืม (ตอนครูสอน) · ไม่ show = แถวคำตอบเป็น ? */
+  K.colHTML = (f) => { const [a, op, b] = f.col, c = f.res != null ? f.res : (op === '+' ? a + b : a - b), at = Math.floor(a / 10), ao = a % 10, bt = Math.floor(b / 10), bo = b % 10;
+    const carry = op === '+' ? ao + bo >= 10 : ao < bo, sh = !!f.show;
+    const top = sh && carry ? (op === '+' ? `<i class="cy">1</i><i></i>` : `<i class="cy">${at - 1}</i><i class="cy">1${ao}</i>`) : '<i></i><i></i>';
+    const aT = sh && carry && op === '-' ? `<s>${at}</s>` : at, aO = sh && carry && op === '-' ? `<s>${ao}</s>` : ao;
+    const r = sh ? `<b>${c >= 10 ? Math.floor(c / 10) : ''}</b><b>${c % 10}</b>` : f.res != null && !f.q ? `<b>${c >= 10 ? Math.floor(c / 10) : ''}</b><b>${c % 10}</b>` : '<b class="qm">?</b><b class="qm">?</b>';
+    return `<span class="colb"><span class="cr cr0"><i></i>${top}</span><span class="cr"><i></i><b>${aT}</b><b>${aO}</b></span><span class="cr"><i class="op">${op === '+' ? '+' : '−'}</i><b>${bt}</b><b>${bo}</b></span><span class="cr ans"><i></i>${r}</span><span class="lbl"><i>สิบ</i><i>หน่วย</i></span></span>`; };
   K.faceHTML = function (f, set) {
-    const mix = !!(f.img || f.cnt); let h = '';
+    const mix = !!(f.img || f.cnt || f.pv); let h = '';
+    if (f.col) return K.colHTML(f);
     if (f.g != null) { const t = String(f.g), n = t.length; h += `<b class="l${n <= 1 ? 1 : n === 2 ? 2 : n === 3 ? 3 : n <= 5 ? 4 : 5}${mix ? ' tag' : ''}${f.sen ? ' sen' : ''}">${f.parts ? K.partsHTML(f.parts) : f.sen ? K.senHTML(t) : Vfx.esc(t)}</b>`; }
     if (f.sub) h += `<i class="sub">${Vfx.esc(f.sub)}</i>`;
     if (f.img) h += `<img class="pi${String(f.img).indexOf('sc_') === 0 ? ' sc' : ''}" alt="" draggable="false" src="assets/pic/${set}/${f.img}.webp">`;
+    if (f.pv) h += K.pvHTML(f.pv);
     if (f.cnt) h += `<span class="cn${f.cnt.n > 5 ? ' many' : ''}">${Array.from({ length: f.cnt.n }, () => `<img alt="" draggable="false" src="assets/pic/${set}/${f.cnt.obj}.webp">`).join('')}</span>`;
     return h;
   };
@@ -4449,7 +4677,7 @@ const Kid = (() => {
   /* ---------- หน้าบ้าน: ฮีโร่กับเพื่อนที่ช่วยมาแล้ว รถไฟวิ่งผ่านด้านหลังเป็นระยะ ---------- */
   K.home = async function (o) {
     atHome = true; phase = ''; passT = 5;
-    mapOff(); ensure(o.theme || 'CS'); useWorld(); start(); reset();
+    mapOff(); ensure(o.theme || 'CS', 'rail'); useWorld(); start(); reset();
     if (friend) { w.scene.remove(friend.root); friend = null; friendId = ''; }
     if (!hero || heroId !== hkey(o.hero)) await K.setHero(o.hero);
     w.scene.add(hero.root); hero.root.position.set(0, 0, 5); hero.root.scale.setScalar(1); hero.root.rotation.y = 0; hero.play('Idle_Loop', { loop: true });
@@ -4517,7 +4745,7 @@ const Kid = (() => {
     const L = o.lesson, ui = o.ui, say = o.say; let stars = 0, wrongAll = 0, wrongSolo = 0, alive = true; saidIns = new Set();
     K.stop = () => { alive = false; onTap = null; Voice.stop(); };
     const st = { ui, say, alive: () => alive, star: () => { stars++; ui.star(stars); }, wrong: (sc) => { wrongAll++; if (!sc) wrongSolo++; } };
-    mapOff(); atHome = false; ensure(o.theme); useWorld(); start(); reset(); stand();
+    mapOff(); atHome = false; ensure(o.carrier ? Rail.WORLD[o.carrier] || o.theme : o.theme, o.carrier); useWorld(); start(); reset(); stand();
     if (!hero || heroId !== hkey(o.hero)) await K.setHero(o.hero);
     w.scene.add(hero.root); hero.root.position.copy(HOME); hero.root.scale.setScalar(1.3); face(hero, V3(0, 0, 12)); hero.play('Idle_Loop', { loop: true });
     await setFriend(o.friend);
@@ -4684,9 +4912,10 @@ const Kid = (() => {
     ycam.position.set(0, 1.2 + d * 0.22, 2.2 + d); ycam.lookAt(0, tall ? -0.55 : innerHeight < 520 ? 0 : 0.02, 2.2);   // 10 ธ.ค. 69 ใกล้ขึ้น ตัวละครใหญ่ขึ้น
   }
   function yardTick(dt, raw) {
-    const t = Engine.clock.t; yw.tick(t); hero && hero.update(dt); ymon && ymon.update(dt); Vfx.update(dt, raw); yardCam();
+    const t = Engine.clock.t; yw.tick(t); hero && hero.update(dt); ymon && ymon.update(dt); Vfx.update(dt, raw); if (cb) codeCam(); else yardCam();
+    if (cb) { cb.food.visible && (cb.food.position.y = 0.85 + Math.sin(t * 3) * 0.08); cb.glow.material.opacity = 0.55 + Math.sin(t * 4) * 0.3; cb.dots.forEach(m => m.scale.setScalar(1 + 0.35 * Math.max(0, Math.sin(t * 5 - m.userData.i * 0.7)))); }
     for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]; tw.t += raw; const k = Math.min(1, tw.t / tw.dur); tw.fn(tw.e(k), k); if (k >= 1) { tweens.splice(i, 1); tw.res(); } }
-    if (ymon && ymon.def.fly) ymon.root.position.y = 0.35 + Math.sin(t * 2.2) * 0.1;
+    if (ymon && ymon.def.fly) ymon.root.position.y = (cb ? 0.6 : 0.35) + Math.sin(t * 2.2) * 0.1;
   }
   K.yard = async function (o) {
     mapOff(); atHome = false; phase = '';
@@ -4719,6 +4948,67 @@ const Kid = (() => {
     if (act === 'splash') { Vfx.burst(mp, { n: 40, color: hex || '#ff8a3d', speed: 4, up: true }); ymon.play('yes', { restart: true }); setTimeout(() => ymon && ymon.play('idle', { loop: true }), 1200); }
     if (act === 'no') { ymon.play(ymon.has('no') ? 'no' : 'idle', { restart: true }); setTimeout(() => ymon && ymon.play('idle', { loop: true }), 1100); }
   };
+  /* ===== เกมเขียนโค้ด 3D (10 ธ.ค. 69 ครูสั่ง: จอเล็กไป ใช้ตัวละคร 3D จริง เน้นชัด) =====
+     กระดานบนพื้นลาน เพื่อนตัวจริงเดินทีละช่อง กล้องมองลงจากด้านหน้าให้กระดานเต็มครึ่งบนของจอ
+     K.codeBoard({ cw, ch, s:[x,y], g:[x,y], wet:Set('x,y'), food:'assets/...webp' }) · codeMove(d) codeBump(d) codeWet(d) codeReset() codeWin() codeHint(path) codeEnd() */
+  const CB_T = 1.0, CBD = { r: [1, 0], l: [-1, 0], u: [0, -1], d: [0, 1] };
+  let cb = null;
+  const cbPos = (x, y) => V3(cb.x0 + x * CB_T, 0, cb.z0 + y * CB_T);
+  function codeCam() {
+    const asp = Engine.W / Math.max(1, Engine.H), fov = ycam.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(fov / 2) * asp);
+    const bw = cb.cw * CB_T + 0.9, bd = cb.ch * CB_T + 0.6, cz = cb.z0 + (cb.ch - 1) * CB_T / 2;
+    // กระดานกว้าง bw ต้องพอดีความกว้างจอ และลึก bd ต้องอยู่ในราว 60% บนของจอ (แผงปุ่มอยู่ล่าง/ขวา)
+    const side = asp >= 1.25, dW = (bw / (side ? 0.66 : 1)) / 2 / Math.tan(hf / 2), dH = (bd / (side ? 0.92 : 0.6)) / 2 / Math.tan(fov / 2);
+    const d = Math.max(dW, dH) * 1.02, ang = 0.95, sx = side ? -bw * 0.22 : 0;
+    ycam.position.set(-sx, Math.sin(ang) * d, cz + Math.cos(ang) * d); ycam.lookAt(-sx, 0, cz + (side ? 0 : bd * 0.2));
+  }
+  K.codeBoard = function (o) {
+    K.codeEnd(true);
+    const g = new THREE.Group(), cw = o.cw, ch = o.ch; cb = { g, cw, ch, x0: -(cw - 1) * CB_T / 2, z0: 2.4 - (ch - 1) * CB_T / 2, s: o.s, dots: [], t: 0 };
+    const M = (c, x) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75 }, x || {}));
+    const base = new THREE.Mesh(new THREE.BoxGeometry(cw * CB_T + 0.36, 0.14, ch * CB_T + 0.36), M('#fff4d6')); base.position.set(0, 0.07, cb.z0 + (ch - 1) * CB_T / 2); base.receiveShadow = true; g.add(base);
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      const t = new THREE.Mesh(new THREE.BoxGeometry(CB_T * 0.92, 0.12, CB_T * 0.92), M((x + y) % 2 ? '#8fd16a' : '#a8e07f')); t.position.copy(cbPos(x, y)); t.position.y = 0.2; t.receiveShadow = true; g.add(t);
+      if (o.wet.has(x + ',' + y)) {
+        const w = new THREE.Mesh(new THREE.CylinderGeometry(CB_T * 0.4, CB_T * 0.42, 0.04, 32), M('#3b9fe0', { roughness: 0.15, metalness: 0.1 })); w.position.copy(cbPos(x, y)); w.position.y = 0.28; g.add(w);
+        const r = new THREE.Mesh(new THREE.TorusGeometry(CB_T * 0.26, 0.025, 8, 32), new THREE.MeshBasicMaterial({ color: '#d9f3ff' })); r.rotation.x = -Math.PI / 2; r.position.copy(w.position); r.position.y = 0.31; g.add(r);
+      }
+    }
+    // จุดเริ่ม: วงสีเหลือง
+    const st = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 32), new THREE.MeshBasicMaterial({ color: '#ffd23f', side: THREE.DoubleSide })); st.rotation.x = -Math.PI / 2; st.position.copy(cbPos(o.s[0], o.s[1])); st.position.y = 0.27; g.add(st);
+    // อาหาร: ภาพจริงตั้งบนช่องเป้าหมาย ลอยขึ้นลง + วงแสง
+    const tex = new THREE.TextureLoader().load(o.food); tex.colorSpace = THREE.SRGBColorSpace;
+    const food = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true })); food.scale.set(0.95, 0.95, 1); food.position.copy(cbPos(o.g[0], o.g[1])); food.position.y = 0.85; g.add(food);
+    const gl = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.46, 32), new THREE.MeshBasicMaterial({ color: '#fff3a8', transparent: true, opacity: 0.85, side: THREE.DoubleSide })); gl.rotation.x = -Math.PI / 2; gl.position.copy(cbPos(o.g[0], o.g[1])); gl.position.y = 0.27; g.add(gl);
+    cb.food = food; cb.glow = gl;
+    yw.scene.add(g);
+    // ซ่อนของประดับในฉากที่ทับกระดาน (พุ่มไม้ ม้านั่ง) ไว้ก่อน เล่นจบแล้วคืน
+    const bx0 = cb.x0 - 1.4, bx1 = cb.x0 + (cw - 1) * CB_T + 1.4, bz0 = cb.z0 - 2.2, bz1 = cb.z0 + (ch - 1) * CB_T + 3, bb = new THREE.Box3(), sz = new THREE.Vector3(); cb.hid = [];
+    yw.scene.children.forEach(c => { if (c === g || (hero && c === hero.root) || (ymon && c === ymon.root) || c.isLight || !c.visible) return; bb.setFromObject(c); if (bb.isEmpty()) return; bb.getSize(sz); if (sz.x > 7 || sz.z > 7) return;
+      const p = bb.getCenter(new THREE.Vector3()); if (p.x > bx0 && p.x < bx1 && p.z > bz0 && p.z < bz1) { c.visible = false; cb.hid.push(c); } });
+    if (ymon) { ymon.root.position.copy(cbPos(o.s[0], o.s[1])); ymon.root.position.y = 0.26; ymon.root.rotation.y = Math.PI; ymon.play('idle', { loop: true }); }
+    if (hero) { hero.root.position.set(cb.x0 + 0.4, 0, cb.z0 - 1.05); face(hero, cbPos(o.s[0], o.s[1])); hero.play('Idle_Loop', { loop: true }); }   // ยืนหลังกระดานเชียร์
+  };
+  const cbAt = () => { const p = ymon.root.position; return [Math.round((p.x - cb.x0) / CB_T), Math.round((p.z - cb.z0) / CB_T)]; };
+  const cbStep = async (d, part) => {
+    const [x, y] = cbAt(), from = ymon.root.position.clone(), to = cbPos(x + CBD[d][0] * part, y + CBD[d][1] * part); to.y = from.y;
+    face(ymon, cbPos(x + CBD[d][0], y + CBD[d][1])); if (ymon.has('walk')) ymon.play('walk', { loop: true });
+    await tween(0.38, (e) => { ymon.root.position.lerpVectors(from, to, e); }, ease.io);
+    return from;
+  };
+  K.codeMove = async (d) => { if (!cb || !ymon) return; await cbStep(d, 1); ymon.play('idle', { loop: true }); };
+  K.codeBump = async (d) => { if (!cb || !ymon) return; const from = await cbStep(d, 0.4); Vfx.burst(ymon.root.position.clone().add(V3(CBD[d][0] * 0.3, 0.6, CBD[d][1] * 0.3)), { n: 14, color: '#ffffff', speed: 2.5 });
+    if (ymon.has('no')) ymon.play('no', { restart: true }); const now = ymon.root.position.clone(); await tween(0.3, (e) => ymon.root.position.lerpVectors(now, from, e)); };
+  K.codeWet = async () => { if (!cb || !ymon) return; Vfx.burst(ymon.root.position.clone().add(V3(0, 0.4, 0)), { n: 40, color: '#6cc8ff', speed: 3.5, up: true }); if (ymon.has('no')) ymon.play('no', { restart: true }); };
+  K.codeReset = async () => { if (!cb || !ymon) return; await wait(250); ymon.root.position.copy(cbPos(cb.s[0], cb.s[1])); ymon.root.position.y = 0.26; ymon.root.rotation.y = Math.PI; ymon.play('idle', { loop: true });
+    Vfx.burst(ymon.root.position.clone().add(V3(0, 0.6, 0)), { n: 18, color: '#ffe066', speed: 2.5, up: true }); K.codeHint(null); };
+  K.codeWin = async () => { if (!cb || !ymon) return; const f = cb.food, a = f.position.clone(), b = ymon.root.position.clone().add(V3(0, (ymon.def.h || 1) * 0.8, 0));
+    await tween(0.42, (e) => { f.position.lerpVectors(a, b, e); f.scale.setScalar(0.95 * (1 - e * 0.8)); }); f.visible = false; K.yardDo('eat'); await wait(500); K.yardDo('happy'); };
+  K.codeHint = (path) => { if (!cb) return; cb.dots.forEach(m => cb.g.remove(m)); cb.dots = [];
+    (path || []).forEach((c, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), new THREE.MeshBasicMaterial({ color: '#ffb020' })); m.position.copy(cbPos(c.x, c.y)); m.position.y = 0.42; m.userData.i = i; cb.g.add(m); cb.dots.push(m); }); };
+  K.codeEnd = (keep) => { if (!cb) return; yw && yw.scene.remove(cb.g); (cb.hid || []).forEach(c => { c.visible = true; }); cb = null;
+    if (!keep) { if (ymon) { ymon.root.position.copy(YM()); ymon.root.rotation.y = -0.45; ymon.play('idle', { loop: true }); } if (hero) { hero.root.position.copy(YH()); face(hero, V3(0.4, 0, 6)); } } };
+  K.codeDebug = () => cb && ymon ? { at: cbAt(), food: cb.food.visible } : null;
   K.yardOff = () => { yardOn = false; };
   K.bubble = async function (o) {
     const L = o.lesson, qs = L.guided.concat(L.solo), ui = o.ui, say = o.say; let alive = true, stars = 0, wrong = 0; saidIns = new Set();
@@ -4757,6 +5047,8 @@ const Kid = (() => {
   function halves(f) {
     if (f.img && f.g != null) return [{ img: f.img }, f.parts ? { g: f.g, parts: f.parts } : f.sen ? { g: f.g, sen: 1 } : { g: f.g }];
     if (f.cnt && f.g != null) return [{ cnt: f.cnt }, { g: f.g }];
+    if (f.pv && f.g != null) return [{ pv: f.pv }, { g: f.g }];   // จับคู่ แผ่น แท่ง ก้อน กับตัวเลข
+    if (f.col) return [{ col: f.col }, { g: String(f.res) }];   // จับคู่โจทย์ตั้งบวกลบกับคำตอบ
     return [Object.assign({}, f), Object.assign({}, f)];
   }
   K.match = async function (o) {
@@ -4912,7 +5204,12 @@ const KUI = (() => {
     el.querySelector('.kh-back').onclick = o.onBack; el.querySelector('.kh-ear').onclick = o.onReplay;
     const st = el.querySelector('.kh-stim'), stars = [...el.querySelectorAll('.kh-stars i')];
     // ย่อแผงโจทย์ให้พอดีช่องว่างเหนือป้ายบนรถไฟเสมอ (ไม่ทับป้ายทุกขนาดจอ)
-    const fit = () => { if (!el.isConnected) return; requestAnimationFrame(fit); if (st.hidden) return; const top = st.offsetTop, h = st.offsetHeight, gap = Kid.cardTop() - top - 8; st.style.setProperty('--k', (h > 0 && gap < h ? Math.max(0.35, gap / h) : 1).toFixed(3)); };
+    const fit = () => { if (!el.isConnected) return; requestAnimationFrame(fit); if (st.hidden) return;
+      // 10 ธ.ค. 69 รอบ 2: โจทย์ตั้งบวกลบ/แผ่นแท่งก้อน สูงเกินช่องเหนือป้าย › วางเป็นแผงข้างซ้าย ย่อให้พอดีช่องซ้ายของป้าย
+      if (st.classList.contains('side')) { const b = Kid.cardBox(), r = st.getBoundingClientRect(), k0 = parseFloat(st.style.getPropertyValue('--k')) || 1, w = r.width / k0, h = r.height / k0;
+        const kw = (Math.min(b.left, innerWidth) - r.left - 14) / w, kh = (innerHeight * 0.74 - r.top) / h;
+        st.style.setProperty('--k', Math.max(0.4, Math.min(1, kw, kh)).toFixed(3)); return; }
+      const top = st.offsetTop, h = st.offsetHeight, gap = Kid.cardTop() - top - 8; st.style.setProperty('--k', (h > 0 && gap < h ? Math.max(0.35, gap / h) : 1).toFixed(3)); };
     requestAnimationFrame(fit);
     const objs = (n, obj, set, gone) => Array.from({ length: n }, (_, i) => `<img class="${i >= n - (gone || 0) ? 'gone' : ''}" alt="" draggable="false" src="assets/pic/${set}/${obj}.webp">`).join('');
     return {
@@ -4925,6 +5222,8 @@ const KUI = (() => {
         if (s.sum) { const [a, op, b] = s.sum; st.classList.add('sum');
           st.innerHTML = op === '+' ? `<span class="grp">${objs(a, s.obj, q.set)}</span><b>+</b><span class="grp">${objs(b, s.obj, q.set)}</span><b>= ?</b>` : `<span class="grp">${objs(a, s.obj, q.set, b)}</span><b>= ?</b>`;
           st.insertAdjacentHTML('afterbegin', `<em>${a} ${op === '+' ? '+' : '−'} ${b}</em>`); }
+        else if (s.pv) { st.classList.add('pvs', 'side'); st.innerHTML = Kid.pvHTML(s.pv); }
+        else if (s.col) { st.classList.add('cols', 'side'); st.innerHTML = Kid.colHTML({ col: s.col, q: 1 }); }
         else if (s.n) { st.classList.add('cnt'); st.innerHTML = `<span class="grp n${s.n > 5 ? 'b' : 'a'}">${objs(s.n, s.obj, q.set)}</span>`; }
         else if (s.build) { st.classList.add('gl', 'bld'); if (s.fill) st.classList.add('fill');
           st.innerHTML = `<img alt="" draggable="false" src="assets/pic/${q.set}/${s.img}.webp"><b>${s.build.map(p => p[1] === 'slot' ? '<span class="slot"></span>' : `<span class="p${p[1]}">${Vfx.esc(p[0])}</span>`).join('')}</b>`; }
@@ -4985,7 +5284,7 @@ const KUI = (() => {
       <div class="kh-big">เก่งมาก!</div>
       <div class="kh-rate">${[1, 2, 3].map(i => `<i class="${i <= o.rate ? 'on' : ''}" style="animation-delay:${i * 0.18}s">${IC.star}</i>`).join('')}</div>
       <div class="kh-learn"><em>วันนี้ได้รู้จัก</em><div>${(o.learned || []).map(f => `<span class="kf${f.g != null && (f.img || f.cnt) ? ' mix' : ''}">${Kid.faceHTML(f, o.set)}</span>`).join('')}</div></div>
-      <p class="kh-fr">${o.friendId ? `<img src="assets/portraits/mon_${o.friendId}.webp" alt="" onerror="this.remove()">` : ''}<span>${o.newFriend ? 'ได้เพื่อนใหม่ ' + Vfx.esc(o.friendName) : 'เรียนกับ ' + Vfx.esc(o.friendName) + ' อีกแล้ว'}</span></p>
+      <p class="kh-fr">${o.friendId ? `<img src="assets/portraits/mon_${o.friendId}.webp" alt="" onerror="this.remove()">` : ''}<span>${o.newFriend ? 'ได้เพื่อนใหม่ ' + Vfx.esc(o.friendName) : 'เรียนกับ ' + Vfx.esc(o.friendName) + ' อีกแล้ว'}</span></p>${o.sticker ? `<p class="kh-stk"><img src="assets/book/st/${o.sticker}.webp" alt=""><span>ได้สติกเกอร์ใหม่ ไปแปะในสมุดสะสมที่ลานเล่นนะ</span></p>` : ''}
       <div class="kh-row"><button class="kb big alt" data-a="home">${o.mapBtn ? IC.back : IC.home}<span>${o.mapBtn ? 'แผนที่' : 'กลับบ้าน'}</span></button>${o.onNext ? `<button class="kb big alt" data-a="again">${IC.again}<span>เล่นอีก</span></button><button class="kb big nextl" data-a="next"><span>บทต่อไป</span>${IC.go}</button>` : ''}${o.onStory ? `<button class="kb big story" data-a="story">${IC.book}<span>อ่านนิทาน</span></button>` : ''}<button class="kb big" data-a="again">${IC.again}<span>เล่นอีก</span></button></div></div>`, 'kh-end');
     if (o.onNext) { const ag = el.querySelectorAll('[data-a=again]'); if (ag.length > 1) ag[ag.length - 1].remove(); el.querySelector('[data-a=next]').onclick = o.onNext; }   // บทต่อไปเป็นปุ่มหลัก เล่นอีกเป็นปุ่มรอง
     el.querySelector('[data-a=home]').onclick = o.onHome; el.querySelector('[data-a=again]').onclick = o.onAgain;
@@ -5068,7 +5367,7 @@ const Yard = (() => {
     return wait(650).then(() => f.remove());
   }
   /* ---------- หน้าหลักของลาน ---------- */
-  const GAMES = [['feed', 'ให้อาหาร', 'abc/banana'], ['bath', 'อาบน้ำ', 'soap'], ['cook', 'ทำอาหาร', 'sandwich'], ['mix', 'ผสมสี', ''], ['paint', 'ระบายสี', ''], ['code', 'เขียนโค้ด', ''], ['egg', 'ไข่สุ่ม', 'egg_gold']];
+  const GAMES = [['feed', 'ให้อาหาร', 'abc/banana'], ['bath', 'อาบน้ำ', 'soap'], ['cook', 'ทำอาหาร', 'sandwich'], ['mix', 'ผสมสี', ''], ['paint', 'ระบายสี', ''], ['code', 'เขียนโค้ด', ''], ['jig', 'จิ๊กซอว์', ''], ['book', 'สมุดสะสม', ''], ['egg', 'ไข่สุ่ม', 'egg_gold']];
   Y.open = async function (ctx) {
     C = ctx; alive++; KUI.clear(); KUI.busy(true);
     const own = C.save.friends.length ? C.save.friends : [Friends.LIST[0].id];
@@ -5079,7 +5378,7 @@ const Yard = (() => {
     hub(true);
   };
   function hub(first) {
-    if (el) el.remove(); Voice.stop();
+    if (el) el.remove(); Voice.stop(); Kid.codeEnd && Kid.codeEnd();
     const own = C.save.friends, pet = (C.save.pet || {})[C.mon()] || 0;
     el = mount(`<button class="kb ic kh-back" aria-label="กลับบ้าน">${IC().home}</button>
       <div class="ky-coins">${IC().star}<b>${C.coins()}</b></div>
@@ -5093,10 +5392,10 @@ const Yard = (() => {
   }
   async function run(g) {
     const my = ++alive; let ok = false;
-    try { ok = await ({ feed, bath, cook, mix, paint, code, egg })[g](() => my === alive); } catch (e) { console.error(e); }
+    try { ok = await ({ feed, bath, cook, mix, paint, code, jig, book, egg })[g](() => my === alive); } catch (e) { console.error(e); }
     if (my !== alive) return;
     document.querySelectorAll('.ky-play').forEach(x => x.remove());
-    if (ok && g !== 'egg') { happy(1); C.earn(1); Kid.yardDo('happy'); await say(['y_good']); }
+    if (ok && g !== 'egg' && g !== 'book') { happy(1); C.earn(1); Kid.yardDo('happy'); await say(['y_good']); }
     if (my === alive) hub();
   }
   /* แผงเกม: หัว (คำสั่ง + ปุ่มฟังซ้ำ) + พื้นที่เล่น + ปุ่มกลับลาน */
@@ -5276,67 +5575,174 @@ const Yard = (() => {
     }
     return { s: [0, 1], g: [3, 1], wet: new Set(), path: [{ d: 'r', x: 1, y: 1 }, { d: 'r', x: 2, y: 1 }, { d: 'r', x: 3, y: 1 }] };
   }
+  /* 10 ธ.ค. 69 รอบ 2 ครูสั่ง: จอเล็กไป › กระดาน 3D บนพื้นลาน เพื่อนตัวจริงเดินทีละช่อง ปุ่มใหญ่ด้านขวา */
   async function code(live) {
     for (let round = 0; round < 3 && live(); round++) {
-      const L = codeLevel(round), food = FOOD[rnd(FOOD.length)], mon = C.mon();
+      const L = codeLevel(round), food = FOOD[rnd(FOOD.length)];
       let prog = [], fails = 0, busy = false, done = null; const fin = new Promise(r => { done = r; });
       const intro = () => say(round === 2 ? ['y_code', 300, 'y_code_w'] : ['y_code']);
-      const p = panel('ky-code', intro), box = p.querySelector('.ky-box');
-      let cells = ''; for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) cells += `<span class="ky-cell${(x + y) % 2 ? ' b' : ''}${L.wet.has(x + ',' + y) ? ' wet' : ''}" style="--x:${x};--y:${y}"></span>`;
-      box.innerHTML = `<div class="ky-board" style="--cw:${CW};--ch:${CH}">${cells}
-          <img class="ky-food-c" src="${PIC('abc/' + food)}" alt="" style="--x:${L.g[0]};--y:${L.g[1]}">
-          <span class="ky-tok" style="--x:${L.s[0]};--y:${L.s[1]}"><img src="assets/portraits/mon_${mon}.webp" alt=""></span></div>
-        <div class="ky-cside">
-          <div class="ky-prog" aria-label="ทางเดินที่เรียงไว้"></div>
-          <div class="ky-pad">${['l', 'u', 'd', 'r'].map(d => `<button class="kb ky-dir" data-d="${d}" aria-label="${DTH[d]}">${ARW(d)}</button>`).join('')}</div>
-          <div class="ky-act"><button class="kb ky-undo" aria-label="ลบลูกศรอันสุดท้าย"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M16 9 5 20l11 11M6 20h18a10 10 0 0 1 0 20" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -4)"/></svg></button>
-            <button class="kb big ky-run"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 7l22 13-22 13z" fill="currentColor"/></svg><span>เดิน</span></button></div>
-        </div>`;
-      const tok = box.querySelector('.ky-tok'), pg = box.querySelector('.ky-prog'), MAX = 8;
+      Kid.codeBoard({ cw: CW, ch: CH, s: L.s, g: L.g, wet: L.wet, food: PIC('abc/' + food) });
+      const p = panel('ky-code3', intro), box = p.querySelector('.ky-box');
+      box.innerHTML = `<div class="ky-cround">${[0, 1, 2].map(k => `<i class="${k < round ? 'ok' : k === round ? 'on' : ''}"></i>`).join('')}</div>
+        <div class="ky-prog" aria-label="ทางเดินที่เรียงไว้"></div>
+        <div class="ky-pad">${['u', 'l', 'r', 'd'].map(d => `<button class="kb ky-dir d${d}" data-d="${d}" aria-label="${DTH[d]}">${ARW(d)}</button>`).join('')}</div>
+        <div class="ky-act"><button class="kb ky-undo" aria-label="ลบลูกศรอันสุดท้าย"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 8 5 18l10 10M6 18h17a9 9 0 0 1 0 18h-6" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="kb big ky-run"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 7l22 13-22 13z" fill="currentColor"/></svg><span>เดิน</span></button></div>`;
+      const pg = box.querySelector('.ky-prog'), MAX = 8;
+      box.dataset.lv = JSON.stringify({ s: L.s, f: L.g, wet: [...L.wet].map(k => k.split(',').map(Number)), w: CW, h: CH, r: round });   // ให้ชุดทดสอบอ่านด่าน
       const draw = () => { pg.innerHTML = prog.map((d, i) => `<button class="ky-card" data-i="${i}" aria-label="${DTH[d]}">${ARW(d)}</button>`).join('') + (prog.length < MAX ? '<span class="ky-slot"></span>' : '');
         pg.querySelectorAll('.ky-card').forEach(c => c.onclick = () => { if (busy) return; prog.splice(+c.dataset.i, 1); Sfx.play('click'); draw(); }); };
-      const put = (x, y) => { tok.style.setProperty('--x', x); tok.style.setProperty('--y', y); };
-      const hint = () => { box.querySelectorAll('.ky-dot').forEach(d => d.remove()); L.path.forEach((c, i) => box.querySelector('.ky-board').insertAdjacentHTML('beforeend', `<span class="ky-dot" style="--x:${c.x};--y:${c.y};--i:${i}"></span>`)); say(['y_hint']); };
       draw();
       box.querySelectorAll('.ky-dir').forEach(b => b.onclick = () => { if (busy) return; if (prog.length >= MAX) { shake(pg); return; } prog.push(b.dataset.d); Sfx.play('click'); draw(); say(['y_d_' + b.dataset.d]); });
       box.querySelector('.ky-undo').onclick = () => { if (busy || !prog.length) return; prog.pop(); Sfx.play('click'); draw(); };
       box.querySelector('.ky-run').onclick = async () => {
         if (busy) return; if (!prog.length) { shake(box.querySelector('.ky-pad')); say(['y_empty']); return; }
-        busy = true; box.classList.add('running'); Voice.stop();
+        busy = true; box.classList.add('running'); Voice.stop(); Kid.codeHint(null);
         let [x, y] = L.s, why = '', hitAt = -1;
         for (let i = 0; i < prog.length; i++) {
           if (!live()) return;
           pg.querySelectorAll('.ky-card').forEach((c, k) => c.classList.toggle('now', k === i));
-          const nx = x + DIRS[prog[i]][0], ny = y + DIRS[prog[i]][1];
-          if (nx < 0 || ny < 0 || nx >= CW || ny >= CH) { why = 'y_bump'; hitAt = i; tok.classList.add('bump'); break; }
-          x = nx; y = ny; put(x, y); Sfx.play('click'); await wait(420);
-          if (L.wet.has(x + ',' + y)) { why = 'y_wet'; hitAt = i; tok.classList.add('wet'); break; }
+          const d = prog[i], nx = x + DIRS[d][0], ny = y + DIRS[d][1];
+          if (nx < 0 || ny < 0 || nx >= CW || ny >= CH) { why = 'y_bump'; hitAt = i; await Kid.codeBump(d); break; }
+          Sfx.play('click'); await Kid.codeMove(d); x = nx; y = ny;
+          if (L.wet.has(x + ',' + y)) { why = 'y_wet'; hitAt = i; await Kid.codeWet(); break; }
           if (x === L.g[0] && y === L.g[1] && i < prog.length - 1) { why = 'y_over'; hitAt = i; break; }
         }
+        if (!live()) return;
         if (!why && !(x === L.g[0] && y === L.g[1])) why = 'y_short';
         if (!why) {   // ถึงอาหาร
-          pg.querySelectorAll('.ky-card').forEach(c => c.classList.add('ok')); Sfx.play('right'); Kid.yardDo('give');
-          await fly(PIC('abc/' + food), box.querySelector('.ky-food-c')); box.querySelector('.ky-food-c').style.opacity = '0'; Kid.yardDo('eat');
-          await say(['y_reach', 200, 'y_yum']); done(true); return;
+          pg.querySelectorAll('.ky-card').forEach(c => c.classList.add('ok')); Sfx.play('right');
+          await Kid.codeWin(); await say(['y_reach', 200, 'y_yum']); done(true); return;
         }
-        Sfx.play('wrong'); Kid.yardDo('no'); if (hitAt >= 0) pg.querySelectorAll('.ky-card')[hitAt] && pg.querySelectorAll('.ky-card')[hitAt].classList.add('bad');
-        await say([why]); await wait(250); if (!live()) return;
-        tok.classList.remove('bump', 'wet'); put(L.s[0], L.s[1]); pg.querySelectorAll('.ky-card').forEach(c => c.classList.remove('now', 'bad'));
+        Sfx.play('wrong'); if (hitAt >= 0) pg.querySelectorAll('.ky-card')[hitAt] && pg.querySelectorAll('.ky-card')[hitAt].classList.add('bad');
+        await say([why]); if (!live()) return;
+        await Kid.codeReset(); pg.querySelectorAll('.ky-card').forEach(c => c.classList.remove('now', 'bad'));
         box.classList.remove('running'); busy = false; fails++;
-        if (fails === 2) hint();
+        if (fails >= 2) { Kid.codeHint(L.path); say(['y_hint']); }
       };
       intro(); await fin; p.remove();
+    }
+    Kid.codeEnd();
+    return live();
+  }
+  /* ---------- 8) สมุดสะสม (10 ธ.ค. 69 รอบ 2 ครูสั่ง): หน้าสติกเกอร์ลากแปะบนฉาก · เพื่อนสัตว์ (ตัวที่ยังไม่มีเป็นเงา) · ชุดที่สะสม
+     สติกเกอร์: เริ่มมี 8 ใบ · ได้เพิ่มจากเรียนจบบท (บทละ 1 ใบ) · แลกซองละ 3 ใบด้วยดาว PACK_P ดวง · ตำแหน่งที่แปะบันทึกไว้ทุกฉาก ---------- */
+  const PACK_P = 5, BK = () => KH_DATA.book, ST = (k) => 'assets/book/st/' + k + '.webp';
+  Y.stickers = (save) => { if (!Array.isArray(save.stk)) { save.stk = BK().st.slice(0, 0).concat(['apple', 'banana', 'cake', 'duck', 'rabbit', 'ball', 'kite', 'star']); save.stkNew = []; } return save.stk; };
+  /* ได้สติกเกอร์ใหม่ n ใบ (สุ่มจากที่ยังไม่มี) คืนรายชื่อที่ได้ */
+  Y.giveSticker = (save, n) => { const have = Y.stickers(save), left = shuf(BK().st.filter(k => have.indexOf(k) < 0)).slice(0, n || 1);
+    left.forEach(k => { have.push(k); (save.stkNew = save.stkNew || []).push(k); }); return left; };
+  /* ลากด้วยนิ้ว: เริ่มลากเมื่อขยับเกิน 8 px (ถ้าแนวนอนใน tray = เลื่อนแถบแทน) */
+  function dragger(src, o) {
+    src.addEventListener('pointerdown', (e) => {
+      if (e.button > 0) return; const x0 = e.clientX, y0 = e.clientY; let g = null, moved = false;
+      const mv = (ev) => { const dx = ev.clientX - x0, dy = ev.clientY - y0;
+        if (!g) { if (Math.hypot(dx, dy) < 8) return; if (o.tray && Math.abs(dx) > Math.abs(dy) * 1.2) { end(); return; } moved = true; g = o.start(ev); if (!g) { end(); return; } }
+        ev.preventDefault(); g.style.left = ev.clientX + 'px'; g.style.top = ev.clientY + 'px'; o.move && o.move(ev); };
+      const up = (ev) => { end(); if (g) o.drop(ev, g); else if (!moved && o.tap) o.tap(ev); };
+      const end = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
+      addEventListener('pointermove', mv, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    });
+  }
+  const ghost = (src, size) => { const g = document.createElement('img'); g.src = src; g.className = 'sk-ghost'; g.alt = ''; g.style.width = g.style.height = size + 'px'; document.body.appendChild(g); return g; };
+  async function book(live) {
+    let done = null; const fin = new Promise(r => { done = r; });
+    const S = C.save; Y.stickers(S); S.book = S.book || {}; let page = 'st', scene = S.bookScene || BK().bg[0];
+    const own = Friends.ALL.filter(f => (S.friends || []).indexOf(f.id) >= 0).length;
+    const p = mount(`<button class="kb ic kh-back" aria-label="กลับลานเล่น">${IC().back}</button>
+      <div class="sk-book"><div class="sk-tabs" role="tablist">
+        <button class="kb sk-tab" data-p="st"><img src="${ST('star')}" alt=""><b>สติกเกอร์</b><em>${S.stk.length}/${BK().st.length}</em></button>
+        <button class="kb sk-tab" data-p="pals"><img src="assets/portraits/mon_${(Friends.ALL[0] || {}).id}.webp" alt=""><b>เพื่อนสัตว์</b><em>${own}/${Friends.ALL.length}</em></button>
+        <button class="kb sk-tab" data-p="dress"><span class="hg">${IC().hanger}</span><b>ชุดของเรา</b></button>
+        <div class="ky-coins">${IC().star}<b>${C.coins()}</b></div></div>
+        <div class="sk-page"></div></div>`, 'kh-hud ky-play sk-bookp');
+    const pg = p.querySelector('.sk-page'), coin = () => { p.querySelector('.ky-coins b').textContent = C.coins(); };
+    p.querySelector('.kh-back').onclick = () => { Sfx.play('click'); alive++; Voice.stop(); p.remove(); hub(); done(false); };
+    const tabs = () => p.querySelectorAll('.sk-tab').forEach(b => b.classList.toggle('on', b.dataset.p === page));
+    p.querySelectorAll('.sk-tab').forEach(b => b.onclick = () => { if (b.dataset.p === page) return; Sfx.play('click'); page = b.dataset.p; draw(); });
+    function draw() { tabs(); pg.className = 'sk-page sk-p-' + page; ({ st: drawSt, pals: drawPals, dress: drawDress })[page](); }
+    /* หน้าสติกเกอร์ */
+    function drawSt() {
+      const L = (S.book[scene] = S.book[scene] || []);
+      pg.innerHTML = `<div class="sk-scenes">${BK().bg.map(k => `<button class="kb sk-sc${k === scene ? ' on' : ''}" data-k="${k}"><img src="assets/book/bg_${k}.webp" alt=""></button>`).join('')}</div>
+        <div class="sk-board" style="background-image:url(assets/book/bg_${scene}.webp)"></div>
+        <div class="sk-trayw"><div class="sk-tray">${S.stk.map(k => `<button class="sk-it${(S.stkNew || []).indexOf(k) >= 0 ? ' new' : ''}" data-k="${k}" aria-label="สติกเกอร์"><img src="${ST(k)}" alt="" draggable="false"></button>`).join('')}</div>
+          <button class="kb sk-pack"><img src="${ST('star')}" alt=""><b>ซองใหม่</b><em>${IC().star}${PACK_P}</em></button></div>`;
+      const board = pg.querySelector('.sk-board');
+      pg.querySelectorAll('.sk-sc').forEach(b => b.onclick = () => { Sfx.play('click'); scene = S.bookScene = b.dataset.k; C.store(); drawSt(); });
+      const SZ = [11, 15, 20];   // ขนาด % ความกว้างฉาก (แตะสติกเกอร์บนฉาก = เปลี่ยนขนาด)
+      const put = () => { board.innerHTML = L.map((s, i) => `<img class="sk-pl" data-i="${i}" src="${ST(s.k)}" alt="" draggable="false" style="left:${s.x}%;top:${s.y}%;width:${SZ[s.s || 0]}%">`).join('');
+        board.querySelectorAll('.sk-pl').forEach(im => { const s = L[+im.dataset.i];
+          dragger(im, { start: () => { im.style.visibility = 'hidden'; return ghost(im.src, im.getBoundingClientRect().width); },
+            tap: () => { s.s = ((s.s || 0) + 1) % SZ.length; Sfx.play('click'); C.store(); put(); },
+            drop: (ev, g) => { g.remove(); const r = board.getBoundingClientRect();
+              if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) { L.splice(L.indexOf(s), 1); Sfx.play('dodge'); }   // ลากออกนอกฉาก = เอาออก
+              else { s.x = +((ev.clientX - r.left) / r.width * 100).toFixed(1); s.y = +((ev.clientY - r.top) / r.height * 100).toFixed(1); Sfx.play('click'); }
+              C.store(); put(); } }); }); };
+      put();
+      pg.querySelectorAll('.sk-it').forEach(b => dragger(b, { tray: true,
+        start: () => { board.classList.add('drop'); return ghost(ST(b.dataset.k), Math.max(64, board.getBoundingClientRect().width * 0.15)); },
+        tap: () => { Sfx.play('click'); b.classList.remove('jig'); void b.offsetWidth; b.classList.add('jig'); say(['y_book']); },
+        drop: (ev, g) => { g.remove(); board.classList.remove('drop'); const r = board.getBoundingClientRect();
+          if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) return;
+          if (L.length >= 30) L.shift();
+          L.push({ k: b.dataset.k, x: +((ev.clientX - r.left) / r.width * 100).toFixed(1), y: +((ev.clientY - r.top) / r.height * 100).toFixed(1), s: 1 });
+          S.stkNew = (S.stkNew || []).filter(x => x !== b.dataset.k); b.classList.remove('new'); Sfx.play('right'); C.store(); put(); } }));
+      pg.querySelector('.sk-pack').onclick = async () => {
+        if (S.stk.length >= BK().st.length) { say(['y_book_all']); return; }
+        if (C.coins() < PACK_P) { Sfx.play('wrong'); KApp.broke(PACK_P); return; }
+        C.spend(PACK_P); coin(); const got = Y.giveSticker(S, 3); C.store(); Sfx.play('win');
+        const ov = mount(`<div class="sk-open">${got.map((k, i) => `<div class="sk-card" style="--d:${i * 0.18}s"><img src="${ST(k)}" alt=""></div>`).join('')}<button class="kb big sk-ok"><span>เอาไปแปะ</span></button></div>`, 'sk-packov');
+        say(['y_book_pack']); ov.querySelector('.sk-ok').onclick = () => { Sfx.play('click'); ov.remove(); drawSt(); p.querySelector('.sk-tab[data-p=st] em').textContent = S.stk.length + '/' + BK().st.length; };
+      };
+    }
+    /* หน้าเพื่อนสัตว์: มีแล้วเป็นภาพสี ยังไม่มีเป็นเงา */
+    function drawPals() {
+      pg.innerHTML = `<div class="sk-grid">${Friends.ALL.map(f => { const has = (S.friends || []).indexOf(f.id) >= 0;
+        return `<button class="kb sk-pal${has ? '' : ' no'}" data-m="${f.id}"><img src="assets/portraits/mon_${f.id}.webp" alt=""><b>${has ? Vfx.esc(f.th) : '?'}</b></button>`; }).join('')}</div>`;
+      pg.querySelectorAll('.sk-pal').forEach(b => b.onclick = () => { Sfx.play(b.classList.contains('no') ? 'wrong' : 'right'); b.classList.remove('jig'); void b.offsetWidth; b.classList.add('jig'); if (b.classList.contains('no')) say(['y_book_pals']); });
+      say(['y_book_pals']);
+    }
+    /* หน้าชุด: แต่ละหมวดมีกี่ชิ้นจากทั้งหมด + ภาพชิ้นที่มี */
+    function drawDress() {
+      const L = C.outfits ? C.outfits() : [];
+      pg.innerHTML = `<div class="sk-dress">${L.map(s => `<div class="sk-row"><div class="sk-rh"><b>${s.th}</b><em>${s.own.length}/${s.total}</em><i style="--p:${Math.round(s.own.length / Math.max(1, s.total) * 100)}%"></i></div>
+        <div class="sk-own">${s.own.length ? s.own.map(t => `<img src="${t}" alt="" loading="lazy">`).join('') : '<span class="sk-empty">ยังไม่มี</span>'}</div></div>`).join('')}</div>`;
+      say(['y_book_dress']);
+    }
+    draw(); say(['y_book']);
+    await fin; return false;
+  }
+  /* ---------- 9) จิ๊กซอว์: ภาพฉากจากบทเรียน ตัด 2×2 (รอบแรก) › 3×2 ลากชิ้นไปวางช่องที่ถูก ---------- */
+  async function jig(live) {
+    const pics = BK().jig; if (!pics.length) return false;
+    for (let round = 0; round < 2 && live(); round++) {
+      const pic = pics[rnd(pics.length)], cols = round ? 3 : 2, rows = 2, N = cols * rows; let placed = 0, done = null; const fin = new Promise(r => { done = r; });
+      const p = panel('ky-jig', () => say(['y_jig'])), box = p.querySelector('.ky-box');
+      const tile = (i) => `background-image:url(assets/pic/${pic}.webp);background-size:${cols * 100}% ${rows * 100}%;background-position:${(i % cols) / (cols - 1) * 100}% ${Math.floor(i / cols) / (rows - 1) * 100}%`;
+      box.innerHTML = `<div class="kj-board" style="--c:${cols};--r:${rows}">${Array.from({ length: N }, (_, i) => `<div class="kj-slot" data-i="${i}"></div>`).join('')}</div>
+        <div class="kj-tray">${shuf(Array.from({ length: N }, (_, i) => i)).map(i => `<div class="kj-pc" data-i="${i}" style="${tile(i)}"></div>`).join('')}</div>`;
+      const board = box.querySelector('.kj-board');
+      box.querySelectorAll('.kj-pc').forEach(pc => dragger(pc, {
+        start: () => { const r = board.querySelector('.kj-slot').getBoundingClientRect(), g = document.createElement('div'); g.className = 'sk-ghost kj-g'; g.style.cssText = tile(+pc.dataset.i) + `;width:${r.width}px;height:${r.height}px`; document.body.appendChild(g); pc.classList.add('lift'); return g; },
+        tap: () => { Sfx.play('click'); say(['y_jig']); },
+        drop: (ev, g) => { g.remove(); pc.classList.remove('lift');
+          const t = document.elementFromPoint(ev.clientX, ev.clientY), sl = t && t.closest && t.closest('.kj-slot');
+          if (sl && sl.dataset.i === pc.dataset.i && !sl.classList.contains('ok')) { sl.classList.add('ok'); sl.style.cssText = tile(+pc.dataset.i); pc.remove(); placed++; Sfx.play('right');
+            if (placed === N) { Kid.yardDo('happy'); board.classList.add('done'); say(['y_jig_ok']).then(() => wait(600)).then(() => done(true)); } }
+          else { Sfx.play('wrong'); shake(pc); if (sl) Kid.yardDo('no'); } } }));
+      say(['y_jig']); await fin; p.remove();
     }
     return live();
   }
   /* ---------- 7) ไข่สุ่ม: ใช้ดาวแลกไข่ แตะ 3 ครั้งให้แตก ได้เพื่อนใหม่แบบสุ่ม (ได้ตัวที่ยังไม่มีก่อน) ---------- */
-  const EGG_P = 20;
+  const EGG_P = 15;   // 10 ธ.ค. 69 รอบ 2 ปรับสมดุล: เรียน 2 บทแลกไข่ได้ 1 ใบ
   async function egg(live) {
     let done = null; const fin = new Promise(z => { done = z; });
     const p = panel('ky-egg', () => say(['y_egg'])), box = p.querySelector('.ky-box');
     box.innerHTML = `<div class="ky-eggs">${['egg_pink', 'egg_blue', 'egg_gold'].map(e => `<button class="kb ky-eg" data-e="${e}"><img src="${PIC(e)}" alt=""><em>${IC().star}${EGG_P}</em></button>`).join('')}</div>`;
     box.querySelectorAll('.ky-eg').forEach(b => b.onclick = async () => {
-      if (C.coins() < EGG_P) { Sfx.play('wrong'); shake(b); await say(['y_nostar']); return; }
+      if (C.coins() < EGG_P) { Sfx.play('wrong'); shake(b); KApp.broke(EGG_P); return; }   // ดาวไม่พอ › ไกด์พาไปเรียน
       C.spend(EGG_P); Sfx.play('click');
       box.innerHTML = `<button class="kb ky-big"><img src="${PIC(b.dataset.e)}" alt=""></button><p class="ky-tip">แตะไข่ 3 ครั้ง</p>`;
       const big = box.querySelector('.ky-big'); let taps = 0; say(['y_egg']);
@@ -5345,7 +5751,7 @@ const Yard = (() => {
         if (taps < 3) { if (taps === 2) big.querySelector('img').src = PIC('egg_crack'); say(['y_tap']); return; }
         big.onclick = null; big.classList.add('pop'); Sfx.play('win');
         const not = Friends.ALL.filter(f => C.save.friends.indexOf(f.id) < 0), got = not.length ? not[rnd(not.length)] : Friends.ALL[rnd(Friends.ALL.length)], isNew = !!not.length;
-        if (isNew) C.save.friends.push(got.id); else C.earn(Math.floor(EGG_P / 2));
+        if (isNew) C.save.friends.push(got.id); else { C.save.spent -= Math.floor(EGG_P / 2); C.store(); }   // ได้ตัวซ้ำ คืนดาวครึ่งหนึ่ง (ไม่นับเพดานดาวจากการเล่น)
         C.save.yardMon = got.id; C.store(); await wait(450);
         box.innerHTML = `<div class="ky-got"><img src="assets/portraits/mon_${got.id}.webp" alt=""><b>${Vfx.esc(got.th)}</b><span>${isNew ? 'เพื่อนใหม่' : 'เพื่อนเดิม ได้ดาวคืน ' + Math.floor(EGG_P / 2)}</span></div>`;
         await Kid.yardMon(got.id); Kid.yardDo('happy'); await say([isNew ? 'y_new' : 'y_dup', 200, 'y_m_' + got.id]); await wait(900); done(true);
@@ -5353,8 +5759,211 @@ const Yard = (() => {
     });
     say(['y_egg']); await fin; p.remove(); return live();
   }
+  /* ปิดลานเล่นทันที (ไกด์พาไปเรียน) */
+  Y.close = () => { alive++; Voice.stop(); Kid.codeEnd && Kid.codeEnd(); if (el) { el.remove(); el = null; } document.querySelectorAll('.ky-play').forEach(x => x.remove()); Kid.yardOff(); };
   Y.debug = () => ({ alive, mon: C && C.mon(), coins: C && C.coins() });
   return Y;
+})();
+
+/* ---- 88-coach.js ---- */
+/* ===== ไกด์พาไปเรียน (10 ธ.ค. 69 รอบ 2 ครูสั่ง: ดาวหมดให้แนะนำไปเรียน บอกว่าต้องแตะตรงไหน เข้าใจง่าย) =====
+   Coach.broke({ have, need, onGo }) การ์ดเพื่อนบอก "ดาวยังไม่พอ" + ปุ่มใหญ่ "ไปเรียนเก็บดาว"
+   กดแล้วเริ่มทัวร์: หน้าบ้าน › เกาะ › เรื่อง › ก้อนหินบท › ปุ่มเรียนรู้ ทุกขั้นมีมือชี้ + วงแสง + เสียงบอก
+   Coach.at(step, el) เรียกจากแต่ละหน้า ถ้าทัวร์อยู่ขั้นนั้นจะชี้ให้ · Coach.done() ตอนเริ่มเรียนจริง */
+const Coach = (() => {
+  const C = {}, R = 'read/';
+  let tour = null, hand = null, raf = 0, target = null;
+  const ORDER = ['home', 'topics', 'map', 'mode'];
+  const VOICE = { home: 'p_tour_island', topics: 'p_tour_topic', map: 'p_tour_stone', mode: 'p_tour_mode' };
+  const HAND = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 30V12a5 5 0 0 1 10 0v15l3-.6a5 5 0 0 1 5.6 3.2l.4-.1a5 5 0 0 1 6 3.5 5 5 0 0 1 5.5 4.8V45c0 9-6 15-15 15h-4c-5 0-8.5-2.3-11-6l-8-12a4.6 4.6 0 0 1 7.5-5.3z" fill="#fff" stroke="#1f2a44" stroke-width="3.4" stroke-linejoin="round"/><path d="M34 27v9M42.6 30v7M49.6 33.5v5" stroke="#1f2a44" stroke-width="3" stroke-linecap="round"/></svg>';
+  function clear() { cancelAnimationFrame(raf); raf = 0; target = null; if (hand) { hand.remove(); hand = null; } document.querySelectorAll('.kc-ring').forEach(x => x.remove()); }
+  /* มือชี้ + วงแสงรอบปุ่ม ตามตำแหน่งปุ่มทุกเฟรม (จอหมุน/ปุ่มขยับก็ยังชี้ถูก) */
+  function point(el) {
+    clear(); if (!el) return; target = el;
+    hand = document.createElement('div'); hand.className = 'kc-hand'; hand.innerHTML = HAND + '<i class="kc-ring"></i>'; document.body.appendChild(hand);
+    const follow = () => {
+      if (!target || !document.body.contains(target)) return clear();
+      const r = target.getBoundingClientRect(); hand.style.setProperty('--x', (r.left + r.width / 2) + 'px'); hand.style.setProperty('--y', (r.top + r.height / 2) + 'px');
+      hand.style.setProperty('--w', r.width + 'px'); hand.style.setProperty('--h', r.height + 'px'); raf = requestAnimationFrame(follow);
+    };
+    follow();
+    // แตะปุ่มที่ชี้แล้วมือหายทันที (ขั้นต่อไปจะชี้ใหม่เอง)
+    target.addEventListener('click', clear, { once: true, capture: true });
+  }
+  C.on = () => !!tour;
+  C.start = () => { tour = 'home'; };
+  C.done = () => { if (!tour) return false; tour = null; clear(); return true; };
+  C.stop = () => { tour = null; clear(); };
+  /* หน้าแต่ละหน้าเรียก: ถ้าทัวร์อยู่ขั้นนี้ ชี้ปุ่มแล้วเลื่อนไปขั้นถัดไป */
+  C.at = (step, el) => {
+    if (tour !== step) return false;
+    if (!el) return false;
+    point(el); Voice.say('thai', [R + VOICE[step]]);
+    tour = ORDER[ORDER.indexOf(step) + 1] || null; if (!tour) tour = 'end';
+    return true;
+  };
+  C.ended = () => tour === 'end';
+  /* ดาวไม่พอ: การ์ดเพื่อนบอก + ปุ่มไปเรียน */
+  C.broke = function (o) {
+    document.querySelectorAll('.kc-broke').forEach(x => x.remove());
+    const sv = KApp.save(), mon = sv.yardMon || (sv.friends || [])[0] || 'slime', I = KUI.IC;
+    const el = document.createElement('div'); el.className = 'kc-broke'; el.setAttribute('role', 'dialog');
+    el.innerHTML = `<div class="kc-card"><img class="kc-mon" src="assets/portraits/mon_${mon}.webp" alt="">
+        <div class="kc-say"><b>ดาวยังไม่พอนะ</b><div class="kc-cnt"><span>มี</span><em>${I.star}${o.have}</em><span>ต้องใช้</span><em class="need">${I.star}${o.need}</em></div>
+        <p>ไปเรียนเก็บดาวกัน ตอบถูกได้ดาวเยอะเลย</p></div>
+        <div class="kc-bt"><button class="kb big kc-go">${I.book || I.star}<span>ไปเรียนเก็บดาว</span></button><button class="kb kc-no">ไว้ทีหลัง</button></div></div>`;
+    document.body.appendChild(el);
+    Voice.stop(); Voice.say('thai', [R + 'p_broke']);
+    el.querySelector('.kc-no').onclick = () => { Sfx.play('click'); Voice.stop(); el.remove(); o.onClose && o.onClose(); };
+    el.querySelector('.kc-go').onclick = () => { Sfx.play('click'); Voice.stop(); el.remove(); C.start(); o.onGo && o.onGo(); };
+    return el;
+  };
+  return C;
+})();
+
+/* ---- 89-ework.js ---- */
+/* ===== 10 ธ.ค. 69 รอบ 2 แผงงานอังกฤษ: สะกดคำ (ลากตัวอักษร) · เขียนคำ (ใช้นิ้วเขียนตามเส้นจาง) · แต่งประโยค (ลากคำเรียง)
+   เล่นบนฉาก 3D ของเกาะ (ตัวละครยืนข้างแผง) · ทุกอย่างทำได้ทั้งลากและแตะ · ผิดไม่บอกคำตอบ แค่ให้ลองใหม่
+   คืนผลแบบเดียวกับ Kid.play: { stars, rate, learned, set } */
+const Ework = (() => {
+  const E = {};
+  const ui = () => document.getElementById('ui') || document.body;
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  const rv = (k) => 'read/' + k;
+  const ABC = 'abcdefghijklmnopqrstuvwxyz';
+  let alive = 0, cur = null;
+
+  /* ลากด้วยนิ้ว/เมาส์: เริ่มลากเมื่อขยับเกิน 8px · ปล่อยแล้วหาช่องใต้นิ้ว · แตะเฉย ๆ = tap */
+  function drag(el, o) {
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button > 0 || el.classList.contains('used')) return;
+      const x0 = e.clientX, y0 = e.clientY, r = el.getBoundingClientRect(); let g = null;
+      const mv = (ev) => {
+        if (!g) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return; g = el.cloneNode(true); g.classList.add('ew-ghost'); g.style.width = r.width + 'px'; g.style.height = r.height + 'px'; document.body.appendChild(g); el.classList.add('lift'); }
+        ev.preventDefault(); g.style.left = (ev.clientX - r.width / 2) + 'px'; g.style.top = (ev.clientY - r.height / 2) + 'px';
+        document.querySelectorAll('.ew-slot.hov').forEach(s => s.classList.remove('hov')); const s = under(ev); if (s) s.classList.add('hov');
+      };
+      const up = (ev) => { end(); document.querySelectorAll('.ew-slot.hov').forEach(s => s.classList.remove('hov')); el.classList.remove('lift');
+        if (g) { g.remove(); o.drop(el, under(ev)); } else o.tap(el); };
+      const end = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
+      addEventListener('pointermove', mv, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    });
+  }
+  const under = (ev) => { const els = document.elementsFromPoint(ev.clientX, ev.clientY); return els.find(x => x.classList && x.classList.contains('ew-slot') && !x.classList.contains('full')) || null; };
+  const shake = (el) => { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); };
+
+  E.run = async function (o) {
+    const L = o.lesson, my = ++alive, say = o.say; let miss = 0, done = null;
+    const fin = new Promise(r => { done = r; });
+    const p = document.createElement('div'); p.className = 'kh-hud ew-p ew-' + L.ew; ui().appendChild(p); cur = p;
+    const title = { spell: 'สะกดคำ', write: 'เขียนคำ', sent: 'แต่งประโยค' }[L.ew];
+    p.innerHTML = `<button class="kb ic kh-back" aria-label="กลับ">${KUI.IC.back}</button><button class="kb ic kh-ear" aria-label="ฟังอีกครั้ง">${KUI.IC.ear}</button>
+      <div class="ew-top"><b>${title}</b><span class="ew-dots">${L.items.map(() => '<i></i>').join('')}</span></div><div class="ew-card"></div>`;
+    const card = p.querySelector('.ew-card'), dots = [...p.querySelectorAll('.ew-dots i')];
+    let replay = () => {};
+    p.querySelector('.kh-back').onclick = () => { Sfx.play('click'); E.stop(); done(null); o.onBack && o.onBack(); };
+    p.querySelector('.kh-ear').onclick = () => { Sfx.play('click'); replay(); };
+    const live = () => alive === my && p.isConnected;
+    await say(L.intro); if (!live()) return fin;
+    for (let i = 0; i < L.items.length; i++) {
+      dots.forEach((d, j) => { d.classList.toggle('on', j === i); d.classList.toggle('done', j < i); });
+      const it = L.items[i], m0 = miss;
+      const r = await ({ spell, write, sent })[L.ew](it, card, { say, live, setReplay: (f) => { replay = f; }, oops: () => { miss++; } });
+      if (!live() || r === null) return fin;
+      Sfx.play('right'); card.classList.add('win'); await say([it.au, 300, miss === m0 ? rv('e2_good') : KH_DATA.abc.say.praise[i % KH_DATA.abc.say.praise.length]]); card.classList.remove('win');
+      if (!live()) return fin;
+    }
+    dots.forEach(d => d.classList.add('done'));
+    const rate = miss === 0 ? 3 : miss <= 3 ? 2 : 1;
+    Sfx.play('win'); p.querySelector('.ew-card').innerHTML = `<div class="ew-fin">${L.items.map(x => `<span><img src="assets/pic/eng/${x.img}.webp" alt=""><b>${esc(x.t)}</b></span>`).join('')}</div>`;
+    await wait(900);
+    done({ stars: rate, rate, wrong: miss, n: L.items.length, learned: L.teach.map(t => t.face), set: 'eng' });
+    return fin;
+  };
+  E.stop = () => { alive++; Voice.stop(); document.querySelectorAll('.ew-ghost').forEach(g => g.remove()); if (cur) { cur.remove(); cur = null; } };
+
+  /* ---------- สะกดคำ: ภาพ + เสียง › ลากตัวอักษรลงช่องตามลำดับ (มีตัวหลอก 2 ตัว) ---------- */
+  async function spell(it, card, c) {
+    const w = it.t.toLowerCase(), letters = w.split('');
+    const extra = shuffle(ABC.split('').filter(x => w.indexOf(x) < 0)).slice(0, letters.length > 4 ? 2 : 1);
+    card.innerHTML = `<div class="ew-row"><img class="ew-pic" src="assets/pic/eng/${it.img}.webp" alt=""><div class="ew-slots">${letters.map((x, i) => `<span class="ew-slot lt" data-i="${i}"></span>`).join('')}</div></div>
+      <div class="ew-tray">${shuffle(letters.concat(extra)).map(x => `<button class="kb ew-tile lt" data-v="${x}">${x}</button>`).join('')}</div>`;
+    const slots = [...card.querySelectorAll('.ew-slot')];
+    c.setReplay(() => c.say([it.au])); c.say([it.au]);
+    return new Promise(res => {
+      const next = () => slots.find(s => !s.classList.contains('full'));
+      const place = (tile, slot) => {
+        if (!c.live()) return;
+        slot = slot || next(); if (!slot) return;
+        // ต้องเรียงจากซ้ายไปขวา: ช่องถัดไปที่ว่างเท่านั้น และตัวอักษรต้องตรง
+        if (slot !== next() || letters[+slot.dataset.i] !== tile.dataset.v) { c.oops(); shake(tile); Sfx.play('wrong'); if (slot !== next()) shake(next()); return; }
+        slot.textContent = tile.dataset.v; slot.classList.add('full'); tile.classList.add('used'); Sfx.play('click');
+        if (!next()) res(true);
+      };
+      card.querySelectorAll('.ew-tile').forEach(t => drag(t, { drop: (el, s) => s ? place(el, s) : null, tap: (el) => place(el, null) }));
+    });
+  }
+
+  /* ---------- เขียนคำ: ตัวอักษรจางบนผืนเขียน › ใช้นิ้วเขียนทับ ตรวจว่าทับเส้นพอ และไม่ขีดมั่วนอกเส้น ---------- */
+  async function write(it, card, c) {
+    const w = it.t.toLowerCase();
+    card.innerHTML = `<div class="ew-row"><img class="ew-pic sm" src="assets/pic/eng/${it.img}.webp" alt=""><div class="ew-pad"><canvas class="ew-guide"></canvas><canvas class="ew-ink"></canvas></div></div>
+      <div class="ew-acts"><button class="kb ew-btn clr">ลบเขียนใหม่</button><button class="kb ew-btn ok">เขียนเสร็จแล้ว</button></div>`;
+    const pad = card.querySelector('.ew-pad'), gc = card.querySelector('.ew-guide'), ic = card.querySelector('.ew-ink');
+    const R = pad.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(R.width), H = Math.round(R.height);
+    [gc, ic].forEach(cv => { cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.getContext('2d').scale(dpr, dpr); });
+    const g = gc.getContext('2d'), k = ic.getContext('2d');
+    let fs = H * 0.62; g.font = `700 ${fs}px 'Comic Sans MS','Chalkboard SE','Segoe Print',sans-serif`; const tw = g.measureText(w).width; if (tw > W * 0.9) fs *= W * 0.9 / tw;
+    const font = `700 ${fs}px 'Comic Sans MS','Chalkboard SE','Segoe Print',sans-serif`, lw = Math.max(10, fs * 0.15);
+    // เส้นบรรทัด 4 เส้นแบบสมุดคัดลายมือ + ตัวอักษรจาง
+    g.strokeStyle = '#cfe0ff'; g.lineWidth = 2; [0.2, 0.42, 0.7, 0.9].forEach((y, i) => { g.setLineDash(i === 1 ? [8, 8] : []); g.beginPath(); g.moveTo(8, H * y); g.lineTo(W - 8, H * y); g.stroke(); }); g.setLineDash([]);
+    g.font = font; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#d9dff0'; g.fillText(w, W / 2, H * 0.7);
+    g.setLineDash([3, 6]); g.lineWidth = 2; g.strokeStyle = '#9fb0d6'; g.strokeText(w, W / 2, H * 0.7); g.setLineDash([]);
+    // หน้ากากตรวจ (ความละเอียดต่ำ): ตัวอักษรเต็ม + ตัวอักษรขยาย (ขอบเผื่อ)
+    const S = 4, mw = Math.ceil(W / S), mh = Math.ceil(H / S), mask = (extra) => { const cv = document.createElement('canvas'); cv.width = mw; cv.height = mh; const x = cv.getContext('2d'); x.scale(1 / S, 1 / S); x.font = font; x.textAlign = 'center'; x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineJoin = 'round'; x.fillText(w, W / 2, H * 0.7); if (extra) { x.lineWidth = extra; x.strokeText(w, W / 2, H * 0.7); } return x.getImageData(0, 0, mw, mh).data; };
+    const core = mask(0), wide = mask(lw * 2.6);
+    k.lineCap = 'round'; k.lineJoin = 'round'; k.strokeStyle = '#ff5fa2'; k.lineWidth = lw;
+    let last = null, inked = false;
+    ic.addEventListener('pointerdown', (e) => { if (!c.live()) return; ic.setPointerCapture(e.pointerId); const b = ic.getBoundingClientRect(); last = [e.clientX - b.left, e.clientY - b.top]; k.beginPath(); k.arc(last[0], last[1], lw / 2, 0, 7); k.fillStyle = '#ff5fa2'; k.fill(); inked = true; });
+    ic.addEventListener('pointermove', (e) => { if (!last) return; e.preventDefault(); const b = ic.getBoundingClientRect(), p = [e.clientX - b.left, e.clientY - b.top]; k.beginPath(); k.moveTo(last[0], last[1]); k.lineTo(p[0], p[1]); k.stroke(); last = p; });
+    const lift = () => { last = null; }; ic.addEventListener('pointerup', lift); ic.addEventListener('pointercancel', lift);
+    // ทับเส้น = ช่องของตัวอักษรที่มีหมึก / ช่องตัวอักษรทั้งหมด · มั่ว = หมึกนอกขอบเผื่อ / หมึกทั้งหมด
+    const score = () => { const cv = document.createElement('canvas'); cv.width = mw; cv.height = mh; const x = cv.getContext('2d'); x.drawImage(ic, 0, 0, mw, mh); const d = x.getImageData(0, 0, mw, mh).data;
+      let tot = 0, hit = 0, ink = 0, out = 0; for (let i = 3; i < d.length; i += 4) { const a = d[i] > 40; if (core[i] > 100) { tot++; if (a) hit++; } if (a) { ink++; if (wide[i] < 50) out++; } }
+      return { cover: tot ? hit / tot : 0, mess: ink ? out / ink : 1 }; };
+    c.setReplay(() => c.say([it.au])); c.say([it.au]);
+    return new Promise(res => {
+      card.querySelector('.clr').onclick = () => { Sfx.play('click'); k.clearRect(0, 0, W, H); inked = false; };
+      card.querySelector('.ok').onclick = () => { if (!c.live()) return; const s = score(); E.lastScore = s;
+        if (inked && s.cover >= 0.55 && s.mess <= 0.35) { res(true); return; }
+        c.oops(); Sfx.play('wrong'); shake(pad); c.say([rv('e2_write_more')]); };
+    });
+  }
+
+  /* ---------- แต่งประโยค: ภาพ + เสียงประโยค › ลากคำลงช่องตามลำดับ (มีคำหลอก 1 คำ) ---------- */
+  async function sent(it, card, c) {
+    const end = /[.?!]$/.test(it.t) ? it.t.slice(-1) : '', ws = (end ? it.t.slice(0, -1) : it.t).split(' ');
+    const pool = Object.values(Kq.E2.sents).map(s => s.t.replace(/[.?!]$/, '').split(' ')).flat().filter(x => ws.indexOf(x) < 0 && ws.map(y => y.toLowerCase()).indexOf(x.toLowerCase()) < 0 && !/^[A-Z]/.test(x));
+    const extra = shuffle([...new Set(pool)]).slice(0, 1);
+    card.innerHTML = `<div class="ew-row col"><img class="ew-pic" src="assets/pic/eng/${it.img}.webp" alt=""><div class="ew-slots sen">${ws.map((x, i) => `<span class="ew-slot wd" data-i="${i}"></span>`).join('')}<b class="ew-end">${esc(end)}</b></div></div>
+      <div class="ew-tray">${shuffle(ws.concat(extra)).map(x => `<button class="kb ew-tile wd" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+    const slots = [...card.querySelectorAll('.ew-slot')];
+    c.setReplay(() => c.say([it.au])); c.say([it.au]);
+    return new Promise(res => {
+      const next = () => slots.find(s => !s.classList.contains('full'));
+      const place = (tile, slot) => {
+        if (!c.live()) return;
+        slot = slot || next(); if (!slot) return;
+        if (slot !== next() || ws[+slot.dataset.i] !== tile.dataset.v) { c.oops(); shake(tile); Sfx.play('wrong'); return; }
+        slot.textContent = tile.dataset.v; slot.classList.add('full'); tile.classList.add('used'); Sfx.play('click');
+        if (!next()) res(true);
+      };
+      card.querySelectorAll('.ew-tile').forEach(t => drag(t, { drop: (el, s) => s ? place(el, s) : null, tap: (el) => place(el, null) }));
+    });
+  }
+  return E;
 })();
 
 /* ---- 90-app.js ---- */
@@ -5393,15 +6002,52 @@ const KApp = (() => {
     ['red', 'green', 'purple', 'yellow'].forEach(c => add('back', 'back_backpack', 'กระเป๋าเป้', c, '#2f3e6e', '#ffd23f', { colors: { primary: C[c][1], secondary: '#2f3e6e', accent: '#fbf8f3', metal: '#e8c15a' } }));
     add('back', 'back_teddy', 'ตุ๊กตาหมี', 'pink', '#fbf8f3', '#ff5a5a'); add('back', 'back_wings', 'ปีกนางฟ้า', 'pink', '#fbf8f3', '#ffd23f'); add('back', 'back_wings', 'ปีกนางฟ้า', 'gold', '#fff3c4', '#fbf8f3');
     // แว่นตาเปลี่ยนสีไม่ได้ (โมเดลกรอบทองตายตัว) จึงไม่ใส่
+    // 10 ธ.ค. 69 รอบ 2 ครูสั่งชุดแฟชั่นเยอะ ๆ: ชิ้นส่วน Grab3D ทุกทรงหลายสี (ไม่ซ้ำของเดิม)
+    const has = (id) => XTRA.indexOf(id) >= 0;
+    const HAIR_N = { hair_bob: 'ผมบ็อบ', hair_braids: 'ผมเปีย', hair_buns: 'ผมมวยคู่', hair_curly: 'ผมหยิก', hair_long: 'ผมยาว', hair_ponytail: 'ผมหางม้า', hair_spiky: 'ผมตั้งชี้', hair_tousled: 'ผมยุ่งน่ารัก' };
+    [['hair_bob', ['pink', 'purple', 'gold']], ['hair_braids', ['brown', 'gold', 'red']], ['hair_buns', ['pink', 'sky']], ['hair_curly', ['brown', 'gold', 'purple']], ['hair_long', ['pink', 'sky', 'purple']],
+      ['hair_ponytail', ['gold', 'red', 'sky']], ['hair_spiky', ['gold', 'sky', 'red']], ['hair_tousled', ['brown', 'gold', 'green']]].forEach(([p, cs]) => cs.forEach(c => { const id = 'kx_' + p + '_' + c; if (has(id)) return;
+        XTRA.push(id); Catalog.chars.push({ id, th: HAIR_N[p] + 'สี' + C[c][0], parts: ['hair'], g: { hair: { part: p, color: C[c][1], colors: { accent: '#ff8fc0' } } }, kx: 1 }); }));
+    const many = (slot, part, nm, cols, sec, acc, metal) => cols.forEach(c => { if (has('kx_' + part + '_' + c)) return; add(slot, part, nm, c, sec === 'same' ? C[c][1] : sec, acc, metal ? { colors: { primary: C[c][1], secondary: sec === 'same' ? C[c][1] : sec, accent: acc, metal } } : null); });
+    many('hat', 'hat_beanie', 'หมวกไหมพรม', ['red', 'yellow', 'green', 'purple'], '#fbf8f3', '#ffd23f');
+    many('hat', 'hat_crown', 'มงกุฎ', ['pink', 'sky', 'purple'], '#ffd23f', '#ff5a5a');
+    many('hat', 'hat_wizard', 'หมวกพ่อมด', ['sky', 'purple', 'green'], '#ffd23f', '#fbf8f3');
+    many('hat', 'hat_explorer', 'หมวกนักสำรวจ', ['pink', 'sky'], '#fbf8f3', '#ffd23f');
+    many('hat', 'hat_pirate', 'หมวกโจรสลัด', ['red', 'purple'], '#ffd23f', '#fbf8f3');
+    many('hat', 'hat_space', 'หมวกอวกาศ', ['pink', 'yellow'], '#fbf8f3', '#5ec8ff');
+    many('top', 'top_tshirt', 'เสื้อยืด', ['orange', 'purple', 'navy'], 'same', '#fbf8f3');
+    many('top', 'top_sweater', 'เสื้อไหมพรม', ['sky', 'yellow', 'purple', 'red'], '#fbf8f3', '#ffd23f');
+    many('top', 'top_tunic', 'เสื้อคลุมสั้น', ['pink', 'sky', 'green'], '#fbf8f3', '#ffd23f');
+    many('top', 'top_robe', 'เสื้อคลุมยาว', ['pink', 'sky', 'purple'], '#ffd23f', '#fbf8f3');
+    many('top', 'top_spacesuit', 'ชุดอวกาศ', ['pink', 'orange'], '#fbf8f3', '#5ec8ff');
+    many('bottom', 'bottom_pants', 'กางเกงขายาว', ['sky', 'pink', 'purple', 'green'], '#fbf8f3');
+    many('bottom', 'bottom_cargo', 'กางเกงกระเป๋าข้าง', ['green', 'navy', 'orange'], '#fbf8f3');
+    many('bottom', 'bottom_puffy', 'กางเกงพอง', ['pink', 'sky', 'yellow'], '#fbf8f3');
+    many('bottom', 'bottom_shorts', 'กางเกงขาสั้น', ['yellow', 'pink', 'purple'], '#fbf8f3');
+    many('bottom', 'bottom_skirt', 'กระโปรง', ['sky', 'green', 'red'], '#fbf8f3');
+    many('shoes', 'shoes_sneakers', 'รองเท้าผ้าใบ', ['sky', 'purple', 'orange'], '#fbf8f3', '#fbf8f3');
+    many('shoes', 'shoes_boots', 'รองเท้าบูต', ['pink', 'red', 'yellow', 'sky'], '#fbf8f3', '#ffd23f');
+    many('shoes', 'shoes_curly', 'รองเท้าปลายงอน', ['pink', 'gold', 'green'], '#fbf8f3', '#ffd23f');
+    many('back', 'back_cape', 'ผ้าคลุม', ['red', 'pink', 'sky', 'purple', 'gold'], '#fbf8f3', '#ffd23f');
+    many('back', 'back_wings', 'ปีกนางฟ้า', ['sky', 'purple', 'green'], '#fbf8f3', '#ffd23f');
+    many('back', 'back_teddy', 'ตุ๊กตาหมี', ['sky', 'yellow', 'brown'], '#fbf8f3', '#ff5a5a');
+    many('back', 'back_backpack', 'กระเป๋าเป้', ['pink', 'sky', 'orange'], '#2f3e6e', '#ffd23f', '#e8c15a');
+    many('back', 'back_jetpack', 'เป้จรวด', ['pink', 'sky', 'yellow'], '#fbf8f3', '#ff9a3d', '#c8d0dc');
   })();
   const baseOf = () => save.gender === 'f' ? 'student_f' : 'student_m';
   const heroLook = (over) => { const base = baseOf(), c = Catalog.chars.find(x => x.id === base), l = { base };
     DSLOTS.forEach(s => { const v = over && over[s] !== undefined ? over[s] : save.look[s]; l[s] = v != null ? v : (c.parts.includes(s) ? base : 'none'); }); return l; };
   const coins = () => Math.max(0, save.stars - save.spent);
+  /* 10 ธ.ค. 69 รอบ 2 ครูสั่ง: ดาวเดียวใช้ร่วมกันทั้งเกม + ปรับสมดุล
+     ได้ดาว: เรียนรู้ ได้ถึง 9 · ฝึกตอบ 6 · ฟองสบู่ 6 · จับคู่ 3 · อ่านนิทานจบ 3 · เกมในลานเล่น เกมละ 1 (วันละไม่เกิน 6 การเรียนจึงเป็นทางหลัก)
+     ใช้ดาว: ชุดสีใหม่ 5 ถึง 10 · ชุดอาชีพ 8 ถึง 40 · ไข่สุ่มเพื่อน 15 · ซองสติกเกอร์ 5 · ของแต่งฉาก 3 */
+  const PLAY_CAP = 6, today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  const earnPlay = (n) => { if (save.playDay !== today()) { save.playDay = today(); save.playGot = 0; } const k = Math.max(0, Math.min(n, PLAY_CAP - (save.playGot || 0))); save.playGot = (save.playGot || 0) + k; save.stars += k; store(); return k; };
+  const spend = (n) => { if (coins() < n) return false; save.spent += n; store(); return true; };
   const items = (slot) => { const paid = Catalog.chars.filter(c => FREE.indexOf(c.id) < 0); const out = [];
     if (['hat', 'back', 'acc'].includes(slot)) out.push({ id: 'none', slot, price: 0, th: 'ไม่ใส่' });
     Catalog.chars.forEach(c => { if (!c.parts.includes(slot) || (slot === 'bottom' && c.dress)) return; const i = paid.indexOf(c);
-      out.push({ id: c.id, slot, th: c.th, price: i < 0 ? 0 : c.kx ? SLOT_P[slot] * 2 : SLOT_P[slot] * (1 + Math.floor(paid.filter(x => !x.kx).indexOf(c) / 2)), thumb: 'assets/dress/' + slot + '_' + c.id + '.webp', fb: Models.thumb(c.id, slot) }); });
+      out.push({ id: c.id, slot, th: c.th, price: i < 0 ? 0 : c.kx ? SLOT_P[slot] : SLOT_P[slot] * (1 + Math.floor(paid.filter(x => !x.kx).indexOf(c) / 2)), thumb: 'assets/dress/' + slot + '_' + c.id + '.webp', fb: Models.thumb(c.id, slot) }); });
     return out; };
   const owns = (it) => it.price === 0 || save.own.indexOf(it.slot + ':' + it.id) >= 0;
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };
@@ -5418,6 +6064,7 @@ const KApp = (() => {
       onMute: () => { Sfx.mute(!Sfx.muted()); Voice.on = !Sfx.muted(); if (!Voice.on) Voice.stop(); }
     });
     Voice.on = !Sfx.muted();
+    if (Coach.on()) { if (Coach.at('home', document.querySelector(`.ki[data-s="${recSubj()}"]`))) return; }
     // ทักทายเมื่อเด็กแตะจอครั้งแรก (เบราว์เซอร์ไม่ให้เล่นเสียงก่อนแตะ)
     if (!greeted) { const hi = () => { removeEventListener('pointerdown', hi, true); if (!greeted) { greeted = true; if (!document.querySelector('.kh-hud')) Voice.say('thai', ['cats']); } }; addEventListener('pointerdown', hi, true); }
   };
@@ -5431,7 +6078,7 @@ const KApp = (() => {
     const S = Kq.SUBJ[subj], tps = Kq.topics(subj).map(tp => Object.assign(tp, { done: doneIn(subj, tp), face: faceOf(subj, tp.start) }));
     const rec = (tps.find(tp => tp.done < tp.count) || tps[0]).i;
     KUI.topics({ subj, title: S.th, color: S.color, topics: tps, rec, onBack: () => { Sfx.play('click'); A.home(); }, onPick: (i) => { Sfx.play('click'); A.map(subj, i); } });
-    Voice.say('thai', ['read/p_topic']);
+    if (!Coach.at('topics', document.querySelector('.kt.rec') || document.querySelector('.kt'))) Voice.say('thai', ['read/p_topic']);
   };
   /* แผนที่บทของเรื่อง: ทางหิน 8 บทต่อหน้า แตะบท › ฮีโร่เดินไป › เลือกโหมด (L ในแผนที่ = ลำดับในเรื่อง · Lg = ลำดับในวิชา) */
   let mapHelped = false;
@@ -5452,15 +6099,17 @@ const KApp = (() => {
         onPick: (L) => {
           const les = Kq.lesson(subj, G(L));
           KUI.modes({ L, label: lab(L), story: les.kind === 'story', preview: les.teach.map(t => `<span class="kf${t.face.g != null && (t.face.img || t.face.cnt) ? ' mix' : ''}">${Kid.faceHTML(t.face, les.set)}</span>`).join(''), onPick: (m) => A.play(subj, G(L), m) });
-          Voice.say('thai', ['read/p_mode']);
+          if (!Coach.at('mode', document.querySelector('.km-m[data-m=learn]'))) Voice.say('thai', ['read/p_mode']);
         } });
     } finally { KUI.busy(false); busy = false; }
+    if (Coach.at('map', document.querySelector('.km.next') || document.querySelector('.km:not(.done)') || document.querySelector('.km'))) { mapHelped = true; return; }
     if (!mapHelped) { mapHelped = true; Voice.say('thai', ['read/p_map']); }
   };
 
   /* เล่น 1 บท: mode = learn (3 ขั้น) | practice (ฝึกตอบ) | bubble | match (มินิเกม) */
   A.play = async function (subj, L, mode) {
     if (busy) return; busy = true; greeted = true; mode = mode || 'learn';
+    const toured = Coach.ended() && Coach.done();
     const S = Kq.SUBJ[subj], lkey = subj;
     if (L == null) L = Math.min(Kq.count(subj) - 1, save.lesson[lkey] || 0);
     const lesson = Kq.lesson(subj, L); A.lastL = A.lastL || {}; A.lastL[lkey] = L;
@@ -5472,29 +6121,34 @@ const KApp = (() => {
       return;
     }
     const left = Friends.LIST.filter(f => save.friends.indexOf(f.id) < 0), fr = left.length ? left[0] : Friends.LIST[save.rounds % Friends.LIST.length];
+    if (lesson.kind === 'ew') mode = 'learn';   // 10 ธ.ค. 69 รอบ 2 แผงงานอังกฤษ (สะกด/เขียน/แต่งประโยค) เล่นได้แบบเดียว
     Voice.stop(); Sfx.play('click'); KUI.clear(); KUI.busy(true);
     const as = Kq.assets(lesson); Voice.preload(S.set, as.audio.concat(KH_DATA[S.set].say.praise, KH_DATA[S.set].say.wrong, [KH_DATA[S.set].say.again, KH_DATA[S.set].say.win]));
     await Promise.all(as.img.map(Kid.loadImg));
     let hud = null;
     const ui = { stim: (q) => hud && hud.stim(q), star: (n) => hud && hud.star(n), phase: (p) => hud && hud.phase(p) };
     const say = (seq) => Voice.say(S.set, seq);
+    if (lesson.kind === 'ew') await Kid.home({ theme: S.theme, hero: heroLook(), friends: [] });
     const steps = mode === 'bubble' ? { steps: ['ยิงฟองสบู่'], per: 6 } : mode === 'match' ? { steps: ['จับคู่การ์ด'], per: 3 } : mode === 'practice' ? { steps: lesson.kind === 'story' ? ['อ่านพร้อมครู', 'อ่านเอง'] : ['ฝึกด้วยกัน', 'ทำเอง'], shift: 1 } : {};
-    hud = KUI.hud(Object.assign({ onBack: () => { Sfx.play('click'); Kid.stop(); A.map(subj); }, onReplay: () => Kid.replay() }, steps));
+    if (lesson.kind !== 'ew') hud = KUI.hud(Object.assign({ onBack: () => { Sfx.play('click'); Kid.stop(); A.map(subj); }, onReplay: () => Kid.replay() }, steps));
     busy = false;
     let r = null;
-    try { const o = { lesson, ui, say, theme: S.theme, hero: heroLook(), friend: fr.id, mode }; const p = mode === 'bubble' ? Kid.bubble(o) : mode === 'match' ? Kid.match(o) : Kid.play(o); KUI.busy(false); r = await p; }
+    /* พาหนะส่งคำตอบหมุนเวียนตามบท: บทติดกันไม่ซ้ำกัน แต่ละเกาะเริ่มคนละแบบ */
+    const carrier = Rail.MODES[(({ thai: 0, math: 2, eng: 5 }[subj] || 0) + (+L || 0)) % Rail.MODES.length];
+    try { const o = { lesson, ui, say, theme: S.theme, hero: heroLook(), friend: fr.id, mode, carrier, onBack: () => A.map(subj) }; const p = lesson.kind === 'ew' ? Ework.run(o) : mode === 'bubble' ? Kid.bubble(o) : mode === 'match' ? Kid.match(o) : Kid.play(o); KUI.busy(false); r = await p; }
     catch (e) { console.error(e); KUI.busy(false); return A.home(); }
     if (!r) return; // เด็กกดกลับกลางรอบ
     const isNew = save.friends.indexOf(fr.id) < 0;
     if (isNew) save.friends.push(fr.id);
     save.stars += r.stars; save.rounds++;
+    const gotSt = r.rate >= 1 ? Yard.giveSticker(save, 1) : [];   // เรียนจบบทได้สติกเกอร์ใหม่ 1 ใบ (ไปแปะในสมุดสะสม)
     save.ls[lkey] = save.ls[lkey] || {}; save.ls[lkey][L] = Math.max(save.ls[lkey][L] || 0, r.rate);
     if (mode === 'learn' || mode === 'practice') save.lesson[lkey] = Math.max(save.lesson[lkey] || 0, L + 1);
     save.done[lkey] = Math.max(save.done[lkey] || 0, r.rate); store();
-    say([KH_DATA[S.set].say[r.rate === 3 ? 'win3' : 'win']]);
+    say([KH_DATA[S.set].say[r.rate === 3 ? 'win3' : 'win']].concat(toured ? [400, 'read/p_tour_done'] : []));
     document.querySelector('.kh-back') && (document.querySelector('.kh-back').hidden = true); document.querySelector('.kh-ear') && (document.querySelector('.kh-ear').hidden = true);
     setTimeout(() => { if (!document.querySelector('.kh-hud')) return; const sid = lesson.kind === 'story' ? lesson.story : null;   // บทอ่านเรื่อง: ปุ่มเปิดนิทานเรื่องนั้นอ่านอีกครั้ง
-      KUI.end({ rate: r.rate, learned: r.learned, set: r.set, newFriend: isNew, friendName: fr.th, friendId: fr.id, mapBtn: true, onHome: () => { Sfx.play('click'); A.map(subj); }, onAgain: () => A.play(subj, L, mode), onNext: L + 1 < Kq.count(subj) ? () => A.play(subj, L + 1, mode) : null,
+      KUI.end({ rate: r.rate, learned: r.learned, set: r.set, newFriend: isNew, friendName: fr.th, friendId: fr.id, sticker: gotSt[0], mapBtn: true, onHome: () => { Sfx.play('click'); A.map(subj); }, onAgain: () => A.play(subj, L, mode), onNext: L + 1 < Kq.count(subj) ? () => A.play(subj, L + 1, mode) : null,
         onStory: sid ? () => { Sfx.play('click'); KUI.clear(); A.story(sid, () => A.map(subj)); } : null }); }, 1100);
   };
   /* นิทาน: เปิดเรื่องตามรหัส ปิดแล้วกลับไปหน้าที่มา */
@@ -5523,7 +6177,8 @@ const KApp = (() => {
   /* ลานเล่นกับเพื่อนสัตว์ (10 ธ.ค. 69): ใช้ดาวที่เก็บจากการเรียน แลกไข่สุ่ม เล่นเกมฝึกทำตามคำสั่ง */
   A.yard = function () {
     if (busy) return; greeted = true; Voice.stop();
-    Yard.open({ hero: heroLook(), save, store, coins, spend: (n) => { save.spent += n; store(); }, earn: (n) => { save.stars += n; store(); }, onHome: () => A.home() });
+    Yard.open({ hero: heroLook(), save, store, coins, spend: (n) => spend(n), earn: (n) => earnPlay(n), onHome: () => A.home(), onLearn: () => A.goLearn(),
+      outfits: () => DSLOTS.map(s => { const L = items(s).filter(it => it.id !== 'none'); return { slot: s, th: SLOT_TH[s], total: L.length, own: L.filter(owns).map(it => it.thumb) }; }) });
   };
   /* เลือกเพศครั้งแรก (หรือเปลี่ยนในห้องแต่งตัว) */
   A.gender = function (first) {
@@ -5543,12 +6198,17 @@ const KApp = (() => {
       onGender: () => { Kid.dress(false); A.gender(false); },
       onTap: async (it) => { if (owns(it)) { trial = null; save.look[it.slot] = it.id; store(); Sfx.play('click'); await Kid.tryOn(heroLook()); sh.refresh(); return 'worn'; }
         trial = it; Sfx.play('click'); await Kid.tryOn(heroLook({ [it.slot]: it.id })); return coins() >= it.price ? 'buy' : 'need'; },
-      onBuy: async (it) => { if (coins() < it.price) { Voice.say('thai', ['read/p_need']); return false; }
+      onBuy: async (it) => { if (coins() < it.price) { A.broke(it.price); return false; }
         save.spent += it.price; save.own.push(it.slot + ':' + it.id); save.look[it.slot] = it.id; trial = null; store(); Sfx.play('right'); Voice.say('thai', ['read/p_buy']);
         await Kid.tryOn(heroLook(), true); sh.refresh(); return true; },
-      onNeed: () => Voice.say('thai', ['read/p_need']),
+      onNeed: () => Voice.say('thai', ['read/p_need']),   // ลองใส่ได้ก่อน กดปุ่ม 'ขาดอีก' แล้วไกด์ค่อยพาไปเรียน
       onClose: async () => { Sfx.play('click'); await back(); Kid.dress(false); A.home(); } });
   };
+  /* ไกด์ดาวหมด: พากลับบ้านแล้วชี้ทีละขั้นจนเริ่มเรียน */
+  A.goLearn = function () { busy = false; Yard.close(); Kid.dress && Kid.dress(false); KUI.clear(); A.home(); };
+  A.broke = (need, onClose) => Coach.broke({ have: coins(), need, onGo: () => A.goLearn(), onClose });
+  /* เกาะที่ควรไปเรียน: เกาะที่เรียนไปน้อยที่สุด */
+  const recSubj = () => Object.keys(Kq.SUBJ).map(k => [k, Object.keys(save.ls[k] || {}).length]).sort((a, b) => a[1] - b[1])[0][0];
   A.save = () => save;
   A.reset = () => { try { localStorage.removeItem(KEY); } catch (e) { } };
   return A;
