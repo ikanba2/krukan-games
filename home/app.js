@@ -549,9 +549,13 @@ function tickPeriod(d) {
 }
 
 /* ---------- ปุ่มเต็มจอ (ผู้ใช้ 7 ธ.ค. 69 "เพิ่มปุ่ม fullscreen ด้วยจ้า") ----------
-   ท้ายแถบไอคอนขวา · กดซ้ำหรือ Esc ออก · เบราว์เซอร์/กรอบฝังที่ไม่อนุญาตเต็มจอ (fullscreenEnabled เป็น false เช่น iPhone) ไม่แสดงปุ่ม */
+   ท้ายแถบไอคอนขวา · กดซ้ำหรือ Esc ออก · เบราว์เซอร์/กรอบฝังที่ไม่อนุญาตเต็มจอ (fullscreenEnabled เป็น false) ไม่แสดงปุ่ม
+   iPhone (10 ธ.ค. 69 ผู้ใช้สั่งให้ทุกเกมในเว็บกดเต็มจอบน iPhone ได้): iPhone ไม่มี Fullscreen API · ../ios-home.js (publish.py ใส่ให้) ตั้ง window.KKFull
+   กดปุ่ม = หน้าสอนเพิ่มไปยังหน้าจอโฮม (KKFull.guide() เปิดเสมอ แม้เคยกด "ไม่ต้องบอกอีก" เพราะผู้ใช้กดปุ่มเอง) · เปิดจากไอคอนแล้ว (.kk-standalone) ซ่อนปุ่มใน style.css
+   หน้านี้ไม่ขอเต็มจอเองตอนเปิดหน้าหรือแตะครั้งแรก หน้าสอนจึงไม่เด้งเอง */
 function initFullscreen() {
-  const b = $('#fs'), de = document.documentElement; if (!b) return;
+  const b = $('#fs'), de = document.documentElement, K = window.KKFull; if (!b) return;
+  if (K && K.needGuide) { b.onclick = () => K.guide(); return; }
   if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { b.remove(); return; }
   const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   const sync = () => { const f = isFs(), t = f ? 'ออกจากเต็มจอ' : 'เต็มจอ'; body.classList.toggle('is-fs', f); b.setAttribute('aria-label', t); $('span', b).textContent = t; };

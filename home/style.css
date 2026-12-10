@@ -808,3 +808,27 @@ body:not(.boot) #ld { opacity: 0; visibility: hidden; pointer-events: none; }
 .vid-on .vid-img iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
 /* กรอบ Sites สูงเกินส่วนที่เห็น (iPad) › app.js fitVisible ย่อ body เหลือส่วนที่เห็น ทุกชิ้น fixed ยึด body (8 ธ.ค. 69) */
 body.vfit { position: relative; transform: translateZ(0); }
+/* ---------- iPhone เปิดจากไอคอนหน้าจอโฮม (10 ธ.ค. 69 ผู้ใช้สั่งให้ทุกเกมในเว็บกดเต็มจอบน iPhone ได้) ----------
+   แถบสถานะโปร่ง (black-translucent) ทับขอบบนของจอตั้ง · จอนอนมีรอยบากซ้ายหรือขวา › ชิ้นที่ชิดขอบขยับเข้าตาม env(safe-area-inset-*)
+   จอที่ไม่มีรอยบาก/ไม่ได้เปิดจากไอคอน ค่าเป็น 0 หน้าตาเหมือนเดิมทุกอย่าง · เปิดจากไอคอนแล้วเต็มจออยู่แล้ว จึงซ่อนปุ่มเต็มจอ (KKFull มาจาก ../ios-home.js) */
+.kk-standalone #fs { display: none; }
+:root { --sa-t: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-right, 0px); --sa-l: env(safe-area-inset-left, 0px); --sa-b: env(safe-area-inset-bottom, 0px); }
+#front { left: calc(clamp(16px, 4.5vw, 70px) + var(--sa-l)); }
+body:not(.portrait) #front { top: calc(clamp(16px, 4.5vh, 48px) + var(--sa-t)); }
+body:not(.portrait) #feat { left: calc(clamp(16px, 4.5vw, 70px) + var(--sa-l)); }
+body:not(.portrait) #row { left: calc(clamp(16px, 4.5vw, 70px) + min(430px, 36vw) + 24px + var(--sa-l)); right: calc(clamp(14px, 2vw, 30px) + 66px + var(--sa-r));
+  max-width: calc(100vw - clamp(16px, 4.5vw, 70px) - min(430px, 36vw) - 24px - clamp(14px, 2vw, 30px) - 66px - var(--sa-l) - var(--sa-r));
+  bottom: calc(clamp(10px, 1.8vh, 18px) + var(--sa-b)); }   /* จอนอน: แถบโฮมของ iPhone ล่างสุด */
+body:not(.portrait) .rm-dock { margin-bottom: calc(clamp(10px, 1.8vh, 18px) + var(--sa-b)); }
+#hud { right: calc(clamp(14px, 2vw, 30px) + var(--sa-r)); }
+#dclock { top: calc(clamp(18px, 4.5vh, 48px) + var(--sa-t)); right: calc(clamp(14px, 2vw, 30px) + var(--sa-r)); }
+#room { padding-top: calc(clamp(8px, 1.6vh, 16px) + var(--sa-t)); padding-left: var(--sa-l); padding-right: var(--sa-r); }
+.rm-pose { right: calc(clamp(0px, 2vw, 40px) + var(--sa-r)); }
+@media (max-height: 559px) {
+  body:not(.portrait) #dclock { top: calc(12px + var(--sa-t)); }
+  body:not(.portrait) #feat { left: auto; padding-right: calc(14px + var(--sa-r)); }
+}
+.portrait #front { left: calc(12px + var(--sa-l)); right: calc(12px + var(--sa-r)); }
+.portrait #hud { top: calc(12px + var(--sa-t)); right: calc(10px + var(--sa-r)); }
+.portrait #dclock { top: calc(14px + var(--sa-t)); left: calc(16px + var(--sa-l)); right: auto; }
+.portrait .rm-pose { top: calc(10px + var(--sa-t)); right: calc(10px + var(--sa-r)); }
