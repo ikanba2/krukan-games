@@ -253,7 +253,12 @@ const FS = (() => {
   /* มือถือ = จอสัมผัสที่ด้านสั้นของจอไม่เกิน 600 (แท็บเล็ตไม่นับ) */
   F.phone = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 600;
   F.lockLandscape = function () { try { const o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(() => { }); } catch (e) { } };
+  /* iPhone (ios-home.js ใส่ตอนเผยแพร่ 10 ธ.ค. 69): ไม่มีเต็มจอจริง › ปุ่มเต็มจอที่ผู้เล่นกดเปิดหน้าสอนเพิ่มไปหน้าจอโฮม
+     เปิดจากไอคอนแล้ว (standalone) = เต็มจออยู่แล้ว ไม่ทำอะไร · ไม่มีจุดไหนเรียก toggle เองโดยผู้เล่นไม่ได้กด */
+  const KF = window.KKFull || null;
   F.toggle = function (wantOn) {
+    if (KF && KF.standalone) return;
+    if (KF && KF.needGuide) { KF.guide(); return; }
     if (!F.can) return;
     if (F.on()) { if (wantOn !== true) { try { exit.call(d); } catch (e) { } } else if (F.phone()) F.lockLandscape(); return; }
     try {
