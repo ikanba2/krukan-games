@@ -474,35 +474,46 @@ a.pc:hover .pc-img img.cut { transform: scale(1.56); }
 .portrait #toast { bottom: 170px; }
 
 /* ---------- โหมดเบา (CSS 3D) ---------- */
-#lite { position: fixed; inset: 0; overflow: hidden; perspective: 1500px; perspective-origin: var(--sx, 50%) 40%; touch-action: none; cursor: grab; }
-/* ตำแหน่ง/ขนาดเวทีมาจาก lite.js fit() (--sx กลางกรอบว่าง, --sb ระยะจากล่าง, --sh ความสูงไรเดอร์) */
+#lite { position: fixed; inset: 0; overflow: hidden; perspective: 1500px; perspective-origin: var(--sx, 50%) var(--py, 40%); touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#lite img { -webkit-user-drag: none; }   /* ลากบนภาพไรเดอร์/การ์ดต้องหมุนวง ไม่ใช่ลากภาพออก (เบราว์เซอร์เริ่มลากภาพแล้วยกเลิกการลากวง พบ 10 ธ.ค. 69) · กดค้างบน iPhone ไม่ขึ้นเมนูบันทึกภาพ */   /* จุดมองตรงแนววงการ์ด วงจึงสมมาตรซ้ายขวา (10 ธ.ค. 69) */
+/* ตำแหน่ง/ขนาดเวทีมาจาก lite.js fit() (--sx กลางกรอบว่าง, --sb ระยะจากล่าง, --sh ความสูงไรเดอร์, --cw กว้างการ์ด, --clipb ตัดขาใต้แผงห้องจอตั้ง) */
 .lite-stage { position: absolute; left: var(--sx, 58%); bottom: var(--sb, 4vh); height: var(--sh, 80vh); aspect-ratio: 2 / 3; transform: translateX(-50%); transform-style: preserve-3d; }
-.lite-rider { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; transform: translateZ(0); filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .2)); }   /* เงาชิดตัว ไม่เลื่อนลงล่าง (เดิมเงาห่าง 16px ดูลอย) */
+.lite-rider { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; transform: translateZ(0); filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .2)); clip-path: inset(0 0 var(--clipb, 0px) 0); }   /* เงาชิดตัว ไม่เลื่อนลงล่าง (เดิมเงาห่าง 16px ดูลอย) */
 .lite-stage.flash::after { content: ""; position: absolute; left: 57.1%; top: 38.3%; width: 20px; height: 20px; transform: translate(-50%, -50%); background: radial-gradient(#fff, var(--fc, #ff2d8f) 45%, transparent 70%); animation: ring .5s ease-out; pointer-events: none; }
 .lite-ring { position: absolute; left: 50%; top: 40%; width: 0; height: 0; transform-style: preserve-3d; }
-.lite-spin { position: absolute; transform-style: preserve-3d; transform: rotateX(-15deg) rotateY(var(--r, 0deg)); transition: transform .5s cubic-bezier(.2, .8, .25, 1); }
+.lite-spin { position: absolute; transform-style: preserve-3d; transform: rotateX(-15deg) rotateY(var(--r, 0deg)); transition: transform .5s cubic-bezier(.2, .8, .25, 1); pointer-events: none; }   /* แผ่นวงแหวน (::before/::after สี่เหลี่ยมใหญ่วางราบ) ไม่รับการแตะ เคยบังจุดแตะบนการ์ด (พบ 10 ธ.ค. 69) แตะ/ลากผ่านไปถึง #lite เหมือนเดิม */
+.lite-spin .lc { pointer-events: auto; }
 .lite-spin.drag { transition: none; }
 .lite-spin::before, .lite-spin::after { content: ""; position: absolute; left: calc(-1 * var(--lr)); top: calc(-1 * var(--lr)); width: calc(2 * var(--lr)); height: calc(2 * var(--lr)); transform: rotateX(90deg); border-radius: 50%; }
-.lite-spin::before { background: radial-gradient(closest-side, transparent 88.6%, #3e4650 88.8% 89.4%, #eef1f5 89.6% 93.4%, #3e4650 93.6%, #b3bcc7 95%, #7d8692 97%, #3e4650 98.6%, transparent 99%); }   /* วงเงินปืน + ร่องหน้าปัดขาว เข้าชุดนาฬิกา (ผู้ใช้ 7 ธ.ค. 69) ไม่มีเส้นสีร่างแล้ว */
-.lite-spin::after { background: repeating-conic-gradient(#1f242c 0 1deg, transparent 1deg 6deg); -webkit-mask: radial-gradient(closest-side, transparent 90.4%, #000 90.6%, #000 92.6%, transparent 92.8%); mask: radial-gradient(closest-side, transparent 90.4%, #000 90.6%, #000 92.6%, transparent 92.8%); }
-.lc { position: absolute; left: calc(var(--sh, 80vh) * -.078); top: calc(var(--sh, 80vh) * -.117); width: calc(var(--sh, 80vh) * .156); height: calc(var(--sh, 80vh) * .234); transform-style: preserve-3d; transform: rotateY(calc(var(--i) * 40deg)) translateZ(var(--lr)); opacity: var(--vis, 1); transition: opacity .45s ease; }
+/* วงเงินปืน + ร่องหน้าปัดขาว เข้าชุดนาฬิกา (ผู้ใช้ 7 ธ.ค. 69) ไม่มีเส้นสีร่าง · 10 ธ.ค. 69 กว้างขึ้นเท่าฉาก 3D (เดิมเป็นเส้นบาง): ร่องขาว 84–90% ขอบเงินปืนไล่แสง 90–99% ร่องเหรียญรอบขอบนอก 99–100% */
+.lite-spin::before { -webkit-mask: radial-gradient(closest-side, transparent 83.4%, #000 83.6% 99.7%, transparent 100%); mask: radial-gradient(closest-side, transparent 83.4%, #000 83.6% 99.7%, transparent 100%);
+  background: radial-gradient(closest-side, #4b535d 83.6% 84.2%, #eef1f5 84.4% 89.5%, #3e4650 89.7% 90.3%, #7d8692 90.6%, #c9d0d9 93.2%, #9aa3ae 95.4%, #5d6672 97.8%, #3e4650 98.8%, transparent 99%), repeating-conic-gradient(#3e4650 0 1deg, #aab3be 1deg 2.5deg); }
+.lite-spin::after { background: repeating-conic-gradient(#1f242c 0 1.3deg, transparent 1.3deg 30deg), repeating-conic-gradient(#1f242c 0 .45deg, transparent .45deg 6deg); -webkit-mask: radial-gradient(closest-side, transparent 85.6%, #000 85.8%, #000 88.6%, transparent 88.8%); mask: radial-gradient(closest-side, transparent 85.6%, #000 85.8%, #000 88.6%, transparent 88.8%); }
+/* ขอบข้างวงการ์ด: วงเงินปืนเข้มชุดที่สองต่ำลงเล็กน้อย โผล่ใต้ขอบหน้าและในช่องด้านหลัง วงจึงดูมีความหนา */
+.lr-side { position: absolute; left: calc(-1 * var(--lr)); top: calc(-1 * var(--lr)); width: calc(2 * var(--lr)); height: calc(2 * var(--lr)); border-radius: 50%; pointer-events: none;
+  transform: translateY(calc(var(--lr) * .028)) rotateX(90deg); background: radial-gradient(closest-side, transparent 89.6%, #20252c 89.8%, #4b535d 94%, #343a43 97.6%, #1b1f26 98.8%, transparent 99.1%); }
+/* ทับทิมฝังบนขอบเงินปืนระหว่างการ์ดทุกใบ (วงรอบเหล็กขัดเงา) */
+.lr-j { position: absolute; left: calc(var(--lr) * -.032); top: calc(var(--lr) * -.032); width: calc(var(--lr) * .064); height: calc(var(--lr) * .064); border-radius: 50%; pointer-events: none;
+  transform: rotateY(calc((var(--i) + .5) * 40deg)) translateZ(calc(var(--lr) * .945)) translateY(-1px) rotateX(90deg);
+  background: radial-gradient(circle at 42% 38%, #ffb3c6 0 9%, #e4325e 24%, #a3102f 48%, #eef1f5 52%, #aab3be 64%, #5d6672 70%, transparent 72%); }
+.lc { --w: var(--cw, calc(var(--sh, 80vh) * .156)); position: absolute; left: calc(var(--w) * -.5); top: calc(var(--w) * -.75); width: var(--w); height: calc(var(--w) * 1.5); transform-style: preserve-3d; transform: rotateY(calc(var(--i) * 40deg)) translateZ(var(--lr)); opacity: var(--vis, 1); transition: opacity .45s ease; }
 .lc.far { pointer-events: none; }
 .lc-f, .lc-b { position: absolute; inset: 0; backface-visibility: hidden; }
 .lc-f img { width: 100%; height: 100%; object-fit: contain; filter: brightness(.82); transition: filter .3s; }
-.lc.on .lc-f img { filter: drop-shadow(0 0 calc(var(--sh, 80vh) * .01) rgba(255, 255, 255, .95)) drop-shadow(0 0 calc(var(--sh, 80vh) * .028) var(--c1)); }   /* แสงอยู่ที่การ์ด สีของห้อง (ผู้ใช้ 7 ธ.ค. 69) · การ์ดกึ่งกลางขอบวง */
-.lc-f b { position: absolute; left: 0; right: 0; transform: translateY(-50%); line-height: 1; text-align: center; font-family: var(--head); font-weight: 700; font-size: calc(var(--sh, 80vh) * .019); color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
+.lc.on .lc-f img { filter: drop-shadow(0 0 calc(var(--w) * .064) rgba(255, 255, 255, .95)) drop-shadow(0 0 calc(var(--w) * .18) var(--c1)); }   /* แสงอยู่ที่การ์ด สีของห้อง (ผู้ใช้ 7 ธ.ค. 69) · การ์ดกึ่งกลางขอบวง */
+.lc-f b { position: absolute; left: 0; right: 0; transform: translateY(-50%); line-height: 1; text-align: center; font-family: var(--head); font-weight: 700; font-size: calc(var(--w) * .122); color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
 .lc-f.noimg { background: linear-gradient(160deg, var(--c1), #1b1f26 70%); clip-path: var(--notch); --cut: 1.2vh; }
-.lc-b { transform: rotateY(180deg); background: linear-gradient(135deg, #3a414c, #1b1f26); clip-path: var(--notch); --cut: 1.2vh; }
+.lc-b { transform: rotateY(180deg); clip-path: var(--notch); --cut: calc(var(--w) * .086);   /* หลังการ์ดชุดเดียวกับฉาก 3D (10 ธ.ค. 69 เดิมแผ่นดำเปล่า): โลหะเข้มเรียบ + แสงนุ่มสีห้องหลังตรากลางการ์ด ไม่มีเส้นลาย */
+  background: var(--em, none) 50% 46% / 47% auto no-repeat, radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--c1) 40%, transparent), transparent 62%), linear-gradient(180deg, #323944, #1c2028 55%, #262b33); }
 .lc.fly { transition: transform .38s cubic-bezier(.6, 0, .3, 1), opacity .38s; transform: rotateY(calc(var(--i) * 40deg)) translate3d(calc(var(--sh, 80vh) * var(--bkx, .047)), calc(var(--sh, 80vh) * var(--bky, -.017)), 10vh) scale(.2); opacity: 0; }   /* ลงตรงหัวเข็มขัด (ขวาของกลางภาพ) */
 .lite #gl { display: none; }
 /* เฟืองโหมดเบา = กำแพงเฟืองชุดเดียวกับฉาก 3D (กล่องอ้างอิงขนาดเดียวกับเวทีไรเดอร์ สูง h กว้าง 2h/3) */
 .lite-gears { position: absolute; left: var(--sx, 58%); bottom: var(--sb, 4vh); height: var(--sh, 80vh); aspect-ratio: 2 / 3; transform: translateX(-50%); pointer-events: none; }
 /* กำแพงเฟืองยักษ์โครงโปร่ง กึ่งโปร่งแสง หมุนตามวงการ์ด (--rot จาก lite.js × --k อัตราทด): จุดกำเนิด = ศูนย์เฟืองใหญ่ (หลังอกไรเดอร์ 41% จากหัว) ทุกตัวขนาดตาม --sh ล้นจอได้ (#lite ตัดขอบ)
    แต่ละตัวหมุนทั้งชิ้น (will-change: ชั้นแยก ไม่วาดใหม่ทุกเฟรม) */
-.lg { position: absolute; left: 50%; top: 27%; width: 0; height: 0; transform: scale(.66); }
-.portrait .lg { transform: scale(.56); }
+.lg { position: absolute; left: 50%; top: 27%; width: 0; height: 0; transform: scale(.66); }   /* ชิ้นกลไกยาวตาม --gs (lite.js: จอนอน = --sh · จอตั้งครึ่งตัว ย่อให้หน้าปัดรัศมีราว 46% ของความกว้างจอ) */
 .lgw { position: absolute; aspect-ratio: 1; transform: rotate(calc(var(--rot, 0) * var(--k, 0) * 1deg)); transition: transform .5s cubic-bezier(.2, .8, .25, 1); }
-.lgw.side { opacity: .8; }
+.lgw.side { opacity: .72; }
 #lite.dragging .lgw { transition: none; }
 .lgs { display: block; width: 100%; height: 100%; animation: lgspin 200s linear infinite; will-change: transform; }
 /* กลไกนาฬิกา (โหมดเบา): หน้าปัดไม่หมุน · เลขโรมัน · เข็มหมุนตาม --hh/--hm/--hs (lite.js ตั้งทุกวินาที) · จักรตุ้ม/สปริง/กระเดื่องแกว่ง */
@@ -520,9 +531,19 @@ a.pc:hover .pc-img img.cut { transform: scale(1.56); }
 @keyframes lgspr { from { transform: rotate(-46deg); } to { transform: rotate(46deg); } }
 @keyframes lgfork { from { transform: rotate(-9.7deg); } to { transform: rotate(9.7deg); } }
 /* เงาใต้เท้า: เงาสัมผัสเข้มแคบใต้ฝ่าเท้า + เงานุ่มกว้าง (ผู้ใช้ 7 ธ.ค. 69 "เช็คเท้าระยะเงาให้พอดีกับฐาน ไม่ดูลอย") จุดกลางอยู่ที่แนวฝ่าเท้า */
-.lite-stage::before { content: ""; position: absolute; left: -34%; right: -34%; bottom: -5%; height: 10%; border-radius: 50%; transform: translateZ(-1px);
+.lite-stage::before { content: ""; position: absolute; left: -7%; right: -7%; bottom: -3%; height: 6%; border-radius: 50%; transform: translateZ(-1px);
   background: radial-gradient(closest-side, rgba(12, 14, 20, .62), rgba(12, 14, 20, .26) 55%, rgba(12, 14, 20, 0)) 50% 50% / 46% 62% no-repeat, radial-gradient(closest-side, rgba(52, 62, 80, .3), rgba(52, 62, 80, .1) 60%, rgba(52, 62, 80, 0)); }
 @keyframes lgspin { to { transform: rotate(360deg); } }
+/* แท่นเรือนนาฬิกาใต้เท้า (lite.js baseSvg) จุด 0,0 ของภาพ = ฝ่าเท้า = ขอบล่างเวที · อยู่หลังไรเดอร์และเงา · จอตั้งครึ่งตัวไม่แสดง (อยู่ใต้แผงห้อง) */
+.lite-base { position: absolute; left: 50%; top: calc(100% - var(--sh, 80vh) * .085); width: calc(var(--sh, 80vh) * 1.24); height: calc(var(--sh, 80vh) * .33); transform: translateX(-50%) translateZ(-2px); pointer-events: none; }
+.lite-base svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pb-num { font: 700 3.5px Georgia, "Times New Roman", serif; text-anchor: middle; dominant-baseline: central; }
+#lite.half .lite-base, #lite.half .lite-stage::before { display: none; }
+/* ฉากเปิดโหมด 2D: วงการ์ดหมุนกางออก ชุดนาฬิกาและแท่นค่อยปรากฏ (ใช้ transform/opacity ล้วน เบาสำหรับเครื่องช้า) */
+#lite.intro .lite-ring { animation: liteRing 1s cubic-bezier(.2, .9, .3, 1.12) both; }
+#lite.intro .lg, #lite.intro .lite-base { animation: liteFade .9s ease-out both; }
+@keyframes liteRing { from { transform: scale(.25) rotateY(-150deg); } to { transform: none; } }
+@keyframes liteFade { from { opacity: 0; } to { opacity: 1; } }
 
 @media (max-width: 900px) and (min-aspect-ratio: 82/100) {
   #front { width: min(360px, 44vw); padding: 18px 20px; }
@@ -738,6 +759,12 @@ body:not(.portrait) #row.has-ak { padding-left: calc(var(--akw, 100px) + 10px); 
 /* จอนอน: ไอคอนลอยอยู่ขวาบน (เหนือแนวการ์ดข้างวงแหวน) จอแคบอย่าง 1024 ไม่ชิดการ์ด */
 /* ไอคอนลอยเริ่มใต้นาฬิกาดิจิทัลเสมอ เว้น 26px (เดิมจอสูงไม่ถึง 700 นาฬิกาทับไอคอน Facebook) · นาฬิกาสูงราว 60px */
 body:not(.portrait) #hud { top: calc(var(--dcb, 150px) + 24px); transform: none; }   /* --dcb = ขอบล่างกล่องนาฬิกา+คาบ ตั้งจาก app.js tickPeriod */
+/* มือถือจอนอน (สูงไม่ถึง 450px): ไอคอน 6 ปุ่มเรียงแถวเดียวล้นขอบล่างจอ ปุ่มเต็มจอหลุดจอ (พบ 10 ธ.ค. 69) › จัดเป็น 2 คอลัมน์ 3 แถว ไม่มีเพชรคั่น */
+@media (max-height: 449px) {
+  body:not(.portrait) #hud { display: grid; grid-template-columns: repeat(2, 38px); gap: 6px; top: calc(var(--dcb, 120px) + 16px); }
+  body:not(.portrait) .hud-sep { display: none; }
+}
+@media (hover: none) { #hud .si > span, .hb > span { display: none; } }   /* จอสัมผัส: ป้ายชื่อที่เลื่อนออกตอนชี้ค้างอยู่หลังแตะ บังฉาก (มีชื่อใน aria-label อยู่แล้ว) */
 
 /* ---------- ปุ่มหมุนวงแหวน ‹ › ข้างปลายวงการ์ด (ผู้ใช้ 7 ธ.ค. 69 "เด็กเล็กๆคลิกค้างไม่ค่อยเป็น") ----------
    ใหญ่ กดง่าย ทรงเฉียงสมมาตรซ้ายขวา สีตามร่าง · ขยับเตือนเบา ๆ จนกว่าจะกดครั้งแรก · ตำแหน่งตั้งจาก app.js placeArrows */
