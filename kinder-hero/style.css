@@ -702,3 +702,22 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; padding: 0; 
   .ew-pic { width: min(32vh, 260px); height: min(32vh, 260px); } .ew-pad { height: min(38vh, 300px); }
 }
 @media (min-height: 600px) { .kh-stim.cols .colb { font-size: 60px; } .kh-stim.side.pvs .pvb { --u: 14px; } .kh-stim.side.pvs .pvb.many { --u: 11px; } }
+/* 10 ธ.ค. 69 รอบ 3 เรื่องสี: ภาพของในโจทย์ + ผสมสี */
+.kh-stim.pics { padding: 6px 14px; } .kh-stim.pics img { width: clamp(90px, 22vh, 170px); height: clamp(90px, 22vh, 170px); object-fit: contain; }
+.mixb { display: inline-flex; align-items: center; gap: 4px; } .mixb img { width: calc(var(--w, 190px) * .3); height: calc(var(--w, 190px) * .3); object-fit: contain; } .mixb b { font-size: calc(var(--w, 190px) * .14); color: #ff5fa2; font-weight: 900; }
+.kh-stim.mixs { gap: 8px; } .kh-stim.mixs .mixb img { width: clamp(60px, 15vh, 120px); height: clamp(60px, 15vh, 120px); } .kh-stim.mixs b { font-size: clamp(34px, 8vh, 64px); color: #ff5fa2; }
+/* ระบายสี + จัดของตามสี */
+.ew-pslot { width: auto; height: auto; min-width: 0; padding: 10px 26px; border-radius: 28px; background: #f4f7fd; }
+.ew-pslot .ew-pic { transition: filter .6s; } .ew-pic.gray { filter: grayscale(1) brightness(1.18) contrast(.8) drop-shadow(0 6px 8px rgba(0, 0, 0, .12)); }
+.ew-pslot.hov { background: #fff3c4; } .ew-pslot.full { background: #e9fbef; }
+.ew-tile.pot, .ew-bin { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: auto; padding: 8px 14px; font: inherit; }
+.ew-tile.pot img { width: clamp(54px, 13vh, 96px); height: clamp(54px, 13vh, 96px); object-fit: contain; pointer-events: none; } .ew-tile.pot b, .ew-bin b { font-size: clamp(20px, 4.4vh, 32px); color: #1f2a44; font-weight: 800; }
+.ew-tile.obj { height: auto; padding: 6px 8px; } .ew-tile.obj img { width: clamp(52px, 12vh, 92px); height: clamp(52px, 12vh, 92px); object-fit: contain; pointer-events: none; }
+.ew-bins { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; width: 100%; }
+.ew-bin { min-width: clamp(150px, 24vw, 240px); height: auto; padding: 8px 12px 10px; border-radius: 24px; background: #f4f7fd; box-shadow: inset 0 -6px 0 rgba(31, 42, 68, .08); }
+.ew-bin > img { width: clamp(40px, 9vh, 70px); height: clamp(40px, 9vh, 70px); object-fit: contain; pointer-events: none; } .ew-bin .got { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; min-height: clamp(34px, 8vh, 56px); }
+.ew-bin .got img { width: clamp(30px, 7vh, 52px); height: clamp(30px, 7vh, 52px); object-fit: contain; animation: ewIn .3s ease-out; } @keyframes ewIn { from { transform: scale(.3); } }
+.ew-bin.hov { background: #fff3c4; }
+.kh-stim.side.mixs { flex-direction: row; padding: 10px 16px; } .kh-stim.side.mixs .mixb img { width: clamp(70px, 17vh, 130px); height: clamp(70px, 17vh, 130px); }
+.kh-stim.side.pics img { width: clamp(110px, 30vh, 230px); height: clamp(110px, 30vh, 230px); }
+.kh-stim.side.mixs, .kh-stim.side.mixs .mixb { flex-direction: column; gap: 0; } .kh-stim.side.mixs b { line-height: 1; }
