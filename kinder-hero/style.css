@@ -701,3 +701,4 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; padding: 0; 
   .ew-end { font-size: 60px; } .ew-top b { font-size: 30px; } .ew-btn { font-size: 30px; padding: 12px 28px; }
   .ew-pic { width: min(32vh, 260px); height: min(32vh, 260px); } .ew-pad { height: min(38vh, 300px); }
 }
+@media (min-height: 600px) { .kh-stim.cols .colb { font-size: 60px; } .kh-stim.side.pvs .pvb { --u: 14px; } .kh-stim.side.pvs .pvb.many { --u: 11px; } }
