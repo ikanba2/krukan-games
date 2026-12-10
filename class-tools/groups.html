@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="th" data-theme="techno">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8"><!--kk-ios--><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="เครื่องมือครู"><link rel="apple-touch-icon" href="icon-180.png"><script src="../ios-home.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>จัดกลุ่ม · เครื่องมือห้องเรียน KruKan</title>
 <meta name="description" content="เครื่องมือจัดกลุ่มนักเรียนแบบสุ่มสำหรับฉายขึ้นจอ เลือกจำนวนกลุ่มหรือจำนวนคนต่อกลุ่ม แจกคนเข้ากลุ่มทีละคนแบบลุ้น คัดลอกและพิมพ์ผลได้">
 <link rel="icon" href="art/icon_groups.webp">
@@ -24,6 +24,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #ct-bg{position:fixed;inset:0;background:#05060f center/cover no-repeat;transition:opacity .5s}
 #ct-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,.18),rgba(0,0,0,.62) 100%),linear-gradient(180deg,rgba(0,0,0,.55),transparent 22%)}
 #ct-app{position:fixed;inset:0;display:flex;flex-direction:column}
+/* iPhone (10 ธ.ค. 2569): viewport-fit=cover ให้พื้นหลังเต็มจอ ส่วนเนื้อหาเว้นรอยบาก/แถบสถานะโปร่ง (เปิดจากไอคอนหน้าจอโฮม) · เปิดจากไอคอนแล้ว = เต็มจออยู่แล้ว ซ่อนปุ่มเต็มจอ */
+#ct-app{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.kk-standalone #ct-fs{display:none!important}
 /* ---------- แถบบน ---------- */
 #ct-top{height:calc(var(--u)*6.4);min-height:44px;display:flex;align-items:center;gap:calc(var(--u)*1);padding:0 calc(var(--u)*1.4);flex:none;position:relative;z-index:5}
 #ct-top .home{display:flex;white-space:nowrap;flex:none;align-items:center;gap:calc(var(--u)*.6);font-size:max(13px,calc(var(--u)*1.5));color:#fff;text-decoration:none;opacity:.9;padding:calc(var(--u)*.6) calc(var(--u)*.9);background:rgba(0,0,0,.4);transform:skewX(-10deg)}
@@ -321,7 +324,7 @@ html:not([data-gs=fly]) #dealer{display:none}
 @media print{#dealer,#bar{display:none!important}#stage{padding:0}#play{display:block}#grid{display:block}.g{clip-path:none;background:none;break-inside:avoid;margin:0 0 14px;border-bottom:1px solid #999}.g h3{background:none;color:#000;text-shadow:none;font-size:15pt;padding:0}.g ol{font-size:12pt!important;display:block;padding:4px 0 8px}.g li{text-shadow:none;animation:none;display:inline-block;margin-right:1.4em}.g li i{color:#000;filter:none}#ptitle{display:block!important;font-size:17pt;font-weight:800;margin:0 0 12px}}
 #ptitle{display:none}
 </style>
-<meta name="build" content="86767802da">
+<meta name="build" content="6d7d8664e6">
 </head>
 <body>
 <div id="ct-bg"></div>

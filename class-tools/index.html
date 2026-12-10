@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="th" data-theme="techno">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8"><!--kk-ios--><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="เครื่องมือครู"><link rel="apple-touch-icon" href="icon-180.png"><script src="../ios-home.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>เครื่องมือห้องเรียน KruKan · สุ่มชื่อ จัดกลุ่ม คุมเสียงห้อง จับเวลา</title>
 <meta name="description" content="เครื่องมือห้องเรียนสำหรับครูฉายขึ้นจอ 4 ชิ้น: สุ่มชื่อ จัดกลุ่ม ห้ามกวนมอนสเตอร์ (คุมเสียงห้อง) และจับเวลา">
 <link rel="icon" href="art/icon_random.webp">
@@ -24,6 +24,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #ct-bg{position:fixed;inset:0;background:#05060f center/cover no-repeat;transition:opacity .5s}
 #ct-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,.18),rgba(0,0,0,.62) 100%),linear-gradient(180deg,rgba(0,0,0,.55),transparent 22%)}
 #ct-app{position:fixed;inset:0;display:flex;flex-direction:column}
+/* iPhone (10 ธ.ค. 2569): viewport-fit=cover ให้พื้นหลังเต็มจอ ส่วนเนื้อหาเว้นรอยบาก/แถบสถานะโปร่ง (เปิดจากไอคอนหน้าจอโฮม) · เปิดจากไอคอนแล้ว = เต็มจออยู่แล้ว ซ่อนปุ่มเต็มจอ */
+#ct-app{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.kk-standalone #ct-fs{display:none!important}
 /* ---------- แถบบน ---------- */
 #ct-top{height:calc(var(--u)*6.4);min-height:44px;display:flex;align-items:center;gap:calc(var(--u)*1);padding:0 calc(var(--u)*1.4);flex:none;position:relative;z-index:5}
 #ct-top .home{display:flex;white-space:nowrap;flex:none;align-items:center;gap:calc(var(--u)*.6);font-size:max(13px,calc(var(--u)*1.5));color:#fff;text-decoration:none;opacity:.9;padding:calc(var(--u)*.6) calc(var(--u)*.9);background:rgba(0,0,0,.4);transform:skewX(-10deg)}
@@ -105,7 +108,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .tc i{font-style:normal;font-weight:800;font-size:max(13px,calc(var(--u)*1.6));padding:calc(var(--u)*.5) calc(var(--u)*2);background:var(--c);color:#0a0618;transform:skewX(-10deg);margin-top:auto}
 @media (max-aspect-ratio:1/1){#cards{margin-left:0}.host{display:none}#stage{overflow:auto;justify-content:flex-start}}
 </style>
-<meta name="build" content="1df5a54437">
+<meta name="build" content="29ef71e35d">
 </head>
 <body>
 <div id="ct-bg"></div>

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="th" data-theme="techno">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8"><!--kk-ios--><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="เครื่องมือครู"><link rel="apple-touch-icon" href="icon-180.png"><script src="../ios-home.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>สุ่มชื่อ · เครื่องมือห้องเรียน KruKan</title>
 <meta name="description" content="เครื่องมือสุ่มชื่อนักเรียนสำหรับฉายขึ้นจอ ลุ้น ตื่นเต้น ไม่ซ้ำคนเดิมจนครบรอบ สุ่มหลายคนพร้อมกันได้">
 <link rel="icon" href="art/icon_random.webp">
@@ -24,6 +24,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #ct-bg{position:fixed;inset:0;background:#05060f center/cover no-repeat;transition:opacity .5s}
 #ct-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,.18),rgba(0,0,0,.62) 100%),linear-gradient(180deg,rgba(0,0,0,.55),transparent 22%)}
 #ct-app{position:fixed;inset:0;display:flex;flex-direction:column}
+/* iPhone (10 ธ.ค. 2569): viewport-fit=cover ให้พื้นหลังเต็มจอ ส่วนเนื้อหาเว้นรอยบาก/แถบสถานะโปร่ง (เปิดจากไอคอนหน้าจอโฮม) · เปิดจากไอคอนแล้ว = เต็มจออยู่แล้ว ซ่อนปุ่มเต็มจอ */
+#ct-app{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.kk-standalone #ct-fs{display:none!important}
 /* ---------- แถบบน ---------- */
 #ct-top{height:calc(var(--u)*6.4);min-height:44px;display:flex;align-items:center;gap:calc(var(--u)*1);padding:0 calc(var(--u)*1.4);flex:none;position:relative;z-index:5}
 #ct-top .home{display:flex;white-space:nowrap;flex:none;align-items:center;gap:calc(var(--u)*.6);font-size:max(13px,calc(var(--u)*1.5));color:#fff;text-decoration:none;opacity:.9;padding:calc(var(--u)*.6) calc(var(--u)*.9);background:rgba(0,0,0,.4);transform:skewX(-10deg)}
@@ -327,7 +330,7 @@ html:not([data-gs=fly]) #dealer{display:none}
 .is-busy #ctl,.is-busy #ct-top .tb:not(.fs):not(#ct-mute){pointer-events:none;opacity:.45}
 @media (max-aspect-ratio:1/1){#mid,#goRow,#ctl,#wins{margin-left:0}#mid{height:calc(var(--u)*58)}.is-multi #mid{height:calc(var(--u)*46)}.host{height:26%;opacity:.5}}
 </style>
-<meta name="build" content="86af745f3a">
+<meta name="build" content="fd68f3b1c2">
 </head>
 <body>
 <div id="ct-bg"></div>
