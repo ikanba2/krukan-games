@@ -1114,5 +1114,12 @@ intro();
 })();
 </script>
 
+<!-- iPhone เต็มจอ (10 ธ.ค. 2569): ปุ่มเต็มจอเฉพาะ iPhone ที่ยังไม่ได้เปิดจากไอคอน (เปิดหน้าสอนเพิ่มไปหน้าจอโฮมของ ../ios-home.js) + เปิดจากไอคอนแล้วเว้นแถบสถานะ/รอยบาก -->
+<style>#kk-fsb{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:95;display:none;align-items:center;gap:6px;padding:8px 14px;border:3px solid #10142b;background:#ffd23f;color:#10142b;font:700 15px/1 Kanit,Sarabun,system-ui,sans-serif;box-shadow:3px 3px 0 #10142b;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#kk-fsb svg{width:18px;height:18px}.kk-ios-nofs #kk-fsb{display:flex}
+.kk-standalone body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
+.kk-standalone #progress{top:env(safe-area-inset-top,0px)}</style>
+<button id="kk-fsb" type="button" aria-label="เล่นเต็มจอ" onclick="window.KKFull&&KKFull.guide()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>เต็มจอ</button>
+<script>(function(){var d=document.documentElement;if(!d.classList.contains('kk-standalone'))return;var m=document.querySelector('meta[name=viewport]');if(m&&!/viewport-fit/.test(m.content))m.content+=',viewport-fit=cover';})();</script>
 </body>
 </html>
