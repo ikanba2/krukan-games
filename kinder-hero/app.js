@@ -4474,7 +4474,8 @@ const Kid = (() => {
   function stand() { narrow = Engine.W < Engine.H; HOME.set(narrow ? -2.1 : -3.9, 0, narrow ? 2.6 : 3.3); FRIEND.set(narrow ? 2.2 : 4.7, 0, narrow ? 2.4 : 3.0); }
   let w = null, cam = null, theme = '', hero = null, heroId = '', friend = null, friendId = '', friendY = 0;
   let loop = null, tweens = [], cards = [], pals = [], pv = new THREE.Vector3(), pr = new THREE.Vector3(), onTap = null, heroMove = null, friendHop = 0, riders = [], passT = 6;
-  const imgs = {}; let curQ = null, atHome = true, phase = '', cardTop = 1e9, cardLeft = 1e9, cardBot = 0;
+  const imgs = {}; let curQ = null, atHome = true, phase = '', cardTop = 1e9, cardLeft = 1e9, cardBot = 0, cardMin = 0;
+  K.cardMin = (y) => { cardMin = y; };   // ขอบบนต่ำสุดของการ์ด (ใต้ปุ่มฟังบนจอเตี้ย)
   K.cardTop = () => cardTop; K.cardBox = () => ({ top: cardTop, left: cardLeft, bottom: cardBot });
   K.loadImg = (key) => imgs[key] || (imgs[key] = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => { console.warn('โหลดภาพไม่ได้', key); res(null); }; im.src = 'assets/pic/' + key + '.webp'; }));
 
@@ -4529,9 +4530,10 @@ const Kid = (() => {
         if (!c.vis) { if (c.shown) { c.el.style.display = 'none'; c.shown = false; } return; }
         // ป้ายเป็นปุ่ม HTML วางทับตำแหน่งเหนือตู้รถไฟ: ตัวหนังสือและภาพคมชัดทุกระดับกราฟิก และแตะง่าย
         const x = Rail.wagonX(i), y = Rail.cardY(i) + Math.sin(t * 2 + i * 1.3) * 0.05;
-        pv.set(x, y, Rail.ZT).project(cam); const cx = (pv.x * 0.5 + 0.5) * Engine.W, cy = (-pv.y * 0.5 + 0.5) * Engine.H;
+        pv.set(x, y, Rail.ZT).project(cam); const cx = (pv.x * 0.5 + 0.5) * Engine.W, cy0 = (-pv.y * 0.5 + 0.5) * Engine.H;
         pv.set(x, y, Rail.ZT).add(pr.set(1.16, 0, 0).applyQuaternion(cam.quaternion)).project(cam); const wd = Math.max(40, Math.abs((pv.x * 0.5 + 0.5) * Engine.W - cx) * 2);
         if (!c.shown) { c.el.style.display = ''; c.shown = true; }
+        const cy = Math.max(cy0, cardMin + wd / 2);
         cardTop = Math.min(cardTop, cy - wd / 2); cardLeft = Math.min(cardLeft, cx - wd / 2); cardBot = Math.max(cardBot, cy + wd / 2);
         c.el.style.setProperty('--w', wd.toFixed(1) + 'px'); c.el.style.transform = `translate(${(cx - wd / 2).toFixed(1)}px, ${(cy - wd / 2).toFixed(1)}px)`;
       });
@@ -5096,6 +5098,11 @@ const Kid = (() => {
       if (!alive) return null; curQ = q; ui.stim(q); ensureOrb(); orbOn = true;
       box.innerHTML = ''; const n = q.opts.length;
       const bs = q.opts.map((f, i) => { const b = document.createElement('button'); b.className = 'bb'; b.style.setProperty('--c', SLOT_COL[i % 3]); b.dataset.cn = SLOT_SH[i % 3]; b.style.left = ((i + 0.5) / n * 80 + 10) + '%'; b.style.setProperty('--d', (9 + Math.random() * 3).toFixed(2) + 's'); b.style.animationDelay = (-Math.random() * 4).toFixed(2) + 's'; b.innerHTML = `<span class="in kf${f.g != null && (f.img || f.cnt) ? ' mix' : ''}">${K.faceHTML(f, q.set)}</span>`; box.appendChild(b); return b; });
+      // แผงโจทย์อยู่ด้านซ้าย (ตั้งบวกลบ รูปภาพ) › เรียงฟองในพื้นที่ทางขวาของแผง ไม่ให้แผงบังฟอง
+      const spread = () => { if (!box.isConnected || !bs[0].isConnected) return; requestAnimationFrame(spread);
+        const st = document.querySelector('.kh-stim.side:not([hidden])'), L = st ? st.getBoundingClientRect().right + 20 : 0, half = bs[0].offsetWidth / 2;
+        bs.forEach((b, i) => { const x = st ? Math.min(innerWidth - half - 12, L + half + (innerWidth - L - 2 * half - 12) * (n > 1 ? i / (n - 1) : 0.5)) : null; b.style.left = x === null ? ((i + 0.5) / n * 80 + 10) + '%' : Math.round(x) + 'px'; }); };
+      requestAnimationFrame(spread);
       await Voice.idle(); if (!alive) { box.remove(); return null; }
       let askP; { const a = askNow(q); box.classList.add('wait'); const go = () => box.classList.remove('wait'); setTimeout(go, 5000); askP = a.length ? say(a) : Promise.resolve(); askP.then(go, go); }   // ฟองรอจนพูดโจทย์จบก่อนค่อยลอย
       const ok = await new Promise(resolve => {
@@ -5295,7 +5302,9 @@ const KUI = (() => {
     el.querySelector('.kh-back').onclick = o.onBack; el.querySelector('.kh-ear').onclick = o.onReplay;
     const st = el.querySelector('.kh-stim'), stars = [...el.querySelectorAll('.kh-stars i')];
     // ย่อแผงโจทย์ให้พอดีช่องว่างเหนือป้ายบนรถไฟเสมอ (ไม่ทับป้ายทุกขนาดจอ)
-    const fit = () => { if (!el.isConnected) return; requestAnimationFrame(fit); if (st.hidden) return;
+    const fit = () => { if (!el.isConnected) return; requestAnimationFrame(fit);
+      const hb = !st.hidden && innerHeight <= 520 && st.classList.contains('hear') && st.firstElementChild; Kid.cardMin(hb ? hb.getBoundingClientRect().bottom + 6 : 0);
+      if (st.hidden) return;
       // 10 ธ.ค. 69 ครูแจ้ง "โจทย์เล็กเกินไป" (มือถือแนวนอน โจทย์เป็นป้ายเล็กมุมซ้ายบน): จอแนวนอนทุกขนาด › โจทย์เป็นแผงใหญ่ซ้ายของช่องคำตอบ ขยายเต็มช่องว่าง (ทับตัวละครได้)
       const short = innerWidth > innerHeight * 1.25 && !/(hear|sen)/.test(st.className) && !document.querySelector('.kh-bub');
       if (short && !st.classList.contains('side')) st.classList.add('side', 'auto'); else if (!short && st.classList.contains('auto')) st.classList.remove('side', 'auto');
@@ -5989,13 +5998,16 @@ const Ework = (() => {
       const w = card.offsetWidth, h = card.offsetHeight, bw = box.clientWidth - 16, bh = box.clientHeight - 16; if (!w || !h) return;
       const z = Math.max(0.6, Math.min(2.4, bw / w, bh / h)).toFixed(3); if (card.dataset.z !== z) { card.dataset.z = z; card.style.scale = z; } };
     requestAnimationFrame(fit);
-    await say(L.intro); if (!live()) return fin;
+    // 11 ธ.ค. 69 ตรวจเจอ: เดิมรอเสียงแนะนำจบก่อนค่อยวาดงาน กระดานว่างหลายวินาที › งานขึ้นจอพร้อมเสียงแนะนำ เสียงของข้อแรกรอต่อท้าย (ไม่ตัดกัน)
+    let spoke = 0, intro = say(L.intro);
+    const talk = (seq) => { spoke++; return say(seq); };
+    const sayItem = (seq) => { const w = intro; if (!w) return talk(seq); intro = null; const at = spoke; return w.then(() => live() && spoke === at && talk(seq)); };
     for (let i = 0; i < L.items.length; i++) {
       dots.forEach((d, j) => { d.classList.toggle('on', j === i); d.classList.toggle('done', j < i); });
       const it = L.items[i], m0 = miss;
-      const r = await ({ spell, write, sent, paint, sort })[L.ew](it, card, { say, live, setReplay: (f) => { replay = f; }, oops: () => { miss++; } });
+      const r = await ({ spell, write, sent, paint, sort })[L.ew](it, card, { say: sayItem, live, setReplay: (f) => { replay = f; }, oops: () => { miss++; } });
       if (!live() || r === null) return fin;
-      Sfx.play('right'); card.classList.add('win'); await say((it.au ? [it.au, 300] : []).concat([miss === m0 ? rv('e2_good') : KH_DATA.abc.say.praise[i % KH_DATA.abc.say.praise.length]])); card.classList.remove('win');
+      Sfx.play('right'); card.classList.add('win'); intro = null; await talk((it.au ? [it.au, 300] : []).concat([miss === m0 ? rv('e2_good') : KH_DATA.abc.say.praise[i % KH_DATA.abc.say.praise.length]])); card.classList.remove('win');
       if (!live()) return fin;
     }
     dots.forEach(d => d.classList.add('done'));

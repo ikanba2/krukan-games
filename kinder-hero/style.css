@@ -824,3 +824,9 @@ html.kh-portrait .kh-fsb { display: none; }
   .kh-modes .kb.big.alt[data-a=x] { right: 4px; top: 4px; width: 56px; height: 56px; }
 }
 @media (min-height: 521px) { .kh-hasfs .sk-tabs { padding-left: 88px; } }
+
+/* 11 ธ.ค. 69 ผลตรวจจอ 740x360: ปุ่มที่ยังเตี้ยเกินไป */
+.ew-btn { min-height: 62px; }
+.kc-broke .kc-go, .kc-broke .kc-no { min-height: 58px; }
+.kc-broke .kc-no { min-width: 112px; }
+.ky-pal { min-width: 62px; min-height: 62px; }
