@@ -764,3 +764,63 @@ html.kh-portrait .kh-fsb { display: none; }
 .ew-side .ew-pic.sm { align-self: center; width: min(20vh, 120px); height: min(20vh, 120px); }
 .ew-side .ew-btn { font-size: clamp(18px, 4.6vh, 26px); padding: 12px 8px; white-space: nowrap; }
 @media (max-height: 480px) { .ew-box { top: calc(var(--padt) + 56px); border-radius: 22px; } .ew-write .ew-box .ew-card { padding: 6px; } .ew-side { gap: 8px; } }
+/* 11 ธ.ค. 69 ลานเล่นอ่านง่าย: ให้อาหาร (ป้ายสั่งในแผง จุดนับใต้จาน ปุ่มป้อนโผล่เมื่อครบ) · อาบน้ำ (ของชุดเดียวมีชื่อ ขั้นเป็นจุด) · ทำอาหาร (แถบสูตร) */
+.ky-box.ky-feed { display: grid; grid-template-columns: auto auto auto; grid-template-areas: "think plate foods" "think need foods" "think go foods"; align-items: center; justify-items: center; column-gap: 18px; row-gap: 6px; }
+.ky-feed .ky-think { position: static; transform: none; grid-area: think; flex-direction: column; gap: 0; padding: 10px 16px; border-radius: 24px; background: #fff7df; box-shadow: inset 0 0 0 2px #ffe3a1; animation: none; }
+.ky-feed .ky-think img { width: 76px; height: 76px; } .ky-feed .ky-think b { font-size: 52px; }
+.ky-feed .ky-plate { grid-area: plate; width: 200px; height: 96px; }
+.ky-feed .ky-plate .on { flex-wrap: wrap; justify-content: center; max-width: 150px; } .ky-feed .ky-plate .on img { width: 40px; height: 40px; }
+.ky-need { grid-area: need; display: flex; gap: 8px; } .ky-need i { width: 18px; height: 18px; border-radius: 50%; background: #e3e8f2; transition: background .2s, transform .2s; } .ky-need i.on { background: #2fbf5b; transform: scale(1.15); }
+.ky-feed .ky-foods { grid-area: foods; display: grid; grid-template-columns: repeat(2, auto); gap: 10px; }
+.ky-feed .ky-go { grid-area: go; visibility: hidden; } .ky-feed.ready .ky-go { visibility: visible; animation: kyGo .9s ease-in-out infinite; }
+@keyframes kyGo { 50% { transform: scale(1.08); } }
+.ky-dots3 { display: flex; gap: 10px; justify-content: center; } .ky-dots3 i { width: 14px; height: 14px; border-radius: 50%; background: #dfe6f2; } .ky-dots3 i.now { background: #ffb020; transform: scale(1.25); } .ky-dots3 i.ok { background: #1fae6a; }
+.ky-bath .ky-tools { gap: 16px; }
+.ky-bath .ky-tool { width: auto; height: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 14px 6px; }
+.ky-bath .ky-tool img { width: 78px; height: 78px; } .ky-bath .ky-tool b { font-size: 20px; font-weight: 800; color: #1f2a44; white-space: nowrap; }
+.ky-bath .ky-tool.now { animation: kyGo .9s ease-in-out infinite; background: linear-gradient(#fff, #fff4d6); box-shadow: 0 0 0 3px #ffc23d, 0 0 22px rgba(255, 176, 32, .75); }
+.ky-bath .ky-tool.past { opacity: .45; } .ky-bath .ky-tool:not(.now):not(.on):not(.past) { opacity: .75; }
+.ky-recipe { padding: 6px 12px; border-radius: 16px; background: #fffaf0; box-shadow: inset 0 0 0 2px #f3e3c0; }
+.ky-recipe em { font-style: normal; font-weight: 800; font-size: 18px; color: #a0702a; margin-right: 4px; }
+.ky-recipe .ky-st { width: 44px; height: 44px; padding: 2px; background: none; box-shadow: none; border-radius: 10px; opacity: .55; }
+.ky-recipe .ky-st.now { opacity: 1; background: #fff; transform: scale(1.2); box-shadow: 0 0 0 2px #ffb020, 0 0 12px rgba(255, 176, 32, .7); animation: none; } .ky-recipe .ky-st.ok { opacity: 1; background: none; }
+.ky-recipe .ky-ar { font-size: 18px; }
+@media (max-height: 520px) {
+  .ky-box.ky-feed { column-gap: 12px; row-gap: 4px; } .ky-feed .ky-think img { width: 56px; height: 56px; } .ky-feed .ky-think b { font-size: 40px; }
+  .ky-feed .ky-plate { width: 140px; height: 66px; } .ky-feed .ky-plate .on img { width: 28px; height: 28px; } .ky-need i { width: 14px; height: 14px; }
+  .ky-bath .ky-tool img { width: 58px; height: 58px; } .ky-bath .ky-tool b { font-size: 16px; } .ky-box.ky-bath { flex-direction: column; }
+}
+.ky-box.ky-feed { max-width: none; }
+.ky-box { left: 50%; right: auto; margin: 0; }
+.sh-tabs .st img.off { opacity: .45; filter: saturate(.6); }
+/* 11 ธ.ค. 69 ตรวจ UI ทุกหน้า: จอเตี้ย ปุ่มปิดหน้าต่างเลือกโหมดเคยล้นขอบล่าง › เป็นปุ่มกลมมุมขวาบนของการ์ด */
+@media (max-height: 520px) {
+  .kh-modes .km-card { position: relative; }
+  .kh-modes .kb.big.alt[data-a=x] { position: absolute; right: -10px; top: -10px; width: 60px; height: 60px; min-height: 0; padding: 0; border-radius: 50%; font-size: 19px; z-index: 2; }
+  .kh-end .kh-card .kb.big { min-height: 58px; }
+}
+/* 11 ธ.ค. 69 ตรวจ UI: แผ่นตัวอักษร/คำ เคยขาวบนการ์ดขาว มองไม่ออกว่าลากได้ › พื้นสีไล่อ่อน */
+.ew-tile:not(.pot):not(.obj) { background: linear-gradient(#eef5ff, #d3e3ff); box-shadow: 0 6px 0 #9fb8ea, 0 8px 14px rgba(31, 42, 68, .14); }
+.ew-tile.wd:not(.pot):not(.obj) { background: linear-gradient(#fff0f7, #ffd9ea); box-shadow: 0 6px 0 #eaa3c6, 0 8px 14px rgba(31, 42, 68, .14); }
+.ew-tile.pot, .ew-tile.obj { background: linear-gradient(#fff, #eef2fb); box-shadow: 0 5px 0 #c3cde4, 0 8px 14px rgba(31, 42, 68, .14); }
+/* 11 ธ.ค. 69 ตรวจ UI ทุกหน้า รอบ 2 */
+/* จอเตี้ย: ปุ่มฟังโจทย์อยู่แถวบน ข้างปุ่มเต็มจอ ขนาดเต็ม ไม่บังการ์ดคำตอบ */
+@media (max-height: 520px) { .kh-stim.hear { --k: 1 !important; top: var(--padt) !important; left: calc(var(--pad) + 124px) !important; transform: none !important; max-width: none; }
+  .kh-stim .hearb { min-height: 56px; } }
+.kb-x { left: auto; right: 14px; }   /* นิทาน: ปุ่มปิดเคยทับปุ่มเต็มจอ */
+.kh-hasfs .sk-tabs { padding-left: 62px; }   /* สมุดสะสม: แท็บเคยถูกปุ่มเต็มจอทับ */
+.sk-tab { min-height: 52px; }
+.kp-book { min-height: 52px; }
+.kh-dressb { min-height: 60px; }
+.ky-feed { row-gap: 14px !important; }
+@media (max-height: 520px) {
+  .sk-sc img { width: 76px; height: 48px; } .sk-it { width: 66px; height: 66px; }
+  .ky-code3 .ky-run { min-height: 54px; } .ky-code3 .ky-undo { width: 54px; height: 54px; }
+  .kp-card { display: block; overflow-y: auto; } .kp-card .kp-list { overflow: visible; } .kp-card > * + * { margin-top: 8px; }
+}
+@media (max-height: 520px) {
+  .sk-p-st .sk-scenes { display: grid; grid-template-columns: auto auto; align-content: center; }   /* สมุดสะสม: ฉาก 2x2 ไม่ล้นไปทับปุ่มบน/แถวสติกเกอร์ */
+  .sk-sc img { width: 72px; height: 46px; }
+  .kh-modes .kb.big.alt[data-a=x] { right: 4px; top: 4px; width: 56px; height: 56px; }
+}
+@media (min-height: 521px) { .kh-hasfs .sk-tabs { padding-left: 88px; } }

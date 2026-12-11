@@ -3455,7 +3455,11 @@ const Voice = (() => {
   V.preload = (set, ids) => ids.forEach(id => { if (typeof id !== 'string') return; const k = key(set, id); if (!cache[k]) { const a = new Audio(); a.preload = 'auto'; a.src = url(set, id); cache[k] = a; } });
   V.stop = () => { token++; if (cur) { try { cur.pause(); } catch (e) { } cur = null; } };
   V.hook = null;   // hook(id) ตอนเริ่มแต่ละชิ้น · hook('@start') ตอนเริ่มชุด · hook(null) ตอนพูดจบ
-  V.say = async function (set, seq) {
+  /* 11 ธ.ค. 69 ครูแจ้ง "ตอบแล้ว ยังพูดไม่เสร็จ ข้อต่อไปมาแล้ว": idle() = รอให้ชุดที่กำลังพูดจบเอง (ตาม onended จริง) ก่อนพูดชุดใหม่ */
+  let busyP = Promise.resolve();
+  V.idle = (cap) => Promise.race([busyP, new Promise(r => setTimeout(r, cap || 15000))]);
+  V.say = function (set, seq) { const p = sayRun(set, seq); busyP = p.then(() => {}, () => {}); return p; };
+  async function sayRun(set, seq) {
     V.stop(); const my = token;
     if (!V.on) return false;
     if (V.hook) V.hook('@start');
@@ -3477,7 +3481,7 @@ const Voice = (() => {
     }
     if (my === token && V.hook) V.hook(null);
     return my === token;
-  };
+  }
   return V;
 })();
 
@@ -4768,14 +4772,16 @@ const Kid = (() => {
   async function ask(q, scaffold, st) {
     curQ = q; st.ui.stim(q); K.scope(document.querySelector('.kh-stim')); face(hero, V3(0, 0, 12));
     await showCards(q.opts, q.set); if (!st.alive()) return false;
-    { const a = askNow(q); if (a.length) st.say(a); } const useBall = K.isAnimalQ(q); if (useBall) { ensureBall(); ballState = 'hold'; } else { ensureOrb(); orbOn = true; }
-    let hintT = scaffold ? setTimeout(() => { if (st.alive() && curQ === q && onTap) nudge(q, st.say); }, 7000) : 0;
+    await Voice.idle(); if (!st.alive()) return false;   // เสียงเฉลย/ชมของข้อก่อนต้องจบก่อน ไม่ตัดกลางคำ
+    let askP; { const a = askNow(q); askP = a.length ? st.say(a) : Promise.resolve(); } const useBall = K.isAnimalQ(q); if (useBall) { ensureBall(); ballState = 'hold'; } else { ensureOrb(); orbOn = true; }
+    // ใบ้ซ้ำนับ 7 วิหลังพูดโจทย์จบ (เดิมนับตั้งแต่ขึ้นการ์ด เลยพูดทับโจทย์ที่ยาว) · แตะการ์ดแล้วยกเลิกทันที
+    let hintT = 0, hintOff = false; if (scaffold) askP.then(() => { if (!hintOff) hintT = setTimeout(() => { if (st.alive() && curQ === q && onTap && !hintOff) nudge(q, st.say); }, 7000); });
     const ok = await new Promise(resolve => {
       let busy = false, wrong = 0;
       K.replay = () => { if (!busy && st.alive()) st.say(q.ask); };
       onTap = async (i) => {
         if (busy || !st.alive()) return; const c = cards[i]; if (!c || c.dead) return;
-        busy = true; Voice.stop();
+        busy = true; hintOff = true; clearTimeout(hintT); Voice.stop();
         if (useBall) await throwBall(i); else await K.cast(cardPos(i), i === q.ok);
         if (!st.alive()) return resolve(false);
         const S = KH_DATA[q.set].say;
@@ -4852,6 +4858,7 @@ const Kid = (() => {
     for (const q of L.solo) if (!(await ask(q, false, st))) return null;
 
     /* จบบท: รถไฟมารับ ฮีโร่ เพื่อน หมา แมว ขึ้นรถไปด้วยกัน */
+    await Voice.idle(); if (!alive) return null;
     phase = 'end'; curQ = null; onTap = null; ui.stim(null); ui.phase(3);
     cards.forEach(c => { c.vis = false; });
     await Rail.arrive(3); if (!alive) return null;
@@ -5089,12 +5096,13 @@ const Kid = (() => {
       if (!alive) return null; curQ = q; ui.stim(q); ensureOrb(); orbOn = true;
       box.innerHTML = ''; const n = q.opts.length;
       const bs = q.opts.map((f, i) => { const b = document.createElement('button'); b.className = 'bb'; b.style.setProperty('--c', SLOT_COL[i % 3]); b.dataset.cn = SLOT_SH[i % 3]; b.style.left = ((i + 0.5) / n * 80 + 10) + '%'; b.style.setProperty('--d', (9 + Math.random() * 3).toFixed(2) + 's'); b.style.animationDelay = (-Math.random() * 4).toFixed(2) + 's'; b.innerHTML = `<span class="in kf${f.g != null && (f.img || f.cnt) ? ' mix' : ''}">${K.faceHTML(f, q.set)}</span>`; box.appendChild(b); return b; });
-      { const a = askNow(q); box.classList.add('wait'); const go = () => box.classList.remove('wait'); setTimeout(go, 5000); if (a.length) say(a).then(go, go); else go(); }   // ฟองรอจนพูดโจทย์จบก่อนค่อยลอย
+      await Voice.idle(); if (!alive) { box.remove(); return null; }
+      let askP; { const a = askNow(q); box.classList.add('wait'); const go = () => box.classList.remove('wait'); setTimeout(go, 5000); askP = a.length ? say(a) : Promise.resolve(); askP.then(go, go); }   // ฟองรอจนพูดโจทย์จบก่อนค่อยลอย
       const ok = await new Promise(resolve => {
         let busy = false; K.replay = () => alive && say(q.ask);
-        const hint = setTimeout(() => alive && nudge(q, say), 9000);
+        let hint = 0, hintOff = false; askP.then(() => { if (!hintOff) hint = setTimeout(() => alive && !hintOff && nudge(q, say), 7000); });
         bs.forEach((b, i) => b.onclick = async () => {
-          if (busy || !alive) return; busy = true; Voice.stop();
+          if (busy || !alive) return; busy = true; hintOff = true; clearTimeout(hint); Voice.stop();
           const r = b.getBoundingClientRect(), to = screenToWorld(r.left + r.width / 2, r.top + r.height / 2);
           b.classList.add('hold'); await K.cast(to, i === q.ok); if (!alive) return resolve(false);
           const S = KH_DATA[q.set].say;
@@ -5248,7 +5256,7 @@ const KUI = (() => {
     const tabs = el.querySelector('.sh-tabs'), grid = el.querySelector('.sh-grid'), buy = el.querySelector('.sh-buy'), bb = buy.querySelector('button');
     const coin = () => { el.querySelector('.kh-coins b').textContent = o.coins(); };
     const thumb = (it) => it.id === 'none' ? `<span class="no">${IC.none}</span>` : `<img src="${it.thumb}" alt="" loading="lazy" onerror="${it.fb ? `if(!this.dataset.f){this.dataset.f=1;this.src='${it.fb}'}else ` : ''}this.style.visibility='hidden'">`;
-    const drawTabs = () => { tabs.innerHTML = o.slots.map(s => `<button class="st${s.id === tab ? ' on' : ''}" data-s="${s.id}" role="tab">${s.thumb ? `<img src="${s.thumb}" alt="" loading="lazy">` : ''}<b>${s.th}</b></button>`).join('');
+    const drawTabs = () => { tabs.innerHTML = o.slots.map(s => `<button class="st${s.id === tab ? ' on' : ''}" data-s="${s.id}" role="tab">${s.thumb ? `<img src="${s.thumb}" alt="" loading="lazy"${s.off ? ' class="off"' : ''}>` : ''}<b>${s.th}</b></button>`).join('');
       tabs.querySelectorAll('.st').forEach(b => b.onclick = async () => { if (b.dataset.s === tab) return; Sfx.play('click'); tab = b.dataset.s; sel = null; buy.hidden = true; drawTabs(); drawGrid(); await o.onTab(tab); }); };
     const drawGrid = () => { const L = o.items(tab);
       grid.innerHTML = L.map((it, i) => `<button class="si${it.on ? ' on' : ''}${sel && sel.id === it.id ? ' sel' : ''}${it.own ? ' own' : ''}" data-i="${i}" aria-label="${it.th}">${thumb(it)}
@@ -5495,10 +5503,10 @@ const Yard = (() => {
     // 10 ธ.ค. 69 ครูแจ้ง "ส่วนที่ใช้เล่นเล็ก เด็กกดยาก ตัวละครไม่ได้ทำอะไร": ขยายแผงเกมให้เต็มที่ว่าง (ทับตัวละครได้)
     // ให้อาหาร/อาบน้ำ เพื่อนต้องเห็น (ป้อน/ถูคราบที่ตัวเพื่อน) › ขยายได้ถึงครึ่งจอ · เกมเขียนโค้ดใช้กระดาน 3D ไม่ขยาย
     const box = p.querySelector('.ky-box'), half = /ky-(feed|bath)/.test(cls), BIGG = !/ky-code/.test(cls);
-    const fitBox = () => { if (!p.isConnected) return; requestAnimationFrame(fitBox); if (!BIGG) return;
+    const fitBox = () => { if (!p.isConnected) return; requestAnimationFrame(fitBox); if (!BIGG) return;   // เกมเขียนโค้ดชิดขวาตาม CSS ของมันเอง
       const w = box.offsetWidth, h = box.offsetHeight; if (!w || !h) return;
-      const pad = 12, top = (innerHeight <= 480 ? 62 : 80), availH = (half ? innerHeight * 0.56 : innerHeight - top - pad), k = Math.max(1, Math.min((innerWidth - 2 * pad) / w, availH / h, 2.4));
-      const v = k.toFixed(3); if (box.dataset.k !== v) { box.dataset.k = v; box.style.transform = `scale(${v})`; box.style.transformOrigin = '50% 100%'; } };
+      const pad = 12, top = (innerHeight <= 480 ? 62 : 80), availH = (half ? innerHeight * (cls.includes('ky-bath') ? 0.46 : 0.56) : innerHeight - top - pad), k = Math.max(0.55, Math.min((innerWidth - 2 * pad) / w, availH / h, 2.4));   // จอแคบย่อได้ (ไม่ล้นจอ)
+      const v = k.toFixed(3); if (box.dataset.k !== v) { box.dataset.k = v; box.style.transform = `translateX(-50%) scale(${v})`; box.style.transformOrigin = '50% 100%'; } };   // จัดกลางเอง (แผงกว้างกว่าจอก็ยังอยู่กลาง)
     requestAnimationFrame(fitBox);
     return p;
   }
@@ -5511,12 +5519,15 @@ const Yard = (() => {
       let got = 0, done = null; const fin = new Promise(r => { done = r; });
       const ask = () => say(['y_want', 'y_f_' + f, 'num/n' + n, 'y_pcs']);
       const p = panel('ky-feed', ask), box = p.querySelector('.ky-box');
-      box.innerHTML = `<div class="ky-think"><img src="${PIC('abc/' + f)}" alt=""><b>${n}</b></div>
-        <div class="ky-plate"><img class="pl" src="${PIC('plate')}" alt=""><div class="on"></div><span class="ct">0</span></div>
-        <div class="ky-row">${opts.map(o => `<button class="kb ky-food" data-f="${o}"><img src="${PIC('abc/' + o)}" alt=""></button>`).join('')}</div>
+      // 11 ธ.ค. 69 ครูแจ้ง UI งง: ป้ายสั่งอาหารเคยลอยทับการ์ด เลข 0 ลอยไม่รู้นับอะไร ปุ่มป้อนจางเหมือนกดไม่ได้
+      // › ป้ายสั่งอยู่ซ้ายในแผง · ใต้จานมีจุดเท่าจำนวนที่ต้องใส่ (เติมสีทีละจุด) · ปุ่มป้อนโผล่เมื่อครบพร้อมมือชี้
+      box.innerHTML = `<div class="ky-think" aria-label="อยากกิน ${n} ชิ้น"><img src="${PIC('abc/' + f)}" alt=""><b>${n}</b></div>
+        <div class="ky-plate"><img class="pl" src="${PIC('plate')}" alt=""><div class="on"></div></div>
+        <div class="ky-need">${Array.from({ length: n }, () => '<i></i>').join('')}</div>
+        <div class="ky-row ky-foods">${opts.map(o => `<button class="kb ky-food" data-f="${o}"><img src="${PIC('abc/' + o)}" alt=""></button>`).join('')}</div>
         <button class="kb big ky-go" disabled><span>ป้อน</span></button>`;
-      const on = box.querySelector('.on'), ct = box.querySelector('.ct'), go = box.querySelector('.ky-go');
-      const draw = () => { on.innerHTML = Array.from({ length: got }, () => `<img src="${PIC('abc/' + f)}" alt="">`).join(''); ct.textContent = got; go.disabled = got !== n; box.querySelector('.ky-plate').classList.toggle('full', got === n); };
+      const on = box.querySelector('.on'), go = box.querySelector('.ky-go'), need = [...box.querySelectorAll('.ky-need i')];
+      const draw = () => { on.innerHTML = Array.from({ length: got }, () => `<img src="${PIC('abc/' + f)}" alt="">`).join(''); need.forEach((d, i) => d.classList.toggle('on', i < got)); go.disabled = got !== n; box.classList.toggle('ready', got === n); box.querySelector('.ky-plate').classList.toggle('full', got === n); if (got === n) Coach.point(go); else Coach.clear(); };
       box.querySelectorAll('.ky-food').forEach(b => b.onclick = () => {
         if (b.dataset.f !== f) { Sfx.play('wrong'); shake(b); Kid.yardDo('no'); say(['y_notthis']); return; }
         if (got >= n) { say(['y_full']); return; }
@@ -5533,24 +5544,29 @@ const Yard = (() => {
     const STEP = [['soap', 'y_soap'], ['shower', 'y_rinse'], ['towel', 'y_towel']];
     let st = 0, done = null; const fin = new Promise(r => { done = r; });
     const p = panel('ky-bath', () => say([STEP[st][1]])), box = p.querySelector('.ky-box');
-    box.innerHTML = `<div class="ky-steps">${STEP.map((s, i) => `<span class="ky-st" data-i="${i}"><img src="${PIC(s[0])}" alt=""><b>${i + 1}</b></span>`).join('<i class="ky-ar">›</i>')}</div>
-      <div class="ky-row">${shuf(STEP.map(s => s[0])).map(t => `<button class="kb ky-tool" data-t="${t}"><img src="${PIC(t)}" alt=""></button>`).join('')}</div>`;
+    // 11 ธ.ค. 69 ครูแจ้ง "งง ไม่รู้ต้องคลิกตรงไหน" (ภาพลำดับขั้นหน้าตาเหมือนปุ่มซ้ำกับปุ่มจริง) › ของกดได้ชุดเดียว เรียงตามลำดับ มีชื่อ
+    // ขั้นปัจจุบันเรืองแสง + มือชี้ · ลำดับขั้นเป็นจุดเล็ก 3 จุด (ไม่เหมือนปุ่ม)
+    const TTH = { soap: 'สบู่', shower: 'ฝักบัว', towel: 'ผ้าเช็ดตัว' };
+    box.innerHTML = `<div class="ky-dots3" aria-hidden="true">${STEP.map(() => '<i></i>').join('')}</div>
+      <div class="ky-row ky-tools">${STEP.map(s => `<button class="kb ky-tool" data-t="${s[0]}" aria-label="${TTH[s[0]]}"><img src="${PIC(s[0])}" alt=""><b>${TTH[s[0]]}</b></button>`).join('')}</div>`;
     // คราบเลอะรอบตัวเพื่อน (ตำแหน่งจากจุดบนจอของเพื่อน)
     // 10 ธ.ค. 69 แก้: คราบเคยทับกันบนมือถือ (กดไม่ครบ อาบไม่จบ) และค้างบนจอเมื่อกดกลับ › อยู่ในแผงเกม ขนาดและระยะห่างตามจอ ไม่ทับกัน
     const mud = document.createElement('div'); mud.className = 'ky-mud'; p.appendChild(mud);
     const OFF = [[-1, -0.45], [1, -0.45], [-0.62, 0.75], [0.62, 0.75], [0, -1.25]];
     OFF.forEach(() => { const d = document.createElement('button'); d.className = 'ky-spot'; d.setAttribute('aria-label', 'คราบเลอะ'); mud.appendChild(d); });
-    const place = () => { const mp = Kid.yardPt('mon'), D = Math.round(Math.max(44, Math.min(72, Math.min(innerWidth, innerHeight) * 0.12))), R = D * 1.02;
+    const place = () => { const mp = Kid.yardPt('mon'), D = Math.round(Math.max(60, Math.min(84, Math.min(innerWidth, innerHeight) * 0.15))), R = D * 1.02;
       mud.querySelectorAll('.ky-spot').forEach((d, i) => { d.style.width = D + 'px'; d.style.height = Math.round(D * 0.82) + 'px'; d.style.left = (mp.x + OFF[i][0] * R) + 'px'; d.style.top = (mp.y + OFF[i][1] * R) + 'px'; }); };
     place(); addEventListener('resize', place);
     let left = 5, sel = '';
-    const mark = () => box.querySelectorAll('.ky-st').forEach((s, i) => { s.classList.toggle('now', i === st); s.classList.toggle('ok', i < st); });
-    mark();
+    const mark = () => { box.querySelectorAll('.ky-dots3 i').forEach((s, i) => { s.classList.toggle('now', i === st); s.classList.toggle('ok', i < st); });
+      box.querySelectorAll('.ky-tool').forEach((b, i) => { b.classList.toggle('now', i === st && sel !== STEP[st][0]); b.classList.toggle('past', i < st); });
+      const t = st < 3 && sel !== STEP[st][0] ? box.querySelector(`.ky-tool[data-t=${STEP[st][0]}]`) : st === 0 ? mud.querySelector('.ky-spot:not(.soap)') : null;
+      if (t) Coach.point(t); else Coach.clear(); };
     const soapTool = box.querySelector('.ky-tool[data-t=soap]');
     const rub = (d) => {
       if (st !== 0 || sel !== 'soap') { shake(soapTool); say([st === 0 ? 'y_soap' : 'y_order']); return; }
       if (d.classList.contains('soap')) return; d.classList.add('soap'); Sfx.play('click'); left--;
-      if (!left) { st = 1; mark(); say(['y_rinse']); }
+      if (!left) { st = 1; mark(); say(['y_rinse']); } else mark();
     };
     mud.querySelectorAll('.ky-spot').forEach(d => d.onclick = () => rub(d));
     // ลากนิ้วถูไปบนคราบก็ได้ (เหมือนถูสบู่จริง)
@@ -5560,12 +5576,12 @@ const Yard = (() => {
     addEventListener('pointerup', () => { down = false; }); addEventListener('pointermove', mv);
     box.querySelectorAll('.ky-tool').forEach(b => b.onclick = async () => {
       const t = b.dataset.t; if (t !== STEP[st][0]) { Sfx.play('wrong'); shake(b); say(['y_order']); return; }
-      box.querySelectorAll('.ky-tool').forEach(x => x.classList.toggle('on', x === b)); sel = t; Sfx.play('click');
+      box.querySelectorAll('.ky-tool').forEach(x => x.classList.toggle('on', x === b)); sel = t; Sfx.play('click'); mark();
       if (t === 'soap') { say(['y_rub']); mud.classList.add('rub'); return; }
       if (t === 'shower') { Kid.yardDo('wash'); mud.classList.add('rinse'); await wait(900); mud.innerHTML = ''; st = 2; mark(); say(['y_towel']); return; }
       if (t === 'towel') { Kid.yardDo('shine'); st = 3; mark(); Sfx.play('right'); await say(['y_clean']); done(true); }
     });
-    say(['y_bath', 300, 'y_soap']); await fin; removeEventListener('resize', place); removeEventListener('pointermove', mv); p.remove(); return live();
+    mark(); say(['y_bath', 300, 'y_soap']); await fin; Coach.clear(); removeEventListener('resize', place); removeEventListener('pointermove', mv); p.remove(); return live();
   }
   /* ---------- 3) ทำอาหาร: สูตรเป็นภาพเรียงลำดับ › หยิบใส่ทีละอย่าง › (อบ) › ให้เพื่อนกิน ---------- */
   const RECIPE = { sandwich: ['bread', 'friedegg', 'lettuce', 'tomato', 'bread'], pizza: ['dough', 'sauce', 'cheese', 'tomato'], salad: ['abc/banana', 'abc/apple', 'abc/orange'] };
@@ -5574,7 +5590,8 @@ const Yard = (() => {
     const rk = Object.keys(RECIPE)[rnd(3)], rc = RECIPE[rk], extra = shuf(['cheese', 'lettuce', 'abc/apple', 'friedegg', 'abc/banana', 'sauce'].filter(x => rc.indexOf(x) < 0)).slice(0, 2);
     let st = 0, done = null; const fin = new Promise(r => { done = r; });
     const p = panel('ky-cook', () => say(['y_put', ING(rc[st] || rc[0])])), box = p.querySelector('.ky-box');
-    box.innerHTML = `<div class="ky-steps">${rc.map((k, i) => `<span class="ky-st" data-i="${i}"><img src="${PIC(k)}" alt=""><b>${i + 1}</b></span>`).join('<i class="ky-ar">›</i>')}</div>
+    // 11 ธ.ค. 69 สูตรเป็นแถบกระดาษสูตร (ภาพเล็ก ไม่มีกรอบปุ่ม) แยกจากของที่กดได้ชัด
+    box.innerHTML = `<div class="ky-steps ky-recipe" aria-label="สูตร"><em>สูตร</em>${rc.map((k, i) => `<span class="ky-st" data-i="${i}"><img src="${PIC(k)}" alt=""></span>`).join('<i class="ky-ar">›</i>')}</div>
       <div class="ky-dish"><img class="pl" src="${PIC(rk === 'salad' ? 'bowl' : 'plate')}" alt=""><div class="on"></div></div>
       <div class="ky-row">${shuf([...new Set(rc)].concat(extra)).map(k => `<button class="kb ky-ing" data-k="${k}"><img src="${PIC(k)}" alt=""></button>`).join('')}</div>`;
     const on = box.querySelector('.on'), mark = () => box.querySelectorAll('.ky-st').forEach((s, i) => { s.classList.toggle('now', i === st); s.classList.toggle('ok', i < st); });
@@ -5887,6 +5904,7 @@ const Coach = (() => {
     // แตะปุ่มที่ชี้แล้วมือหายทันที (ขั้นต่อไปจะชี้ใหม่เอง)
     target.addEventListener('click', clear, { once: true, capture: true });
   }
+  C.point = point; C.clear = clear;   // ใช้ในลานเล่น: ชี้ปุ่มขั้นปัจจุบัน
   C.on = () => !!tour;
   C.start = () => { tour = 'home'; };
   C.done = () => { if (!tour) return false; tour = null; clear(); return true; };
@@ -6326,7 +6344,8 @@ const KApp = (() => {
     Voice.say('thai', ['read/p_shop']);
     let tab = 'top', trial = null;
     const back = async () => { if (trial) { trial = null; await Kid.tryOn(heroLook()); } };
-    const sh = KUI.shop({ slots: DSLOTS.map(s => ({ id: s, th: SLOT_TH[s], thumb: (v => v && v !== 'none' ? 'assets/dress/' + s + '_' + v + '.webp' : '')(heroLook()[s]) })), tab, gender: save.gender,
+    const sh = KUI.shop({ slots: DSLOTS.map(s => { const v = heroLook()[s], first = items(s).find(it => it.id !== 'none');   // ไม่ได้ใส่ (เช่น หมวก) › ใช้ภาพชิ้นแรกแบบจาง แท็บทุกอันมีภาพ
+        return { id: s, th: SLOT_TH[s], thumb: v && v !== 'none' ? 'assets/dress/' + s + '_' + v + '.webp' : first ? first.thumb : '', off: !(v && v !== 'none') }; }), tab, gender: save.gender,
       coins: coins, items: (s) => items(s).map(it => Object.assign({ own: owns(it), on: heroLook()[s] === it.id }, it)),
       onTab: async (s) => { tab = s; await back(); },
       onGender: () => { Kid.dress(false); A.gender(false); },
