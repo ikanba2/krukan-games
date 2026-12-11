@@ -5555,7 +5555,9 @@ const Yard = (() => {
     const OFF = [[-1, -0.45], [1, -0.45], [-0.62, 0.75], [0.62, 0.75], [0, -1.25]];
     OFF.forEach(() => { const d = document.createElement('button'); d.className = 'ky-spot'; d.setAttribute('aria-label', 'คราบเลอะ'); mud.appendChild(d); });
     const place = () => { const mp = Kid.yardPt('mon'), D = Math.round(Math.max(60, Math.min(84, Math.min(innerWidth, innerHeight) * 0.15))), R = D * 1.02;
-      mud.querySelectorAll('.ky-spot').forEach((d, i) => { d.style.width = D + 'px'; d.style.height = Math.round(D * 0.82) + 'px'; d.style.left = (mp.x + OFF[i][0] * R) + 'px'; d.style.top = (mp.y + OFF[i][1] * R) + 'px'; }); };
+      // เพื่อนตัวบินหรือตัวสูงอยู่ใกล้ขอบบน คราบจุดบนสุดเคยล้นจอจนกดไม่ได้ › เลื่อนทั้งกลุ่มให้อยู่ในจอและเหนือแผงเกม (แผงสูงไม่เกิน 46% ของจอ)
+      const cx = Math.min(Math.max(mp.x, R + D / 2 + 6), innerWidth - R - D / 2 - 6), cy = Math.max(Math.min(mp.y, innerHeight * 0.54 - 18 - 0.75 * R - D * 0.41), 1.25 * R + D * 0.41 + 6);
+      mud.querySelectorAll('.ky-spot').forEach((d, i) => { d.style.width = D + 'px'; d.style.height = Math.round(D * 0.82) + 'px'; d.style.left = (cx + OFF[i][0] * R) + 'px'; d.style.top = (cy + OFF[i][1] * R) + 'px'; }); };
     place(); addEventListener('resize', place);
     let left = 5, sel = '';
     const mark = () => { box.querySelectorAll('.ky-dots3 i').forEach((s, i) => { s.classList.toggle('now', i === st); s.classList.toggle('ok', i < st); });
