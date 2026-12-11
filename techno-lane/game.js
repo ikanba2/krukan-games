@@ -2,7 +2,7 @@
 // three.js: ภูมิประเทศ 3 มิติ (เนิน หน้าผา แม่น้ำ ผสมพื้นผิว) + เงาจริงจากดวงอาทิตย์ + แสงเรือง (bloom)
 // ตัวละครภาพท่า (GPT) แบบบิลบอร์ด · โหมด 1 เลน (ทีม 3:3) และ 3 เลน (ทีม 5:5 มีบอทฉลาดทุกเลน)
 import * as THREE from 'three';
-import { QUESTIONS } from './questions.js?v=13a7b3c1';
+import { QUESTIONS } from './questions.js?v=aba5131e';
 
 // ───────────────────────── ค่าคงที่และข้อมูล ─────────────────────────
 const SHEET = 'sheets/', ART = 'art/', SAGA = '../techno-saga/';
@@ -525,7 +525,7 @@ function makeTag(u, txt, color) { const d = document.createElement('div'); d.cla
 // ── ภาพตัวละคร: สไปรต์ 2.5D (สำรอง) / ภาพท่า
 class Actor {
   constructor(sheets, anims, height) { this.sheets = sheets; this.anims = anims; const any = sheets[Object.keys(sheets)[0]]; this.mesh = makeSprite(any.tex, height * FW / FH, height, FOOT); this.cur = null; this.t = 0; this.yo = 0; }
-  play(name, force) { if (!this.anims[name]) name = 'idle'; if (this.cur === name && !force) return; this.cur = name; this.t = 0; }
+  play(name, force) { if (!this.anims[name]) name = 'idle'; if (this.cur === name && !force) return; this.cur = name; this.t = 0; this.pn = (this.pn | 0) + 1; }
   dur(name) { const a = this.anims[name] || this.anims.idle; return a[1].length / a[2]; }
   update(dt, facing) {
     const a = this.anims[this.cur] || this.anims.idle; this.t += dt; let i = Math.floor(this.t * a[2]); if (a[3]) i %= a[1].length; else if (i >= a[1].length) i = a[1].length - 1;
@@ -561,7 +561,7 @@ class TdActor {   // ฮีโร่ภาพมุมกล้องสูง: 
     this.mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.4, toneMapped: false }));
     billboards.add(this.mesh); scene.add(this.mesh);
   }
-  play(name, force) { if (this.cur === name && !force) return; this.cur = name; this.t = 0; }
+  play(name, force) { if (this.cur === name && !force) return; this.cur = name; this.t = 0; this.pn = (this.pn | 0) + 1; }
   dur(name) { return { attack: 0.3, skill: 0.42, buff: 0.42, hurt: 0.24 }[name] || 0.3; }
   update(dt, facing, view) {
     this.t += dt; this.rp = (this.rp || 0) + dt * 11 * Math.min(2, Math.max(0.55, (this.spd ?? 6.1) / 6.1)); const t = this.t, d = TD_DIR[view] || 'E'; let sx = 1, sy = 1, yo = 0, done = false, f = 'idle-' + d;
@@ -589,7 +589,7 @@ class PoseActor {
     addCaster(this.mesh, this.parts.idle.tex);
     billboards.add(this.mesh); scene.add(this.mesh); this.show = 'idle';
   }
-  play(name, force) { if (this.cur === name && !force) return; this.cur = name; this.t = 0; }
+  play(name, force) { if (this.cur === name && !force) return; this.cur = name; this.t = 0; this.pn = (this.pn | 0) + 1; }
   dur(name) { return { attack: 0.3, skill: 0.42, buff: 0.42, hurt: 0.24 }[name] || 0.3; }
   set(p) { if (this.show === p) return; this.show = p; const P = this.parts[p]; this.mesh.geometry = P.geo; this.mesh.material.map = P.tex; const c = this.mesh.userData.caster; if (c) { c.geometry = P.geo; c.customDepthMaterial.map = P.tex; } }
   update(dt, facing, view) {
@@ -617,10 +617,10 @@ class PoseActor {
 function heroSheets(files) { const s = {}; for (const [k, f] of Object.entries(files)) if (A.sheets[f]) s[k] = A.sheets[f]; return s; }
 
 // ───────────────────────── ฮีโร่ ─────────────────────────
-function spawnHero(team, def, isPlayer, lane, slot) {
-  const kit = def.kit, b = def.base, prof = isPlayer ? null : team === BLUE ? ALLY : G.cfg.diff;
+function spawnHero(team, def, isPlayer, lane, slot, net) {
+  const kit = def.kit, b = def.base, prof = isPlayer || net ? null : team === BLUE ? ALLY : G.cfg.diff;
   const f = fountain(team), u = new Unit({ team, kind: 'hero', player: isPlayer, def, kit, x: spawnPt(team, slot).x, z: spawnPt(team, slot).z, r: 0.85, h: 4.2 * (def.scale || 1), lv: 1, xp: 0, base: b, speed: b.speed,
-    bonus: { atk: 0, hp: 0, spd: 0, cdr: 0, ls: 0, atkMul: 0, hpMul: 0, as: 0 }, skR: [1, 1, 1], skCd: [0, 0, 0], dead: 0, buff: 0, emp: 0, spin: 0, items: [], pending: 0, recall: 0, kills: 0, deaths: 0, assists: 0, gold: 0, lane, slot, prof, vx: 0, vz: 0, px: 0, pz: 0 });
+    bonus: { atk: 0, hp: 0, spd: 0, cdr: 0, ls: 0, atkMul: 0, hpMul: 0, as: 0 }, skR: [1, 1, 1], skCd: [0, 0, 0], dead: 0, buff: 0, emp: 0, spin: 0, items: [], pending: 0, recall: 0, kills: 0, deaths: 0, assists: 0, gold: 0, lane, slot, prof, net: net || null, vx: 0, vz: 0, px: 0, pz: 0 });
   u.dmgMul = prof ? prof.dmg : 1; u.hpMul = prof ? prof.hp : 1; u.px = u.x; u.pz = u.z;
   recalc(u); u.hp = u.maxHp;
   u.actor = tdHas(def.id) && A.art['td-' + def.id + '-idle-S'] ? new TdActor(def.id, HERO_H * (TD_SIZE[def.id] || 1)) : def.pose && A.manifest[def.pose + '-idle'] ? new PoseActor(def.pose, HERO_H * (def.scale || 1)) : def.mon ? new MonActor(heroSheets(def.sheets), MON_ANIMS, monH(def.id), def.id) : new Actor(heroSheets(def.sheets), ['sword', 'gun', 'akari'].includes(def.id) ? TECHNO_ANIMS : RIDER_ANIMS, 4.1 * (def.scale || 1)); u.actor.play('idle');
@@ -656,7 +656,7 @@ function tdmSync(u, dt) { let dx = u.x - u.lx, dz = u.z - u.lz; const mv = Math.
 function spawnMinion(team, type, i, lane) {
   const s = MINION[type], dk = G.dragon[team] ? 1.6 : 1, mk = (team === RED ? G.cfg.diff.mob : 1) * dk, k = (1 + 0.05 * G.wave) * mk, ak = (1 + 0.035 * G.wave) * mk;
   const p = lane.pos(team, 6 + Math.floor(i / 3) * 1.8), off = [-1.6, 0, 1.6, -0.8, 0.8, 0][i % 6] + rnd(-0.3, 0.3);
-  const u = new Unit({ team, kind: 'minion', type, lane: lane.i, off, x: p.x - p.dz * off, z: p.z + p.dx * off, r: s.r, hp: s.hp * k, maxHp: s.hp * k, atk: s.atk * ak, range: s.range, aspd: s.aspd, speed: s.speed, gold: s.gold, xp: s.xp, h: s.h });
+  const u = new Unit({ team, kind: 'minion', type, big: G.dragon[team] ? 1 : 0, lane: lane.i, off, x: p.x - p.dz * off, z: p.z + p.dx * off, r: s.r, hp: s.hp * k, maxHp: s.hp * k, atk: s.atk * ak, range: s.range, aspd: s.aspd, speed: s.speed, gold: s.gold, xp: s.xp, h: s.h });
   const name = 'm_' + (team === BLUE ? 'blue' : 'red') + '_' + type, h = s.h * (G.dragon[team] ? 1.3 : 1.05);
   u.mesh = tdmSprite(u, name, h) || makeSprite(artTex(name), h * artAspect(name), h, 1); setFrame(u.mesh, { cols: 1, rows: 1 }, 0, team === RED);
   u.shadow = shadowBlob(s.r * 1.25, 0.9); u.bob = rnd(0, 6); makeBar(u, team === BLUE ? 'b' : 'r');
@@ -716,7 +716,7 @@ function spawnNeutral(type, x, z, camp) {
 }
 function campTick(dt) {
   for (const c of G.camps) { if (c.next === undefined) c.next = c.first; if (c.alive) continue; c.next -= dt;
-    if (c.next <= 0) { c.alive = c.list.map(([t, dx, dz]) => spawnNeutral(t, c.x + dx, c.z + dz, c)); if (c.id === 'boss') { announce('มังกรกลไกปรากฏตัวแล้ว!', 'ล้มได้ ลูกน้องของทีมจะแข็งแกร่งขึ้น 2 ระลอก', '#ffd25a'); Vo.say('a_boss', 2); Snd.play('@dragon_roar', 0.5); } } }
+    if (c.next <= 0) { c.alive = c.list.map(([t, dx, dz]) => spawnNeutral(t, c.x + dx, c.z + dz, c)); if (c.id === 'boss') { sayAll('announce', 'มังกรกลไกปรากฏตัวแล้ว!', 'ล้มได้ ลูกน้องของทีมจะแข็งแกร่งขึ้น 2 ระลอก', '#ffd25a'); sayAll('vo', 'a_boss', 2); sayAll('snd', '@dragon_roar', 0.5); } } }
 }
 function neutralThink(u, dt) {
   u.cd -= dt; const far = Math.hypot(u.x - u.hx, u.z - u.hz);
@@ -731,7 +731,7 @@ function neutralThink(u, dt) {
 function bossSlam(u, t) {
   u.slamT = 5.5; const c = { x: t.x, z: t.z }, R = 4.4; diskFx(c.x, c.z, R, 0xff2a2a, 1.15, 0.42); ringFx(c.x, c.z, R, 0xff4a4a, 1.15, 1, 0.25, 0.9); Snd.play('alarm', 0.35, 1, c);
   G.danger.push({ x: c.x, z: c.z, r: R + 0.8, until: G.time + 1.2, team: NEUTRAL });
-  if (t.player) banner('มังกรจะทุบพื้น! หลบออกจากวงแดง', '#ff8a8a', 1100);
+  if (human(t)) say(t, 'banner', 'มังกรจะทุบพื้น! หลบออกจากวงแดง', '#ff8a8a', 1100);
   later(() => { if (!u.alive || G.over) return; pop('boom', c.x, terrainH(c.x, c.z) + 1.4, c.z, 6, 0xffffff, 0.5); groundFx('shock', c.x, c.z, R * 2.4, 0xffd080, 0.5, 1.5); smoke(c.x, 0.5, c.z, 6, 3, 1.1, 0x9a8a7a); Snd.play('bigboom', 0.6, 1, c); shake(0.6);
     for (const h of G.heroes) if (!isDead(h) && dist(h, c) < R + h.r) { damage(u, h, 200 + G.time * 0.35, { big: true }); h.stun = G.time + 0.6; } }, 1150);
 }
@@ -740,9 +740,9 @@ function neutralDie(u, src) {
   if (u.bar) { u.bar.remove(); u.bar = null; } if (u.tag) { u.tag.remove(); u.tag = null; } if (u.shadow) { removeMesh(u.shadow); u.shadow = null; }
   const killer = src?.kind === 'hero' ? src : null;
   if (killer) { shareReward(u, killer, G.heroes.filter(h => h.team === killer.team && !h.dead && (h === killer || dist(h, u) < 13)), 0);
-    if (u.type === 'beetle') { killer.fire = G.time + 70; if (killer.player) { announce('ได้พลังเพลิง!', 'ตีแรงขึ้น 18% และทำให้ศัตรูช้าลง 70 วินาที', '#ff9a5a'); Vo.say('a_fire', 2); Snd.play('@fire_burst', 0.5); } }
-    if (u.type === 'golem') { killer.ice = G.time + 70; if (killer.player) { announce('ได้พลังคริสตัล!', 'สกิลคูลดาวน์เร็วขึ้น 25% และฟื้นพลัง 70 วินาที', '#7ad8ff'); Vo.say('a_ice', 2); Snd.play('@ice_freeze', 0.5); } }
-    if (u.type === 'dragon') { G.dragon[killer.team] = 2; Snd.play('fanfare', 0.7); const mine = killer.team === BLUE; Vo.say(mine ? 'a_bossus' : 'a_bossfoe', 3); announce(mine ? 'ทีมเราล้มมังกรกลไกได้!' : 'ศัตรูล้มมังกรกลไก!', mine ? 'ลูกน้องของเราจะแข็งแกร่งขึ้น 2 ระลอก' : 'ลูกน้องศัตรูจะแข็งแกร่งขึ้น ระวัง!', mine ? '#ffd25a' : '#ff8a8a'); } }
+    if (u.type === 'beetle') { killer.fire = G.time + 70; if (human(killer)) { say(killer, 'announce', 'ได้พลังเพลิง!', 'ตีแรงขึ้น 18% และทำให้ศัตรูช้าลง 70 วินาที', '#ff9a5a'); say(killer, 'vo', 'a_fire', 2); say(killer, 'snd', '@fire_burst', 0.5); } }
+    if (u.type === 'golem') { killer.ice = G.time + 70; if (human(killer)) { say(killer, 'announce', 'ได้พลังคริสตัล!', 'สกิลคูลดาวน์เร็วขึ้น 25% และฟื้นพลัง 70 วินาที', '#7ad8ff'); say(killer, 'vo', 'a_ice', 2); say(killer, 'snd', '@ice_freeze', 0.5); } }
+    if (u.type === 'dragon') { G.dragon[killer.team] = 2; sayAll('snd', 'fanfare', 0.7); const mine = killer.team === BLUE; sayAll('vo', mine ? 'a_bossus' : 'a_bossfoe', 3); sayAll('announce', mine ? 'ทีมเราล้มมังกรกลไกได้!' : 'ศัตรูล้มมังกรกลไก!', mine ? 'ลูกน้องของเราจะแข็งแกร่งขึ้น 2 ระลอก' : 'ลูกน้องศัตรูจะแข็งแกร่งขึ้น ระวัง!', mine ? '#ffd25a' : '#ff8a8a'); } }
   if (c && c.alive.every(m => !m.alive)) { c.alive = null; c.next = c.again; }
 }
 function orbTick(dt) {
@@ -760,7 +760,7 @@ function orbTick(dt) {
 // ───────────────────────── ความเสียหาย / ล้ม ─────────────────────────
 function damage(src, tgt, amount, o = {}) {
   if (isDead(tgt)) return 0;
-  if (guarded(tgt)) { if (src?.player) banner(tgt.kind === 'core' ? 'ต้องทำลายป้อมชั้นในอย่างน้อย 1 เลนก่อน' : 'ต้องทำลายป้อมด้านหน้าก่อน', '#ffd25a', 900); return 0; }
+  if (guarded(tgt)) { if (human(src)) say(src, 'banner', tgt.kind === 'core' ? 'ต้องทำลายป้อมชั้นในอย่างน้อย 1 เลนก่อน' : 'ต้องทำลายป้อมด้านหน้าก่อน', '#ffd25a', 900); return 0; }
   let d = amount * (src?.dmgMul || 1);
   const SS = src?.kind === 'hero' ? src.st || {} : null, TS = tgt.kind === 'hero' ? tgt.st || {} : null, skHit = !!SS && !o.basic && !o.refl;   // skHit = ดาเมจจากสกิล
   if (SS) { if (skHit) d *= (1 + (SS.skd || 0)) * skDmgMul(src); if (SS.siege && (tgt.kind === 'tower' || tgt.kind === 'core')) d *= 1 + SS.siege; if (SS.exec && tgt.kind === 'hero' && tgt.hp < tgt.maxHp * 0.35) d *= 1 + SS.exec; }
@@ -779,8 +779,9 @@ function damage(src, tgt, amount, o = {}) {
     if (TS.surv && tgt.hp > 0 && tgt.hp < tgt.maxHp * 0.2 && G.time > (tgt.survT || 0)) { tgt.survT = G.time + 60; tgt.shield = Math.max(tgt.shield || 0, tgt.maxHp * 0.3); tgt.shieldT = G.time + 4; pop('spark', tgt.x, terrainH(tgt.x, tgt.z) + 2, tgt.z, 3, 0xfff2a8, 0.5); if (tgt.player) banner('🛡 โล่พิทักษ์ทำงาน!', '#fff2a8', 1200); } }
   if (skHit && SS.frostSk && tgt.kind === 'hero' && d > 0) tgt.slow = Math.max(tgt.slow || 0, G.time + 1.2);
   if (tgt.kind === 'hero' && tgt.recall) cancelRecall(tgt);
-  if ((tgt.kind === 'tower' || tgt.kind === 'core') && tgt.team === BLUE && src?.kind === 'hero' && G.time > (G.twT || 0)) { G.twT = G.time + 30; const core = tgt.kind === 'core'; banner(core ? 'ฐานของเรากำลังถูกโจมตี!' : 'ป้อมของเรากำลังถูกโจมตี!', '#ff8a8a', 1500); Vo.say(core ? 'a_basehit' : 'a_towerhit', 2); }
+  if ((tgt.kind === 'tower' || tgt.kind === 'core') && tgt.team === BLUE && src?.kind === 'hero' && G.time > (G.twT || 0)) { G.twT = G.time + 30; const core = tgt.kind === 'core'; sayAll('banner', core ? 'ฐานของเรากำลังถูกโจมตี!' : 'ป้อมของเรากำลังถูกโจมตี!', '#ff8a8a', 1500); sayAll('vo', core ? 'a_basehit' : 'a_towerhit', 2); }
   if (d > 0 && (src === G.hero || tgt === G.hero)) floatText(tgt.x, (tgt.h || 2) + 0.6, tgt.z, o.crit ? d + '!' : d, tgt === G.hero ? '#ff6a6a' : o.crit ? '#ffd25a' : '#fff', o.crit ? 32 : o.big ? 26 : 18);
+  if (d > 0 && NET.host) { const tx = o.crit ? d + '!' : d, a = [r1(tgt.x), (tgt.h || 2) + 0.6, r1(tgt.z), tx]; if (src?.net) NET.fxTo(src, ['dmg', ...a, 0, o.crit ? 1 : 0, o.big ? 1 : 0]); if (tgt.net) NET.fxTo(tgt, ['dmg', ...a, 1, o.crit ? 1 : 0, o.big ? 1 : 0]); }
   if (o.crit && src === G.hero) { G.hitstop = 0.06; shake(0.18); pop('impact', tgt.x, terrainH(tgt.x, tgt.z) + 1.8, tgt.z, 3, 0xffd25a, 0.25); Snd.play('slice1', 0.4, 1.2); Snd.play('@crit', 0.55); }
   if (tgt.kind === 'hero' && tgt.actor && tgt.actor.cur !== 'attack' && tgt.actor.cur !== 'skill' && rnd(0, 1) < 0.35) { tgt.actor.play('hurt', true); tgt.hurtT = G.time + 0.22; }
   tgt.flash = 0.12;
@@ -797,7 +798,7 @@ function shareReward(u, killer, near, noHit) {
   if (n === 1) return giveGold(killer, u.gold, u);
   giveGold(killer, u.gold * 0.75, u); for (const h of near) if (h !== killer) giveGold(h, u.gold * 0.35 / (n - 1), u);
 }
-function giveGold(h, n, at) { n = Math.round(n * (1 + (h.st?.goldK || 0))); if (h.player) { G.gold += n; if (!(G.coinT > G.time)) { G.coinT = G.time + 0.12; Snd.play('@coin', 0.32); } floatText(at.x, 3, at.z, '+' + n, '#ffd25a', 16); coinFly(at.x, 1.6, at.z, n); } else h.gold += n; }
+function giveGold(h, n, at) { n = Math.round(n * (1 + (h.st?.goldK || 0))); if (h.player) { G.gold += n; if (!(G.coinT > G.time)) { G.coinT = G.time + 0.12; Snd.play('@coin', 0.32); } floatText(at.x, 3, at.z, '+' + n, '#ffd25a', 16); coinFly(at.x, 1.6, at.z, n); } else { h.gold += n; if (h.net) NET.fxTo(h, ['gold', r1(at.x), r1(at.z), n]); } }
 function kill(u, src) {
   u.hp = 0;
   if (u.kind === 'hero') {
@@ -810,16 +811,17 @@ function kill(u, src) {
     u.attackers = null;
     Snd.play('kill1', 0.8); Snd.play('@dark_hit', 0.45, 1.2, u); voice(u, 'ko'); pop('boom', u.x, terrainH(u.x, u.z) + 1.6, u.z, 4, u.def.color, 0.5); burst(u.x, 1.4, u.z, u.def.color, 18, 9, 0.8); shake(0.45); G.slowT = 0.3;
     const mine = u.team === RED, ks = killer?.streak || 1;
-    const who = u.player ? 'คุณถูกล้ม!' : mine ? (killer?.player ? 'คุณล้ม ' + u.def.name + '!' : 'ทีมเราล้ม ' + u.def.name + '!') : 'เพื่อน ' + u.def.name + ' ถูกล้ม!';
+    const who = u.player ? 'คุณถูกล้ม!' : mine ? (killer?.player ? 'คุณล้ม ' + u.def.name + '!' : 'ทีมเราล้ม ' + u.def.name + '!') : 'เพื่อน ' + (u.nick || u.def.name) + ' ถูกล้ม!';
     let mk = 1; if (killer) { mk = G.time - (killer.mkT ?? -99) < 12 ? (killer.mk || 1) + 1 : 1; killer.mk = mk; killer.mkT = G.time; }
     const MK = [null, null, ['ล้มสองต่อ!', 'a_double'], ['ล้มสามต่อ!', 'a_triple'], ['ล้มสี่ต่อ!', 'a_quadra'], ['ล้มห้าต่อ! สุดยอด!', 'a_penta']], ST = { 3: ['กำลังฮึกเหิม!', 'a_spree'], 5: ['ไม่มีใครหยุดได้!', 'a_rampage'], 7: ['เทพเจ้าแห่งเลน!', 'a_godlike'] };
     const ev = G.anyKill === 1 ? ['ล้มครั้งแรก!', 'a_first'] : shut ? ['หยุดความเก่งกาจได้แล้ว!', 'a_shutdown'] : MK[Math.min(5, mk)] || ST[ks] || (ks >= 9 && ks % 2 ? ['เทพเจ้าแห่งเลน!', 'a_godlike'] : null);
     const big = ev ? ev[0] : '';
     Vo.say(ev ? ev[1] : u.player ? 'a_dead' : killer?.player ? 'a_kill' : mine ? 'a_teamkill' : 'a_allydown', ev ? 3 : u.player || killer?.player ? 2 : 1);
     if (killer?.kind === 'hero' && killer.def) later(() => { if (!killer.dead && !G.over) { const sh = Snd.play('@vo/k_' + killer.def.id, killer.player ? 0.95 : 0.7, 1, killer.player ? undefined : killer); if (sh) killer.sayT = G.time + 7; } }, 1500);   // ผู้ล้มพูดเยาะ
-    if (M.team > 1 && G.heroes.filter(h => h.team === u.team).every(h => h.dead)) later(() => { if (G.over) return; announce(mine ? 'ล้างบางทีมศัตรู!' : 'ทีมเราถูกล้างบาง!', mine ? 'บุกป้อมได้เลย!' : 'ตั้งรับรอเพื่อนฟื้น!', mine ? '#9fffb0' : '#ff7a7a'); Vo.say(mine ? 'a_ace' : 'a_aced', 3); }, 1800);
+    if (M.team > 1 && G.heroes.filter(h => h.team === u.team).every(h => h.dead)) later(() => { if (G.over) return; sayAll('announce', mine ? 'ล้างบางทีมศัตรู!' : 'ทีมเราถูกล้างบาง!', mine ? 'บุกป้อมได้เลย!' : 'ตั้งรับรอเพื่อนฟื้น!', mine ? '#9fffb0' : '#ff7a7a'); sayAll('vo', mine ? 'a_ace' : 'a_aced', 3); }, 1800);
     if (u.player || killer?.player || M.team === 1 || big) announce(big || who, big ? who + (shut ? ' โบนัส +150' : '') : '', mine ? '#9fffb0' : '#ff7a7a'); else banner(who, mine ? '#9fffb0' : '#ff8a8a', 1400);
     if (u.player) $('#dead').classList.remove('hidden');
+    if (NET.host) NET.bcast({ t: 'kl', u: u.id, k: killer ? killer.id : 0, big, vo: ev ? ev[1] : '', shut: shut ? 1 : 0 });
     return;
   }
   u.alive = false;
@@ -830,11 +832,11 @@ function kill(u, src) {
     burst(u.x, 0.9, u.z, u.team === BLUE ? 0x6ad8ff : 0xff6a5a, 7, 5, 0.45); pop('smoke', u.x, terrainH(u.x, u.z) + 0.9, u.z, 1.8, 0x9a9a9a, 0.6, { grow: 1.6, rise: 1.2, op: 0.5 });
     G.dying.push({ m: u.mesh, t: 0 }); u.mesh = null;
   } else {
-    Snd.play('bigboom', 0.75, 1, u); Snd.play('@tower_fall', 0.8, 1, u); shake(0.8); pop('boom', u.x, 3, u.z, 9, 0xffffff, 0.8); smoke(u.x, 2, u.z, 10, 4, 2.2, 0x8a8a8a); burst(u.x, 3, u.z, 0xffa040, 36, 12, 1.2, 0.8); groundFx('shock', u.x, u.z, 12, 0xffc060, 0.7, 1.6);
+    Snd.play('bigboom', 0.75, 1, u); Snd.play('@tower_fall', 0.8, 1, u); sayAll('shake', 0.8); pop('boom', u.x, 3, u.z, 9, 0xffffff, 0.8); smoke(u.x, 2, u.z, 10, 4, 2.2, 0x8a8a8a); burst(u.x, 3, u.z, 0xffa040, 36, 12, 1.2, 0.8); groundFx('shock', u.x, u.z, 12, 0xffc060, 0.7, 1.6);
     const killers = G.heroes.filter(h => h.team !== u.team); for (const h of killers) giveGold(h, 140, u);
     G.dying.push({ m: u.mesh, t: 0, big: true }); u.mesh = null; G.obstacles = G.obstacles.filter(o => o.st !== u); NAV = null;
     if (u.kind === 'core') return endGame(u.team === RED);
-    announce(u.team === RED ? 'ทำลายป้อมศัตรูได้แล้ว!' : 'ป้อมของเราถูกทำลาย!', u.team === RED ? '+140 เหรียญทั้งทีม' : 'รีบกลับไปป้องกัน!', u.team === RED ? '#9fffb0' : '#ff7a7a'); Vo.say(u.team === RED ? 'a_tower' : 'a_towerlost', 3);
+    sayAll('announce', u.team === RED ? 'ทำลายป้อมศัตรูได้แล้ว!' : 'ป้อมของเราถูกทำลาย!', u.team === RED ? '+140 เหรียญทั้งทีม' : 'รีบกลับไปป้องกัน!', u.team === RED ? '#9fffb0' : '#ff7a7a'); sayAll('vo', u.team === RED ? 'a_tower' : 'a_towerlost', 3);
   }
   if (u.bar) { u.bar.remove(); u.bar = null; } if (u.shadow) { removeMesh(u.shadow); u.shadow = null; } if (u.shadow2) { removeMesh(u.shadow2); u.shadow2 = null; } if (u.rangeRing) scene.remove(u.rangeRing); if (u.beam) { scene.remove(u.beam); u.beam = null; }
 }
@@ -844,7 +846,7 @@ function skCap(u, i) { return i === 2 ? (u.lv >= 11 ? 3 : u.lv >= 8 ? 2 : 1) : M
 function canUp(u, i) { return u.lv >= skNeed(u, i) && u.skR[i] < skCap(u, i); }
 function skCdMul(u, i) { return 1 - ((u.skR?.[i] || 1) - 1) * (i === 2 ? 0.12 : 0.06); }
 function skDmgMul(u) { const i = u.lastSk; return i == null ? 1 : 1 + ((u.skR?.[i] || 1) - 1) * (i === 2 ? 0.25 : 0.15); }
-function skUp(u, i) { u.skR[i]++; if (u.player) { Snd.play('unlock', 0.6); banner('⬆ ' + u.def.sk[i] + ' ขั้น ' + u.skR[i], '#ffe080', 1300); } }
+function skUp(u, i) { u.skR[i]++; if (human(u)) { say(u, 'snd', 'unlock', 0.6); say(u, 'banner', '⬆ ' + u.def.sk[i] + ' ขั้น ' + u.skR[i], '#ffe080', 1300); } }
 function botRank(u) { for (const i of [2, 0, 1]) if (canUp(u, i)) return skUp(u, i); }   // บอทอัปไม้ตายก่อน แล้วสกิล 1 สกิล 2
 // ชนิดผลอัปเกรดของสกิลช่อง 2 ที่ไม่ใช่ดาเมจล้วน: emp = เสริมพลังตีครั้งถัดไป · shield = โล่ · heal = โล่+ฟื้นเลือด · both = โล่+ดาเมจระเบิด
 const SK_UPK = { gun: 'emp', kotono: 'emp', dagger: 'emp', snake: 'emp', chronos: 'emp', akari: 'heal', zeromas: 'shield', ox: 'shield', kei: 'both', rei: 'decoy' };
@@ -862,7 +864,7 @@ function gainXp(h, n) {
   if (h.lv >= 12) return; h.xp += n * (h.player ? 1 : h.prof?.xp ?? 1);
   while (h.lv < 12 && h.xp >= xpNeed(h.lv)) { h.xp -= xpNeed(h.lv); h.lv++; recalc(h); h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.12);
     groundFx('circle', h.x, h.z, 4.5, 0xffe080, 0.9, 1.3); pop('spark', h.x, terrainH(h.x, h.z) + 3, h.z, 2.4, 0xffe080, 0.6, { rise: 1.5 });
-    if (!h.player) botRank(h);
+    if (h.net) { h.pending++; say(h, 'snd', '@levelup', 0.55); say(h, 'banner', 'เลเวล ' + h.lv + '!' + (h.lv === 2 ? ' ปลดล็อกสกิล 2' : h.lv === 4 ? ' ปลดล็อกไม้ตาย' : ''), '#ffe080', 1300); } else if (!h.player) botRank(h);
     if (h.player) { h.pending++; Snd.play('@levelup', 0.55); if (h.lv === 4) Vo.say('a_ultready', 2); banner('เลเวล ' + h.lv + '!' + (h.lv === 2 ? ' ปลดล็อกสกิล 2' : h.lv === 4 ? ' ปลดล็อกไม้ตาย' : ''), '#ffe080', 1300); } }
 }
 const xpNeed = lv => 70 + 48 * lv;
@@ -993,7 +995,7 @@ function basicAttack(u, t) {
     if (ranged) shot(u, t, { color: u.team === BLUE ? 0x6ad8ff : 0xff7a5a, dmg: u.atk, speed: 18, size: 0.55, trail: false, y0: 1.1 });
     else later(() => { if (!isDead(t)) damage(u, t, u.atk); }, 150);
   } else {   // ป้อม/ฐาน: ดาเมจใส่ฮีโร่เพิ่มขึ้นทุกนัดติดกัน
-    let d = u.atk; if (t.kind === 'hero') { u.heroStack = u.heroTarget === t ? u.heroStack + 1 : 0; u.heroTarget = t; d = 210 * (1 + 0.3 * u.heroStack) * (t.player ? (G.cfg.diffK.tower || 1) : 1); } else u.heroStack = 0;
+    let d = u.atk; if (t.kind === 'hero') { u.heroStack = u.heroTarget === t ? u.heroStack + 1 : 0; u.heroTarget = t; d = 210 * (1 + 0.3 * u.heroStack) * (human(t) ? (G.cfg.diffK.tower || 1) : 1); } else u.heroStack = 0;
     shot(u, t, { color: u.team === BLUE ? 0x5ae0ff : 0xff5a3a, dmg: d, speed: 22, size: 1.1, tex: 'ball', tint: u.team === BLUE ? 0x9fe8ff : 0xff9a7a, arc: 1.6, y0: u.h * 0.85, snd: '@tower_hit', big: true }); Snd.play('@tower_shot', 0.4, 1, u);
     pop('spark', u.x, u.h * 0.88, u.z, 2.2, u.team === BLUE ? 0x5ae0ff : 0xff5a3a, 0.2);
   }
@@ -1019,7 +1021,7 @@ const KITS = {
         Snd.play(hs(u, 'atk', 'shot'), 0.4, 1, c); for (const t of enemiesAt(u, c, 5)) damage(u, t, 55 + 0.42 * u.atk); }, 300 + k * 300); } },
   ],
   mage: [
-    { cd: 5, range: 10, cast(u, dir, tgt, pt) { const ts = tgt ? [tgt] : pt ? [] : enemiesNear(u, 10).slice(0, 3); if (!ts.length) { if (u.player && pt) banner('ไม่มีศัตรูตรงจุดที่เล็ง', '#ffd25a', 900); return false; } u.actor.play('skill', true); u.atkLock = G.time + 0.35; Snd.play('zap', 0.5, 1, u);
+    { cd: 5, range: 10, cast(u, dir, tgt, pt) { const ts = tgt ? [tgt] : pt ? [] : enemiesNear(u, 10).slice(0, 3); if (!ts.length) { if (human(u) && pt) say(u, 'banner', 'ไม่มีศัตรูตรงจุดที่เล็ง', '#ffd25a', 900); return false; } u.actor.play('skill', true); u.atkLock = G.time + 0.35; Snd.play('zap', 0.5, 1, u);
       for (let k = 0; k < 3; k++) later(() => { const t = ts[k % ts.length]; if (!isDead(t) && !u.dead) { const mz = muzzle(u, 'cast'); shot(u, t, { color: u.def.color, dmg: 68 + 0.52 * u.atk, speed: 24, size: 1.2, map: A.fx.orb || GLOW, ...(u.def.id === 'akari' ? { tex: 'card', size: 1, spin: 11, arc: 0.9 } : {}), snd: hs(u, 'hit', 'hit2'), from: mz }); if (mz) pop('spark', mz.x, mz.y, mz.z, 1.6, u.def.color, 0.15); } }, k * 110); } },
     { cd: 12, range: 0, cast(u) { u.actor.play('buff', true); u.atkLock = G.time + 0.3; u.shield = 170 + 34 * u.lv; u.shieldT = G.time + 4; u.hp = Math.min(u.maxHp, u.hp + 90 + 20 * u.lv); u.haste = G.time + 2.5;
       groundFx('circle', u.x, u.z, 4.5, u.def.color, 0.8, 1.2); pop('heal', u.x, terrainH(u.x, u.z) + 1.8, u.z, 3.4, 0xffffff, 0.8, { rise: 1.2 }); Snd.play('good', 0.5, 1, u); } },
@@ -1052,7 +1054,7 @@ const KITS = {
         for (const t of enemiesAt(u, c, 3.6)) { damage(u, t, 90 + 0.6 * u.atk + 0.035 * u.maxHp, { big: true }); t.slow = G.time + 1.8; if (t.kind === 'hero') t.stun = Math.max(t.stun || 0, G.time + 0.6); } }, 170); } },
     { cd: 13, range: 0, cast(u) { u.actor.play('buff', true); u.atkLock = G.time + 0.3; u.shield = 200 + 45 * u.lv; u.shieldT = G.time + 4; u.guardT = G.time + 4;
       groundFx('circle', u.x, u.z, 5.5, u.def.color, 0.8, 1.3); pop('shock', u.x, terrainH(u.x, u.z) + 1.8, u.z, 4.4, u.def.color, 0.5); Snd.play('good', 0.5, 0.75, u);
-      for (const t of enemiesNear(u, 6.5)) { if (t.kind === 'hero' && !t.player) { t.taunt = { by: u, until: G.time + 1.6 }; t.target = u; t.mode = 'fight'; } else if (t.kind === 'minion') t.target = u; } } },
+      for (const t of enemiesNear(u, 6.5)) { if (t.kind === 'hero' && !human(t)) { t.taunt = { by: u, until: G.time + 1.6 }; t.target = u; t.mode = 'fight'; } else if (t.kind === 'minion') t.target = u; } } },
     { cd: 40, range: 9, lv: 4, cast(u, dir) { u.actor.play('skill', true); const L = 8; Snd.play('ult', 0.7, 0.85, u); u.guardT = Math.max(u.guardT || 0, G.time + 1.5);
       u.dash = { vx: dir[0] * L / 0.42, vz: dir[1] * L / 0.42, t: 0.42, hit: new Set(), dmg: 120 + 0.8 * u.atk, stun: 0.9, end: () => { groundFx('shock', u.x, u.z, 11, u.def.color, 0.5, 1.4); pop('boom', u.x, terrainH(u.x, u.z) + 1, u.z, 5, u.def.color, 0.4); pop('dust', u.x, terrainH(u.x, u.z) + 0.8, u.z, 6, 0xffffff, 0.7, { op: 0.7 }); shake(0.32); Snd.play('boom', 0.7, 0.85, u);
         for (const t of enemiesNear(u, 5)) { damage(u, t, 90 + 0.5 * u.atk + 0.05 * u.maxHp, { big: true }); if (t.kind === 'hero') t.stun = Math.max(t.stun || 0, G.time + 0.8); } } }; } },
@@ -1139,7 +1141,7 @@ const HK = {
       u.haste = G.time + 2; } },
   ],
   kei: [
-    { cd: 5, range: 10, aim: { t: 'tgt', range: 10, r: 2.8 }, d: 'กระสุนรหัสเด้งต่อศัตรูได้ 4 ตัว', cast(u, dir, tgt, pt) { const t0 = tgt && !isDead(tgt) ? tgt : pt ? null : pickTarget(u, 10, true); if (!t0) { if (u.player && pt) banner('ไม่มีศัตรูตรงจุดที่เล็ง', '#ffd25a', 900); return false; }
+    { cd: 5, range: 10, aim: { t: 'tgt', range: 10, r: 2.8 }, d: 'กระสุนรหัสเด้งต่อศัตรูได้ 4 ตัว', cast(u, dir, tgt, pt) { const t0 = tgt && !isDead(tgt) ? tgt : pt ? null : pickTarget(u, 10, true); if (!t0) { if (human(u) && pt) say(u, 'banner', 'ไม่มีศัตรูตรงจุดที่เล็ง', '#ffd25a', 900); return false; }
       u.actor.play('skill', true); u.atkLock = G.time + 0.35; Snd.play('zap', 0.55, 1.2, u); const hit = new Set();
       const jump = (from, t, n) => { hit.add(t); shot(u, t, { color: u.def.color, size: 0.9, speed: 28, tex: 'glyph', spin: 7, from: n ? { x: from.x, y: th(from.x, from.z) + 1.6, z: from.z } : muzzle(u, 'cast'),
         onHit: tt => { if (isDead(tt)) return; damage(u, tt, (80 + 0.55 * u.atk) * (1 - 0.15 * n), { big: true }); pop('spark', tt.x, th(tt.x, tt.z) + 1.5, tt.z, 2, u.def.color, 0.22); Snd.play('hit2', 0.35, 1.3, tt);
@@ -1186,11 +1188,11 @@ const HK = {
       later(() => { scene.remove(m); billboards.delete(m); m.material.dispose(); pop('boom', x, th(x, z) + 1.2, z, 4, u.def.color, 0.4); groundFx('shock', x, z, 7, u.def.color, 0.45, 1.3); Snd.play('boom', 0.5, 1.3, { x, z });
         for (const t of enemiesAt(u, { x, z }, 3.5)) { damage(u, t, 90 + 0.7 * u.atk, { big: true }); t.slow = G.time + 1.5; } }, 2000); } },
     { cd: 36, range: 9, lv: 4, aim: { t: 'tgt', range: 9, r: 2.8, noTower: true }, d: 'ฟันเคียว 3 ครั้ง เป้าเลือดน้อยแรงขึ้น ล้มได้คืนไม้ตาย', cast(u, dir, tgt, pt) { const t = tgt && !isDead(tgt) && tgt.kind !== 'tower' && dist(u, tgt) < 10 ? tgt : pt ? null : pickTarget(u, 9, true, 6, false, true);
-      if (!t) { if (u.player) banner('ไม่มีศัตรูตรงจุดที่เล็ง', '#ffd25a', 900); return false; } Snd.play('ult', 0.7, 1.15, u); u.ghost = G.time + 1.1;
+      if (!t) { if (human(u)) say(u, 'banner', 'ไม่มีศัตรูตรงจุดที่เล็ง', '#ffd25a', 900); return false; } Snd.play('ult', 0.7, 1.15, u); u.ghost = G.time + 1.1;
       const d0 = norm(t.x - u.x, t.z - u.z); pop('smoke', u.x, th(u.x, u.z) + 1.2, u.z, 2.4, u.def.color, 0.35, { op: 0.6 }); blinkTo(u, t.x + d0[0] * 1.5, t.z + d0[1] * 1.5); u.face = t.x >= u.x ? 1 : -1;
       ticks(3, 230, k => { if (u.dead || isDead(t)) return; u.actor.play('attack', true); const low = t.kind === 'hero' && t.hp / t.maxHp < 0.4, d = norm(t.x - u.x, t.z - u.z); damage(u, t, (85 + 0.7 * u.atk) * (low ? 1.7 : 1), { big: true, crit: low });
         arcFx(u.x, u.z, Math.atan2(-d[1], d[0]), 3.6, u.def.color, 2, 0.25); pop('slash', t.x, th(t.x, t.z) + 1.6, t.z, 3.4, u.def.color, 0.25); Snd.play('slice1', 0.6, 1.1 + k * 0.1, u); shake(0.12);
-        if (isDead(t) && t.kind === 'hero') { u.skCd[2] *= 0.3; if (u.player) banner('ล้มได้! ไม้ตายพร้อมเร็วขึ้น', '#ffb0d0', 1200); } }); } },
+        if (isDead(t) && t.kind === 'hero') { u.skCd[2] *= 0.3; if (human(u)) say(u, 'banner', 'ล้มได้! ไม้ตายพร้อมเร็วขึ้น', '#ffb0d0', 1200); } }); } },
   ],
   snake: [
     { cd: 5.5, range: 6.5, reach: 6.5, aim: { t: 'dir', len: 6.5, w: 1.6 }, d: 'ฟาดแส้พิษเป็นแนว พิษกัดต่อ 3 วิ', cast(u, dir) { u.actor.play('attack', true); u.atkLock = G.time + 0.3; Snd.play('slice1', 0.6, 1.3, u);
@@ -1198,7 +1200,7 @@ const HK = {
         lineHit(u, u.x, u.z, dir, 6.5, 1.6, t => { damage(u, t, 95 + 0.75 * u.atk, { big: true }); t.slow = G.time + 1.5; dot(u, t, 60 + 0.45 * u.atk, 3, u.def.color, 'smoke'); }); }, 100); } },
     null,
     { cd: 36, range: 8, lv: 4, aim: { t: 'tgt', range: 8, r: 2.8, noTower: true }, d: 'งูรัดเป้า ดึงเข้ามา มึน 1.5 วิ พิษแรง', cast(u, dir, tgt, pt) { const t = tgt && !isDead(tgt) && tgt.kind !== 'tower' && dist(u, tgt) < 9 ? tgt : pt ? null : pickTarget(u, 8, true, 6, false, true);
-      if (!t) { if (u.player) banner('ไม่มีศัตรูตรงจุดที่เล็ง', '#ffd25a', 900); return false; } u.actor.play('skill', true); Snd.play('ult', 0.7, 1.2, u);
+      if (!t) { if (human(u)) say(u, 'banner', 'ไม่มีศัตรูตรงจุดที่เล็ง', '#ffd25a', 900); return false; } u.actor.play('skill', true); Snd.play('ult', 0.7, 1.2, u);
       const L = dist(u, t); lineFx(u.x, u.z, norm(t.x - u.x, t.z - u.z), L, u.def.color, 1.6, 'smoke'); shove(t, u.x - t.x, u.z - t.z, Math.max(0, L - 1.8));
       if (t.kind === 'hero') t.stun = Math.max(t.stun || 0, G.time + 1.5); damage(u, t, 60 + 0.4 * u.atk, { big: true }); dot(u, t, 170 + 1.1 * u.atk, 3, u.def.color, 'smoke');
       ticks(3, 500, () => { if (!isDead(t)) ringFx(t.x, t.z, 1.6, u.def.color, 0.45, 1.2, 0.4); }); } },
@@ -1252,7 +1254,7 @@ const HK = {
         for (const t of enemiesNear(u, 4)) if (inCone(u, t, back, 1.3)) damage(u, t, (60 + 0.5 * u.atk) * (t.hp < t.maxHp * 0.5 ? 1.5 : 1), { big: true }); } }; } },
     { cd: 14, range: 0, aim: { t: 'self', r: 3 }, d: 'คำรามคลั่ง 4 วิ: วิ่งเร็วขึ้น ตีดูดเลือด 30% และนัดถัดไปแรงขึ้น', cast(u) { u.actor.play('buff', true); u.atkLock = G.time + 0.25; u.haste = G.time + 4; u.leech = G.time + 4; u.emp = G.time + 4; Snd.play('@tiger_roar', 0.7, 1, u);
       groundFx('circle', u.x, u.z, 5, C('saber'), 0.7, 1.4); pop('fire', u.x, th(u.x, u.z) + 1.6, u.z, 4, 0xffffff, 0.6, { rise: 1.6 }); for (const t of enemiesNear(u, 4)) t.slow = G.time + 1.2; } },
-    { cd: 40, range: 8, lv: 4, aim: { t: 'self', r: 8 }, d: 'กระโจนขย้ำศัตรูรอบตัว 5 ครั้งติด เลือกเป้าเลือดน้อยก่อน ระหว่างนั้นโดนดาเมจน้อยลง', cast(u) { if (!enemiesNear(u, 8).length) { if (u.player) banner('ไม่มีศัตรูในระยะ', '#ffd25a', 900); return false; } const col = C('saber'); Snd.play('@tiger_roar', 0.7, 1.15, u); u.guardT = Math.max(u.guardT || 0, G.time + 1.5); u.atkLock = G.time + 1.3;
+    { cd: 40, range: 8, lv: 4, aim: { t: 'self', r: 8 }, d: 'กระโจนขย้ำศัตรูรอบตัว 5 ครั้งติด เลือกเป้าเลือดน้อยก่อน ระหว่างนั้นโดนดาเมจน้อยลง', cast(u) { if (!enemiesNear(u, 8).length) { if (human(u)) say(u, 'banner', 'ไม่มีศัตรูในระยะ', '#ffd25a', 900); return false; } const col = C('saber'); Snd.play('@tiger_roar', 0.7, 1.15, u); u.guardT = Math.max(u.guardT || 0, G.time + 1.5); u.atkLock = G.time + 1.3;
       ticks(5, 240, k => { if (u.dead) return; const ts = enemiesNear(u, 8).sort((a, b) => (b.kind === 'hero') - (a.kind === 'hero') || a.hp / a.maxHp - b.hp / b.maxHp), t = ts[0]; if (!t) return; const d = norm(t.x - u.x, t.z - u.z); pop('fire', u.x, th(u.x, u.z) + 1.2, u.z, 2.6, col, 0.3);
         blinkTo(u, t.x - d[0] * 1.6, t.z - d[1] * 1.6); u.face = d[0] >= 0 ? 1 : -1; u.actor.play('attack', true); slashFx(t.x, t.z, d[0], d[1], 4.6, col, 0.2); pop('impact', t.x, th(t.x, t.z) + 1.4, t.z, 3, col, 0.25); Snd.play('@claw', 0.55, 1 + k * 0.08, u); damage(u, t, 58 + 0.45 * u.atk, { big: k === 4 }); if (k === 4) { stunH(t, 0.7); shake(0.25); } }); } },
   ],
@@ -1282,7 +1284,7 @@ const HK = {
       dirShot(u, dir, { tex: 'spear', tint: col, size: 0.95, speed: 36, range: 11, w: 1.2, pierce: true, dmg: 95 + 0.8 * u.atk, color: col, muz: true, onHitU: t => { t.slow = G.time + 1.5; dot(u, t, 50 + 0.4 * u.atk, 3, 0x9cff3a, 'smoke'); } }); } },
     { cd: 9, range: 6, aim: { t: 'dir', len: 6, w: 3 }, d: 'บินถอยหลังหนี พร้อมยิงเหล็กใน 3 ดอกแผ่ไปข้างหน้า', cast(u, dir) { const col = C('hornet'), L = 5.5, hit = new Set(); u.dash = { vx: -dir[0] * L / 0.24, vz: -dir[1] * L / 0.24, t: 0.24, roll: true }; u.face = dir[0] >= 0 ? 1 : -1; Snd.play('@roll', 0.55, 1.3, u); pop('dust', u.x, th(u.x, u.z) + 0.6, u.z, 2.4, 0xffffff, 0.5, { op: 0.6 });
       for (const k of [-1, 0, 1]) dirShot(u, rot(dir, k * 0.22), { tex: 'spear', tint: col, size: 0.8, speed: 30, range: 8, w: 1, dmg: 60 + 0.5 * u.atk, hit, color: col, onHitU: t => { t.slow = G.time + 1; } }); } },
-    { cd: 38, range: 14, lv: 4, aim: { t: 'self', r: 14 }, d: 'ปล่อยฝูงเหล็กใน 10 ดอก บินไล่ตามฮีโร่ศัตรูในระยะไกลเอง ดอกสุดท้ายทำให้มึน', cast(u) { const col = C('hornet'), list = () => enemiesNear(u, 14).filter(t => t.kind !== 'tower'); if (!list().length) { if (u.player) banner('ไม่มีศัตรูในระยะ', '#ffd25a', 900); return false; } u.actor.play('skill', true); Snd.play('ult', 0.7, 1.3, u); groundFx('circle', u.x, u.z, 6, col, 0.8, 1.4);
+    { cd: 38, range: 14, lv: 4, aim: { t: 'self', r: 14 }, d: 'ปล่อยฝูงเหล็กใน 10 ดอก บินไล่ตามฮีโร่ศัตรูในระยะไกลเอง ดอกสุดท้ายทำให้มึน', cast(u) { const col = C('hornet'), list = () => enemiesNear(u, 14).filter(t => t.kind !== 'tower'); if (!list().length) { if (human(u)) say(u, 'banner', 'ไม่มีศัตรูในระยะ', '#ffd25a', 900); return false; } u.actor.play('skill', true); Snd.play('ult', 0.7, 1.3, u); groundFx('circle', u.x, u.z, 6, col, 0.8, 1.4);
       ticks(10, 150, k => { if (u.dead) return; const ts = list(), t = ts.filter(x => x.kind === 'hero')[k % Math.max(1, ts.filter(x => x.kind === 'hero').length)] || ts[0]; if (!t) return; Snd.play('@energy_shot', 0.35, 1.5 + k * 0.03, u);
         shot(u, t, { tex: 'spear', tint: col, size: 0.75, speed: 24, color: col, arc: 1.4 + (k % 3) * 0.5, onHit: x => { if (isDead(x)) return; damage(u, x, 34 + 0.3 * u.atk, { big: k === 9 }); pop('impact', x.x, th(x.x, x.z) + 1.4, x.z, 1.8, col, 0.2); if (k === 9) stunH(x, 0.8); } }); }); } },
   ],
@@ -1301,7 +1303,7 @@ const HK = {
       dirShot(u, dir, { tex: 'ball', tint: col, size: 0.9, speed: 24, range: 8, w: 1.6, pierce: true, dmg: 80 + 0.6 * u.atk, color: col });
       for (const f of [0.3, 0.62, 0.94]) { const c = { x: o.x + dir[0] * 8 * f, z: o.z + dir[1] * 8 * f }; later(() => zone(u, c, 1.7, 3, col, () => { for (const t of enemiesAt(u, c, 1.7)) { damage(u, t, 15 + 0.1 * u.atk); t.slow = G.time + 0.6; } }, { pop: 'smoke', op: 0.3 }), 120 + f * 260); } } },
     { cd: 13, range: 7.5, aim: { t: 'tgt', range: 7.5, r: 2.4, noTower: true }, d: 'ผูกสายดูดพลังกับศัตรู 3 วิ: ดูดเลือดเป้ามาฟื้นตัวเองทุกครึ่งวิ ถ้าเป้าหนีไกลเกินสายจะขาด', cast(u, dir, tgt, pt) { const t = tgt && !isDead(tgt) && tgt.kind !== 'tower' && dist(u, tgt) < 8.5 ? tgt : pt ? null : pickTarget(u, 7.5, true, 6, false, true);
-      if (!t) { if (u.player) banner('ไม่มีศัตรูตรงจุดที่เล็ง', '#ffd25a', 900); return false; } const col = C('cobra'); u.actor.play('skill', true); Snd.play('@dark_pulse', 0.55, 1.2, u); let on = true;
+      if (!t) { if (human(u)) say(u, 'banner', 'ไม่มีศัตรูตรงจุดที่เล็ง', '#ffd25a', 900); return false; } const col = C('cobra'); u.actor.play('skill', true); Snd.play('@dark_pulse', 0.55, 1.2, u); let on = true;
       ticks(6, 500, () => { if (!on || u.dead || isDead(t) || dist(u, t) > 10) { on = false; return; } const L = dist(u, t), d = norm(t.x - u.x, t.z - u.z), v = 26 + 0.22 * u.atk; lineFx(u.x, u.z, d, L, col, 1.1, 'spark', Math.max(3, Math.ceil(L / 1.6))); damage(u, t, v); t.slow = G.time + 0.6; healU(u, v * 0.9); }); } },
     { cd: 38, range: 10, lv: 4, aim: { t: 'dir', len: 10, w: 1.8 }, d: 'พุ่งหางเป็นตะขอไปข้างหน้า ฮีโร่คนแรกที่โดนถูกดึงเข้ามาหาตัว มึน 1.5 วิ และติดพิษแรง', cast(u, dir) { u.actor.play('skill', true); Snd.play('@whip', 0.7, 0.9, u); const col = C('cobra'); let got = false;
       dirShot(u, dir, { tex: 'darkorb', tint: col, size: 1.2, speed: 30, range: 10, w: 1.5, pierce: true, dmg: 0, hit: { has: t => got || t.kind !== 'hero', add() { } }, color: col, onHitU: t => { if (got) return; got = true; const L = dist(u, t); lineFx(u.x, u.z, norm(t.x - u.x, t.z - u.z), L, col, 1.6, 'smoke'); shove(t, u.x - t.x, u.z - t.z, Math.max(0, L - 1.8)); stunH(t, 1.5); damage(u, t, 90 + 0.6 * u.atk, { big: true }); dot(u, t, 170 + 1.1 * u.atk, 3, col, 'smoke'); pop('impact', t.x, th(t.x, t.z) + 1.4, t.z, 3.4, col, 0.3); Snd.play('@poison', 0.6, 1, u); shake(0.25); } }); } },
@@ -1321,7 +1323,7 @@ const HK = {
       ticks(4, 130, k => { const c = { x: o.x + dir[0] * (2 + k * 2), z: o.z + dir[1] * (2 + k * 2) }; groundFx('shock', c.x, c.z, 4.6, col, 0.4, 1.3); pop('dust', c.x, th(c.x, c.z) + 0.8, c.z, 3, 0xffffff, 0.5, { op: 0.7 }); pop('impact', c.x, th(c.x, c.z) + 1.2, c.z, 2.6, col, 0.3, { rise: 3 }); Snd.play('@quake', 0.4, 1.2 + k * 0.1, c); if (k === 0) shake(0.2);
         for (const t of enemiesAt(u, c, 1.9)) if (!done.has(t)) { done.add(t); damage(u, t, 85 + 0.55 * u.atk + 0.03 * u.maxHp, { big: true }); stunH(t, 0.6); t.slow = G.time + 1.5; } }); } },
     { cd: 14, range: 0, aim: { t: 'self', r: 6.5 }, d: 'เปลือกไม้เหล็ก 4 วิ: ได้เกราะ โดนดาเมจน้อยลง ฟื้นเลือดต่อเนื่อง และยั่วศัตรูรอบตัวให้มาตีตัวเอง', cast(u) { const col = C('golem'); u.actor.play('buff', true); u.atkLock = G.time + 0.3; u.shield = 180 + 40 * u.lv; u.shieldT = G.time + 4; u.guardT = G.time + 4; Snd.play('@shield_up', 0.6, 0.8, u); groundFx('circle', u.x, u.z, 5.5, col, 0.8, 1.3);
-      for (const t of enemiesNear(u, 6.5)) { if (t.kind === 'hero' && !t.player) { t.taunt = { by: u, until: G.time + 1.6 }; t.target = u; t.mode = 'fight'; } else if (t.kind === 'minion') t.target = u; }
+      for (const t of enemiesNear(u, 6.5)) { if (t.kind === 'hero' && !human(t)) { t.taunt = { by: u, until: G.time + 1.6 }; t.target = u; t.mode = 'fight'; } else if (t.kind === 'minion') t.target = u; }
       ticks(8, 500, () => { if (!u.dead) healU(u, 0.012 * u.maxHp + 6); }); } },
     { cd: 44, range: 11, lv: 4, aim: { t: 'pt', range: 11, r: 4.6 }, d: 'กระโดดไกลลงจุดที่เล็ง แผ่นดินถล่ม ศัตรูรอบจุดลงมึน 1.2 วิ แล้วเถาวัลย์งอกค้างพื้น 3 วิ รัดให้ช้ามาก', cast(u, dir, tgt, pt) { const c = clampPt(u, aimPt(u, dir, tgt, pt, 11), 11), col = C('golem'); if (Math.hypot(c.x - u.x, c.z - u.z) < 0.5) return false; u.actor.play('skill', true); Snd.play('ult', 0.7, 0.8, u); u.guardT = Math.max(u.guardT || 0, G.time + 1.6);
       diskFx(c.x, c.z, 4.6, col, 0.6, 0.3); G.danger.push({ x: c.x, z: c.z, r: 5, until: G.time + 0.7, team: u.team });
@@ -1334,7 +1336,7 @@ const HK = {
       later(() => { if (u.dead) return; arcFx(u.x, u.z, Math.atan2(-dir[1], dir[0]), 4.6, col, 2.5, 0.26); slashFx(u.x, u.z, dir[0], dir[1], 5.4, col, 0.22);
         for (const t of enemiesNear(u, 4.6)) if (inCone(u, t, dir, 1.25)) { damage(u, t, 95 + 0.7 * u.atk, { big: true }); t.slow = G.time + 1.6; shove(t, u.x - t.x, u.z - t.z, Math.max(0, Math.min(1.8, dist(u, t) - 1.6))); } }, 130); } },
     { cd: 13, range: 4, aim: { t: 'cone', r: 4, a: 0.9 }, d: 'ตั้งโล่กระดูก 2 วิ โดนดาเมจน้อยลงและได้เกราะ แล้วกระแทกโล่ไปข้างหน้า ศัตรูกระเด็นถอยและมึน 1 วิ', cast(u, dir) { const col = C('boneknight'); u.actor.play('buff', true); u.shield = 160 + 36 * u.lv; u.shieldT = G.time + 3; u.guardT = G.time + 2.2; Snd.play('@shield_up', 0.6, 0.9, u); pop('shock', u.x, th(u.x, u.z) + 1.6, u.z, 4, col, 0.5);
-      later(() => { if (u.dead) return; const d = u.aimT > G.time - 2.4 && !u.player ? dir : [u.face * Math.abs(dir[0]) || dir[0], dir[1]]; u.actor.play('attack', true); arcFx(u.x, u.z, Math.atan2(-d[1], d[0]), 4, col, 1.8, 0.25); pop('impact', u.x + d[0] * 2, th(u.x, u.z) + 1.4, u.z + d[1] * 2, 3.6, col, 0.3); Snd.play('@metal_clang', 0.65, 0.9, u); shake(0.2);
+      later(() => { if (u.dead) return; const d = u.aimT > G.time - 2.4 && !human(u) ? dir : [u.face * Math.abs(dir[0]) || dir[0], dir[1]]; u.actor.play('attack', true); arcFx(u.x, u.z, Math.atan2(-d[1], d[0]), 4, col, 1.8, 0.25); pop('impact', u.x + d[0] * 2, th(u.x, u.z) + 1.4, u.z + d[1] * 2, 3.6, col, 0.3); Snd.play('@metal_clang', 0.65, 0.9, u); shake(0.2);
         for (const t of enemiesNear(u, 4)) if (inCone(u, t, d, 0.9)) { damage(u, t, 90 + 0.6 * u.atk + 0.03 * u.maxHp, { big: true }); stunH(t, 1); shove(t, t.x - u.x, t.z - u.z, 2.2); } }, 2000); } },
     { cd: 42, range: 9, lv: 4, aim: { t: 'dir', len: 9, w: 2.6 }, d: 'บุกทะลวงเป็นแนวยาว แล้วหนามกระดูกผุดจากพื้นเป็นวงรอบจุดจบ ขังศัตรูในวงให้มึน 1.3 วิ', cast(u, dir) { const col = C('boneknight'), L = 9, T = 0.42; u.actor.play('skill', true); Snd.play('ult', 0.7, 0.75, u); Snd.play('@charge_run', 0.5, 0.9, u); u.guardT = Math.max(u.guardT || 0, G.time + 1.5);
       u.dash = { vx: dir[0] * L / T, vz: dir[1] * L / T, t: T, hit: new Set(), dmg: 100 + 0.7 * u.atk, end: () => { const p = { x: u.x, z: u.z }; groundFx('shock', p.x, p.z, 11, col, 0.5, 1.4); shake(0.35); Snd.play('boom', 0.7, 0.8, u);
@@ -1345,7 +1347,8 @@ const HK = {
   Object.assign(SK_UPK, { shark: 'emp', saber: 'emp', mushroom: 'heal', cobra: 'heal', glacier: 'shield', golem: 'shield', boneknight: 'shield' }); for (const k of ['embermaw', 'coral', 'hornet']) delete SK_UPK[k];
 }
 function blinkTo(u, x, z) { const ox = u.x, oz = u.z; for (let f = 1; f >= 0; f -= 0.1) { const nx = ox + (x - ox) * f, nz = oz + (z - oz) * f; if (walkable(nx, nz)) { u.x = nx; u.z = nz; break; } } u.dash = null; if (u.recall) cancelRecall(u); }
-function hidden(t, from) {   // ล่องหน: มองไม่เห็นถ้าไม่เข้ามาใกล้ · พุ่มหญ้า: ศัตรูมองไม่เห็นถ้าทีมเขาไม่มีใครอยู่พุ่มเดียวกัน/ใกล้ (ป้อมมองเห็นเสมอ)
+function hidden(t, from) {
+  if (NET.client) return from === G.hero && !!t.netHid;   // เครื่องเพื่อน: หัวหน้าห้องบอกว่าใครมองไม่เห็น   // ล่องหน: มองไม่เห็นถ้าไม่เข้ามาใกล้ · พุ่มหญ้า: ศัตรูมองไม่เห็นถ้าทีมเขาไม่มีใครอยู่พุ่มเดียวกัน/ใกล้ (ป้อมมองเห็นเสมอ)
   const scan = () => G.heroes.some(h => h.team === from.team && !h.dead && h.st?.scan && dist(h, t) < 6.5);   // แว่นสแกน: เห็นในระยะ 6.5
   if (t.stealth > G.time && (!from || (dist(t, from) > 2.3 && !scan()))) return true;
   return !!from && from.kind !== 'tower' && from.kind !== 'core' && t.kind === 'hero' && t.bush >= 0 && G.time > (t.revealT || 0) && !G.heroes.some(h => h.team === from.team && !h.dead && (h.bush === t.bush || dist(h, t) < (h.st?.scan ? 6.5 : 2.3))); }   // ล่องหน: มองไม่เห็นถ้าไม่เข้ามาใกล้
@@ -1354,10 +1357,11 @@ function enemiesAt(u, c, r) { return G.units.filter(t => t.alive && t.team !== u
 function lead(u, t, time) { const k = (u.prof?.aim ?? 1); return { x: t.x + (t.vx || 0) * time * k, z: t.z + (t.vz || 0) * time * k }; }   // เล็งดักทางตามความเร็วเป้า
 function skillReady(u, i) { const s = SK(u, i); return !u.dead && u.lv >= (s.lv || (i === 1 ? 2 : 1)) && u.skCd[i] <= 0 && u.stun < G.time; }
 function castSkill(u, i, dir, tgt, pt) {
+  if (NET.client) return NET.cCast(u, i, dir, tgt, pt);
   if (!skillReady(u, i)) return false; const s = SK(u, i);
   if (!dir && u.kit === 'marksman' && i === 1) { const t = pickTarget(u, 9, true); dir = t ? norm(u.x - t.x, u.z - t.z) : [u.face, 0]; }
-  if (!dir) { const t = tgt || pickTarget(u, Math.max(s.range, 6) * 1.2, true); const aim = t ? (u.kit === 'marksman' && i === 0 && !u.player ? lead(u, t, dist(u, t) / 34) : t) : null; dir = aim ? norm(aim.x - u.x, aim.z - u.z) : [u.face, 0]; tgt = tgt || t; }
-  if (!u.player && s.reach && tgt && dist(u, tgt) > s.reach + (tgt.r || 0)) return false;   // บอทไม่ปล่อยสกิลระยะสั้นใส่เป้าไกล
+  if (!dir) { const t = tgt || pickTarget(u, Math.max(s.range, 6) * 1.2, true); const aim = t ? (u.kit === 'marksman' && i === 0 && !human(u) ? lead(u, t, dist(u, t) / 34) : t) : null; dir = aim ? norm(aim.x - u.x, aim.z - u.z) : [u.face, 0]; tgt = tgt || t; }
+  if (!human(u) && s.reach && tgt && dist(u, tgt) > s.reach + (tgt.r || 0)) return false;   // บอทไม่ปล่อยสกิลระยะสั้นใส่เป้าไกล
   if (dir[0]) u.face = dir[0] > 0 ? 1 : -1; u.aimX = dir[0]; u.aimZ = dir[1]; u.aimT = G.time; if (!(u.kit === 'assassin' && i === 1)) u.stealth = 0; u.revealT = G.time + 1.2;
   u.lastSk = i; const rk = (u.skR?.[i] || 1) - 1, snap = rk > 0 ? G.heroes.filter(a => a.team === u.team && !a.dead).map(a => [a, a.shield > 0 && a.shieldT > G.time ? a.shield : 0, a.hp]) : null, emp0 = u.emp;
   if (s.cast(u, dir, tgt, pt) === false) return false; castAura(u, i);
@@ -1368,6 +1372,7 @@ function castSkill(u, i, dir, tgt, pt) {
   u.skCd[i] = s.cd * (1 - Math.min(0.45, u.st?.cdr || 0)) * skCdMul(u, i) * (u.ice > G.time ? 0.75 : 1); if (u.recall) cancelRecall(u); return true;
 }
 function flash(u, dir) {
+  if (NET.client) return NET.cFlash(u, dir);
   if (u.dead || (u.flashCd || 0) > G.time || u.stun > G.time) return false; dir = dir || [u.face, 0];
   pop('spark', u.x, terrainH(u.x, u.z) + 1.6, u.z, 3, 0x9fe8ff, 0.3); burst(u.x, 1.4, u.z, 0x9fe8ff, 12, 6, 0.6);
   const ox = u.x, oz = u.z; for (let s = 6.5; s >= 1; s -= 0.5) { const nx = ox + dir[0] * s, nz = oz + dir[1] * s; if (walkable(nx, nz)) { u.x = nx; u.z = nz; break; } }
@@ -1503,20 +1508,21 @@ function heroUpdate(u, dt) {
     if (d.hit) for (const t of enemiesNear(u, 1.6)) if (!d.hit.has(t)) { d.hit.add(t); damage(u, t, d.dmg, { big: true }); if (d.stun && t.kind === 'hero') t.stun = Math.max(t.stun || 0, G.time + d.stun); pop('impact', t.x, terrainH(t.x, t.z) + 1.5, t.z, 2.2, u.def.color, 0.22); }
     if (Math.random() < 0.7) { const g = fxSprite(u.def.color, 1.5, { op: 0.5 }); g.position.set(u.x, terrainH(u.x, u.z) + 1.5, u.z); addFx({ m: g, life: 0.25, grow: 0.4, op: 0.5 }); }
     if (d.t <= 0) { u.dash = null; if (d.end) d.end(); } u.actor.play(d.roll ? 'run' : 'skill'); return; }
-  if (u.player) playerControl(u, dt); else heroAI(u, dt);
+  if (u.net && !u.inp && u.pending > 0) { u.pending--; botRank(u); }   // เพื่อนหลุด: บอทเล่นแทนและอัปสกิลให้
+  if (u.player || (u.net && u.inp)) playerControl(u, dt); else heroAI(u, dt);
   if (u.recall) { u.recall -= dt; if (u.player) $('#recI').style.width = (100 * (1 - u.recall / 4)) + '%'; if (Math.random() < 0.4) { const m = fxSprite(0x7ad8ff, 0.6); m.position.set(u.x + rnd(-0.8, 0.8), terrainH(u.x, u.z) + 0.2, u.z + rnd(-0.5, 0.5)); addFx({ m, life: 0.6, vx: 0, vy: 4, vz: 0, g: 0, s0: 0.6 }); }
     if (u.recall <= 0) { u.recall = 0; { const sp = spawnPt(u.team, u.slot, 2); u.x = sp.x; u.z = sp.z; } groundFx('circle', u.x, u.z, 4, 0x7ad8ff, 0.6, 1.4); Snd.play('@blink', 0.5, 1, u); if (u.player) $('#recall').classList.add('hidden'); } }
   // ฝุ่นตอนวิ่ง
   if (u.actor.cur === 'run' && (u.dustT = (u.dustT || 0) - dt) <= 0) { u.dustT = 0.24; pop('dust', u.x - u.face * 0.5, terrainH(u.x, u.z) + 0.35, u.z + 0.2, 1.3, 0xffffff, 0.45, { op: 0.4, grow: 1.6, rot: 0 }); }
 }
 function respawn(u) { const f = fountain(u.team); u.dead = 0; u.hp = u.maxHp; { const sp = spawnPt(u.team, u.slot, 2); u.x = sp.x; u.z = sp.z; } u.actor.play('idle', true); groundFx('circle', u.x, u.z, 4.5, 0x9fffb0, 0.7, 1.3); u.mode = null; u.view = 'side'; u.stealth = 0; u.taunt = null; if (u.player) { $('#dead').classList.add('hidden'); closeModalIf('revive'); Snd.play('@respawn', 0.55); Vo.say('a_respawn', 1); } }
-function startRecall(u) { if (u.dead || u.recall || dist(u, fountain(u.team)) < 7) return; u.recall = 4; if (u.player) $('#recall').classList.remove('hidden'); Snd.play('@recall', 0.45, 1, u); }
+function startRecall(u) { if (u.dead || u.recall || dist(u, fountain(u.team)) < 7) return; if (NET.client) return NET.send({ t: 'rc' }); u.recall = 4; if (u.player) $('#recall').classList.remove('hidden'); Snd.play('@recall', 0.45, 1, u); }
 function cancelRecall(u) { if (!u.recall) return; u.recall = 0; if (u.player) $('#recall').classList.add('hidden'); }
 
 // ───── รอบ 20: เลือกเป้าของผู้เล่น (ล็อกเป้า › โหมดปุ่มลูกน้อง/ป้อม › ปกติ) + วงเป้า/วงระยะ + คิวสกิล ─────
 function playerPick(u, r) {
-  const lk = G.lock; if (lk && lk.alive && !isDead(lk) && !guarded(lk) && !hidden(lk, u) && dist(u, lk) - lk.r <= r) return lk;
-  const m = input.atkMode; if (!m) return pickTarget(u, r, true, 1.5);
+  const lk = u.net ? u.inp?.lock : G.lock; if (lk && lk.alive && !isDead(lk) && !guarded(lk) && !hidden(lk, u) && dist(u, lk) - lk.r <= r) return lk;
+  const m = (u.net ? u.inp : input)?.atkMode; if (!m) return pickTarget(u, r, true, 1.5);
   let best = null, bd = 1e9; for (const t of G.units) { if (!t.alive || t.team === u.team || guarded(t)) continue; if (!(m === 'minion' ? (t.kind === 'minion' || t.kind === 'neutral') : (t.kind === 'tower' || t.kind === 'core'))) continue; const d = dist(u, t) - t.r; if (d <= r && d < bd) { bd = d; best = t; } }
   return best;
 }
@@ -1530,26 +1536,27 @@ function tickLock(dt) {
   lockRing.visible = !!t; if (t) { const r = (t.r || 0.8) + 0.75; lockRing.position.set(t.x, terrainH(t.x, t.z) + 0.16, t.z); lockRing.scale.setScalar(r * (1 + 0.07 * Math.sin(G.time * 8))); lockRing.rotation.z = G.time * 1.5; lockRing.material.opacity = G.lock ? 0.9 : 0.55; lockRing.material.color.set(G.lock ? 0xff2a3a : 0xffd25a); }
   atkRing.material.opacity += ((held && !h.dead ? 0.45 : 0) - atkRing.material.opacity) * Math.min(1, dt * 10); atkRing.visible = atkRing.material.opacity > 0.02; atkRing.position.set(h.x, terrainH(h.x, h.z) + 0.14, h.z); atkRing.scale.setScalar(h.range + 0.5);
 }
-function queueSk(h, i, a) { if (typeof i === 'number' && ((h.skCd[i] > 0 && h.skCd[i] < 0.5) || (h.stun > G.time && h.stun - G.time < 0.7))) input.skQ = { a, until: G.time + 0.8 }; }   // กดก่อนพร้อมนิดเดียว › ออกให้ทันทีที่พร้อม
+function queueSk(h, i, a) { if (typeof i === 'number' && ((h.skCd[i] > 0 && h.skCd[i] < 0.5) || (h.stun > G.time && h.stun - G.time < 0.7))) (h.net ? h.inp || {} : input).skQ = { a, until: G.time + 0.8 }; }   // กดก่อนพร้อมนิดเดียว › ออกให้ทันทีที่พร้อม
 function playerControl(u, dt) {
-  if (input.skQ) { const q = input.skQ; if (G.time > q.until) input.skQ = null; else if (castSkill(u, ...q.a)) input.skQ = null; }
-  let mx = input.mx, mz = input.mz; const k = input.keys;
+  const inp = u.net ? u.inp : input;
+  if (inp.skQ) { const q = inp.skQ; if (G.time > q.until) inp.skQ = null; else if (castSkill(u, ...q.a)) inp.skQ = null; }
+  let mx = inp.mx, mz = inp.mz; const k = inp.keys;
   if (k.has('a') || k.has('arrowleft')) mx -= 1; if (k.has('d') || k.has('arrowright')) mx += 1; if (k.has('w') || k.has('arrowup')) mz -= 1; if (k.has('s') || k.has('arrowdown')) mz += 1;
   const mL = Math.hypot(mx, mz), moving = mL > 0.15;
   if (moving && u.recall) cancelRecall(u);
   u.aim = moving ? [mx / mL, mz / mL] : null;
   const locked = u.atkLock > G.time, spd = u.speed * (u.haste > G.time ? 1.3 : 1) * (u.spin > G.time ? 1.3 : 1);
-  const held = !!(input.atk || k.has('j') || k.has(' '));
-  const atkHeld = held || (input.atkT || 0) > G.time, auto = atkHeld;   // แตะครั้งเดียวจำคำสั่งไว้ 0.8 วิ · ไม่ตีต่อเอง ผู้เล่นต้องกดเอง
+  const held = !!(inp.atk || k.has('j') || k.has(' '));
+  const atkHeld = held || (inp.atkT || 0) > G.time, auto = atkHeld;   // แตะครั้งเดียวจำคำสั่งไว้ 0.8 วิ · ไม่ตีต่อเอง ผู้เล่นต้องกดเอง
   if (atkHeld && !moving) {
     const t = playerPick(u, u.range + 5);
-    if (t) { const d = dist(u, t) - t.r; if (d > u.range) { if (!locked) { moveUnit(u, t.x - u.x, t.z - u.z, spd, dt); u.actor.play('run'); } } else if (u.cd <= 0) { basicAttack(u, t); if (!held) input.atkT = 0; } else if (!locked) u.actor.play('idle'); u.face = t.x >= u.x ? 1 : -1; return; }
+    if (t) { const d = dist(u, t) - t.r; if (d > u.range) { if (!locked) { moveUnit(u, t.x - u.x, t.z - u.z, spd, dt); u.actor.play('run'); } } else if (u.cd <= 0) { basicAttack(u, t); if (!held) inp.atkT = 0; } else if (!locked) u.actor.play('idle'); u.face = t.x >= u.x ? 1 : -1; return; }
   }
   else if (auto && !moving && u.cd <= 0) { const t = playerPick(u, u.range + 0.4); if (t) { basicAttack(u, t); return; } }
   if (moving) {   // วิ่งยิง เดินฟัน: กดโจมตีค้าง + เดิน › ตีเป้าในระยะได้เลยไม่ต้องหยุด · ท่าโจมตี/สกิลไม่ล็อกการเดิน
     if (auto && u.cd <= 0) { const melee = u.range < 4, reach = u.range + (melee ? 1.5 : 0.6), t = playerPick(u, reach);
       if (t) { const d = dist(u, t) - t.r; if (melee && d > u.range - 0.2) { const st = Math.min(1.2, d - u.range + 0.5); moveUnit(u, t.x - u.x, t.z - u.z, st / dt, dt); }   // ประชิด: พุ่งก้าวเข้าหาเป้าตอนฟัน ไล่กวดติด
-        basicAttack(u, t); input.atkT = 0; u.hitch = G.time + 0.08; } }   // เดินโจมตี: ชะงักนิดเดียว
+        basicAttack(u, t); inp.atkT = 0; u.hitch = G.time + 0.08; } }   // เดินโจมตี: ชะงักนิดเดียว
     const inAct = u.atkLock > G.time, fc = u.face; if (!(u.hitch > G.time)) moveUnit(u, mx, mz, spd, dt);
     if (inAct) u.face = fc; else u.actor.play('run');
   }
@@ -1560,7 +1567,7 @@ function playerControl(u, dt) {
 // ประเมินสนามทุก ~0.2-0.5 วิ: หลบวงอันตราย › ถอย/กลับฐาน › สู้เมื่อได้เปรียบ (นับพลังทั้งสองฝ่าย) › ช่วยเพื่อน › ป้องกันป้อม › ป่า/บอส/ศาล › ฟาร์มเลนแบบเก็บลาสต์ฮิต
 const power = h => (h.hp + (h.shield > 0 && h.shieldT > G.time ? h.shield : 0)) * (h.atk * h.aspd + 40) * (1 + (h.lv - 1) * 0.05) * (h.dmgMul || 1);
 function heroAI(u, dt) {
-  const D = u.prof, me = u; u.think = (u.think || 0) - dt;
+  const D = u.prof || ALLY, me = u; u.think = (u.think || 0) - dt;
   // หลบวงอันตราย (มังกรทุบ / ไม้ตายศัตรู) ทันที ไม่ต้องรอรอบคิด
   const dz = G.danger.find(z => z.until > G.time && z.team !== u.team && Math.hypot(u.x - z.x, u.z - z.z) < z.r && Math.random() < 0.35 + D.skill * 0.6);
   if (dz) { const d = norm(u.x - dz.x || 0.1, u.z - dz.z); moveUnit(u, d[0], d[1], u.speed, dt); u.actor.play('run'); return; }
@@ -1595,7 +1602,7 @@ function aiDecide(u, D) {
   u.goal = null; u.target = null;
   // ซื้อของที่ฐาน
   if (D.shop && dist(u, fountain(u.team)) < 10) aiShop(u);
-  { const pg = G.ping, H = G.hero; if (pg && pg.until > G.time && H && !H.dead && u.team === H.team && !u.player && hpR > 0.25) {   // ปุ่มสื่อสารของผู้เล่น
+  { const pg = G.ping, H = (pg && pg.by) || G.hero; if (pg && pg.until > G.time && H && !H.dead && u.team === H.team && !human(u) && hpR > 0.25) {   // ปุ่มสื่อสารของผู้เล่น
     if (pg.type === 'retreat') { u.mode = 'retreat'; return retreat(u, enemiesClose); }
     const foe = (pg.type === 'attack' && G.lock && G.lock.kind === 'hero' && !isDead(G.lock) ? G.lock : null) || foes.filter(e => dist(e, H) < (pg.type === 'attack' ? 26 : 11)).sort((a, b) => dist(a, H) - dist(b, H))[0];
     if (foe) { u.mode = 'fight'; u.target = foe; useSkillsAI(u, D, foe, enemiesClose); return; }
@@ -1688,38 +1695,39 @@ function shrineUpdate(dt) {
   const on = S.ready <= 0; S.glow.material.opacity = on ? 0.5 + 0.3 * Math.sin(G.time * 4) : 0.12; S.ring.material.color.set(on ? 0xffd25a : 0x667788);
   if (!on) { S.prog = 0; setFill(S, 0); return; }
   const inside = G.heroes.filter(h => !h.dead && Math.hypot(h.x - S.x, h.z - S.z) < 2.6);
-  if (inside.length && inside.every(h => h.team === inside[0].team)) { const h = inside.find(x => x.player) || inside[0]; if (S.who !== h) { S.who = h; S.prog = 0; } S.prog += dt / (h.player ? 1.2 : 2.6); }
+  if (inside.length && inside.every(h => h.team === inside[0].team)) { const h = inside.find(x => human(x)) || inside[0]; if (S.who !== h) { S.who = h; S.prog = 0; } S.prog += dt / (human(h) ? 1.2 : 2.6); }
   else { S.prog = Math.max(0, S.prog - dt); if (!inside.length) S.who = null; }
   setFill(S, S.prog); S.fill.material.color.set(S.who && S.who.team === RED ? 0xff5a5a : 0xffd25a);
   if (S.prog >= 1) {
     const h = S.who; S.prog = 0; S.who = null;
-    if (h.player && NOQ()) { giveBuff(h); S.ready = 60; }
+    if (human(h) && NOQ()) { giveBuff(h); S.ready = 60; }
+    else if (human(h) && NET.on) { S.ready = 9999; NET.quiz(h, 'shrine'); }
     else if (h.player) { S.ready = 9999; askQuestion('shrine', ok => { if (ok) { giveBuff(h); S.ready = 60; } else S.ready = 25; }); }
-    else { giveBuff(h); S.ready = 60; banner(h.team === RED ? 'ศัตรูยึดศาลความรู้ได้!' : 'เพื่อนยึดศาลความรู้ได้!', h.team === RED ? '#ff8a8a' : '#9fffb0'); }
+    else { giveBuff(h); S.ready = 60; sayAll('banner', h.team === RED ? 'ศัตรูยึดศาลความรู้ได้!' : 'เพื่อนยึดศาลความรู้ได้!', h.team === RED ? '#ff8a8a' : '#9fffb0'); }
   }
 }
 function setFill(S, p) { const k = Math.round(Math.min(1, p) * 40); if (S.fk === k) return; S.fk = k; S.fill.geometry.dispose(); S.fill.geometry = new THREE.CircleGeometry(2.4, 40, Math.PI / 2, Math.max(0.0001, Math.PI * 2 * k / 40)); }
-function giveBuff(h) { h.buff = G.time + 60; h.shield = h.maxHp * 0.15; h.shieldT = G.time + 60; groundFx('circle', h.x, h.z, 6, 0xffd25a, 0.9, 1.3); pop('spark', h.x, terrainH(h.x, h.z) + 3, h.z, 3.5, 0xffd25a, 0.7, { rise: 1.4 }); Snd.play('fanfare', 0.4, 1, h); Snd.play('@buff', 0.55, 1, h); if (h.player) { banner('ได้พลังความรู้! ตีแรงขึ้น 25% + โล่', '#ffd25a', 1800); Vo.say('a_buff', 2); } }
+function giveBuff(h) { h.buff = G.time + 60; h.shield = h.maxHp * 0.15; h.shieldT = G.time + 60; groundFx('circle', h.x, h.z, 6, 0xffd25a, 0.9, 1.3); pop('spark', h.x, terrainH(h.x, h.z) + 3, h.z, 3.5, 0xffd25a, 0.7, { rise: 1.4 }); Snd.play('fanfare', 0.4, 1, h); Snd.play('@buff', 0.55, 1, h); if (human(h)) { say(h, 'banner', 'ได้พลังความรู้! ตีแรงขึ้น 25% + โล่', '#ffd25a', 1800); say(h, 'vo', 'a_buff', 2); } }
 
 // ───────────────────────── คลื่นลูกน้อง / จบเกม ─────────────────────────
 function waves(dt) {
   G.nextWave -= dt; if (G.nextWave > 0) return;
   G.wave++; G.nextWave = M.wave;
   for (const team of [BLUE, RED]) { for (const l of LANES) { const list = M.mobs.slice(); if (G.wave % 3 === 0) list.push('siege'); list.forEach((t, i) => { const m = spawnMinion(team, t, i, l); if (G.dragon[team]) { m.mesh.material.color.set(0xffe9a0); m.gold = Math.round(m.gold * 1.3); } }); } if (G.dragon[team]) G.dragon[team]--; }
-  if (G.wave === 1) { banner('ลูกน้องออกเดินทางแล้ว!', '#bfe6ff'); Vo.say('a_minion', 2); }
+  if (G.wave === 1) { sayAll('banner', 'ลูกน้องออกเดินทางแล้ว!', '#bfe6ff'); sayAll('vo', 'a_minion', 2); }
 }
 function endGame(win) {
-  if (G.over) return; G.over = true; G.paused = true; Snd.bgm(null); Snd.play(win ? 'win' : 'lose', 0.8); Vo.say(win ? 'a_win' : 'a_lose', 9);
+  if (G.over) return; G.over = true; G.paused = true; if (NET.host) NET.hostEnd(win); Snd.bgm(null); Snd.play(win ? 'win' : 'lose', 0.8); Vo.say(win ? 'a_win' : 'a_lose', 9);
   const mins = Math.floor(G.time / 60), secs = Math.floor(G.time % 60), acc = G.qAsked ? Math.round(100 * G.qRight / G.qAsked) : 0, h = G.hero;
   const stars = win ? 1 + ((NOQ() ? h.kills >= 3 : acc >= 60) ? 1 : 0) + (h.deaths <= 2 ? 1 : 0) : 0;
-  const best = save.get('best', {}); const key = G.cfg.mode + '_' + G.cfg.hero + '_' + G.cfg.diffKey + (NOQ() ? '_noq' : ''); if (win && (!best[key] || best[key] < stars)) { best[key] = stars; save.set('best', best); }
-  const rows = M.team > 1 ? `<table class="sb"><tr><th>ทีมฟ้า</th><th>ล้ม/ถูกล้ม/ช่วย</th><th>ทีมแดง</th><th>ล้ม/ถูกล้ม/ช่วย</th></tr>${Array.from({ length: M.team }, (_, i) => i).map(i => { const a = G.heroes.filter(x => x.team === BLUE)[i], b = G.heroes.filter(x => x.team === RED)[i]; return `<tr><td>${a ? a.def.name + (a.player ? ' (คุณ)' : '') : ''}</td><td>${a ? a.kills + '/' + a.deaths + '/' + a.assists : ''}</td><td>${b ? b.def.name : ''}</td><td>${b ? b.kills + '/' + b.deaths + '/' + b.assists : ''}</td></tr>`; }).join('')}</table>` : '';
+  const best = save.get('best', {}); const key = G.cfg.mode + '_' + G.cfg.hero + '_' + G.cfg.diffKey + (NOQ() ? '_noq' : ''); if (!NET.on && win && (!best[key] || best[key] < stars)) { best[key] = stars; save.set('best', best); }
+  const rows = M.team > 1 ? `<table class="sb"><tr><th>ทีมฟ้า</th><th>ล้ม/ถูกล้ม/ช่วย</th><th>ทีมแดง</th><th>ล้ม/ถูกล้ม/ช่วย</th></tr>${Array.from({ length: M.team }, (_, i) => i).map(i => { const a = G.heroes.filter(x => x.team === BLUE)[i], b = G.heroes.filter(x => x.team === RED)[i]; return `<tr><td>${a ? (a.nick || a.def.name) + (a.player ? ' (คุณ)' : '') : ''}</td><td>${a ? a.kills + '/' + a.deaths + '/' + a.assists : ''}</td><td>${b ? b.def.name : ''}</td><td>${b ? b.kills + '/' + b.deaths + '/' + b.assists : ''}</td></tr>`; }).join('')}</table>` : '';
   showModal(`<h2>${win ? '🏆 ชนะ! ทำลายฐานศัตรูได้' : '💥 แพ้… ฐานของเราถูกทำลาย'}</h2>
     <div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>${rows}
     <div class="exp">เวลา ${mins}:${String(secs).padStart(2, '0')} นาที · ล้มศัตรู ${h.kills} · ถูกล้ม ${h.deaths} · ช่วยเพื่อน ${h.assists} · เลเวล ${h.lv}<br>
     ${NOQ() ? 'โหมดไม่มีคำถาม' : `ตอบคำถามถูก ${G.qRight} จาก ${G.qAsked} ข้อ (${acc}%)`}<br><small>ดาว: ชนะ 1 · ${NOQ() ? 'ล้มศัตรู 3 ครั้งขึ้นไป' : 'ตอบถูก 60% ขึ้นไป'} 1 · ถูกล้มไม่เกิน 2 ครั้ง 1</small></div>
-    <div class="row endrow"><button class="btn gold" id="mAgain">เล่นอีกครั้ง</button><button class="btn" id="mHome">หน้าแรก</button></div>`, 'end');
-  $('#mAgain').onclick = playAgain; $('#mHome').onclick = goHome;
+    <div class="row endrow">${NET.on ? NET.endRow() : '<button class="btn gold" id="mAgain">เล่นอีกครั้ง</button><button class="btn" id="mHome">หน้าแรก</button>'}</div>`, 'end');
+  if (NET.on) NET.endBind(); else { $('#mAgain').onclick = playAgain; $('#mHome').onclick = goHome; }
 }
 
 // ───────────────────────── คำถาม ─────────────────────────
@@ -1748,8 +1756,8 @@ function perkPick(done) {
   document.querySelectorAll('#mCard .perk').forEach(b => b.onclick = () => { if (modalKind !== 'perk') return; modalKind = 'perk-done'; document.querySelectorAll('#mCard .perk').forEach(x => x.onclick = null); const p = opts[+b.dataset.i]; p.ap(G.hero); recalc(G.hero); Snd.play('unlock', 0.6); banner(p.ic + ' ' + p.name + ' · ' + p.d, '#ffe080', 1500); done(); });
 }
 let modalKind = null;
-function showModal(html, kind) { $('#bLv').classList.add('hidden'); modalKind = kind; $('#mCard').className = 'card k-' + kind; $('#mCard').innerHTML = html; $('#modal').classList.remove('hidden'); G.paused = true; }
-function hideModal() { $('#modal').classList.add('hidden'); modalKind = null; if (!G.over) { G.paused = false; last = performance.now(); } }
+function showModal(html, kind) { $('#bLv').classList.add('hidden'); modalKind = kind; $('#mCard').className = 'card k-' + kind; $('#mCard').innerHTML = html; $('#modal').classList.remove('hidden'); if (!NET.on) G.paused = true; }
+function hideModal() { $('#modal').classList.add('hidden'); modalKind = null; if (!G.over && !NET.on) { G.paused = false; last = performance.now(); } }
 function closeModalIf(kind) { if (modalKind === kind) hideModal(); }
 
 // ───────────────────────── ร้านค้า ─────────────────────────
@@ -1773,9 +1781,10 @@ function openShop() {
   const grid = $('#mCard .shopgrid'); if (grid) grid.scrollTop = keep;
   document.querySelectorAll('#mCard .cats .chip').forEach(c => c.onclick = () => { shopCat = c.dataset.c; Snd.play('tap', 0.4); openShop(); $('#mCard .shopgrid').scrollTop = 0; });
   document.querySelectorAll('#mCard .slot.own').forEach(b => b.onclick = () => { shopSel = shopSel === b.dataset.own ? null : b.dataset.own; Snd.play('tap', 0.4); openShop(); });
-  if ($('#mSell')) $('#mSell').onclick = () => { G.gold += sellItem(h, sel); shopSel = null; Snd.play('@coin', 0.5); openShop(); };
+  if ($('#mSell')) $('#mSell').onclick = () => { if (NET.client) { NET.send({ t: 'sell', id: sel.id }); shopSel = null; Snd.play('@coin', 0.5); return; } G.gold += sellItem(h, sel); shopSel = null; Snd.play('@coin', 0.5); openShop(); };
   document.querySelectorAll('#mCard .shi').forEach(b => b.onclick = () => { const it = ITEM_BY[b.dataset.id], bl = itemBlock(h, it);
     if (bl || G.gold < it.cost) { Snd.play('wrong', 0.5); b.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], 200); if (bl === 'ช่องเต็ม') banner('ช่องเต็ม 6 ชิ้น แตะไอเทมที่ใส่อยู่เพื่อขายก่อน', '#ffd25a', 1500); return; }
+    if (NET.client) { NET.send({ t: 'buy', id: it.id }); Snd.play('@buy', 0.6); return; }
     G.gold -= it.cost; buyItem(h, it); Snd.play('@buy', 0.6); openShop(); });
   $('#mClose').onclick = hideModal;
 }
@@ -1788,14 +1797,15 @@ function syncItemBar() {   // แถบไอเทมที่ใส่อย�
 // ───────────────────────── ประกาศ / คัตอิน / เสียงพากย์ / เหรียญบิน / คำแนะนำ ─────────────────────────
 let annT = 0;
 function announce(main, sub, color = '#ffe080') { const a = $('#announce'); a.innerHTML = `<b style="color:${color}">${main}</b>${sub ? '<small>' + sub + '</small>' : ''}`; a.classList.remove('show'); void a.offsetWidth; a.classList.add('show'); clearTimeout(annT); annT = setTimeout(() => a.classList.remove('show'), 2200); }
-function cutIn(u, name) {
-  if (!u.player && dist(u, G.hero) > 26) return;   // ไม้ตายที่อยู่ไกลไม่ต้องตัดฉาก
+function cutIn(u, name, fromNet) {
+  if (NET.host && !fromNet) NET.bcast({ t: 'ci', u: u.id, n: name });
+  if (u !== G.hero && dist(u, G.hero) > 26) return;   // ไม้ตายที่อยู่ไกลไม่ต้องตัดฉาก
   const c = $('#cutin'), por = u.def.por || u.def.id, right = u.team === RED;
-  c.className = right ? 'r' : ''; c.innerHTML = `<div class="band" style="--c:${u.def.css}"><img src="${SAGA}portraits/${por}.webp" alt=""><div><small>${u.player ? 'ไม้ตาย!' : right ? 'ศัตรูใช้ไม้ตาย!' : 'เพื่อนใช้ไม้ตาย!'}</small><b>${name}</b></div></div>`;
+  c.className = right ? 'r' : ''; c.innerHTML = `<div class="band" style="--c:${u.def.css}"><img src="${SAGA}portraits/${por}.webp" alt=""><div><small>${(u === G.hero) ? 'ไม้ตาย!' : right ? 'ศัตรูใช้ไม้ตาย!' : 'เพื่อนใช้ไม้ตาย!'}</small><b>${name}</b></div></div>`;
   void c.offsetWidth; c.classList.add('show'); setTimeout(() => c.classList.remove('show'), 900);
-  if (u.player) { buzz(50); const dm = $('#ultDim'); dm.classList.add('show'); setTimeout(() => dm.classList.remove('show'), 650); }
+  if ((u === G.hero)) { buzz(50); const dm = $('#ultDim'); dm.classList.add('show'); setTimeout(() => dm.classList.remove('show'), 650); }
   G.slowT = 0.45; shake(0.3); Snd.play('@ult_whoosh', 0.6); Snd.play('ult', 0.45);
-  const sh = Snd.play('@vo/u_' + u.def.id, u.player ? 1 : 0.85); if (sh) { Snd.duck(sh.dur); u.vT = G.time + 1.2; } else voice(u, 'ult');   // ตะโกนชื่อไม้ตาย
+  const sh = Snd.play('@vo/u_' + u.def.id, (u === G.hero) ? 1 : 0.85); if (sh) { Snd.duck(sh.dur); u.vT = G.time + 1.2; } else voice(u, 'ult');   // ตะโกนชื่อไม้ตาย
 }
 const VOICE = { m: { atk: ['ma1', 'ma2', 'ma3', 'ma4', 'ma5', 'ma6', 'ma7', 'ma8'], ult: ['mu1', 'mu2', 'mu3', 'mu4'], hurt: ['mh1', 'mh2', 'mh3'], ko: ['mk1', 'mk2', 'mk3'] }, f: { atk: ['fa1', 'fa2'], ult: ['fp1', 'fp2'], hurt: ['fa2'], ko: ['fk1'] } };
 function voice(u, kind) { if (!u.def || (u.vT || 0) > G.time || (G.hero && dist(u, G.hero) > 30)) return; u.vT = G.time + 0.6; { const own = kind === 'atk' ? 's_' : kind === 'ko' ? 'd_' : null;   /* เสียงประจำตัว: ตะโกนสกิลเว้น 7 วิ, ถูกล้มพูดทุกครั้ง */
@@ -1869,7 +1879,7 @@ function syncBars() {
     if (!vis || sx < -80 || sx > innerWidth + 80 || sy < -40 || sy > innerHeight + 40) { u.bar.style.display = 'none'; if (u.tag) u.tag.style.display = 'none'; continue; }
     u.bar.style.display = ''; u.bar.style.transform = `translate(${sx | 0}px,${sy | 0}px) translate(-50%,0)`; u.barI.style.width = (100 * u.hp / u.maxHp) + '%';
     u.bar.style.opacity = guarded(u) ? 0.55 : 1;
-    if (u.tag) { u.tag.style.display = ''; if (u.def) u.tag.textContent = 'Lv' + u.lv + ' ' + u.def.name; u.tag.style.transform = `translate(${sx | 0}px,${sy - 17 | 0}px) translate(-50%,0)`; }
+    if (u.tag) { u.tag.style.display = ''; if (u.def) u.tag.textContent = 'Lv' + u.lv + ' ' + (u.nick || u.def.name); u.tag.style.transform = `translate(${sx | 0}px,${sy - 17 | 0}px) translate(-50%,0)`; }
   }
 }
 const camTgt = new THREE.Vector3();
@@ -1923,9 +1933,11 @@ function frame(now) {
   requestAnimationFrame(frame);
   const raw = Math.min(0.1, (now - last) / 1000); let dt = Math.min(0.05, raw); last = now;
   if (G.hero && !G.paused && raw < 0.09 && document.visibilityState === 'visible') { fpsAcc += raw; fpsN++; fpsT += raw; if (fpsT > 4 && fpsN > 60) { const fps = fpsN / fpsAcc; fpsAcc = fpsN = fpsT = 0; if (fps < 34 && Q !== 'low') { Q = Q === 'high' ? 'mid' : 'low'; if (composer) { composer = null; } applyQuality(); banner('ปรับคุณภาพภาพให้ลื่นขึ้น', '#bfe6ff', 1200); } } }
+  if (NET.on) G.slowT = G.hitstop = 0;   // เล่นกับเพื่อน: ไม่มีภาพช้า เวลาเดินเท่ากันทุกเครื่อง
   if (G.slowT > 0) { G.slowT -= dt; dt *= 0.28; }
   if (G.hitstop > 0) { G.hitstop -= dt; dt = 0; }
-  if (G.hero && !G.paused && dt > 0) step(dt);
+  if (G.hero && !G.paused && dt > 0) { if (NET.client) NET.cstep(dt); else step(dt); }
+  if (NET.on && G.hero) NET.tick(raw);
   if (G.hero) { syncCamera(G.paused ? 0 : dt); syncVisuals(G.paused ? 0 : dt); updateAim(); tickLock(G.paused ? 0 : dt); syncBars(); if (!G.paused) { tickFloats(dt); drawMini(); syncHud(); } }
   else { const t = now / 1000; camera.position.set(Math.sin(t * 0.07) * 40, 26, 22); camera.lookAt(Math.sin(t * 0.07) * 40, 0, 0); sun.target.position.set(camera.position.x, 0, 0); sun.position.set(camera.position.x - 34, 44, -22); for (const m of billboards) m.quaternion.copy(camera.quaternion); }
   render();
@@ -1959,13 +1971,13 @@ hold($('#bAtk'), () => { input.atk = true; input.atkMode = null; input.atkT = G.
 for (const [id, m] of [['#bAm', 'minion'], ['#bAt', 'tower']]) hold($(id), () => { input.atk = true; input.atkMode = m; input.atkT = G.time + 0.8; }, () => input.atk = false);   // ปุ่มตีลูกน้อง / ตีป้อม
 renderer.domElement.addEventListener('pointerdown', e => { const h = G.hero; if (!h || G.paused || h.dead) return; let best = null, bd = 64;   // แตะตัวศัตรู = ล็อกเป้า · แตะพื้นว่าง = ปลดล็อก
   for (const t of G.units) { if (!t.alive || t.team === h.team || (t.kind === 'hero' && t.dead) || hidden(t, h)) continue; const q = toScreen(t.x, terrainH(t.x, t.z) + (t.h || 2) * 0.5, t.z); if (!q[2]) continue; const d = Math.hypot(q[0] - e.clientX, q[1] - e.clientY); if (d < bd) { bd = d; best = t; } }
-  G.lock = best; if (best) Snd.play('unlock', 0.25, 1.6); });
-document.querySelectorAll('#pings button').forEach(b => b.onclick = () => { const h = G.hero; if (!h || G.paused) return; const ty = b.dataset.p; G.ping = { type: ty, until: G.time + 8 }; for (const a of G.heroes) if (a.team === h.team && !a.player) a.think = 0;
+  G.lock = best; if (best) Snd.play('unlock', 0.25, 1.6); if (NET.client) NET.send({ t: 'lk', id: best ? best.id : 0 }); });
+document.querySelectorAll('#pings button').forEach(b => b.onclick = () => { const h = G.hero; if (!h || G.paused) return; const ty = b.dataset.p; if (NET.on) return NET.ping(ty); G.ping = { type: ty, until: G.time + 8 }; for (const a of G.heroes) if (a.team === h.team && !a.player) a.think = 0;
   banner(ty === 'gather' ? '📣 รวมพล! เพื่อนกำลังมาหา' : ty === 'attack' ? '⚔ บุก! เพื่อนเข้าตีเป้าเดียวกัน' : '🛡 ถอย! เพื่อนถอยกลับ', '#bfe6ff', 1300); Snd.play('unlock', 0.4, ty === 'retreat' ? 0.8 : 1.2); });
 let qbKey = '';
 function syncQuick(h) { const el = $('#qBuy'), pg = $('#pings'); pg.style.display = M.team > 1 ? '' : 'none'; const it = (KIT_BUILD[h.kit] || []).map(id => ITEM_BY[id]).find(it => it && !itemBlock(h, it)), can = !!it && G.gold >= it.cost, at = can && canShop(), key = can ? it.id + (at ? 1 : 0) : '';
   if (key !== qbKey) { qbKey = key; el.classList.toggle('hidden', !can); el.classList.toggle('far', can && !at); el.dataset.id = can ? it.id : ''; if (can) el.innerHTML = itemIc(it) + '<span>' + (at ? 'ซื้อ ' : 'เงินพอซื้อ ') + it.name + '<br>' + (at ? '💰 ' + it.cost : 'กลับฐานก่อน') + '</span>'; } }
-$('#qBuy').onclick = () => { const h = G.hero, it = ITEM_BY[$('#qBuy').dataset.id]; if (!h || !it || G.paused) return; if (!canShop()) return banner('ซื้อของได้ที่ฐาน กด 🏠 กลับฐานก่อน', '#ffd25a', 1400); if (itemBlock(h, it) || G.gold < it.cost) return; G.gold -= it.cost; buyItem(h, it); Snd.play('@buy', 0.6); banner('ซื้อ ' + it.name + ' แล้ว', '#ffd25a', 900); };
+$('#qBuy').onclick = () => { const h = G.hero, it = ITEM_BY[$('#qBuy').dataset.id]; if (!h || !it || G.paused) return; if (!canShop()) return banner('ซื้อของได้ที่ฐาน กด 🏠 กลับฐานก่อน', '#ffd25a', 1400); if (itemBlock(h, it) || G.gold < it.cost) return; if (NET.client) NET.send({ t: 'buy', id: it.id }); else { G.gold -= it.cost; buyItem(h, it); } Snd.play('@buy', 0.6); banner('ซื้อ ' + it.name + ' แล้ว', '#ffd25a', 900); };
 const useSkill = i => { if (G.paused || !G.hero) return; const h = G.hero; if (h.lv < (SK(h, i).lv || (i === 1 ? 2 : 1))) return banner(i === 2 ? 'ไม้ตายปลดล็อกที่เลเวล 4' : 'สกิล 2 ปลดล็อกที่เลเวล 2', '#ffd25a', 1000); const lk = G.lock && !isDead(G.lock) && dist(h, G.lock) < Math.max(SK(h, i).range, 6) * 1.2 + 2 ? G.lock : null, a = lk ? [i, null, lk] : [i, h.aim || null]; if (!castSkill(h, ...a)) queueSk(h, i, a); };
 // ───── เล็งสกิล: กดปุ่มค้างแล้วลากไปทางที่ต้องการ ปล่อยนิ้ว = ร่าย · แตะเฉย ๆ = ร่ายอัตโนมัติแบบเดิม · ลากไปที่ ✕ แล้วปล่อย = ยกเลิก ─────
 // dir ลูกศรทิศทาง · cone พัดหน้าตัว · pt วงตกตรงจุดที่ลาก (ลากไกล = ไกล) · tgt เลือกศัตรูใกล้จุดที่ลาก · near วงหน้าตัวระยะคงที่ · self วงรอบตัว
@@ -2051,26 +2063,28 @@ aimBtn($('#bS1'), 0); aimBtn($('#bS2'), 1); aimBtn($('#bS3'), 2); aimBtn($('#bF'
 hold($('#bRec'), () => G.hero && !G.paused && startRecall(G.hero));
 hold($('#bLv'), () => levelQuiz());
 function upSkill(i) { const h = G.hero; if (!h || !h.pending || G.paused || h.dead || !canUp(h, i)) return;   // รอบ 39: กด + ที่สกิล อัปสกิลนั้นเลย
-  if (NOQ()) { h.pending--; return skUp(h, i); }
+  if (NOQ()) { if (NET.client) return NET.send({ t: 'up', i }); h.pending--; return skUp(h, i); }
   if (h.lvWait > G.time) return banner('รออีก ' + Math.ceil(h.lvWait - G.time) + ' วินาที แล้วตอบข้อใหม่', '#ffd25a', 1200);
+  if (NET.on) return NET.quiz(h, 'level', i);   // เล่นกับเพื่อน: คำถามทีม ทุกคนตอบพร้อมกัน
   h.pending--; askQuestion('level', ok => { if (ok) skUp(h, i); else { h.pending++; h.lvWait = G.time + 6; banner('ตอบผิด แต้มอัปสกิลยังอยู่ ลองข้อใหม่ได้ใน 6 วินาที', '#ffd25a', 1800); } }, true); }
 document.querySelectorAll('.upb').forEach(b => { b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); Snd.init(); upSkill(+b.dataset.i); }); b.addEventListener('pointerup', e => e.stopPropagation()); });
-$('#bRevive').onclick = () => { const h = G.hero; if (!h.dead || h.revAsked) return; h.revAsked = true; askQuestion('revive', ok => { if (ok) { h.dead = G.time + Math.max(1, (h.dead - G.time) / 2); banner('ฟื้นเร็วขึ้น!', '#9fffb0'); } }); };
+$('#bRevive').onclick = () => { const h = G.hero; if (!h.dead || h.revAsked) return; if (NET.on) return NET.quiz(h, 'revive'); h.revAsked = true; askQuestion('revive', ok => { if (ok) { h.dead = G.time + Math.max(1, (h.dead - G.time) / 2); banner('ฟื้นเร็วขึ้น!', '#9fffb0'); } }); };
 $('#bShop').onclick = () => { if (!G.paused) openShop(); };
 $('#itemBar').onclick = () => { if (!G.paused) openShop(); };
 addEventListener('resize', () => { const b = $('#itemBar'); if (b) b.dataset.k = ''; });
 $('#bPause').onclick = pauseMenu; $('#bSnd').onclick = () => { Snd.toggle(); $('#bSnd').textContent = Snd.on ? '🔊' : '🔇'; };
 // เต็มจอ: มือถือกดเริ่มเกมแล้วเข้าเต็มจอ + ล็อกแนวนอนเอง · iPhone ไม่รองรับ API นี้ (ซ่อนปุ่ม)
-const FS_OK = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && document.fullscreenEnabled !== false && !(window.KKFull && KKFull.standalone);   // 11 ธ.ค. 69 เปิดจากไอคอนหน้าจอโฮม = เต็มจออยู่แล้ว ไม่แสดงปุ่ม
+const FS_OK = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && document.fullscreenEnabled !== false;
 const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-function goFull(on = true) { const d = document.documentElement; try {
+function goFull(on = true, user = false) { const d = document.documentElement; try {
+  if (on && !user && window.KKFull && KKFull.needGuide) return;   // iPhone: หน้าสอนเพิ่มไปหน้าจอโฮม เปิดเฉพาะตอนผู้เล่นกดปุ่มเต็มจอเอง
   if (on && !isFs()) Promise.resolve((d.requestFullscreen || d.webkitRequestFullscreen).call(d, { navigationUI: 'hide' })).then(() => screen.orientation?.lock?.('landscape')).catch(() => { });
   else if (!on && isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { } }
 function fsLabel() { const f = isFs(); $('#bFs').textContent = f ? '🗗' : '⛶'; $('#fsT').textContent = f ? '🗗 ออกจากเต็มจอ' : '⛶ เต็มจอ'; setTimeout(resize, 120); }
 ['fullscreenchange', 'webkitfullscreenchange'].forEach(e => document.addEventListener(e, fsLabel));
 const FRAMED = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
 const CAN_POP = FRAMED && !FS_OK && /^https?:$/.test(location.protocol);   // อยู่ในกรอบที่ไม่อนุญาตเต็มจอ › เปิดแท็บใหม่แทน (แบบ KG.popOut)
-const fsAct = () => { if (FS_OK) goFull(!isFs()); else if (CAN_POP) window.open(location.href.split('#')[0] + '#popout', 'krukan_game_popout'); };
+const fsAct = () => { if (FS_OK) goFull(!isFs(), true); else if (CAN_POP) window.open(location.href.split('#')[0] + '#popout', 'krukan_game_popout'); };
 if (!FS_OK && !CAN_POP) { $('#bFs').classList.add('hidden'); $('#fsT').classList.add('hidden'); }
 // มือถือแนวนอนเป็นหลัก: ถือแนวตั้ง › ป้ายให้หมุนเครื่อง (CSS โชว์เอง) เกมพักให้ · ปุ่มเต็มจอจะล็อกแนวนอนให้ในเครื่องที่รองรับ
 { const PORT = matchMedia('(orientation:portrait) and (pointer:coarse)'), rf = $('#rotFs'); if (!FS_OK && !CAN_POP) rf.classList.add('hidden'); rf.onclick = () => { Snd.init(); fsAct(); };
@@ -2087,12 +2101,12 @@ $('#bFs').onclick = fsAct; $('#fsT').onclick = () => { Snd.init(); Snd.play('tap
   const sync = () => { const fs = isFs();
     if (wasFs && !fs) { left = true; b.classList.add('pulse'); clearTimeout(pt); pt = setTimeout(() => b.classList.remove('pulse'), 7000); } else if (fs) b.classList.remove('pulse');
     wasFs = fs;
-    const show = !!((TOUCH || left) && !fs && (FS_OK || CAN_POP) && !vis('#loading') && !vis('#vs') && !vis('#modal'));
+    const show = !!((TOUCH || left) && !fs && (FS_OK || CAN_POP) && !vis('#loading') && !vis('#vs') && !vis('#modal') && !vis('#lan'));
     b.classList.toggle('on', show); if (show) place(); };
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(e => document.addEventListener(e, sync)); addEventListener('resize', () => setTimeout(sync, 300)); setInterval(sync, 600); sync();
 })();
 const NOQ = () => G.cfg?.grade === -1;   // โหมดเล่นอย่างเดียว ไม่มีคำถาม
-function levelQuiz() { const h = G.hero; if (!h || !h.pending || G.paused || h.dead) return;
+function levelQuiz() { const h = G.hero; if (!h || !h.pending || G.paused || h.dead || NET.on) return;
   if (![0, 1, 2].some(i => canUp(h, i))) return banner('สกิลถึงเพดานของเลเวลนี้แล้ว เก็บแต้มไว้อัปเลเวลถัดไป', '#ffd25a', 1600);
   if (h.lvWait > G.time) return banner('รออีก ' + Math.ceil(h.lvWait - G.time) + ' วินาที แล้วตอบข้อใหม่', '#ffd25a', 1200);
   h.pending--; if (NOQ()) return skillPick(() => hideModal());
@@ -2101,7 +2115,7 @@ const QNAME = { high: 'สูง (เงา+แสงเรือง)', mid: '�
 let pickSrc = null;
 function pickLine(k) { Snd.init(); try { pickSrc?.stop(); } catch (e) { } pickSrc = null; if (!Vo.on) return; Snd.load('@vo/p_' + k).then(b => { if (b && cfg0.hero === k && !G.hero) pickSrc = Snd.play('@vo/p_' + k, 0.95); }); }
 function pauseMenu() { if (!G.hero || G.over || modalKind) return;
-  showModal(`<h2>⏸ พักเกม</h2><div class="exp">${howToHtml()}</div><div class="row"><b style="align-self:center">คุณภาพภาพ</b>${['high', 'mid', 'low'].map(q => `<button class="chip ${q === Q ? 'sel' : ''}" data-q="${q}">${QNAME[q]}</button>`).join('')}</div><div class="row"><b style="align-self:center">เสียงพากย์</b><button class="chip ${Vo.on ? 'sel' : ''}" id="mVo">${Vo.on ? '🎙 เปิด' : '🔇 ปิด'}</button></div>${VIB_OK ? `<div class="row"><b style="align-self:center">สั่นเครื่อง</b><button class="chip ${vibOn ? 'sel' : ''}" id="mVib">${vibOn ? '📳 เปิด' : '📴 ปิด'}</button></div>` : ''}<div class="row"><button class="btn gold" id="mResume">เล่นต่อ</button><button class="btn" id="mQuit">ออกไปหน้าแรก</button></div>`, 'pause');
+  showModal(`<h2>${NET.on ? 'เมนู · เล่นกับเพื่อนเกมจะไม่หยุด' : '⏸ พักเกม'}</h2><div class="exp">${howToHtml()}</div><div class="row"><b style="align-self:center">คุณภาพภาพ</b>${['high', 'mid', 'low'].map(q => `<button class="chip ${q === Q ? 'sel' : ''}" data-q="${q}">${QNAME[q]}</button>`).join('')}</div><div class="row"><b style="align-self:center">เสียงพากย์</b><button class="chip ${Vo.on ? 'sel' : ''}" id="mVo">${Vo.on ? '🎙 เปิด' : '🔇 ปิด'}</button></div>${VIB_OK ? `<div class="row"><b style="align-self:center">สั่นเครื่อง</b><button class="chip ${vibOn ? 'sel' : ''}" id="mVib">${vibOn ? '📳 เปิด' : '📴 ปิด'}</button></div>` : ''}<div class="row"><button class="btn gold" id="mResume">เล่นต่อ</button><button class="btn" id="mQuit">${NET.on ? 'ออกจากห้อง' : 'ออกไปหน้าแรก'}</button></div>`, 'pause');
   $('#mVo').onclick = () => { Vo.on = !Vo.on; save.set('vo', Vo.on); if (!Vo.on) Vo.stop(); $('#mVo').classList.toggle('sel', Vo.on); $('#mVo').textContent = Vo.on ? '🎙 เปิด' : '🔇 ปิด'; };
   document.querySelectorAll('#mCard [data-q]').forEach(b => b.onclick = () => { Q = b.dataset.q; save.set('quality', Q); applyQuality(); setupPost(); document.querySelectorAll('#mCard [data-q]').forEach(x => x.classList.toggle('sel', x === b)); });
   if ($('#mVib')) $('#mVib').onclick = () => { vibOn = !vibOn; save.set('vib', vibOn); $('#mVib').classList.toggle('sel', vibOn); $('#mVib').textContent = vibOn ? '📳 เปิด' : '📴 ปิด'; buzz(40); };
@@ -2154,7 +2168,8 @@ function titleScreen() {
   const chips = (el, obj, key, lab) => { el.innerHTML = Object.entries(obj).map(([k, v]) => `<button class="chip ${String(k) === String(cfg0[key]) ? 'sel' : ''}" data-k="${k}">${lab(v)}</button>`).join(''); el.querySelectorAll('.chip').forEach(c => c.onclick = () => { cfg0[key] = key === 'grade' ? +c.dataset.k : c.dataset.k; el.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === c)); Snd.init(); Snd.play('tap', 0.5); }); };
   chips($('#modes'), MAPS, 'mode', v => v.name); chips($('#grades'), { 4: 'ป.4', 5: 'ป.5', 6: 'ป.6', 0: 'รวม', '-1': '🚫 ไม่มีคำถาม' }, 'grade', v => v); chips($('#diffs'), DIFF, 'diffKey', v => v.name);
   chips($('#lanesel'), { 0: 'เลนบน', 1: 'เลนกลาง', 2: 'เลนล่าง' }, 'myLane', v => v); const laneOpt = () => $('#laneOpt').classList.toggle('hidden', (MAPS[cfg0.mode] || MAPS.lane1).nl < 2); laneOpt(); $('#modes').querySelectorAll('.chip').forEach(c => c.addEventListener('click', laneOpt));
-  $('#start').onclick = () => { Snd.init(); Snd.play('confirm', 0.6); if (MOBILE && FS_OK && !(window.KKFull && KKFull.needGuide)) goFull(true); startMatch(); };
+  $('#start').onclick = () => { Snd.init(); Snd.play('confirm', 0.6); if (MOBILE && FS_OK) goFull(true); startMatch(); };
+  $('#lanBtn').onclick = () => { Snd.init(); Snd.play('tap', 0.5); NET.lobby(); };
   $('#howto').onclick = () => { Snd.init(); showModal(`<h2>วิธีเล่น</h2><div class="exp">${howToHtml()}</div><div class="row"><button class="btn gold" id="mClose">เข้าใจแล้ว</button></div>`, 'how'); $('#mClose').onclick = () => { $('#modal').classList.add('hidden'); modalKind = null; }; };
   Snd.bgm('menu');
 }
@@ -2166,8 +2181,8 @@ function pickTeams(heroKey) {   // สุ่มเพื่อน/ศัตร�
 function showVS(T) {   // ฉาก VS: ทีมฟ้า (ทีมเรา) ปะทะ ทีมแดง ก่อนเริ่มแมตช์
   const el = $('#vs'), big = T.blue.length === 1;
   const img = d => `${SAGA}portraits/${d.por}.webp`;   // ภาพครึ่งตัวเหมือนกันทุกตัว
-  const card = (d, i, red) => `<div class="vc${!red && i === 0 ? ' me' : ''}" style="--c:${d.css};--i:${i}"><div class="vg"></div><img src="${img(d)}" alt="">` +
-    `<div class="vn"><b style="color:${d.css}">${d.short || d.name}</b><small>${KIT_ROLE[d.kit]}${!red && i === 0 ? ' · คุณ' : ''}</small></div></div>`;
+  const card = (d, i, red) => `<div class="vc${!red && i === (T.me || 0) ? ' me' : ''}" style="--c:${d.css};--i:${i}"><div class="vg"></div><img src="${img(d)}" alt="">` +
+    `<div class="vn"><b style="color:${d.css}">${d.short || d.name}</b><small>${KIT_ROLE[d.kit]}${!red && i === (T.me || 0) ? ' · คุณ' : !red && T.nk && T.nk[i] ? ' · ' + T.nk[i] : ''}</small></div></div>`;
   el.className = big ? 'one' : T.blue.length > 3 ? 'five' : '';
   el.innerHTML = `<div class="vsS b"><div class="vt">ทีมฟ้า <span>ทีมของเรา</span></div><div class="vr">${T.blue.map((d, i) => card(d, i, false)).join('')}</div></div>` +
     `<div class="vsS r"><div class="vt">ทีมแดง <span>ทีมศัตรู</span></div><div class="vr">${T.red.map((d, i) => card(d, i, true)).join('')}</div></div>` +
@@ -2176,7 +2191,7 @@ function showVS(T) {   // ฉาก VS: ทีมฟ้า (ทีมเรา) 
   Snd.play('whoosh', 0.6); setTimeout(() => Snd.play('slam', 0.7), 450);
   // สุ่มตัวละคร: การ์ดเพื่อนและศัตรูหมุนเปลี่ยนหน้าเร็ว ๆ แล้วหยุดทีละใบ (ใบของผู้เล่นนิ่ง)
   const all = [...T.blue.map(d => [d, false]), ...T.red.map(d => [d, true])], cards = [...el.querySelectorAll('.vc')], pool = ROSTER.map(k => HEROES[k]), timers = []; let lastLock = 0;
-  const order = []; for (let i = 1; i < T.blue.length; i++) order.push(i); for (let i = 0; i < T.red.length; i++) order.push(T.blue.length + i);
+  const order = []; for (let i = 0; i < T.blue.length; i++) if (T.nk ? !T.nk[i] : i > 0) order.push(i); for (let i = 0; i < T.red.length; i++) order.push(T.blue.length + i);
   const lock = k => { const c = cards[k], [d, red] = all[k]; if (!c || c.dataset.ok) return; c.dataset.ok = 1; c.classList.remove('roll'); c.querySelector('img').src = img(d); c.style.setProperty('--c', d.css);
     c.querySelector('.vn').innerHTML = `<b style="color:${d.css}">${d.short || d.name}</b><small>${KIT_ROLE[d.kit]}</small>`; c.classList.add('lock'); };
   order.forEach((k, n) => { const c = cards[k]; c.classList.add('roll'); c.querySelector('.vn').innerHTML = '<b>? ? ?</b><small>กำลังสุ่ม</small>'; const at = 900 + n * (order.length > 5 ? 260 : 380); lastLock = at;
@@ -2187,42 +2202,44 @@ function showVS(T) {   // ฉาก VS: ทีมฟ้า (ทีมเรา) 
     let armed = false; setTimeout(() => armed = true, lastLock + 250); el.onpointerdown = () => { if (armed) end(); else { timers.forEach(t => { clearInterval(t); clearTimeout(t); }); order.forEach(lock); Snd.play('slam', 0.5); armed = true; } }; setTimeout(end, lastLock + 2400); });
 }
 async function startMatch() {
-  const heroKey = cfg0.hero; save.set('hero', heroKey); save.set('grade', cfg0.grade); save.set('diff', cfg0.diffKey); save.set('mode', cfg0.mode); save.set('myLane', cfg0.myLane);
+  const NS = NET.on ? NET.st : null, heroKey = NS ? NS.me : cfg0.hero; save.set('hero', cfg0.hero); save.set('grade', cfg0.grade); save.set('diff', cfg0.diffKey); save.set('mode', cfg0.mode); save.set('myLane', cfg0.myLane);
   if (G.hero) resetMatch();
   $('#title').classList.add('hidden'); LD.start('กำลังสร้างสนามรบ'); Snd.init();
-  M = MAPS[cfg0.mode] || MAPS.lane1;
-  G.cfg = { mode: cfg0.mode, hero: heroKey, grade: cfg0.grade, diffKey: cfg0.diffKey, diff: DIFF[cfg0.diffKey], diffK: { tower: cfg0.diffKey === 'easy' ? 0.7 : 1 } };
+  const C0 = NS || cfg0; M = MAPS[C0.mode] || MAPS.lane1;
+  G.cfg = { mode: C0.mode, hero: heroKey, grade: C0.grade, diffKey: C0.diffKey, diff: DIFF[C0.diffKey], diffK: { tower: C0.diffKey === 'easy' ? 0.7 : 1 } };
   await new Promise(r => setTimeout(r, 30));
   clearWorld(); await buildMap();
-  const T = pickTeams(heroKey), needS = d => d.pose && A.manifest[d.pose + '-idle'] ? [] : Object.values(d.sheets || {});
+  const T = NS ? { blue: NS.blue.map(k => HEROES[k]), red: NS.red.map(k => HEROES[k]), me: NS.slot, nk: NS.blue.map((k, i) => NS.hm[i] ? NS.hm[i].n : '') } : pickTeams(heroKey), needS = d => d.pose && A.manifest[d.pose + '-idle'] ? [] : Object.values(d.sheets || {});
   LD.text('กำลังโหลดฮีโร่และเสียง');
   const sndAll = Promise.all([...Object.values(Snd.wait), ...[...T.blue, ...T.red].flatMap(d => ['u_', 's_', 'k_', 'd_'].map(x => Snd.load('@vo/' + x + d.id)))].map(p => LD.add(p)));   // เสียงทั้งชุด (รอไม่เกิน 9 วินาที เน็ตช้าก็เข้าเกมได้)
   await Promise.all([loadSheets([...T.blue, ...T.red].flatMap(needS)), loadHeroArt([...T.blue, ...T.red]), ...[...T.blue, ...T.red].map(d => LD.add(preImg(`${SAGA}portraits/${d.por}.webp`))), Promise.race([sndAll, new Promise(r => setTimeout(r, 9000))])]);
-  G.dying = [];
+  G.dying = []; if (NS) UID = 1;   // เล่นกับเพื่อน: เลขประจำหน่วยตรงกันทุกเครื่อง
   buildBases();
   // ผู้เล่นเลนกลาง (3 เลน) · บอทเพื่อนเลนบน/ล่าง · บอทศัตรูคนละเลน
   const myL = +cfg0.myLane || 0, rest = [1, 0, 0, 2, 2]; rest.splice(rest.indexOf(myL), 1); const lanes3 = [myL, ...rest], redLanes = [1, ...[0, 0, 2, 2].sort(() => Math.random() - 0.5)];   // 5 ต่อ 5: กลาง 1 บน 2 ล่าง 2
-  T.blue.forEach((d, i) => { const u = spawnHero(BLUE, d, i === 0, M.nl > 1 ? lanes3[i] : 0, i); if (i === 0) G.hero = u; });
-  T.red.forEach((d, i) => { const u = spawnHero(RED, d, false, M.nl > 1 ? redLanes[i] : 0, i); if (i === 0) G.foe = u; });
+  T.blue.forEach((d, i) => { const hm = NS ? NS.hm[i] : null, mine = NS ? i === NS.slot : i === 0, u = spawnHero(BLUE, d, mine, M.nl > 1 ? (NS ? NS.bl[i] : lanes3[i]) : 0, i, NET.host && hm && !mine ? hm.id : null);
+    if (hm) { u.nick = hm.n; u.hum = 1; u.tag.style.color = mine ? '#9fffb0' : '#ffe9a0'; } if (mine) G.hero = u; });
+  T.red.forEach((d, i) => { const u = spawnHero(RED, d, false, M.nl > 1 ? (NS ? NS.rl[i] : redLanes[i]) : 0, i); if (i === 0) G.foe = u; });
   const hd = HEROES[heroKey];
   $('#hPor').style.backgroundImage = `url(${SAGA}portraits/${hd.por}.webp)`; $('#hName').textContent = hd.name; $('#hName').style.color = hd.css;
   const icon = (el, ic) => { el.style.backgroundImage = `url(${ART}icons.webp)`; el.style.backgroundSize = '400% 600%'; el.style.backgroundPosition = `${(ic % 4) * 100 / 3}% ${Math.floor(ic / 4) * 100 / 5}%`; };
   ['#bS1', '#bS2', '#bS3'].forEach((id, i) => { const el = $(id); if (!skIcon(el, hd.id, i) && A.art.icons) icon(el, hd.icons[i]); el.title = hd.sk[i]; });
   if (A.art.icons) { const r = $('#bRec'); icon(r, 9); r.firstChild.textContent = ''; if (!skIcon($('#bAtk'), hd.id, 3)) icon($('#bAtk'), 12); $('#bAtk').classList.add('img'); }
   // แถบทีม (รูปหน้า + เลือด)
-  const ro = $('#roster'); ro.innerHTML = [BLUE, RED].map(t => `<div class="side ${t ? 'r' : 'b'}">${G.heroes.filter(h => h.team === t).map(h => `<div class="ri" data-id="${h.id}"><img src="${SAGA}portraits/${h.def.por}.webp" alt=""><i></i><em></em></div>`).join('')}</div>`).join('');
+  const ro = $('#roster'); ro.innerHTML = [BLUE, RED].map(t => `<div class="side ${t ? 'r' : 'b'}">${G.heroes.filter(h => h.team === t).map(h => `<div class="ri${h.hum ? ' hu' : ''}${h === G.hero ? ' me' : ''}" data-id="${h.id}"><img src="${SAGA}portraits/${h.def.por}.webp" alt=""><i></i><em></em></div>`).join('')}</div>`).join('');
   for (const h of G.heroes) h.rost = ro.querySelector(`[data-id="${h.id}"]`);
   ro.classList.toggle('hidden', M.team === 1);
   LD.text('กำลังเตรียมฉาก'); await warmGpu();
+  if (NS) { LD.text('รอเพื่อนโหลดเกมให้ครบ'); await NET.ready(); if (!NET.on) return; }
   LD.end(); $('#game').classList.remove('hidden');
   camera.position.set(G.hero.x, 0, 0).add(CAM_OFF);
   applyQuality(); setupPost();
   G.paused = true; await showVS(T);
-  G.paused = false; last = performance.now(); Snd.bgm(M.nl > 1 ? 'b5' : 'b3');
+  G.paused = NET.client ? true : false; last = performance.now(); Snd.bgm(M.nl > 1 ? 'b5' : 'b3'); if (NS) NET.begin();
   announce('ศึกเลนเทคโน!', M.team > 1 ? `ทีม ${M.team} ต่อ ${M.team} · ทำลายฐานแดงให้ได้!` : 'ทำลายฐานแดงของ ' + T.red[0].name + ' ให้ได้!', '#ffe080'); setTimeout(() => { Vo.say('a_welcome', 4); Vo.say('voice/v_fight', 4, 9000); }, 250);   // ยินดีต้อนรับ › FIGHT!
   later(() => announce('FIGHT!', '', '#ffe080'), 4500);
   for (const d of [...T.blue, ...T.red]) for (const x of ['u_', 's_', 'k_', 'd_']) Snd.load('@vo/' + x + d.id);   // ตะโกนไม้ตายของฮีโร่ในแมตช์
-  window.__lane = { step, ALLY, botSim(maxT = 1500) { const h = G.hero; h.player = false; h.prof = ALLY; h.dmgMul = ALLY.dmg; h.hpMul = ALLY.hp; let n = 0; while (!G.over && G.time < maxT && n++ < 60000) step(0.05); const tw = t => G.towers.filter(x => x.team === t && x.alive).length; return { t: Math.round(G.time), over: !!G.over, core: G.towers.filter(x => x.kind === 'core').map(x => Math.round(x.hp)), towers: [tw(0), tw(1)], lv: G.heroes.map(x => x.lv), kd: G.heroes.map(x => x.kills + '/' + x.deaths) }; }, Snd, Vo, renderer, scene, sun, camera, blobs, G, M, KITS, castSkill, askQuestion, damage, gainXp, skUp, flash, projSprite, PROJ_DEF, playerPick, HEROES, input, LANES, terrainH, walkable, setQ: q => { Q = q; applyQuality(); setupPost(); },
+  window.__lane = { NET, step, ALLY, botSim(maxT = 1500) { const h = G.hero; h.player = false; h.prof = ALLY; h.dmgMul = ALLY.dmg; h.hpMul = ALLY.hp; let n = 0; while (!G.over && G.time < maxT && n++ < 60000) step(0.05); const tw = t => G.towers.filter(x => x.team === t && x.alive).length; return { t: Math.round(G.time), over: !!G.over, core: G.towers.filter(x => x.kind === 'core').map(x => Math.round(x.hp)), towers: [tw(0), tw(1)], lv: G.heroes.map(x => x.lv), kd: G.heroes.map(x => x.kills + '/' + x.deaths) }; }, Snd, Vo, renderer, scene, sun, camera, blobs, G, M, KITS, castSkill, askQuestion, damage, gainXp, skUp, flash, projSprite, PROJ_DEF, playerPick, HEROES, input, LANES, terrainH, walkable, setQ: q => { Q = q; applyQuality(); setupPost(); },
     sim(sec, fn) { const n = Math.round(sec * 30); for (let i = 0; i < n && !G.paused; i++) { fn && fn(i); step(1 / 30); syncVisuals(1 / 30); } syncCamera(1); syncVisuals(0); syncBars(); drawMini(); syncHud(); render();
       const S = G.towers.map(t => Math.round(t.hp)); return { t: G.time.toFixed(1), hero: [G.hero.x.toFixed(1), G.hero.z.toFixed(1), Math.round(G.hero.hp), G.hero.lv, G.hero.dead ? 'dead' : 'alive'], heroes: G.heroes.map(h => (h.team ? 'R' : 'B') + h.def.id + ':' + h.lv + ':' + (h.dead ? 'X' : Math.round(100 * h.hp / h.maxHp)) + ':' + (h.mode || '-') + '@' + h.x.toFixed(0) + ',' + h.z.toFixed(0)), kills: G.kills.join(':'), towers: S.join(','), minions: G.units.filter(u => u.alive && u.kind === 'minion').length }; } };
 }
@@ -2231,16 +2248,574 @@ function resetMatch() {   // ล้างแมตช์ในหน้าเด
   aimS = null; aimG = null; FX.length = 0; for (const f of floats) f.el.remove(); floats.length = 0; barsEl.innerHTML = '';
   $('#modal').classList.add('hidden'); modalKind = null; for (const id of ['#game', '#dead', '#recall', '#bLv', '#aimX']) $(id)?.classList.add('hidden');
   for (const id of ['#announce', '#banner', '#cutin', '#dangerV', '#ultDim']) $(id)?.classList.remove('show');
-  input.mx = input.mz = 0; input.atk = false; input.atkT = 0; input.atkMode = null; input.skQ = null; G.lock = null; G.ping = null; G.camPeek = null; input.keys.clear(); resetG(); clearWorld();
+  input.mx = input.mz = 0; input.atk = false; input.atkT = 0; input.atkMode = null; input.skQ = null; G.lock = null; G.ping = null; G.camPeek = null; input.keys.clear(); NET.matchReset(); resetG(); clearWorld();
 }
 let switching = false;
-async function goHome() { if (switching) return; switching = true; try { resetMatch(); LD.start('กำลังกลับหน้าแรก'); await new Promise(r => setTimeout(r, 20)); M = MAPS[cfg0.mode] || MAPS.lane1; await buildMap(); titleScreen(); } finally { switching = false; } }
+async function goHome(keep) { if (switching) return; switching = true; try { if (NET.on && keep !== true) NET.leave(); resetMatch(); LD.start('กำลังกลับหน้าแรก'); await new Promise(r => setTimeout(r, 20)); M = MAPS[cfg0.mode] || MAPS.lane1; await buildMap(); titleScreen(); } finally { switching = false; } }
 async function playAgain() { if (switching) return; switching = true; try { await startMatch(); } finally { switching = false; } }
 function clearWorld() {   // ล้างฉากของเมนู (แผนที่ตัวอย่าง) ก่อนสร้างแผนที่จริง
   for (const m of [...billboards]) removeMesh(m); for (const b of [...blobs]) removeMesh(b);
   for (const o of [...scene.children]) if (o !== hemi && o !== sun && o !== sun.target) { scene.remove(o); o.geometry?.dispose(); }
   G.obstacles = []; G.tall = []; G.water = null; G.motes = null; NAV = null;
 }
+
+// @@LAN-BEGIN
+// ═════════ รอบ 42 (9 ธ.ค. 2569): เล่นกับเพื่อนในวง Wi-Fi/แลนเดียวกัน ═════════
+// ทุกคนอยู่ทีมฟ้า สู้ทีมบอทสีแดง 2–4 เครื่อง · เครื่องหัวหน้าห้องคำนวณเกมทั้งหมด เครื่องเพื่อนส่งปุ่มที่กดและรับภาพสถานะ ~12 ครั้งต่อวินาที
+// เชื่อมต่อแบบเดียวกับ Techno Arena: WebRTC data channel ฝากข้อมูลเชื่อมต่อผ่านเซิร์ฟเวอร์เกม (partyHost/partyJoin/partyPoll/partyAnswer/partyClose) รหัสห้อง 4 หลัก
+// ไฟล์นี้ถูกใส่เข้า game.js ระหว่างเครื่องหมาย LAN-BEGIN กับ LAN-END ด้วย patch_round42.py (แก้ที่นี่แล้วรันสคริปต์ใหม่)
+const LAN_URL = 'https://script.google.com/macros/s/AKfycbzc0MyPQ_eiHeQAs_jV6373tYxpou37iRrisu9VRALQdSFkpoa_UTkZMOD4ug-bGxqK8Q/exec';
+const LAN_ICE = [{ urls: 'stun:stun.l.google.com:19302' }], LAN_MAX = 4, LAN_QSEC = 20;
+const LAN_LINK = 'เชื่อมต่อกับเครื่องหัวหน้าห้องไม่ได้ Wi-Fi ของโรงเรียนอาจกันไม่ให้เครื่องคุยกันเอง ลองให้ทุกเครื่องต่อฮอตสปอตจากมือถือเครื่องเดียวกัน แล้วสร้างห้องใหม่';
+const LAN_GRADE = { 4: 'ป.4', 5: 'ป.5', 6: 'ป.6', 0: 'รวมทุกชั้น', '-1': 'ไม่มีคำถาม' };
+const LAN_MT = ['melee', 'ranged', 'siege'], LAN_NT = ['beetle', 'beetle_s', 'golem', 'golem_s', 'dragon'];
+const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
+const lanSleep = ms => new Promise(r => setTimeout(r, ms));
+const lanWait = (fn, ms) => new Promise(res => { const t0 = performance.now(); (function chk() { const v = fn(); if (v) return res(v); if (performance.now() - t0 > ms) return res(null); setTimeout(chk, 120); })(); });
+const lanEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lanName = s => String(s || '').replace(/[<>&"'\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
+function human(u) { return !!u && (!!u.player || !!u.net); }   // ฮีโร่ที่คนบังคับ (เครื่องนี้หรือเครื่องเพื่อน)
+function sayDo(kind, a) { if (kind === 'banner') banner(...a); else if (kind === 'announce') announce(...a); else if (kind === 'vo') Vo.say(...a); else if (kind === 'snd') Snd.play(...a); else if (kind === 'shake') shake(...a); }
+function say(h, kind, ...a) { if (!h) return; if (h.player) sayDo(kind, a); else if (h.net) NET.to(h.net, { t: 'say', k: kind, a }); }   // ข้อความถึงคนบังคับฮีโร่ตัวนั้น
+function sayAll(kind, ...a) { sayDo(kind, a); if (NET.host) NET.bcast({ t: 'say', k: kind, a }); }   // ข้อความถึงทุกเครื่อง
+
+const NET = {
+  ses: null, st: null, seq: 0, lastSnap: 0, lastIn: 0, fx: [], mob: new Map(), hero: new Map(), shots: new Map(), tq: null, cq: null, rxSeq: -1, rxAt: 0, hp: false, tapN: 0, tapT: 0, sid: 1, stallT: 0,
+  get on() { return !!this.st; },
+  get host() { return !!this.st && !!this.ses && this.ses.host; },
+  get client() { return !!this.st && !!this.ses && !this.ses.host; },
+  bcast(m, fast) { const s = this.ses; if (!s || !s.host) return; const j = typeof m === 'string' ? m : JSON.stringify(m); s.members.forEach(x => { if (x.peer && x.peer.open) x.peer.send(j, fast); }); },
+  to(pid, m) { const s = this.ses, x = s && s.host && s.members.get(pid); if (x && x.peer && x.peer.open) x.peer.send(m); },
+  send(m, fast) { const s = this.ses; if (s && !s.host && s.hostPeer && s.hostPeer.open) s.hostPeer.send(m, fast); },
+  fxTo(h, e) { const s = this.ses, x = s && s.host && s.members.get(h.net); if (x && x.peer && x.peer.open && x.ofx.length < 40) x.ofx.push(e); },
+  quiz(h, kind, i) { if (this.client) this.send({ t: 'qreq', k: kind, i: i | 0 }); else if (this.host) lanQuizOpen(h, kind, i | 0); },
+  ping(ty) { if (this.client) this.send({ t: 'pg', ty }); else if (this.host) lanPing(G.hero, ty); },
+  cCast(u, i, dir, tgt, pt) { if (u.dead || u.lv < (SK(u, i).lv || (i === 1 ? 2 : 1)) || u.skCd[i] > 0.6 || u.stun > G.time + 0.7) return true; this.send({ t: 'sk', i, d: dir ? [r2(dir[0]), r2(dir[1])] : 0, g: tgt ? tgt.id : 0, p: pt ? { x: r1(pt.x), z: r1(pt.z) } : 0 }); return true; },
+  cFlash(u, dir) { if (u.dead || (u.flashCd || 0) > G.time) return false; this.send({ t: 'fl', d: dir ? [r2(dir[0]), r2(dir[1])] : 0 }); return true; },
+  matchReset() { this.fx = []; this.mob = new Map(); this.hero = new Map(); this.shots = new Map(); this.tq = null; this.cq = null; this.rxSeq = -1; this.rxAt = 0; this.hp = false; this.lastSnap = 0; },
+  leave() {   // ออกจากห้อง ปิดสายทั้งหมด (ไม่แตะหน้าจอ)
+    const s = this.ses; this.st = null; this.ses = null; if (!s) return; s.closed = true; clearInterval(s.hb); clearTimeout(s.pollT); removeEventListener('pagehide', lanHide0);
+    if (s.host) { s.members.forEach(x => { if (x.peer) { x.peer.send({ t: 'bye' }); const p = x.peer; p.onclose = null; setTimeout(() => p.close(), 150); } }); for (const p of Object.values(s.links)) { p.onclose = null; setTimeout(() => p.close(), 150); } lanSig('partyClose', { code: s.code, id: s.id }).catch(() => { }); }
+    else if (s.hostPeer) { const p = s.hostPeer; p.send({ t: 'bye' }); p.onclose = null; setTimeout(() => p.close(), 150); }
+  },
+  lobby() { lanChoose(''); },
+  async ready() {   // โหลดฉากเสร็จ: รอทุกเครื่องโหลดให้ครบก่อนเข้าฉากเปิดตัว
+    const s = this.ses, st = this.st; if (!s || !st) return;
+    this.hero = new Map(G.heroes.map(h => [h.id, h]));
+    if (s.host) {
+      s.members.forEach(m => { if (m.id === s.id) return; m.unit = G.heroes.find(h => h.net === m.id) || null; m.ofx = []; m.tapN = 0; if (m.unit) lanBind(m, m.peer && m.peer.open); });
+      await lanWait(() => this.st !== st || [...s.members.values()].every(m => m.id === s.id || m.rdy || !m.peer || !m.peer.open), 45000);
+      if (this.st === st) this.bcast({ t: 'go1', mid: st.mid });
+    } else { this.send({ t: 'rdy', mid: st.mid }); await lanWait(() => this.st !== st || s.go1 === st.mid || s.closed, 60000); }
+  },
+  begin() {   // จบฉากเปิดตัว: เริ่มเดินเวลาเกมพร้อมกันทุกเครื่อง
+    const s = this.ses, st = this.st; if (!s || !st) return; s.stage = 'play'; G.paused = true;
+    for (const h of G.heroes) if (h.hum && h.rost && h.nick) h.rost.insertAdjacentHTML('beforeend', '<b>' + lanEsc(h.nick) + '</b>');
+    const go = () => { if (this.st !== st || G.over) return; s.started = st.mid; if (this.tq || this.cq) return; G.paused = false; last = performance.now(); };
+    if (s.host) lanWait(() => this.st !== st || [...s.members.values()].every(m => m.id === s.id || m.vs || !m.peer || !m.peer.open), 9000).then(() => { if (this.st !== st) return; this.bcast({ t: 'go', mid: st.mid }); go(); });
+    else { this.send({ t: 'vs', mid: st.mid }); lanWait(() => this.st !== st || s.go === st.mid, 12000).then(go); }
+  },
+  hostEnd(win) { const s = this.ses; if (!s) return; s.stage = 'end'; lanSend(); this.bcast({ t: 'end', w: win ? 1 : 0, kd: G.heroes.map(h => [h.id, h.kills, h.deaths, h.assists, h.lv]) }); },
+  endRow() { return this.ses && this.ses.host ? '<button class="btn gold" id="mRoom">กลับไปที่ห้อง เล่นอีกรอบ</button><button class="btn" id="mHome">ออกจากห้อง</button>' : '<span class="lanWaitH">รอหัวหน้าห้องพากลับไปที่ห้อง</span><button class="btn" id="mHome">ออกจากห้อง</button>'; },
+  endBind() { $('#mHome').onclick = () => goHome(); const r = $('#mRoom'); if (r) r.onclick = () => { this.bcast({ t: 'room' }); lanBackToRoom(); }; },
+  tick() {   // เรียกทุกเฟรมระหว่างแมตช์ (รวมตอนเกมหยุด)
+    const s = this.ses, t = performance.now(); if (!s || !this.st) return;
+    if (!s.host) {
+      if (t - this.lastIn >= 50) { this.lastIn = t; let mx = input.mx, mz = input.mz; const k = input.keys;
+        if (k.has('a') || k.has('arrowleft')) mx -= 1; if (k.has('d') || k.has('arrowright')) mx += 1; if (k.has('w') || k.has('arrowup')) mz -= 1; if (k.has('s') || k.has('arrowdown')) mz += 1;
+        if (input.atkT > G.time && input.atkT !== this.tapT) { this.tapT = input.atkT; this.tapN++; }
+        this.send({ t: 'in', x: r2(mx), z: r2(mz), a: input.atk || k.has('j') || k.has(' ') ? 1 : 0, m: input.atkMode || 0, n: this.tapN }, true); }
+      if (this.rxAt && !G.over && s.started && t - this.rxAt > 2500 && t > this.stallT) { this.stallT = t + 4000; banner('รอสัญญาณจากเครื่องหัวหน้าห้อง', '#ffd25a', 2500); }
+      return;
+    }
+    if (this.tq) lanQuizTick(t);
+    s.members.forEach(m => { if (m.inp && t - (m.inAt || t) > 1200) { m.inp.mx = m.inp.mz = 0; m.inp.atk = false; } });
+    if (!G.over && t - this.lastSnap >= (G.paused ? 250 : 80)) { this.lastSnap = t; lanSend(); }
+  },
+  cstep(dt) {   // เครื่องเพื่อน: ไม่คำนวณเกมเอง แค่เดินเวลา ขยับภาพตามสถานะล่าสุด และเดินฮีโร่ตัวเองล่วงหน้าให้ตอบสนองไว
+    G.time += dt; coach();
+    if (G.timers.length) { const due = G.timers.filter(x => x.t <= G.time); if (due.length) { G.timers = G.timers.filter(x => x.t > G.time); for (const x of due) x.fn(); } }
+    const h = G.hero, k = 1 - Math.exp(-dt * 14);
+    for (const u of G.heroes) { u.px = u.x; u.pz = u.z; }
+    lanPredict(h, dt);
+    for (const u of G.units) { if (!u.alive || u === h || u.tx === undefined) continue; u.x += (u.tx - u.x) * k; u.z += (u.tz - u.z) * k; }
+    for (const u of G.heroes) { u.vx = (u.vx || 0) * 0.7 + (u.x - u.px) / dt * 0.3; u.vz = (u.vz || 0) * 0.7 + (u.z - u.pz) / dt * 0.3; }
+    lanSense(h); lanShots(dt); tickFx(dt);
+    const S = G.shrine; if (S) { const on = S.ready <= 0; S.glow.material.opacity = on ? 0.5 + 0.3 * Math.sin(G.time * 4) : 0.12; S.ring.material.color.set(on ? 0xffd25a : 0x667788); setFill(S, on ? S.prog : 0); S.fill.material.color.set(S.whoT === RED ? 0xff5a5a : 0xffd25a); }
+    for (const o of G.orbs) if (o.mesh) o.mesh.position.y = terrainH(o.x, o.z) + 0.2 + Math.sin(G.time * 3) * 0.15;
+    if (h.recall) $('#recI').style.width = (100 * (1 - h.recall / 4)) + '%';
+    if (G.units.length > 160) G.units = G.units.filter(u => u.alive || (u.kind !== 'minion' && u.kind !== 'neutral'));
+  },
+};
+function lanHide0() { const s = NET.ses; if (!s) return; if (s.host) NET.bcast({ t: 'bye' }); else if (s.hostPeer) s.hostPeer.send({ t: 'bye' }); }
+
+// ───────── ฝากข้อมูลเชื่อมต่อผ่านเซิร์ฟเวอร์เกม (ชุดเดียวกับ Techno Arena) ─────────
+async function lanSig(fn, args) {
+  let res = null;
+  for (let i = 0; ; i++) {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 25000);   // ไม่รอคำตอบเกิน 25 วินาทีต่อครั้ง (สั้นกว่านี้คำขอที่เซิร์ฟเวอร์รับไปแล้วจะหาย)
+    try { res = await fetch(LAN_URL, { method: 'POST', body: JSON.stringify({ fn, args: args || {} }), redirect: 'follow', signal: ac.signal }); clearTimeout(tm); break; }
+    catch (e) { clearTimeout(tm); if (i >= 2) throw new Error(e && e.name === 'AbortError' ? 'เซิร์ฟเวอร์ตอบช้าเกินไป สัญญาณ Wi-Fi อาจไม่ดี ลองใหม่อีกครั้ง' : 'ต่ออินเทอร์เน็ตไม่ได้ ตรวจ Wi-Fi แล้วลองใหม่'); await lanSleep(600 * (i + 1)); }
+  }
+  let j = null; try { j = await res.json(); } catch (e) { }
+  if (!j) throw new Error('เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง ลองใหม่อีกครั้ง');
+  if (!j.ok) throw new Error(j.error || 'เกิดข้อผิดพลาด');
+  return j.data;
+}
+function lanMyId() { let id = ''; try { id = sessionStorage.getItem('lane_pid') || ''; } catch (e) { }
+  if (!/^[A-Za-z0-9]{8,16}$/.test(id)) { id = ''; const c = 'abcdefghijkmnpqrstuvwxyz23456789'; for (let i = 0; i < 10; i++) id += c[Math.floor(Math.random() * c.length)]; try { sessionStorage.setItem('lane_pid', id); } catch (e) { } }
+  return id; }
+// สายเชื่อมต่อหนึ่งเส้น: ช่อง s (เร็ว ไม่ส่งซ้ำ) สำหรับสถานะ · ช่อง e (ส่งครบตามลำดับ) สำหรับเหตุการณ์
+function lanPeer() {
+  const pc = new RTCPeerConnection({ iceServers: LAN_ICE });
+  const s = pc.createDataChannel('s', { negotiated: true, id: 0, ordered: false, maxRetransmits: 0 }), e = pc.createDataChannel('e', { negotiated: true, id: 1, ordered: true });
+  const peer = { pc, open: false, closed: false, last: performance.now(), onmsg: null, onclose: null }; let n = 0;
+  const opened = () => { if (++n === 2 && !peer.closed) { peer.open = true; peer.last = performance.now(); } };
+  const recv = ev => { peer.last = performance.now(); let m = null; try { m = JSON.parse(ev.data); } catch (x) { return; } if (m && peer.onmsg) { try { peer.onmsg(m); } catch (x) { console.error(x); } } };
+  [s, e].forEach(ch => { ch.onopen = opened; ch.onmessage = recv; ch.onclose = () => peer.close(); });
+  pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') peer.close(); };
+  peer.close = () => { if (peer.closed) return; peer.closed = true; peer.open = false; try { pc.close(); } catch (x) { } const f = peer.onclose; peer.onclose = null; if (f) f(); };
+  peer.send = (m, fast) => { const ch = fast ? s : e; if (ch.readyState !== 'open') return; if (fast && ch.bufferedAmount > 64000) return; try { ch.send(typeof m === 'string' ? m : JSON.stringify(m)); } catch (x) { } };
+  return peer;
+}
+function lanGathered(pc, ms) { return new Promise(res => { if (pc.iceGatheringState === 'complete') return res(); const done = () => { clearTimeout(t); pc.removeEventListener('icegatheringstatechange', chk); res(); }, chk = () => { if (pc.iceGatheringState === 'complete') done(); }, t = setTimeout(done, ms || 2500); pc.addEventListener('icegatheringstatechange', chk); }); }
+
+// ───────── ห้อง ─────────
+function lanNew(host, code) {
+  NET.leave();
+  const s = NET.ses = { host, code, id: lanMyId(), members: new Map(), roster: null, links: {}, answering: {}, hostPeer: null, hostId: '', stage: 'room', closed: false, cfg: { mode: cfg0.mode, grade: cfg0.grade, diffKey: cfg0.diffKey }, me: { n: lanName(save.get('lanName', '')) || 'ผู้เล่น', h: ROSTER.includes(cfg0.hero) ? cfg0.hero : ROSTER[0] } };
+  if (host) { s.hostId = s.id; s.members.set(s.id, { id: s.id, n: s.me.n, h: s.me.h, peer: null }); }
+  s.hb = setInterval(lanBeat, 2000); addEventListener('pagehide', lanHide0);
+  return s;
+}
+function lanBeat() { const s = NET.ses; if (!s || s.closed) return; const t = performance.now();
+  if (s.host) s.members.forEach(m => { if (!m.peer) return; if (m.peer.open) m.peer.send({ t: 'hb' }); if (t - m.peer.last > 20000) m.peer.close(); });
+  else if (s.hostPeer && s.hostPeer.open) { s.hostPeer.send({ t: 'hb' }); if (t - s.hostPeer.last > 20000) s.hostPeer.close(); } }
+const lanList = s => s.host ? [...s.members.values()].map(m => ({ id: m.id, n: m.n, h: m.h })) : (s.roster || [{ id: s.id, n: s.me.n, h: s.me.h }]);
+function lanRoster() { const s = NET.ses; if (s && s.host) NET.bcast({ t: 'roster', code: s.code, host: s.id, cfg: s.cfg, m: lanList(s) }); }
+const lanInp = () => ({ mx: 0, mz: 0, atk: false, keys: new Set(), atkT: 0, atkMode: null, skQ: null, lock: null });
+function lanBind(m, on) { const u = m.unit; if (!u) return; if (on) { m.inp = u.inp = lanInp(); m.inAt = performance.now(); u.prof = null; u.dmgMul = 1; } else { m.inp = u.inp = null; u.prof = ALLY; } }   // on = คนบังคับ · off = บอทเล่นแทน
+async function lanPoll() {   // หัวหน้าห้อง: ถามเซิร์ฟเวอร์ว่ามีใครขอเข้าห้อง
+  const s = NET.ses; if (!s || s.closed || !s.host) return;
+  try {
+    const r = await lanSig('partyPoll', { code: s.code, id: s.id }); if (s !== NET.ses || s.closed) return;
+    if (r.gone) { const r2_ = await lanSig('partyHost', { id: s.id }); if (s !== NET.ses || s.closed) return; s.code = r2_.code; s.answering = {}; lanRoster(); if (s.stage === 'room') lanRoom(); }   // ห้องหลุดจากความจำของเซิร์ฟเวอร์: ขอรหัสใหม่
+    (r.wait || []).forEach(w => lanAccept(w.id, w.offer));
+  } catch (e) { }
+  if (s === NET.ses && !s.closed) s.pollT = setTimeout(lanPoll, s.stage === 'room' ? 1500 : 3000);
+}
+async function lanAccept(pid, offer) {
+  const s = NET.ses; if (!s || s.answering[pid] === offer || !/^[A-Za-z0-9]{4,16}$/.test(pid)) return;
+  s.answering[pid] = offer; const old = s.links[pid]; if (old) { old.onclose = null; old.close(); }
+  const peer = lanPeer(); s.links[pid] = peer;
+  peer.onmsg = m => lanHostMsg(pid, peer, m);
+  peer.onclose = () => { if (s.links[pid] === peer) delete s.links[pid]; lanDrop(pid, peer); };
+  try { await peer.pc.setRemoteDescription({ type: 'offer', sdp: offer }); await peer.pc.setLocalDescription(await peer.pc.createAnswer()); await lanGathered(peer.pc); if (peer.closed || s.closed) return;
+    await lanSig('partyAnswer', { code: s.code, id: s.id, to: pid, answer: peer.pc.localDescription.sdp }); }
+  catch (e) { console.warn('lan answer', e); peer.close(); return; }
+  setTimeout(() => { if (!peer.open) peer.close(); }, 30000);
+}
+function lanDrop(pid, peer) {
+  const s = NET.ses; if (!s || s.closed) return; const m = s.members.get(pid); if (!m || m.peer !== peer) return;
+  if (s.stage === 'room') { s.members.delete(pid); lanRoster(); lanRoom(); return; }
+  m.peer = null; lanBind(m, false);
+  if (NET.st && G.hero && !G.over) sayAll('banner', m.n + ' หลุดการเชื่อมต่อ บอทเล่นแทนให้ก่อน', '#ffd25a', 2400);
+  if (NET.tq && m.unit) { NET.tq.need.delete(m.unit.id); lanQuizCheck(); }
+}
+function lanHostMsg(pid, peer, m) {
+  const s = NET.ses; if (!s || s.closed || !s.host) return;
+  if (m.t === 'hello') {
+    if (m.g !== 'lane') { peer.send({ t: 'full' }); return; }
+    const old = s.members.get(pid), n = lanName(m.n) || 'เพื่อน', h = ROSTER.includes(m.h) ? m.h : ROSTER[0];
+    if (s.stage !== 'room') {   // กำลังเล่นอยู่: รับเฉพาะคนเดิมที่สายหลุดแล้วต่อกลับมา
+      if (!old || !m.re || !NET.st || m.mid !== NET.st.mid) { peer.send({ t: 'busy' }); return; }
+      if (old.peer && old.peer !== peer) { old.peer.onclose = null; old.peer.close(); }
+      old.peer = peer; old.ofx = []; lanBind(old, true); peer.send({ t: 'welcome', g: 'lane', id: s.id, re: 1 });
+      if (G.hero && !G.over) sayAll('banner', old.n + ' กลับมาเชื่อมต่อแล้ว', '#9fffb0', 1800); return;
+    }
+    if (!old && s.members.size >= LAN_MAX) { peer.send({ t: 'full' }); return; }
+    if (old && old.peer && old.peer !== peer) { old.peer.onclose = null; old.peer.close(); }
+    s.members.set(pid, { id: pid, n, h, peer, ofx: [] }); peer.send({ t: 'welcome', g: 'lane', id: s.id }); lanRoster(); lanRoom(); Snd.play('confirm', 0.4); return;
+  }
+  const mb = s.members.get(pid); if (!mb || mb.peer !== peer) return;
+  switch (m.t) {
+    case 'hb': break;
+    case 'bye': peer.close(); break;
+    case 'prof': if (s.stage === 'room') { mb.n = lanName(m.n) || mb.n; if (ROSTER.includes(m.h)) mb.h = m.h; lanRoster(); lanRoom(); } break;
+    case 'rdy': mb.rdy = !!NET.st && m.mid === NET.st.mid; break;
+    case 'vs': mb.vs = !!NET.st && m.mid === NET.st.mid; break;
+    default: if (NET.st && s.stage === 'play' && mb.unit && mb.inp && G.hero && !G.over) lanHostPlay(mb, m);
+  }
+}
+const lanDir = d => Array.isArray(d) && isFinite(d[0]) && isFinite(d[1]) && (d[0] || d[1]) ? norm(+d[0], +d[1]) : null;
+const lanUnit = id => G.units.find(u => u.id === id && u.alive) || null;
+function lanHostPlay(mb, m) {   // คำสั่งจากเครื่องเพื่อน ตรวจทุกค่าก่อนใช้
+  const u = mb.unit, inp = mb.inp;
+  switch (m.t) {
+    case 'in': inp.mx = clamp(+m.x || 0, -2, 2); inp.mz = clamp(+m.z || 0, -2, 2); inp.atk = !!m.a; inp.atkMode = m.m === 'minion' || m.m === 'tower' ? m.m : null; if (m.n !== mb.tapN) { mb.tapN = m.n; inp.atkT = G.time + 0.8; } mb.inAt = performance.now(); break;
+    case 'sk': { if (G.paused) break; const i = m.i | 0; if (i < 0 || i > 2) break; const g = m.g ? lanUnit(m.g | 0) : null, p = m.p && isFinite(m.p.x) && isFinite(m.p.z) ? { x: clamp(+m.p.x, -M.W, M.W), z: clamp(+m.p.z, -M.D, M.D) } : null, a = [i, lanDir(m.d), g, p]; if (!castSkill(u, ...a)) queueSk(u, i, a); break; }
+    case 'fl': if (!G.paused) flash(u, lanDir(m.d) || u.aim); break;
+    case 'rc': if (!G.paused) startRecall(u); break;
+    case 'lk': inp.lock = m.id ? lanUnit(m.id | 0) : null; break;
+    case 'buy': { const it = ITEM_BY[m.id]; if (it && !itemBlock(u, it) && u.gold >= it.cost && (u.dead || dist(u, fountain(BLUE)) < 12)) { u.gold -= it.cost; buyItem(u, it); } break; }
+    case 'sell': { const it = ITEM_BY[m.id]; if (it && u.items.includes(it.id)) u.gold += sellItem(u, it); break; }
+    case 'up': { const i = m.i | 0; if (NOQ() && u.pending > 0 && !u.dead && i >= 0 && i <= 2 && canUp(u, i)) { u.pending--; skUp(u, i); } break; }
+    case 'qreq': if (!G.paused && ['level', 'revive'].includes(m.k)) lanQuizOpen(u, m.k, clamp(m.i | 0, 0, 2)); break;
+    case 'qa': lanQuizAnswer(u, !!m.ok); break;
+    case 'pg': if (!G.paused) lanPing(u, m.ty); break;
+  }
+}
+function lanPing(h, ty) { const tx = { gather: 'รวมพล! มารวมกันตรงนี้', attack: 'บุก! เข้าตีพร้อมกัน', retreat: 'ถอย! กลับมาตั้งหลักก่อน' }[ty]; if (!tx || !h) return;
+  G.ping = { type: ty, until: G.time + 8, by: h }; for (const a of G.heroes) if (a.team === h.team && !human(a)) a.think = 0;
+  sayAll('banner', (h.nick || h.def.name) + ' บอกว่า ' + tx, '#bfe6ff', 1600); sayAll('snd', 'unlock', 0.4, ty === 'retreat' ? 0.8 : 1.2); }
+async function lanConnect(stage, re) {   // เครื่องเพื่อน: ขอเข้าห้อง แล้วต่อสายตรงกับเครื่องหัวหน้าห้อง
+  const s = NET.ses; if (!s) throw new Error('ยกเลิกแล้ว');
+  const peer = lanPeer(); s.hostPeer = peer; s.welcome = 0; s.full = s.busy = false;
+  const dead = () => s.closed || NET.ses !== s;
+  try {
+    stage('กำลังส่งคำขอเข้าห้อง');
+    await peer.pc.setLocalDescription(await peer.pc.createOffer()); await lanGathered(peer.pc); if (dead()) throw new Error('ยกเลิกแล้ว');
+    await lanSig('partyJoin', { code: s.code, id: s.id, offer: peer.pc.localDescription.sdp });
+    stage('รอเครื่องหัวหน้าห้องตอบรับ'); let ans = ''; const t0 = performance.now();
+    while (!ans) { if (dead()) throw new Error('ยกเลิกแล้ว'); if (performance.now() - t0 > 30000) throw new Error('หัวหน้าห้องยังไม่ตอบรับ ให้หัวหน้าห้องเปิดหน้าห้องค้างไว้ แล้วลองเข้าใหม่');
+      await lanSleep(1200); let r = {}; try { r = await lanSig('partyPoll', { code: s.code, id: s.id }); } catch (e) { }
+      if (r.gone) throw new Error('ไม่พบห้องนี้แล้ว หัวหน้าห้องอาจปิดห้องไป ให้สร้างห้องใหม่'); ans = r.answer || ''; }
+    stage('กำลังเชื่อมต่อกับเครื่องหัวหน้าห้อง');
+    await peer.pc.setRemoteDescription({ type: 'answer', sdp: ans }); peer.onmsg = m => lanClientMsg(peer, m);
+    if (!await lanWait(() => peer.open || peer.closed || dead(), 15000) || !peer.open) throw new Error(dead() ? 'ยกเลิกแล้ว' : LAN_LINK);
+    peer.send({ t: 'hello', g: 'lane', n: s.me.n, h: s.me.h, re: re ? 1 : 0, mid: NET.st ? NET.st.mid : 0 });
+    await lanWait(() => s.welcome || s.full || s.busy || peer.closed, 8000);
+    if (s.full) throw new Error('เข้าห้องนี้ไม่ได้ ห้องอาจมีครบ 4 คนแล้ว หรือรหัสนี้เป็นห้องของเกมอื่น ให้ตรวจรหัสอีกครั้ง');
+    if (s.busy) throw new Error('ห้องนี้กำลังเล่นกันอยู่ รอให้จบเกมก่อนแล้วเข้าใหม่');
+    if (s.welcome !== 1) throw new Error(s.welcome === -1 ? 'รหัสนี้เป็นห้องของเกมอื่น ให้ตรวจรหัสอีกครั้ง' : LAN_LINK);
+  } catch (e) { if (s.hostPeer === peer) { peer.onclose = null; peer.close(); } throw e; }
+  peer.onclose = () => lanClientLost(peer);
+}
+async function lanClientLost(peer) {
+  const s = NET.ses; if (!s || s.closed || s.hostPeer !== peer) return;
+  if (s.hostBye) return lanFail('หัวหน้าห้องออกจากห้องแล้ว ห้องนี้จึงปิดลง');
+  if (s.stage === 'room' || s.stage === 'end' || !NET.st) return lanFail('หลุดจากห้อง สายเชื่อมต่อกับเครื่องหัวหน้าห้องขาด ลองเข้าห้องใหม่อีกครั้ง');
+  banner('สายหลุด กำลังต่อกลับไปหาเครื่องหัวหน้าห้อง', '#ffd25a', 4000); const t0 = performance.now(), st = NET.st;
+  while (performance.now() - t0 < 25000 && NET.ses === s && !s.closed && NET.st === st) {
+    try { await lanConnect(() => { }, true); if (NET.ses === s && G.hero) banner('กลับมาเชื่อมต่อแล้ว เล่นต่อได้เลย', '#9fffb0', 1800); return; } catch (e) { if (s.busy || s.full) break; await lanSleep(1500); }
+  }
+  if (NET.ses === s && !s.closed) lanFail('หลุดการเชื่อมต่อกับเครื่องหัวหน้าห้อง และต่อกลับไม่ได้ เกมรอบนี้จึงจบสำหรับเครื่องนี้');
+}
+function lanFail(msg) { NET.leave(); const go = async () => { if (switching) return setTimeout(go, 300); if (G.hero || $('#title').classList.contains('hidden')) await goHome(); lanMsg(msg); }; go(); }
+function lanClientMsg(peer, m) {
+  const s = NET.ses; if (!s || s.hostPeer !== peer) return; const live = !!NET.st && !!G.hero;
+  switch (m.t) {
+    case 'welcome': s.welcome = m.g === 'lane' ? 1 : -1; s.hostId = m.id; break;
+    case 'full': s.full = true; break;
+    case 'busy': s.busy = true; break;
+    case 'bye': s.hostBye = true; peer.close(); break;
+    case 'roster': s.cfg = m.cfg || s.cfg; s.code = m.code || s.code; s.hostId = m.host; s.roster = Array.isArray(m.m) ? m.m : s.roster; if (s.stage === 'room' && !NET.loadOn) lanRoom(); break;
+    case 'start': { const slot = (m.hm || []).findIndex(x => x && x.id === s.id); if (slot < 0 || NET.st) break; s.stage = 'load'; s.go1 = s.go = s.started = 0; NET.st = Object.assign({}, m, { slot, me: m.blue[slot] }); lanHide(); lanStartLocal(); break; }
+    case 'go1': s.go1 = m.mid; break;
+    case 'go': s.go = m.mid; break;
+    case 's': if (live && s.stage !== 'load') lanApply(m); break;
+    case 'say': if (live) sayDo(m.k, Array.isArray(m.a) ? m.a : []); break;
+    case 'kl': if (live) lanKillSay(m); break;
+    case 'ci': { const u = NET.hero.get(m.u); if (live && u) cutIn(u, m.n, true); break; }
+    case 'tq': if (live) lanQuizShow(m); break;
+    case 'tqe': if (live) lanQuizResult(m); break;
+    case 'tqx': if (live) lanQuizClose(); break;
+    case 'end': if (live && !G.over) { for (const a of m.kd || []) { const u = NET.hero.get(a[0]); if (u) { u.kills = a[1]; u.deaths = a[2]; u.assists = a[3]; u.lv = a[4]; } } s.stage = 'end'; endGame(!!m.w); } break;
+    case 'room': lanBackToRoom(); break;
+  }
+}
+async function lanStartLocal() { if (switching) return setTimeout(lanStartLocal, 300); switching = true; try { await startMatch(); } catch (e) { console.error(e); } finally { switching = false; } }
+function lanBackToRoom() {
+  const s = NET.ses; if (!s || s.closed || s.stage === 'room') return; NET.st = null; s.stage = 'room';
+  if (s.host) { for (const [id, m] of [...s.members]) { if (id !== s.id && (!m.peer || !m.peer.open)) s.members.delete(id); else { m.unit = m.inp = null; m.rdy = m.vs = false; } } lanRoster(); }
+  const go = async () => { if (switching) return setTimeout(go, 300); await goHome(); if (NET.ses === s && !s.closed) lanRoom(); }; go();
+}
+function lanTeams(mode, keys) {   // ฮีโร่ของคนจริงอยู่ช่องแรก ๆ ของทีมฟ้า ที่เหลือสุ่มบอทให้บทบาทไม่ซ้ำถ้าเลือกได้
+  const team = MAPS[mode].team, pool = ROSTER.filter(k => !keys.includes(k)).sort(() => Math.random() - 0.5), blue = keys.slice(0, team), red = [];
+  const take = (t, n) => { while (t.length < n && pool.length) { const kits = t.map(k => HEROES[k].kit); let i = pool.findIndex(k => !kits.includes(HEROES[k].kit)); if (i < 0) i = 0; t.push(pool.splice(i, 1)[0]); } };
+  take(blue, team); take(red, team); return { blue, red };
+}
+function lanHostStart() {
+  const s = NET.ses; if (!s || !s.host || s.stage !== 'room') return; const list = [...s.members.values()], mode = MAPS[s.cfg.mode] ? s.cfg.mode : 'lane1', team = MAPS[mode].team;
+  if (list.length < 2 || list.length > Math.min(LAN_MAX, team)) return;
+  const T = lanTeams(mode, list.map(m => m.h)), hm = T.blue.map((k, i) => list[i] ? { id: list[i].id, n: list[i].n } : null), pat = [1, 0, 2, 0], left = [1, 0, 0, 2, 2], bl = [];
+  for (let i = 0; i < team; i++) { let j = i < list.length ? left.indexOf(pat[i]) : 0; if (j < 0) j = 0; bl.push(left.length ? left.splice(j, 1)[0] : 1); }
+  const msg = { t: 'start', mid: 1 + Math.floor(Math.random() * 1e9), mode, grade: s.cfg.grade, diffKey: DIFF[s.cfg.diffKey] ? s.cfg.diffKey : 'easy', blue: T.blue, red: T.red, bl, rl: [1, ...[0, 0, 2, 2].sort(() => Math.random() - 0.5)], hm };
+  list.forEach(m => { m.rdy = m.vs = false; m.unit = m.inp = null; }); s.stage = 'load'; s.started = 0; NET.bcast(msg); NET.st = Object.assign({}, msg, { slot: 0, me: T.blue[0] });
+  lanHide(); if (MOBILE && FS_OK) goFull(true); lanStartLocal();
+}
+
+// ───────── หัวหน้าห้อง: ส่งสถานะเกม ─────────
+function lanShotDesc(s) { if (s.nd) return s.nd; let mp = 0; if (!s.tex && s.map) for (const k in A.fx) if (A.fx[k] === s.map) { mp = k; break; }
+  return s.nd = [s.tex || 0, s.size || 0.7, s.tint ?? 0xffffff, s.color ?? 0xffffff, mp, s.spin || 0, s.tmap || 0, s.trail ? 1 : 0]; }
+function lanSend() {
+  const s = NET.ses; if (!s || !s.host || !G.hero) return; const T = G.time, hs = [], ms = [], ts = [], sh = [], S = G.shrine;
+  for (const u of G.heroes) { const a = u.actor, fl = (u.stealth > T ? 1 : 0) | (u.buff > T ? 2 : 0) | (u.shield > 0 && u.shieldT > T ? 4 : 0) | (u.spin > T ? 8 : 0) | (u.stun > T ? 16 : 0) | (u.dash ? 32 : 0) | (u.recall ? 64 : 0) | (u.aimT > T - 0.45 ? 128 : 0);
+    hs.push([u.id, r2(u.x), r2(u.z), Math.max(0, Math.ceil(u.hp)), u.maxHp, u.lv, u.dead ? Math.max(0.1, r1(u.dead - T)) : 0, u.face, a.cur, a.pn | 0, fl, r2(u.aimX || 0), r2(u.aimZ || 0), u.bush ?? -1, u.kills, u.deaths, u.assists]); }
+  for (const u of G.units) { if (!u.alive) continue; const tg = u.target && u.target.alive ? u.target.id : 0;
+    if (u.kind === 'minion') ms.push([u.id, u.team * 3 + LAN_MT.indexOf(u.type), r1(u.x), r1(u.z), Math.max(1, Math.round(255 * u.hp / u.maxHp)), (u.face < 0 ? 1 : 0) | (u.lunge > 0 ? 2 : 0) | (u.big ? 4 : 0), tg]);
+    else if (u.kind === 'neutral') ms.push([u.id, 6 + LAN_NT.indexOf(u.type), r1(u.x), r1(u.z), Math.max(1, Math.round(255 * u.hp / u.maxHp)), (u.face < 0 ? 1 : 0) | (u.lunge > 0 ? 2 : 0), tg]);
+    else if (u.kind === 'tower' || u.kind === 'core') ts.push([u.id, Math.max(1, Math.ceil(u.hp)), tg]); }
+  for (const o of G.shots) { if (!o.sid) { o.sid = NET.sid++; o.nn = 0; } const p = o.m.position, e = [o.sid, r1(p.x), r1(p.y), r1(p.z)]; if (o.nn++ < 4) e.push(lanShotDesc(o)); sh.push(e); }
+  const fx = NET.fx.length > 140 ? NET.fx.slice(0, 140) : NET.fx; NET.fx = [];
+  const base = JSON.stringify({ t: 's', q: NET.seq++, tm: r2(T), pz: G.paused ? 1 : 0, k: G.kills, wv: G.wave, h: hs, m: ms, s: ts, o: sh, fx,
+    sl: S ? [r1(Math.min(999, S.ready)), r2(S.prog), S.who ? S.who.team : -1, G.orbs.map(o => o.mesh ? 1 : 0), G.dragon] : 0 }).slice(0, -1);
+  s.members.forEach(m => { if (!m.peer || !m.peer.open || !m.unit) return; const h = m.unit, rem = v => v > T ? r1(v - T) : 0;
+    const me = [Math.floor(h.gold), Math.floor(h.xp), h.pending, h.skCd.map(r1), h.skR, rem(h.flashCd || 0), h.items, rem(h.buff), rem(h.emp), rem(h.fire), rem(h.ice), h.shield > 0 && h.shieldT > T ? Math.ceil(h.shield) : 0, rem(h.lvWait || 0),
+      r2(h.speed * (h.haste > T ? 1.3 : 1) * (h.spin > T ? 1.3 : 1)), r2(h.range), r2(h.st?.cdr || 0), rem(h.stun), r2(h.recall || 0), h.revAsked ? 1 : 0, rem(h.atkLock || 0), rem(h.slow || 0), G.heroes.filter(t => t.team !== h.team && !t.dead && hidden(t, h)).map(t => t.id)];
+    m.peer.send(base + ',"me":' + JSON.stringify(me) + ',"ofx":' + JSON.stringify(m.ofx) + '}', true); m.ofx = []; });
+}
+// เอฟเฟกต์ร่วม: จดการเรียกฟังก์ชันเอฟเฟกต์ชั้นนอกสุดของเครื่องหัวหน้าห้อง แล้วให้เครื่องเพื่อนเรียกซ้ำ
+{ let depth = 0; const q = a => a.map(v => typeof v === 'number' ? (Number.isInteger(v) ? v : r2(v)) : v === undefined || typeof v === 'function' ? null : v);
+  const wrap = (code, fn, enc) => function (...a) { if (NET.noFx) return null; if (depth || !NET.host) return fn.apply(this, a); depth++; try { const r = fn.apply(this, a), e = enc ? enc(a) : a; if (e) NET.fx.push([code, ...q(e)]); return r; } finally { depth--; } };
+  const fxKey = m => { for (const k in A.fx) if (A.fx[k] === m) return k; return null; };
+  pop = wrap('p', pop); groundFx = wrap('g', groundFx); burst = wrap('b', burst); smoke = wrap('m', smoke); ringFx = wrap('r', ringFx); slashFx = wrap('s', slashFx); arcFx = wrap('a', arcFx);
+  diskFx = wrap('d', diskFx, a => a[4] > 30 ? null : a); falling = wrap('f', falling, a => [a[0], a[1], a[2], typeof a[3] === 'string' ? a[3] : a[3] ? '~' + (fxKey(a[3]) || '') : null, a[4], a[5], a[6]]);
+  const play0 = Snd.play; Snd.play = function (n, v, rate, at) { const r = play0.call(this, n, v, rate, at); if (at && n && NET.host && typeof at.x === 'number') NET.fx.push(['S', n, v == null ? null : r2(v), rate == null ? null : r2(rate), r1(at.x), r1(at.z)]); return r; };
+}
+function lanFx(e) { const u = v => v == null ? undefined : v;
+  switch (e[0]) {
+    case 'p': pop(e[1], e[2], e[3], e[4], e[5], u(e[6]), u(e[7]), e[8] || {}); break;
+    case 'g': groundFx(e[1], e[2], e[3], e[4], u(e[5]), u(e[6]), u(e[7]), u(e[8])); break;
+    case 'b': burst(e[1], e[2], e[3], e[4], u(e[5]), u(e[6]), u(e[7]), u(e[8])); break;
+    case 'm': smoke(e[1], e[2], e[3], u(e[4]), u(e[5]), u(e[6]), u(e[7])); break;
+    case 'r': ringFx(e[1], e[2], e[3], e[4], u(e[5]), u(e[6]), u(e[7]), u(e[8])); break;
+    case 's': slashFx(e[1], e[2], e[3], e[4], e[5], e[6], u(e[7])); break;
+    case 'a': arcFx(e[1], e[2], e[3], e[4], e[5], u(e[6]), u(e[7])); break;
+    case 'd': diskFx(e[1], e[2], e[3], e[4], e[5], u(e[6])); break;
+    case 'f': { const mp = typeof e[4] === 'string' && e[4][0] === '~' ? A.fx[e[4].slice(1)] : u(e[4]); falling(e[1], e[2], e[3], mp, u(e[5]), u(e[6]), u(e[7]), () => { }); break; }
+    case 'S': Snd.play(e[1], u(e[2]), u(e[3]), { x: e[4], z: e[5] }); break;
+  }
+}
+
+// ───────── เครื่องเพื่อน: รับสถานะเกมมาแสดง ─────────
+function lanMob(a) {   // สร้างลูกน้อง/มอนสเตอร์ป่าตามที่หัวหน้าห้องบอก (ใช้เลขประจำตัวเดียวกัน)
+  const keep = UID; UID = a[0]; let u; NET.noFx = true;
+  try { if (a[1] < 6) { const team = a[1] / 3 | 0, d0 = G.dragon[team]; G.dragon[team] = a[5] & 4 ? 1 : 0; u = spawnMinion(team, LAN_MT[a[1] % 3] || 'melee', 0, LANES[0]); G.dragon[team] = d0; if (a[5] & 4) u.mesh.material.color.set(0xffe9a0); }
+    else u = spawnNeutral(LAN_NT[a[1] - 6] || 'beetle_s', a[2], a[3], null); }
+  finally { NET.noFx = false; UID = Math.max(keep, a[0] + 1); }
+  u.x = u.tx = u.lx = a[2]; u.z = u.tz = u.lz = a[3]; u.maxHp = 255; u.hp = a[4]; return u;
+}
+function lanGone(u) {   // หน่วยที่หายไปจากสถานะ = ถูกล้มแล้ว (เอฟเฟกต์ระเบิดมาจากรายการเอฟเฟกต์ร่วม)
+  u.alive = false; u.hp = 0; const st = u.kind === 'tower' || u.kind === 'core';
+  if (u.mesh) { G.dying.push({ m: u.mesh, t: 0, big: st || u.type === 'dragon' }); u.mesh = null; }
+  if (st) { G.obstacles = G.obstacles.filter(o => o.st !== u); if (u.rangeRing) scene.remove(u.rangeRing); if (u.beam) { scene.remove(u.beam); u.beam = null; } }
+  if (u.bar) { u.bar.remove(); u.bar = null; } if (u.tag) { u.tag.remove(); u.tag = null; } if (u.shadow) { removeMesh(u.shadow); u.shadow = null; } if (u.shadow2) { removeMesh(u.shadow2); u.shadow2 = null; }
+  if (G.lock === u) G.lock = null;
+}
+function lanApply(m) {
+  const s = NET.ses, me = G.hero; if (!me || m.q <= NET.rxSeq) return; NET.rxSeq = m.q; NET.rxAt = performance.now(); NET.hp = !!m.pz;
+  if (Math.abs(G.time - m.tm) > 0.3) G.time = m.tm; else G.time += (m.tm - G.time) * 0.1;
+  const T = G.time; G.kills = m.k; G.wave = m.wv;
+  if (s.started && !G.over && !NET.cq && G.paused !== NET.hp) { G.paused = NET.hp; last = performance.now(); }   // หยุด/เล่นต่อตามเครื่องหัวหน้าห้อง
+  for (const a of m.h) { const u = NET.hero.get(a[0]); if (!u) continue; const own = u === me, fl = a[10];
+    const jump = u.tx === undefined || Math.hypot(a[1] - u.x, a[2] - u.z) > 6; u.tx = a[1]; u.tz = a[2]; if (jump) { u.x = u.px = a[1]; u.z = u.pz = a[2]; }
+    if (a[3] < u.hp - 0.5 && u.hp > 0) u.flash = 0.12; u.hp = a[3]; u.maxHp = a[4];
+    if (a[5] !== u.lv) { u.lv = a[5]; if (own) recalcLite(u); }
+    if (a[6] > 0) { if (!u.dead) { u.deadAt = T; u.recall = 0; if (own) { $('#dead').classList.remove('hidden'); $('#recall').classList.add('hidden'); } } u.dead = T + a[6]; }
+    else if (u.dead) { u.dead = 0; u.view = 'side'; if (own) { $('#dead').classList.add('hidden'); closeModalIf('revive'); Snd.play('@respawn', 0.55); Vo.say('a_respawn', 1); } }
+    const moving = own && me.aim && !u.dead;
+    if (!moving) u.face = a[7];
+    if (a[9] !== u.npn) { u.npn = a[9]; const c = a[8], loop = c === 'idle' || c === 'run'; if (own && loop) { if (!moving && u.actor.cur !== 'run' && u.actor.cur !== 'idle') u.actor.play('idle'); } else if (!(loop && u.actor.cur === c)) u.actor.play(c, !loop); }
+    u.stealth = fl & 1 ? T + 0.4 : 0; if (!own) { u.buff = fl & 2 ? T + 0.4 : 0; u.shield = fl & 4 ? 1 : 0; u.shieldT = fl & 4 ? T + 0.4 : 0; u.stun = fl & 16 ? T + 0.3 : 0; u.recall = fl & 64 ? 1 : 0; }
+    u.spin = fl & 8 ? T + 0.3 : 0; u.dash = fl & 32 ? 1 : null; if (fl & 128) { u.aimT = T; u.aimX = a[11]; u.aimZ = a[12]; }
+    u.bush = a[13]; u.kills = a[14]; u.deaths = a[15]; u.assists = a[16]; }
+  const seen = new Set(); let u;
+  for (const a of m.m) { seen.add(a[0]); u = NET.mob.get(a[0]); if (!u) { u = lanMob(a); NET.mob.set(a[0], u); }
+    if (Math.hypot(a[2] - u.x, a[3] - u.z) > 5) { u.x = a[2]; u.z = a[3]; } u.tx = a[2]; u.tz = a[3]; if (a[4] < u.hp) u.flash = 0.12; u.hp = a[4];
+    if (!(u.tdm)) u.face = a[5] & 1 ? -1 : 1; if (a[5] & 2) { if (!u.nl) { u.nl = 1; u.lunge = 0.2; if (!u.tdm) u.face = a[5] & 1 ? -1 : 1; } } else u.nl = 0;
+    u.target = a[6] ? NET.hero.get(a[6]) || NET.mob.get(a[6]) || null : null; }
+  for (const [id, x] of NET.mob) if (!seen.has(id)) { lanGone(x); NET.mob.delete(id); }
+  seen.clear(); for (const a of m.s) seen.add(a[0]);
+  for (const t of G.towers) { if (!t.alive) continue; if (!seen.has(t.id)) { lanGone(t); continue; } const a = m.s.find(x => x[0] === t.id); if (a[1] < t.hp) t.flash = 0.12; t.hp = a[1]; t.target = a[2] ? NET.hero.get(a[2]) || NET.mob.get(a[2]) || null : null; }
+  seen.clear(); const now = performance.now();
+  for (const a of m.o) { seen.add(a[0]); let o = NET.shots.get(a[0]);
+    if (!o) { const d = a[4]; if (!d) continue; const ms = d[0] ? projSprite(d[0], d[1], d[2]) : fxSprite(d[3], d[1], { map: (d[4] && A.fx[d[4]]) || A.fx.orb || GLOW }); ms.position.set(a[1], a[2], a[3]); o = { m: ms, d, x: a[1], y: a[2], z: a[3], vx: 0, vy: 0, vz: 0, at: now, age: 0 }; NET.shots.set(a[0], o); continue; }
+    const dt = Math.max(0.04, (now - o.at) / 1000); o.vx = (a[1] - o.x) / dt; o.vy = (a[2] - o.y) / dt; o.vz = (a[3] - o.z) / dt; o.x = a[1]; o.y = a[2]; o.z = a[3]; o.at = now; o.age = 0; }
+  for (const [id, o] of NET.shots) if (!seen.has(id)) { scene.remove(o.m); o.m.material.dispose(); NET.shots.delete(id); }
+  if (m.sl) { const S = G.shrine, q = m.sl; S.ready = q[0]; S.prog = q[1]; S.whoT = q[2]; G.dragon = q[4];
+    G.orbs.forEach((o, i) => { const on = !!q[3][i]; if (on && !o.mesh) { o.mesh = makeSprite(artTex('n_orb'), 1.6 * artAspect('n_orb'), 1.6, 1); setFrame(o.mesh, { cols: 1, rows: 1 }, 0, false); o.mesh.position.set(o.x, 0, o.z); o.ring = diskFx(o.x, o.z, 1.3, 0x5aff8a, 999, 0.3); }
+      else if (!on && o.mesh) { removeMesh(o.mesh); o.mesh = null; if (o.ring) { const f = FX.find(f => f.m === o.ring); if (f) f.life = 0; o.ring = null; } } }); }
+  if (!G.paused) for (const e of m.fx || []) { try { lanFx(e); } catch (x) { } }
+  const a = m.me; if (a) { const h = me;
+    G.gold = a[0]; h.xp = a[1]; h.pending = a[2]; h.skCd = a[3]; h.skR = a[4]; h.flashCd = a[5] ? T + a[5] : 0;
+    if (a[6].join() !== h.items.join()) { h.items = a[6]; if (modalKind === 'shop') openShop(); }
+    h.buff = a[7] ? T + a[7] : 0; h.emp = a[8] ? T + a[8] : 0; h.fire = a[9] ? T + a[9] : 0; h.ice = a[10] ? T + a[10] : 0; h.shield = a[11]; h.shieldT = a[11] ? T + 1 : 0; h.lvWait = a[12] ? T + a[12] : 0;
+    h.speed = a[13]; h.range = a[14]; h.st = { cdr: a[15] }; h.stun = a[16] ? T + a[16] : 0;
+    if (!!a[17] !== !!h.recall) $('#recall').classList.toggle('hidden', !a[17]); h.recall = a[17]; h.revAsked = !!a[18]; h.atkLock = a[19] ? T + a[19] : 0; h.slow = a[20] ? T + a[20] : 0;
+    for (const t of G.heroes) if (t.team !== h.team) t.netHid = a[21].includes(t.id); }
+  if (!G.paused) for (const e of m.ofx || []) {
+    if (e[0] === 'dmg') floatText(e[1], e[2], e[3], e[4], e[5] ? '#ff6a6a' : e[6] ? '#ffd25a' : '#fff', e[6] ? 32 : e[7] ? 26 : 18);
+    else if (e[0] === 'gold') { if (!(G.coinT > G.time)) { G.coinT = G.time + 0.12; Snd.play('@coin', 0.32); } floatText(e[1], 3, e[2], '+' + e[3], '#ffd25a', 16); coinFly(e[1], 1.6, e[2], e[3]); } }
+}
+function recalcLite(u) { if (u.lv === 4) Vo.say('a_ultready', 2); }
+function lanPredict(h, dt) {   // เดินฮีโร่ตัวเองทันทีที่กด แล้วค่อย ๆ ดึงเข้าหาตำแหน่งจริงจากเครื่องหัวหน้าห้อง
+  if (h.tx === undefined) return; let mx = input.mx, mz = input.mz; const k = input.keys;
+  if (k.has('a') || k.has('arrowleft')) mx -= 1; if (k.has('d') || k.has('arrowright')) mx += 1; if (k.has('w') || k.has('arrowup')) mz -= 1; if (k.has('s') || k.has('arrowdown')) mz += 1;
+  const mL = Math.hypot(mx, mz), free = !h.dead && !(h.stun > G.time) && !h.dash, moving = mL > 0.15 && free; h.aim = mL > 0.15 ? [mx / mL, mz / mL] : null;
+  const ex = h.tx - h.x, ez = h.tz - h.z, err = Math.hypot(ex, ez);
+  if (!free || err > 3.5) { const c = err > 6 ? 1 : 1 - Math.exp(-dt * 16); h.x += ex * c; h.z += ez * c; return; }
+  if (moving) { const fc = h.face; moveUnit(h, mx, mz, h.speed, dt); if (h.atkLock > G.time) h.face = fc; else if (h.actor.cur === 'idle') h.actor.play('run'); }
+  else if (h.actor.cur === 'run' && err < 0.6) h.actor.play('idle');
+  const c = 1 - Math.exp(-dt * (moving ? 2.5 : 10)); h.x += (h.tx - h.x) * c; h.z += (h.tz - h.z) * c;
+}
+function lanSense(u) {   // พุ่มที่เรายืนอยู่จางลง + เตือนป้อมกำลังยิงเรา (เหมือนเล่นคนเดียว)
+  const b = u.dead ? -1 : bushAt(u.x, u.z);
+  if (b !== G.myBush) { for (const [i, op] of [[G.myBush, 1], [b, 0.42]]) for (const sp of G.bushes[i]?.sp || []) { sp.material.opacity = op; sp.material.alphaTest = op < 1 ? 0.12 : 0.5; sp.material.needsUpdate = true; } G.myBush = b; }
+  const on = !u.dead && G.towers.some(t => t.alive && t.target === u);
+  if (on !== !!G.dangerOn) { G.dangerOn = on; $('#dangerV').classList.toggle('show', on); if (on) { buzz([40, 50, 40]); tip('tower', '⚠ ป้อมกำลังยิงคุณ! ถอยออกจากวงแดง', 3200); } }
+  if (!u.dead && u.hp < u.maxHp * 0.25) { if (!u.lowB) { u.lowB = true; buzz([60, 80, 60]); } } else if (u.hp > u.maxHp * 0.4) u.lowB = false;
+}
+function lanShots(dt) { for (const o of NET.shots.values()) { o.age += dt; const k = Math.min(o.age, 0.2), p = o.m.position, d = o.d; p.set(o.x + o.vx * k, o.y + o.vy * k, o.z + o.vz * k);
+  if (d[0] && !d[5] && (o.vx || o.vz)) aimSprite(o.m, o.vx, o.vy, o.vz); if (d[5]) o.m.material.rotation += d[5] * dt;
+  if (d[7] && Math.random() < (Q === 'low' ? 0.3 : 0.8)) { const t = fxSprite(d[6] ? 0xffffff : d[3], d[1] * (d[6] ? 0.9 : 0.6), { op: 0.6, map: d[6] && A.fx[d[6]] }); t.position.copy(p); addFx({ m: t, life: 0.18, grow: 0.4, op: 0.6 }); } } }
+function lanKillSay(m) {   // ประกาศการล้มฮีโร่ในมุมของเครื่องนี้
+  const u = NET.hero.get(m.u), killer = NET.hero.get(m.k), me = G.hero; if (!u) return;
+  Snd.play('kill1', 0.8); if (u === me) buzz(220); else if (killer === me) buzz([30, 40, 70]);
+  const mine = u.team === RED, who = u === me ? 'คุณถูกล้ม!' : mine ? (killer === me ? 'คุณล้ม ' + u.def.name + '!' : 'ทีมเราล้ม ' + u.def.name + '!') : 'เพื่อน ' + (u.nick || u.def.name) + ' ถูกล้ม!', big = m.big || '';
+  Vo.say(m.vo || (u === me ? 'a_dead' : killer === me ? 'a_kill' : mine ? 'a_teamkill' : 'a_allydown'), m.vo ? 3 : u === me || killer === me ? 2 : 1);
+  if (u === me || killer === me || M.team === 1 || big) announce(big || who, big ? who + (m.shut ? ' โบนัส +150' : '') : '', mine ? '#9fffb0' : '#ff7a7a'); else banner(who, mine ? '#9fffb0' : '#ff8a8a', 1400);
+}
+
+// ───────── คำถามทีม: เกมหยุดทุกเครื่อง ทุกคนตอบข้อเดียวกัน ─────────
+function lanQuizOpen(h, kind, i) {   // (หัวหน้าห้อง) h = ฮีโร่ที่ขอคำถาม
+  if (!NET.host || G.over || !h) return; const S = G.shrine;
+  if (NET.tq) { if (kind === 'shrine') S.ready = 4; else say(h, 'banner', 'มีคำถามค้างอยู่ รอข้อนี้จบก่อนแล้วกดใหม่', '#ffd25a', 1400); return; }
+  if (kind === 'level') { if (!h.pending || h.dead || !canUp(h, i)) return; if (h.lvWait > G.time) return say(h, 'banner', 'รออีก ' + Math.ceil(h.lvWait - G.time) + ' วินาที แล้วตอบข้อใหม่', '#ffd25a', 1200); h.pending--; }
+  else if (kind === 'revive') { if (!h.dead || h.revAsked) return; h.revAsked = true; }
+  else if (kind !== 'shrine') return;
+  const q = pickQuestion(), qi = QUESTIONS.indexOf(q), o = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+  NET.tq = { h, kind, i, qi, ans: new Map(), need: new Set(G.heroes.filter(x => x.player || (x.net && x.inp)).map(x => x.id)), end: performance.now() + LAN_QSEC * 1000 + 600, done: 0 };
+  G.paused = true; const m = { t: 'tq', k: kind, w: h.id, qi, o, s: LAN_QSEC }; NET.bcast(m); lanQuizShow(m);
+}
+function lanQuizAnswer(h, ok) { const q = NET.tq; if (!q || q.done || !h || q.ans.has(h.id)) return; q.ans.set(h.id, !!ok); lanQuizCheck(); }
+function lanQuizCheck() { const q = NET.tq; if (q && !q.done && [...q.need].every(id => q.ans.has(id))) lanQuizEnd(); }
+function lanQuizTick(t) { const q = NET.tq; if (!q) return; if (!q.done) { if (t >= q.end) lanQuizEnd(); return; }
+  if (t >= q.done) { NET.tq = null; NET.bcast({ t: 'tqx' }); lanQuizClose(); } }
+function lanQuizEnd() {
+  const q = NET.tq, h = q.h, ok = q.ans.get(h.id) === true, S = G.shrine; q.done = performance.now() + 3800;
+  if (q.kind === 'level') { if (ok) skUp(h, q.i); else { h.pending++; h.lvWait = G.time + 6; } }
+  else if (q.kind === 'shrine') { if (ok) { giveBuff(h); S.ready = 60; } else S.ready = 25; }
+  else if (q.kind === 'revive' && ok && h.dead) h.dead = G.time + Math.max(1, (h.dead - G.time) / 2);
+  const r = []; for (const x of G.heroes) if (q.need.has(x.id) || x === h) { const a = q.ans.get(x.id); r.push([x.id, a === true ? 1 : a === false ? 0 : -1]); if (a === true && x !== h) { if (x.player) G.gold += 50; else x.gold += 50; } }
+  const m = { t: 'tqe', r }; NET.bcast(m); lanQuizResult(m);
+}
+function lanQuizShow(m) {
+  const q = QUESTIONS[m.qi], w = NET.hero.get(m.w); if (!q || !G.hero) return; const mine = w === G.hero, c = NET.cq = { m, q, mine, w, picked: null };
+  G.paused = true; G.qAsked++; if (aimS) aimEnd(false);
+  const title = mine ? { level: 'เลเวลอัป! ตอบถูกได้อัปสกิล 1 ขั้น', shrine: 'ศาลความรู้: ตอบถูกได้พลังความรู้ 60 วินาที', revive: 'ตอบถูก ฟื้นเร็วขึ้นครึ่งหนึ่ง' }[m.k] : 'คำถามของ ' + lanEsc(w ? w.nick || w.def.name : 'เพื่อน') + ' ตอบถูกด้วยได้ 50 เหรียญ';
+  showModal(`<span class="tag2">${GRADES[q.g] || ''}</span><h2>${title}</h2><div class="lanQT"><i style="animation-duration:${m.s}s"></i></div><div class="lanQN">เกมหยุดรอทุกคนตอบข้อเดียวกัน มีเวลา ${m.s} วินาที</div><div class="q">${q.q}</div><div class="ch">${m.o.map(k => `<button class="btn" data-k="${k}">${q.c[k]}</button>`).join('')}</div><div id="mExp"></div>`, 'tq');
+  Snd.play('pop', 0.5);
+  document.querySelectorAll('#mCard .ch .btn').forEach(b => b.onclick = () => { if (NET.cq !== c || c.picked !== null) return; const k = +b.dataset.k, ok = k === 0; c.picked = k; if (ok) G.qRight++;
+    document.querySelectorAll('#mCard .ch .btn').forEach(x => { if (+x.dataset.k === 0) x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
+    Snd.play(ok ? 'good' : 'wrong', 0.6); if (ok) Snd.play('@correct', 0.55); Vo.say(ok ? 'a_correct' : 'a_wrong', 2);
+    $('#mExp').innerHTML = `<div class="exp"><b>${ok ? 'ถูกต้อง!' : 'ยังไม่ถูก'}</b> ${q.e}<br><small id="lanQW">รอเพื่อนตอบให้ครบ แล้วเกมจะเล่นต่อเอง</small></div>`;
+    if (NET.host) lanQuizAnswer(G.hero, ok); else NET.send({ t: 'qa', ok: ok ? 1 : 0 }); });
+}
+function lanQuizResult(m) {
+  const c = NET.cq; if (!c || modalKind !== 'tq') return; const q = c.q, right = m.r.filter(x => x[1] === 1).map(x => { const u = NET.hero.get(x[0]); return u === G.hero ? 'คุณ' : u ? u.nick || u.def.name : ''; }).filter(Boolean);
+  const wOk = (m.r.find(x => c.w && x[0] === c.w.id) || [])[1] === 1, wn = c.mine ? 'คุณ' : c.w ? c.w.nick || c.w.def.name : 'เพื่อน';
+  const out = { level: wOk ? wn + 'ได้อัปสกิล 1 ขั้น' : wn + 'ยังไม่ได้อัปสกิล ลองข้อใหม่ได้ใน 6 วินาที', shrine: wOk ? wn + 'ได้พลังความรู้ 60 วินาที' : 'ยังไม่ได้พลังจากศาลความรู้ ลองใหม่ได้ใน 25 วินาที', revive: wOk ? wn + 'จะฟื้นเร็วขึ้นครึ่งหนึ่ง' : wn + 'ต้องรอฟื้นตามเวลาเดิม' }[c.m.k] || '';
+  if (c.picked === null) { c.picked = -1; document.querySelectorAll('#mCard .ch .btn').forEach(x => { if (+x.dataset.k === 0) x.classList.add('ok'); }); $('#mExp').innerHTML = `<div class="exp"><b>หมดเวลา</b> ${q.e}<br><small id="lanQW"></small></div>`; }
+  const el = $('#lanQW'); if (el) el.textContent = (right.length ? 'ตอบถูก: ' + right.join(' · ') : 'รอบนี้ไม่มีใครตอบถูก') + ' › ' + out + ' › กำลังกลับเข้าเกม';
+  const bar = $('#mCard .lanQT i'); if (bar) bar.style.animationPlayState = 'paused';
+}
+function lanQuizClose() { NET.cq = null; closeModalIf('tq'); if (NET.on && !G.over) { G.paused = false; last = performance.now(); } }
+
+// ───────── หน้าจอห้อง ─────────
+{ const st = document.createElement('style'); st.textContent = `
+#lan{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;background:rgba(3,10,24,.86);padding:max(14px,2.5vh) max(16px,var(--sr,0px)) max(14px,2.5vh) max(16px,var(--sl,0px));pointer-events:auto}
+#lan .card{width:min(760px,100%);max-height:100%;touch-action:pan-y}
+#lan label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;font-weight:600}
+#lan input{font-family:inherit;font-size:18px;color:#fff;background:#0b1c3a;border:2px solid #4a7ac0;border-radius:12px;padding:8px 12px;min-width:0;width:11em;user-select:text;-webkit-user-select:text}
+#lan input:focus{outline:none;border-color:#ffd25a}
+#lanCode{letter-spacing:.3em;text-align:center;font-weight:800;width:7.5em!important}#lanCode::placeholder{letter-spacing:0;font-weight:600}
+.lanTwo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.lanTwo>div{display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:12px;border-radius:14px;background:rgba(0,0,0,.28)}
+.lanTwo>div>b{color:#bfe6ff}.lanTwo .btn{text-align:center}.lanTwo input{width:auto!important}
+#lanErr{margin-top:10px;color:#ffb0b0;font-size:15px;line-height:1.45}#lanErr:empty{display:none}
+.lanSpin{width:54px;height:54px;margin:16px auto 10px;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,210,90,0),#ffd25a);-webkit-mask:radial-gradient(circle,transparent 55%,#000 57%);mask:radial-gradient(circle,transparent 55%,#000 57%);animation:lanspin .9s linear infinite}
+@keyframes lanspin{to{transform:rotate(360deg)}}
+#lanStep{text-align:center;font-size:18px;font-weight:600}#lanLeft{text-align:center;color:#bfe6ff;font-size:14px;margin-top:6px}
+.lanBar{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin:12px auto 0;max-width:420px}.lanBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd25a,#ff9a2a);transition:width .25s linear}
+.lanCodeBox{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:rgba(0,0,0,.3)}
+.lanCodeBox b{font-size:clamp(34px,7vw,54px);letter-spacing:.18em;line-height:1;color:#ffd25a;text-shadow:0 3px 0 #3a1a00}
+.lanCodeBox small{display:block;color:#bfe6ff;font-size:13px}.lanCodeBox span{flex:1;min-width:200px;font-size:14.5px;line-height:1.45;color:#dff2ff}
+.lanMem{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.lanM{display:flex;gap:8px;align-items:center;padding:6px 12px 6px 6px;border-radius:12px;background:rgba(10,30,60,.85);border:1px solid rgba(140,210,255,.35);min-width:150px}
+.lanM.me{border-color:#9fffb0}.lanM img{width:44px;height:44px;border-radius:9px;object-fit:cover;background:#0b1a33}
+.lanM b{display:block;font-size:16px}.lanM small{display:block;color:#bfe6ff;font-size:12.5px}.lanM em{font-style:normal;color:#ffd25a}
+.lanM.wait{opacity:.55;border-style:dashed}
+.lanSub{margin:12px 0 6px;font-weight:800;color:#bfe6ff}
+.lanHero{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;max-height:34vh;overflow:auto;touch-action:pan-y}
+.lanH{font-family:inherit;color:#fff;background:#0e2448;border:2px solid transparent;border-radius:11px;padding:3px 3px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.lanH img{width:100%;aspect-ratio:1;object-fit:cover;object-position:top;border-radius:8px}.lanH span{font-size:11.5px;line-height:1.1;white-space:nowrap;overflow:hidden;max-width:100%;text-overflow:ellipsis}
+.lanH small{font-size:10px;color:#bfe6ff}.lanH.sel{border-color:#ffd25a;background:#3a2a05}
+.lanSet{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.lanSet>b{min-width:5.2em;color:#bfe6ff;font-weight:600}
+#lanNote{margin-top:10px;font-size:15px;color:#ffe9a0;text-align:center;line-height:1.45}
+#lan .btn:disabled{opacity:.45;cursor:default}
+.lanQT{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin:6px 0}.lanQT i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd25a,#ff7a3a);transform-origin:left;animation:lanq linear forwards}
+@keyframes lanq{to{transform:scaleX(0)}}
+.lanQN{font-size:13.5px;color:#bfe6ff}
+.lanWaitH{align-self:center;color:#bfe6ff;font-size:15px}
+body:has(#roster .ri.hu) #pings{margin-top:13px}
+#roster .ri.hu{overflow:visible;border-color:#ffd25a}#roster .ri.hu img{border-radius:8px}#roster .ri.me{border-color:#9fffb0}
+#roster .ri b{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;font-size:10px;font-weight:600;white-space:nowrap;color:#ffe9a0;text-shadow:0 1px 2px #000,0 0 3px #000}#roster .ri.me b{color:#9fffb0}
+@media (max-height:500px){#roster .ri b{font-size:9px;max-width:40px;overflow:hidden;text-overflow:ellipsis}#roster:has(.ri.hu) .side{gap:12px}}
+@media (max-height:520px){#lan .card{padding:12px 14px}#lan .card h2{font-size:19px}.lanHero{max-height:30vh;grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.lanM img{width:34px;height:34px}.lanM{min-width:120px}.lanSpin{width:40px;height:40px;margin:8px auto}.lanCodeBox{padding:6px 12px}.lanTwo>div{padding:8px}#lan .exp{font-size:14px;padding:8px 12px;margin-top:6px}}
+@media (max-width:560px){.lanTwo{grid-template-columns:1fr}}`; document.head.appendChild(st); }
+function lanShow(html) { let el = $('#lan'); if (!el) { el = document.createElement('div'); el.id = 'lan'; el.innerHTML = '<div class="card"></div>'; document.body.appendChild(el); } el.classList.remove('hidden'); const c = el.firstChild, keep = c.scrollTop; c.innerHTML = html; c.scrollTop = keep;
+  c.querySelectorAll('input').forEach(i => { i.addEventListener('keydown', e => e.stopPropagation()); i.addEventListener('keyup', e => e.stopPropagation()); }); return c; }
+function lanHide() { $('#lan')?.classList.add('hidden'); }
+function lanMsg(text) { lanShow(`<h2>เล่นกับเพื่อน</h2><div class="exp">${lanEsc(text)}</div><div class="row"><button class="btn gold" id="lanOk">ตกลง</button></div>`); $('#lanOk').onclick = () => { Snd.play('tap', 0.5); lanHide(); }; }
+function lanChoose(err) {   // หน้าเลือก: สร้างห้อง หรือ เข้าห้อง
+  NET.loadOn = false;
+  lanShow(`<h2>เล่นกับเพื่อนในวง Wi-Fi เดียวกัน</h2>
+    <div class="exp">ทุกคนอยู่ทีมฟ้าด้วยกัน ช่วยกันสู้ทีมบอทสีแดง เล่นพร้อมกันได้ 2 ถึง 4 เครื่อง ทุกเครื่องต้องต่อ Wi-Fi หรือฮอตสปอตเดียวกัน ให้คนหนึ่งกดสร้างห้อง แล้วบอกรหัส 4 หลักให้เพื่อนพิมพ์เข้าห้อง</div>
+    <label>ชื่อที่เพื่อนจะเห็น <input id="lanName" maxlength="12" autocomplete="off" placeholder="พิมพ์ชื่อเล่น" value="${lanEsc(lanName(save.get('lanName', '')))}"></label>
+    <div class="lanTwo"><div><b>เป็นหัวหน้าห้อง</b><button class="btn gold" id="lanCreate">สร้างห้องใหม่</button></div>
+    <div><b>เข้าห้องของเพื่อน</b><input id="lanCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="รหัส 4 หลัก"><button class="btn" id="lanJoin">เข้าห้อง</button></div></div>
+    <div id="lanErr">${lanEsc(err || '')}</div><div class="row"><button class="btn" id="lanBack">กลับหน้าแรก</button></div>`);
+  const nm = () => { const n = lanName($('#lanName').value); save.set('lanName', n); return n; }, errEl = $('#lanErr');
+  $('#lanBack').onclick = () => { Snd.play('tap', 0.5); nm(); lanHide(); };
+  $('#lanCreate').onclick = () => { Snd.play('confirm', 0.5); nm();
+    lanLoad('กำลังสร้างห้อง', 30, async (stage, alive) => { stage('กำลังขอรหัสห้องจากเซิร์ฟเวอร์'); const id = lanMyId(), r = await lanSig('partyHost', { id }); if (!alive()) { lanSig('partyClose', { code: r.code, id }).catch(() => { }); return; } lanNew(true, r.code); lanPoll(); }).then(ok => ok && lanRoom()); };
+  const join = () => { const code = $('#lanCode').value.replace(/\D/g, ''); if (code.length !== 4) { errEl.textContent = 'พิมพ์รหัสห้องให้ครบ 4 หลักก่อน แล้วกดเข้าห้อง'; Snd.play('wrong', 0.5); return; } Snd.play('confirm', 0.5); nm();
+    lanLoad('กำลังเข้าห้อง ' + code, 50, async stage => { lanNew(false, code); await lanConnect(stage, false); }).then(ok => ok && lanRoom()); };
+  $('#lanJoin').onclick = join; $('#lanCode').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
+}
+async function lanLoad(label, secs, run) {   // หน้ารอ: บอกขั้นตอน เวลาที่เหลือ ยกเลิกได้ และหมดเวลาเอง
+  let done = false, cancelled = false; const t0 = performance.now(); NET.loadOn = true;
+  lanShow(`<h2>${lanEsc(label)}</h2><div class="lanSpin"></div><div id="lanStep">กำลังเริ่ม</div><div class="lanBar"><i id="lanBarI"></i></div><div id="lanLeft"></div><div class="row"><button class="btn" id="lanCancel">ยกเลิก</button></div>`);
+  const stage = t => { const el = $('#lanStep'); if (!done && el) el.textContent = t; };
+  const tick = () => { const left = Math.max(0, secs - (performance.now() - t0) / 1000), a = $('#lanLeft'), b = $('#lanBarI'); if (a) a.textContent = 'รอได้อีก ' + Math.ceil(left) + ' วินาที ถ้ายังไม่สำเร็จจะยกเลิกให้เอง'; if (b) b.style.width = (100 * (1 - left / secs)) + '%'; };
+  const iv = setInterval(tick, 250); tick(); let to = 0;
+  const stop = new Promise((_, rej) => { $('#lanCancel').onclick = () => { Snd.play('tap', 0.5); cancelled = true; rej(new Error('ยกเลิกแล้ว')); }; to = setTimeout(() => rej(new Error('TIMEOUT')), secs * 1000); });
+  try { await Promise.race([run(stage, () => !done), stop]); done = true; NET.loadOn = false; return true; }
+  catch (e) { done = true; NET.leave(); lanChoose(cancelled ? '' : e.message === 'TIMEOUT' ? 'ใช้เวลานานเกินไป จึงยกเลิกให้แล้ว ตรวจสัญญาณ Wi-Fi แล้วลองใหม่อีกครั้ง' : e.message); return false; }
+  finally { clearInterval(iv); clearTimeout(to); }
+}
+function lanRoom() {   // หน้าห้อง: รหัส สมาชิก เลือกฮีโร่ ตั้งค่า (หัวหน้าห้อง) เริ่มเกม
+  const s = NET.ses; if (!s || s.closed || s.stage !== 'room') return; const list = lanList(s), cap = Math.min(LAN_MAX, (MAPS[s.cfg.mode] || MAPS.lane1).team), n = list.length;
+  const por = k => `${SAGA}portraits/${(HEROES[k] || HEROES[ROSTER[0]]).por}.webp`;
+  const mem = list.map(m => { const d = HEROES[m.h] || HEROES[ROSTER[0]]; return `<div class="lanM ${m.id === s.id ? 'me' : ''}"><img src="${por(m.h)}" alt=""><div><b>${lanEsc(m.n)}${m.id === s.id ? ' <em>(คุณ)</em>' : ''}</b><small>${d.short || d.name} · ${KIT_ROLE[d.kit]}${m.id === s.hostId ? ' · หัวหน้าห้อง' : ''}</small></div></div>`; }).join('')
+    + (n < cap ? '<div class="lanM wait"><div><b>ที่ว่าง</b><small>รอเพื่อนเข้าห้อง</small></div></div>' : '');
+  const heroes = ROSTER.map(k => { const d = HEROES[k]; return `<button class="lanH ${k === s.me.h ? 'sel' : ''}" data-k="${k}"><img src="${por(k)}" alt="" loading="lazy"><span style="color:${d.css}">${d.short || d.name}</span><small>${KIT_ROLE[d.kit]}</small></button>`; }).join('');
+  const chips = (key, obj, lab) => Object.entries(obj).map(([k, v]) => `<button class="chip ${String(k) === String(s.cfg[key]) ? 'sel' : ''}" data-key="${key}" data-k="${k}">${lab(v)}</button>`).join('');
+  const sets = s.host ? `<div class="lanSub">ตั้งค่าเกม (หัวหน้าห้องเป็นคนเลือก)</div><div class="lanSet"><b>โหมด</b>${chips('mode', MAPS, v => v.name)}</div><div class="lanSet"><b>ชุดคำถาม</b>${chips('grade', LAN_GRADE, v => v)}</div><div class="lanSet"><b>ความยาก</b>${chips('diffKey', DIFF, v => v.name)}</div>`
+    : `<div class="lanSub">หัวหน้าห้องตั้งค่าเกมไว้ดังนี้</div><div class="exp" style="margin-top:0">โหมด ${(MAPS[s.cfg.mode] || MAPS.lane1).name} · ชุดคำถาม ${LAN_GRADE[s.cfg.grade] ?? 'รวมทุกชั้น'} · ความยาก ${(DIFF[s.cfg.diffKey] || DIFF.easy).name}</div>`;
+  const note = !s.host ? 'รอหัวหน้าห้องกดเริ่มเกม ระหว่างนี้เลือกฮีโร่ของคุณได้เลย' : n < 2 ? 'รอเพื่อนเข้าห้องอย่างน้อย 1 คน จึงจะเริ่มเกมได้' : n > cap ? 'โหมดนี้เล่นพร้อมกันได้ ' + cap + ' คน ให้เปลี่ยนเป็นโหมด 3 เลน หรือให้เพื่อนออกจากห้อง 1 คน' : 'พร้อมแล้ว กดเริ่มเกมได้เลย ตำแหน่งที่เหลือในทีมบอทจะเล่นแทน';
+  lanShow(`<h2>ห้องเล่นกับเพื่อน (${n} คน · โหมดนี้เล่นได้ ${cap} คน)</h2>
+    <div class="lanCodeBox"><div><small>รหัสห้อง</small><b id="lanCodeV">${lanEsc(s.code)}</b></div><span>บอกรหัสนี้ให้เพื่อนที่ต่อ Wi-Fi เดียวกัน ให้เพื่อนกดปุ่ม เล่นกับเพื่อน แล้วพิมพ์รหัสนี้เพื่อเข้าห้อง</span></div>
+    <div class="lanMem">${mem}</div><div class="lanSub">เลือกฮีโร่ของคุณ</div><div class="lanHero">${heroes}</div>${sets}
+    <div id="lanNote">${note}</div><div class="row">${s.host ? `<button class="btn gold" id="lanGo" ${n < 2 || n > cap ? 'disabled' : ''}>เริ่มเกม</button>` : ''}<button class="btn" id="lanLeave">ออกจากห้อง</button></div>`);
+  document.querySelectorAll('#lan .lanH').forEach(b => b.onclick = () => { const k = b.dataset.k; if (!ROSTER.includes(k)) return; s.me.h = cfg0.hero = k; Snd.play('tap', 0.5); pickLine(k);
+    if (s.host) { s.members.get(s.id).h = k; lanRoster(); } else { const me = (s.roster || []).find(x => x.id === s.id); if (me) me.h = k; if (s.hostPeer) s.hostPeer.send({ t: 'prof', n: s.me.n, h: k }); } lanRoom(); });
+  document.querySelectorAll('#lan .lanSet .chip').forEach(c => c.onclick = () => { if (!s.host) return; const key = c.dataset.key; s.cfg[key] = key === 'grade' ? +c.dataset.k : c.dataset.k; Snd.play('tap', 0.5); lanRoster(); lanRoom(); });
+  if ($('#lanGo')) $('#lanGo').onclick = () => { Snd.play('confirm', 0.6); lanHostStart(); };
+  $('#lanLeave').onclick = () => { Snd.play('tap', 0.5); NET.leave(); lanChoose(''); };
+}
+// @@LAN-END
 
 // ───────────────────────── เริ่มต้น ─────────────────────────
 (async () => {
