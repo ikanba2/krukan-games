@@ -2061,7 +2061,7 @@ $('#itemBar').onclick = () => { if (!G.paused) openShop(); };
 addEventListener('resize', () => { const b = $('#itemBar'); if (b) b.dataset.k = ''; });
 $('#bPause').onclick = pauseMenu; $('#bSnd').onclick = () => { Snd.toggle(); $('#bSnd').textContent = Snd.on ? '🔊' : '🔇'; };
 // เต็มจอ: มือถือกดเริ่มเกมแล้วเข้าเต็มจอ + ล็อกแนวนอนเอง · iPhone ไม่รองรับ API นี้ (ซ่อนปุ่ม)
-const FS_OK = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && document.fullscreenEnabled !== false;
+const FS_OK = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && document.fullscreenEnabled !== false && !(window.KKFull && KKFull.standalone);   // 11 ธ.ค. 69 เปิดจากไอคอนหน้าจอโฮม = เต็มจออยู่แล้ว ไม่แสดงปุ่ม
 const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 function goFull(on = true) { const d = document.documentElement; try {
   if (on && !isFs()) Promise.resolve((d.requestFullscreen || d.webkitRequestFullscreen).call(d, { navigationUI: 'hide' })).then(() => screen.orientation?.lock?.('landscape')).catch(() => { });
@@ -2154,7 +2154,7 @@ function titleScreen() {
   const chips = (el, obj, key, lab) => { el.innerHTML = Object.entries(obj).map(([k, v]) => `<button class="chip ${String(k) === String(cfg0[key]) ? 'sel' : ''}" data-k="${k}">${lab(v)}</button>`).join(''); el.querySelectorAll('.chip').forEach(c => c.onclick = () => { cfg0[key] = key === 'grade' ? +c.dataset.k : c.dataset.k; el.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === c)); Snd.init(); Snd.play('tap', 0.5); }); };
   chips($('#modes'), MAPS, 'mode', v => v.name); chips($('#grades'), { 4: 'ป.4', 5: 'ป.5', 6: 'ป.6', 0: 'รวม', '-1': '🚫 ไม่มีคำถาม' }, 'grade', v => v); chips($('#diffs'), DIFF, 'diffKey', v => v.name);
   chips($('#lanesel'), { 0: 'เลนบน', 1: 'เลนกลาง', 2: 'เลนล่าง' }, 'myLane', v => v); const laneOpt = () => $('#laneOpt').classList.toggle('hidden', (MAPS[cfg0.mode] || MAPS.lane1).nl < 2); laneOpt(); $('#modes').querySelectorAll('.chip').forEach(c => c.addEventListener('click', laneOpt));
-  $('#start').onclick = () => { Snd.init(); Snd.play('confirm', 0.6); if (MOBILE && FS_OK) goFull(true); startMatch(); };
+  $('#start').onclick = () => { Snd.init(); Snd.play('confirm', 0.6); if (MOBILE && FS_OK && !(window.KKFull && KKFull.needGuide)) goFull(true); startMatch(); };
   $('#howto').onclick = () => { Snd.init(); showModal(`<h2>วิธีเล่น</h2><div class="exp">${howToHtml()}</div><div class="row"><button class="btn gold" id="mClose">เข้าใจแล้ว</button></div>`, 'how'); $('#mClose').onclick = () => { $('#modal').classList.add('hidden'); modalKind = null; }; };
   Snd.bgm('menu');
 }
