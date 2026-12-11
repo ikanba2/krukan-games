@@ -244,11 +244,16 @@ const Engine = (() => {
 })();
 
 /* ---- 12-fullscreen.js ---- */
-/* ===== Fullscreen: ปุ่มเต็มจอที่อยู่ทุกหน้า (เบราว์เซอร์ที่ไม่รองรับ เช่น Safari บน iPhone จะซ่อนปุ่ม) ===== */
+/* ===== Fullscreen: ปุ่มเต็มจอที่อยู่ทุกหน้า (เบราว์เซอร์ที่ไม่รองรับจะซ่อนปุ่ม)
+   iPhone (10 ธ.ค. 69): ios-home.js ที่ publish.py ใส่ให้ แทน requestFullscreen ด้วยหน้าสอนเพิ่มไปยังหน้าจอโฮม ปุ่มจึงโผล่ และกดแล้วขึ้นหน้าสอน
+   เปิดจากไอคอนหน้าจอโฮมแล้ว (KKFull.standalone, <html class="kk-standalone">) = เต็มจออยู่แล้ว ไม่สร้างปุ่ม
+   เกมห้ามขอเต็มจอเองเมื่อ KKFull.needGuide (หน้าสอนต้องขึ้นเฉพาะตอนผู้เล่นกดปุ่มเต็มจอเอง) ===== */
 const FS = (() => {
   const F = {}, d = document, de = d.documentElement;
   const req = de.requestFullscreen || de.webkitRequestFullscreen, exit = d.exitFullscreen || d.webkitExitFullscreen;
-  F.can = !!(req && (d.fullscreenEnabled || d.webkitFullscreenEnabled));
+  const KK = window.KKFull || {};
+  F.standalone = !!KK.standalone;
+  F.can = !F.standalone && !!(req && (d.fullscreenEnabled || d.webkitFullscreenEnabled));
   F.on = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
   /* มือถือ = จอสัมผัสที่ด้านสั้นของจอไม่เกิน 600 (แท็บเล็ตไม่นับ) */
   F.phone = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 600;
@@ -289,7 +294,7 @@ const FS = (() => {
   F.want = false; let backN = 0;
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function inBattle() { try { const s = typeof Battle !== 'undefined' && Battle.state(); return !!(s && !s.over); } catch (e) { return false; } }
-  function reenter() { if (F.want && !F.on() && !ios && backN < 6 && matchMedia('(pointer: coarse)').matches && inBattle()) { backN++; F.toggle(true); } }
+  function reenter() { if (F.want && !F.on() && !ios && !KK.needGuide && backN < 6 && matchMedia('(pointer: coarse)').matches && inBattle()) { backN++; F.toggle(true); } }
   function paint() {
     if (F.on()) F.want = true;
     if (!btn) return;
