@@ -135,6 +135,7 @@ const MISSIONS = [
   ['/poll', 'teal', 'mis-poll', 'MISSION 02 · SIDE QUEST', 'แบบสอบถาม', 'บอกสิ่งที่ชอบ จุดที่ติดขัด และสิ่งที่อยากให้พัฒนา', 'แสดงความคิดเห็น'],
   ['/indicator', 'blue', 'mis-indicator', 'MISSION 03 · KNOWLEDGE QUEST', 'ตัวชี้วัด', 'เลือกวิชาและระดับชั้น เพื่อดูตัวชี้วัดที่เกี่ยวข้อง', 'เปิดดูตัวชี้วัด'],
   ['https://ikanba2.github.io/krukan-plans/', 'orange', 'mis-plans', 'MISSION 04 · TEACHER QUEST', 'แผนการจัดการเรียนรู้', 'แผน ป.1 ถึง ม.3 เปิดอ่านหรือดาวน์โหลด', 'เปิดดูแผน'],
+  ['https://ikanba2.github.io/krukan-slides/', 'violet', 'mis-slides', 'MISSION 05 · TEACHER QUEST', 'สไลด์การสอน', 'PowerPoint ป.1 ถึง ม.3 แผนละ 1 ไฟล์', 'เปิดดูสไลด์'],
 ];
 function rTools(r) {
   const tool = n => K.TOOLS.find(t => t.name === n) || {};
