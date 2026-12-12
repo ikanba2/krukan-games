@@ -3805,7 +3805,7 @@ const Kq = (() => {
   Q.writeItems = function (L) {
     if (!L || (L.kind === 'ew' && L.ew === 'write')) return [];
     const T = (L.teach || []).filter(x => x && x.face), k = L.kind;
-    const item = (t, face, au) => ({ id: t, t: String(t), face: face.sen && face.img ? { img: face.img } : face, au, set: L.set, keep: true });   // การ์ดข้างกระดานของประโยคโชว์แค่ภาพ (ข้อความยาวถูกตัด)
+    const item = (t, face, au) => ({ id: t, t: String(t), face: face.sen && face.img ? { img: face.img } : face.img && String(face.g).includes(' ') ? { g: t, img: face.img } : face, au, set: L.set, keep: true });   // การ์ดข้างกระดานของประโยคโชว์แค่ภาพ (ข้อความยาวถูกตัด) · บทจัดของมีชื่อสีหลายคำ โชว์เฉพาะคำที่เขียน
     const first = (s) => String(s).replace(/[.?!,]/g, '').trim().split(' ')[0];
     const shortest = () => T.filter(x => x.face.g != null).slice().sort((a, b) => [...String(a.face.g)].length - [...String(b.face.g)].length)[0];
     if (k === 'mix') return T.slice(0, 1).map(x => { const c = Object.keys(CLR).find(n => CLR[n].pic === x.face.mix[2]); return c && item(CLR[c].th, x.face, x.say); }).filter(x => x);
