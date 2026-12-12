@@ -3800,6 +3800,24 @@ const Kq = (() => {
     }
     return out;
   }
+  /* 12 ธ.ค. 69 ครูแจ้ง "ตอนเล่นไม่เจอการเขียนเลย": ของให้หัดเขียนของแต่ละบท (เอาจากของที่บทนั้นเพิ่งสอน)
+     พยัญชนะ สระ ตัวเลข ตัวอักษร = 2 ข้อ · คำ = คำที่สั้นที่สุด 1 คำ · ประโยค = คำแรก · au = เสียงของข้อนั้น */
+  Q.writeItems = function (L) {
+    if (!L || (L.kind === 'ew' && L.ew === 'write')) return [];
+    const T = (L.teach || []).filter(x => x && x.face), k = L.kind;
+    const item = (t, face, au) => ({ id: t, t: String(t), face: face.sen && face.img ? { img: face.img } : face, au, set: L.set, keep: true });   // การ์ดข้างกระดานของประโยคโชว์แค่ภาพ (ข้อความยาวถูกตัด)
+    const first = (s) => String(s).replace(/[.?!,]/g, '').trim().split(' ')[0];
+    const shortest = () => T.filter(x => x.face.g != null).slice().sort((a, b) => [...String(a.face.g)].length - [...String(b.face.g)].length)[0];
+    if (k === 'mix') return T.slice(0, 1).map(x => { const c = Object.keys(CLR).find(n => CLR[n].pic === x.face.mix[2]); return c && item(CLR[c].th, x.face, x.say); }).filter(x => x);
+    if (k === 'sum') return T.slice(0, 2).map(x => { const m = String(x.face.g).split('='); return item(m[1].trim(), { g: m[0].trim() + ' = ?' }, x.say); });
+    if (k === 'col') return T.slice(0, 2).map(x => item(x.face.res, { col: x.face.col, q: 1 }, x.say));
+    if (k === 'cons' || k === 'num' || k === 'tnum' || k === 'pv') return T.slice(0, 2).map(x => item(x.face.g, x.face, x.say));
+    if (k === 'vow') return T.slice(0, 2).map(x => item(String(x.face.g).replace('-', 'ก'), x.face, x.say));
+    if (k === 'let') return T.slice(0, 2).map(x => item(String(x.face.g).replace(/ /g, ''), x.face, x.say));
+    if (k === 'clr') return T.slice(0, 1).map(x => item(String(x.face.g).replace(/^สี/, ''), x.face, x.say));
+    if (k === 'sen' || k === 'story' || k === 'es' || k === 'ew') return T.slice(0, 1).map(x => item(first(x.face.g), x.face, x.say));
+    const s = shortest(); return s ? [item(s.face.g, s.face, s.say)] : [];
+  };
   /* บทเรียนที่ L (0, 1, 2 ...) ของวิชา+ชั้น */
   Q.lesson = function (subj, L) {
     const u = FLAT[subj][Math.max(0, Math.min(FLAT[subj].length - 1, L))], nOpt = u.o;
@@ -5369,6 +5387,7 @@ const KUI = (() => {
   /* เลือกโหมดของบทที่แตะ: เรียน 3 ขั้น · ฝึกตอบ · มินิเกม 2 แบบ */
   const MI = {
     learn: IC.book, practice: svg('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),
+    write: svg('<path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13.5 6.5l4 4"/>'),
     bubble: svg('<circle cx="9" cy="14" r="5.5"/><circle cx="17" cy="7" r="3.5"/><path d="M6.8 12.2a2.6 2.6 0 012.4-1.6"/>'),
     match: svg('<rect x="3" y="5" width="8" height="12" rx="2"/><rect x="13" y="7" width="8" height="12" rx="2"/><path d="M7 9.5v3M17 11.5v3"/>')
   };
@@ -5376,8 +5395,9 @@ const KUI = (() => {
     document.querySelectorAll('.kh-modes').forEach(x => x.remove());
     const EWN = { spell: ['สะกดคำ', 'ลากตัวอักษรเรียงเป็นคำ'], write: ['เขียนคำ', 'ลากนิ้วเขียนตามรอย'], sent: ['แต่งประโยค', 'ลากคำเรียงเป็นประโยค'], paint: ['ระบายสี', 'ลากสีไประบายภาพ'], sort: ['จัดของ', 'ลากของลงตะกร้าสี'] };
     const M = [o.story ? ['learn', 'อ่านนิทาน', 'อ่านทั้งเรื่อง › ตอบคำถาม'] : o.ew && EWN[o.ew] ? ['learn'].concat(EWN[o.ew]) : ['learn', 'เรียน', 'รู้จัก › ฝึก › ทำเอง'], ['practice', 'ฝึกตอบ', 'ตอบคำถามเลย'], ['bubble', 'ฟองสบู่', 'ยิงเวทใส่ฟองที่ถูก'], ['match', 'จับคู่', 'เปิดการ์ดหาคู่']];
+    if (o.ew !== 'write') M.splice(1, 0, ['write', 'หัดเขียน', 'ลากนิ้วเขียนตามรอย']);   // 12 ธ.ค. 69 เขียนได้ตั้งแต่บทแรก
     const el = mount(`<div class="kh-card km-card"><div class="kh-h">บทที่ ${o.L + 1}${o.label ? ` <span class="km-lt">${Vfx.esc(o.label.t)}</span>` : ''}</div>${o.label && o.label.s ? `<div class="km-ls">${Vfx.esc(o.label.s)}</div>` : ''}<div class="km-pv">${o.preview || ''}</div>
-      <div class="km-modes">${M.map(m => `<button class="kb km-m ${m[0]}" data-m="${m[0]}"><span class="ic">${MI[m[0]]}</span><b>${m[1]}</b><span>${m[2]}</span></button>`).join('')}</div>
+      <div class="km-modes n${M.length}">${M.map(m => `<button class="kb km-m ${m[0]}" data-m="${m[0]}"><span class="ic">${MI[m[0]]}</span><b>${m[1]}</b><span>${m[2]}</span></button>`).join('')}</div>
       <button class="kb big alt" data-a="x"><span>ปิด</span></button></div>`, 'kh-end kh-pop kh-modes');
     el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { Sfx.play('click'); el.remove(); o.onPick(b.dataset.m); });
     el.querySelector('[data-a=x]').onclick = () => { Sfx.play('click'); el.remove(); o.onClose && o.onClose(); };
@@ -5981,10 +6001,11 @@ const Ework = (() => {
   const shake = (el) => { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); };
 
   E.run = async function (o) {
+    if (cur) E.stop();   // กระดานหัดเขียนต่อท้ายบทสะกดคำ/ระบายสี/จัดของ: เก็บแผงเดิมก่อน ไม่งั้นซ้อนกันสองแผง
     const L = o.lesson, my = ++alive, say = o.say; let miss = 0, done = null;
     const fin = new Promise(r => { done = r; });
     const p = document.createElement('div'); p.className = 'kh-hud ew-p ew-' + L.ew; ui().appendChild(p); cur = p;
-    const title = { spell: 'สะกดคำ', write: 'เขียนคำ', sent: 'แต่งประโยค', paint: 'ระบายสี', sort: 'จัดของตามสี' }[L.ew];
+    const title = { spell: 'สะกดคำ', write: L.title || 'เขียนคำ', sent: 'แต่งประโยค', paint: 'ระบายสี', sort: 'จัดของตามสี' }[L.ew];
     p.innerHTML = `<button class="kb ic kh-back" aria-label="กลับ">${KUI.IC.back}</button><button class="kb ic kh-ear" aria-label="ฟังอีกครั้ง">${KUI.IC.ear}</button>
       <div class="ew-top"><b>${title}</b><span class="ew-dots">${L.items.map(() => '<i></i>').join('')}</span></div><div class="ew-box"><div class="ew-card"></div></div>`;
     const card = p.querySelector('.ew-card'), box = p.querySelector('.ew-box'), dots = [...p.querySelectorAll('.ew-dots i')];
@@ -6007,17 +6028,17 @@ const Ework = (() => {
       const it = L.items[i], m0 = miss;
       const r = await ({ spell, write, sent, paint, sort })[L.ew](it, card, { say: sayItem, live, setReplay: (f) => { replay = f; }, oops: () => { miss++; } });
       if (!live() || r === null) return fin;
-      Sfx.play('right'); card.classList.add('win'); intro = null; await talk((it.au ? [it.au, 300] : []).concat([miss === m0 ? rv('e2_good') : KH_DATA.abc.say.praise[i % KH_DATA.abc.say.praise.length]])); card.classList.remove('win');
+      Sfx.play('right'); card.classList.add('win'); intro = null; await talk((it.au ? [].concat(it.au, 300) : []).concat([miss === m0 ? rv('e2_good') : KH_DATA.abc.say.praise[i % KH_DATA.abc.say.praise.length]])); card.classList.remove('win');
       if (!live()) return fin;
     }
     dots.forEach(d => d.classList.add('done'));
     const rate = miss === 0 ? 3 : miss <= 3 ? 2 : 1;
-    Sfx.play('win'); p.querySelector('.ew-card').innerHTML = `<div class="ew-fin">${L.items.map(x => `<span><img src="assets/pic/eng/${x.img}.webp" alt=""><b>${esc(x.t)}</b></span>`).join('')}</div>`;
+    Sfx.play('win'); p.querySelector('.ew-card').innerHTML = `<div class="ew-fin">${L.items.map(x => `<span>${x.img ? `<img src="assets/pic/eng/${x.img}.webp" alt="">` : ''}<b>${esc(x.t)}</b></span>`).join('')}</div>`;
     await wait(900);
     done({ stars: rate, rate, wrong: miss, n: L.items.length, learned: L.teach.map(t => t.face), set: 'eng' });
     return fin;
   };
-  E.stop = () => { alive++; Voice.stop(); document.querySelectorAll('.ew-ghost').forEach(g => g.remove()); if (cur) { cur.remove(); cur = null; } };
+  E.stop = () => { alive++; Voice.stop(); Coach.clear(); document.querySelectorAll('.ew-ghost').forEach(g => g.remove()); if (cur) { cur.remove(); cur = null; } };
 
   /* ---------- สะกดคำ: ภาพ + เสียง › ลากตัวอักษรลงช่องตามลำดับ (มีตัวหลอก 2 ตัว) ---------- */
   async function spell(it, card, c) {
@@ -6043,37 +6064,48 @@ const Ework = (() => {
 
   /* ---------- เขียนคำ: ตัวอักษรจางบนผืนเขียน › ใช้นิ้วเขียนทับ ตรวจว่าทับเส้นพอ และไม่ขีดมั่วนอกเส้น ---------- */
   async function write(it, card, c) {
-    const w = it.t.toLowerCase();
+    const w = it.keep ? it.t : it.t.toLowerCase(), th = /[\u0E00-\u0E7F]/.test(w);
     // 10 ธ.ค. 69 ครูแจ้ง "เขียนยากมาก ตัวเล็ก": กระดานเขียนเต็มความสูงจอ ปุ่มกับภาพย้ายไปแถบขวา รอยจางเข้มและหนาขึ้น
     card.innerHTML = `<div class="ew-wr"><div class="ew-pad"><canvas class="ew-guide"></canvas><canvas class="ew-ink"></canvas></div>
-      <div class="ew-side"><img class="ew-pic sm" src="assets/pic/eng/${it.img}.webp" alt=""><button class="kb ew-btn ok">เขียนเสร็จแล้ว</button><button class="kb ew-btn clr">ลบเขียนใหม่</button></div></div>`;
-    const pad = card.querySelector('.ew-pad'), gc = card.querySelector('.ew-guide'), ic = card.querySelector('.ew-ink');
+      <div class="ew-side">${it.face ? `<span class="kf ew-face">${Kid.faceHTML(it.face, it.set)}</span>` : `<img class="ew-pic sm" src="assets/pic/eng/${it.img}.webp" alt="">`}<button class="kb ew-btn ok">เขียนเสร็จแล้ว</button><button class="kb ew-btn clr">ลบเขียนใหม่</button></div></div>`;
+    const pad = card.querySelector('.ew-pad'), gc = card.querySelector('.ew-guide'), ic = card.querySelector('.ew-ink'); gc.dataset.w = w;
     const R = pad.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(R.width), H = Math.round(R.height);
     [gc, ic].forEach(cv => { cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.getContext('2d').scale(dpr, dpr); });
     const g = gc.getContext('2d'), k = ic.getContext('2d');
-    let fs = H * 0.6; g.font = `700 ${fs}px 'Comic Sans MS','Chalkboard SE','Segoe Print',sans-serif`; const tw = g.measureText(w).width; if (tw > W * 0.92) fs *= W * 0.92 / tw;
-    const font = `700 ${fs}px 'Comic Sans MS','Chalkboard SE','Segoe Print',sans-serif`, lw = Math.max(12, fs * 0.17);   // ปากกาหนาขึ้น (ครูแจ้งเขียนยาก)
+    const FAM = th ? "'KH Sarabun','Sarabun',sans-serif" : "'Comic Sans MS','Chalkboard SE','Segoe Print',sans-serif";
+    if (th && document.fonts) { try { await document.fonts.load(`700 60px 'KH Sarabun'`, w); } catch (e) { } if (!c.live()) return null; }
+    let fs = H * 0.6; g.font = `700 ${fs}px ${FAM}`; const tw = g.measureText(w).width; if (tw > W * 0.92) fs *= W * 0.92 / tw;
+    // 12 ธ.ค. 69 ตัวไทยและตัวเลขในฟอนต์หัวกลมเตี้ยกว่าขนาดฟอนต์มาก › วัดความสูงจริงของตัวอักษรแล้วขยายให้ใหญ่เต็มกระดาน
+    const big = th || /^[0-9]+$/.test(w); let base = H * 0.7, ch = 0;
+    if (big) { g.font = `700 100px ${FAM}`; const m = g.measureText(w), ref = g.measureText(th ? 'ก' : '1').actualBoundingBoxAscent, asc = Math.max(ref, m.actualBoundingBoxAscent), dsc = Math.max(0, m.actualBoundingBoxDescent);
+      fs = 100 * Math.min(H * 0.56 / ref, H * 0.84 / (asc + dsc), W * 0.88 / m.width); ch = ref * fs / 100; base = H / 2 + (asc - dsc) * fs / 200; }
+    const font = `700 ${fs}px ${FAM}`, lw = big ? Math.max(12, ch * 0.15) : Math.max(12, fs * 0.17);   // ปากกาหนาขึ้น (ครูแจ้งเขียนยาก)
     // เส้นบรรทัด 4 เส้นแบบสมุดคัดลายมือ + ตัวอักษรจาง
-    g.strokeStyle = '#cfe0ff'; g.lineWidth = 2; [0.2, 0.42, 0.7, 0.9].forEach((y, i) => { g.setLineDash(i === 1 ? [8, 8] : []); g.beginPath(); g.moveTo(8, H * y); g.lineTo(W - 8, H * y); g.stroke(); }); g.setLineDash([]);
-    g.font = font; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#cbd6f2'; g.fillText(w, W / 2, H * 0.7);
-    g.setLineDash([6, 7]); g.lineWidth = Math.max(3, fs * 0.025); g.strokeStyle = '#7f93c8'; g.strokeText(w, W / 2, H * 0.7); g.setLineDash([]);
+    g.strokeStyle = '#cfe0ff'; g.lineWidth = 2; (big ? [[base - ch, 1], [base, 0]] : [[H * 0.2, 0], [H * 0.42, 1], [H * 0.7, 0], [H * 0.9, 0]]).forEach(([y, dash]) => { g.setLineDash(dash ? [8, 8] : []); g.beginPath(); g.moveTo(8, y); g.lineTo(W - 8, y); g.stroke(); }); g.setLineDash([]);
+    g.font = font; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#cbd6f2'; g.fillText(w, W / 2, base);
+    g.setLineDash([6, 7]); g.lineWidth = Math.max(3, fs * 0.025); g.strokeStyle = '#7f93c8'; g.strokeText(w, W / 2, base); g.setLineDash([]);
     // หน้ากากตรวจ (ความละเอียดต่ำ): ตัวอักษรเต็ม + ตัวอักษรขยาย (ขอบเผื่อ)
-    const S = 4, mw = Math.ceil(W / S), mh = Math.ceil(H / S), mask = (extra) => { const cv = document.createElement('canvas'); cv.width = mw; cv.height = mh; const x = cv.getContext('2d'); x.scale(1 / S, 1 / S); x.font = font; x.textAlign = 'center'; x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineJoin = 'round'; x.fillText(w, W / 2, H * 0.7); if (extra) { x.lineWidth = extra; x.strokeText(w, W / 2, H * 0.7); } return x.getImageData(0, 0, mw, mh).data; };
+    const S = 4, mw = Math.ceil(W / S), mh = Math.ceil(H / S), mask = (extra) => { const cv = document.createElement('canvas'); cv.width = mw; cv.height = mh; const x = cv.getContext('2d'); x.scale(1 / S, 1 / S); x.font = font; x.textAlign = 'center'; x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineJoin = 'round'; x.fillText(w, W / 2, base); if (extra) { x.lineWidth = extra; x.strokeText(w, W / 2, base); } return x.getImageData(0, 0, mw, mh).data; };
     const core = mask(0), wide = mask(lw * 3.2);
     k.lineCap = 'round'; k.lineJoin = 'round'; k.strokeStyle = '#ff5fa2'; k.lineWidth = lw;
     let last = null, inked = false;
     ic.addEventListener('pointerdown', (e) => { if (!c.live()) return; ic.setPointerCapture(e.pointerId); const b = ic.getBoundingClientRect(); last = [e.clientX - b.left, e.clientY - b.top]; k.beginPath(); k.arc(last[0], last[1], lw / 2, 0, 7); k.fillStyle = '#ff5fa2'; k.fill(); inked = true; });
     ic.addEventListener('pointermove', (e) => { if (!last) return; e.preventDefault(); const b = ic.getBoundingClientRect(), p = [e.clientX - b.left, e.clientY - b.top]; k.beginPath(); k.moveTo(last[0], last[1]); k.lineTo(p[0], p[1]); k.stroke(); last = p; });
-    const lift = () => { last = null; }; ic.addEventListener('pointerup', lift); ic.addEventListener('pointercancel', lift);
+    let idle = 0; const okb = card.querySelector('.ok');
+    ic.addEventListener('pointerdown', () => { clearTimeout(idle); Coach.clear(); });
+    const lift = () => { if (!last) return; last = null; clearTimeout(idle); idle = setTimeout(() => { if (c.live() && inked && okb.isConnected) Coach.point(okb); }, 1400); }; ic.addEventListener('pointerup', lift); ic.addEventListener('pointercancel', lift);
     // ทับเส้น = ช่องของตัวอักษรที่มีหมึก / ช่องตัวอักษรทั้งหมด · มั่ว = หมึกนอกขอบเผื่อ / หมึกทั้งหมด
     const score = () => { const cv = document.createElement('canvas'); cv.width = mw; cv.height = mh; const x = cv.getContext('2d'); x.drawImage(ic, 0, 0, mw, mh); const d = x.getImageData(0, 0, mw, mh).data;
       let tot = 0, hit = 0, ink = 0, out = 0; for (let i = 3; i < d.length; i += 4) { const a = d[i] > 40; if (core[i] > 100) { tot++; if (a) hit++; } if (a) { ink++; if (wide[i] < 50) out++; } }
       return { cover: tot ? hit / tot : 0, mess: ink ? out / ink : 1 }; };
-    c.setReplay(() => c.say([it.au])); c.say([it.au]);
+    c.setReplay(() => c.say([].concat(it.au || []))); c.say([].concat(it.au || []));
+    let tries = 0;
     return new Promise(res => {
       card.querySelector('.clr').onclick = () => { Sfx.play('click'); k.clearRect(0, 0, W, H); inked = false; };
       card.querySelector('.ok').onclick = () => { if (!c.live()) return; const s = score(); E.lastScore = s;
-        if (inked && s.cover >= 0.5 && s.mess <= 0.42) { res(true); return; }
+        // เด็กเล็กเขียนยังไม่นิ่ง: ครั้งที่ 3 ขอแค่เขียนจริงก็ผ่าน ไม่ให้ติดอยู่ที่หน้านี้
+        if (inked) tries++;
+        if (inked && ((s.cover >= 0.5 && s.mess <= 0.42) || tries >= 3)) { clearTimeout(idle); Coach.clear(); res(true); return; }
         c.oops(); Sfx.play('wrong'); shake(pad); c.say([rv('e2_write_more')]); };
     });
   }
@@ -6287,7 +6319,9 @@ const KApp = (() => {
       return;
     }
     const left = Friends.LIST.filter(f => save.friends.indexOf(f.id) < 0), fr = left.length ? left[0] : Friends.LIST[save.rounds % Friends.LIST.length];
-    const ew = lesson.kind === 'ew' && mode === 'learn';   // แผงงาน (สะกด เขียน แต่งประโยค ระบายสี จัดของ) = โหมดเรียน · โหมดอื่นใช้คำถามของบทเดียวกัน
+    const wi = Kq.writeItems(lesson), wLesson = () => ({ kind: 'ew', ew: 'write', title: 'หัดเขียน', set: lesson.set, items: wi, intro: ['read/e2_write'], teach: lesson.teach });
+    if (mode === 'write' && !wi.length) mode = 'learn';
+    const ew = (lesson.kind === 'ew' && mode === 'learn') || mode === 'write';   // แผงงาน (สะกด เขียน แต่งประโยค ระบายสี จัดของ) = โหมดเรียน · โหมดอื่นใช้คำถามของบทเดียวกัน
     Voice.stop(); Sfx.play('click'); KUI.clear(); KUI.busy(true);
     const as = Kq.assets(lesson); Voice.preload(S.set, as.audio.concat(KH_DATA[S.set].say.praise, KH_DATA[S.set].say.wrong, [KH_DATA[S.set].say.again, KH_DATA[S.set].say.win]));
     await Promise.all(as.img.map(Kid.loadImg));
@@ -6301,7 +6335,7 @@ const KApp = (() => {
     let r = null;
     /* พาหนะส่งคำตอบหมุนเวียนตามบท: บทติดกันไม่ซ้ำกัน แต่ละเกาะเริ่มคนละแบบ */
     const carrier = Rail.MODES[(({ thai: 0, math: 2, eng: 5 }[subj] || 0) + (+L || 0)) % Rail.MODES.length];
-    try { const o = { lesson, ui, say, theme: S.theme, hero: heroLook(), friend: fr.id, mode, carrier, onBack: () => A.map(subj) }; const p = ew ? Ework.run(o) : mode === 'bubble' ? Kid.bubble(o) : mode === 'match' ? Kid.match(o) : Kid.play(o); KUI.busy(false); r = await p; }
+    try { const o = { lesson: mode === 'write' ? wLesson() : lesson, ui, say, theme: S.theme, hero: heroLook(), friend: fr.id, mode, carrier, onBack: () => A.map(subj) }; const p = ew ? Ework.run(o) : mode === 'bubble' ? Kid.bubble(o) : mode === 'match' ? Kid.match(o) : Kid.play(o); KUI.busy(false); r = await p; }
     catch (e) { console.error(e); KUI.busy(false); return A.home(); }
     if (!r) return; // เด็กกดกลับกลางรอบ
     const isNew = save.friends.indexOf(fr.id) < 0;
@@ -6311,6 +6345,14 @@ const KApp = (() => {
     save.ls[lkey] = save.ls[lkey] || {}; save.ls[lkey][L] = Math.max(save.ls[lkey][L] || 0, r.rate);
     if (mode === 'learn' || mode === 'practice') save.lesson[lkey] = Math.max(save.lesson[lkey] || 0, L + 1);
     save.done[lkey] = Math.max(save.done[lkey] || 0, r.rate); store();
+    // 12 ธ.ค. 69 ครูแจ้ง "ตอนเล่นไม่เจอการเขียนเลย": จบบทแล้วหัดเขียนของที่เพิ่งเรียน (กดกลับ = ข้ามไปหน้าสรุป คะแนนที่ได้ไม่หาย)
+    if (mode !== 'write' && wi.length && document.querySelector('.kh-hud')) {
+      await Voice.idle(); if (!document.querySelector('.kh-hud')) return;
+      await new Promise((go, no) => { Ework.run({ lesson: wLesson(), ui, say, onBack: () => go() }).then(go, no); });   // กดกลับ: Ework.run ไม่จบเอง ต้องปล่อยจาก onBack
+      Ework.stop();   // เก็บกระดานเขียนก่อนขึ้นหน้าสรุปคะแนน
+      // บทสะกดคำ/แต่งประโยคใช้กระดานเดียวกันเป็นฉากหลัก › เก็บแล้วต้องเหลือชั้น HUD ว่างไว้ ไม่งั้นหน้าสรุปคะแนนไม่ขึ้น
+      if (!document.querySelector('.kh-hud')) document.getElementById('ui').insertAdjacentHTML('beforeend', '<div class="kh-hud"></div>');
+    }
     say([KH_DATA[S.set].say[r.rate === 3 ? 'win3' : 'win']].concat(toured ? [400, 'read/p_tour_done'] : []));
     document.querySelector('.kh-back') && (document.querySelector('.kh-back').hidden = true); document.querySelector('.kh-ear') && (document.querySelector('.kh-ear').hidden = true);
     setTimeout(() => { if (!document.querySelector('.kh-hud')) return; const sid = lesson.kind === 'story' ? lesson.story : null;   // บทอ่านเรื่อง: ปุ่มเปิดนิทานเรื่องนั้นอ่านอีกครั้ง

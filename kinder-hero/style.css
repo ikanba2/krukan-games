@@ -830,3 +830,10 @@ html.kh-portrait .kh-fsb { display: none; }
 .kc-broke .kc-go, .kc-broke .kc-no { min-height: 58px; }
 .kc-broke .kc-no { min-width: 112px; }
 .ky-pal { min-width: 62px; min-height: 62px; }
+
+/* 12 ธ.ค. 69 ปุ่มหัดเขียน + ภาพข้างกระดานเขียนใช้การ์ดของบท */
+.km-m.write .ic { background: linear-gradient(180deg, #5fd49a, #1fae6a); }
+@media (orientation: landscape) { .km-modes.n5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .km-card:has(.km-modes.n5) { width: min(660px, calc(100vw - 24px)); max-width: none; } }
+.ew-side .ew-face.kf { --w: clamp(92px, 28vh, 150px); flex: none; margin: 0 auto; }
+.ew-side .ew-face.kf { height: auto; min-height: var(--w); padding: 4px 0; overflow: visible; }
+.ew-side .ew-face.kf img.pi { width: calc(var(--w) * .7); height: calc(var(--w) * .6); }
