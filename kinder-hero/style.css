@@ -846,3 +846,5 @@ html.kh-portrait .kh-fsb { display: none; }
 :is(.kh-learn, .km-pv, .kp-f) .kf .colb { font-size: calc(var(--w) * .21); } :is(.kh-learn, .km-pv, .kp-f) .kf .colb .lbl { display: none; }
 .kh-end .kh-learn { margin-bottom: 9px; }   /* รูปเพื่อนเด้งขึ้นไม่บังการ์ด */
 @media (max-height: 520px) and (min-width: 600px) { .kh-end .kh-card:has([data-a=story]) { width: min(660px, calc(100vw - 2 * var(--pad))); } .kh-end .kh-card:has([data-a=story]) .kh-row { gap: 8px; } .kh-end .kh-card:has([data-a=story]) .kb.big { padding-left: 14px; padding-right: 14px; } }   /* บทนิทานมีปุ่มสี่ปุ่ม: จอเตี้ยเรียงแถวเดียว ไม่ให้ตกขอบ */
+.kp-tp span b { display: inline-block; margin-left: 5px; padding: 0 7px; border-radius: 999px; background: #fff; }   /* จำนวนบทแยกจากเลขในชื่อหัวข้อ */
+@media (max-width: 800px) { .sk-tabs { gap: 6px; } .sk-tab { gap: 5px; padding-left: 5px; padding-right: 8px; } .sk-tab em { padding: 1px 6px; } }   /* จอแคบ: แท็บกับป้ายดาวอยู่แถวเดียว */

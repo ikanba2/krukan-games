@@ -5455,7 +5455,7 @@ const KUI = (() => {
     const el = mount(`<div class="kh-card kp-card"><div class="kh-h">ผลการเรียน</div>
       <p class="kh-note">สำหรับครูและผู้ปกครอง · ข้อมูลเก็บในเครื่องนี้เท่านั้น</p>
       <div class="kp-list">${o.rows.map(r => `<div class="kp-row" style="--c:${r.color}"><div class="kp-t"><b>${Vfx.esc(r.th)}</b><span>เรียนแล้ว ${r.n} จาก ${r.total} บท</span><span class="kp-st">${[1, 2, 3].map(i => `<i class="${i <= r.rate ? 'on' : ''}">${IC.star}</i>`).join('')}</span></div>
-        <div class="kp-tp">${r.topics.map(t => `<span class="${t.done >= t.count ? 'full' : t.done ? 'part' : ''}">${Vfx.esc(t.name)} <b>${t.done}/${t.count}</b></span>`).join('')}</div>
+        <div class="kp-tp">${r.topics.map(t => `<span class="${t.done >= t.count ? 'full' : t.done ? 'part' : ''}">${Vfx.esc(t.name)} <b>${t.done} จาก ${t.count}</b></span>`).join('')}</div>
         <div class="kp-f">${r.learned.length ? r.learned.map(f => `<span class="kf${f.g != null && (f.img || f.cnt) ? ' mix' : ''}">${Kid.faceHTML(f, f._set || r.set)}</span>`).join('') : '<em>ยังไม่ได้เริ่ม</em>'}</div></div>`).join('')}</div>
       ${o.stories.length ? `<div class="kh-h sm">นิทาน</div><div class="kp-books">${o.stories.map(s => `<button class="kb kp-book${s.read ? ' read' : ''}" data-s="${s.id}">${IC.book}<span>${Vfx.esc(s.title)}</span>${s.read ? `<i>${IC.star}</i>` : ''}</button>`).join('')}</div>` : ''}
       <button class="kb big alt" data-a="x"><span>ปิด</span></button></div>`, 'kh-end kh-pop kh-prog');
@@ -5796,8 +5796,8 @@ const Yard = (() => {
     const own = Friends.ALL.filter(f => (S.friends || []).indexOf(f.id) >= 0).length;
     const p = mount(`<button class="kb ic kh-back" aria-label="กลับลานเล่น">${IC().back}</button>
       <div class="sk-book"><div class="sk-tabs" role="tablist">
-        <button class="kb sk-tab" data-p="st"><img src="${ST('star')}" alt=""><b>สติกเกอร์</b><em>${S.stk.length}/${BK().st.length}</em></button>
-        <button class="kb sk-tab" data-p="pals"><img src="assets/portraits/mon_${(Friends.ALL[0] || {}).id}.webp" alt=""><b>เพื่อนสัตว์</b><em>${own}/${Friends.ALL.length}</em></button>
+        <button class="kb sk-tab" data-p="st"><img src="${ST('star')}" alt=""><b>สติกเกอร์</b><em>${S.stk.length} จาก ${BK().st.length}</em></button>
+        <button class="kb sk-tab" data-p="pals"><img src="assets/portraits/mon_${(Friends.ALL[0] || {}).id}.webp" alt=""><b>เพื่อนสัตว์</b><em>${own} จาก ${Friends.ALL.length}</em></button>
         <button class="kb sk-tab" data-p="dress"><span class="hg">${IC().hanger}</span><b>ชุดของเรา</b></button>
         <div class="ky-coins">${IC().star}<b>${C.coins()}</b></div></div>
         <div class="sk-page"></div></div>`, 'kh-hud ky-play sk-bookp');
@@ -5838,7 +5838,7 @@ const Yard = (() => {
         if (C.coins() < PACK_P) { Sfx.play('wrong'); KApp.broke(PACK_P); return; }
         C.spend(PACK_P); coin(); const got = Y.giveSticker(S, 3); C.store(); Sfx.play('win');
         const ov = mount(`<div class="sk-open">${got.map((k, i) => `<div class="sk-card" style="--d:${i * 0.18}s"><img src="${ST(k)}" alt=""></div>`).join('')}<button class="kb big sk-ok"><span>เอาไปแปะ</span></button></div>`, 'sk-packov');
-        say(['y_book_pack']); ov.querySelector('.sk-ok').onclick = () => { Sfx.play('click'); ov.remove(); drawSt(); p.querySelector('.sk-tab[data-p=st] em').textContent = S.stk.length + '/' + BK().st.length; };
+        say(['y_book_pack']); ov.querySelector('.sk-ok').onclick = () => { Sfx.play('click'); ov.remove(); drawSt(); p.querySelector('.sk-tab[data-p=st] em').textContent = S.stk.length + ' จาก ' + BK().st.length; };
       };
     }
     /* หน้าเพื่อนสัตว์: มีแล้วเป็นภาพสี ยังไม่มีเป็นเงา */
@@ -5851,7 +5851,7 @@ const Yard = (() => {
     /* หน้าชุด: แต่ละหมวดมีกี่ชิ้นจากทั้งหมด + ภาพชิ้นที่มี */
     function drawDress() {
       const L = C.outfits ? C.outfits() : [];
-      pg.innerHTML = `<div class="sk-dress">${L.map(s => `<div class="sk-row"><div class="sk-rh"><b>${s.th}</b><em>${s.own.length}/${s.total}</em><i style="--p:${Math.round(s.own.length / Math.max(1, s.total) * 100)}%"></i></div>
+      pg.innerHTML = `<div class="sk-dress">${L.map(s => `<div class="sk-row"><div class="sk-rh"><b>${s.th}</b><em>${s.own.length} จาก ${s.total}</em><i style="--p:${Math.round(s.own.length / Math.max(1, s.total) * 100)}%"></i></div>
         <div class="sk-own">${s.own.length ? s.own.map(t => `<img src="${t}" alt="" loading="lazy">`).join('') : '<span class="sk-empty">ยังไม่มี</span>'}</div></div>`).join('')}</div>`;
       say(['y_book_dress']);
     }
