@@ -3846,7 +3846,7 @@ const Kq = (() => {
       const items = u.ew === 'paint' ? u.its.map(o => ({ id: o, t: CLR[OBJC[o]].th, img: o, color: OBJC[o], au: cAu(OBJC[o]), pots: shuffle([OBJC[o]].concat(pickN(Object.keys(CLR).filter(x => x !== OBJC[o] && x !== 'white' && x !== 'black'), 2))) }))
         : u.its.map(cs => ({ id: cs.join('_'), t: cs.map(c => CLR[c].th).join(' '), img: CLR[cs[0]].pic, au: null, bins: cs, objs: shuffle([].concat(...cs.map(c => pickN(objsOf(c), cs.length > 2 ? 2 : 3)))) }));
       return { set: 'eng', kind: 'ew', ew: u.ew, t: u.t, s: u.s, items, intro: [rv(u.ew === 'paint' ? 'k_paint' : 'k_sort')],
-        teach: items.map(x => ({ face: { g: x.t, img: x.img }, say: x.au ? [x.au] : [] })), ...ewQs(u.ew, items) };
+        teach: items.map(x => ({ face: { g: x.t, img: x.img, names: u.ew === 'sort' ? 1 : 0 }, say: x.au ? [x.au] : [] })), ...ewQs(u.ew, items) };
     }
     if (u.k === 'ew') {   // แผงงานลากวาง/เขียน: ข้อมูลของแต่ละข้อ (คำ/ประโยค ภาพ เสียง) เก็บใน items
       const items = u.its.map(id => u.ew === 'sent' ? { id, t: ESN[id].t, img: ESN[id].pic, au: ev(id) } : { id, t: EWD[id].w, img: EWD[id].pic, au: ev(id) });
@@ -4727,7 +4727,7 @@ const Kid = (() => {
     const mix = !!(f.img || f.cnt || f.pv); let h = '';
     if (f.col) return K.colHTML(f);
     if (f.mix) { const im = (x) => `<img alt="" draggable="false" src="assets/pic/${set}/${x}.webp">`; return `<span class="mixb">${im(f.mix[0])}<b>+</b>${im(f.mix[1])}${f.mix[2] ? `<b>=</b>${im(f.mix[2])}` : ''}</span>`; }   // ผสมสี
-    if (f.g != null) { const t = String(f.g), n = t.length; h += `<b class="l${n <= 1 ? 1 : n === 2 ? 2 : n === 3 ? 3 : n <= 5 ? 4 : 5}${mix ? ' tag' : ''}${f.sen ? ' sen' : ''}">${f.parts ? K.partsHTML(f.parts) : f.sen ? K.senHTML(t) : Vfx.esc(t)}</b>`; }
+    if (f.g != null) { const t = String(f.g), n = t.length; h += `<b class="l${n <= 1 ? 1 : n === 2 ? 2 : n === 3 ? 3 : n <= 5 ? 4 : 5}${mix ? ' tag' : ''}${f.sen || f.names ? ' sen' : ''}">${f.parts ? K.partsHTML(f.parts) : f.sen || f.names ? K.senHTML(t) : Vfx.esc(t)}</b>`; }
     if (f.sub) h += `<i class="sub">${Vfx.esc(f.sub)}</i>`;
     if (f.img) h += `<img class="pi${String(f.img).indexOf('sc_') === 0 ? ' sc' : ''}" alt="" draggable="false" src="assets/pic/${set}/${f.img}.webp">`;
     if (f.pv) h += K.pvHTML(f.pv);
