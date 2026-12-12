@@ -5306,7 +5306,7 @@ const KUI = (() => {
       const hb = !st.hidden && innerHeight <= 520 && st.classList.contains('hear') && st.firstElementChild; Kid.cardMin(hb ? hb.getBoundingClientRect().bottom + 6 : 0);
       if (st.hidden) return;
       // 10 ธ.ค. 69 ครูแจ้ง "โจทย์เล็กเกินไป" (มือถือแนวนอน โจทย์เป็นป้ายเล็กมุมซ้ายบน): จอแนวนอนทุกขนาด › โจทย์เป็นแผงใหญ่ซ้ายของช่องคำตอบ ขยายเต็มช่องว่าง (ทับตัวละครได้)
-      const short = innerWidth > innerHeight * 1.25 && !/(hear|sen)/.test(st.className) && !document.querySelector('.kh-bub');
+      const short = innerWidth > innerHeight * 1.25 && !/\bhear\b/.test(st.className) && !document.querySelector('.kh-bub');
       if (short && !st.classList.contains('side')) st.classList.add('side', 'auto'); else if (!short && st.classList.contains('auto')) st.classList.remove('side', 'auto');
       // 10 ธ.ค. 69 รอบ 2: โจทย์ตั้งบวกลบ/แผ่นแท่งก้อน สูงเกินช่องเหนือป้าย › วางเป็นแผงข้างซ้าย ย่อให้พอดีช่องซ้ายของป้าย
       if (st.classList.contains('side')) { const b = Kid.cardBox(), r = st.getBoundingClientRect(), k0 = parseFloat(st.style.getPropertyValue('--k')) || 1, w = r.width / k0, h = r.height / k0;
