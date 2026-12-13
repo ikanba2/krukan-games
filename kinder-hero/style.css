@@ -851,3 +851,10 @@ html.kh-portrait .kh-fsb { display: none; }
 /* 13 ธ.ค. 69 ปุ่มเลือกพิมพ์ใหญ่ พิมพ์เล็ก บนแถบหัวของกระดานหัดเขียน (เฉพาะคำภาษาอังกฤษ) */
 .ew-top.cased { padding-right: 6px; white-space: nowrap; } .ew-case { display: inline-flex; gap: 6px; } .ew-cs { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 2px 14px; border: 0; border-radius: 999px; background: #eef3fb; color: #4a5878; font: inherit; cursor: pointer; } .ew-cs b, .ew-top .ew-cs b { font-size: 21px; color: inherit; font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe Print', sans-serif; } .ew-cs span { font-size: 15px; font-weight: 800; } .ew-cs.on { background: #2b6fd6; color: #fff; }
 @media (max-width: 800px) { .ew-top.cased { gap: 8px; padding-left: 12px; } .ew-top.cased > b { display: none; } .ew-cs { padding: 2px 10px; } }   /* จอแคบ: ซ่อนชื่อหัวข้อ ให้ปุ่มไม่ชนปุ่มกลับ */
+
+/* 13 ธ.ค. 69 หัดเขียนแบบลากตามทิศ: ผืนบนสุดรับนิ้ว + ป้ายนับดาว + ตัวอักษรเด้งเมื่อเขียนครบ */
+.ew-pad .ew-fx { touch-action: none; cursor: pointer; }
+.ew-stars { position: absolute; right: 10px; top: 7px; display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; background: #fff3cc; color: #8a5a00; font-size: clamp(15px, 3.6vh, 22px); font-weight: 800; pointer-events: none; }
+.ew-stars svg { width: 1.2em; height: 1.2em; fill: #ffb020; }
+.ew-pad.yay { animation: ewYay .7s ease-out; } @keyframes ewYay { 30% { transform: scale(1.04) rotate(-.6deg); } 60% { transform: scale(.99) rotate(.5deg); } }
+.ew-pad .ew-fx.pass { pointer-events: none; }
