@@ -6032,6 +6032,7 @@ const Ework = (() => {
       if (!live()) return fin;
     }
     dots.forEach(d => d.classList.add('done'));
+    if (p.querySelector('.ew-case')) { p.querySelector('.ew-case').remove(); p.querySelector('.ew-top').classList.remove('cased'); }
     const rate = miss === 0 ? 3 : miss <= 3 ? 2 : 1;
     Sfx.play('win'); p.querySelector('.ew-card').innerHTML = `<div class="ew-fin">${L.items.map(x => `<span>${x.img ? `<img src="assets/pic/eng/${x.img}.webp" alt="">` : ''}<b>${esc(x.t)}</b></span>`).join('')}</div>`;
     await wait(900);
@@ -6039,6 +6040,28 @@ const Ework = (() => {
     return fin;
   };
   E.stop = () => { alive++; Voice.stop(); Coach.clear(); document.querySelectorAll('.ew-ghost').forEach(g => g.remove()); if (cur) { cur.remove(); cur = null; } };
+
+  /* 13 ธ.ค. 69 ครูขอ: เขียนภาษาอังกฤษเลือกได้ว่าจะเขียนพิมพ์ใหญ่หรือพิมพ์เล็ก · จำที่เลือกไว้ในเครื่อง
+     ยังไม่เลือก (หรือกดปุ่มที่เลือกอยู่ซ้ำ) = เขียนแบบที่เรียนมา เช่น cat, Good, Aa */
+  const CASE_KEY = 'kinder_hero_case';
+  let caseNow = null;
+  const getCase = () => { if (caseNow === null) { try { caseNow = localStorage.getItem(CASE_KEY) || ''; } catch (e) { caseNow = ''; } } return caseNow; };
+  const setCase = (v) => { caseNow = v; try { localStorage.setItem(CASE_KEY, v); } catch (e) { } };
+  function cased(w) {
+    const v = getCase(); if (!v) return w;
+    const one = w.length === 2 && w[0] !== w[1] && w[0].toLowerCase() === w[1].toLowerCase() ? w[0] : w;   // บทตัวอักษร "Aa" = ตัวเดียว สองแบบ
+    return v === 'upper' ? one.toUpperCase() : one.toLowerCase();
+  }
+  function caseBar(card, w, onPick) {
+    const top = card.closest('.ew-p').querySelector('.ew-top'); const old = top.querySelector('.ew-case'); if (old) old.remove();
+    top.classList.toggle('cased', !!w); if (!w) return;
+    const el = document.createElement('span'); el.className = 'ew-case'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'เลือกตัวพิมพ์');
+    el.innerHTML = `<button class="ew-cs" data-c="upper"><b>ABC</b><span>พิมพ์ใหญ่</span></button><button class="ew-cs" data-c="lower"><b>abc</b><span>พิมพ์เล็ก</span></button>`;
+    top.appendChild(el);
+    const mark = () => { const t = cased(w), on = t === t.toUpperCase() ? 'upper' : t === t.toLowerCase() ? 'lower' : ''; el.querySelectorAll('.ew-cs').forEach(b => { b.classList.toggle('on', b.dataset.c === on); b.setAttribute('aria-pressed', b.dataset.c === on); }); };
+    el.querySelectorAll('.ew-cs').forEach(b => b.onclick = () => { Sfx.play('click'); setCase(getCase() === b.dataset.c ? '' : b.dataset.c); mark(); onPick(); });
+    mark();
+  }
 
   /* ---------- สะกดคำ: ภาพ + เสียง › ลากตัวอักษรลงช่องตามลำดับ (มีตัวหลอก 2 ตัว) ---------- */
   async function spell(it, card, c) {
@@ -6068,26 +6091,32 @@ const Ework = (() => {
     // 10 ธ.ค. 69 ครูแจ้ง "เขียนยากมาก ตัวเล็ก": กระดานเขียนเต็มความสูงจอ ปุ่มกับภาพย้ายไปแถบขวา รอยจางเข้มและหนาขึ้น
     card.innerHTML = `<div class="ew-wr"><div class="ew-pad"><canvas class="ew-guide"></canvas><canvas class="ew-ink"></canvas></div>
       <div class="ew-side">${it.face ? `<span class="kf ew-face">${Kid.faceHTML(it.face, it.set)}</span>` : `<img class="ew-pic sm" src="assets/pic/eng/${it.img}.webp" alt="">`}<button class="kb ew-btn ok">เขียนเสร็จแล้ว</button><button class="kb ew-btn clr">ลบเขียนใหม่</button></div></div>`;
-    const pad = card.querySelector('.ew-pad'), gc = card.querySelector('.ew-guide'), ic = card.querySelector('.ew-ink'); gc.dataset.w = w;
+    const pad = card.querySelector('.ew-pad'), gc = card.querySelector('.ew-guide'), ic = card.querySelector('.ew-ink');
     const R = pad.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(R.width), H = Math.round(R.height);
     [gc, ic].forEach(cv => { cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.getContext('2d').scale(dpr, dpr); });
     const g = gc.getContext('2d'), k = ic.getContext('2d');
     const FAM = th ? "'KH Sarabun','Sarabun',sans-serif" : "'Comic Sans MS','Chalkboard SE','Segoe Print',sans-serif";
     if (th && document.fonts) { try { await document.fonts.load(`700 60px 'KH Sarabun'`, w); } catch (e) { } if (!c.live()) return null; }
+    const S = 4, mw = Math.ceil(W / S), mh = Math.ceil(H / S); let core, wide, lw;
+    k.lineCap = 'round'; k.lineJoin = 'round'; k.strokeStyle = '#ff5fa2';
+    const guide = (w) => {
+    gc.dataset.w = w; g.clearRect(0, 0, W, H);
     let fs = H * 0.6; g.font = `700 ${fs}px ${FAM}`; const tw = g.measureText(w).width; if (tw > W * 0.92) fs *= W * 0.92 / tw;
     // 12 ธ.ค. 69 ตัวไทยและตัวเลขในฟอนต์หัวกลมเตี้ยกว่าขนาดฟอนต์มาก › วัดความสูงจริงของตัวอักษรแล้วขยายให้ใหญ่เต็มกระดาน
     const big = th || /^[0-9]+$/.test(w); let base = H * 0.7, ch = 0;
     if (big) { g.font = `700 100px ${FAM}`; const m = g.measureText(w), ref = g.measureText(th ? 'ก' : '1').actualBoundingBoxAscent, asc = Math.max(ref, m.actualBoundingBoxAscent), dsc = Math.max(0, m.actualBoundingBoxDescent);
       fs = 100 * Math.min(H * 0.56 / ref, H * 0.84 / (asc + dsc), W * 0.88 / m.width); ch = ref * fs / 100; base = H / 2 + (asc - dsc) * fs / 200; }
-    const font = `700 ${fs}px ${FAM}`, lw = big ? Math.max(12, ch * 0.15) : Math.max(12, fs * 0.17);   // ปากกาหนาขึ้น (ครูแจ้งเขียนยาก)
+    const font = `700 ${fs}px ${FAM}`; lw = big ? Math.max(12, ch * 0.15) : Math.max(12, fs * 0.17);   // ปากกาหนาขึ้น (ครูแจ้งเขียนยาก)
     // เส้นบรรทัด 4 เส้นแบบสมุดคัดลายมือ + ตัวอักษรจาง
     g.strokeStyle = '#cfe0ff'; g.lineWidth = 2; (big ? [[base - ch, 1], [base, 0]] : [[H * 0.2, 0], [H * 0.42, 1], [H * 0.7, 0], [H * 0.9, 0]]).forEach(([y, dash]) => { g.setLineDash(dash ? [8, 8] : []); g.beginPath(); g.moveTo(8, y); g.lineTo(W - 8, y); g.stroke(); }); g.setLineDash([]);
     g.font = font; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#cbd6f2'; g.fillText(w, W / 2, base);
     g.setLineDash([6, 7]); g.lineWidth = Math.max(3, fs * 0.025); g.strokeStyle = '#7f93c8'; g.strokeText(w, W / 2, base); g.setLineDash([]);
     // หน้ากากตรวจ (ความละเอียดต่ำ): ตัวอักษรเต็ม + ตัวอักษรขยาย (ขอบเผื่อ)
-    const S = 4, mw = Math.ceil(W / S), mh = Math.ceil(H / S), mask = (extra) => { const cv = document.createElement('canvas'); cv.width = mw; cv.height = mh; const x = cv.getContext('2d'); x.scale(1 / S, 1 / S); x.font = font; x.textAlign = 'center'; x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineJoin = 'round'; x.fillText(w, W / 2, base); if (extra) { x.lineWidth = extra; x.strokeText(w, W / 2, base); } return x.getImageData(0, 0, mw, mh).data; };
-    const core = mask(0), wide = mask(lw * 3.2);
-    k.lineCap = 'round'; k.lineJoin = 'round'; k.strokeStyle = '#ff5fa2'; k.lineWidth = lw;
+    const mask = (extra) => { const cv = document.createElement('canvas'); cv.width = mw; cv.height = mh; const x = cv.getContext('2d'); x.scale(1 / S, 1 / S); x.font = font; x.textAlign = 'center'; x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineJoin = 'round'; x.fillText(w, W / 2, base); if (extra) { x.lineWidth = extra; x.strokeText(w, W / 2, base); } return x.getImageData(0, 0, mw, mh).data; };
+    core = mask(0); wide = mask(lw * 3.2); k.lineWidth = lw;
+    };
+    const latin = !th && /[A-Za-z]/.test(w);
+    guide(latin ? cased(w) : w);
     let last = null, inked = false;
     ic.addEventListener('pointerdown', (e) => { if (!c.live()) return; ic.setPointerCapture(e.pointerId); const b = ic.getBoundingClientRect(); last = [e.clientX - b.left, e.clientY - b.top]; k.beginPath(); k.arc(last[0], last[1], lw / 2, 0, 7); k.fillStyle = '#ff5fa2'; k.fill(); inked = true; });
     ic.addEventListener('pointermove', (e) => { if (!last) return; e.preventDefault(); const b = ic.getBoundingClientRect(), p = [e.clientX - b.left, e.clientY - b.top]; k.beginPath(); k.moveTo(last[0], last[1]); k.lineTo(p[0], p[1]); k.stroke(); last = p; });
@@ -6102,6 +6131,7 @@ const Ework = (() => {
     let tries = 0;
     return new Promise(res => {
       card.querySelector('.clr').onclick = () => { Sfx.play('click'); k.clearRect(0, 0, W, H); inked = false; };
+      caseBar(card, latin ? w : null, () => { if (!c.live()) return; clearTimeout(idle); Coach.clear(); k.clearRect(0, 0, W, H); last = null; inked = false; tries = 0; guide(cased(w)); });
       card.querySelector('.ok').onclick = () => { if (!c.live()) return; const s = score(); E.lastScore = s;
         // เด็กเล็กเขียนยังไม่นิ่ง: ครั้งที่ 3 ขอแค่เขียนจริงก็ผ่าน ไม่ให้ติดอยู่ที่หน้านี้
         if (inked) tries++;
