@@ -59,7 +59,7 @@ html[data-ld=day] #load .ld-road{background:linear-gradient(#3a4f9c,#1b2a6b)}
 html[data-ld=day] #load .ld-brand{color:var(--ld-ink);text-shadow:0 calc(var(--u)*.15) 0 rgba(255,255,255,.8)}
 @media (prefers-reduced-motion:reduce){#load .ld-bg{animation:none}}
 #load{z-index:99999}</style>
-<meta charset="utf-8"><meta name="kg-build" content="25e9475db3">
+<meta charset="utf-8"><meta name="kg-build" content="14505824a3">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07132d">
 <title>หนุมานพิชิตเส้นทาง 3D · สื่อฉายหน้าชั้น ป.4 | KruKan.in.th</title>
@@ -7195,11 +7195,11 @@ void main() {
     parent.add(m);
     return m;
   }
-  const hxS = (r, mat, parent, pos, scl, noOut, rot) => hxM(new vs(r, 26, 18), mat, parent, pos, rot, scl, noOut);
-  const hxC = (rt, rb, h, mat, parent, pos, rot, noOut, seg = 24) => hxM(new Vi(rt, rb, h, seg), mat, parent, pos, rot, null, noOut);
-  const hxK = (r, h, mat, parent, pos, rot, noOut, seg = 24, scl) => hxM(new Gi(r, h, seg), mat, parent, pos, rot, scl, noOut);
+  const hxS = (r, mat, parent, pos, scl, noOut, rot) => hxM(new vs(r, r < 0.12 ? 10 : 16, r < 0.12 ? 8 : 12), mat, parent, pos, rot, scl, noOut);
+  const hxC = (rt, rb, h, mat, parent, pos, rot, noOut, seg = 16) => hxM(new Vi(rt, rb, h, seg), mat, parent, pos, rot, null, noOut);
+  const hxK = (r, h, mat, parent, pos, rot, noOut, seg = 16, scl) => hxM(new Gi(r, h, seg), mat, parent, pos, rot, scl, noOut);
   const hxB = (w, h, d, mat, parent, pos, rot, noOut) => hxM(new Zn(w, h, d), mat, parent, pos, rot, null, noOut);
-  const hxT = (R, r, mat, parent, pos, rot, arc = Math.PI * 2, noOut = true) => hxM(new mi(R, r, 10, 40, arc), mat, parent, pos, rot, null, noOut);
+  const hxT = (R, r, mat, parent, pos, rot, arc = Math.PI * 2, noOut = true) => hxM(new mi(R, r, 8, R < 0.2 ? 16 : 20, arc), mat, parent, pos, rot, null, noOut);
   // เส้นขอบการ์ตูน: ทำสำเนาทรงเดิมขยายเล็กน้อยแล้วกลับด้านหน้า (BackSide) สีม่วงเข้ม
   function hxInk(group, k = 1.07) {
     const list = [];
@@ -7226,96 +7226,182 @@ void main() {
   }
 
   /* ---------- หนุมาน ---------- */
+  function hxJoint(parent, x, y, z) {
+    const joint = new ae();
+    joint.position.set(x, y, z);
+    parent.add(joint);
+    return joint;
+  }
+
+  const hxRim = hxNM(0xffe994, 0.32, 0.26, 0xffaf36, 0.29);
+  const hxGilt = hxNM(0xffb727, 0.43, 0.27, 0xd95604, 0.32);
+  const hxGlint = new $n({ color: 0xfffff5 });
+  const hxFlat = [Math.PI / 2, 0, 0];
+
+  // The head pivot stays below the mask. Crown tiers use local brim radii.
+  function hxCrown(head, y, radius, enamel, gem, tall) {
+    const p = hxP, c = hxJoint(head, 0, y, 0);
+    const style = tall ? [p.ruby, p.sapph, p.jade, p.amber].indexOf(gem) : 4;
+    const width = [0.72, 0.6, 0.82, 0.66, 0.68][style];
+    c.scale.set(radius, tall ? 0.92 : 0.79, radius);
+    hxC(0.95, 1, 0.136, hxGilt, c, [0, 0, 0]);
+    hxT(0.977, 0.039, hxRim, c, [0, -0.053, 0], hxFlat);
+    hxC(width, 0.96, 0.18, enamel, c, [0, 0.147, 0], null, true);
+    for (let n = 0; n < 8; n++) {
+      const a = n * Math.PI / 4;
+      hxS(0.083, n % 2 ? hxRim : gem, c, [0.91 * Math.sin(a), 0.109, 0.91 * Math.cos(a)], [1, 0.55, 1], true);
+    }
+    for (const s of [-1, 1]) {
+      hxB(0.275, 0.275, 0.105, hxRim, c, [0, 0.048, s * 0.985], [0, 0, 0.785], true);
+      hxB(0.185, 0.185, 0.08, gem, c, [0, 0.048, s * 1.052], [0, 0, 0.785], true);
+      const wing = hxJoint(head, s * radius, y - 0.245, -0.135);
+      wing.rotation.z = -s * 0.46;
+      hxK(0.128, 0.49, hxGilt, wing, [0, 0.125, 0], null, true, 8, [1, 1, 0.58]);
+      hxK(0.073, 0.3, enamel, wing, [0, 0.078, -0.034], null, true, 6, [1, 1, 0.64]);
+      hxS(0.068, hxRim, wing, [0, -0.065, -0.057], null, true);
+    }
+    hxC(0.46, width + 0.078, 0.105, hxGilt, c, [0, 0.27, 0], null, true);
+    hxT(width + 0.042, 0.038, hxRim, c, [0, 0.224, 0], hxFlat);
+    hxC(0.328, 0.515, 0.14, enamel, c, [0, 0.377, 0], null, true);
+    hxT(0.414, 0.057, hxRim, c, [0, 0.418, 0], hxFlat);
+    hxC(0.157, 0.399, 0.137, hxGilt, c, [0, 0.493, 0], null, true);
+    hxS(0.174, gem, c, [0, 0.563, 0], [1.24, 0.55, 1.24], true);
+    hxC(0.093, 0.237, 0.099, hxRim, c, [0, 0.65, 0], null, true);
+    hxK(0.126, 0.333, hxGilt, c, [0, 0.824, 0], null, true);
+    hxS(0.051, gem, c, [0, 0.946, 0], [1.37, 1, 1.37], true);
+    if (style === 1 || style === 3) for (const s of [-1, 1]) {
+      hxK(0.154, style === 1 ? 0.456 : 0.29, hxRim, c, [s * 0.55, 0.397, 0], [0, 0, s * (style === 1 ? -0.33 : 0.55)], true, 8);
+    }
+  }
+
+  // Krong sor and mirrored pendants wrap around to the board-facing side.
+  function hxMantle(g, yak, enamel, gem) {
+    const m = hxJoint(g, 0, yak ? 1.48 : 1.455, 0);
+    m.scale.set(yak ? 0.665 : 0.451, yak ? 0.58 : 0.438, yak ? 0.582 : 0.424);
+    if (yak) m.position.y += 0.069;
+    hxC(0.76, 1.04, 0.32, hxGilt, m, [0, 0.04, 0], null, true);
+    hxC(0.81, 1.045, 0.236, enamel, m, [0, 0.052, 0], null, true);
+    hxT(1.019, 0.046, hxRim, m, [0, -0.095, 0], hxFlat);
+    hxT(0.89, 0.065, hxRim, m, [0, 0.139, 0], hxFlat);
+    for (const s of [-1, 1]) {
+      for (const x of [-0.48, 0.48])
+        hxB(0.26, 0.26, 0.081, hxGilt, m, [x, -0.124, s * 0.871], [0, s * x, 0.785], true);
+      hxB(0.523, 0.523, 0.112, hxRim, m, [0, -0.255, s * 0.975], [0, 0, 0.785], true);
+      hxB(0.416, 0.416, 0.094, enamel, m, [0, -0.255, s * 1.042], [0, 0, 0.785], true);
+      hxS(0.181, gem, m, [0, -0.255, s * 1.109], [1, 1.24, yak && s > 0 ? 0.33 : 0.6], true);
+    }
+    if (yak) {
+      for (const piece of m.children) {
+        if (piece.position.z > 0) piece.position.z *= 0.936;
+      }
+    }
+  }
+
+  function hxInthanu(a, s, yak, enamel) {
+    const cap = hxJoint(a, 0, 0, 0);
+    cap.scale.setScalar(yak ? 1.22 : 1);
+    hxC(0.17, 0.207, 0.096, enamel, cap, [0, -0.057, 0], null, true);
+    hxT(0.193, 0.022, hxRim, cap, [0, -0.103, 0], hxFlat);
+    hxK(0.113, 0.347, hxGilt, cap, [s * 0.148, 0.091, 0], [0, 0, -s * 0.65], true, 8, [1, 1, 1.34]);
+    hxK(0.077, 0.219, hxRim, cap, [s * 0.191, 0.079, 0], [0, 0, -s * 1.1], true, 8);
+    hxC(0.151, 0.147, 0.049, enamel, cap, [s * 0.13, yak ? -0.55 : -0.64, -0.071], [0.12, 0, s * 0.19], true);
+  }
+
+  function hxDrapes(g, yak, silk, inset) {
+    const skirt = hxJoint(g, 0, yak ? 0.823 : 0.866, 0);
+    skirt.scale.set(yak ? 0.6 : 0.475, yak ? 0.52 : 0.445, yak ? 0.574 : 0.446);
+    for (const s of [-1, 1]) {
+      for (const x of [-0.53, 0.53]) {
+        const fold = hxJoint(skirt, x, 0.093, s * 0.756);
+        fold.rotation.set(-s * 0.31, s * x * 1.14, 0.785);
+        hxB(0.466, 0.466, 0.066, hxGilt, fold, [0, 0, 0], null, true);
+        hxB(0.375, 0.375, 0.074, silk, fold, [0, 0, s * 0.029], null, true);
+      }
+    }
+    const tab = hxJoint(skirt, 0, -0.122, -0.995);
+    tab.rotation.x = 0.254;
+    hxB(0.554, 0.874, 0.101, hxRim, tab, [0, 0, 0], null, true);
+    hxB(0.401, 0.835, 0.066, inset, tab, [0, 0.018, -0.064], null, true);
+    hxB(0.39, 0.39, 0.097, hxGilt, tab, [0, -0.436, 0], [0, 0, 0.785], true);
+    hxB(0.24, 0.24, 0.072, hxP.ruby, tab, [0, -0.391, -0.094], [0, 0, 0.785], true);
+  }
+
   function Hs() {
     const [root, g] = hxWrap("hero", 0.88);
-    const mkLeg = (sx) => {
-      const l = new ae();
-      l.position.set(sx * 0.2, 0.82, 0);
-      g.add(l);
-      hxC(0.15, 0.125, 0.5, hxP.fur, l, [0, -0.25, 0]);
-      hxC(0.125, 0.105, 0.36, hxP.fur, l, [0, -0.55, 0]);
-      hxT(0.115, 0.032, hxP.gold, l, [0, -0.52, 0], [Math.PI / 2, 0, 0]);
-      hxS(0.16, hxP.fur, l, [0, -0.74, -0.07], [1, 0.62, 1.45]);
-      for (const dx of [-0.07, 0, 0.07]) hxS(0.045, hxP.skin, l, [dx, -0.75, -0.22], [1, 0.8, 1], true);
+    const p = hxP, green = hxNM(0x006856, 0.19, 0.37);
+    const mkLeg = (s) => {
+      const l = hxJoint(g, s * 0.2, 0.82, 0);
+      hxC(0.16, 0.115, 0.65, p.white, l, [0, -0.34, 0]);
+      hxS(0.166, green, l, [0, -0.22, 0], [1.15, 1.18, 1.2], true);
+      hxC(0.143, 0.14, 0.09, p.gold, l, [0, -0.55, 0], null, true);
+      hxT(0.13, 0.023, hxRim, l, [0, -0.603, 0], hxFlat);
+      hxS(0.16, p.white, l, [0, -0.74, -0.07], [1, 0.62, 1.45]);
       return l;
     };
     const legL = mkLeg(-1), legR = mkLeg(1);
-    // ผ้านุ่งสีแดง ชายทอง และผ้าห้อยหน้า
-    hxC(0.36, 0.52, 0.44, hxP.red, g, [0, 0.9, 0]);
-    hxT(0.5, 0.04, hxP.gold, g, [0, 0.69, 0], [Math.PI / 2, 0, 0]);
-    hxB(0.3, 0.46, 0.05, hxP.blue, g, [0, 0.8, -0.47], [0.12, 0, 0]);
-    hxB(0.34, 0.05, 0.07, hxP.gold, g, [0, 0.58, -0.5], [0.12, 0, 0], true);
-    hxB(0.05, 0.46, 0.07, hxP.gold, g, [-0.17, 0.8, -0.48], [0.12, 0, 0], true);
-    hxB(0.05, 0.46, 0.07, hxP.gold, g, [0.17, 0.8, -0.48], [0.12, 0, 0], true);
-    hxC(0.4, 0.4, 0.13, hxP.gold, g, [0, 1.13, 0]);
-    hxS(0.085, hxP.ruby, g, [0, 1.13, -0.41], [1, 1, 0.6], true);
-    // ลำตัว เสื้อขนสีขาว อกสีครีม สร้อยทอง
-    const body = hxS(0.43, hxP.fur, g, [0, 1.42, 0], [1, 1.12, 0.88]);
-    hxS(0.3, hxP.cream, g, [0, 1.38, -0.26], [1, 1.1, 0.5], true);
-    hxT(0.31, 0.04, hxP.gold, g, [0, 1.66, -0.04], [Math.PI / 2.35, 0, 0]);
-    hxS(0.075, hxP.ruby, g, [0, 1.52, -0.34], [1, 1, 0.7], true);
-    hxS(0.045, hxP.jade, g, [-0.18, 1.58, -0.3], null, true);
-    hxS(0.045, hxP.sapph, g, [0.18, 1.58, -0.3], null, true);
-    // แขน
-    const mkArm = (sx) => {
-      const a = new ae();
-      a.position.set(sx * 0.5, 1.6, 0);
-      g.add(a);
-      hxS(0.15, hxP.gold, a, [sx * 0.0, 0.0, 0], [1, 0.9, 1]);
-      hxC(0.125, 0.105, 0.5, hxP.fur, a, [sx * 0.05, -0.27, 0], [0, 0, sx * 0.14]);
-      hxT(0.12, 0.032, hxP.gold, a, [sx * 0.07, -0.14, 0], [Math.PI / 2, 0, sx * 0.14]);
-      hxC(0.105, 0.09, 0.4, hxP.fur, a, [sx * 0.12, -0.64, 0], [0, 0, sx * 0.08]);
-      hxC(0.115, 0.115, 0.14, hxP.gold, a, [sx * 0.13, -0.66, 0], [0, 0, sx * 0.08]);
-      hxS(0.125, hxP.skin, a, [sx * 0.15, -0.9, 0]);
-      for (const dz of [-0.06, 0, 0.06]) hxS(0.04, hxP.skin, a, [sx * 0.17, -1.0, dz * 1.2], null, true);
+    hxC(0.35, 0.475, 0.32, green, g, [0, 0.88, 0]);
+    hxC(0.47, 0.49, 0.06, p.gold, g, [0, 0.72, 0], null, true);
+    hxDrapes(g, false, p.jade, p.redLo);
+    hxC(0.39, 0.4, 0.115, p.gold, g, [0, 1.065, 0], null, true);
+    hxS(0.088, p.ruby, g, [0, 1.06, -0.405], null, true);
+    const body = hxS(0.416, p.white, g, [0, 1.42, 0], [1, 1.12, 0.88]);
+    hxMantle(g, false, green, p.ruby);
+    const mkArm = (s) => {
+      const a = hxJoint(g, s * 0.5, 1.6, 0);
+      hxInthanu(a, s, false, green);
+      hxS(0.176, p.gold, a, [0, 0, 0], [1.1, 0.85, 1]);
+      hxC(0.14, 0.108, 0.69, p.white, a, [s * 0.08, -0.4, -0.04], [0.12, 0, s * 0.19]);
+      hxC(0.15, 0.145, 0.08, green, a, [s * 0.04, -0.17, -0.01], null, true);
+      hxC(0.14, 0.134, 0.145, p.gold, a, [s * 0.13, -0.64, -0.075], null, true);
+      hxS(0.147, p.white, a, [s * 0.155, -0.808, -0.11]);
+      hxS(0.073, p.skin, a, [s * 0.085, -0.785, -0.22], null, true);
       return a;
     };
     const armL = mkArm(-1), armR = mkArm(1);
-    // หัว
-    const head = new ae();
-    head.position.set(0, 1.58, 0);
-    g.add(head);
-    hxS(0.47, hxP.fur, head, [0, 0.36, 0.0], [1, 0.95, 0.95]);
-    hxS(0.26, hxP.skin, head, [-0.15, 0.32, -0.32], [1, 1.05, 0.55]);
-    hxS(0.26, hxP.skin, head, [0.15, 0.32, -0.32], [1, 1.05, 0.55]);
-    hxS(0.2, hxP.skin, head, [0, 0.44, -0.36], [1.2, 0.8, 0.5]);
-    hxS(0.18, hxP.cream, head, [0, 0.17, -0.45], [1.15, 0.72, 0.64]);
-    hxS(0.045, hxNM(0x3a1a2a, 0, 0.4), head, [0, 0.25, -0.6], [1.3, 0.9, 0.8], true);
-    hxT(0.1, 0.016, hxP.ink, head, [0, 0.13, -0.57], [0, 0, Math.PI], Math.PI);
-    for (const sx of [-1, 1]) {
-      hxS(0.075, hxP.blush, head, [sx * 0.28, 0.16, -0.38], [1, 0.7, 0.4], true);
-      hxS(0.105, hxP.eye, head, [sx * 0.175, 0.41, -0.4], [1, 1.18, 0.55], true);
-      hxS(0.062, hxP.ink, head, [sx * 0.175, 0.41, -0.46], [1, 1.1, 0.6], true);
-      hxS(0.024, hxP.eye, head, [sx * 0.155, 0.44, -0.5], null, true);
-      hxT(0.115, 0.014, hxP.ruby, head, [sx * 0.175, 0.43, -0.42], [0, 0, 0], Math.PI);
-      hxB(0.2, 0.034, 0.03, hxP.ink, head, [sx * 0.18, 0.58, -0.42], [0, 0, sx * 0.2], true);
-      hxS(0.2, hxP.fur, head, [sx * 0.47, 0.52, 0], [0.5, 1, 0.9]);
-      hxS(0.13, hxP.blush, head, [sx * 0.51, 0.52, -0.03], [0.4, 1, 0.85], true);
-      hxT(0.05, 0.014, hxP.gold, head, [sx * 0.52, 0.3, 0], [0, Math.PI / 2, 0]);
-      hxS(0.13, hxP.fur, head, [sx * 0.37, 0.12, -0.16], [1, 1, 0.8]);
+    const head = hxJoint(g, 0, 1.58, 0);
+    // Tilt only the face up towards the board camera.
+    const face = hxJoint(head, 0, 0.36, 0);
+    face.rotation.x = 0.19;
+    face.scale.z = 0.964;
+    hxS(0.535, p.white, face, [0, 0, 0], [1, 0.91, 0.94]);
+    for (const s of [-1, 1]) {
+      hxS(0.197, p.white, face, [s * 0.51, 0, 0], [0.95, 1, 0.65]);
+      hxS(0.124, p.blush, face, [s * 0.55, 0, -0.085], [0.93, 1, 0.5], true);
+      hxT(0.063, 0.021, p.gold, face, [s * 0.562, -0.174, -0.065]);
+      hxK(0.14, 0.31, p.white, face, [s * 0.437, -0.169, -0.177], [0, 0, -s * 1.98], true);
+      hxS(0.255, p.cream, face, [s * 0.164, -0.01, -0.383], [1, 1.08, 0.57], true);
+      hxS(0.122, p.eye, face, [s * 0.18, 0.022, -0.5], [1, 1.17, 0.6], true);
+      hxS(0.088, p.ink, face, [s * 0.164, 0.019, -0.552], [1, 1.2, 0.55], true);
+      hxS(0.031, hxGlint, face, [s * 0.164 - 0.023, 0.061, -0.595], null, true);
+      const brow = hxJoint(face, s * 0.192, 0.128, -0.526);
+      brow.rotation.set(0, -s * 0.32, s * 0.18);
+      hxT(0.143, 0.028, green, brow, [0, 0.012, 0], null, Math.PI).scale.y = 0.56;
+      hxT(0.131, 0.016, p.red, brow, [0, -0.012, -0.021], null, Math.PI).scale.y = 0.55;
+      hxK(0.037, 0.145, green, brow, [s * 0.173, 0.046, 0], [0, 0, -s * 0.83], true);
+      hxS(0.081, p.blush, face, [s * 0.305, -0.107, -0.476], [1, 0.62, 0.41], true);
+      hxK(0.027, 0.076, p.eye, face, [s * 0.135, -0.222, -0.658], [0, 0, -s * 0.45], true, 10, [1, 1, 0.61]);
     }
-    // มงกุฎยอดชัย
-    hxC(0.43, 0.45, 0.13, hxP.gold, head, [0, 0.67, 0]);
-    hxS(0.05, hxP.ruby, head, [0, 0.67, -0.45], [1, 1, 0.6], true);
-    hxS(0.04, hxP.jade, head, [-0.27, 0.67, -0.35], null, true);
-    hxS(0.04, hxP.sapph, head, [0.27, 0.67, -0.35], null, true);
-    hxK(0.41, 0.28, hxP.gold, head, [0, 0.85, 0]);
-    hxK(0.29, 0.28, hxP.goldLo, head, [0, 1.02, 0]);
-    hxK(0.17, 0.34, hxP.gold, head, [0, 1.2, 0]);
-    hxS(0.065, hxP.ruby, head, [0, 1.4, 0], null, true);
-    for (const sx of [-1, 1]) hxK(0.1, 0.3, hxP.gold, head, [sx * 0.37, 0.8, 0], [0, 0, -sx * 0.55]);
-    // หาง
-    const tail = new ae();
-    tail.position.set(0, 0.95, 0.3);
-    g.add(tail);
-    [[0, 0, 0.05, 0.11], [0.05, 0.1, 0.18, 0.105], [0.12, 0.23, 0.28, 0.1], [0.18, 0.4, 0.3, 0.095], [0.2, 0.57, 0.25, 0.09], [0.17, 0.72, 0.16, 0.085], [0.1, 0.82, 0.07, 0.08]].forEach((s) => hxS(s[3], hxP.fur, tail, [s[0], s[1], s[2]]));
-    hxS(0.1, hxP.gold, tail, [0.03, 0.88, 0], null, true);
-    // คทา
-    const staff = hxC(0.042, 0.042, 1.75, hxP.gold, g, [0.68, 1.15, -0.16], [0, 0, 0.1]);
-    for (const y of [0.45, 1.15, 1.85]) hxT(0.07, 0.022, hxP.goldLo, g, [0.68 + (y - 1.15) * -0.1 * 0 + 0.0, y, -0.16], [Math.PI / 2, 0, 0]);
-    hxS(0.11, hxP.gold, g, [0.57, 2.05, -0.16]);
-    hxS(0.06, hxP.ruby, g, [0.57, 2.17, -0.16], null, true);
-    hxK(0.06, 0.2, hxP.goldLo, g, [0.74, 0.18, -0.16], [Math.PI, 0, 0.1]);
+    hxS(0.228, p.cream, face, [0, -0.192, -0.49], [1.24, 0.73, 0.672], true);
+    hxT(0.192, 0.023, p.red, face, [0, -0.174, -0.617], [0, 0, Math.PI], Math.PI).scale.y = 0.73;
+    hxS(0.185, p.mouth, face, [0, -0.219, -0.627], [1, 0.456, 0.155], true);
+    hxS(0.094, p.blush, face, [0, -0.269, -0.649], [1, 0.282, 0.133], true);
+    hxS(0.189, p.cream, face, [0, -0.134, -0.634], [1, 0.323, 0.164], true);
+    hxS(0.053, p.mouth, face, [0, -0.111, -0.654], [1.38, 0.74, 0.61], true);
+    hxS(0.023, hxRim, face, [0, -0.19, -0.663], null, true);
+    hxCrown(head, 0.68, 0.487, green, p.ruby, false);
+
+    const tail = hxJoint(g, 0, 0.95, 0.3);
+    hxS(0.097, p.white, tail, [-0.19, 0.01, 0.225], [1, 1, 3.6], false, [0, -0.73, 0]);
+    hxT(0.34, 0.083, p.white, tail, [-0.399, 0.35, 0.456], [0, Math.PI, -Math.PI / 2], 4.24, false);
+    hxS(0.099, p.gold, tail, [-0.096, 0.505, 0.456], null, true);
+
+    const staff = hxJoint(armR, 0.155, -0.808, -0.175);
+    staff.rotation.set(-0.29, 0, -0.12);
+    hxC(0.044, 0.044, 1.73, green, staff, [0, 0.31, 0]);
+    for (const y of [-0.53, 0.22, 1.12]) hxC(0.067, 0.067, 0.092, p.gold, staff, [0, y, 0], null, true);
+    hxT(0.126, 0.039, p.gold, staff, [0, 1.3, 0]);
+    hxS(0.087, p.jade, staff, [0, 1.3, 0], null, true);
+    hxK(0.067, 0.18, p.gold, staff, [0, 1.52, 0], null, true);
     hxInk(g);
     root.userData.parts = { leftArm: armL, rightArm: armR, leftLeg: legL, rightLeg: legR, body, head, tail, staff };
     root.scale.setScalar(0.9);
@@ -7325,67 +7411,75 @@ void main() {
   /* ---------- ยักษ์ ---------- */
   function bh(idx = 0) {
     const [root, g] = hxWrap("yak", 0.88);
-    const k = idx % 4, sk = [0x34b96c, 0x8d62f3, 0xe8484f, 0x418eff][k], skLo = [0x23925a, 0x6a45c9, 0xbf2f3b, 0x2c6fd6][k];
-    const SK = hxNM(sk, 0.05, 0.62), SKL = hxNM(skLo, 0.05, 0.7);
-    const cloth = [hxP.red, hxP.blue, hxP.purple, hxP.redLo][k], gem = [hxP.ruby, hxP.sapph, hxP.jade, hxP.amber][k];
-    const mkLeg = (sx) => {
-      const l = new ae();
-      l.position.set(sx * 0.24, 0.62, 0);
-      g.add(l);
-      hxC(0.19, 0.16, 0.5, SK, l, [0, -0.2, 0]);
-      hxS(0.2, hxP.ink, l, [0, -0.5, -0.05], [1, 0.62, 1.3]);
-      hxS(0.09, hxP.gold, l, [0, -0.46, -0.24], [1, 0.8, 0.8], true);
+    const p = hxP, k = idx % 4;
+    const skin = hxNM([0x24ba68, 0x9854f5, 0xf13e45, 0x2789ff][k], 0.05, 0.62);
+    const shade = hxNM([0x00564d, 0x431483, 0x920f39, 0x10348c][k]);
+    const cloth = [p.red, p.blue, p.purple, p.redLo][k], gem = [p.ruby, p.sapph, p.jade, p.amber][k];
+    const mkLeg = (s) => {
+      const l = hxJoint(g, s * 0.24, 0.62, 0);
+      hxC(0.19, 0.16, 0.5, skin, l, [0, -0.2, 0]);
+      hxC(0.186, 0.19, 0.085, p.gold, l, [0, -0.34, 0], null, true);
+      hxT(0.178, 0.022, hxRim, l, [0, -0.296, 0], hxFlat);
+      hxS(0.2, p.ink, l, [0, -0.5, -0.05], [1, 0.62, 1.3]);
+      hxS(0.09, p.gold, l, [0, -0.46, -0.24], [1, 0.8, 0.8], true);
       return l;
     };
     const legL = mkLeg(-1), legR = mkLeg(1);
-    hxC(0.45, 0.6, 0.42, cloth, g, [0, 0.86, 0]);
-    hxT(0.58, 0.045, hxP.gold, g, [0, 0.66, 0], [Math.PI / 2, 0, 0]);
-    hxS(0.58, SK, g, [0, 1.2, 0], [1.1, 1.02, 0.98]);
-    hxS(0.46, hxP.gold, g, [0, 1.34, -0.4], [1.0, 0.8, 0.5]);
-    hxS(0.08, gem, g, [0, 1.36, -0.66], [1, 1, 0.6], true);
-    hxC(0.52, 0.52, 0.13, hxP.goldLo, g, [0, 1.0, 0]);
-    const mkArm = (sx) => {
-      const a = new ae();
-      a.position.set(sx * 0.7, 1.55, 0);
-      g.add(a);
-      hxS(0.22, hxP.gold, a, [0, 0, 0]);
-      hxK(0.07, 0.2, hxP.goldLo, a, [sx * 0.02, 0.2, 0], [0, 0, -sx * 0.3], true);
-      hxC(0.17, 0.15, 0.5, SK, a, [sx * 0.06, -0.28, 0], [0, 0, sx * 0.16]);
-      hxT(0.16, 0.04, hxP.gold, a, [sx * 0.08, -0.16, 0], [Math.PI / 2, 0, sx * 0.16]);
-      hxC(0.15, 0.13, 0.4, SK, a, [sx * 0.14, -0.68, 0], [0, 0, sx * 0.1]);
-      hxS(0.17, SKL, a, [sx * 0.17, -0.95, -0.02]);
+    hxC(0.46, 0.6, 0.41, cloth, g, [0, 0.83, 0]);
+    hxC(0.59, 0.615, 0.073, p.gold, g, [0, 0.64, 0], null, true);
+    hxS(0.58, skin, g, [0, 1.27, 0], [1.11, 1, 0.96]);
+    hxC(0.615, 0.574, 0.13, p.goldLo, g, [0, 1.04, 0], null, true);
+    hxDrapes(g, true, shade, cloth);
+    hxMantle(g, true, shade, gem);
+    hxS(0.103, gem, g, [0, 1.045, -0.616], null, true);
+    const mkArm = (s) => {
+      const a = hxJoint(g, s * 0.7, 1.55, 0);
+      hxS(0.232, p.gold, a, [0, 0, 0], [1.08, 0.86, 1]);
+      hxInthanu(a, s, true, shade);
+      hxS(0.094, gem, a, [0, 0, -0.212], [1, 1, 0.53], true);
+      hxC(0.192, 0.141, 0.76, skin, a, [s * 0.094, -0.469, -0.058], [0.12, 0, s * 0.19]);
+      hxC(0.19, 0.164, 0.208, p.gold, a, [s * 0.14, -0.669, -0.086], [0.12, 0, s * 0.19], true);
+      hxS(0.185, shade, a, [s * 0.17, -0.913, -0.121]);
+      hxS(0.087, skin, a, [s * 0.068, -0.865, -0.238], null, true);
       return a;
     };
     const armL = mkArm(-1), armR = mkArm(1);
-    // หัว
-    const head = new ae();
-    head.position.set(0, 1.74, 0);
-    g.add(head);
-    hxS(0.52, SK, head, [0, 0.38, 0], [1.04, 0.96, 0.94]);
-    hxB(0.74, 0.09, 0.2, SKL, head, [0, 0.58, -0.4], [0.18, 0, 0], true);
-    for (const sx of [-1, 1]) {
-      hxS(0.115, hxP.eye, head, [sx * 0.2, 0.43, -0.44], [1, 1.1, 0.55], true);
-      hxS(0.06, hxP.ruby, head, [sx * 0.2, 0.42, -0.5], [0.8, 1.2, 0.6], true);
-      hxS(0.025, hxP.ink, head, [sx * 0.2, 0.42, -0.53], [0.7, 1.4, 0.5], true);
-      hxB(0.26, 0.055, 0.05, hxP.ink, head, [sx * 0.2, 0.57, -0.46], [0, 0, sx * 0.4], true);
-      hxK(0.06, 0.28, hxP.eye, head, [sx * 0.17, 0.11, -0.5], [0.1, 0, -sx * 0.18], true);
-      hxK(0.2, 0.52, SK, head, [sx * 0.52, 0.5, 0], [0, 0, -sx * 1.15]);
-      hxT(0.055, 0.016, hxP.gold, head, [sx * 0.6, 0.3, 0], [0, Math.PI / 2, 0]);
+    const head = hxJoint(g, 0, 1.74, 0);
+    const mask = hxJoint(head, 0, 0.38, 0);
+    mask.rotation.x = 0.17;
+    hxS(0.56, skin, mask, [0, 0, 0], [1.07, 0.97, 0.94]);
+    hxS(0.354, shade, mask, [0, -0.25, -0.36], [1.12, 0.67, 0.64]);
+    hxS(0.335, p.red, mask, [0, -0.288, -0.531], [1, 0.38, 0.26], true);
+    hxS(0.284, p.mouth, mask, [0, -0.286, -0.586], [1, 0.282, 0.18], true);
+    hxS(0.146, skin, mask, [0, -0.104, -0.546], [1.11, 0.78, 0.8]);
+    for (const s of [-1, 1]) {
+      hxK(0.19, 0.45, skin, mask, [s * 0.587, 0.053, 0], [0, 0, -s * 1.04]);
+      hxS(0.119, shade, mask, [s * 0.57, 0.042, -0.107], [0.6, 1.26, 0.52], true, [0, 0, -s * 0.91]);
+      hxT(0.093, 0.035, p.gold, mask, [s * 0.562, -0.136, -0.096]);
+      hxS(0.19, p.ink, mask, [s * 0.226, 0.051, -0.451], [1, 0.97, 0.56], true);
+      hxS(0.157, p.eye, mask, [s * 0.226, 0.046, -0.502], [1, 1, 0.78], true);
+      hxS(0.096, p.amber, mask, [s * 0.206, 0.046, -0.598], [1, 1, 0.43], true);
+      hxS(0.063, p.ink, mask, [s * 0.202, 0.046, -0.631], [1, 1.14, 0.49], true);
+      hxS(0.031, hxGlint, mask, [s * 0.202 - 0.021, 0.077, -0.659], null, true);
+      hxS(0.195, p.ink, mask, [s * 0.224, 0.217, -0.49], [1, 0.315, 0.36], true, [0, 0, s * 0.34]);
+      hxK(0.067, 0.207, p.ink, mask, [s * 0.397, 0.302, -0.464], [0, 0, -s * 0.92], true);
+      hxS(0.084, skin, mask, [s * 0.124, -0.119, -0.61], [1, 0.84, 0.78], true);
+      hxS(0.046, p.ink, mask, [s * 0.112, -0.133, -0.666], [1, 0.66, 0.42], true, [0, 0, -s * 0.33]);
+      hxC(0.053, 0.084, 0.157, p.cream, mask, [s * 0.277, -0.279, -0.629], [-0.16, 0, -s * 0.51], true);
+      hxK(0.055, 0.206, p.eye, mask, [s * 0.31, -0.111, -0.641], [0.13, 0, s * 0.062], true);
+      hxB(0.114, 0.068, 0.045, p.eye, mask, [s * 0.066, -0.249, -0.636], null, true);
     }
-    hxS(0.14, SKL, head, [0, 0.24, -0.55], [1, 0.8, 0.8]);
-    hxS(0.24, hxP.mouth, head, [0, 0.06, -0.48], [1.4, 0.34, 0.4], true);
-    // มงกุฎยักษ์ (ยอดแหลมสูง) และเขา
-    hxC(0.47, 0.5, 0.14, hxP.gold, head, [0, 0.76, 0]);
-    hxS(0.05, gem, head, [0, 0.76, -0.5], [1, 1, 0.6], true);
-    hxK(0.46, 0.32, hxP.gold, head, [0, 0.97, 0]);
-    hxK(0.32, 0.3, cloth, head, [0, 1.15, 0]);
-    hxK(0.18, 0.46, hxP.gold, head, [0, 1.37, 0]);
-    hxS(0.06, gem, head, [0, 1.62, 0], null, true);
-    if (k === 2 || k === 3) for (const sx of [-1, 1]) hxK(0.07, 0.3, hxP.cream, head, [sx * 0.26, 0.88, -0.28], [0.3, 0, -sx * 0.5], true);
-    // กระบอง
-    const club = hxC(0.15, 0.06, 1.2, hxP.wood, g, [0.9, 1.0, -0.06], [0, 0, 0.22]);
-    for (const [y, dx] of [[1.3, 0.02], [1.1, 0.1], [0.9, 0.18]]) hxS(0.05, hxP.gold, g, [0.9 + dx - 0.12, y, -0.12], null, true);
-    hxS(0.18, hxP.gold, g, [0.96, 1.62, -0.06], null, true);
+    hxCrown(head, 0.76, 0.52, shade, gem, true);
+    if (k >= 2) for (const s of [-1, 1]) hxK(0.079, 0.32, p.cream, head, [s * 0.355, 0.923, -0.306], [0, 0, -s * 0.62], true);
+
+    const club = hxJoint(armR, 0.17, -0.913, -0.196);
+    club.rotation.set(-0.48, 0, 0.22);
+    hxC(0.082, 0.06, 1.13, p.woodLo, club, [0, 0.32, 0]);
+    hxS(0.099, p.gold, club, [0, -0.238, 0], null, true);
+    hxC(0.182, 0.123, 0.414, p.goldLo, club, [0, 0.93, 0], null, false, 8);
+    hxC(0.17, 0.15, 0.1, cloth, club, [0, 0.92, 0], null, true, 8);
+    hxC(0.195, 0.19, 0.08, p.gold, club, [0, 1.12, 0], null, true, 8);
+    hxS(0.113, gem, club, [0, 1.16, 0], [1, 0.68, 1], true);
     hxInk(g);
     root.userData.parts = { la: armL, ra: armR, ll: legL, rl: legR, head, club };
     root.scale.setScalar(0.88);
@@ -7394,26 +7488,63 @@ void main() {
 
   /* ---------- ประตูวิเศษ ---------- */
   function qa() {
-    const i = new ae();
-    const goldRing = hxNM(0xffcb3d, 0.7, 0.25, 0x6a4a00, 0.4), jadeRing = hxNM(0x3fe8c8, 0.4, 0.25, 0x0a8a74, 0.8);
-    const r1 = hxT(0.58, 0.085, goldRing, i, [0, 0.82, 0], [0, 0, 0], Math.PI * 2, true);
-    const r2 = hxT(0.4, 0.045, jadeRing, i, [0, 0.82, 0.02], [0, 0, 0], Math.PI * 2, true);
+    const i = new ae(), p = hxP;
+    const jade = hxNM(0x20dfd9, 0.25, 0.24, 0x0ba8af, 0.9);
+    const gleam = new $n({ color: 0xd4fffe });
+    const r1 = hxT(0.58, 0.071, p.gold, i, [0, 0.82, 0]);
+    const r2 = hxT(0.417, 0.036, jade, i, [0, 0.82, 0.02]);
+    hxT(0.514, 0.018, gleam, i, [0, 0.82, 0]);
     for (let n = 0; n < 8; n++) {
-      const a = (n / 8) * Math.PI * 2;
-      hxS(0.055, [hxP.ruby, hxP.jade, hxP.sapph, hxP.amber][n % 4], r1, [Math.cos(a) * 0.58, Math.sin(a) * 0.58, 0], null, true);
+      const a = n * Math.PI / 4, x = Math.cos(a), y = Math.sin(a);
+      hxB(0.104, 0.104, 0.167, n % 2 ? p.ruby : jade, r1, [x * 0.58, y * 0.58, 0], [0, 0, a + Math.PI / 4], true);
+      if (n % 2) hxK(0.043, 0.129, gleam, r2, [x * 0.36, y * 0.36, 0], [0, 0, a + Math.PI / 2], true, 4);
     }
-    const core = new ke(new Jn(0.47, 40), new $n({ color: 0xb4f2ff, transparent: true, opacity: 0.26, side: Ze }));
+    const azure = hxNM(0x2354ea, 0.21, 0.24, 0x2430b9, 0.78);
+    hxT(0.476, 0.026, azure, i, [0, 0.82, 0]);
+    hxT(0.611, 0.014, hxRim, i, [0, 0.82, -0.061]);
+    for (let n = 0; n < 6; n++) {
+      const a = n * Math.PI / 3;
+      const shard = hxJoint(r1, 0.51 * Math.cos(a), 0.51 * Math.sin(a), 0);
+      shard.rotation.z = a;
+      for (const s of [-1, 1])
+        hxK(0.063, 0.096, s > 0 ? jade : azure, shard, [0, s * 0.048, 0], [0, 0, s < 0 ? Math.PI : 0], true, 4, [1, 1, 1.62]);
+    }
+    // Offset crescents ride the existing counter-rotating ring.
+    for (let n = 0; n < 3; n++) {
+      const a = n * Math.PI * 2 / 3;
+      const curl = hxJoint(r2, 0.124 * Math.cos(a), 0.124 * Math.sin(a), -0.02);
+      curl.rotation.z = a;
+      hxT(0.191, 0.022, jade, curl, [0, 0, 0], null, 2.69);
+      hxT(0.167, 0.011, gleam, curl, [0, 0, 0], [0, 0, 0.31], 2.28);
+      hxS(0.031, gleam, curl, [0.19, 0, 0], null, true);
+    }
+    const core = new ke(new Jn(0.503, 20), new $n({ color: 0x32cfff, transparent: true, opacity: 0.26, side: Ze, depthWrite: false }));
+    core.userData.noOut = true;
     core.position.set(0, 0.82, 0.04);
     i.add(core);
-    for (const sx of [-1, 1]) {
-      hxC(0.07, 0.09, 1.1, hxP.gold, i, [sx * 0.78, 0.56, 0]);
-      hxK(0.11, 0.24, hxP.red, i, [sx * 0.78, 1.22, 0], null, false);
-      hxS(0.06, hxP.ruby, i, [sx * 0.78, 1.4, 0], null, true);
-      hxC(0.14, 0.17, 0.12, hxP.goldLo, i, [sx * 0.78, 0.06, 0]);
+    for (const radius of [0.31, 0.18]) {
+      const veil = new $n({ color: radius > 0.2 ? 0x14caff : 0xeaffff, transparent: true, opacity: 0.55, side: Ze, depthWrite: false });
+      hxM(new Jn(radius, 20), veil, core, [0, 0, -radius * 0.1], null, null, true).castShadow = false;
     }
-    const threshold = hxB(1.2, 0.07, 0.34, hxP.stone, i, [0, 0.06, 0.34]);
-    hxB(1.0, 0.06, 0.3, hxP.stoneLo, i, [0, 0.12, 0.38], null, true);
-    const entry = hxK(0.12, 0.28, hxP.jade, i, [0, 0.2, 0.52], [-Math.PI / 2, 0, 0], true);
+    for (const a of [0, Math.PI / 2]) hxS(0.049, gleam, i, [0, 0.82, 0], [1, 3.6, 1], true, [0, 0, a]);
+    for (const s of [-1, 1]) {
+      const x = s * 0.78;
+      hxC(0.082, 0.105, 0.95, p.redLo, i, [x, 0.555, 0], null, false, 8);
+      hxC(0.14, 0.17, 0.12, p.goldLo, i, [x, 0.06, 0]);
+      hxC(0.105, 0.14, 0.135, p.gold, i, [x, 0.18, 0], null, true);
+      hxC(0.148, 0.086, 0.14, p.gold, i, [x, 0.991, 0], null, true);
+      hxS(0.108, jade, i, [x, 1.135, 0], [0.86, 1.27, 0.86], true);
+      hxC(0.111, 0.118, 0.084, hxGilt, i, [x, 0.63, 0], null, true);
+      hxC(0.112, 0.107, 0.042, jade, i, [x, 0.694, 0], null, true);
+      hxT(0.122, 0.033, hxRim, i, [x, 1.144, 0]);
+      hxK(0.114, 0.234, hxGilt, i, [x + s * 0.051, 1.267, 0], [0, 0, -s * 0.478]);
+      hxK(0.055, 0.174, hxRim, i, [x + s * 0.088, 1.394, 0], [0, 0, s * 0.266], true);
+      hxK(0.067, 0.23, hxGilt, i, [x - s * 0.106, 1.234, 0], [0, 0, s * 0.338], true);
+      hxB(0.53, 0.075, 0.112, p.gold, i, [s * 0.48, 1.189, 0], [0, 0, -s * 0.55], true);
+    }
+    const threshold = hxB(1.2, 0.07, 0.34, p.stone, i, [0, 0.06, 0.34]);
+    hxB(1.0, 0.06, 0.3, p.gold, i, [0, 0.12, 0.38], null, true);
+    const entry = hxK(0.12, 0.28, jade, i, [0, 0.2, 0.52], [-Math.PI / 2, 0, 0], true);
     const light = new Wi(0x8ef5ff, 2.2, 5);
     light.position.set(0, 0.85, 0.35);
     i.add(light);
@@ -7427,27 +7558,43 @@ void main() {
     const t = new ae();
     hxC(0.1, 0.17, 0.8, hxP.wood, t, [0, 0.4, 0]);
     const m1 = pinkTree ? hxP.pink : hxP.leaf, m2 = pinkTree ? hxP.pinkLo : hxP.leafLo, m3 = pinkTree ? hxP.cream : hxP.leafHi;
+    for (const s of [-1, 1]) {
+      hxC(0.054, 0.092, 0.46, hxP.wood, t, [s * 0.15, 0.644, s * 0.04], [0.21 * s, 0, -s * 0.74], true, 8);
+      hxS(0.105, m3, t, [s * 0.29, 1.21, s * 0.16], [1.35, 0.76, 1], true);
+    }
     hxS(0.42, m1, t, [0, 1.12, 0], [1.15, 0.92, 1.1]);
     hxS(0.3, m2, t, [0.28, 1.0, 0.1]);
     hxS(0.28, m2, t, [-0.26, 1.02, -0.1]);
     hxS(0.26, m3, t, [0.08, 1.45, -0.05]);
     hxS(0.18, m3, t, [-0.18, 1.32, 0.2], null, true);
-    if (pinkTree) for (let n = 0; n < 6; n++) hxS(0.04, hxP.cream, t, [Math.cos(n * 1.9 + i) * 0.46, 0.7 + (n % 3) * 0.22, Math.sin(n * 1.9 + i) * 0.46], null, true);
+    for (let n = 0; n < 5; n++) {
+      const a = n * 1.257 + i, y = 1.13 + (n % 2) * 0.15;
+      const x = Math.cos(a) * 0.435, z = Math.sin(a) * 0.435;
+      hxS(0.069, pinkTree ? hxP.cream : hxP.amber, t, [x, y, z], null, true);
+      if (pinkTree) hxS(0.052, hxP.pinkLo, t, [x, y + 0.055, z], null, true);
+    }
     t.scale.setScalar(0.76 + (i % 3) * 0.06);
     return hxInk(t, 1.06);
   }
   function tPalm(i) {
     const t = new ae();
-    [[0, 0.2], [0.05, 0.6], [0.14, 1.0], [0.28, 1.38]].forEach((s) => hxC(0.075, 0.1, 0.42, hxP.wood, t, [s[0], s[1], 0], [0, 0, -0.18]));
+    for (let n = 0; n < 4; n++) {
+      const x = 0.02 * n * n + 0.016 * n;
+      hxC(0.094 - n * 0.008, 0.115 - n * 0.008, 0.435, hxP.wood, t, [x, 0.2 + n * 0.4, 0], [0, 0, -0.1 * n], false, 9);
+    }
     for (let n = 0; n < 7; n++) {
       const pv = new ae();
-      pv.position.set(0.34, 1.62, 0);
+      pv.position.set(0.295, 1.6, 0);
       pv.rotation.y = (n / 7) * Math.PI * 2 + i;
       t.add(pv);
-      hxK(0.13, 0.9, n % 2 ? hxP.leaf : hxP.leafHi, pv, [0.38, -0.02, 0], [0, 0, -1.75], false, 12, [1, 1, 0.22]);
+      const leaf = n % 2 ? hxP.leaf : hxP.leafHi;
+      hxS(0.14, leaf, pv, [0.216, 0.035, 0], [1.96, 0.43, 1.12], true, [0, 0, 0.19]);
+      hxK(0.15, 0.433, leaf, pv, [0.558, -0.029, 0], [0, 0, -2.1], true, 8, [0.4, 1, 1]);
     }
     hxS(0.1, hxP.amber, t, [0.3, 1.5, 0.1], null, true);
     hxS(0.1, hxP.amber, t, [0.4, 1.48, -0.1], null, true);
+    hxS(0.107, hxP.wood, t, [0.177, 1.481, -0.077], null, true);
+    for (const s of [-1, 1]) hxS(0.106, s < 0 ? hxP.leafLo : hxP.leafHi, t, [0.295 + s * 0.099, 1.722, 0], [0.55, 1.64, 0.74], true, [0, 0, -s * 0.84]);
     t.scale.setScalar(0.72);
     return hxInk(t, 1.05);
   }
@@ -7456,20 +7603,29 @@ void main() {
     hxS(0.32, hxP.leaf, t, [0, 0.3, 0], [1.2, 0.85, 1]);
     hxS(0.24, hxP.leafHi, t, [0.26, 0.28, 0.1]);
     hxS(0.22, hxP.leafLo, t, [-0.24, 0.26, -0.08]);
-    if (flower) for (let n = 0; n < 7; n++) hxS(0.05, [hxP.pink, hxP.cream, hxP.amber][n % 3], t, [Math.cos(n * 2.1) * 0.34, 0.34 + (n % 3) * 0.08, Math.sin(n * 2.1) * 0.3 + 0.15], null, true);
+    for (const s of [-1, 1]) hxS(0.107, hxP.leafHi, t, [s * 0.09, 0.485, -0.089], [0.61, 1.28, 0.62], true, [0, 0, -s * 0.83]);
+    for (const s of [-1, 1]) hxS(0.082, flower ? hxP.pinkLo : hxP.amber, t, [s * 0.164, 0.45, -0.205], null, true);
+    hxS(0.069, flower ? hxP.cream : hxP.ruby, t, [0.078, 0.414, -0.265], null, true);
+    if (flower) for (let n = 0; n < 7; n++) hxS(0.074, [hxP.pink, hxP.cream, hxP.amber][n % 3], t, [Math.cos(n * 2.1) * 0.34, 0.34 + (n % 3) * 0.08, Math.sin(n * 2.1) * 0.3 + 0.15], null, true);
     t.scale.setScalar(0.9);
     return hxInk(t, 1.06);
   }
   function tFlower(i) {
     const t = new ae();
     const c = [0xff6fa8, 0xffd166, 0xb78bff][i % 3];
+    const petal = hxNM(c, 0, 0.7);
+    hxS(0.091, hxP.leafHi, t, [-0.09, 0.29, 0], [1.19, 0.39, 0.62], true, [0, 0, -0.6]);
     hxC(0.02, 0.025, 0.5, hxP.leaf, t, [0, 0.25, 0], null, true);
     hxS(0.1, hxP.leaf, t, [0.1, 0.18, 0], [1.2, 0.3, 0.6], true, [0, 0, 0.5]);
     for (let n = 0; n < 6; n++) {
       const a = (n * Math.PI * 2) / 6;
-      hxS(0.085, hxNM(c, 0, 0.7), t, [Math.cos(a) * 0.12, 0.55, Math.sin(a) * 0.12], [1, 0.5, 1], true);
+      hxS(0.084, petal, t, [Math.cos(a) * 0.117, 0.548, Math.sin(a) * 0.117], [1.22, 0.54, 0.83], true, [0, -a, 0.32]);
     }
-    hxS(0.07, hxP.gold, t, [0, 0.58, 0], null, true);
+    for (let n = 0; n < 3; n++) {
+      const a = n * 2.094 + 0.524;
+      hxS(0.074, i % 3 === 1 ? hxP.cream : hxP.pink, t, [0.081 * Math.cos(a), 0.589, 0.081 * Math.sin(a)], [1.24, 0.51, 0.87], true, [0, -a, 0.87]);
+    }
+    hxS(0.07, hxP.gold, t, [0, 0.602, 0], null, true);
     return t;
   }
   function tRock(i) {
@@ -7477,12 +7633,21 @@ void main() {
     hxS(0.34, hxP.stone, t, [0, 0.2, 0], [1.3, 0.72, 1.1], false, [0, i, 0]);
     hxS(0.22, hxP.stoneLo, t, [0.3, 0.14, 0.14], [1.1, 0.7, 1]);
     hxS(0.16, hxP.stone, t, [-0.3, 0.12, -0.12], [1, 0.7, 1]);
-    hxS(0.12, hxP.leafHi, t, [0.02, 0.34, 0.04], [1.4, 0.4, 1.1], true);
+    hxS(0.112, hxP.leafLo, t, [0.281, 0.283, 0.154], [1.34, 0.38, 1], true);
+    hxS(0.074, hxP.cream, t, [-0.19, 0.417, 0.07], [0.49, 0.94, 0.49], true);
+    hxS(0.089, hxP.red, t, [-0.19, 0.478, 0.07], [1, 0.678, 1], true);
+    hxS(0.144, hxP.leaf, t, [0.02, 0.411, 0.04], [1.39, 0.36, 1.1], true);
+    for (const s of [-1, 1]) hxK(0.054, 0.192, hxP.leafHi, t, [s * 0.062, 0.483, 0.066], [0, 0, -s * 0.64], true, 5);
     return hxInk(t, 1.06);
   }
   function tPot() {
     const t = new ae();
     hxS(0.26, hxP.blue, t, [0, 0.28, 0], [1, 1.1, 1]);
+    hxC(0.153, 0.168, 0.07, hxP.goldLo, t, [0, 0.035, 0], null, true);
+    hxC(0.132, 0.132, 0.012, hxP.ink, t, [0, 0.63, 0], null, true);
+    for (const s of [-1, 1]) hxB(0.112, 0.112, 0.04, hxP.jade, t, [0, 0.3, s * 0.266], [0, 0, 0.785], true);
+    for (const s of [-1, 1]) hxT(0.074, 0.021, hxGilt, t, [s * 0.213, 0.431, 0]);
+    hxT(0.207, 0.023, hxP.jade, t, [0, 0.446, 0], hxFlat);
     hxC(0.14, 0.16, 0.1, hxP.blue, t, [0, 0.58, 0]);
     hxT(0.15, 0.03, hxP.gold, t, [0, 0.62, 0], [Math.PI / 2, 0, 0]);
     hxT(0.26, 0.02, hxP.gold, t, [0, 0.3, 0], [Math.PI / 2, 0, 0]);
@@ -7490,6 +7655,12 @@ void main() {
   }
   function tDrum() {
     const t = new ae();
+    hxC(0.222, 0.25, 0.1, hxP.woodLo, t, [0, 0.05, 0], null, true);
+    for (let n = 0; n < 8; n++) {
+      const a = n * Math.PI / 4;
+      hxS(0.029, hxP.gold, t, [0.271 * Math.cos(a), 0.403, 0.271 * Math.sin(a)], null, true);
+    }
+    hxC(0.096, 0.096, 0.008, hxP.wood, t, [0, 0.538, 0], null, true);
     hxC(0.28, 0.28, 0.42, hxP.red, t, [0, 0.3, 0], [0, 0, 0]);
     hxT(0.28, 0.035, hxP.gold, t, [0, 0.5, 0], [Math.PI / 2, 0, 0]);
     hxT(0.28, 0.035, hxP.gold, t, [0, 0.1, 0], [Math.PI / 2, 0, 0]);
@@ -7500,10 +7671,16 @@ void main() {
     const t = new ae();
     hxB(1.0, 0.1, 0.8, hxP.stone, t, [0, 0.05, 0]);
     for (const [x, z] of [[-0.4, -0.3], [0.4, -0.3], [-0.4, 0.3], [0.4, 0.3]]) hxC(0.05, 0.06, 0.7, hxP.red, t, [x, 0.45, z]);
+    hxB(1.04, 0.058, 0.84, hxP.gold, t, [0, 0.132, 0], null, true);
+    for (const x of [-0.52, 0.52]) for (const z of [-0.416, 0.416])
+      hxK(0.084, 0.32, hxP.gold, t, [x, 0.969, z], [z, 0, -x], true);
     hxB(1.0, 0.09, 0.8, hxP.redLo, t, [0, 0.82, 0]);
-    const roof = hxK(0.82, 0.42, hxP.gold, t, [0, 1.07, 0], [0, Math.PI / 4, 0], false, 4);
+    const roof = hxK(0.82, 0.42, hxP.leafLo, t, [0, 1.07, 0], [0, Math.PI / 4, 0], false, 4);
     roof.scale.set(1.15, 1, 0.92);
-    hxK(0.5, 0.3, hxP.goldLo, t, [0, 1.4, 0], [0, Math.PI / 4, 0], false, 4);
+    hxB(1.315, 0.054, 1.054, hxRim, t, [0, 0.854, 0], null, true);
+    hxK(0.62, 0.314, hxP.redLo, t, [0, 1.294, 0], [0, Math.PI / 4, 0], true, 4, [1.15, 1, 0.92]);
+    hxS(0.084, hxP.ruby, t, [0, 1.564, 0], null, true);
+    hxK(0.5, 0.3, hxP.gold, t, [0, 1.4, 0], [0, Math.PI / 4, 0], false, 4);
     hxK(0.04, 0.34, hxP.gold, t, [0, 1.72, 0], null, true);
     t.scale.setScalar(0.62);
     return hxInk(t, 1.04);
@@ -7514,9 +7691,14 @@ void main() {
       hxC(0.09, 0.11, 0.95, hxP.red, t, [sx * 0.42, 0.48, 0]);
       hxC(0.13, 0.15, 0.1, hxP.gold, t, [sx * 0.42, 0.05, 0]);
     }
+    for (const s of [-1, 1]) {
+      hxC(0.143, 0.095, 0.152, hxP.gold, t, [s * 0.42, 0.882, 0], null, true);
+      hxK(0.089, 0.34, hxP.gold, t, [s * 0.52, 1.31, 0], [0, 0, -s * 0.48], true);
+    }
+    hxB(0.192, 0.192, 0.245, hxP.jade, t, [0, 1.096, 0], [0, 0, 0.785], true);
     hxB(1.15, 0.12, 0.2, hxP.gold, t, [0, 1.0, 0]);
     hxB(0.9, 0.14, 0.16, hxP.redLo, t, [0, 1.14, 0], null, true);
-    const roof = hxK(0.8, 0.36, hxP.goldLo, t, [0, 1.38, 0], [0, Math.PI / 4, 0], false, 4);
+    const roof = hxK(0.8, 0.36, hxP.red, t, [0, 1.38, 0], [0, Math.PI / 4, 0], false, 4);
     roof.scale.set(1.1, 1, 0.5);
     hxK(0.04, 0.3, hxP.gold, t, [0, 1.7, 0], null, true);
     t.scale.setScalar(0.7);
@@ -7526,6 +7708,9 @@ void main() {
     const t = new ae();
     hxC(0.34, 0.4, 0.14, hxP.stone, t, [0, 0.07, 0]);
     hxC(0.26, 0.32, 0.14, hxP.cream, t, [0, 0.21, 0]);
+    hxC(0.277, 0.305, 0.066, hxP.gold, t, [0, 0.29, 0], null, true);
+    hxC(0.214, 0.264, 0.146, hxP.cream, t, [0, 0.38, 0], null, true);
+    for (let n = 0; n < 3; n++) hxC(0.137 - n * 0.026, 0.156 - n * 0.026, 0.049, hxP.goldLo, t, [0, 0.91 + n * 0.095, 0], null, true);
     hxS(0.24, hxP.cream, t, [0, 0.46, 0], [1, 1.2, 1]);
     hxC(0.1, 0.18, 0.2, hxP.gold, t, [0, 0.8, 0]);
     hxK(0.1, 0.5, hxP.gold, t, [0, 1.15, 0]);
@@ -7538,7 +7723,10 @@ void main() {
     hxC(0.04, 0.05, 0.9, hxP.wood, t, [0, 0.45, 0]);
     hxB(0.6, 0.28, 0.06, hxP.wood, t, [0, 0.78, -0.02]);
     hxB(0.5, 0.2, 0.02, hxP.cream, t, [0, 0.78, -0.06], null, true);
-    hxS(0.045, hxP.ruby, t, [0.16, 0.78, -0.08], null, true);
+    for (const s of [-1, 1]) {
+      hxB(0.108, 0.108, 0.026, hxP.jade, t, [0, 0.78, s * 0.078], [0, 0, 0.785], true);
+      hxS(0.027, hxP.gold, t, [s * 0.207, 0.78, -0.078], null, true);
+    }
     hxK(0.06, 0.12, hxP.gold, t, [0, 0.95, 0], null, true);
     return hxInk(t, 1.05);
   }
@@ -7546,7 +7734,10 @@ void main() {
     const t = new ae();
     hxC(0.03, 0.045, 0.7, hxP.gold, t, [0, 0.35, 0]);
     hxC(0.12, 0.08, 0.04, hxP.goldLo, t, [0, 0.7, 0]);
-    const lamp = hxS(0.12, hxNM(0xffd36a, 0.1, 0.4, 0xff9a1a, 1.1), t, [0, 0.82, 0], [0.8, 1.2, 0.8], true);
+    hxC(0.071, 0.115, 0.114, hxP.goldLo, t, [0, 0.057, 0], null, true);
+    hxC(0.041, 0.073, 0.127, hxP.red, t, [0, 0.17, 0], null, true);
+    hxS(0.041, hxP.ruby, t, [0, 1.035, 0], null, true);
+    hxS(0.12, hxNM(0xffd36a, 0.1, 0.4, 0xff9a1a, 1.1), t, [0, 0.82, 0], [0.8, 1.2, 0.8], true);
     hxK(0.12, 0.14, hxP.gold, t, [0, 0.98, 0], null, true);
     const l = new Wi(0xffbe5a, 0.7, 2.6);
     l.position.set(0, 0.85, 0);
@@ -7557,9 +7748,13 @@ void main() {
     const t = new ae();
     hxC(0.025, 0.03, 0.8, hxP.woodLo, t, [0, 0.4, 0]);
     hxB(0.28, 0.025, 0.02, hxP.woodLo, t, [0.1, 0.78, 0], null, true);
-    const lan = hxS(0.13, hxNM(0xff5a3a, 0.1, 0.5, 0xff2a10, 0.9), t, [0.2, 0.62, 0], [0.85, 1.2, 0.85], true);
-    hxC(0.06, 0.06, 0.03, hxP.gold, t, [0.2, 0.82, 0], null, true);
-    hxC(0.05, 0.05, 0.03, hxP.gold, t, [0.2, 0.42, 0], null, true);
+    hxT(0.11, 0.011, hxP.gold, t, [0.2, 0.62, 0], [Math.PI / 2, 0, 0]);
+    for (const s of [-1, 1]) hxT(0.094, 0.011, hxRim, t, [0.2, 0.62 + s * 0.078, 0], hxFlat);
+    hxS(0.037, hxP.jade, t, [0.2, 0.43, 0], null, true);
+    hxC(0.027, 0.045, 0.112, hxP.red, t, [0.2, 0.369, 0], null, true);
+    hxS(0.13, hxNM(0xff5a3a, 0.1, 0.5, 0xff2a10, 0.9), t, [0.2, 0.62, 0], [0.85, 1.2, 0.85], true);
+    hxC(0.06, 0.06, 0.03, hxP.gold, t, [0.2, 0.769, 0], null, true);
+    hxC(0.05, 0.05, 0.03, hxP.gold, t, [0.2, 0.468, 0], null, true);
     return hxInk(t, 1.05);
   }
   function tSingha() {
@@ -7572,6 +7767,11 @@ void main() {
     hxS(0.05, hxP.ink, t, [0.07, 0.76, -0.38], null, true);
     hxK(0.05, 0.16, hxP.gold, t, [-0.13, 0.9, -0.2], [0, 0, 0.3], true);
     hxK(0.05, 0.16, hxP.gold, t, [0.13, 0.9, -0.2], [0, 0, -0.3], true);
+    for (const s of [-1, 1]) {
+      hxS(0.105, hxP.gold, t, [s * 0.132, 0.234, -0.172], [1, 1.04, 1.32]);
+      hxS(0.078, hxP.cream, t, [s * 0.054, 0.673, -0.384], [1, 0.84, 0.73], true);
+    }
+    hxS(0.044, hxP.ink, t, [0, 0.707, -0.435], null, true);
     hxS(0.1, hxP.goldLo, t, [0, 0.3, 0.3], [0.6, 0.6, 1.2]);
     t.scale.setScalar(0.72);
     return hxInk(t, 1.05);
@@ -7582,6 +7782,11 @@ void main() {
     hxT(0.3, 0.09, hxP.jade, t, [0, 0.2, 0], [Math.PI / 2, 0, 0], Math.PI * 2, false);
     hxT(0.22, 0.08, hxP.jade, t, [0, 0.36, 0], [Math.PI / 2, 0, 0], Math.PI * 2, false);
     hxS(0.13, hxP.jade, t, [0, 0.72, 0], [1, 0.9, 1.1]);
+    hxS(0.093, hxP.leafLo, t, [0, 0.661, -0.133], [1.12, 0.68, 1.15], true);
+    for (const s of [-1, 1]) {
+      hxS(0.132, hxP.gold, t, [s * 0.104, 0.621, 0.061], [0.65, 1.58, 0.48], true, [0, 0, -s * 0.48]);
+      hxS(0.021, hxP.gold, t, [s * 0.054, 0.686, -0.214], null, true);
+    }
     hxC(0.08, 0.1, 0.34, hxP.jade, t, [0, 0.54, 0.02]);
     for (const a of [-0.45, 0, 0.45]) hxK(0.07, 0.24, hxP.gold, t, [Math.sin(a) * 0.2, 0.78 + (a === 0 ? 0.12 : 0.04), 0.0], [0, 0, -a], true);
     hxS(0.03, hxP.ruby, t, [-0.05, 0.75, -0.12], null, true);
@@ -7595,11 +7800,15 @@ void main() {
     for (const [x, z] of [[-0.18, -0.28], [0.18, -0.28], [-0.18, 0.26], [0.18, 0.26]]) hxC(0.09, 0.1, 0.3, hxP.stoneLo, t, [x, 0.15, z]);
     hxS(0.2, hxP.stone, t, [0, 0.62, -0.4]);
     for (const sx of [-1, 1]) {
-      hxS(0.17, hxP.stoneLo, t, [sx * 0.22, 0.64, -0.36], [0.3, 1, 0.9], false);
+      hxS(0.17, hxP.stoneLo, t, [sx * 0.22, 0.64, -0.36], [0.62, 1, 0.72], false);
+      hxS(0.104, hxP.pink, t, [sx * 0.242, 0.644, -0.45], [0.62, 1, 0.42], true);
+      hxB(0.044, 0.218, 0.39, hxP.gold, t, [sx * 0.292, 0.541, 0], null, true);
       hxK(0.035, 0.2, hxP.cream, t, [sx * 0.1, 0.48, -0.58], [-1.0, 0, -sx * 0.3], true);
       hxS(0.03, hxP.ink, t, [sx * 0.09, 0.68, -0.56], null, true);
     }
     hxC(0.06, 0.09, 0.3, hxP.stone, t, [0, 0.46, -0.58], [0.4, 0, 0]);
+    hxS(0.062, hxP.stone, t, [0, 0.337, -0.646], [1, 0.93, 1.33], true);
+    hxB(0.092, 0.092, 0.032, hxP.ruby, t, [0, 0.735, -0.564], [0, 0, 0.785], true);
     hxB(0.5, 0.06, 0.4, hxP.red, t, [0, 0.68, 0.0], null, true);
     hxS(0.05, hxP.gold, t, [0, 0.74, 0], null, true);
     t.scale.setScalar(0.76);
@@ -7609,10 +7818,14 @@ void main() {
     const t = new ae();
     hxB(0.5, 0.12, 0.4, hxP.stone, t, [0, 0.06, 0]);
     hxS(0.2, hxP.gold, t, [0, 0.52, 0], [1, 1.4, 0.8]);
+    hxC(0.104, 0.168, 0.195, hxP.goldLo, t, [0, 0.201, 0]);
+    hxS(0.076, hxP.ruby, t, [0, 0.58, -0.148], null, true);
     hxS(0.13, hxP.red, t, [0, 0.9, -0.02]);
     hxK(0.05, 0.18, hxP.amber, t, [0, 0.88, -0.17], [-Math.PI / 2 - 0.3, 0, 0], true);
     hxK(0.12, 0.2, hxP.gold, t, [0, 1.08, 0], null, true);
     for (const sx of [-1, 1]) {
+      for (let n = 0; n < 3; n++) hxK(0.078, 0.474, n === 1 ? hxP.red : hxP.gold, t,
+        [sx * (0.237 + n * 0.113), 0.696 + n * 0.029, 0.038], [0, 0, -sx * (0.25 + n * 0.194)], true, 8, [1, 1, 0.61]);
       hxK(0.14, 0.7, hxP.goldLo, t, [sx * 0.32, 0.62, 0.0], [0, 0, -sx * 1.1], false, 12, [1, 1, 0.25]);
       hxS(0.025, hxP.ink, t, [sx * 0.05, 0.93, -0.12], null, true);
     }
@@ -7621,10 +7834,19 @@ void main() {
   }
   function tNang() {
     const t = new ae();
-    hxK(0.3, 0.7, hxP.pink, t, [0, 0.38, 0], null, false, 24);
+    hxC(0.112, 0.297, 0.7, hxP.pink, t, [0, 0.38, 0]);
+    hxC(0.28, 0.3, 0.061, hxP.gold, t, [0, 0.063, 0], null, true);
+    hxC(0.156, 0.175, 0.067, hxP.gold, t, [0, 0.522, 0], null, true);
+    hxB(0.078, 0.283, 0.04, hxP.pinkLo, t, [0, 0.64, -0.149], [-0.233, 0, -0.81], true);
+    for (const s of [-1, 1]) {
+      hxS(0.062, hxP.skin, t, [s * 0.168, 0.6, -0.064], [1, 2.12, 1], true, [0.51, 0, -s * 0.28]);
+      hxS(0.038, hxP.gold, t, [s * 0.185, 0.875, -0.06], [1, 1.53, 1], true);
+    }
     hxT(0.12, 0.02, hxP.gold, t, [0, 0.72, 0], [Math.PI / 2, 0, 0]);
     hxS(0.2, hxP.skin, t, [0, 0.95, 0]);
     hxS(0.205, hxP.ink, t, [0, 1.0, 0.04], [1, 0.9, 0.95]);
+    hxT(0.047, 0.01, hxP.mouth, t, [0, 0.905, -0.194], [0, 0, Math.PI], Math.PI).scale.y = 0.57;
+    hxC(0.113, 0.156, 0.064, hxP.gold, t, [0, 1.122, 0], null, true);
     hxK(0.1, 0.22, hxP.gold, t, [0, 1.25, 0], null, true);
     hxS(0.03, hxP.ink, t, [-0.07, 0.95, -0.17], null, true);
     hxS(0.03, hxP.ink, t, [0.07, 0.95, -0.17], null, true);
@@ -7633,8 +7855,15 @@ void main() {
   }
   function tRishi() {
     const t = new ae();
-    hxK(0.3, 0.72, hxNM(0xff9a2e, 0, 0.8), t, [0, 0.38, 0]);
+    hxC(0.15, 0.3, 0.72, hxNM(0xff9a2e, 0, 0.8), t, [0, 0.38, 0]);
     hxS(0.19, hxP.skin, t, [0, 0.9, 0]);
+    hxS(0.085, hxP.cream, t, [0, 1.112, 0.056], null, true);
+    hxS(0.068, hxP.skin, t, [0.277, 0.662, 0], null, true);
+    hxC(0.19, 0.208, 0.059, hxP.woodLo, t, [0, 0.51, 0], null, true);
+    for (const s of [-1, 1]) {
+      hxS(0.028, hxP.ink, t, [s * 0.074, 0.93, -0.169], null, true);
+      hxS(0.068, hxP.white, t, [s * 0.061, 0.837, -0.176], [1, 0.49, 0.56], true, [0, 0, -s * 0.29]);
+    }
     hxK(0.14, 0.26, hxP.cream, t, [0, 0.74, -0.08], [Math.PI, 0, 0], true);
     hxS(0.2, hxP.cream, t, [0, 0.98, 0.04], [1, 0.9, 0.9]);
     hxC(0.025, 0.03, 1.1, hxP.wood, t, [0.3, 0.55, 0]);
