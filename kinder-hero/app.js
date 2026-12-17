@@ -3800,23 +3800,37 @@ const Kq = (() => {
     }
     return out;
   }
-  /* 12 ธ.ค. 69 ครูแจ้ง "ตอนเล่นไม่เจอการเขียนเลย": ของให้หัดเขียนของแต่ละบท (เอาจากของที่บทนั้นเพิ่งสอน)
-     พยัญชนะ สระ ตัวเลข ตัวอักษร = 2 ข้อ · คำ = คำที่สั้นที่สุด 1 คำ · ประโยค = คำแรก · au = เสียงของข้อนั้น */
+  /* ของให้หัดเขียนของแต่ละบท · 17 ธ.ค. 69 ครูแจ้ง "ตอนเขียนมันไม่ครบบทเรียน เช่น ABC มีแค่ AB และคำต่าง ๆ ด้วย" (เดิมตัดเหลือ 2 ตัว หรือ 1 คำ)
+     ต้องเขียนครบทุกอย่างที่บทนั้นสอน: ตัวอักษร ตัวเลข คำ = ทุกข้อ · ประโยค = ทุกคำของทุกประโยค ทีละคำ (คำซ้ำเขียนครั้งเดียว) · au = เสียงของข้อนั้น */
+  const EWORD = {}; Object.values(EWD).forEach(w => { EWORD[String(w.w).toLowerCase()] = w.au; });
   Q.writeItems = function (L) {
     if (!L || (L.kind === 'ew' && L.ew === 'write')) return [];
-    const T = (L.teach || []).filter(x => x && x.face), k = L.kind;
-    const item = (t, face, au) => ({ id: t, t: String(t), face: face.sen && face.img ? { img: face.img } : face.img && String(face.g).includes(' ') ? { g: t, img: face.img } : face, au, set: L.set, keep: true });   // การ์ดข้างกระดานของประโยคโชว์แค่ภาพ (ข้อความยาวถูกตัด) · บทจัดของมีชื่อสีหลายคำ โชว์เฉพาะคำที่เขียน
-    const first = (s) => String(s).replace(/[.?!,]/g, '').trim().split(' ')[0];
-    const shortest = () => T.filter(x => x.face.g != null).slice().sort((a, b) => [...String(a.face.g)].length - [...String(b.face.g)].length)[0];
-    if (k === 'mix') return T.slice(0, 1).map(x => { const c = Object.keys(CLR).find(n => CLR[n].pic === x.face.mix[2]); return c && item(CLR[c].th, x.face, x.say); }).filter(x => x);
-    if (k === 'sum') return T.slice(0, 2).map(x => { const m = String(x.face.g).split('='); return item(m[1].trim(), { g: m[0].trim() + ' = ?' }, x.say); });
-    if (k === 'col') return T.slice(0, 2).map(x => item(x.face.res, { col: x.face.col, q: 1 }, x.say));
-    if (k === 'cons' || k === 'num' || k === 'tnum' || k === 'pv') return T.slice(0, 2).map(x => item(x.face.g, x.face, x.say));
-    if (k === 'vow') return T.slice(0, 2).map(x => item(String(x.face.g).replace('-', 'ก'), x.face, x.say));
-    if (k === 'let') return T.slice(0, 2).map(x => item(String(x.face.g).replace(/ /g, ''), x.face, x.say));
-    if (k === 'clr') return T.slice(0, 1).map(x => item(String(x.face.g).replace(/^สี/, ''), x.face, x.say));
-    if (k === 'sen' || k === 'story' || k === 'es' || k === 'ew') return T.slice(0, 1).map(x => item(first(x.face.g), x.face, x.say));
-    const s = shortest(); return s ? [item(s.face.g, s.face, s.say)] : [];
+    const T = (L.teach || []).filter(x => x && x.face), k = L.kind, out = [], seen = new Set();
+    const add = (t, face, au, key) => {
+      t = String(t).trim(); key = key || t.toLowerCase(); if (!t || seen.has(key)) return; seen.add(key);
+      out.push({ id: t, t, face: face.sen && face.img ? { img: face.img } : face, au, set: L.set, keep: true });   // การ์ดข้างกระดานของประโยคโชว์แค่ภาพ (ข้อความยาวถูกตัด)
+    };
+    const byName = (n) => Object.keys(CLR).find(c => CLR[c].th === n);
+    T.forEach(x => {
+      const f = x.face, g = f.g == null ? '' : String(f.g);
+      if (k === 'mix') { const c = Object.keys(CLR).find(n => CLR[n].pic === f.mix[2]); if (c) add(CLR[c].th, f, x.say); }
+      else if (k === 'sum') { const m = g.split('='); add(m[1], { g: m[0].trim() + ' = ?' }, x.say, g); }
+      else if (k === 'col') add(f.res, { col: f.col, q: 1 }, x.say, f.col.join(' '));
+      else if (k === 'vow') add(g.replace('-', 'ก'), f, x.say);
+      else if (k === 'let') add(g.replace(/ /g, ''), f, x.say);
+      else if (k === 'clr') add(g.replace(/^สี/, ''), f, x.say);
+      else if (k === 'ew' && L.ew === 'sort') g.split(' ').forEach(n => { const c = byName(n); if (c) add(n, { g: n, img: CLR[c].pic }, [cAu(c)]); });
+      else if (k === 'sen' || k === 'story' || k === 'es' || (k === 'ew' && L.ew === 'sent')) {
+        let first = true;   // คำที่ไม่มีเสียงของตัวเอง (อังกฤษ): คำใหม่คำแรกของประโยคเปิดเสียงทั้งประโยค
+        g.replace(/[.?!,]/g, '').trim().split(/\s+/).forEach(w => {
+          if (!w || seen.has(w.toLowerCase())) return;
+          const ea = EWORD[w.toLowerCase()], au = /[\u0E00-\u0E7F]/.test(w) ? [rv('w_' + w)] : ea ? [ev(ea)] : first ? x.say : [];
+          first = false; add(w, f.img ? { img: f.img } : f, au);
+        });
+      }
+      else if (g) add(g, f, x.say);
+    });
+    return out;
   };
   /* บทเรียนที่ L (0, 1, 2 ...) ของวิชา+ชั้น */
   Q.lesson = function (subj, L) {
@@ -6316,7 +6330,7 @@ const Ework = (() => {
     const p = document.createElement('div'); p.className = 'kh-hud ew-p ew-' + L.ew; ui().appendChild(p); cur = p;
     const title = { spell: 'สะกดคำ', write: L.title || 'เขียนคำ', sent: 'แต่งประโยค', paint: 'ระบายสี', sort: 'จัดของตามสี' }[L.ew];
     p.innerHTML = `<button class="kb ic kh-back" aria-label="กลับ">${KUI.IC.back}</button><button class="kb ic kh-ear" aria-label="ฟังอีกครั้ง">${KUI.IC.ear}</button>
-      <div class="ew-top"><b>${title}</b><span class="ew-dots">${L.items.map(() => '<i></i>').join('')}</span></div><div class="ew-box"><div class="ew-card"></div></div>`;
+      <div class="ew-top"><b>${title}</b><span class="ew-dots${L.items.length > 6 ? ' many' : ''}">${L.items.map(() => '<i></i>').join('')}<em></em></span></div><div class="ew-box"><div class="ew-card"></div></div>`;
     const card = p.querySelector('.ew-card'), box = p.querySelector('.ew-box'), dots = [...p.querySelectorAll('.ew-dots i')];
     let replay = () => {};
     p.querySelector('.kh-back').onclick = () => { Sfx.play('click'); E.stop(); done(null); o.onBack && o.onBack(); };
@@ -6334,6 +6348,7 @@ const Ework = (() => {
     const sayItem = (seq) => { const w = intro; if (!w) return talk(seq); intro = null; const at = spoke; return w.then(() => live() && spoke === at && talk(seq)); };
     for (let i = 0; i < L.items.length; i++) {
       dots.forEach((d, j) => { d.classList.toggle('on', j === i); d.classList.toggle('done', j < i); });
+      p.querySelector('.ew-dots em').textContent = `ข้อ ${i + 1} จาก ${L.items.length}`;
       const it = L.items[i], m0 = miss;
       const r = await ({ spell, write, sent, paint, sort })[L.ew](it, card, { say: sayItem, live, setReplay: (f) => { replay = f; }, oops: () => { miss++; } });
       if (!live() || r === null) return fin;

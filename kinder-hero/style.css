@@ -858,3 +858,9 @@ html.kh-portrait .kh-fsb { display: none; }
 .ew-stars svg { width: 1.2em; height: 1.2em; fill: #ffb020; }
 .ew-pad.yay { animation: ewYay .7s ease-out; } @keyframes ewYay { 30% { transform: scale(1.04) rotate(-.6deg); } 60% { transform: scale(.99) rotate(.5deg); } }
 .ew-pad .ew-fx.pass { pointer-events: none; }
+
+/* 17 ธ.ค. 69 หัดเขียนครบทั้งบท: ข้อเยอะ (ประโยค) ใช้ตัวนับแทนจุด · หน้าสรุปคำหลายคำขึ้นบรรทัดใหม่ได้ */
+.ew-dots em { display: none; font-style: normal; font-weight: 800; white-space: nowrap; }
+.ew-dots.many i { display: none; }
+.ew-dots.many em { display: inline; }
+.ew-fin { flex-wrap: wrap; justify-content: center; }
