@@ -870,7 +870,6 @@ body:not(.portrait) .rm-dock { margin-bottom: calc(clamp(10px, 1.8vh, 18px) + va
       การ์ดใบแรก/สุดท้าย margin auto: จอกว้างพอ = แถวอยู่กลาง · ล้นจอ = auto เป็น 0 เลื่อนได้ ขอบจาง
       มือถือ (กว้างไม่ถึง 700px) การ์ดเท่าแถบสลับห้องเดิม (กว้าง 52px ภาพ 22×33)
       จอตั้งกว้าง: การ์ดกว้าง --rw ให้ครบทุกใบในจอ (--n = จำนวนการ์ด app.js ตั้งให้) ใหญ่สุด 84px · เว้นใต้ชื่อการ์ดเพิ่ม (แถบงาน/แถบเบราว์เซอร์มักทับขอบล่าง) */
-body:not(.portrait) .rc-home { display: none; }
 .rc-em { object-fit: contain; }
 .portrait { --rowh: calc(84px + var(--sa-b)); }
 .portrait #row { z-index: 21; align-items: flex-end; gap: 2px; padding: 16px 10px calc(8px + var(--sa-b));
@@ -886,7 +885,7 @@ body:not(.portrait) .rc-home { display: none; }
 .portrait #row > .rc:first-of-type { margin-left: auto; }
 .portrait #row > .rc:last-of-type { margin-right: auto; }
 .portrait #front { bottom: calc(var(--rowh) + 2px); }
-.portrait .rm-dock { display: none; }
+.rm-dock { display: none; }   /* แถบสลับห้องเดิม (คืนร่าง + การ์ดเล็ก) เลิกใช้ทุกจอ ใช้เมนูลัดค้างแทน */
 .portrait #room { padding-bottom: calc(var(--rowh) - 12px); }
 .portrait #toast { bottom: calc(var(--rowh) + 16px); }
 @media (min-width: 700px) {
@@ -951,3 +950,20 @@ body:not(.portrait) .rc-home { display: none; }
 .sto-b { display: flex; flex-direction: column; gap: 1px; padding: 7px 9px 9px; background: linear-gradient(180deg, color-mix(in srgb, var(--sc) 16%, #fff), #fff); }
 .sto-b b { font-family: var(--head); font-weight: 600; font-size: 14px; line-height: 1.25; }
 .sto-b small { font-size: 11.5px; line-height: 1.3; color: var(--mute); }
+
+/* ---------- จอนอน: เมนูลัดค้างทุกหน้าแบบจอตั้ง (ผู้ใช้ 20 ธ.ค. 69 "แนวนอนด้วย") ----------
+   แถวเดิมของหน้าแรก (ตำแหน่ง ขนาด อาการิต้นแถว) อยู่ที่เดิมทุกหน้า เหนือห้อง · ห้องเว้นที่ล่างเท่าเมนู · ภาพตัวละครของห้องยืนเหนือเมนู ไม่โดนแถบบังเท้า
+   --rowtop = ระยะขอบบนเมนูถึงล่างจอ (app.js fitOvf วัดทุกครั้งที่จอเปลี่ยน) */
+body:not(.portrait).in-room #row { opacity: 1; pointer-events: auto; z-index: 21; }
+body:not(.portrait).in-room #rowAk { opacity: 1; z-index: 22; }
+body:not(.portrait) .rm-scroll { padding-bottom: calc(var(--rowtop, 120px) + 14px); }
+body:not(.portrait) .rm-pose { bottom: calc(var(--rowtop, 120px) + 2px); height: min(calc(97vh - var(--rowtop, 120px)), 980px); }
+/* จอนอน: การ์ดเมนูลัดพอดีแถว (app.js fitRow) · --lw = ความกว้างการ์ดที่ลดแล้ว · .tight = ซ่อนป้ายเมนูลัด */
+body:not(.portrait) #row { --lw0: 62px; }
+@media (max-width: 1180px) { body:not(.portrait) #row { --lw0: 56px; } }
+body:not(.portrait) #row .rc { width: var(--lw, var(--lw0)); }
+body:not(.portrait) #row .rc span { font-size: min(12px, calc(var(--lw, var(--lw0)) * .205)); }
+body:not(.portrait) #row.tight .row-k { display: none; }
+/* จอนอนในห้อง: แถบพื้นจางใต้เมนูลัดเต็มความกว้าง (แบบจอตั้ง) เนื้อหาห้องจางหายก่อนถึงเมนู ไม่โผล่ทะลุแผงการ์ด · ภาพตัวละคร (z 3) อยู่เหนือแถบ */
+body:not(.portrait) #room::after { content: ""; position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; height: calc(var(--rowtop, 120px) + 26px); pointer-events: none;
+  background: linear-gradient(0deg, rgba(240, 243, 248, .98) 0, rgba(240, 243, 248, .95) calc(100% - 30px), rgba(240, 243, 248, 0)); }

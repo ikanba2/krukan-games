@@ -170,16 +170,16 @@ function onFront(i) {
   markRow();
   $('.fr-g').classList.toggle('off', r.id !== 'class');   // แผงปุ่มชั้นเฉพาะการ์ดห้องเรียน (ผู้ใช้ 7 ธ.ค. 69) ห้องอื่นเว้นที่ไว้ ป้ายห้องไม่ยืดหด
 }
-/* การ์ดที่สว่างในเมนูลัด · จอนอน = การ์ดหน้าวงแหวน (เมนูลัดมีเฉพาะหน้าแรก) · จอตั้ง = หน้าที่เปิดอยู่ (หน้าแรก หรือห้อง)
-   เพราะจอตั้งเมนูลัดค้างอยู่ทุกหน้า (ผู้ใช้ 19 ธ.ค. 69 "ทุกหน้าแสดงการ์ดแบบคงที่ไว้เลย และให้เพิ่มการ์ดหน้าแรก ไปอีกใบ และเอาคืนร่างออกไป") */
+/* เมนูลัดค้างทุกหน้า ทั้งจอตั้งและจอนอน (ผู้ใช้ 19 ธ.ค. 69 "ทุกหน้าแสดงการ์ดแบบคงที่ไว้เลย และให้เพิ่มการ์ดหน้าแรก ไปอีกใบ และเอาคืนร่างออกไป"
+   + 20 ธ.ค. 69 "แนวนอนด้วย") · การ์ดที่สว่าง = หน้าที่เปิดอยู่ (หน้าแรก หรือห้อง) */
 function markRow() {
-  const P = body.classList.contains('portrait'), cur = st.room ? roomIdx(st.room) : -1;
+  const cur = st.room ? roomIdx(st.room) : -1;
   $$('#row .rc').forEach(b => {
-    const home = b.classList.contains('rc-home'), on = P ? (home ? cur < 0 : +b.dataset.i === cur) : (!home && +b.dataset.i === st.front);
-    b.classList.toggle('on', on); b.setAttribute('aria-current', on ? (P ? 'page' : 'true') : 'false');
+    const on = b.classList.contains('rc-home') ? cur < 0 : +b.dataset.i === cur;
+    b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'page' : 'false');
   });
   const it = $('#row .rc.on'), rw = $('#row');
-  if (it && P && rw.scrollWidth > rw.clientWidth + 2) rw.scrollTo({ left: it.offsetLeft - (rw.clientWidth - it.offsetWidth) / 2, behavior: 'smooth' });   // เลื่อนในแถวเอง ไม่ให้หน้า Sites เลื่อนตาม
+  if (it && rw.scrollWidth > rw.clientWidth + 2) rw.scrollTo({ left: it.offsetLeft - (rw.clientWidth - it.offsetWidth) / 2, behavior: 'smooth' });   // เลื่อนในแถวเอง ไม่ให้หน้า Sites เลื่อนตาม
 }
 function setVars(r) {
   const f = FORMS[r.form], s = body.style;
@@ -296,8 +296,8 @@ const balSoon = () => { cancelAnimationFrame(balT); balT = requestAnimationFrame
 const AK_POP = .5, AK_BODY = .82;   // หัวพ้นแผง = สัดส่วนของความสูงแผง · ลำตัวกินที่กี่ส่วนของความกว้างภาพ (ส่วนที่เหลือคือมือที่ผายเหนือป้าย)
 function placeAk() {
   const ak = $('#rowAk'), rw = $('#row'); if (!ak || !rw) return;
-  if (!ak.src && ART['akari-menu']) { ak.src = ART['akari-menu']; ak.onload = placeAk; }
-  const k = $('.row-k', rw), on = !!(ak.naturalWidth && k && !body.classList.contains('portrait') && getComputedStyle(k).display !== 'none');
+  if (!ak.src && ART['akari-menu']) { ak.src = ART['akari-menu']; ak.onload = () => fitOvf(); }   // ภาพมาแล้วแถวกว้างขึ้น › จัดการ์ดให้พอดีใหม่
+  const on = !!(ak.naturalWidth && !body.classList.contains('portrait') && !rw.classList.contains('noak') && innerHeight > 559);   // จอนอนไม่เตี้ย · ถ้าแถวแคบจนการ์ดไม่พอ (fitRow ใส่ .noak) ไม่แสดง
   ak.hidden = !on; rw.classList.toggle('has-ak', on); if (!on) return;
   const h0 = rw.offsetHeight, h = Math.round(h0 * (1 + AK_POP)), w = h * ak.naturalWidth / ak.naturalHeight;
   ak.style.height = h + 'px';
@@ -307,12 +307,31 @@ function placeAk() {
 }
 
 /* แถบที่ล้นจอ: ใส่ .ovf ให้ขอบจางลง (ไม่ตัดแข็งชนขอบ) */
-function fitOvf() { placeAk(); for (const el of [$('.rm-tabs', room), $('#row')]) if (el) el.classList.toggle('ovf', el.scrollWidth > el.clientWidth + 2); }
+/* จอนอน: การ์ดเมนูลัด 11 ใบต้องเห็นครบ (จอ 1366 เดิมล้น ต้องเลื่อน) ไล่ทีละขั้นจนพอ: ซ่อนป้าย "เมนูลัด" › ลดความกว้างการ์ด (ไม่ต่ำกว่า 50px) › ไม่แสดงอาการิต้นแถว
+   ยังไม่พอ (จอเล็กมาก) = เลื่อนแถวได้ ขอบจาง (.ovf) แบบเดิม */
+function fitRow() {
+  const rw = $('#row'); if (!rw) return;
+  rw.classList.remove('tight', 'noak'); rw.style.removeProperty('--lw');
+  if (body.classList.contains('portrait')) { placeAk(); return; }
+  const over = () => rw.scrollWidth > rw.clientWidth + 2;
+  const shrink = () => { const cs = $$('.rc', rw), d = rw.scrollWidth - rw.clientWidth; rw.style.setProperty('--lw', Math.max(50, Math.floor(cs[1].offsetWidth - d / cs.length)) + 'px'); };
+  placeAk(); if (!over()) return;
+  rw.classList.add('tight'); if (!over()) return;
+  shrink(); if (!over()) return;
+  rw.style.removeProperty('--lw'); rw.classList.add('noak'); placeAk(); if (over()) shrink();
+}
+function fitOvf() {
+  fitRow(); for (const el of [$('.rm-tabs', room), $('#row')]) if (el) el.classList.toggle('ovf', el.scrollWidth > el.clientWidth + 2);
+  // จอนอน: ระยะจากขอบบนเมนูลัดถึงล่างจอ › ห้องเว้นที่ล่าง + ภาพตัวละครของห้องยืนเหนือเมนู (style.css --rowtop)
+  const rw = $('#row'); if (!rw || body.classList.contains('portrait')) return;
+  const bot = body.classList.contains('vfit') ? body.getBoundingClientRect().bottom : innerHeight;
+  body.style.setProperty('--rowtop', Math.max(0, Math.ceil(bot - rw.getBoundingClientRect().top)) + 'px');
+}
 function buildTabs() {
   $('.rm-tabs', room).innerHTML = ROOMS.map(r => `<button type="button" class="rm-tab" data-id="${r.id}" title="${esc(r.name)}" style="--tc:${FORMS[r.form].c1}">
     ${ART['card-' + r.id] ? `<img src="${ART['card-' + r.id]}" alt="">` : '<i></i>'}<span>${esc(r.short || r.name)}</span></button>`).join('');
   document.body.style.setProperty('--n', ROOMS.length + 1);   // จำนวนการ์ดเมนูลัด (หน้าแรก + ห้อง) › ขนาดการ์ดบนจอตั้ง (style.css)
-  // การ์ดหน้าแรก (ผู้ใช้ 19 ธ.ค. 69) แสดงเฉพาะจอตั้ง ที่เมนูลัดค้างอยู่ทุกหน้า · ไม่มีภาพการ์ด = ใช้ตราสัญลักษณ์
+  // การ์ดหน้าแรก (ผู้ใช้ 19 ธ.ค. 69) ใบแรกของเมนูลัดที่ค้างอยู่ทุกหน้า · ไม่มีภาพการ์ด = ใช้ตราสัญลักษณ์
   const homeArt = ART['card-home'] ? `<img src="${ART['card-home']}" alt="">` : ART.emblem ? `<img class="rc-em" src="${ART.emblem}" alt="">` : '<i></i>';
   $('#row').innerHTML = '<span class="row-k" aria-hidden="true"><small>เมนูลัด</small>เข้าห้องทันที</span>'
     + `<button type="button" class="rc rc-home" title="กลับหน้าแรก" style="--tc:${FORMS[HOME_FORM].c1}">${homeArt}<span>หน้าแรก</span><b class="rc-mk" aria-hidden="true"></b></button>` + ROOMS.map((r, i) => `<button type="button" class="rc" data-i="${i}" title="เข้าห้อง${esc(r.name)}" style="--tc:${FORMS[r.form].c1}">
@@ -339,7 +358,7 @@ async function openRoom(id, quick) {
   room.hidden = false; body.classList.add('in-room');
   await shutOpen();
   st.busy = false;
-  (body.classList.contains('portrait') ? $('#row .rc.on') || $('#back') : $('#back')).focus({ preventScroll: true });
+  ($('#row .rc.on') || $('#back')).focus({ preventScroll: true });
 }
 async function switchRoom(id) {
   if (st.busy || st.room === id) return; st.busy = true; tap();
@@ -737,7 +756,7 @@ function bind() {
   catch (e) { console.warn('[home-3d] 3D เริ่มไม่ได้ ใช้โหมดเบา', e); $('#gl').style.display = 'none'; startLite(IMGS); }
   $('#mode b').textContent = mode === 'lite' ? '2D' : '3D';
   onFront(st.front); curForm = ROOMS[st.front].form;
-  fitLeft(); eng.relayout && eng.relayout();   // ป้ายห้องมีตัวหนังสือครบแล้ว วัดคอลัมน์ซ้ายแล้ววางฉากใหม่
+  fitLeft(); eng.relayout && eng.relayout(); if (document.fonts) document.fonts.ready.then(() => fitOvf());   // ป้ายห้องมีตัวหนังสือครบแล้ว วัดคอลัมน์ซ้ายแล้ววางฉากใหม่
   ld(100);
   body.classList.remove('boot');
   { const vm = /\/v\/([\w-]+)/.exec(location.hash); if (vm && VIEWK[vm[1]] && !startRoom) showView(vm[1]); }   // รีโหลดตอนเปิดหน้าอยู่ = เปิดหน้าเดิมต่อ
