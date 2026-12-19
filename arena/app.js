@@ -3831,7 +3831,7 @@ const Quiz = (() => {
   const SCOPE_KEY = 'arena_qscope';
   Q.scope = () => { try { const s = JSON.parse(localStorage.getItem(SCOPE_KEY) || 'null'); return s && s.grade ? s : null; } catch (e) { return null; } };
   Q.setScope = (s) => { try { localStorage.setItem(SCOPE_KEY, JSON.stringify(s)); } catch (e) { } };
-  Q.scopeText = (s) => { s = s || Q.scope(); if (!s || !index) return ''; const c = s.course && index.find(i => i.code === s.course), h = c && s.ch && (c.chs || []).find(x => x.ch === s.ch); return s.grade + ' · ' + (c ? c.title : 'ทุกวิชา') + (h ? ' · บทที่ ' + h.ch + (h.title ? ' ' + h.title : '') : c ? ' · ทุกเรื่อง' : ''); };
+  Q.scopeText = (s) => { if (!s && QCustom.active()) return QCustom.TITLE + ' ' + QCustom.active().length + ' ข้อ'; s = s || Q.scope(); if (!s || !index) return ''; const c = s.course && index.find(i => i.code === s.course), h = c && s.ch && (c.chs || []).find(x => x.ch === s.ch); return s.grade + ' · ' + (c ? c.title : 'ทุกวิชา') + (h ? ' · บทที่ ' + h.ch + (h.title ? ' ' + h.title : '') : c ? ' · ทุกเรื่อง' : ''); };
 
   Q.quick = (it) => !it.code && !(it.tbl && it.tbl.length) && (it.ctx || '').length <= 60 && (it.q || '').length + (it.ctx || '').length <= 120 && Math.max.apply(null, it.opts.map(x => String(x).length)) <= 40;
   /* เตรียมคลังตามผู้เล่น: ชั้นเดียวกัน · วิชาที่มีคะแนนได้น้ำหนักมากกว่า · course = เจาะจงวิชาเดียว (บอสห้อง) */
@@ -3855,6 +3855,7 @@ const Quiz = (() => {
     if (scCodes.length && sc.course && sc.ch) { const one = pool.filter(it => it.ch === sc.ch); if (one.length >= 4) pool = one; }
     // ความรู้พื้นฐาน ตอบได้เร็ว (ผู้ใช้สั่ง 9 ธ.ค. 69): ใช้เฉพาะข้อสั้น ไม่มีโค้ด/ตาราง/สถานการณ์ยาว ตัวเลือกสั้น · เหลือน้อยกว่า 4 ข้อใช้ทั้งหมด
     { const qk = pool.filter(Q.quick); if (qk.length >= 4) pool = qk; }
+    { const cu = onlyCourse ? null : QCustom.active(); if (cu) pool = cu; } // โหมดกำหนดคำถามเอง (18 ธ.ค. 69): ใช้ชุดที่ผู้เล่นหรือหัวหน้าห้องกำหนด แทนคลังบทเรียน
     // ถ้าคลังของวิชาเจาะจงว่าง ใช้วิชาของชั้นแทน
     if (!pool.length && onlyCourse) return Q.prepare(me, null);
     bag = [];
@@ -3953,6 +3954,302 @@ const Quiz = (() => {
     });
   };
   return Q;
+})();
+
+/* ---- 56-qcustom.js ---- */
+/* ===== QCustom: โหมดกำหนดคำถามเอง (18 ธ.ค. 69) · ไฟล์นี้ใช้เหมือนกันทั้ง TECHNO ARENA และ CHIBI HERO
+   - ชุดคำถามเก็บในเครื่องนี้ (localStorage) ไม่ส่งขึ้นเซิร์ฟเวอร์ · เปิดใช้แล้วคำถามระหว่างเล่นมาจากชุดนี้แทนคลังบทเรียน
+   - วางทีละหลายข้อได้ 2 แบบ: (1) คัดลอกจาก Excel หรือ Google Sheets แถวละข้อ  (2) พิมพ์เป็นข้อ ๆ แบบข้อสอบ ใส่ * หน้าตัวเลือกที่ถูก
+   - เล่นกับเพื่อน: เครื่องหัวหน้าห้องส่งชุดคำถามให้ทุกเครื่องในห้อง (QCustom.shared) อยู่ในความจำชั่วคราว ออกห้องแล้วหาย ===== */
+const QCustom = (() => {
+  const C = {};
+  const KEY = 'qcustom:' + location.pathname.replace(/[^/]*$/, '');
+  const MAX_ITEMS = 300, MAX_Q = 300, MAX_OPT = 120, MAX_WHY = 240;
+  const TITLE = 'คำถามที่กำหนดเอง';
+  const TH = ['ก', 'ข', 'ค', 'ง', 'จ'];
+  let data = null;
+  C.shared = null; // ชุดของหัวหน้าห้อง (เฉพาะตอนอยู่ในห้องเล่นกับเพื่อน)
+
+  const txt = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  /* ตรวจและจัดรูปหนึ่งข้อ (ใช้ทั้งตอนวาง ตอนโหลด และตอนรับจากหัวหน้าห้อง) › ข้อที่ใช้ได้ หรือ null */
+  function clean(it) {
+    if (!it || typeof it !== 'object') return null;
+    const q = txt(it.q, MAX_Q), opts = (Array.isArray(it.opts) ? it.opts : []).map(o => txt(o, MAX_OPT)).filter(Boolean).slice(0, 5);
+    const ans = Math.round(+it.ans);
+    if (!q || opts.length < 2 || !(ans >= 0 && ans < opts.length)) return null;
+    if (new Set(opts).size !== opts.length) return null;
+    return { q, opts, ans, why: txt(it.why, MAX_WHY) };
+  }
+  function load() {
+    if (data) return data;
+    data = { on: false, items: [] };
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (d && Array.isArray(d.items)) data = { on: !!d.on, items: d.items.map(clean).filter(Boolean).slice(0, MAX_ITEMS) };
+    } catch (e) { }
+    return data;
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); return true; } catch (e) { return false; } }
+  C.items = () => load().items;
+  C.count = () => load().items.length;
+  C.on = () => { const d = load(); return d.on && d.items.length > 0; };
+  C.setOn = (v) => { load().on = !!v; save(); };
+  /* รูปที่เกมใช้ถาม: เศษส่วนที่พิมพ์แบบ 1/2 จะแสดงเป็นเศษส่วนแบบตั้ง (วันที่แบบ 1/2/2569 ไม่แปลง) */
+  const frac = (s) => /(^|[^\d/])\d+\/\d+(?![\d/])/.test(s);
+  const toGame = (it, i) => ({ id: 'cu' + i, q: it.q, opts: it.opts.slice(), ans: it.ans, why: it.why || '', title: TITLE, family: [it.q].concat(it.opts).some(frac) ? 'MATH' : '', custom: true });
+  /* ชุดที่ต้องใช้ตอนนี้: อยู่ในห้องที่หัวหน้าห้องส่งชุดมา ใช้ชุดนั้น · ไม่อย่างนั้นใช้ชุดของเครื่องนี้เมื่อเปิดใช้ */
+  C.active = () => {
+    if (C.shared && C.shared.length) return C.shared.map(toGame);
+    return C.on() ? load().items.map(toGame) : null;
+  };
+  /* ส่งให้เพื่อนในห้อง: ตัดเป็นท่อนเล็ก ๆ (ช่องข้อมูลรับข้อความยาวมากไม่ได้) */
+  C.pack = () => {
+    if (!C.on()) return [];
+    const s = JSON.stringify(load().items.map(it => [it.q, it.opts, it.ans, it.why || ''])), out = [];
+    for (let i = 0; i < s.length; i += 6000) out.push(s.slice(i, i + 6000));
+    return out;
+  };
+  C.unpack = (parts) => {
+    try {
+      const a = JSON.parse(parts.join(''));
+      const items = (Array.isArray(a) ? a : []).slice(0, MAX_ITEMS).map(r => clean({ q: r[0], opts: r[1], ans: r[2], why: r[3] })).filter(Boolean);
+      return items.length ? items : null;
+    } catch (e) { return null; }
+  };
+
+  /* ---------- แปลงข้อความที่วาง ---------- */
+  const stripNo = (s) => s.replace(/^\s*(?:ข้อ(?:ที่)?\s*)?\d{1,3}\s*[.)]\s*/, '');
+  const OPT_RE = /^\s*(\*)?\s*(?:\(?([ก-จA-Ea-e1-5])[.)])\s*(.+)$/;
+  const ANS_RE = /^\s*(?:เฉลย|คำตอบ|ตอบ|answer|ans)\s*[:：]?\s*(.+)$/i;
+  const WHY_RE = /^\s*(?:เหตุผล|อธิบาย|คำอธิบาย|why)\s*[:：]?\s*(.+)$/i;
+  /* คำตอบที่เขียนเป็น 1-5, ก-จ, A-E หรือพิมพ์ข้อความของตัวเลือกที่ถูก › ลำดับตัวเลือก (เริ่มที่ 0) หรือ -1 */
+  function keyOf(v, opts) {
+    const s = txt(v, MAX_OPT).replace(/^ข้อ\s*/, '').replace(/[.)]$/, '');
+    if (!s) return -1;
+    let i = -1;
+    if (/^[1-5]$/.test(s)) i = +s - 1;
+    else if (TH.includes(s)) i = TH.indexOf(s);
+    else if (/^[A-Ea-e]$/.test(s)) i = s.toUpperCase().charCodeAt(0) - 65;
+    if (i >= 0) return i < opts.length ? i : -1;
+    return opts.findIndex(o => o === s);
+  }
+  /* แบบตาราง: คำถาม | ตัวเลือก 2 ถึง 5 ช่อง | คำตอบ | เหตุผล (ไม่บังคับ) */
+  function rowItem(cells) {
+    const c = cells.map(x => txt(x, 400));
+    while (c.length && !c[c.length - 1]) c.pop();
+    if (c.length < 3 || !c[0]) return { err: 'ช่องไม่ครบ ต้องมีคำถาม ตัวเลือกอย่างน้อย 2 ช่อง และคำตอบ' };
+    const q = stripNo(c[0]), rest = c.slice(1);
+    const star = rest.findIndex(x => /^\*/.test(x));
+    if (star >= 0) { // ใส่ * หน้าตัวเลือกที่ถูก ไม่ต้องมีช่องคำตอบ
+      const opts = rest.map(x => x.replace(/^\*\s*/, '')).filter(Boolean);
+      return { it: { q, opts: opts.slice(0, 5), ans: Math.min(star, 4) } };
+    }
+    for (const tail of [1, 2]) { // ช่องสุดท้าย = คำตอบ หรือ ช่องรองสุดท้าย = คำตอบ ตามด้วยเหตุผล
+      if (rest.length - tail < 2) continue;
+      const opts = rest.slice(0, rest.length - tail).filter(Boolean).slice(0, 5), k = keyOf(rest[rest.length - tail], opts);
+      if (k >= 0 && opts.length >= 2) return { it: { q, opts, ans: k, why: tail === 2 ? rest[rest.length - 1] : '' } };
+    }
+    return { err: 'ไม่พบคำตอบ ช่องสุดท้ายต้องเป็นเลข 1 ถึง 5 หรือ ก ถึง จ หรือใส่ * หน้าตัวเลือกที่ถูก' };
+  }
+  /* แบบข้อสอบ: บรรทัดแรกคือคำถาม ตามด้วยตัวเลือก ก. ข. ค. ง. (ใส่ * หน้าข้อที่ถูก หรือมีบรรทัด เฉลย ค) */
+  function blockItem(lines) {
+    let q = '', why = '', ans = -1, key = '';
+    const opts = [];
+    lines.forEach(ln => {
+      let m;
+      if ((m = ANS_RE.exec(ln)) && opts.length) { key = m[1]; return; }
+      if ((m = WHY_RE.exec(ln)) && opts.length) { why = m[1]; return; }
+      if (q && (m = OPT_RE.exec(ln)) && opts.length < 5) { if (m[1]) ans = opts.length; opts.push(m[3].replace(/\s*\*\s*$/, (s) => { ans = opts.length; return ''; })); return; }
+      if (!opts.length) q = q ? q + ' ' + ln.trim() : stripNo(ln);
+    });
+    if (!q) return null;
+    const o2 = opts.map(o => txt(o, MAX_OPT));
+    if (ans < 0 && key) ans = keyOf(key, o2);
+    if (o2.length < 2) return { err: 'ไม่พบตัวเลือก ให้ขึ้นบรรทัดใหม่แล้วพิมพ์ ก. ข. ค. ง. นำหน้าตัวเลือก' };
+    if (ans < 0) return { err: 'ไม่พบคำตอบ ให้ใส่ * หน้าตัวเลือกที่ถูก หรือเพิ่มบรรทัด เฉลย ตามด้วยตัวอักษรของข้อที่ถูก' };
+    return { it: { q, opts: o2, ans, why } };
+  }
+  C.parse = function (text) {
+    const out = [], errs = [];
+    const push = (r, at, src) => {
+      if (!r) return;
+      const it = r.it ? clean(r.it) : null;
+      if (it) out.push(it);
+      else errs.push({ at, src: txt(src, 60), msg: r.err || (r.it && new Set(r.it.opts).size !== r.it.opts.length ? 'มีตัวเลือกซ้ำกัน' : 'ข้อมูลไม่ครบ ตรวจคำถาม ตัวเลือก และคำตอบ') });
+    };
+    const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+    let blk = [], blkAt = 0;
+    const flush = () => { if (blk.length) push(blockItem(blk), blkAt, blk[0]); blk = []; };
+    lines.forEach((ln, i) => {
+      const sep = ln.indexOf('\t') >= 0 ? '\t' : (ln.split('|').length >= 4 ? '|' : '');
+      if (sep) {
+        flush();
+        const cells = ln.split(sep);
+        if (/^\s*(คำถาม|โจทย์|question)\s*$/i.test(cells[0])) return; // แถวหัวตาราง
+        if (cells.some(c => c.trim())) push(rowItem(cells), i + 1, cells[0]);
+        return;
+      }
+      if (!ln.trim()) { flush(); return; }
+      // ข้อใหม่ที่ไม่ได้เว้นบรรทัด: ขึ้นต้นด้วยเลขข้อ และข้อก่อนหน้ามีตัวเลือกครบแล้ว
+      if (blk.length && /^\s*(?:ข้อ(?:ที่)?\s*)?\d{1,3}\s*[.)]\s*\S/.test(ln) && blk.filter(x => /^\s*\*?\s*\(?[ก-จA-Ea-e][.)]/.test(x)).length >= 2) flush();
+      if (!blk.length) blkAt = i + 1;
+      blk.push(ln);
+    });
+    flush();
+    return { items: out, errs };
+  };
+  /* เพิ่มเข้าชุด: ข้อที่คำถามซ้ำกับที่มีอยู่จะข้าม › {added, dup, over} */
+  C.add = function (items) {
+    const d = load(), have = new Set(d.items.map(x => x.q));
+    let added = 0, dup = 0, over = 0;
+    items.forEach(it => {
+      if (have.has(it.q)) { dup++; return; }
+      if (d.items.length >= MAX_ITEMS) { over++; return; }
+      d.items.push(it); have.add(it.q); added++;
+    });
+    if (added && !save()) { d.items.length -= added; return { added: 0, dup, over, full: true }; }
+    return { added, dup, over };
+  };
+  C.remove = (i) => { const d = load(); d.items.splice(i, 1); if (!d.items.length) d.on = false; save(); };
+  C.clear = () => { data = { on: false, items: [] }; save(); };
+  /* ส่งออกเป็นข้อความแบบตาราง เอาไปวางใน Excel หรือวางในเครื่องอื่นได้ */
+  C.exportText = () => load().items.map(it => [it.q].concat(it.opts, [String(it.ans + 1)], it.why ? [it.why] : []).join('\t')).join('\n');
+
+  /* ---------- หน้าจัดการชุดคำถาม ---------- */
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const SAMPLE_ROW = 'ข้อใดเป็นอุปกรณ์รับข้อมูล\tลำโพง\tคีย์บอร์ด\tจอภาพ\tเครื่องพิมพ์\t2\n1 กิโลไบต์ มีกี่ไบต์\t100\t1000\t1024\t2048\t3\tคอมพิวเตอร์นับเป็นเลขฐานสอง จึงเป็น 1024';
+  const SAMPLE_BLK = '1. ข้อใดเป็นอุปกรณ์รับข้อมูล\nก. ลำโพง\n*ข. คีย์บอร์ด\nค. จอภาพ\nง. เครื่องพิมพ์\n\n2. 1 กิโลไบต์ มีกี่ไบต์\nก. 100\nข. 1000\nค. 1024\nง. 2048\nเฉลย ค';
+  (function css() {
+    const s = document.createElement('style');
+    s.textContent = `
+.qcu { position: fixed; inset: 0; z-index: 70; display: flex; padding: 10px; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; background: rgba(8, 14, 32, .62); font-family: inherit; }
+.qcu-p { width: min(980px, 100%); margin: auto; box-sizing: border-box; max-height: calc(100vh - 20px); display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; color: #17203a; background: linear-gradient(160deg, #ffffff, #eef5ff); box-shadow: 0 18px 50px rgba(0, 10, 40, .45); overflow: hidden; }
+.qcu-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.qcu-h b { font-size: 24px; font-weight: 900; }
+.qcu-h span { font-size: 15px; font-weight: 800; color: #fff; padding: 3px 12px; background: linear-gradient(90deg, #ec3f8a, #ff7ac4); }
+.qcu-x { font-size: 15px; font-weight: 800; color: #17203a; padding: 8px 16px; background: rgba(23, 32, 58, .1); cursor: pointer; border: 0; font-family: inherit; }
+.qcu-g { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.qcu-c { min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.qcu-c h5 { margin: 0; font-size: 17px; font-weight: 900; }
+.qcu-c p { margin: 0; font-size: 14.5px; line-height: 1.5; color: #45506e; }
+.qcu-c p b { color: #17203a; }
+.qcu-ta { flex: 1; min-height: 150px; width: 100%; box-sizing: border-box; padding: 10px 12px; font: 600 15px/1.5 inherit; font-family: inherit; color: #17203a; background: #fff; border: 0; box-shadow: inset 0 0 0 1px rgba(23, 32, 58, .22); resize: none; white-space: pre; overflow: auto; tab-size: 14; }
+.qcu-ta:focus { outline: none; box-shadow: inset 0 0 0 2px #109fd0; }
+.qcu-r { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.qcu-b { font: 800 15px inherit; font-family: inherit; padding: 9px 16px; border: 0; cursor: pointer; color: #fff; background: linear-gradient(90deg, #109fd0, #38c8f0); }
+.qcu-b.pk { background: linear-gradient(90deg, #ec3f8a, #ff7ac4); }
+.qcu-b.gh { color: #17203a; background: rgba(23, 32, 58, .1); }
+.qcu-b.rd { color: #b3203a; background: rgba(227, 64, 92, .14); }
+.qcu-b:disabled { opacity: .45; cursor: default; }
+.qcu-m { min-height: 20px; font-size: 14.5px; font-weight: 700; line-height: 1.45; color: #0b7a4b; }
+.qcu-m.bad { color: #b3203a; }
+.qcu-m ul { margin: 4px 0 0; padding-left: 18px; font-weight: 600; color: #7a2436; max-height: 96px; overflow: auto; }
+.qcu-l { flex: 1; min-height: 120px; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 6px; align-content: start; padding-right: 4px; }
+.qcu-i { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 8px 10px; background: rgba(16, 159, 208, .09); font-size: 14.5px; line-height: 1.4; }
+.qcu-i b { font-weight: 800; }
+.qcu-i small { grid-column: 1; color: #45506e; font-size: 13.5px; }
+.qcu-i small u { text-decoration: none; font-weight: 800; color: #0b7a4b; }
+.qcu-i button { grid-row: 1 / span 2; grid-column: 2; align-self: center; font: 800 13px inherit; font-family: inherit; padding: 6px 10px; border: 0; cursor: pointer; color: #b3203a; background: rgba(227, 64, 92, .14); }
+.qcu-e { padding: 18px 10px; text-align: center; color: #6a7592; font-weight: 700; font-size: 15px; }
+.qcu-t { display: flex; gap: 6px; }
+.qcu-t button { flex: 1; font: 800 14px inherit; font-family: inherit; padding: 7px 8px; border: 0; cursor: pointer; color: #45506e; background: rgba(23, 32, 58, .08); }
+.qcu-t button.on { color: #fff; background: linear-gradient(90deg, #17a35c, #109fd0); }
+.qcu-ex { margin: 0; padding: 8px 10px; font: 600 13.5px/1.5 inherit; font-family: inherit; color: #26314f; background: rgba(23, 32, 58, .06); white-space: pre-wrap; max-height: 112px; overflow: auto; }
+@media (max-width: 760px) {
+  .qcu-p { padding: 10px 12px; gap: 6px; max-height: none; overflow: visible; }
+  .qcu-g { grid-template-columns: 1fr; flex: none; }
+  .qcu-ta { flex: none; height: 150px; min-height: 0; }
+  .qcu-l { max-height: 260px; flex: none; }
+  .qcu-h b { font-size: 20px; }
+}
+@media (max-height: 560px) and (min-width: 761px) {
+  .qcu-p { padding: 10px 14px; gap: 6px; max-height: none; overflow: visible; }
+  .qcu-g { flex: none; }
+  .qcu-ta { flex: none; height: 130px; min-height: 0; }
+  .qcu-l { flex: none; height: 250px; min-height: 0; }
+  .qcu-ex { max-height: 66px; }
+  .qcu-h b { font-size: 20px; }
+}
+}`;
+    document.head.appendChild(s);
+  })();
+  /* เปิดหน้าจัดการ › Promise (จบเมื่อกดเสร็จ) */
+  C.editor = function () {
+    return new Promise(res => {
+      const el = document.createElement('div'); el.className = 'qcu';
+      let fmtTab = 'row';
+      el.innerHTML = `<div class="qcu-p">
+        <div class="qcu-h"><b>กำหนดคำถามเอง</b><span class="n"></span><button class="qcu-x" type="button">เสร็จ</button></div>
+        <div class="qcu-g">
+          <div class="qcu-c">
+            <h5>1 วางคำถาม (ทีละหลายข้อได้)</h5>
+            <div class="qcu-t"><button type="button" data-f="row">คัดลอกจาก Excel หรือ Sheets</button><button type="button" data-f="blk">พิมพ์แบบข้อสอบ</button></div>
+            <p class="how"></p>
+            <pre class="qcu-ex"></pre>
+            <textarea class="qcu-ta" spellcheck="false" placeholder="วางคำถามที่นี่"></textarea>
+            <div class="qcu-r"><button class="qcu-b pk add" type="button">เพิ่มเข้าชุดคำถาม</button><button class="qcu-b gh smp" type="button">ใส่ตัวอย่าง</button><button class="qcu-b gh cl" type="button">ล้างช่องนี้</button></div>
+            <div class="qcu-m"></div>
+          </div>
+          <div class="qcu-c">
+            <h5>2 ชุดคำถามในเครื่องนี้</h5>
+            <p>ข้อที่ถูกเป็นตัวหนังสือสีเขียว ตอนเล่นเกมจะสลับลำดับตัวเลือกให้ทุกครั้ง</p>
+            <div class="qcu-l"></div>
+            <div class="qcu-r"><button class="qcu-b gh cp" type="button">คัดลอกทั้งชุด</button><button class="qcu-b rd del" type="button">ลบทั้งชุด</button></div>
+          </div>
+        </div></div>`;
+      const $ = (q) => el.querySelector(q), ta = $('.qcu-ta'), msg = $('.qcu-m'), list = $('.qcu-l');
+      const say = (h, bad) => { msg.innerHTML = h || ''; msg.classList.toggle('bad', !!bad); };
+      const tab = () => {
+        el.querySelectorAll('.qcu-t button').forEach(b => b.classList.toggle('on', b.dataset.f === fmtTab));
+        $('.how').innerHTML = fmtTab === 'row'
+          ? 'ในตาราง ให้ 1 แถวเป็น 1 ข้อ เรียงช่องเป็น <b>คำถาม › ตัวเลือก 2 ถึง 5 ช่อง › คำตอบ</b> (เลข 1 ถึง 5 หรือ ก ถึง จ) ต่อด้วยเหตุผลได้อีก 1 ช่อง แล้วลากคลุมทุกแถว คัดลอกมาวาง'
+          : 'พิมพ์คำถาม 1 บรรทัด ตามด้วยตัวเลือกบรรทัดละข้อ ขึ้นต้นด้วย <b>ก. ข. ค. ง.</b> ใส่ <b>*</b> หน้าตัวเลือกที่ถูก หรือเพิ่มบรรทัด <b>เฉลย ค</b> เว้น 1 บรรทัดระหว่างข้อ';
+        $('.qcu-ex').textContent = fmtTab === 'row' ? SAMPLE_ROW.replace(/\t/g, '   |   ') : SAMPLE_BLK;
+      };
+      const draw = () => {
+        const items = C.items();
+        $('.qcu-h .n').textContent = items.length + ' ข้อ';
+        list.innerHTML = items.length ? items.map((it, i) => `<div class="qcu-i"><b>${i + 1}. ${esc(it.q)}</b><button type="button" data-i="${i}">ลบ</button><small>${it.opts.map((o, k) => (k === it.ans ? '<u>' : '') + TH[k] + '. ' + esc(o) + (k === it.ans ? '</u>' : '')).join(' &nbsp; ')}</small></div>`).join('')
+          : '<div class="qcu-e">ยังไม่มีคำถาม วางคำถามในช่องด้านซ้ายแล้วกด เพิ่มเข้าชุดคำถาม</div>';
+        list.querySelectorAll('button').forEach(b => b.onclick = () => { C.remove(+b.dataset.i); draw(); });
+        $('.cp').disabled = $('.del').disabled = !items.length;
+      };
+      el.querySelectorAll('.qcu-t button').forEach(b => b.onclick = () => { fmtTab = b.dataset.f; tab(); });
+      $('.smp').onclick = () => { ta.value = fmtTab === 'row' ? SAMPLE_ROW : SAMPLE_BLK; say(''); ta.focus(); };
+      $('.cl').onclick = () => { ta.value = ''; say(''); ta.focus(); };
+      $('.add').onclick = () => {
+        if (!ta.value.trim()) { say('ยังไม่ได้วางคำถาม', true); return; }
+        const r = C.parse(ta.value), a = C.add(r.items);
+        const bits = [];
+        if (a.added) bits.push('เพิ่มแล้ว ' + a.added + ' ข้อ');
+        if (a.dup) bits.push('ข้ามข้อที่ซ้ำ ' + a.dup + ' ข้อ');
+        if (a.over) bits.push('ชุดคำถามเต็ม ' + MAX_ITEMS + ' ข้อ เหลือ ' + a.over + ' ข้อที่ไม่ได้เพิ่ม');
+        if (a.full) bits.push('เครื่องนี้เก็บข้อมูลเพิ่มไม่ได้ ลบข้อเก่าออกก่อน');
+        const eh = r.errs.length ? 'อ่านไม่ได้ ' + r.errs.length + ' ข้อ แก้แล้ววางเฉพาะข้อนั้นซ้ำได้<ul>' + r.errs.slice(0, 20).map(e => `<li>บรรทัด ${e.at} "${esc(e.src)}" ${esc(e.msg)}</li>`).join('') + '</ul>' : '';
+        say((bits.join(' · ') || (r.errs.length ? '' : 'ไม่พบคำถามในข้อความที่วาง')) + (bits.length && eh ? ' · ' : '') + eh, !a.added);
+        if (a.added && !r.errs.length) ta.value = '';
+        if (a.added && !load().on) C.setOn(true);
+        draw();
+      };
+      $('.cp').onclick = async () => {
+        const t = C.exportText();
+        try { await navigator.clipboard.writeText(t); say('คัดลอกทั้งชุดแล้ว นำไปวางใน Excel หรือวางในช่องนี้ของเครื่องอื่นได้'); }
+        catch (e) { ta.value = t; ta.select(); say('คัดลอกอัตโนมัติไม่ได้ ข้อความทั้งชุดอยู่ในช่องด้านซ้ายแล้ว กดคัดลอกเองได้'); }
+      };
+      let armed = 0;
+      $('.del').onclick = () => {
+        if (Date.now() - armed > 4000) { armed = Date.now(); say('กด ลบทั้งชุด อีกครั้งภายใน 4 วินาทีเพื่อยืนยัน คำถามทั้งหมดในเครื่องนี้จะหายไป', true); return; }
+        armed = 0; C.clear(); say('ลบทั้งชุดแล้ว'); draw();
+      };
+      const stop = (e) => e.stopPropagation(); // พิมพ์ในช่องแล้วไม่ไปโดนปุ่มลัดของเกม
+      ['keydown', 'keyup', 'keypress'].forEach(k => el.addEventListener(k, stop));
+      $('.qcu-x').onclick = () => { el.remove(); res(); };
+      tab(); draw();
+      document.body.appendChild(el);
+    });
+  };
+  C.MAX = MAX_ITEMS; C.TITLE = TITLE;
+  return C;
 })();
 
 /* ---- 60-combat.js ---- */
@@ -7047,7 +7344,7 @@ Battle.modes.hunt = (o) => Hunt.mode(o);
 })();
 
 /* ---- 63-party.js ---- */
-/* ===== Party: เล่นกับเพื่อน 2 ถึง 4 เครื่องในวง Wi-Fi เดียวกัน (ล่าบอสด้วยกัน หรือดวลกันเอง PvP ดูท้ายไฟล์)
+/* ===== Party: เล่นกับเพื่อน 2 ถึง 20 เครื่อง (หัวหน้าห้องกำหนดจำนวนที่รับ)ในวง Wi-Fi เดียวกัน (ล่าบอสด้วยกัน หรือดวลกันเอง PvP ดูท้ายไฟล์)
    - เครื่องคุยกันตรงด้วย WebRTC DataChannel · เซิร์ฟเวอร์เกม (Apps Script) ใช้แค่ฝากข้อมูลเชื่อมต่อตอนเข้าห้อง (รหัสห้อง 4 หลัก)
    - ใช้ STUN สาธารณะอย่างเดียว ไม่มีเซิร์ฟเวอร์ส่งต่อ ถ้า Wi-Fi กันเครื่องคุยกันเองจะต่อไม่ได้ และบอกเป็นภาษาไทยว่าต้องทำอย่างไร
    - หัวหน้าห้อง (เครื่องที่สร้างห้อง) คุมบอสจริง: สมองบอส เลือกเป้า รวมดาเมจจากทุกคน ส่งสถานะบอสให้ทุกเครื่อง
@@ -7063,7 +7360,17 @@ const Party = (() => {
   const esc = (s) => UI.esc(s);
   const r2 = (v) => Math.round(v * 100) / 100;
   const ICE = [{ urls: 'stun:stun.l.google.com:19302' }];
-  const MAX = 4, HP_MUL = [1, 1.8, 2.5, 3.2], STG_MUL = [1, 1.35, 1.7, 2.0], FIGHT_SECS = 480;
+  const MAX = 20, CAP_DEF = 4, FIGHT_SECS = 480; // MAX = เพดานของระบบ · จำนวนที่รับจริงหัวหน้าห้องกำหนดเอง (n.cap) (18 ธ.ค. 69)
+  const HP_T = [1, 1.8, 2.5, 3.2], STG_T = [1, 1.35, 1.7, 2.0];
+  const hpMul = (c) => c <= 4 ? HP_T[Math.max(1, c) - 1] : r2(3.2 + 0.6 * (c - 4));   // เกิน 4 คน: บอสทนขึ้นอีกคนละ 0.6 เท่า
+  const stgMul = (c) => c <= 4 ? STG_T[Math.max(1, c) - 1] : r2(Math.min(3.6, 2.0 + 0.1 * (c - 4)));
+  const capOf = (v) => Math.max(2, Math.min(MAX, Math.round(+v) || CAP_DEF));
+  const savedCap = () => { try { return capOf(localStorage.getItem('pty_cap')); } catch (e) { return CAP_DEF; } };
+  const pumpIv = () => { const c = N ? N.members.size : 2; return c <= 4 ? 50 : c <= 8 ? 66 : c <= 12 ? 90 : 120; }; // คนมาก: ส่งตำแหน่งถี่น้อยลง เครื่องหัวหน้าห้องจะไม่ล้น
+  const qText = () => { const a = QCustom.active(); return a ? 'คำถามที่กำหนดเอง ' + a.length + ' ข้อ' : 'คำถามจากบทเรียน'; };
+  /* คนในสนามเกิน 6: แถบข้างจอโชว์ 5 คนที่ควรดูก่อน (เป้า › หมดสติ › พลังชีวิตน้อย) ที่เหลือดูหลอดพลังเหนือหัว */
+  const hudPick = (all, first) => all.length <= 6 ? all : all.slice().sort((a, b) => (first(b) ? 1 : 0) - (first(a) ? 1 : 0) || (a.alive ? 1 : 0) - (b.alive ? 1 : 0)
+    || Math.floor(a.hp / (a.maxHp || 1) * 5) - Math.floor(b.hp / (b.maxHp || 1) * 5) || (a.pid < b.pid ? -1 : 1)).slice(0, 5);
   /* เก็บเลเวลด้วยกัน: ไล่ด่านทีละตัว เริ่มจากตัวที่ล้มง่าย (พลังชีวิตราวหนึ่งในห้าของตอนล่าบอส) แล้วแกร่งขึ้นทุกด่าน
      เวลาและจำนวนครั้งที่หมดสตินับรวมทั้งรอบ · EXP ต่อด่าน/ต่อข้อ/เพดาน อยู่ใน catalog.json "grind" (เซิร์ฟเวอร์ใช้ชุดเดียวกัน) */
   const GR = () => Catalog.grind || { secs: 360, stageBase: 14, stageStep: 3, quiz: 8, runMax: 320, dayMax: 400 };
@@ -7112,6 +7419,17 @@ const Party = (() => {
 .pty-mon small { font-size: 11.5px; color: var(--dim); }
 .pty-mons .hrank { grid-column: 1 / -1; margin: 4px 0 0; padding: 3px 12px; } .pty-mons .hrank b { font-size: 14px; }
 .pty-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.pty-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-weight: 800; font-size: 14.5px; }
+.pty-cap b { min-width: 34px; text-align: center; font-size: 22px; font-weight: 900; color: var(--pk); }
+.pty-cap .cset { min-width: 30px; height: 30px; padding: 0 5px; font-size: 13.5px; }
+.pty-cap button { min-width: 36px; height: 36px; padding: 0 8px; font: inherit; font-weight: 900; color: var(--ink); background: rgba(16, 159, 208, .16); clip-path: var(--cut-s); }
+.pty-cap button.on { color: #fff; background: linear-gradient(90deg, var(--pk), #ff7ac4); }
+.pty-cap button:disabled { opacity: .35; }
+.pty-capn { margin: 0; font-size: 13.5px; color: var(--dim); line-height: 1.4; }
+.pty-mems { display: grid; gap: 6px; } .pty-mems.many { grid-template-columns: 1fr 1fr; } .pty-mems.many .pty-mem { padding: 5px 9px; font-size: 14px; } .pty-mems.many .pty-mem .chip { display: none; }
+.pty-qs { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 10px; font-weight: 800; font-size: 14.5px; background: linear-gradient(100deg, rgba(255, 201, 60, .2), rgba(255, 255, 255, .4)); clip-path: var(--cut-s); }
+.pty-qs span { flex: 1; min-width: 150px; } .pty-qs .bt { display: flex; flex-wrap: wrap; gap: 6px; flex: none; min-width: 0; }
+.pty-hud .pmore { font-size: 12px; font-weight: 800; color: var(--ink); padding: 2px 9px; width: max-content; background: rgba(255, 255, 255, .78); clip-path: var(--cut-s); }
 .pty-hud { position: fixed; left: calc(12px + env(safe-area-inset-left, 0px)); top: 96px; display: grid; gap: 5px; pointer-events: none; }
 .pty-hud .pm { width: 172px; padding: 4px 9px 5px; font-size: 13px; font-weight: 800; color: var(--ink); background: linear-gradient(100deg, rgba(255, 255, 255, .86), rgba(255, 255, 255, .6)); clip-path: var(--cut-s); }
 .pty-hud .pm small { color: var(--dim); } .pty-hud .pm .s { display: block; font-size: 11.5px; color: var(--dim); }
@@ -7231,7 +7549,7 @@ const Party = (() => {
   }
   function newSession(host, code, spec) {
     leave();
-    N = { host, code, id: myId(), me: profOf(spec), mon: null, md: 'hunt', th: 'CS', hostId: '', members: new Map(), links: {}, answering: {}, hostPeer: null, stage: 'lobby', closed: false, timers: [], run: null, grind: null, nextStart: null };
+    N = { host, code, cap: host ? savedCap() : CAP_DEF, qs: null, id: myId(), me: profOf(spec), mon: null, md: 'hunt', th: 'CS', hostId: '', members: new Map(), links: {}, answering: {}, hostPeer: null, stage: 'lobby', closed: false, timers: [], run: null, grind: null, nextStart: null };
     N.members.set(N.id, Object.assign({ id: N.id }, N.me));
     if (host) N.hostId = N.id;
     N.timers.push(setInterval(heartbeat, 2000));
@@ -7244,19 +7562,27 @@ const Party = (() => {
     const s = JSON.stringify(m);
     n.members.forEach(x => { if (x.peer && x.peer.open && x.id !== except) x.peer.send(s, fast); });
   }
-  const bcastRoster = () => { const n = N; if (n && n.host) bcast({ t: 'roster', h: n.id, mon: n.mon, md: n.md, th: n.th, fi: n.stage === 'fight' ? 1 : 0, m: rosterList(n) }); };
+  const bcastRoster = () => { const n = N; if (n && n.host) bcast({ t: 'roster', h: n.id, cap: n.cap, mon: n.mon, md: n.md, th: n.th, fi: n.stage === 'fight' ? 1 : 0, m: rosterList(n) }); };
+  /* โหมดกำหนดคำถามเอง: ส่งชุดคำถามของหัวหน้าห้องให้ลูกทีม (peer = ส่งให้เครื่องเดียว) · ไม่ได้เปิดใช้ = บอกให้ล้างชุดเดิม */
+  let qsSeq = 0;
+  function sendQset(peer) {
+    const n = N; if (!n || !n.host) return;
+    const parts = QCustom.pack(), k = ++qsSeq, send = (m) => peer ? peer.send(m) : bcast(m);
+    if (!parts.length) return send({ t: 'qs', k, n: 0 });
+    parts.forEach((d, i) => send({ t: 'qs', k, i, n: parts.length, d }));
+  }
   const toHost = (m, fast) => { const n = N; if (n && n.hostPeer && n.hostPeer.open) n.hostPeer.send(m, fast); };
   P.send = (m, fast) => { if (!N) return; if (N.host) bcast(m, fast); else toHost(m, fast); };
 
   function heartbeat() {
     const n = N; if (!n || n.closed) return;
-    const t = now();
+    const t = now(), dead = n.members.size > 4 ? 20000 : 9000; // ห้องคนมาก เครื่องช้าโหลดตัวละครนานกว่า: รอสัญญาณชีพนานขึ้นก่อนตัดสาย
     if (n.host) {
       bcast({ t: 'hb' });
-      n.members.forEach(m => { if (m.peer && t - m.peer.last > 9000) m.peer.close(); });
+      n.members.forEach(m => { if (m.peer && t - m.peer.last > dead) m.peer.close(); });
     } else if (n.hostPeer && n.hostPeer.open) {
       toHost({ t: 'hb' });
-      if (t - n.hostPeer.last > 9000) n.hostPeer.close();
+      if (t - n.hostPeer.last > dead) n.hostPeer.close();
     }
   }
   function onHide() {
@@ -7271,7 +7597,7 @@ const Party = (() => {
     const n = N; if (!n) return;
     if (n.host) { bcast({ t: 'bye' }); sig('partyClose', { code: n.code, id: n.id }).catch(() => { }); }
     else toHost({ t: 'bye' });
-    N = null; n.closed = true;
+    N = null; n.closed = true; QCustom.shared = null;
     if (n.waitDone) { n.waitDone(); n.waitDone = null; }
     clearTimeout(n.pollT); n.timers.forEach(clearInterval);
     removeEventListener('pagehide', onHide);
@@ -7315,7 +7641,10 @@ const Party = (() => {
       await peer.pc.setLocalDescription(await peer.pc.createAnswer());
       await gathered(peer.pc);
       if (peer.closed || n.closed) return;
-      await sig('partyAnswer', { code: n.code, id: n.id, to: pid, answer: peer.pc.localDescription.sdp });
+      for (let i = 0; ; i++) { // หลายเครื่องเข้าพร้อมกัน เซิร์ฟเวอร์อาจตอบว่าไม่ว่าง: ลองใหม่ได้ 3 ครั้ง
+        try { await sig('partyAnswer', { code: n.code, id: n.id, to: pid, answer: peer.pc.localDescription.sdp }); break; }
+        catch (e) { if (i >= 3 || peer.closed || n.closed || /หมดอายุ|ออกจากห้อง/.test(e.message || '')) throw e; await sleep(700 + Math.random() * 900); }
+      }
     } catch (e) { console.warn('party answer', e); peer.close(); return; }
     setTimeout(() => { if (!peer.open) peer.close(); }, 30000);
   }
@@ -7323,13 +7652,14 @@ const Party = (() => {
     const n = N; if (!n || n.closed) return;
     if (m.t === 'hello') {
       const others = [...n.members.values()].filter(x => x.id !== pid);
-      if (others.length >= MAX) { peer.send({ t: 'full' }); setTimeout(() => peer.close(), 400); return; }
+      if (others.length >= n.cap) { peer.send({ t: 'full', c: n.cap }); setTimeout(() => peer.close(), 400); return; }
       const was = n.members.get(pid);
       if (was && was.peer && was.peer !== peer) { was.peer.onclose = null; was.peer.close(); }
       const mem = Object.assign({ id: pid, peer, ack: was ? was.ack : 0 }, cleanProf(m));
       n.members.set(pid, mem); delete n.links[pid];
       peer.onclose = () => { hostDrop(pid, peer); renderRoom(); };
       peer.send({ t: 'welcome', id: pid });
+      sendQset(peer);
       bcastRoster();
       if (!was) UI.toast(mem.n + ' เข้าห้องแล้ว');
       if (F && !F.over()) {
@@ -7357,11 +7687,12 @@ const Party = (() => {
   function hostStart() {
     const n = N; if (!n || !n.host) return;
     const list = rosterList(n), c = list.length;
+    sendQset(); // ชุดคำถามล่าสุดไปถึงทุกเครื่องก่อนข้อความเริ่มเกม (ช่องเดียวกัน เรียงตามลำดับ)
     if (n.md === 'lvl') { n.grind = { f: 1, tl: GR().secs, fa: 0 }; return grindGo(); } // เก็บเลเวล: เล่นคนเดียวก็เริ่มได้
     if (c < 2) { UI.toast('รอเพื่อนเข้าห้องอย่างน้อย 1 คนก่อน', true); return; }
     const lv = Math.round(list.reduce((a, m) => a + (m.lv || 1), 0) / c);
     n.startMsg = n.md === 'pvp' ? { t: 'start', md: 'pvp', th: n.th, lv, c, m: list } // ดวลกันเอง: ทุกคนใช้เลเวลเฉลี่ยของห้อง
-      : { t: 'start', mon: n.mon, hm: HP_MUL[c - 1], sm: STG_MUL[c - 1], lv, c, fm: c + 2, m: list };
+      : { t: 'start', mon: n.mon, hm: hpMul(c), sm: stgMul(c), lv, c, fm: c + 2, m: list };
     bcast(n.startMsg);
     startFight(n.startMsg);
   }
@@ -7370,7 +7701,7 @@ const Party = (() => {
     const n = N; if (!n || !n.host || !n.grind) return;
     const list = rosterList(n), c = Math.max(1, Math.min(MAX, list.length)), g = n.grind;
     const lv = Math.round(list.reduce((a, m) => a + (m.lv || 1), 0) / c);
-    n.startMsg = { t: 'start', md: 'lvl', mon: grMon(g.f).id, hm: r2(HP_MUL[c - 1] * grHp(g.f)), pm: HP_MUL[c - 1], gs: r2(grHp(g.f)), sm: STG_MUL[c - 1], am: r2(grAtk(g.f)),
+    n.startMsg = { t: 'start', md: 'lvl', mon: grMon(g.f).id, hm: r2(hpMul(c) * grHp(g.f)), pm: hpMul(c), gs: r2(grHp(g.f)), sm: stgMul(c), am: r2(grAtk(g.f)),
       lv, c, fm: c + 2, m: list, g: { f: g.f, tl: Math.round(g.tl), fa: g.fa } };
     bcast(n.startMsg);
     startFight(n.startMsg);
@@ -7390,13 +7721,16 @@ const Party = (() => {
       await peer.pc.setLocalDescription(await peer.pc.createOffer());
       await gathered(peer.pc);
       if (n.closed) throw new Error('ยกเลิกแล้ว');
-      await sig('partyJoin', { code: n.code, id: n.id, offer: peer.pc.localDescription.sdp });
+      for (let i = 0; ; i++) { // หลายเครื่องเข้าพร้อมกัน เซิร์ฟเวอร์อาจตอบว่าไม่ว่าง: ลองใหม่ได้ 3 ครั้ง
+        try { await sig('partyJoin', { code: n.code, id: n.id, offer: peer.pc.localDescription.sdp }); break; }
+        catch (e) { if (i >= 3 || n.closed || /ไม่พบห้อง|หัวหน้าห้องอยู่แล้ว|รหัส/.test(e.message || '')) throw e; await sleep(900 + Math.random() * 900); }
+      }
       stage('รอเครื่องหัวหน้าห้องตอบรับ');
       let ans = '';
       const t0 = now();
       while (!ans) {
         if (n.closed) throw new Error('ยกเลิกแล้ว');
-        if (now() - t0 > 30000) throw new Error('หัวหน้าห้องยังไม่ตอบรับ ให้หัวหน้าห้องเปิดหน้าห้องค้างไว้ แล้วลองเข้าใหม่');
+        if (now() - t0 > 45000) throw new Error('หัวหน้าห้องยังไม่ตอบรับ ให้หัวหน้าห้องเปิดหน้าห้องค้างไว้ แล้วลองเข้าใหม่');
         await sleep(1200);
         let r = {}; try { r = await sig('partyPoll', { code: n.code, id: n.id }); } catch (e) { }
         if (r.gone) throw new Error('ไม่พบห้องนี้แล้ว หัวหน้าห้องอาจปิดห้องไป ให้สร้างห้องใหม่');
@@ -7408,7 +7742,7 @@ const Party = (() => {
       if (!await waitFor(() => peer.open || peer.closed, 15000) || !peer.open) throw new Error(MSG_LINK);
       peer.send(Object.assign({ t: 'hello' }, n.me));
       await waitFor(() => n.welcome || n.full || peer.closed, 8000);
-      if (n.full) throw new Error('ห้องนี้มีครบ 4 คนแล้ว ให้เพื่อนสร้างห้องใหม่อีกห้อง');
+      if (n.full) throw new Error('ห้องนี้มีครบ ' + n.full + ' คนแล้ว ให้หัวหน้าห้องเพิ่มจำนวนคนที่รับ หรือสร้างห้องใหม่อีกห้อง');
       if (!n.welcome) throw new Error(MSG_LINK);
     } catch (e) { if (n.hostPeer === peer) peer.close(); throw e; }
     peer.onclose = () => clientLost(peer);
@@ -7417,10 +7751,10 @@ const Party = (() => {
     const n = N; if (!n || n.hostPeer !== peer) return;
     switch (m.t) {
       case 'welcome': n.welcome = true; break;
-      case 'full': n.full = true; break;
+      case 'full': n.full = capOf(m.c); break;
       case 'hb': break;
       case 'roster':
-        n.hostId = m.h; n.mon = m.mon; n.md = mdOf(m.md); n.th = World.THEMES[m.th] ? m.th : 'CS'; n.busy = !!m.fi;
+        n.hostId = m.h; n.cap = capOf(m.cap); n.mon = m.mon; n.md = mdOf(m.md); n.th = World.THEMES[m.th] ? m.th : 'CS'; n.busy = !!m.fi;
         n.members = new Map((m.m || []).map(x => [x.id, x]));
         if (!n.members.has(n.id)) n.members.set(n.id, Object.assign({ id: n.id }, n.me));
         renderRoom(); if (F) F.ghostSync();
@@ -7430,6 +7764,15 @@ const Party = (() => {
         if (F && F.grind && m.md === 'lvl') { if (((m.g || {}).f | 0) !== F.grind.f) { n.nextStart = m; if (!F.over()) F.jump(); } }
         else if (!F || F.over()) startFight(m);
         break;
+      case 'qs': { // ชุดคำถามของหัวหน้าห้อง (โหมดกำหนดคำถามเอง) มาเป็นท่อน
+        const tot = Math.round(+m.n) || 0;
+        if (!tot || tot > 60) { QCustom.shared = null; n.qs = null; renderRoom(); break; }
+        if (!n.qs || n.qs.k !== m.k) n.qs = { k: m.k, p: [], c: 0 };
+        const i = m.i | 0;
+        if (i >= 0 && i < tot && n.qs.p[i] == null) { n.qs.p[i] = String(m.d || '').slice(0, 7000); n.qs.c++; }
+        if (n.qs.c === tot) { QCustom.shared = QCustom.unpack(n.qs.p); n.qs = null; renderRoom(); }
+        break;
+      }
       case 'bye': n.hostGone = true; peer.close(); break;
       default: if (F) F.clientRecv(m);
     }
@@ -7441,7 +7784,7 @@ const Party = (() => {
     const t0 = now();
     while (N === n && !n.closed && now() - t0 < 25000) {
       try { await connectHost(); n.reconnecting = false; renderRoom(); if (F) { F.netMsg(''); F.resend(); } return; }
-      catch (e) { if (/ไม่พบห้อง|ครบ 4/.test(e.message || '')) break; await sleep(1500); }
+      catch (e) { if (/ไม่พบห้อง|มีครบ \d+ คน/.test(e.message || '')) break; await sleep(1500); }
     }
     if (N === n) hostLeft('ขาดการเชื่อมต่อกับหัวหน้าห้อง');
   }
@@ -7466,7 +7809,7 @@ const Party = (() => {
     screen = 'choose'; roomEl = null;
     UI.clear();
     const el = UI.mount(`<div class="scr dim"><div class="panel list pty"><button class="close-x">✕</button><div class="h-title">เล่นกับเพื่อน</div>
-      <p class="h-sub tip">เล่นด้วยกันได้ถึง 4 คน ทุกเครื่องต้องต่อ Wi-Fi วงเดียวกัน นักเรียน สมาชิก ผู้เยี่ยมชม และครู เข้าห้องเดียวกันได้ คนหนึ่งกดสร้างห้องแล้วบอกรหัส 4 หลักให้เพื่อน เพื่อนพิมพ์รหัสแล้วกดเข้าห้อง หัวหน้าห้องเลือกได้ว่าจะล่าบอสด้วยกัน เก็บเลเวลด้วยกัน หรือดวลกันเองทุกคน</p>
+      <p class="h-sub tip">เล่นด้วยกันได้ถึง 20 คน (หัวหน้าห้องกำหนดจำนวนคนที่รับได้) ทุกเครื่องต้องต่อ Wi-Fi วงเดียวกัน นักเรียน สมาชิก ผู้เยี่ยมชม และครู เข้าห้องเดียวกันได้ คนหนึ่งกดสร้างห้องแล้วบอกรหัส 4 หลักให้เพื่อน เพื่อนพิมพ์รหัสแล้วกดเข้าห้อง หัวหน้าห้องเลือกได้ว่าจะล่าบอสด้วยกัน เก็บเลเวลด้วยกัน หรือดวลกันเองทุกคน</p>
       <div class="body">
         <button class="btn pk mk">สร้างห้องใหม่</button>
         <div class="pty-or">หรือเข้าห้องของเพื่อน</div>
@@ -7501,7 +7844,7 @@ const Party = (() => {
     jn.onclick = async () => {
       const code = inp.value.trim();
       if (!/^\d{4}$/.test(code)) { say('พิมพ์รหัสห้องเป็นตัวเลข 4 หลัก', true); return; }
-      try { await withLoad('กำลังเข้าห้อง ' + code, 50, (st) => clientJoin(code, O.spec, st)); if (screen === 'choose') showRoom(); }
+      try { await withLoad('กำลังเข้าห้อง ' + code, 75, (st) => clientJoin(code, O.spec, st)); if (screen === 'choose') showRoom(); }
       catch (e) { leave(); if (screen !== 'choose') return; lock(false); say(e.message === 'ยกเลิกแล้ว' ? '' : (e.message || String(e)), true); }
     };
   }
@@ -7548,13 +7891,16 @@ const Party = (() => {
     const goTxt = lvm ? 'เริ่มที่ด่าน 1 · เวลา ' + mins + ' นาที · หมดสติรวมกันได้ ' + (list.length + 1) + ' ครั้ง'
       : list.length < 2 ? 'รอเพื่อนเข้าห้องอย่างน้อย 1 คน'
       : pvp ? 'ดวลกัน ' + list.length + ' คน · ทุกคน Lv.' + lv + ' · เหลือคนสุดท้ายชนะ'
-        : 'บอสพลังชีวิตมากขึ้น ' + HP_MUL[list.length - 1] + ' เท่า · หมดสติรวมกันได้ ' + (list.length + 1) + ' ครั้ง';
+        : 'บอสพลังชีวิตมากขึ้น ' + hpMul(list.length) + ' เท่า · หมดสติรวมกันได้ ' + (list.length + 1) + ' ครั้ง';
     body.innerHTML = `<div class="pty-cols"><div class="pty-col">
       <div class="pty-code"><span>รหัสห้อง</span><b>${esc(n.code)}</b></div>
       <p class="h-sub" style="margin:0;text-align:center">${hint}</p>
-      <div class="pty-sec">คนในห้อง ${list.length} จาก ${MAX} คน</div>
-      ${list.map(m => `<div class="pty-mem ${m.id === n.id ? 'me' : ''}"><span><b>${esc(m.n)}</b> <small>Lv.${m.lv}${m.id === n.hostId ? ' · หัวหน้าห้อง' : ''}${m.id === n.id ? ' · ฉัน' : ''}</small></span><span class="chip ro-${ROLES[m.ro] ? m.ro : 'x'}">${ROLES[m.ro] || 'พร้อม'}</span></div>`).join('')}
+      <div class="pty-sec">คนในห้อง ${list.length} จาก ${n.cap} คน</div>
+      ${n.host ? `<div class="pty-cap"><span>รับได้สูงสุด</span><button class="cdn" ${n.cap <= Math.max(2, list.length) ? 'disabled' : ''}>−</button><b>${n.cap}</b><button class="cup" ${n.cap >= MAX ? 'disabled' : ''}>+</button><span>คน</span>${[4, 8, 12, 16, 20].map(v => `<button class="cset ${v === n.cap ? 'on' : ''}" data-v="${v}" ${v < list.length ? 'disabled' : ''}>${v}</button>`).join('')}</div>${n.cap > 8 ? '<p class="pty-capn">เกิน 8 คน เครื่องหัวหน้าห้องและ Wi-Fi ต้องแรงพอ ถ้าภาพกระตุกให้ลดจำนวนคนลง</p>' : ''}` : ''}
+      <div class="pty-mems ${list.length > 6 ? 'many' : ''}">${list.map(m => `<div class="pty-mem ${m.id === n.id ? 'me' : ''}"><span><b>${esc(m.n)}</b> <small>Lv.${m.lv}${m.id === n.hostId ? ' · หัวหน้าห้อง' : ''}${m.id === n.id ? ' · ฉัน' : ''}</small></span><span class="chip ro-${ROLES[m.ro] ? m.ro : 'x'}">${ROLES[m.ro] || 'พร้อม'}</span></div>`).join('')}</div>
       ${pend ? `<div class="pty-mem wait">มีเพื่อนกำลังเชื่อมต่อ ${pend} คน</div>` : ''}
+      ${n.host ? `<div class="pty-qs"><span>${esc(qText())}</span><span class="bt">${QCustom.count() ? `<button class="btn sm gh qt">${QCustom.on() ? 'ใช้คำถามจากบทเรียน' : 'ใช้คำถามที่กำหนดเอง'}</button>` : ''}<button class="btn sm gh qe">กำหนดคำถามเอง</button></span></div>`
+    : QCustom.shared ? `<div class="pty-qs"><span>รอบนี้ใช้คำถามที่หัวหน้าห้องกำหนดเอง ${QCustom.shared.length} ข้อ</span></div>` : ''}
       </div><div class="pty-col mons">
       <div class="pty-tabs"><button class="pty-tab ${pvp || lvm ? '' : 'on'}" data-md="hunt" ${n.host ? '' : 'disabled'}>ล่าบอส</button><button class="pty-tab lv ${lvm ? 'on' : ''}" data-md="lvl" ${n.host ? '' : 'disabled'}>เก็บเลเวล</button><button class="pty-tab pv ${pvp ? 'on' : ''}" data-md="pvp" ${n.host ? '' : 'disabled'}>ดวลกัน PvP</button></div>
       ${pvp ? pvpCard : lvm ? lvlCard : `<div class="pty-sec">บอสที่จะล่า</div>
@@ -7568,6 +7914,12 @@ const Party = (() => {
       body.querySelectorAll('.pty-tab').forEach(b => b.onclick = () => { n.md = mdOf(b.dataset.md); bcastRoster(); renderRoom(); });
       body.querySelectorAll('.pty-ar').forEach(b => b.onclick = () => { n.th = World.THEMES[b.dataset.th] ? b.dataset.th : 'CS'; bcastRoster(); renderRoom(); });
       const go = body.querySelector('.go'); if (go) go.onclick = () => hostStart();
+      const setCap = (v) => { n.cap = Math.max(capOf(v), Math.min(MAX, list.length)); try { localStorage.setItem('pty_cap', String(n.cap)); } catch (e) { } bcastRoster(); renderRoom(); };
+      body.querySelector('.cdn').onclick = () => setCap(n.cap - 1);
+      body.querySelector('.cup').onclick = () => setCap(n.cap + 1);
+      body.querySelectorAll('.cset').forEach(b => b.onclick = () => setCap(+b.dataset.v));
+      body.querySelector('.qe').onclick = async () => { await QCustom.editor(); if (N === n) { sendQset(); renderRoom(); } };
+      const qt = body.querySelector('.qt'); if (qt) qt.onclick = () => { QCustom.setOn(!QCustom.on()); sendQset(); renderRoom(); };
     }
   }
 
@@ -7694,7 +8046,7 @@ const Party = (() => {
 
   /* ตำแหน่งย้อนหลัง 110 มิลลิวินาที แล้วเกลี่ยระหว่างสองข้อมูล ภาพจึงไม่กระตุก */
   function interp(buf, out) {
-    const rt = now() - 110;
+    const rt = now() - Math.max(110, pumpIv() * 1.7);
     while (buf.length > 2 && buf[1].t <= rt) buf.shift();
     if (!buf.length) return false;
     const a = buf[0], c = buf[1];
@@ -7833,7 +8185,8 @@ const Party = (() => {
     }
     /* ส่งตำแหน่ง/ท่าของฉัน 20 ครั้งต่อวินาที (เปลี่ยนท่าแล้วส่งเร็วขึ้น) */
     function pump(t) {
-      if (t - lastSend > 50 || (A.dirty && t - lastSend > 25)) {
+      const iv = pumpIv();
+      if (t - lastSend > iv || (A.dirty && t - lastSend > iv / 2)) {
         lastSend = t; A.dirty = false;
         const st = myState();
         if (host) { st.f = myId_; bcast(st, true); } else toHost(st, true);
@@ -8105,12 +8458,13 @@ const Party = (() => {
     }
     function renderHud() {
       const t = now();
-      const html0 = [...ghosts.values()].map(g => {
+      const all = [...ghosts.values()], few = hudPick(all, (g) => aimId === g.pid);
+      const html0 = few.map(g => {
         const pct = Math.max(0, Math.min(100, g.hp / (g.maxHp || 1) * 100));
         const stx = !g.seen || t - g.seen > 3000 ? 'สัญญาณขาด' : !g.alive ? 'หมดสติ รอฟื้น' : g.q ? 'กำลังตอบคำถาม' : 'สู้อยู่';
         return `<div class="pm ${g.alive ? '' : 'ko'}">${esc(g.name)} <small>Lv.${g.lvl}</small>${aimId === g.pid ? '<em>เป้าบอส</em>' : ''}<div class="bar"><i class="${pct < 30 ? 'lo' : pct < 60 ? 'mid' : ''}" style="width:${pct.toFixed(1)}%"></i></div><span class="s">${stx}<b>${Math.max(0, Math.round(g.hp))} / ${Math.round(g.maxHp || 0)}</b></span></div>`;
       }).join('');
-      const html = html0 ? `<div class="ph">ปาร์ตี้ ${ghosts.size + 1} คน</div>` + html0 : '';
+      const html = html0 ? `<div class="ph">ปาร์ตี้ ${ghosts.size + 1} คน</div>` + html0 + (all.length > few.length ? `<div class="pmore">เพื่อนอีก ${all.length - few.length} คน · หมดสติอยู่ ${all.filter(g => !g.alive).length} คน</div>` : '') : '';
       if (html !== hudKey) { hudKey = html; hudEl.innerHTML = html; }
     }
     /* ----- ควิซทีม (9 ธ.ค. 69): คริสตัลดวงเดียวกันทั้งห้อง ใครเก็บ ทุกคนได้ข้อเดียวกัน (จากขอบเขตของหัวหน้าห้อง)
@@ -8419,7 +8773,8 @@ const Party = (() => {
     /* ----- กล่องคู่แข่ง + ข่าวการล้ม ----- */
     function renderHud() {
       const t = now();
-      const html = [...ghosts.values()].map(g => {
+      const all = [...ghosts.values()], few = all.length <= 6 ? all : hudPick(all.filter(g => !out.includes(g.pid)), (g) => tgId === g.pid);
+      const html = (all.length > 6 ? `<div class="ph">เหลือ ${aliveIds().length} จาก ${roster.length} คน</div>` : '') + few.map(g => {
         const pct = Math.max(0, Math.min(100, g.hp / (g.maxHp || 1) * 100)), isOut = out.includes(g.pid);
         const stx = isOut ? 'ตกรอบแล้ว' : !g.seen || t - g.seen > 3000 ? 'สัญญาณขาด' : 'สู้อยู่';
         return `<div class="pm en ${isOut ? 'ko' : ''}">${esc(g.name)} <small>ล้ม ${kills[g.pid] || 0}</small>${tgId === g.pid ? '<em>เป้า</em>' : ''}<div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><span class="s">${stx}</span></div>`;
@@ -8429,12 +8784,12 @@ const Party = (() => {
 
     /* ----- ตัวโหมด ----- */
     const m = {
-      id: 'pvp', pvp: true, count: false, time: PVP_SECS, intro: 'PVP!', R: 13 + Math.max(2, roster.length), camDist: 6.2, camH: 3.1, lookMix: 0.36,
+      id: 'pvp', pvp: true, count: false, time: PVP_SECS, intro: 'PVP!', R: Math.min(24, 13 + Math.max(2, roster.length)), camDist: 6.2, camH: 3.1, lookMix: 0.36,
       crystals: false, firstCrystal: 9999,
       async setup(s) {
         R0 = s.R;
         const p = s.player, idx = Math.max(0, roster.indexOf(myId_)), c = Math.max(2, roster.length);
-        const a = idx / c * Math.PI * 2, rr = Math.min(8, R0 * 0.55);
+        const a = idx / c * Math.PI * 2, rr = Math.min(R0 * 0.72, Math.max(Math.min(8, R0 * 0.55), c * 0.45)); // คนมาก วงยืนกว้างขึ้น ไม่ยืนซ้อนกัน
         p.pos.set(Math.sin(a) * rr, 0, Math.cos(a) * rr); p.yaw = a + Math.PI; // ยืนรอบวง หันเข้ากลางสนาม
         p.onDamaged = onHurt;
         C.recAnim(p.hero);
@@ -9224,7 +9579,20 @@ const UI = (() => {
         const chs = c ? (c.chs || []) : [];
         if (s.ch && !chs.some(x => x.ch === s.ch)) s.ch = 0;
         const total = cs.reduce((n, i) => n + i.count, 0), one = c && s.ch ? chs.find(x => x.ch === s.ch) : null;
-        body.innerHTML = `<div class="sc-r"><h5>1 ชั้นเรียน</h5><div class="sc-l">${grades.map(g => chip(g === s.grade, `data-g="${esc(g)}"`, g)).join('')}</div></div>
+        const cu = QCustom.on(), qn = QCustom.count();
+        const qrow = `<div class="sc-r"><h5>ชุดคำถาม</h5><div class="sc-l">${chip(!cu, 'data-q="0"', 'คำถามจากบทเรียน')}${chip(cu, 'data-q="1"', 'คำถามที่กำหนดเอง', qn ? qn + ' ข้อ' : 'ยังไม่มีคำถาม')}${chip(false, 'data-q="e"', 'จัดการชุดคำถาม', 'เพิ่ม วาง ลบ')}</div></div>`;
+        const qbind = () => body.querySelectorAll('[data-q]').forEach(b => b.onclick = async () => {
+          const v = b.dataset.q;
+          if (v === 'e' || (v === '1' && !QCustom.count())) { await QCustom.editor(); if (v === '1' && QCustom.count()) QCustom.setOn(true); }
+          else QCustom.setOn(v === '1');
+          draw();
+        });
+        if (cu) { // โหมดกำหนดคำถามเอง: ไม่ต้องเลือกชั้น วิชา เรื่อง
+          body.innerHTML = qrow + '<div class="sc-r"><p class="h-sub" style="margin:0">คำถามระหว่างเล่นจะมาจากชุดที่กำหนดเองในเครื่องนี้ ถ้าเป็นหัวหน้าห้องเล่นกับเพื่อน ทุกเครื่องในห้องจะได้คำถามชุดนี้ด้วย</p></div>';
+          cnt.textContent = 'คำถามที่กำหนดเอง ' + qn + ' ข้อ';
+          qbind(); return;
+        }
+        body.innerHTML = qrow + `<div class="sc-r"><h5>1 ชั้นเรียน</h5><div class="sc-l">${grades.map(g => chip(g === s.grade, `data-g="${esc(g)}"`, g)).join('')}</div></div>
           <div class="sc-r"><h5>2 วิชา</h5><div class="sc-l">${chip(!c, 'data-c=""', 'ทุกวิชาของ ' + s.grade, total + ' ข้อ')}${cs.map(i => chip(i.code === s.course, `data-c="${esc(i.code)}"`, i.title.replace(/\s*ม\.\d$/, ''), i.count + ' ข้อ')).join('')}</div></div>
           <div class="sc-r"><h5>3 เรื่อง</h5><div class="sc-l">${c ? chip(!s.ch, 'data-h="0"', 'ทุกเรื่องในวิชานี้', c.count + ' ข้อ') + chs.map(x => chip(x.ch === s.ch, `data-h="${x.ch}"`, 'บทที่ ' + x.ch + (x.title ? ' ' + x.title : ''), x.count + ' ข้อ')).join('') : '<p class="h-sub" style="margin:0">เลือกวิชาก่อน จึงเลือกเรื่องได้</p>'}</div></div>`;
         const n = one ? one.count : c ? c.count : total;
@@ -9232,6 +9600,7 @@ const UI = (() => {
         body.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { s = { grade: b.dataset.g, course: '', ch: 0 }; draw(); });
         body.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { s.course = b.dataset.c; s.ch = 0; draw(); });
         body.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { s.ch = +b.dataset.h; draw(); });
+        qbind();
       };
       draw();
       el.querySelector('.close-x').onclick = el.querySelector('.back').onclick = () => res(null);
