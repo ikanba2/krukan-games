@@ -332,10 +332,12 @@ function buildTabs() {
     ${ART['card-' + r.id] ? `<img src="${ART['card-' + r.id]}" alt="">` : '<i></i>'}<span>${esc(r.short || r.name)}</span></button>`).join('');
   document.body.style.setProperty('--n', ROOMS.length + 1);   // จำนวนการ์ดเมนูลัด (หน้าแรก + ห้อง) › ขนาดการ์ดบนจอตั้ง (style.css)
   // การ์ดหน้าแรก (ผู้ใช้ 19 ธ.ค. 69) ใบแรกของเมนูลัดที่ค้างอยู่ทุกหน้า · ไม่มีภาพการ์ด = ใช้ตราสัญลักษณ์
-  const homeArt = ART['card-home'] ? `<img src="${ART['card-home']}" alt="">` : ART.emblem ? `<img class="rc-em" src="${ART.emblem}" alt="">` : '<i></i>';
+  // ตัวหนังสืออังกฤษบนแผ่นป้ายของการ์ด (ผู้ใช้ 20 ธ.ค. 69 "ใส่ตัวหนังสือภาษาอังกฤษในการ์ดด้วย") วางตรงแผ่นป้ายตาม PLATES
+  const PL = K.PLATES || {}, cardEn = (id, tag) => `<div class="rc-im"><img src="${ART['card-' + id]}" alt=""><svg class="rc-en" viewBox="0 0 100 150" aria-hidden="true"><rect x="3" y="${((PL[id] || [.812])[0] * 150 - 12).toFixed(1)}" width="94" height="24"/><text x="50" y="${((PL[id] || [.812])[0] * 150).toFixed(1)}" dy=".36em" style="font-size:${Math.min(19, 86 / (tag.length * .68)).toFixed(1)}px">${tag}</text></svg></div>`;
+  const homeArt = ART['card-home'] ? cardEn('home', 'HOME') : ART.emblem ? `<img class="rc-em" src="${ART.emblem}" alt="">` : '<i></i>';
   $('#row').innerHTML = '<span class="row-k" aria-hidden="true"><small>เมนูลัด</small>เข้าห้องทันที</span>'
     + `<button type="button" class="rc rc-home" title="กลับหน้าแรก" style="--tc:${FORMS[HOME_FORM].c1}">${homeArt}<span>หน้าแรก</span><b class="rc-mk" aria-hidden="true"></b></button>` + ROOMS.map((r, i) => `<button type="button" class="rc" data-i="${i}" title="เข้าห้อง${esc(r.name)}" style="--tc:${FORMS[r.form].c1}">
-    ${ART['card-' + r.id] ? `<img src="${ART['card-' + r.id]}" alt="">` : '<i></i>'}<span>${esc(r.short || r.name)}</span><b class="rc-mk" aria-hidden="true"></b></button>`).join('');
+    ${ART['card-' + r.id] ? cardEn(r.id, r.tag || '') : '<i></i>'}<span>${esc(r.short || r.name)}</span><b class="rc-mk" aria-hidden="true"></b></button>`).join('');
 }
 
 async function openRoom(id, quick) {

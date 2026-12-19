@@ -26,16 +26,16 @@ const FORMS = {
 
 /* ลำดับบนวงแหวน: ร่างสีทองแดง (ดาบ ผสาน ทวิน) ไม่อยู่ติดกัน · short = ชื่อสั้นในเมนูลัด (บรรทัดเดียว) */
 const ROOMS = [
-  { id: 'class',  short: 'ห้องเรียน', name: 'ห้องเรียน',          en: 'CLASSROOMS',         form: 'base',   d: 'เลือกชั้น ป.1 ถึง ม.3 แล้วเข้าห้องเรียนของตัวเอง' },
-  { id: 'games',  short: 'คลังเกม', name: 'คลังเกม',            en: 'GAME LIBRARY',       form: 'spear',  d: `เกมการเรียนรู้ ${K.GAMES.length} เกม เลือกตามชั้นและหมวดได้` },
-  { id: 'video',  short: 'วิดีโอ', name: 'วิดีโอ',              en: 'VIDEO',              form: 'sword',  d: 'คลิปสอน คลิปทัวร์เว็บ และ MV ไซเบอร์ไรเดอร์เทคโน' },
-  { id: 'tools',  short: 'เครื่องมือ', name: 'เครื่องมือครู',        en: 'TEACHER TOOLS',      form: 'rifle',  d: 'เครื่องมือห้องเรียน แผนการสอน คะแนน และตัวชี้วัด' },
-  { id: 'news',   short: 'อัปเดต', name: 'อัปเดตล่าสุด',        en: 'PATCH NOTES',        form: 'fusion', d: 'ของใหม่บนเว็บครูการ เรียงจากล่าสุด' },
-  { id: 'domain', short: 'โดเมน', name: 'โดเมน .ไทย',         en: '.TH & .ไทย',          form: 'dagger', d: 'รู้จักชื่อโดเมนของประเทศไทย .th และ .ไทย' },
-  { id: 'learn',  short: 'แปลงร่าง', name: 'แปลงร่างการเรียนรู้',  en: 'LEARNING TRANSFORM', form: 'omni',   d: 'คาบคอมพิวเตอร์ที่เปลี่ยนไป พร้อมหลักฐานจริง' },
-  { id: 'novel',  short: 'นิยาย', name: 'นิยายมังงะ',          en: 'MANGA & NOVEL',      form: 'twin',   d: 'อ่านมังงะ ฟังนิยายเสียง และดู MV ไซเบอร์ไรเดอร์เทคโน' },
-  { id: 'story',  short: 'นิทาน', name: 'นิทานก่อนนอน',        en: 'BEDTIME STORIES',    form: 'akari',  d: `นิทานภาพ 2 ภาษา ไทย อังกฤษ${(K.STORIES || []).length ? ` ${K.STORIES.length} เรื่อง` : ''} มีเสียงอ่าน` },
-  { id: 'about',  short: 'ติดต่อ', name: 'ที่มา ติดต่อ',         en: 'ABOUT & CONTACT',    form: 'yuto',   d: 'ที่มาของเว็บ ช่องทางติดต่อ และแผนที่เว็บไซต์' },
+  { id: 'class',  tag: 'CLASS', short: 'ห้องเรียน', name: 'ห้องเรียน',          en: 'CLASSROOMS',         form: 'base',   d: 'เลือกชั้น ป.1 ถึง ม.3 แล้วเข้าห้องเรียนของตัวเอง' },
+  { id: 'games',  tag: 'GAMES', short: 'คลังเกม', name: 'คลังเกม',            en: 'GAME LIBRARY',       form: 'spear',  d: `เกมการเรียนรู้ ${K.GAMES.length} เกม เลือกตามชั้นและหมวดได้` },
+  { id: 'video',  tag: 'VIDEO', short: 'วิดีโอ', name: 'วิดีโอ',              en: 'VIDEO',              form: 'sword',  d: 'คลิปสอน คลิปทัวร์เว็บ และ MV ไซเบอร์ไรเดอร์เทคโน' },
+  { id: 'tools',  tag: 'TOOLS', short: 'เครื่องมือ', name: 'เครื่องมือครู',        en: 'TEACHER TOOLS',      form: 'rifle',  d: 'เครื่องมือห้องเรียน แผนการสอน คะแนน และตัวชี้วัด' },
+  { id: 'news',   tag: 'NEWS', short: 'อัปเดต', name: 'อัปเดตล่าสุด',        en: 'PATCH NOTES',        form: 'fusion', d: 'ของใหม่บนเว็บครูการ เรียงจากล่าสุด' },
+  { id: 'domain', tag: 'DOMAIN', short: 'โดเมน', name: 'โดเมน .ไทย',         en: '.TH & .ไทย',          form: 'dagger', d: 'รู้จักชื่อโดเมนของประเทศไทย .th และ .ไทย' },
+  { id: 'learn',  tag: 'LEARN', short: 'แปลงร่าง', name: 'แปลงร่างการเรียนรู้',  en: 'LEARNING TRANSFORM', form: 'omni',   d: 'คาบคอมพิวเตอร์ที่เปลี่ยนไป พร้อมหลักฐานจริง' },
+  { id: 'novel',  tag: 'MANGA', short: 'นิยาย', name: 'นิยายมังงะ',          en: 'MANGA & NOVEL',      form: 'twin',   d: 'อ่านมังงะ ฟังนิยายเสียง และดู MV ไซเบอร์ไรเดอร์เทคโน' },
+  { id: 'story',  tag: 'STORY', short: 'นิทาน', name: 'นิทานก่อนนอน',        en: 'BEDTIME STORIES',    form: 'akari',  d: `นิทานภาพ 2 ภาษา ไทย อังกฤษ${(K.STORIES || []).length ? ` ${K.STORIES.length} เรื่อง` : ''} มีเสียงอ่าน` },
+  { id: 'about',  tag: 'CONTACT', short: 'ติดต่อ', name: 'ที่มา ติดต่อ',         en: 'ABOUT & CONTACT',    form: 'yuto',   d: 'ที่มาของเว็บ ช่องทางติดต่อ และแผนที่เว็บไซต์' },
 ];
 ROOMS.forEach((r, i) => {
   const f = FORMS[r.form], pl = (K.PLATES || {})[r.id];
