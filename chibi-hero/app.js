@@ -7653,6 +7653,8 @@ const Party = (() => {
         let r = {}; try { r = await sig('partyPoll', { code: n.code, id: n.id }); } catch (e) { }
         if (r.gone) throw new Error('ไม่พบห้องนี้แล้ว หัวหน้าห้องอาจปิดห้องไป ให้สร้างห้องใหม่');
         ans = r.answer || '';
+        // คำขอเข้าห้องหายจากเซิร์ฟเวอร์ (ชนจังหวะกับเครื่องอื่น): ส่งคำขอเดิมซ้ำ ไม่ต้องให้ผู้เล่นกดใหม่
+        if (!ans && r.lost && now() - t0 > 2500) { try { await sig('partyJoin', { code: n.code, id: n.id, offer: peer.pc.localDescription.sdp }); } catch (e) { } }
       }
       stage('กำลังเชื่อมต่อกับเครื่องหัวหน้าห้อง');
       await peer.pc.setRemoteDescription({ type: 'answer', sdp: ans });
