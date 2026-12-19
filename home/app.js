@@ -167,9 +167,19 @@ function onFront(i) {
   $('.fr-t').textContent = r.name; fitTitle();
   $('.fr-d').textContent = r.d;
   setVars(r);
-  $$('#row .rc').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-current', k === i ? 'true' : 'false'); });
-  const it = $$('#row .rc')[i]; if (it && body.classList.contains('portrait')) it.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  markRow();
   $('.fr-g').classList.toggle('off', r.id !== 'class');   // แผงปุ่มชั้นเฉพาะการ์ดห้องเรียน (ผู้ใช้ 7 ธ.ค. 69) ห้องอื่นเว้นที่ไว้ ป้ายห้องไม่ยืดหด
+}
+/* การ์ดที่สว่างในเมนูลัด · จอนอน = การ์ดหน้าวงแหวน (เมนูลัดมีเฉพาะหน้าแรก) · จอตั้ง = หน้าที่เปิดอยู่ (หน้าแรก หรือห้อง)
+   เพราะจอตั้งเมนูลัดค้างอยู่ทุกหน้า (ผู้ใช้ 19 ธ.ค. 69 "ทุกหน้าแสดงการ์ดแบบคงที่ไว้เลย และให้เพิ่มการ์ดหน้าแรก ไปอีกใบ และเอาคืนร่างออกไป") */
+function markRow() {
+  const P = body.classList.contains('portrait'), cur = st.room ? roomIdx(st.room) : -1;
+  $$('#row .rc').forEach(b => {
+    const home = b.classList.contains('rc-home'), on = P ? (home ? cur < 0 : +b.dataset.i === cur) : (!home && +b.dataset.i === st.front);
+    b.classList.toggle('on', on); b.setAttribute('aria-current', on ? (P ? 'page' : 'true') : 'false');
+  });
+  const it = $('#row .rc.on'), rw = $('#row');
+  if (it && P && rw.scrollWidth > rw.clientWidth + 2) rw.scrollTo({ left: it.offsetLeft - (rw.clientWidth - it.offsetWidth) / 2, behavior: 'smooth' });   // เลื่อนในแถวเอง ไม่ให้หน้า Sites เลื่อนตาม
 }
 function setVars(r) {
   const f = FORMS[r.form], s = body.style;
@@ -219,9 +229,10 @@ const ICO = {
   chat: 'M4 4h16v12H9l-5 4z M8 9h8 M8 12h5',
   mail: 'M3 5h18v14H3z M3 6l9 7 9-7',
   heart: 'M12 20s-8-4.6-8-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.8C20 15.4 12 20 12 20z',
+  moon: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z',
 };
 const ROOM_ICO = { class: ['cap', 'book', 'pencil'], games: ['pad', 'star', 'trophy'], video: ['play', 'clap', 'cam'], tools: ['wrench', 'clip', 'timer'],
-  news: ['bell', 'mega', 'cal'], domain: ['globe', 'link', 'lock'], learn: ['chart', 'target', 'bulb'], novel: ['book', 'phones', 'chat'], about: ['chat', 'mail', 'heart'] };
+  news: ['bell', 'mega', 'cal'], domain: ['globe', 'link', 'lock'], learn: ['chart', 'target', 'bulb'], novel: ['book', 'phones', 'chat'], story: ['moon', 'book', 'star'], about: ['chat', 'mail', 'heart'] };
 const decoIcons = id => (ROOM_ICO[id] || []).map((k, i) => `<svg class="rd-ic rd-ic${i + 1}" viewBox="0 0 24 24"><path d="${ICO[k]}"/></svg>`).join('');
 /* หน้าปัดนาฬิกาครึ่งวงชิดขอบขวาของห้อง (เดิมเฟือง ผู้ใช้ 7 ธ.ค. 69 "ใส่เฟืองใหญ่ทางขวาด้วยให้เห็น 1/2" › เปลี่ยนเป็นกลไกนาฬิกา "ลองเปลี่ยนจากเฟืองเป็นกลไกของนาฬิกาแทน")
    ขอบหน้าปัด + ขีดนาที 60 + หลัก 12 + เลขโรมันตั้งตรง + ล้อนาฬิกาโผล่หลังหน้าปัด · เลื่อนลูกกลิ้ง = เข็มนาทีหมุน (--sr) เข็มชั่วโมง 1/12 ล้อหมุนสวน */
@@ -254,6 +265,7 @@ function renderRoom(id) {
   if (!ART['room-' + id]) warnMissing('room-' + id);
   if (pose) { pi.src = pose; pi.hidden = false; pi.alt = whoOf(r.form); } else pi.hidden = true;
   pi.classList.remove('in'); void pi.offsetWidth; pi.classList.add('in');
+  markRow();
   $$('.rm-tab', room).forEach(t => { const on = t.dataset.id === id; t.classList.toggle('on', on); t.setAttribute('aria-current', on ? 'page' : 'false'); });
   requestAnimationFrame(() => { fitOvf(); const t = $('.rm-tab.on', room); if (t && $('.rm-tabs', room).classList.contains('ovf')) t.scrollIntoView({ block: 'nearest', inline: 'center' }); });
   document.title = r.name + ' · KruKan TECHNO ENGINE';
@@ -299,7 +311,11 @@ function fitOvf() { placeAk(); for (const el of [$('.rm-tabs', room), $('#row')]
 function buildTabs() {
   $('.rm-tabs', room).innerHTML = ROOMS.map(r => `<button type="button" class="rm-tab" data-id="${r.id}" title="${esc(r.name)}" style="--tc:${FORMS[r.form].c1}">
     ${ART['card-' + r.id] ? `<img src="${ART['card-' + r.id]}" alt="">` : '<i></i>'}<span>${esc(r.short || r.name)}</span></button>`).join('');
-  $('#row').innerHTML = '<span class="row-k" aria-hidden="true"><small>เมนูลัด</small>เข้าห้องทันที</span>' + ROOMS.map((r, i) => `<button type="button" class="rc" data-i="${i}" title="เข้าห้อง${esc(r.name)}" style="--tc:${FORMS[r.form].c1}">
+  document.body.style.setProperty('--n', ROOMS.length + 1);   // จำนวนการ์ดเมนูลัด (หน้าแรก + ห้อง) › ขนาดการ์ดบนจอตั้ง (style.css)
+  // การ์ดหน้าแรก (ผู้ใช้ 19 ธ.ค. 69) แสดงเฉพาะจอตั้ง ที่เมนูลัดค้างอยู่ทุกหน้า · ไม่มีภาพการ์ด = ใช้ตราสัญลักษณ์
+  const homeArt = ART['card-home'] ? `<img src="${ART['card-home']}" alt="">` : ART.emblem ? `<img class="rc-em" src="${ART.emblem}" alt="">` : '<i></i>';
+  $('#row').innerHTML = '<span class="row-k" aria-hidden="true"><small>เมนูลัด</small>เข้าห้องทันที</span>'
+    + `<button type="button" class="rc rc-home" title="กลับหน้าแรก" style="--tc:${FORMS[HOME_FORM].c1}">${homeArt}<span>หน้าแรก</span><b class="rc-mk" aria-hidden="true"></b></button>` + ROOMS.map((r, i) => `<button type="button" class="rc" data-i="${i}" title="เข้าห้อง${esc(r.name)}" style="--tc:${FORMS[r.form].c1}">
     ${ART['card-' + r.id] ? `<img src="${ART['card-' + r.id]}" alt="">` : '<i></i>'}<span>${esc(r.short || r.name)}</span><b class="rc-mk" aria-hidden="true"></b></button>`).join('');
 }
 
@@ -310,9 +326,10 @@ async function openRoom(id, quick) {
   if (st.busy) return; st.busy = true; hideBubble(); featOpen(false); if (!quick) tap();
   const r = ROOMS[i];
   if (location.hash !== '#/' + id) { history.pushState({ room: id }, '', '#/' + id); st.pushed = true; }
-  if (quick) {
-    eng.setFront(i, true); eng.locked = true; showForm(r.form);
+  if (quick) {   // เข้าห้องตรง (เมนูลัด / ลิงก์ห้อง): ชัตเตอร์ปิดก่อน แล้วค่อยหมุนวง + เปลี่ยนร่างหลังชัตเตอร์ ไม่เห็นการแปลงร่าง
+    eng.locked = true;   // (ผู้ใช้ 19 ธ.ค. 69 "หน้าแรกตอนกดเปลี่ยนการ์ดไม่ต้องเปลี่ยนร่าง" "ดูเมนูอื่นๆแล้วทำให้เหมือนกัน" = เหมือนกดสลับห้องในห้อง)
     await shutClose(r, r.name);
+    eng.setFront(i, true); showForm(r.form);
   } else {
     await eng.enter(i, () => { showForm(r.form); });   // การ์ดเสียบเข็มขัด › แปลงร่าง ให้เห็นร่างใหม่ก่อนชัตเตอร์ปิด
     await wait(420);
@@ -322,7 +339,7 @@ async function openRoom(id, quick) {
   room.hidden = false; body.classList.add('in-room');
   await shutOpen();
   st.busy = false;
-  $('#back').focus({ preventScroll: true });
+  (body.classList.contains('portrait') ? $('#row .rc.on') || $('#back') : $('#back')).focus({ preventScroll: true });
 }
 async function switchRoom(id) {
   if (st.busy || st.room === id) return; st.busy = true; tap();
@@ -629,7 +646,7 @@ function bind() {
   $('#mode').onclick = () => switchMode(mode === '3d' ? 'lite' : '3d', mode === '3d' ? 'เปลี่ยนเป็นโหมดเบาแล้ว' : 'เปลี่ยนเป็นโหมด 3 มิติแล้ว').then(() => store.set('mode', mode === 'lite' ? 'lite' : ''));
   $('.rm-tabs').onclick = ev => { const t = ev.target.closest('.rm-tab'); if (t) switchRoom(t.dataset.id); };
   // เมนูลัด: กดแล้วเข้าห้องทันที (วงแหวนหมุนไปการ์ดนั้นแล้วเฮนชินเอง)
-  $('#row').onclick = ev => { const b = ev.target.closest('.rc'); if (!b || !eng) return; openRoom(ROOMS[+b.dataset.i].id); };
+  $('#row').onclick = ev => { const b = ev.target.closest('.rc'); if (!b || !eng) return; if (b.classList.contains('rc-home')) { goBack(); return; } if (!st.room && !st.busy) tap(); openRoom(ROOMS[+b.dataset.i].id, true); };   // เมนูลัด = เข้าห้องทันที ไม่มีฉากแปลงร่าง (ปุ่มเข้าห้องบนวงยังแปลงร่างเหมือนเดิม)
   bub.onclick = hideBubble;
   // เนื้อหาในห้อง
   const rb = $('.rm-body');
@@ -668,7 +685,7 @@ function bind() {
   addEventListener('pointerdown', ev => { if (body.classList.contains('feat-open') && !ev.target.closest('#feat, #featBtn')) featOpen(false); }, true);
   addEventListener('popstate', route);
   addEventListener('hashchange', route);
-  const mq = () => body.classList.toggle('portrait', innerWidth / effH() < .88);   // เกณฑ์ตรงกับ engine.js
+  const mq = () => { const p = innerWidth / effH() < .88; if (p !== body.classList.contains('portrait')) { body.classList.toggle('portrait', p); markRow(); } };   // เกณฑ์ตรงกับ engine.js
   /* พอดีส่วนที่เห็นจริง (ผู้ใช้ 8 ธ.ค. 69 iPad "มันเห็นแค่นี้แล้วเวลาเลื่อนขึ้นมันก็เด้ง"): Google Sites ตั้งความสูงกรอบฝังเท่าจอตอนแถบเครื่องมือเบราว์เซอร์หุบ
      กรอบจึงยาวเลยขอบล่างจอที่เห็น แถวเมนูล่างจมหาย และหน้านี้เลื่อนไม่ได้ (เด้งกลับ)
      › IntersectionObserver บอกได้ว่ากรอบนี้เห็นถึงตรงไหน (ใช้ได้แม้อยู่ในกรอบต่างโดเมน) ถ้าล่างจมเกิน 6px ย่อ body ให้สูงเท่าส่วนที่เห็น

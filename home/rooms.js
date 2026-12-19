@@ -1,4 +1,4 @@
-/* ห้องทั้ง 9 ของ TECHNO ENGINE: ข้อมูลฟอร์ม + ตัวสร้างเนื้อหาห้อง (ข้อมูลจริงจาก window.KK ที่ build.py ใส่ให้) */
+/* ห้องทั้ง 10 ของ TECHNO ENGINE: ข้อมูลฟอร์ม + ตัวสร้างเนื้อหาห้อง (ข้อมูลจริงจาก window.KK ที่ build.py ใส่ให้) */
 (function () {
 'use strict';
 const K = window.KK;
@@ -19,6 +19,8 @@ const FORMS = {
   dagger: { key: 'dagger', label: 'TWIN DAGGERS',           th: 'มีดคู่',              c1: '#55c4ff', c2: '#dbe9f6', c3: '#ffffff', ink: '#0b2133' },
   omni:   { key: 'omni',   label: 'OMNI ARSENAL',           th: 'ร่างออมนิ อาร์เซนอล', c1: '#ff2a3d', c2: '#221c12', c3: '#f0bd2b', ink: '#fff', ln: ['#ff2a3d', '#f0bd2b'] },
   twin:   { key: 'twin',   label: 'TWIN · SWORD × SPEAR',   th: 'ร่างทวิน ผสานดาบ–หอก', c1: '#ff7a2f', c2: '#13265e', c3: '#19dcff', ink: '#fff', ln: ['#ff7a2f', '#19dcff'], split: [['#ff7a2f', '#13265e'], ['#19dcff', '#e3a708']] },
+  // ห้องนิทาน = อาการิ (ผู้ใช้ 19 ธ.ค. 69 "นิทานไม่เอาตัวค้อนแล้ว เปลี่ยนเป็นอาการิมาแทน") แบบเดียวกับห้องติดต่อที่เป็นครูยูโตะ · สีครามคืนนอน + ทองดาว (กิ๊บดาวของอาการิ)
+  akari:  { key: 'akari',  label: 'AKARI',                  th: 'อาการิ',             c1: '#6c5cff', c2: '#161a3a', c3: '#ffd36b', ink: '#fff', ln: ['#6c5cff', '#ffd36b'], hero: 'akari-story', shout: 'มาฟังนิทานกันนะ!', who: 'อาการิ', buckle: [.55, .672] },   // buckle = กลางปกหนังสือในมืออาการิ (การ์ดบินเข้าหนังสือ)
   yuto:   { key: 'yuto',   label: 'YUTO KANZAKI',           th: 'ครูยูโตะ',            c1: '#3f74ff', c2: '#14213d', c3: '#ffffff', ink: '#fff', hero: 'yuto-teacher', shout: 'สวัสดีครับ!', who: 'ครูยูโตะ คันซากิ' },
 };
 
@@ -31,7 +33,8 @@ const ROOMS = [
   { id: 'news',   short: 'อัปเดต', name: 'อัปเดตล่าสุด',        en: 'PATCH NOTES',        form: 'fusion', d: 'ของใหม่บนเว็บครูการ เรียงจากล่าสุด' },
   { id: 'domain', short: 'โดเมน', name: 'โดเมน .ไทย',         en: '.TH & .ไทย',          form: 'dagger', d: 'รู้จักชื่อโดเมนของประเทศไทย .th และ .ไทย' },
   { id: 'learn',  short: 'แปลงร่าง', name: 'แปลงร่างการเรียนรู้',  en: 'LEARNING TRANSFORM', form: 'omni',   d: 'คาบคอมพิวเตอร์ที่เปลี่ยนไป พร้อมหลักฐานจริง' },
-  { id: 'novel',  short: 'นิยาย', name: 'นิยายมังงะ',          en: 'MANGA & NOVEL',      form: 'twin',   d: 'อ่านมังงะ ฟังนิยาย และนิทานก่อนนอน 2 ภาษา' },
+  { id: 'novel',  short: 'นิยาย', name: 'นิยายมังงะ',          en: 'MANGA & NOVEL',      form: 'twin',   d: 'อ่านมังงะ ฟังนิยายเสียง และดู MV ไซเบอร์ไรเดอร์เทคโน' },
+  { id: 'story',  short: 'นิทาน', name: 'นิทานก่อนนอน',        en: 'BEDTIME STORIES',    form: 'akari',  d: `นิทานภาพ 2 ภาษา ไทย อังกฤษ${(K.STORIES || []).length ? ` ${K.STORIES.length} เรื่อง` : ''} มีเสียงอ่าน` },
   { id: 'about',  short: 'ติดต่อ', name: 'ที่มา ติดต่อ',         en: 'ABOUT & CONTACT',    form: 'yuto',   d: 'ที่มาของเว็บ ช่องทางติดต่อ และแผนที่เว็บไซต์' },
 ];
 ROOMS.forEach((r, i) => {
@@ -123,10 +126,22 @@ function rNovel(r) {
   const it = [
     ['/Techno-Manga-Reader', 'violet', im('nov-manga'), 'READ · MANGA', 'อ่านมังงะ ไซเบอร์ไรเดอร์เทคโน', 'อ่านทีละตอน ภาพมังงะเต็มจอ', 'อ่านเลย'],
     ['https://www.youtube.com/playlist?list=PLF1d3PWLSr2k', 'red', im('nov-listen'), 'LISTEN · 24 ตอน', 'ฟังนิยายเสียง บน YouTube', 'นิยายภาค 1 อ่านให้ฟังทุกตอน', 'ฟังเลย'],
-    ['/etc/bedtime-stories', 'teal', pic(featImg('STORY')), 'STORY · ไทย EN', 'นิทานก่อนนอน 2 ภาษา', 'นิทานไทย อังกฤษ มีเสียงอ่าน', 'เปิดนิทาน'],
     ['https://youtu.be/I3ZYp_r4qE4', 'pink', pic(featImg('MV')), 'MV · FULL SONG', 'MV ไซเบอร์ไรเดอร์เทคโน', 'เพลงประจำเรื่อง เฮนชิน!', 'ดู MV'],
   ];
   return head(r, 'เรื่องราวของครูยูโตะกับไรเดอร์เทคโน') + `<div class="grid grid-pc grid-pc-2">${it.map(x => PC(...x)).join('')}</div>`;
+}
+
+/* ---------- นิทานก่อนนอน: ห้องของตัวเอง (ผู้ใช้ 19 ธ.ค. 69 "แยกนิทานก่อนนอนออกมาอีก 1 เมนู") ----------
+   การ์ดเปิดชั้นหนังสือ + เพลย์ลิสต์ YouTube แล้วชั้นปกนิทานทุกเรื่องที่ขึ้นเว็บแล้ว (K.STORIES จาก build.py stories()) · แตะปกเปิดหน้านิทานในแท็บใหม่ */
+function rStory(r) {
+  const S = K.STORIES || [], pick = id => (S.find(x => x.id === id) || S[0] || {}).img;
+  const it = [
+    ['/etc/bedtime-stories', 'red', pic(featImg('STORY') || pick('moon')), S.length ? `STORY · ${S.length} เรื่อง` : 'STORY · ไทย EN', 'เปิดชั้นหนังสือนิทาน', 'อ่านเอง หรือฟังเสียงอ่าน ไทย อังกฤษ มีคำถามท้ายเรื่อง', 'เปิดนิทาน'],
+    ['https://www.youtube.com/playlist?list=PLEjc5W7y_Oy8', 'navy', pic(pick('dragon'), 'top'), 'YOUTUBE · PLAYLIST', 'ดูนิทานเป็นคลิป', 'เพลย์ลิสต์นิทานก่อนนอน บนช่อง YouTube', 'ดูคลิป'],
+  ];
+  const shelf = S.map(x => A('/etc/bedtime-stories', 'sto', `<span class="sto-img"><img loading="lazy" src="${esc(x.img)}" alt=""></span><span class="sto-b"><b>${esc(x.th)}</b><small>${esc(x.en)}</small></span>`, ` style="--sc:${esc(x.c)}" title="${esc(x.th)}"`)).join('');
+  return head(r, 'นิทานภาพ 2 ภาษา มีเสียงอ่าน ฟังก่อนนอนได้ทุกคืน') + `<div class="grid grid-pc grid-pc-2">${it.map(x => PC(...x)).join('')}</div>` +
+    (shelf ? `<h3 class="sub">ชั้นหนังสือนิทาน <small>BOOKSHELF</small></h3><div class="grid grid-story">${shelf}</div>` : '');
 }
 
 /* ---------- เครื่องมือครู: จัดการชั้นเรียนขึ้นก่อน (ผู้ใช้ 7 ธ.ค. 69 "เมนูเครื่องมือ เอาจัดการชั้นเรียนขึ้นต้น") ---------- */
@@ -230,6 +245,6 @@ function rAbout(r) {
     </footer>`;
 }
 
-const RENDER = { class: rClass, games: rGames, video: rVideo, novel: rNovel, tools: rTools, learn: rLearn, domain: rDomain, news: rNews, about: rAbout };
+const RENDER = { class: rClass, games: rGames, video: rVideo, novel: rNovel, story: rStory, tools: rTools, learn: rLearn, domain: rDomain, news: rNews, about: rAbout };
 window.Rooms = { FORMS, ROOMS, RENDER, gameList, esc, soc };
 })();

@@ -164,6 +164,7 @@ function create(root, opts) {
 
   function setRooms(list, imgs) {
     rooms = list; n = list.length; step = 360 / n;
+    root.style.setProperty('--st', step + 'deg');   // มุมระหว่างการ์ด (9 ห้อง = 40deg, 10 ห้อง = 36deg) ใช้ใน style.css .lc/.lr-j
     if (imgs.emblem && imgs.emblem.src) root.style.setProperty('--em', `url("${imgs.emblem.src}")`);   // ตราสัญลักษณ์กลางหลังการ์ด (ชุดเดียวกับฉาก 3D)
     /* วงการ์ด = ขอบหน้าปัดเงินปืน (style.css .lite-spin::before/::after) + ขอบข้างให้ดูหนา (.lr-side) + ทับทิมฝังระหว่างการ์ดทุกใบ (.lr-j) ตามฉาก 3D */
     spin.innerHTML = '<div class="lr-side"></div>' + list.map((r, i) => `<i class="lr-j" style="--i:${i}"></i>`).join('') + list.map((r, i) => `<div class="lc" data-i="${i}" style="--i:${i};--c1:${r.c1}">

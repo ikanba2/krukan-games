@@ -494,9 +494,9 @@ a.pc:hover .pc-img img.cut { transform: scale(1.56); }
   transform: translateY(calc(var(--lr) * .028)) rotateX(90deg); background: radial-gradient(closest-side, transparent 89.6%, #20252c 89.8%, #4b535d 94%, #343a43 97.6%, #1b1f26 98.8%, transparent 99.1%); }
 /* ทับทิมฝังบนขอบเงินปืนระหว่างการ์ดทุกใบ (วงรอบเหล็กขัดเงา) */
 .lr-j { position: absolute; left: calc(var(--lr) * -.032); top: calc(var(--lr) * -.032); width: calc(var(--lr) * .064); height: calc(var(--lr) * .064); border-radius: 50%; pointer-events: none;
-  transform: rotateY(calc((var(--i) + .5) * 40deg)) translateZ(calc(var(--lr) * .945)) translateY(-1px) rotateX(90deg);
+  transform: rotateY(calc((var(--i) + .5) * var(--st, 40deg))) translateZ(calc(var(--lr) * .945)) translateY(-1px) rotateX(90deg);
   background: radial-gradient(circle at 42% 38%, #ffb3c6 0 9%, #e4325e 24%, #a3102f 48%, #eef1f5 52%, #aab3be 64%, #5d6672 70%, transparent 72%); }
-.lc { --w: var(--cw, calc(var(--sh, 80vh) * .156)); position: absolute; left: calc(var(--w) * -.5); top: calc(var(--w) * -.75); width: var(--w); height: calc(var(--w) * 1.5); transform-style: preserve-3d; transform: rotateY(calc(var(--i) * 40deg)) translateZ(var(--lr)); opacity: var(--vis, 1); transition: opacity .45s ease; }
+.lc { --w: var(--cw, calc(var(--sh, 80vh) * .156)); position: absolute; left: calc(var(--w) * -.5); top: calc(var(--w) * -.75); width: var(--w); height: calc(var(--w) * 1.5); transform-style: preserve-3d; transform: rotateY(calc(var(--i) * var(--st, 40deg))) translateZ(var(--lr)); opacity: var(--vis, 1); transition: opacity .45s ease; }
 .lc.far { pointer-events: none; }
 .lc-f, .lc-b { position: absolute; inset: 0; backface-visibility: hidden; }
 .lc-f img { width: 100%; height: 100%; object-fit: contain; filter: brightness(.82); transition: filter .3s; }
@@ -505,7 +505,7 @@ a.pc:hover .pc-img img.cut { transform: scale(1.56); }
 .lc-f.noimg { background: linear-gradient(160deg, var(--c1), #1b1f26 70%); clip-path: var(--notch); --cut: 1.2vh; }
 .lc-b { transform: rotateY(180deg); clip-path: var(--notch); --cut: calc(var(--w) * .086);   /* หลังการ์ดชุดเดียวกับฉาก 3D (10 ธ.ค. 69 เดิมแผ่นดำเปล่า): โลหะเข้มเรียบ + แสงนุ่มสีห้องหลังตรากลางการ์ด ไม่มีเส้นลาย */
   background: var(--em, none) 50% 46% / 47% auto no-repeat, radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--c1) 40%, transparent), transparent 62%), linear-gradient(180deg, #323944, #1c2028 55%, #262b33); }
-.lc.fly { transition: transform .38s cubic-bezier(.6, 0, .3, 1), opacity .38s; transform: rotateY(calc(var(--i) * 40deg)) translate3d(calc(var(--sh, 80vh) * var(--bkx, .047)), calc(var(--sh, 80vh) * var(--bky, -.017)), 10vh) scale(.2); opacity: 0; }   /* ลงตรงหัวเข็มขัด (ขวาของกลางภาพ) */
+.lc.fly { transition: transform .38s cubic-bezier(.6, 0, .3, 1), opacity .38s; transform: rotateY(calc(var(--i) * var(--st, 40deg))) translate3d(calc(var(--sh, 80vh) * var(--bkx, .047)), calc(var(--sh, 80vh) * var(--bky, -.017)), 10vh) scale(.2); opacity: 0; }   /* ลงตรงหัวเข็มขัด (ขวาของกลางภาพ) */
 .lite #gl { display: none; }
 /* เฟืองโหมดเบา = กำแพงเฟืองชุดเดียวกับฉาก 3D (กล่องอ้างอิงขนาดเดียวกับเวทีไรเดอร์ สูง h กว้าง 2h/3) */
 .lite-gears { position: absolute; left: var(--sx, 58%); bottom: var(--sb, 4vh); height: var(--sh, 80vh); aspect-ratio: 2 / 3; transform: translateX(-50%); pointer-events: none; }
@@ -859,3 +859,95 @@ body:not(.portrait) .rm-dock { margin-bottom: calc(clamp(10px, 1.8vh, 18px) + va
 .portrait #hud { top: calc(12px + var(--sa-t)); right: calc(10px + var(--sa-r)); }
 .portrait #dclock { top: calc(14px + var(--sa-t)); left: calc(16px + var(--sa-l)); right: auto; }
 .portrait .rm-pose { top: calc(10px + var(--sa-t)); right: calc(10px + var(--sa-r)); }
+
+/* ---------- จอตั้งทุกขนาด (ครู 19 ธ.ค. 69 จอคอมแนวตั้ง 1183×1730: "แถวการ์ดชิดซ้าย ขวาโล่ง ชื่อการ์ดโดนขอบล่างตัด"
+   + ผู้ใช้ 19 ธ.ค. 69 "แก้หน้าเลือกบทเรียนในแนวตั้งให้ 1 แถว แสดงสัก 3 การ์ด" "ไล่เช็คทุกหน้าเลยในแนวตั้ง จัดเลเอาท์ใหม่ให้ดูสวยงามสมดุล") ----------
+   ทุกบรรทัดขึ้นต้น .portrait จอนอนจึงเหมือนเดิม
+   1) เมนูลัดค้างทุกหน้า (ผู้ใช้ "อยากให้ทุกหน้ามีเมนูค้างไว้ ... ทุกหน้าแสดงการ์ดแบบคงที่ไว้เลย และให้เพิ่มการ์ดหน้าแรก ไปอีกใบ และเอาคืนร่างออกไป"
+      "ส่วนในมือถือก็ทำเช่นเดียวกัน แต่ปรับให้การ์ดมีขนาดเล็กลงเท่าขนาดในหน้ารองของปัจจุบัน")
+      แถวการ์ดชุดเดียวทั้งหน้าแรกและในห้อง อยู่เหนือห้อง · แถบสลับห้องเดิมของห้อง (ปุ่มคืนร่าง + การ์ดเล็ก) ซ่อน · ห้องเว้นที่ล่างเท่าความสูงแถว --rowh
+      การ์ดที่สว่าง = หน้าที่เปิดอยู่ (app.js markRow) พื้นไล่สีร่างแบบแถบสลับห้องเดิม ไม่มีเส้นขอบ
+      การ์ดใบแรก/สุดท้าย margin auto: จอกว้างพอ = แถวอยู่กลาง · ล้นจอ = auto เป็น 0 เลื่อนได้ ขอบจาง
+      มือถือ (กว้างไม่ถึง 700px) การ์ดเท่าแถบสลับห้องเดิม (กว้าง 52px ภาพ 22×33)
+      จอตั้งกว้าง: การ์ดกว้าง --rw ให้ครบทุกใบในจอ (--n = จำนวนการ์ด app.js ตั้งให้) ใหญ่สุด 84px · เว้นใต้ชื่อการ์ดเพิ่ม (แถบงาน/แถบเบราว์เซอร์มักทับขอบล่าง) */
+body:not(.portrait) .rc-home { display: none; }
+.rc-em { object-fit: contain; }
+.portrait { --rowh: calc(84px + var(--sa-b)); }
+.portrait #row { z-index: 21; align-items: flex-end; gap: 2px; padding: 16px 10px calc(8px + var(--sa-b));
+  background: linear-gradient(0deg, rgba(240, 243, 248, .98) 0, rgba(240, 243, 248, .95) 74%, rgba(240, 243, 248, 0)); }
+.portrait.in-room #row { opacity: 1; pointer-events: auto; }
+.portrait .rc-mk { display: none !important; }
+.portrait .rc { width: 52px; gap: 3px; padding: 5px 3px 6px; opacity: 1; clip-path: var(--notch); --cut: 8px; transition: background .2s, transform .2s; }
+.portrait .rc img, .portrait .rc i { width: 22px; height: 33px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .22)); }
+.portrait .rc span { font-size: 10.5px; line-height: 1.2; color: var(--text); }
+.portrait .rc.on { transform: none; background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 32%, #fff), color-mix(in srgb, var(--tc) 12%, #fff)); }
+.portrait .rc.on span { font-weight: 700; }
+@media (hover: hover) { .portrait .rc:not(.on):hover { transform: translateY(-2px); background: color-mix(in srgb, var(--tc) 12%, #fff); } }
+.portrait #row > .rc:first-of-type { margin-left: auto; }
+.portrait #row > .rc:last-of-type { margin-right: auto; }
+.portrait #front { bottom: calc(var(--rowh) + 2px); }
+.portrait .rm-dock { display: none; }
+.portrait #room { padding-bottom: calc(var(--rowh) - 12px); }
+.portrait #toast { bottom: calc(var(--rowh) + 16px); }
+@media (min-width: 700px) {
+  .portrait { --rw: clamp(56px, calc((100vw - 40px - (var(--n, 11) - 1) * 4px) / var(--n, 11)), 84px); --rb: max(14px, var(--sa-b));
+    --rowh: calc((var(--rw) - 18px) * 1.5 + 56px + var(--rb)); }
+  .portrait #row { gap: 4px; padding: 18px 16px calc(6px + var(--rb)); }
+  .portrait .rc { width: var(--rw); gap: 4px; padding: 6px 4px 7px; --cut: 10px; }
+  .portrait .rc img, .portrait .rc i { width: calc(var(--rw) - 18px); height: calc((var(--rw) - 18px) * 1.5); }
+  .portrait .rc span { font-size: 12.5px; }
+}
+/* 3) ห้องเรียน: แถวละ 3 ชั้น (ป.1–3 · ป.4–6 · ม.1–3) การ์ดตั้ง ภาพฉากเต็มใบ มอนสเตอร์ยืนล่างกลาง ชื่อชั้นบน ปุ่มเข้าห้องล่างสุด
+   จอตั้งเล็ก (มือถือ) ซ่อนคำอธิบาย เหลือชื่อชั้น + ปุ่ม */
+.portrait .grid-cls { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 1.3vw, 14px); max-width: 1100px; margin: 0 auto; }
+.portrait .grid-cls .cls { aspect-ratio: 4 / 5; min-height: 0; --cut: clamp(8px, 1.5vw, 14px); }
+.portrait .grid-cls .cls-art::after { background: linear-gradient(180deg, color-mix(in srgb, var(--b) 92%, transparent) 0, color-mix(in srgb, var(--a) 62%, transparent) 34%, transparent 60%); }
+.portrait .grid-cls .cls-mon { left: 0; right: 0; bottom: 0; width: 100%; max-width: none; height: 66%; object-position: 50% 100%; }
+.portrait .grid-cls .cls-in { width: 100%; max-width: none; padding: clamp(7px, 1.5vw, 16px); }
+.portrait .grid-cls .cls-s { font-size: clamp(22px, 5vw, 50px); }
+.portrait .grid-cls .cls-n { font-size: clamp(10px, 1.7vw, 17px); line-height: 1.25; }
+.portrait .grid-cls .cls-d { font-size: clamp(10px, 1.45vw, 14px); line-height: 1.35; }
+.portrait .grid-cls .cls-act .btn { width: 100%; min-height: clamp(26px, 3.6vw, 40px); padding: 0 6px; font-size: clamp(10.5px, 1.7vw, 15px); --cut: clamp(6px, 1vw, 9px); }
+@media (max-width: 599px) { .portrait .grid-cls .cls-d { display: none; } }
+/* 4) ห้องอื่นบนจอตั้งกว้าง (ตั้งแต่ 700px เช่นจอคอมแนวตั้ง แท็บเล็ตตั้ง) ผู้ใช้ 19 ธ.ค. 69 "ไล่เช็คทุกหน้าเลยในแนวตั้ง จัดเลเอาท์ใหม่ให้ดูสวยงามสมดุล"
+   เดิมทุกตารางเป็น 1 คอลัมน์แบบมือถือ › แผ่นยาวเต็มจอ ที่ว่างด้านล่างเยอะ · ตอนนี้: การ์ดภาพตั้งหลายคอลัมน์ (app.js balance() จัดแถวสุดท้ายให้ไม่เหลือใบเดี่ยว)
+   เครื่องมือ 3 คอลัมน์ · โดเมน ภาพใหญ่ + จุดเด่น 3 ใบ + ป้ายชื่อ 3 ช่อง · อัปเดต แผ่นวันที่ซ้ายแบบจอนอน · ที่มา ติดต่อ แผงผู้จัดทำคู่ช่องทางติดตาม เต็มความกว้าง
+   มือถือ (แคบกว่า 700px) คงแบบเดิม */
+@media (min-width: 700px) {
+  .portrait .grid-pc { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .portrait .grid-pc .pc { display: flex; }
+  .portrait .grid-pc .pc-img { aspect-ratio: 16 / 9; min-height: 0; }
+  .portrait .grid-pc .pc-img img { position: static; }
+  .portrait .grid-ct { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .portrait .grid-step { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .portrait .grid-map { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .portrait .dom-plates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .portrait .news { max-width: none; }
+  .portrait .nw { grid-template-columns: 132px 1fr; gap: 14px; }
+  .portrait .nw-d { flex-direction: column; align-items: stretch; gap: 0; }
+  .portrait .me { grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr); max-width: none; }
+  .portrait .me-card { grid-template-columns: 116px 1fr; column-gap: 14px; }
+  .portrait .me-ph { grid-row: 1 / 3; }
+  .portrait .pa { grid-column: auto; }
+  .portrait .me-in b { font-size: 20px; }
+  .portrait .cnts { max-width: none; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* นิยาย 3 การ์ด: แถวเดียว 3 ใบเหลือที่ว่างครึ่งจอ › แผ่นใหญ่เรียงลง ภาพซ้าย ข้อความขวา */
+  .portrait #room[data-room="novel"] .grid-pc { grid-template-columns: 1fr; gap: 14px; }
+  .portrait #room[data-room="novel"] .grid-pc .pc { display: grid; grid-template-columns: 56% minmax(0, 1fr); }
+  .portrait #room[data-room="novel"] .grid-pc .pc-b { justify-content: center; padding: 16px 20px; }
+  .portrait #room[data-room="novel"] .grid-pc .pc-b b { font-size: clamp(18px, 2.2vw, 26px); }
+  .portrait #room[data-room="novel"] .grid-pc .pc-b > span { font-size: clamp(13px, 1.5vw, 16px); }
+}
+
+/* ---------- ห้องนิทานก่อนนอน (ผู้ใช้ 19 ธ.ค. 69): ชั้นปกนิทาน ปก 2:3 + ชื่อไทย/อังกฤษ พื้นอ่อนสีประจำเรื่อง ---------- */
+.pc-img img.top { object-position: 50% 20%; }
+.grid-story { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; }
+.portrait .grid-story { grid-template-columns: repeat(auto-fill, minmax(clamp(104px, 15vw, 170px), 1fr)); gap: clamp(9px, 1.2vw, 14px); }
+.sto { display: flex; flex-direction: column; text-decoration: none; color: var(--text); clip-path: var(--notch); --cut: 10px; background: #fff; transition: transform .18s; }
+.sto:hover { transform: translateY(-3px); }
+.sto-img { display: block; aspect-ratio: 2 / 3; overflow: hidden; background: color-mix(in srgb, var(--sc) 25%, #fff); }
+.sto-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+.sto:hover .sto-img img { transform: scale(1.04); }
+.sto-b { display: flex; flex-direction: column; gap: 1px; padding: 7px 9px 9px; background: linear-gradient(180deg, color-mix(in srgb, var(--sc) 16%, #fff), #fff); }
+.sto-b b { font-family: var(--head); font-weight: 600; font-size: 14px; line-height: 1.25; }
+.sto-b small { font-size: 11.5px; line-height: 1.3; color: var(--mute); }
