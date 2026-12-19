@@ -864,3 +864,20 @@ html.kh-portrait .kh-fsb { display: none; }
 .ew-dots.many i { display: none; }
 .ew-dots.many em { display: inline; }
 .ew-fin { flex-wrap: wrap; justify-content: center; }
+
+/* 19 ธ.ค. 69 ป้าย "อ่านเอง" เดิมลอยทับหัวตัวหนังสือโจทย์ (สระบน วรรณยุกต์) › ย้ายมาอยู่ในแถวเดียวกับโจทย์ทางซ้าย ไม่ทับอะไร */
+.kh-stim .rdtag { position: static; translate: none; flex: none; align-self: center; top: auto; left: auto; }
+.kh-stim.rd { margin-top: 0; gap: 10px; }
+/* 19 ธ.ค. 69 เกมฟองสบู่แบบใหม่: ฟองลอยขึ้นเรื่อย ๆ ไล่แตะฟองที่ถูกให้ครบ 3 ฟอง (ตำแหน่งคุมด้วยสคริปต์) */
+.kh-bub.fly .bb { --s: clamp(112px, 29vmin, 180px); left: 0; top: 0; bottom: auto; margin: 0; animation: none; will-change: transform; touch-action: none; transition: opacity .3s, filter .2s; }
+.kh-bub.fly .bb.pop { animation: none; opacity: 0; scale: 1.55; transition: scale .38s ease-out, opacity .38s ease-out; }
+.kh-bub.fly .bb.out { opacity: 0; scale: 1.25; transition: scale .3s ease-out, opacity .3s ease-out; pointer-events: none; }
+.kh-bub.fly .bb.dead { pointer-events: none; }
+.kh-bub .bm { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); translate: -50% 0; display: flex; align-items: center; gap: 10px; padding: 6px 16px 6px 18px; border-radius: 999px; background: rgba(255, 255, 255, .94); box-shadow: 0 6px 16px rgba(31, 42, 68, .18); z-index: 2; pointer-events: none; }
+.kh-bub .bm b { font-size: 22px; font-weight: 900; color: #1a4fa8; white-space: nowrap; }
+.kh-bub .bm i { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff 0 14%, #e6eef9 40%, #cfdcee 100%); box-shadow: inset 0 0 0 2px #b9c8de; transition: scale .25s cubic-bezier(.2, 1.8, .4, 1); }
+.kh-bub .bm i.on { background: radial-gradient(circle at 32% 28%, #fff 0 14%, #7fe3a8 40%, #1fae6a 100%); box-shadow: inset 0 0 0 2px #17935a, 0 0 12px rgba(31, 174, 106, .7); scale: 1.15; }
+.kh-bub.wait .bm { opacity: .55; }
+@media (max-height: 480px) { .kh-bub .bm { padding: 4px 12px 4px 14px; gap: 8px; bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); } .kh-bub .bm b { font-size: 18px; } .kh-bub .bm i { width: 24px; height: 24px; } }
+/* 19 ธ.ค. 69 จอเตี้ย (มือถือแนวนอน) ที่มีปุ่มเต็มจอ: แผงโจทย์เดิมซ้อนใต้ปุ่มเต็มจอ › เลื่อนไปทางขวาของปุ่ม */
+@media (max-height: 480px) { .kh-hasfs .kh-stim:not(.side):not(.hear) { left: calc(var(--pad) + 118px); max-width: calc(100vw - 488px); } }
