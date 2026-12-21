@@ -969,3 +969,17 @@ body.has-fs .battle-ui .autob { top: 106px; } .battle-ui .autob[hidden] { displa
 .opts button .keyt { position: absolute; right: 8px; top: 50%; transform: translateY(-50%) skewX(-8deg); padding: 1px 9px; font-style: normal; font-size: 12.5px; font-weight: 900; color: #5a3200; background: #ffd34f; }
 .opts button.key { padding-right: 64px; }
 @media (max-width: 700px), (max-height: 520px) { .battle-ui .autob { top: 110px; padding: 3px 7px 4px; } }
+
+/* ---------- 22 ธ.ค. 69: บังคับง่ายขึ้น + ออโต้กดสกิลซ้อนได้ + ตัวนับคอมโบ ---------- */
+.joyzone { position: fixed; left: 0; bottom: 0; width: 46vw; height: 62vh; touch-action: none; }
+.joy.float { transform: none !important; bottom: auto !important; }
+.auto-tip { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 4px 16px; font-size: 13px; font-weight: 800; color: #06231d; background: linear-gradient(120deg, #7df0b4, #8fe6ff); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); opacity: 0; pointer-events: none; transition: opacity .3s; white-space: nowrap; z-index: 11; }
+.auto-tip.on { opacity: 1; }
+.q-on .auto-tip, .q-on .combo, .q-on .joyzone { visibility: hidden !important; }
+.combo { position: fixed; left: calc(24px + env(safe-area-inset-left, 0px)); top: 178px; display: grid; justify-items: center; line-height: 1; font-style: italic; color: #fff; text-shadow: 0 2px 0 #3a0b2a, 0 0 14px rgba(255, 63, 164, .85); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 10; }
+.combo.on { opacity: 1; }
+.combo b { font-size: 46px; font-weight: 900; } .combo small { font-size: 15px; font-weight: 900; letter-spacing: .14em; }
+.combo.hot { color: #ffd34f; text-shadow: 0 2px 0 #4a2a00, 0 0 18px rgba(255, 180, 40, .95); }
+.combo.pop b { animation: cmbpop .18s ease-out; }
+@keyframes cmbpop { from { transform: scale(1.6); } to { transform: scale(1); } }
+@media (max-height: 520px) { .combo { top: 146px; } .combo b { font-size: 34px; } .auto-tip { bottom: 6px; font-size: 11.5px; } }

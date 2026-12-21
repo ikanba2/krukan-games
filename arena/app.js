@@ -3606,6 +3606,55 @@ const Vfx = (() => {
     document.body.appendChild(el); setTimeout(() => el.remove(), 1450);
   };
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+  /* เอฟเฟกต์ตอนโดน แยกตามสายอาวุธ (22 ธ.ค. 69 ผู้ใช้สั่ง "effect หลากหลายขึ้น"): ดาบโล่ = รอยฟันเฉียง · ดาบคู่ = รอยกรีดไขว้ ·
+     อาวุธหนัก = คลื่นกระแทก + สะเก็ดพุ่งขึ้น · ธนู = เส้นแสงทะลุเป้า · เวท = สุ่ม 3 แบบ (เสาแสง วงเวท ประกายดูดเข้า) · คริติคอล = แฉกดาว
+     o: {style, color, dir (ทิศจากคนตีไปเป้า), crit, heavy} */
+  V.hitFx = function (at, o) {
+    o = o || {};
+    const c = o.color || '#38e8ff', st = o.style || 'blade', big = !!(o.crit || o.heavy);
+    const dir = (o.dir ? o.dir.clone() : new THREE.Vector3(0, 0, 1)).setY(0); if (dir.lengthSq() < 1e-4) dir.set(0, 0, 1); dir.normalize();
+    const side = new THREE.Vector3(-dir.z, 0, dir.x);
+    const P = (a, b, u) => new THREE.Vector3(at.x + side.x * a + dir.x * (u || 0), at.y + b, at.z + side.z * a + dir.z * (u || 0));
+    const pick = (Math.random() * 3) | 0;
+    if (st === 'dual') {
+      const n = big ? 3 : 2;
+      for (let i = 0; i < n; i++) { const a = (Math.random() - 0.5) * 0.5, L = 0.5 + Math.random() * 0.3, s = i % 2 ? 1 : -1; V.streak(P(-L * s, L * (0.6 + a)), P(L * s, -L * (0.6 - a)), { color: i === 1 ? '#ffffff' : c, width: 0.12, dur: 0.16 }); }
+      V.burst(at, { n: 8, color: c, color2: '#ffffff', speed: 7, size: 0.16, life: 0.3 });
+    } else if (st === 'great') {
+      V.ring(at, { color: c, radius: big ? 2.2 : 1.5, dur: 0.32, k: 2.2 });
+      V.streak(P(0, 0.9), P(0, -0.7), { color: '#ffffff', width: 0.26, dur: 0.18 });
+      V.burst(at, { n: big ? 22 : 12, color: c, color2: '#ffe9b0', speed: 6, up: 3, size: 0.3 });
+    } else if (st === 'ranged') {
+      V.streak(P(0, 0, -0.9), P(0, 0, 1.3), { color: c, width: 0.1, dur: 0.2 });
+      V.burst(at, { n: 9, color: c, color2: '#ffffff', speed: 4, flat: true, grav: 0, size: 0.18, life: 0.35 });
+    } else if (st === 'magic') {
+      if (pick === 0) V.pillar(at, { color: c, h: big ? 3.4 : 2.4, r: 0.3, dur: 0.32 });
+      else if (pick === 1) { V.ring(at, { color: c, radius: 1.3, dur: 0.3, k: 2 }); V.burst(at, { n: 10, color: c, color2: '#ffffff', speed: 3, up: 3.5, grav: -2, size: 0.22, life: 0.6 }); }
+      else for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + Math.random() * 0.4, r = 1.3; const p = new THREE.Vector3(at.x + Math.cos(a) * r, at.y + (Math.random() - 0.5) * 1.2, at.z + Math.sin(a) * r); V.spark(p, { x: (at.x - p.x) * 5, y: (at.y - p.y) * 5, z: (at.z - p.z) * 5 }, i % 2 ? c : '#ffffff', 0.24, 0.26, 0, 0); }
+      V.burst(at, { n: 8, color: c, color2: '#ffffff', speed: 5, size: 0.2 });
+    } else {
+      const s = Math.random() < 0.5 ? 1 : -1, L = big ? 0.95 : 0.7;
+      V.streak(P(-L * s, L * 0.7), P(L * s, -L * 0.7), { color: c, width: big ? 0.2 : 0.14, dur: 0.18 });
+      V.burst(at, { n: big ? 18 : 10, color: c, color2: '#ffffff', speed: 5, size: 0.24 });
+    }
+    if (o.crit) {
+      [[1, 0], [0, 1], [0.7, 0.7], [-0.7, 0.7]].forEach(([a, b]) => V.streak(P(-a * 0.9, -b * 0.9), P(a * 0.9, b * 0.9), { color: '#fff6c0', width: 0.08, dur: 0.22 }));
+      V.burst(at, { n: 14, color: '#ffd34f', color2: '#ffffff', speed: 8, size: 0.22 });
+    }
+  };
+  /* ล้มคู่ต่อสู้: เสาแสงสีของคนล้ม + วงคลื่นสองชั้น */
+  V.koFx = function (pos, color) {
+    V.pillar(pos, { color: color, h: 5, r: 0.55, dur: 0.55 });
+    V.ring(pos, { color: color, radius: 3, dur: 0.5, k: 2.4 }); V.ring(pos, { color: '#ffffff', radius: 1.8, dur: 0.35, k: 2 });
+  };
+  /* ตัวนับคอมโบของผู้เล่น (ตีโดนต่อเนื่อง) โผล่กลางขวาจอ ครบ 10 20 30 มีป้ายชม */
+  V.combo = function (n) {
+    let el = document.getElementById('combo');
+    if (!(n >= 3)) { if (el) el.classList.remove('on'); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'combo'; el.className = 'combo'; el.innerHTML = '<b></b><small>HIT</small>'; (document.getElementById('ui') || document.body).appendChild(el); }
+    el.querySelector('b').textContent = n; el.classList.toggle('hot', n >= 10); el.classList.add('on'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  };
   V.esc = esc;
 
   V.add = (o) => live.push(o);
@@ -4579,7 +4628,11 @@ const Battle = (() => {
     const cls = crit ? 'crit' : (dst.isPlayer ? 'me' : '');
     Vfx.num(at, (blocked ? '🛡 ' : '') + dmg, cls);
     if (auto && (dst.isPlayer || src.isPlayer)) { Vfx.num(chest(dst).add(UP), 'BLOCK', 'blk'); if (dst.state === 'idle' || dst.state === 'move') { dst.hero.upper('Idle_Shield_Loop', { loop: true, speed: 1.4, fade: 0.05 }); later(0.38, () => { if (dst.alive && dst.state !== 'block') dst.hero.upperOff(0.15); }); } }
-    Vfx.burst(at, { n: crit ? 30 : 16, color: blocked ? '#ffd34f' : src.color, color2: '#ffffff', speed: crit ? 7 : 5, size: 0.24 });
+    /* เอฟเฟกต์ตอนโดนแยกตามสายอาวุธ (เฉพาะจังหวะที่ผู้เล่นเกี่ยวข้อง นอกนั้นใช้ประกายแบบเบา) + ตัวนับคอมโบของผู้เล่น */
+    if (blocked || o.dot || !(src.isPlayer || dst.isPlayer)) Vfx.burst(at, { n: crit ? 30 : 16, color: blocked ? '#ffd34f' : src.color, color2: '#ffffff', speed: crit ? 7 : 5, size: 0.24 });
+    else Vfx.hitFx(at, { style: src.style, color: src.color, dir: tmp.subVectors(dst.pos, src.pos), crit, heavy: o.heavy });
+    if (src.isPlayer && !o.dot) { S.cmbN = (S.cmbT > 0 ? S.cmbN || 0 : 0) + 1; S.cmbT = 2.4; Vfx.combo(S.cmbN); if (S.cmbN % 10 === 0) Vfx.num(chest(src).add(UP), S.cmbN >= 30 ? 'สุดยอด!' : S.cmbN >= 20 ? 'เยี่ยมมาก!' : 'เก่งมาก!', 'info'); }
+    else if (dst.isPlayer && !blocked && !o.dot && S.cmbN) { S.cmbN = 0; S.cmbT = 0; Vfx.combo(0); }
     if (src.isPlayer || dst.isPlayer) { Sfx.play(blocked ? 'block' : 'hit', { at, crit, heavy: o.heavy, style: src.style, proj: o.proj, big: !!dst.boss, shield: dst.shield }); Engine.hitstop(crit || o.heavy ? 0.09 : 0.045); S.shake = Math.max(S.shake, crit || o.heavy ? 0.22 : 0.1); if (crit) Engine.kick(0.012); }
     if (dst.isPlayer && dmg > dst.maxHp * 0.06) Engine.flash('#ff2e63', 0.18);
     tmp.subVectors(dst.pos, src.pos).setY(0); if (tmp.lengthSq() < 1e-4) tmp.set(0, 0, 1); tmp.normalize();
@@ -4613,6 +4666,7 @@ const Battle = (() => {
     f.alive = false; f.state = 'dead'; f.st = 0; f.trail && f.trail.set(0); f.bubble.set(0);
     f.hero.play('Death01', { speed: 1, restart: true, fade: 0.08 }); if (!f.boss) Sfx.play('ko', { at: f.pos }); f.hero.setExpr('Sorrow', 0.9);
     Vfx.burst(chest(f), { n: 26, color: f.spec.glitch ? '#ff2e63' : by.color, color2: '#ffffff', speed: 7 });
+    if (by && (by.isPlayer || f.isPlayer || f.boss)) Vfx.koFx(f.pos.clone(), f.spec.glitch ? '#ff2e63' : (by.color || '#ffd34f'));
     later(0.55, () => { if (S) Phys.dust(f.pos, { n: 6, size: 0.8, out: 1.6, spread: 0.6 }); });
     if (by && by.isPlayer) { Engine.slowmo(0.25); setTimeout(() => S && !S.over && Engine.slowmo(1), 450); }
     S.mode.onDeath && S.mode.onDeath(f, by);
@@ -5722,7 +5776,7 @@ const Battle = (() => {
     if (f.flash > 0) { f.flash = Math.max(0, f.flash - dt * 8); h.setHit(f.flash * 0.32); }
     if (f.exprT > 0) { f.exprT -= dt; if (f.exprT <= 0) h.setExpr(null); }
     f.lagHp += (f.hp - f.lagHp) * Math.min(1, dt * 2.5);
-    if (f.alive && f.ai && !S.frozen) aiTick(f, dt);
+    if (f.alive && f.ai && !S.frozen) { aiTick(f, dt); if (f === S.player && S.input.manOn) f.intent.copy(S.input.man); } // ออโต้: ลากจอยเมื่อไรเดินตามจอย
     const moveSpd = (f.cls.move || 4.4) * (f.scale > 1.5 ? 0.6 : 1) * (f.buffs.slow > 0 ? 0.72 : 1);
     switch (f.state) {
       case 'idle': case 'move': {
@@ -5892,6 +5946,7 @@ const Battle = (() => {
       <button class="autob" hidden><b>ออโต้</b><span>ปิด</span></button>
       <div class="goal"></div>
       <div class="crys-hint">💎 คริสตัลคำถามโผล่แล้ว เดินไปแตะเพื่อตอบ</div>
+      <div class="joyzone"></div><div class="auto-tip">ออโต้เปิดอยู่ · กดสกิลและลากจอยเองได้</div>
       <div class="joy"><i></i></div>
       <div class="ctl">
         <button class="atk" data-ic="attack" title="โจมตี"><span class="lb">โจมตี</span>${kb('J')}</button><button class="dg" data-ic="dodge" title="หลบ"><span class="lb">หลบ</span>${kb('K')}</button><button class="bl" data-ic="block" title="ป้องกัน"><span class="lb">ป้องกัน</span>${kb('L')}</button>
@@ -5909,7 +5964,8 @@ const Battle = (() => {
     const T = $('.timer'), BF = $('.bf');
     const sBtns = [$('.s1'), $('.s2'), $('.s3')], ulB = $('.ul');
     const tap = (btn, fn) => btn.addEventListener('pointerdown', (e) => { e.preventDefault(); fn(); });
-    tap($('.atk'), () => S.input.press.atk = 1);
+    $('.atk').addEventListener('pointerdown', (e) => { e.preventDefault(); S.input.press.atk = 1; S.input.atkTouch = true; });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('.atk').addEventListener(ev, () => S.input.atkTouch = false));
     tap($('.dg'), () => S.input.press.dodge = 1);
     $('.bl').addEventListener('pointerdown', (e) => { e.preventDefault(); S.input.blockTouch = true; });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('.bl').addEventListener(ev, () => S.input.blockTouch = false));
@@ -5917,10 +5973,13 @@ const Battle = (() => {
     const csB = $('.cs'); tap(csB, () => S.input.press.cls = 1);
     tap(ulB, () => S.input.press.ult = 1);
     $('.quit').onclick = () => o.onQuit && o.onQuit();
-    if (typeof App !== 'undefined' && App.me && App.me.teacherPlay && S.mode.id !== 'raid') { // สู้ออโต้ของครู: ให้สมองบอทคุมฮีโร่แทน ครูจะได้พูดอธิบายหน้าห้องไปด้วย กดอีกครั้งกลับมาคุมเอง
-      const b = $('.autob'); b.hidden = false;
-      const set = (on) => { S.auto = on; S.player.ai = on ? { skill: 0.7 } : null; if (!on) { S.player.intent.set(0, 0, 0); clearInput(); } b.classList.toggle('on', on); b.querySelector('span').textContent = on ? 'เปิด' : 'ปิด'; try { localStorage.setItem('arena_auto', on ? '1' : ''); } catch (e) { } };
+    /* ออโต้ (เดิมมีเฉพาะครู · 22 ธ.ค. 69 เปิดให้ทุกคน): สมองบอทคุมฮีโร่ ผู้เล่นกดสกิลและลากจอยแทรกได้ กดปุ่มหรือปุ่ม T อีกครั้งกลับมาคุมเอง
+       ไม่มีในบอสห้องเรียนและ PvP กับเพื่อน (ต้องสู้ด้วยฝีมือตัวเอง) · คำถามยังต้องตอบเองเสมอ */
+    if (S.mode.id !== 'raid' && S.mode.id !== 'pvp' && !S.mode.noAuto && !S.player.spec.ai) {
+      const b = $('.autob'), tip = $('.auto-tip'), teacher = typeof App !== 'undefined' && App.me && App.me.teacherPlay; b.hidden = false; b.title = 'ให้ฮีโร่สู้เอง กดสกิลแทรกได้ กดอีกครั้งเพื่อบังคับเอง (ปุ่ม T)';
+      const set = (on) => { S.auto = on; S.player.ai = on ? { skill: teacher ? 0.7 : 0.55, auto: true } : null; S.player.intent.set(0, 0, 0); setBlock(S.player, false); if (!on) clearInput(); b.classList.toggle('on', on); b.querySelector('span').textContent = on ? 'เปิด' : 'ปิด'; tip.classList.toggle('on', on); if (on) setTimeout(() => tip.classList.remove('on'), 6000); try { localStorage.setItem('arena_auto', on ? '1' : ''); } catch (e) { } };
       b.onclick = () => { set(!S.auto); b.blur(); };
+      S.toggleAuto = () => set(!S.auto);
       let on0 = false; try { on0 = !!localStorage.getItem('arena_auto'); } catch (e) { }
       set(on0);
     }
@@ -5937,11 +5996,20 @@ const Battle = (() => {
     joy.addEventListener('pointermove', jm);
     const jend = (e) => { if (e.pointerId !== jid) return; jid = null; knob.style.transform = ''; S.input.joy = { x: 0, y: 0 }; };
     joy.addEventListener('pointerup', jend); joy.addEventListener('pointercancel', jend); joy.addEventListener('lostpointercapture', jend);
-    const joyReset = () => { jid = null; knob.style.transform = ''; if (S) S.input.joy = { x: 0, y: 0 }; };
+    /* จอยลอย: แตะตรงไหนก็ได้ในครึ่งซ้ายล่างของจอ จอยย้ายมาอยู่ใต้นิ้วทันที ไม่ต้องเล็งวงจอย ยกนิ้วแล้วกลับที่เดิม */
+    const zone = $('.joyzone'), unfloat = () => { joy.classList.remove('float'); joy.style.left = joy.style.top = ''; };
+    zone.addEventListener('pointerdown', (e) => {
+      if (jid != null) return; e.preventDefault(); jid = e.pointerId; try { zone.setPointerCapture(jid); } catch (er) { }
+      const x = Math.max(80, Math.min(innerWidth * 0.5, e.clientX)), y = Math.max(80, Math.min(innerHeight - 80, e.clientY));
+      joy.classList.add('float'); joy.style.left = (x - 75) + 'px'; joy.style.top = (y - 75) + 'px'; jc = { x, y }; jm(e);
+    });
+    zone.addEventListener('pointermove', jm);
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => zone.addEventListener(ev, (e) => { if (e.pointerId !== jid) return; jend(e); unfloat(); }));
+    const joyReset = () => { jid = null; knob.style.transform = ''; unfloat(); if (S) S.input.joy = { x: 0, y: 0 }; };
     // กันจอยค้าง: ไม่มีนิ้วเหลือบนจอแล้ว = ปล่อยจอยและปุ่มป้องกันแน่นอน (บางจังหวะ เช่น หลุดเต็มจอ เบราว์เซอร์ไม่ส่ง pointerup มาที่จอย)
-    const allUp = (e) => { if (!e.touches || !e.touches.length) { joyReset(); if (S) S.input.blockTouch = false; } };
+    const allUp = (e) => { if (!e.touches || !e.touches.length) { joyReset(); if (S) { S.input.blockTouch = false; S.input.atkTouch = false; } } };
     addEventListener('touchend', allUp, { passive: true }); addEventListener('touchcancel', allUp, { passive: true });
-    if (!matchMedia('(hover: none)').matches && !('ontouchstart' in window)) joy.style.display = 'none';
+    if (!matchMedia('(hover: none)').matches && !('ontouchstart' in window)) { joy.style.display = 'none'; zone.style.display = 'none'; }
     return {
       el, joyReset,
       dispose() { removeEventListener('touchend', allUp); removeEventListener('touchcancel', allUp); },
@@ -5975,6 +6043,7 @@ const Battle = (() => {
        (เดิมข้ามทั้งกดและปล่อย ปุ่มเดินที่กดค้างตอนเดินชนคริสตัลจึงค้างอยู่ ตอบเสร็จตัวละครวิ่งเอง · แก้ 8 ธ.ค. 69) */
     if (S.quizOpen) { if (!down) keys[e.code] = false; return; }
     keys[e.code] = down;
+    if (down && !e.repeat && e.code === 'KeyT' && S.toggleAuto) { S.toggleAuto(); return; }
     if (down && !e.repeat && KEYMAP[e.code]) { S.input.press[KEYMAP[e.code]] = 1; e.preventDefault(); }
     if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
   }
@@ -5984,7 +6053,7 @@ const Battle = (() => {
   function clearInput() {
     Object.keys(keys).forEach(k => keys[k] = false);
     if (!S) return;
-    S.input.press = {}; S.input.blockTouch = false; S.input.joy = { x: 0, y: 0 };
+    S.input.press = {}; S.input.blockTouch = false; S.input.atkTouch = false; S.input.holdT = 0; S.input.manOn = false; S.input.joy = { x: 0, y: 0 };
     S.hud && S.hud.joyReset && S.hud.joyReset();
     if (S.player) S.player.intent.set(0, 0, 0);
   }
@@ -5993,18 +6062,32 @@ const Battle = (() => {
 
   function playerInput(dt) {
     const f = S.player, I = S.input;
-    if (f.ai) { I.press = {}; return; } // ผู้เล่นที่มีสมองบอท (ใช้ทดสอบสมดุลอัตโนมัติ) ไม่รับปุ่ม
+    /* ออโต้ (22 ธ.ค. 69 ผู้ใช้สั่ง "โหมดออโต้ทำให้ผู้ใช้สามารถกดสกิลเองซ้อนไปได้ด้วย"): สมองบอทเดินและตีให้
+       แต่ผู้เล่นกดสกิล หลบ ป้องกัน ตี และลากจอยแทรกได้ทุกเมื่อ · บอททดสอบสมดุล (spec.ai) ไม่รับปุ่มเหมือนเดิม */
+    if (f.ai && f.spec.ai) { I.press = {}; return; }
+    const auto = !!f.ai, mi = auto ? (I.man || (I.man = f.intent.clone())) : f.intent;
     let x = I.joy.x, y = I.joy.y;
     if (keys.KeyW || keys.ArrowUp) y += 1; if (keys.KeyS || keys.ArrowDown) y -= 1;
     if (keys.KeyA || keys.ArrowLeft) x -= 1; if (keys.KeyD || keys.ArrowRight) x += 1;
     const m = Math.min(1, Math.hypot(x, y));
     const a = S.camYaw; const fx = -Math.sin(a), fz = -Math.cos(a), rx = Math.cos(a), rz = -Math.sin(a);
-    f.intent.set(fx * y + rx * x, 0, fz * y + rz * x); if (f.intent.lengthSq() > 1) f.intent.normalize();
-    if (m < 0.12) f.intent.set(0, 0, 0);
-    if (S.frozen) { f.intent.set(0, 0, 0); I.press = {}; I.buf = {}; return; }
+    mi.set(fx * y + rx * x, 0, fz * y + rz * x); if (mi.lengthSq() > 1) mi.normalize();
+    if (m < 0.12) mi.set(0, 0, 0);
+    I.manOn = auto && m >= 0.12;
+    if (S.frozen) { mi.set(0, 0, 0); I.manOn = false; I.press = {}; I.buf = {}; return; }
     const blk = keys.KeyL || I.blockTouch;
-    setBlock(f, !!blk && f.state !== 'atk');
-    if (I.press.atk) startAttack(f);
+    if (!auto) setBlock(f, !!blk && f.state !== 'atk');
+    else if (blk) { I.manBlk = true; f.ai.blockT = 0.3; setBlock(f, f.state !== 'atk'); }
+    else if (I.manBlk) { I.manBlk = false; setBlock(f, false); }
+    /* กดปุ่มโจมตีค้าง = ตีต่อเนื่องเอง ไม่ต้องรัวนิ้ว · สายประชิดกดค้างตอนอยู่ไกล ฮีโร่วิ่งเข้าหาเป้าให้เองแล้วตีเมื่อถึงระยะ
+       (22 ธ.ค. 69 ผู้ใช้สั่ง "บังคับง่ายขึ้น") ลากจอยเมื่อไรกลับมาคุมทางเดินเองทันที */
+    const hold = !!(keys.KeyJ || I.atkTouch); I.holdT = hold ? (I.holdT || 0) + dt : 0;
+    let swing = !!I.press.atk || I.holdT > 0.22;
+    if (!auto && hold && m < 0.12 && f.style !== 'ranged' && f.style !== 'magic') {
+      const tg = target(f);
+      if (tg) { tmp.subVectors(tg.pos, f.pos).setY(0); const d = tmp.length(); if (d > f.range * 0.9 + tg.radius && d < 16) { swing = false; if (f.state === 'idle' || f.state === 'move') f.intent.copy(tmp.normalize()); } }
+    }
+    if (swing) startAttack(f);
     /* จำปุ่มสกิลไว้ 0.7 วินาที (8 ธ.ค. 69 ผู้ใช้แจ้งว่ากดสกิลไม่ค่อยติด): กดตอนกำลังฟัน กลิ้ง หรือสะดุ้งอยู่ ปุ่มไม่หาย
        พอขยับได้สกิลออกทันที · สกิลตัดท่าตีธรรมดาได้เลย ไม่ต้องรอท่าจบ */
     const buf = I.buf || (I.buf = {});
@@ -6051,6 +6134,7 @@ const Battle = (() => {
       S.nextCrystal -= dt; if (S.mode.crystals !== false && S.nextCrystal <= 0 && !S.crystal) spawnCrystal();
     }
     playerInput(dt);
+    if (S.cmbT > 0) { S.cmbT -= dt; if (S.cmbT <= 0) { S.cmbN = 0; Vfx.combo(0); } }
     for (let i = S.timers.length - 1; i >= 0; i--) { const tm = S.timers[i]; tm.t -= dt; if (tm.t <= 0) { S.timers.splice(i, 1); try { tm.fn(); } catch (e) { console.error(e); } } }
     S.fighters.slice().forEach(f => updFighter(f, dt));
     separate();
@@ -9633,6 +9717,7 @@ const UI = (() => {
   U.tutor = function () {
     const S0 = Battle.state(); if (!S0) return;
     const p = S0.player, touch = matchMedia('(pointer: coarse)').matches;
+    { const ab = document.querySelector('.battle-ui .autob'); if (ab) { if (S0.auto) ab.click(); ab.hidden = true; S0.toggleAuto = null; } } // ด่านสอนเล่นต้องบังคับเอง
     const key = (k, t) => touch ? t : 'กด ' + k;
     const STEPS = [
       { t: 'เดินไปรอบสนาม', h: touch ? 'ลากจอยด้านซ้ายของจอ' : 'กด W A S D', ok: (c) => c.dist > 5 },
