@@ -233,6 +233,16 @@ function rAbout(r) {
       </div>
       <div class="me-soc"><small>FOLLOW</small><b>ติดตามครูการ</b>${soc()}</div>
     </div>
+    <div class="aw">
+      <a class="aw-im" href="assets/cert/award-thnic-2569.webp" target="_blank" rel="noopener" title="เปิดเกียรติบัตรขนาดเต็ม"><img src="assets/cert/award-thnic-2569-s.webp" alt="เกียรติบัตรรางวัลชนะเลิศ การประกวดเว็บครูต้นแบบยอดเยี่ยม ระดับประเทศ ประจำปี พ.ศ. 2569" loading="lazy"></a>
+      <div class="aw-in">
+        <small>NATIONAL AWARD · 19 ธันวาคม 2569</small>
+        <b>รางวัลชนะเลิศ</b>
+        <span>การประกวดเว็บครูต้นแบบยอดเยี่ยม ระดับประเทศ ประจำปี พ.ศ. 2569</span>
+        <p>โครงการอบรมเชิงปฏิบัติการ การสร้างเว็บไซต์ด้วยชื่อโดเมน .th และ .ไทย โดยมูลนิธิศูนย์สารสนเทศเครือข่ายไทย</p>
+        <div class="aw-bt"><a href="assets/cert/award-thnic-2569.webp" target="_blank" rel="noopener">ดูเกียรติบัตร ›</a><a class="aw-2" href="https://cert.academy.thnic.or.th/s/nx6BH" target="_blank" rel="noopener noreferrer">ตรวจสอบเกียรติบัตร ›</a></div>
+      </div>
+    </div>
     <div class="cnts">${cnt.map(([n, t, p]) => `<div class="cnt" style="${pv(p)}"><b>${n}</b><span>${esc(t)}</span></div>`).join('')}</div>
     <div class="grid grid-pc">${top.map(x => PC(...x)).join('')}</div>
     <h3 class="sub">แผนที่เว็บไซต์ <small>SITE MAP</small></h3>

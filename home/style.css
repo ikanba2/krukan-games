@@ -976,3 +976,17 @@ body:not(.portrait) #room::after { content: ""; position: fixed; z-index: 2; lef
 .rc-en text { font-family: var(--head); font-weight: 800; text-anchor: middle; fill: #fff; }
 /* จอเตี้ย: ป้ายไทยใต้การ์ดถูกซ่อน › ขยายภาพการ์ดให้คำอังกฤษบนการ์ดอ่านออก */
 @media (max-height: 559px) { body:not(.portrait) .rc img, body:not(.portrait) .rc i { width: 42px; height: 63px; } }
+
+/* เกียรติบัตรรางวัลชนะเลิศ ห้องที่มา ติดต่อ (21 ธ.ค. 69) */
+.aw { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 14px; align-items: center; max-width: 900px; margin-bottom: 10px; padding: 11px 14px 11px 11px; clip-path: var(--notch); --cut: 14px; background: linear-gradient(135deg, #2a1c00, #8a5a00 55%, #ffc21a); color: #fff; }
+.aw-im { display: block; background: #fff; line-height: 0; }
+.aw-im img { width: 100%; height: auto; display: block; }
+.aw-in { display: flex; flex-direction: column; min-width: 0; }
+.aw-in small { font-family: var(--head); font-weight: 600; font-size: 10.5px; letter-spacing: .14em; color: #ffe28a; }
+.aw-in b { font-family: var(--head); font-weight: 700; font-size: 26px; line-height: 1.15; margin: 2px 0 3px; }
+.aw-in > span { font-family: var(--head); font-weight: 600; font-size: 15px; line-height: 1.4; }
+.aw-in p { margin: 5px 0 9px; font-size: 13px; line-height: 1.5; opacity: .92; }
+.aw-bt { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.aw-bt a { padding: 6px 16px; clip-path: var(--slant); --cut: 7px; background: #fff; color: #2a1c00; font-family: var(--head); font-weight: 700; font-size: 13.5px; text-decoration: none; }
+.aw-bt a.aw-2 { background: #14213d; color: #fff; }
+@media (max-width: 640px) { .aw { grid-template-columns: 1fr; } .aw-in b { font-size: 22px; } }
