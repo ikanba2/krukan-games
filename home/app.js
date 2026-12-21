@@ -772,14 +772,3 @@ function bind() {
   if (mode === '3d') eng.measureFps(fps => { console.info('[home-3d] fps', fps.toFixed(1)); if (fps < 45) eng.capFps(30); if (fps < 28) store.set('aa', '0'); else if (fps >= 50) store.set('aa', '1'); if (fps < 24 && !st.room) switchMode('lite', 'เครื่องนี้ภาพกระตุก จึงสลับเป็นโหมดเบาให้อัตโนมัติ'); });
 })();
 })();
-
-/* ---------- ป้ายรางวัลชนะเลิศ + กล่องเกียรติบัตรเต็มจอ (21 ธ.ค. 69) ---------- */
-(() => {
-  const aw = document.getElementById('award'), box = document.getElementById('awbox'); if (!aw || !box) return;
-  const put = () => { const c = document.getElementById('dclock'); if (c) document.documentElement.style.setProperty('--awt', Math.round(c.getBoundingClientRect().bottom + 10) + 'px'); };
-  put(); addEventListener('resize', put); setTimeout(put, 1500); setTimeout(put, 5000);
-  const open = on => { if (on) { const im = box.querySelector('img'); if (!im.src) im.src = 'assets/cert/award-thnic-2569.webp'; } box.hidden = !on; if (on) box.querySelector('.awb-x').focus(); else aw.focus(); };
-  aw.addEventListener('click', () => open(true));
-  box.addEventListener('click', ev => { if (ev.target === box || ev.target.closest('.awb-x')) open(false); });
-  addEventListener('keydown', ev => { if (ev.key === 'Escape' && !box.hidden) { ev.stopPropagation(); open(false); } }, true);
-})();
