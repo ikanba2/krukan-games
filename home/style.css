@@ -990,3 +990,34 @@ body:not(.portrait) #room::after { content: ""; position: fixed; z-index: 2; lef
 .aw-bt a { padding: 6px 16px; clip-path: var(--slant); --cut: 7px; background: #fff; color: #2a1c00; font-family: var(--head); font-weight: 700; font-size: 13.5px; text-decoration: none; }
 .aw-bt a.aw-2 { background: #14213d; color: #fff; }
 @media (max-width: 640px) { .aw { grid-template-columns: 1fr; } .aw-in b { font-size: 22px; } }
+
+/* ป้ายรางวัลชนะเลิศบนหน้าแรก + กล่องเกียรติบัตร (21 ธ.ค. 69) พื้นทองไล่สี แสงวิ่ง ไม่ใช้เส้นขอบหนา */
+#award { position: fixed; z-index: 12; top: calc(clamp(10px, 2.4vh, 22px) + var(--sa-t, 0px)); left: 65%; transform: translateX(-50%); display: flex; align-items: center; gap: 11px; padding: 7px 26px 7px 9px; border: 0; cursor: pointer; text-align: left;
+  clip-path: var(--slant); --cut: 14px; background: linear-gradient(115deg, #7a4a00, #e0a012 38%, #ffe07a 52%, #e0a012 66%, #7a4a00); background-size: 220% 100%; color: #241500; font-family: var(--head);
+  filter: drop-shadow(0 4px 12px rgba(120, 70, 0, .45)); animation: awsh 4.5s linear infinite; transition: opacity .4s, transform .2s; }
+#award img { width: 74px; height: auto; display: block; background: #fff; box-shadow: 0 1px 5px rgba(0, 0, 0, .35); transform: rotate(-3deg); }
+#award span { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+#award small { font-weight: 700; font-size: 10px; letter-spacing: .16em; opacity: .85; }
+#award b { font-weight: 800; font-size: 20px; white-space: nowrap; }
+#award i { font-style: normal; font-weight: 600; font-size: 12px; white-space: nowrap; }
+#award:hover, #award:focus-visible { transform: translateX(-50%) scale(1.05); outline: none; }
+@keyframes awsh { from { background-position: 110% 0; } to { background-position: -110% 0; } }
+@media (prefers-reduced-motion: reduce) { #award { animation: none; background-position: 50% 0; } }
+.in-room #award, .op-on #award, .boot #award, .feat-open.portrait #award { opacity: 0; pointer-events: none; }
+@media (max-height: 559px) { body:not(.portrait) #award { padding: 5px 22px 5px 7px; } body:not(.portrait) #award img { width: 52px; } body:not(.portrait) #award b { font-size: 16px; } body:not(.portrait) #award i { font-size: 11px; } }
+.portrait #award { top: var(--awt, 150px); left: calc(12px + var(--sa-l, 0px)); transform: none; padding: 6px 20px 6px 7px; gap: 8px; --cut: 11px; }
+.portrait #award:hover, .portrait #award:focus-visible { transform: scale(1.04); }
+.portrait #award img { width: 54px; }
+.portrait #award b { font-size: 15px; }
+.portrait #award i { font-size: 10.5px; }
+.portrait #award small { font-size: 8.5px; }
+#awbox { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 14px; background: rgba(12, 8, 0, .82); }
+#awbox[hidden] { display: none; }
+.awb-in { display: flex; flex-direction: column; gap: 9px; width: min(100%, 980px, calc((100vh - 150px) * 1.414)); padding: 12px; clip-path: var(--notch); --cut: 16px; background: linear-gradient(135deg, #2a1c00, #8a5a00 60%, #e0a012); }
+.awb-h { display: flex; flex-direction: column; color: #fff; font-family: var(--head); line-height: 1.25; }
+.awb-h small { font-weight: 700; font-size: 10.5px; letter-spacing: .16em; color: #ffe28a; }
+.awb-h b { font-weight: 800; font-size: clamp(16px, 2.4vw, 24px); }
+.awb-in img { width: 100%; height: auto; aspect-ratio: 2400 / 1697; display: block; background: #fff; }
+.awb-bt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.awb-bt a, .awb-bt button { padding: 7px 18px; border: 0; cursor: pointer; clip-path: var(--slant); --cut: 7px; font-family: var(--head); font-weight: 700; font-size: 14px; text-decoration: none; background: #fff; color: #2a1c00; }
+.awb-bt button { background: #14213d; color: #fff; }

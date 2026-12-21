@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><!--kk-ios--><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="KruKan"><link rel="apple-touch-icon" href="icon-180.png"><script src="../ios-home.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="h3d-build" content="9a704c89bf">
+<meta name="h3d-build" content="f1a476536d">
 <meta name="theme-color" content="#e9eef5">
 <title>KruKan · TECHNO ENGINE</title>
 <link rel="preload" href="assets/fonts/Kanit-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=9a704c89bf">
+<link rel="stylesheet" href="style.css?v=f1a476536d">
 <!-- ตัวบอกความคืบหน้าตอนโหลด (8 ธ.ค. 69 เว็บจริงโหลดราว 10 วิ เดิมเห็นแต่จอว่าง) ตัวเลขตามไฟล์ที่โหลดเสร็จจริง · กันค้าง: 25 วิแล้วยังไม่เสร็จให้ปิดเอง -->
 <script>window.__ld=function(p){var b=document.querySelector('#ld i'),t=document.querySelector('#ld .ld-p');if(!b)return;p=Math.max(+(b.dataset.p||0),Math.min(100,Math.round(p)));b.dataset.p=p;b.style.width=p+'%';t.textContent=p+'%';};setTimeout(function(){document.body&&document.body.classList.remove('boot');},25000);</script>
 </head>
@@ -65,6 +65,16 @@
 <!-- นาฬิกาดิจิทัล (เวลาเครื่อง ตรงกับเข็มหน้าปัด) -->
 <div id="dclock" role="timer" aria-live="off" aria-label="เวลาตอนนี้"><b class="dc-t"><span class="dc-h">00</span><i>:</i><span class="dc-m">00</span><small class="dc-s">00</small></b><span class="dc-d"></span><div class="dc-cls" aria-label="คาบเรียนตามตารางสอน"><p class="dc-now"><i>ตอนนี้</i><span class="cp"><span class="cp-t"><b class="cp-h"></b><small class="cp-l"></small></span><span class="cp-w"></span></span></p><p class="dc-nx"><i>ต่อไป</i><span class="cp"><span class="cp-t"><b class="cp-h"></b><small class="cp-l"></small></span><span class="cp-w"></span></span></p></div></div>
 
+<!-- ป้ายรางวัลชนะเลิศ เห็นตลอดบนหน้าแรก แตะแล้วเปิดเกียรติบัตรเต็มจอ (ผู้ใช้ 21 ธ.ค. 69 "เกียรติบัตรยังดูไม่ค่อยโดดเด่น") -->
+<button id="award" type="button" aria-haspopup="dialog" aria-controls="awbox"><img src="assets/cert/award-thnic-2569-s.webp" alt=""><span><small>NATIONAL AWARD 2026</small><b>รางวัลชนะเลิศ ระดับประเทศ</b><i>เว็บครูต้นแบบยอดเยี่ยม พ.ศ. 2569 · แตะดูเกียรติบัตร ›</i></span></button>
+<div id="awbox" role="dialog" aria-modal="true" aria-label="เกียรติบัตรรางวัลชนะเลิศ การประกวดเว็บครูต้นแบบยอดเยี่ยม ระดับประเทศ ประจำปี พ.ศ. 2569" hidden>
+  <div class="awb-in">
+    <div class="awb-h"><small>NATIONAL AWARD 2026</small><b>รางวัลชนะเลิศ เว็บครูต้นแบบยอดเยี่ยม ระดับประเทศ</b></div>
+    <img alt="เกียรติบัตรรางวัลชนะเลิศ การประกวดเว็บครูต้นแบบยอดเยี่ยม ระดับประเทศ ประจำปี พ.ศ. 2569">
+    <div class="awb-bt"><a href="https://cert.academy.thnic.or.th/s/nx6BH" target="_blank" rel="noopener noreferrer">ตรวจสอบเกียรติบัตร ›</a><button class="awb-x" type="button">ปิด</button></div>
+  </div>
+</div>
+
 <nav id="hud" aria-label="ช่องทางติดตามครูการ และการตั้งค่า">
   <i class="hud-sep" aria-hidden="true"></i>
   <button id="mute" class="hb" type="button" aria-label="ปิดเสียง"><svg viewBox="0 0 24 24"><path class="sp" d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg><span>เปิด/ปิดเสียง</span></button>
@@ -119,12 +129,12 @@
 
 <script src="assets/lib/three.min.js"></script>
 <script>__ld(30)</script>
-<script src="data.js?v=9a704c89bf"></script>
+<script src="data.js?v=f1a476536d"></script>
 <script>__ld(36)</script>
-<script src="rooms.js?v=9a704c89bf"></script>
-<script src="clock.js?v=9a704c89bf"></script>
-<script src="engine.js?v=9a704c89bf"></script>
-<script src="lite.js?v=9a704c89bf"></script>
-<script src="app.js?v=9a704c89bf"></script>
+<script src="rooms.js?v=f1a476536d"></script>
+<script src="clock.js?v=f1a476536d"></script>
+<script src="engine.js?v=f1a476536d"></script>
+<script src="lite.js?v=f1a476536d"></script>
+<script src="app.js?v=f1a476536d"></script>
 </body>
 </html>
