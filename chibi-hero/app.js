@@ -11580,28 +11580,28 @@ const UI = (() => {
       const box = $('.tb-mb');
       if (!Api.online()) { box.innerHTML = '<p class="h-sub">ระบบสมาชิกต้องใช้เซิร์ฟเวอร์ของเกม ตอนนี้ยังไม่เปิด เล่นแบบทดลองได้เลย</p>'; return; }
       const g = Api.guestData();
-      box.innerHTML = `<div class="seg"><button data-m="in" class="${mbMode === 'in' ? 'on' : ''}">เข้าสู่ระบบสมาชิก</button><button data-m="reg" class="${mbMode === 'reg' ? 'on' : ''}">สมัครสมาชิก</button></div>` + (mbMode === 'in' ? `
+      box.innerHTML = `<div class="seg"><button data-m="in" class="${mbMode === 'in' ? 'on' : ''}">เข้าสู่ระบบสมาชิก</button><button data-m="reg" class="${mbMode === 'reg' ? 'on' : ''}">สมัครสมาชิก</button></div>` + (mbMode === 'in' ? `<div class="tb-in">
         <p class="h-sub">สำหรับผู้เล่นนอกโรงเรียน ฮีโร่และคะแนนเก็บไว้บนเซิร์ฟเวอร์ เข้าเล่นต่อได้ทุกเครื่อง</p>
-        <div class="lbl">ชื่อผู้ใช้</div><input class="inp tx m-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" value="${esc(lastMember)}">
-        <div class="lbl">รหัสผ่าน</div><input class="inp tx m-pw" type="password" autocomplete="current-password" maxlength="40">
-        <label class="chk"><input type="checkbox" class="m-rem"><span>จำฉันไว้ในเครื่องนี้ 30 วัน (ไม่ควรเลือกถ้าใช้เครื่องร่วมกับคนอื่น)</span></label>
+        <div class="f2s"><div><div class="lbl">ชื่อผู้ใช้</div><input class="inp tx m-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" value="${esc(lastMember)}">
+        </div><div><div class="lbl">รหัสผ่าน</div><input class="inp tx m-pw" type="password" autocomplete="current-password" maxlength="40"></div></div>
         <div class="lbl">ชั้นของคำถามในเกม</div>${gradeSeg('mb-gr')}
-        <button class="btn pk m-go" style="width:100%;margin-top:10px">เข้าสู่ระบบ ›</button>
-        <p class="h-sub mb-note">ลืมรหัสผ่าน: แจ้งชื่อผู้ใช้กับครูผู้ดูแลเกมทาง<a href="https://www.krukan.in.th/contact" target="_blank" rel="noopener">หน้าติดต่อเรา</a> ครูจะตั้งรหัสชั่วคราวให้ แล้วเธอตั้งรหัสใหม่เองหลังเข้าสู่ระบบ</p>` : `
+        <div class="fgo"><label class="chk"><input type="checkbox" class="m-rem"><span>จำฉันไว้ในเครื่องนี้ 30 วัน (ไม่ควรเลือกถ้าใช้เครื่องร่วมกับคนอื่น)</span></label>
+        <button class="btn pk m-go" style="width:100%;margin-top:10px">เข้าสู่ระบบ ›</button></div>
+        <p class="h-sub mb-note">ลืมรหัสผ่าน: แจ้งชื่อผู้ใช้กับครูผู้ดูแลเกมทาง<a href="https://www.krukan.in.th/contact" target="_blank" rel="noopener">หน้าติดต่อเรา</a> ครูจะตั้งรหัสชั่วคราวให้ แล้วเธอตั้งรหัสใหม่เองหลังเข้าสู่ระบบ</p></div>` : `<div class="tb-reg">
         <p class="h-sub">สมัครฟรี สำหรับผู้เล่นนอกโรงเรียน กรอก 6 ช่อง อีเมลไม่บังคับ</p>
-        <div class="lbl">ชื่อผู้ใช้ <small>a-z ตัวเลข _ . ยาว 4 ถึง 20 ตัว ขึ้นต้นด้วยตัวอักษร</small></div><input class="inp tx r-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20">
-        <div class="f2"><div><div class="lbl">รหัสผ่าน <small>6 ตัวขึ้นไป</small></div><input class="inp tx r-pw" type="password" autocomplete="new-password" maxlength="40"></div>
+        <div class="rg-f"><div><div class="lbl">ชื่อผู้ใช้ <small>a-z ตัวเลข _ . ยาว 4 ถึง 20 ตัว ขึ้นต้นด้วยตัวอักษร</small></div><input class="inp tx r-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" placeholder="a-z 0-9 ยาว 4-20 ตัว"></div>
+        <div class="f2"><div><div class="lbl">รหัสผ่าน <small>6 ตัวขึ้นไป</small></div><input class="inp tx r-pw" placeholder="6 ตัวขึ้นไป" type="password" autocomplete="new-password" maxlength="40"></div>
           <div><div class="lbl">ยืนยันรหัสผ่าน</div><input class="inp tx r-pw2" type="password" autocomplete="new-password" maxlength="40"></div></div>
         <div class="f2"><div><div class="lbl">ชื่อ</div><input class="inp tx r-first" autocomplete="given-name" maxlength="40"></div>
           <div><div class="lbl">นามสกุล</div><input class="inp tx r-last" autocomplete="family-name" maxlength="40"></div></div>
-        <div class="lbl">โรงเรียน</div><input class="inp tx r-school" autocomplete="organization" maxlength="80">
-        <div class="lbl">อีเมล (ไม่บังคับ)</div><input class="inp tx r-email" type="email" autocomplete="email" maxlength="80">
+        <div><div class="lbl">โรงเรียน</div><input class="inp tx r-school" autocomplete="organization" maxlength="80"></div>
+        <div><div class="lbl">อีเมล (ไม่บังคับ)</div><input class="inp tx r-email" type="email" autocomplete="email" maxlength="80"></div></div>
         <div class="pdpa"><b>ข้อมูลที่เก็บและเหตุผล</b> เก็บเฉพาะ 6 ช่องนี้กับข้อมูลการเล่นในเกม เพื่อให้เธอเข้าสู่ระบบ บันทึกฮีโร่และคะแนน และให้ครูผู้ดูแลเกมช่วยตั้งรหัสใหม่เมื่อลืม ผู้เล่นคนอื่นเห็นแค่ชื่อฮีโร่ ไม่เห็นชื่อจริง โรงเรียน หรืออีเมล รหัสผ่านเก็บแบบแฮชที่ถอดกลับไม่ได้ ลบบัญชีและข้อมูลทั้งหมดได้เองทุกเมื่อที่หน้าบัญชีของฉัน ถ้าอายุต่ำกว่า 10 ปี ให้ผู้ปกครองอ่านและกดยินยอม</div>
-        <label class="chk"><input type="checkbox" class="r-ok"><span>อ่านแล้ว และยินยอมให้เก็บข้อมูลตามข้างบน</span></label>
-        ${g ? `<label class="chk"><input type="checkbox" class="r-imp" checked><span>ย้ายฮีโร่ "${esc(g.heroName)}" จากโหมดทดลองเล่นในเครื่องนี้เข้าบัญชีใหม่ (ชุด อาวุธ และแต้มที่หาได้ เรตติ้งเริ่มใหม่)</span></label>` : ''}
-        <label class="chk"><input type="checkbox" class="r-rem"><span>จำฉันไว้ในเครื่องนี้ 30 วัน</span></label>
         <div class="lbl">ชั้นของคำถามในเกม</div>${gradeSeg('mb-gr')}
-        <button class="btn pk r-go" style="width:100%;margin-top:10px">สมัครสมาชิกและเข้าเล่น ›</button>`);
+        <div class="rg-go"><div class="cks"><label class="chk"><input type="checkbox" class="r-ok"><span>อ่านแล้ว และยินยอมให้เก็บข้อมูลตามข้างบน</span></label>
+        ${g ? `<label class="chk"><input type="checkbox" class="r-imp" checked><span>ย้ายฮีโร่ "${esc(g.heroName)}" จากโหมดทดลองเล่นในเครื่องนี้เข้าบัญชีใหม่ (ชุด อาวุธ และแต้มที่หาได้ เรตติ้งเริ่มใหม่)</span></label>` : ''}
+        <label class="chk"><input type="checkbox" class="r-rem"><span>จำฉันไว้ในเครื่องนี้ 30 วัน</span></label></div>
+        <button class="btn pk r-go" style="width:100%;margin-top:10px">สมัครสมาชิกและเข้าเล่น ›</button></div></div>`);
       box.querySelectorAll('.seg:not(.mb-gr) button').forEach(b => b.onclick = () => { err.textContent = ''; drawMb(b.dataset.m); });
       box.querySelectorAll('.mb-gr button').forEach(b => b.onclick = () => { Api.grade(b.dataset.g); box.querySelectorAll('.mb-gr button').forEach(x => x.classList.toggle('on', x === b)); });
       const v = (c) => { const x = box.querySelector(c); return x ? x.value.trim() : ''; }, ck = (c) => { const x = box.querySelector(c); return !!(x && x.checked); };
@@ -11655,10 +11655,13 @@ const UI = (() => {
     function drawSt() {
       const lv = cfg.levels.find(l => l.level === st.level);
       const rooms = lv ? lv.rooms : [], nums = lv && st.room ? (lv.numbers[st.room] || []) : [];
-      $('.tb-st').innerHTML = `<div class="lbl">ระดับชั้น</div><div class="pick-row lv">${cfg.levels.map(l => `<button data-v="${esc(l.level)}" class="${l.level === st.level ? 'on' : ''}">${esc(l.level)}</button>`).join('')}</div>
-        ${lv ? `<div class="lbl">ห้อง</div><div class="pick-row rm">${rooms.map(r => `<button data-v="${esc(r)}" class="${r === st.room ? 'on' : ''}">${esc(r)}</button>`).join('')}</div>` : ''}
-        ${st.room ? `<div class="lbl">เลขที่</div><div class="num-grid">${nums.map(n => `<button data-v="${n}" class="${n === st.number ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
-        ${st.number ? `<div class="lbl">รหัสผ่านของนักเรียน (รหัสเดียวกับที่ใช้เข้าบทเรียน)</div><input class="inp pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"><button class="btn pk go" style="width:100%;margin-top:12px">เข้าเกม ›</button>` : ''}`;
+      const step = !lv ? 'lv' : !st.room ? 'rm' : !st.number ? 'no' : 'pin'; $('.tb-st').dataset.step = step; // จอเตี้ยแสดงทีละขั้น (ดูท้ายไฟล์ CSS)
+      const cr = [lv ? `<button data-c="lv">${esc(st.level)}</button>` : '', lv && st.room ? `<button data-c="rm">ห้อง ${esc(st.room)}</button>` : '', step === 'pin' ? `<button data-c="no">เลขที่ ${st.number}<small>แตะเพื่อเปลี่ยน</small></button>` : ''].join('');
+      $('.tb-st').innerHTML = `${cr ? `<div class="st-cr">${cr}</div>` : ''}<div class="f-lv"><div class="lbl">ระดับชั้น</div><div class="pick-row lv">${cfg.levels.map(l => `<button data-v="${esc(l.level)}" class="${l.level === st.level ? 'on' : ''}">${esc(l.level)}</button>`).join('')}</div></div>
+        ${lv ? `<div class="f-rm"><div class="lbl">ห้อง</div><div class="pick-row rm">${rooms.map(r => `<button data-v="${esc(r)}" class="${r === st.room ? 'on' : ''}">${esc(r)}</button>`).join('')}</div></div>` : ''}
+        ${st.room ? `<div class="f-no"><div class="lbl">เลขที่</div><div class="num-grid">${nums.map(n => `<button data-v="${n}" class="${n === st.number ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : ''}
+        ${st.number ? `<div class="lbl">รหัสผ่านของนักเรียน (รหัสเดียวกับที่ใช้เข้าบทเรียน)</div><div class="fgo"><input class="inp pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"><button class="btn pk go" style="width:100%;margin-top:12px">เข้าเกม ›</button></div>` : ''}`;
+      $('.tb-st').querySelectorAll('.st-cr button').forEach(b => b.onclick = () => { const c = b.dataset.c; st.number = null; if (c !== 'no') st.room = null; if (c === 'lv') st.level = null; err.textContent = ''; drawSt(); });
       $('.tb-st').querySelectorAll('.lv button').forEach(b => b.onclick = () => { st.level = b.dataset.v; st.room = null; st.number = null; drawSt(); });
       $('.tb-st').querySelectorAll('.rm button').forEach(b => b.onclick = () => { st.room = b.dataset.v; st.number = null; drawSt(); });
       $('.tb-st').querySelectorAll('.num-grid button').forEach(b => b.onclick = () => { st.number = +b.dataset.v; drawSt(); setTimeout(() => { const p = $('.pin'); p && p.focus(); }, 30); });
@@ -11679,7 +11682,7 @@ const UI = (() => {
     const TL = cfg.tLevels && cfg.tLevels.length ? cfg.levels.filter(l => cfg.tLevels.includes(l.level)) : cfg.levels; let tl = TL[0].level; // ชั้นที่ครูเข้าได้ (ป.1 ถึง ม.3)
     function drawTc() {
       $('.tb-tc').innerHTML = `<div class="lbl">ชั้นที่สอน</div><div class="pick-row">${cfg.levels.map(l => `<button data-v="${esc(l.level)}" class="${l.level === tl ? 'on' : ''}">${esc(l.level)}</button>`).join('')}</div>
-        ${cfg.teacherPlayOnly ? '<p class="h-sub">ครูเข้าเล่นกับนักเรียนได้ทุกโหมด แต้ม TP ไม่จำกัด ปลดล็อกชุดและสกิลครบ ฮีโร่ของครูเก็บในเครื่องนี้และไม่ขึ้นอันดับนักเรียน</p>' : ''}<div class="lbl">PIN ครู (PIN เดียวกับหน้าครูของบทเรียนชั้นนั้น)</div><input class="inp tpw" type="password" autocomplete="current-password" maxlength="30"><button class="btn yl tgo" style="width:100%;margin-top:12px">${cfg.teacherPlayOnly ? 'เข้าเล่นแบบครู ›' : 'เข้าหน้าครู ›'}</button>`;
+        ${cfg.teacherPlayOnly ? '<p class="h-sub">ครูเข้าเล่นกับนักเรียนได้ทุกโหมด แต้ม TP ไม่จำกัด ปลดล็อกชุดและสกิลครบ ฮีโร่ของครูเก็บในเครื่องนี้และไม่ขึ้นอันดับนักเรียน</p>' : ''}<div class="lbl">PIN ครู (PIN เดียวกับหน้าครูของบทเรียนชั้นนั้น)</div><div class="fgo"><input class="inp tpw" type="password" autocomplete="current-password" maxlength="30"><button class="btn yl tgo" style="width:100%;margin-top:12px">${cfg.teacherPlayOnly ? 'เข้าเล่นแบบครู ›' : 'เข้าหน้าครู ›'}</button></div>`;
       $('.tb-tc').querySelectorAll('.pick-row button').forEach(b => b.onclick = () => { tl = b.dataset.v; drawTc(); });
       const go = $('.tgo'), pw = $('.tpw');
       const submit = async () => { err.textContent = ''; go.disabled = true; try { await onTeacher({ level: tl, password: pw.value }); } catch (e) { err.textContent = e.message; go.disabled = false; } };

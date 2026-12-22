@@ -577,7 +577,7 @@ const FS = (() => {
   function inBattle() { try { const s = typeof Battle !== 'undefined' && Battle.state(); return !!(s && !s.over); } catch (e) { return false; } }
   function reenter() { if (F.want && !F.on() && !ios && !KK.needGuide && backN < 6 && matchMedia('(pointer: coarse)').matches && inBattle()) { backN++; F.toggle(true); } }
   /* ป้ายใหญ่เฉพาะหน้าเข้าเกมและหน้าหลัก ในสนามและหน้าต่างอื่นใช้ขนาดเล็ก ไม่ทับของอื่น */
-  function size() { d.body.classList.toggle('fs-wide', !!d.querySelector('.lg-logo') || !!d.querySelector('.hud-top') && !d.querySelector('#ui .scr.dim, .battle-ui')); }
+  function size() { d.body.classList.toggle('in-battle', !!d.querySelector('.battle-ui')); d.body.classList.toggle('map-on', !!d.querySelector('.fhud')); d.body.classList.toggle('fs-wide', !!d.querySelector('.lg-logo') || !!d.querySelector('.hud-top') && !d.querySelector('#ui .scr.dim, .battle-ui')); }
   function paint() {
     if (F.on()) F.want = true;
     if (!btn) return;
@@ -605,6 +605,8 @@ const FS = (() => {
     if (!gateBound) {
       gateBound = true; addEventListener('resize', checkGate); addEventListener('orientationchange', () => setTimeout(checkGate, 120));
       addEventListener('click', firstTap, true);
+      /* คลาส in-battle / map-on ใช้จัดผังจอสู้ ต้องทำงานแม้เปิดจากไอคอน (ไม่มีปุ่มเต็มจอ) */
+      const ui = d.getElementById('ui'); if (ui && window.MutationObserver) new MutationObserver(size).observe(ui, { childList: true }); size();
       addEventListener('kkfull', () => { if (DESK) de.classList.remove('kk-standalone'); if (F.standalone) { if (btn) { btn.remove(); btn = null; d.body.classList.remove('has-fs'); } } else F.init(); });
     }
     if (F.standalone || btn) return;
@@ -620,7 +622,7 @@ const FS = (() => {
     addEventListener('keydown', (e) => { if (e.code !== 'KeyP' || e.repeat || e.ctrlKey || e.altKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) return; press(); });
     d.addEventListener('fullscreenchange', paint); d.addEventListener('webkitfullscreenchange', paint);
     addEventListener('pointerup', reenter, true);
-    const ui = d.getElementById('ui'); if (ui && window.MutationObserver) new MutationObserver(size).observe(ui, { childList: true }); size();
+    size();
     paint(); call(9000); tapToFull();
   };
   return F;
@@ -8271,12 +8273,11 @@ const Battle = (() => {
     el.innerHTML = `<div class="bhud">
         <div class="uf me"><div class="uf-p c-${me.style}"><i style="background-image:url(assets/busts/${me.look.base}.webp)"></i></div><b class="uf-lv lv">Lv.${me.lvl}</b>
           <div class="hpbox"><div class="nm"><span>${Vfx.esc(me.name)}</span></div><div class="hp"><i class="lag"></i><i class="cur"></i><em class="hn"></em></div>${me.mp != null ? '<div class="mp"><i></i><em class="mn"></em></div>' : ''}<div class="ult"><i></i></div></div><div class="bf"></div></div>
-        <div class="timer">--</div>
-        <div class="uf foe"><div class="hpbox r"><div class="nm"><span class="rn"></span></div><div class="hp"><i class="lag"></i><i class="cur"></i><em class="fn"></em></div><div class="ult"><i></i></div><div class="rsub"></div></div><div class="uf-p"><i class="fp"></i></div></div>
+        <div class="bmid"><div class="timer">--</div><div class="rsub"></div><div class="goal"></div></div>
       </div>
       <button class="icon-btn quit" title="ออก">✕</button>
       <button class="autob" hidden><b>ออโต้</b><span>ปิด</span></button>
-      <div class="goal"></div>
+      <div class="etags"></div>
       <div class="crys-hint"><img src="assets/ui/upgrade.webp" alt="">คริสตัลคำถามโผล่แล้ว เดินไปแตะเพื่อตอบ</div>
       <div class="joyzone"></div><div class="auto-tip">ออโต้เปิดอยู่ · กดสกิลและลากจอยเองได้</div>
       <div class="joy"><i></i></div>
@@ -8293,8 +8294,29 @@ const Battle = (() => {
     el.querySelectorAll('.ctl [data-ic]').forEach(b => { if (!SKILL_ICONS.has(b.dataset.ic)) return; const src = 'assets/skill-icons/' + b.dataset.ic + '.webp', im = new Image(); im.onload = () => { b.style.setProperty('--ic', 'url(' + src + ')'); b.classList.add('has-ic'); }; im.src = src; });
     const $ = (s) => el.querySelector(s);
     const L = $('.hpbox .hp .lag'), C = $('.hpbox .hp .cur'), U = $('.hpbox .ult i'), UB = $('.hpbox .ult');
-    const RL = $('.hpbox.r .hp .lag'), RC = $('.hpbox.r .hp .cur'), RU = $('.hpbox.r .ult i'), RN = $('.hpbox.r .rn'), RS = $('.hpbox.r .rsub');
-    const T = $('.timer'), BF = $('.bf'), FN = $('.fn'), FP = $('.fp'), FU = $('.uf.foe'); let fpKey = null, bfKey = '';
+    const RS = $('.rsub'), ET = $('.etags');
+    const T = $('.timer'), BF = $('.bf'); let bfKey = '';
+    /* เลือดศัตรูอยู่ที่ตัวศัตรูเท่านั้น ไม่มีกรอบมุมขวาบน (ผู้ใช้สั่ง 22 ธ.ค. 69) · โลกกว้างและดวลกับเพื่อนมีป้ายเหนือหัวของโหมดเองอยู่แล้ว
+       ตัวหลัก (บอส/คู่ดวล) แถบใหญ่มีเปอร์เซ็นต์ และอยู่ในจอเสมอแม้ตัวสูงเลยขอบ */
+    const eMap = new Map(), ev = new THREE.Vector3(), OWN = S.mode.id === 'farm' || S.mode.id === 'pvp', GROUP = S.mode.id === 'team3' || S.mode.id === 'swarm';
+    let topY = 118, topT = 0; // แถบบอสอยู่ใต้กล่องเวลา/สถานะ/เป้าหมายเสมอ (วัดใหม่ทุก 0.4 วินาที)
+    const setT = (n, t) => { if (n.textContent !== t) n.textContent = t; };
+    function enemyTags(foe) {
+      const rect = Engine.rect(), main = GROUP ? null : (S.mode.camTarget && S.mode.camTarget()) || S.mode.boss || S.foe, aim = S.player.alive ? target(S.player) : null, w = rect.width, h = rect.height;
+      const list = S.fighters.filter(f => f.team === 1 && f.alive && f.hero); if (main && main.alive && main.hero && !list.includes(main)) list.push(main);
+      eMap.forEach((t, f) => { if (!list.includes(f)) { t.el.remove(); eMap.delete(f); } });
+      if (main && performance.now() - topT > 400) { topT = performance.now(); const gl = $('.goal'), last = gl && !gl.classList.contains('min') && gl.textContent ? gl : RS.textContent ? RS : T; topY = last.getBoundingClientRect().bottom - rect.top + (h < 560 ? 34 : 40); }
+      list.forEach(f => {
+        const big = f === main; let t = eMap.get(f);
+        if (!t) { const d = document.createElement('div'); d.className = 'etag'; d.innerHTML = '<span></span><i><s></s><u></u><em></em></i>'; ET.appendChild(d); t = { el: d, n: d.querySelector('span'), s: d.querySelector('s'), u: d.querySelector('u'), e: d.querySelector('em') }; eMap.set(f, t); }
+        const q = big && foe && foe.maxHp > 1 ? foe : f, k = Math.max(0, Math.min(1, q.hp / (q.maxHp || 1))), g = Math.max(0, Math.min(1, (q.lagHp != null ? q.lagHp : q.hp) / (q.maxHp || 1)));
+        t.el.classList.toggle('main', big); t.el.classList.toggle('tg', !big && f === aim); setT(t.n, big && foe ? foe.name : f.name); t.u.style.width = (k * 100).toFixed(1) + '%'; t.s.style.width = (g * 100).toFixed(1) + '%'; setT(t.e, big ? Math.ceil(k * 100) + '%' : '');
+        ev.copy(f.pos); ev.y += Math.max((f.hero.height || 1.55) + 0.35, 2.0 * (f.scale || 1)); ev.project(S.cam);
+        let x = (ev.x + 1) / 2 * w, y = (1 - ev.y) / 2 * h, vis = ev.z < 1 && Math.abs(ev.x) < 1.1 && Math.abs(ev.y) < 1.1;
+        if (big) { const m = h < 560 ? 84 : 118; if (ev.z >= 1) { x = ev.x > 0 ? 0 : w; y = h * 0.4; } vis = true; x = Math.max(m, Math.min(w - m, x)); y = Math.max(topY, Math.min(h * 0.62, y)); }
+        t.el.style.display = vis ? '' : 'none'; if (vis) t.el.style.transform = `translate(${(rect.left + x).toFixed(1)}px,${(rect.top + y).toFixed(1)}px) translate(-50%,-100%)`;
+      });
+    }
     const sBtns = [$('.s1'), $('.s2'), $('.s3')], ulB = $('.ul');
     const tap = (btn, fn) => btn.addEventListener('pointerdown', (e) => { e.preventDefault(); fn(); });
     $('.atk').addEventListener('pointerdown', (e) => { e.preventDefault(); S.input.press.atk = 1; S.input.atkTouch = true; });
@@ -8340,7 +8362,7 @@ const Battle = (() => {
     // จอยสติ๊ก
     const joy = $('.joy'), knob = joy.querySelector('i'); let jid = null, jc = { x: 0, y: 0 };
     joy.addEventListener('pointerdown', (e) => { jid = e.pointerId; joy.setPointerCapture(jid); const r = joy.getBoundingClientRect(); jc = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; jm(e); });
-    const jm = (e) => { if (e.pointerId !== jid) return; let dx = e.clientX - jc.x, dy = e.clientY - jc.y; const m = Math.hypot(dx, dy), R = 56; if (m > R) { dx *= R / m; dy *= R / m; } knob.style.transform = `translate(${dx}px, ${dy}px)`; S.input.joy = { x: dx / R, y: -dy / R }; };
+    const jm = (e) => { if (e.pointerId !== jid) return; let dx = e.clientX - jc.x, dy = e.clientY - jc.y; const m = Math.hypot(dx, dy), R = Math.max(40, joy.offsetWidth * 0.38); if (m > R) { dx *= R / m; dy *= R / m; } knob.style.transform = `translate(${dx}px, ${dy}px)`; S.input.joy = { x: dx / R, y: -dy / R }; };
     joy.addEventListener('pointermove', jm);
     const jend = (e) => { if (e.pointerId !== jid) return; jid = null; knob.style.transform = ''; S.input.joy = { x: 0, y: 0 }; };
     joy.addEventListener('pointerup', jend); joy.addEventListener('pointercancel', jend); joy.addEventListener('lostpointercapture', jend);
@@ -8349,7 +8371,7 @@ const Battle = (() => {
     zone.addEventListener('pointerdown', (e) => {
       if (jid != null) return; e.preventDefault(); jid = e.pointerId; try { zone.setPointerCapture(jid); } catch (er) { }
       const x = Math.max(80, Math.min(innerWidth * 0.5, e.clientX)), y = Math.max(80, Math.min(innerHeight - 80, e.clientY));
-      joy.classList.add('float'); joy.style.left = (x - 75) + 'px'; joy.style.top = (y - 75) + 'px'; jc = { x, y }; jm(e);
+      joy.classList.add('float'); joy.style.left = (x - joy.offsetWidth / 2) + 'px'; joy.style.top = (y - joy.offsetHeight / 2) + 'px'; jc = { x, y }; jm(e);
     });
     zone.addEventListener('pointermove', jm);
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => zone.addEventListener(ev, (e) => { if (e.pointerId !== jid) return; jend(e); unfloat(); }));
@@ -8377,17 +8399,8 @@ const Battle = (() => {
         if (MB) { MB.style.width = (me.mp / me.mpMax * 100) + '%'; const t = 'MP ' + Math.floor(me.mp); if (MN.textContent !== t) MN.textContent = t; const no = (s) => me.mp < mpCost(s); sBtns.forEach((b, i) => me.skills[i] && b.classList.toggle('nomp', no(me.skills[i]))); csB.classList.toggle('nomp', no(me.wsk)); }
         potEls.forEach(fn => fn());
         U.style.width = me.ult + '%'; UB.classList.toggle('full', me.ult >= 100);
-        if (foe) {
-          RC.style.width = (foe.hp / foe.maxHp * 100) + '%'; RL.style.width = ((foe.lagHp != null ? foe.lagHp : foe.hp) / foe.maxHp * 100) + '%';
-          RU.style.width = (foe.ult || 0) + '%'; if (RN.textContent !== foe.name) RN.textContent = foe.name;
-        }
-        FU.classList.toggle('none', !foe || (S.mode.id === 'farm' && !foe.hp));
-        if (foe) { // ภาพคู่ต่อสู้: ผู้เล่น/บอท = ครึ่งตัว · มอนสเตอร์ = ภาพการ์ด · กลุ่ม = ตราหัวกะโหลก
-          const src = foe.pic ? foe.pic : foe.look && foe.look.base ? 'assets/busts/' + foe.look.base + '.webp' : 'assets/ui/raid.webp', bust = /busts/.test(src);
-          if (src !== fpKey) { fpKey = src; FP.style.backgroundImage = 'url(' + src + ')'; FP.classList.toggle('mon', !bust); FP.classList.toggle('emb', /ui\//.test(src)); }
-          const t = foe.maxHp > 1 ? Math.max(0, Math.ceil(foe.hp / foe.maxHp * 100)) + '%' : ''; if (FN.textContent !== t) FN.textContent = t;
-        }
-        if (S.mode.hudSub) RS.textContent = S.mode.hudSub();
+        if (!OWN) enemyTags(foe);
+        { const a = GROUP && foe ? foe.name : '', c = S.mode.hudSub ? S.mode.hudSub() : ''; setT(RS, a && c ? a + ' · ' + c : a || c); }
         T.textContent = S.mode.timerText ? S.mode.timerText() : Math.max(0, Math.ceil(S.time));
         sBtns.forEach((b, i) => { const s = me.skills[i]; if (s) cool(b, Math.max(0, me.cds[s.id] || 0), s.cd); });
         cool(csB, Math.max(0, me.cds.cls || 0), me.wsk.cd);
@@ -8397,7 +8410,7 @@ const Battle = (() => {
         if (b.team > 0) bf.push(['skill-icons/crystal', 'โจมตี +40%', sec(b.team)]); if (b.atkUp > 0) bf.push(['item-icons/atkup', 'โจมตี +25%', sec(b.atkUp)]); if (b.guard > 0) bf.push(['skill-icons/block', 'รับดาเมจ -40%', sec(b.guard)]);
         if (b.crit > 0) bf.push(['skill-icons/prime_crit', 'คริแน่นอน', '×' + b.crit]); if (b.reflect > 0) bf.push(['skill-icons/if_shield', 'สะท้อน', sec(b.reflect)]); if (b.rapid > 0) bf.push(['skill-icons/rapid', 'ยิงเร็ว', sec(b.rapid)]);
         if (b.counter > 0) bf.push(['skill-icons/dodge', 'สวนกลับ', 'พร้อม']); if (b.slow > 0) bf.push(['skill-icons/snare', 'เดินช้า', sec(b.slow), 1]);
-        const s = JSON.stringify(bf); if (s !== bfKey) { bfKey = s; BF.innerHTML = bf.map(x => `<span class="bc${x[3] ? ' bad' : ''}"><img src="assets/${x[0]}.webp" alt=""><b>${x[1]}</b><i>${x[2]}</i></span>`).join(''); }
+        const s = JSON.stringify(bf); if (s !== bfKey) { bfKey = s; BF.innerHTML = bf.map(x => `<span class="bc${x[3] ? ' bad' : ''}" title="${x[1]}"><img src="assets/${x[0]}.webp" alt=""><b>${x[1]}</b><i>${x[2]}</i></span>`).join(''); }
       }
     };
   }
@@ -11783,11 +11796,12 @@ const Farm = (() => {
       units.forEach(u => {
         const f = u.f, d = f.pos.distanceTo(s.player.pos), show = d < (Engine.lite ? 9 : 13) || (u.big && d < 24) || t - (f.hitAt || -1e9) < 2500;
         if (!show) { if (u.tag) { u.tag.remove(); u.tag = null; } return; }
-        if (!u.tag) { u.tag = document.createElement('div'); u.tag.className = 'ftag' + (u.big ? ' big' : ''); u.tag.innerHTML = `<span>Lv.${f.lvl} ${esc(f.name)}</span><i><u></u></i>`; tagBox.appendChild(u.tag); u.bar = u.tag.querySelector('u'); }
+        if (!u.tag) { u.tag = document.createElement('div'); u.tag.className = 'ftag' + (u.big ? ' big' : ''); u.tag.innerHTML = `<span>Lv.${f.lvl} ${esc(f.name)}</span><i><s></s><u></u><em></em></i>`; tagBox.appendChild(u.tag); u.bar = u.tag.querySelector('u'); u.lagB = u.tag.querySelector('s'); u.pc = u.tag.querySelector('em'); }
         tv.copy(f.pos); tv.y = f.hero.height + 0.35; tv.project(s.cam);
         const vis = tv.z < 1 && Math.abs(tv.x) < 1.1 && Math.abs(tv.y) < 1.1; u.tag.style.display = vis ? '' : 'none'; if (!vis) return;
         u.tag.style.transform = `translate(${(rect.left + (tv.x + 1) / 2 * rect.width).toFixed(1)}px,${(rect.top + (1 - tv.y) / 2 * rect.height).toFixed(1)}px) translate(-50%,-100%)`;
-        u.bar.style.width = Math.max(0, f.hp / f.maxHp * 100).toFixed(0) + '%';
+        const k = Math.max(0, f.hp / f.maxHp * 100), tg = u === m.camU; u.bar.style.width = k.toFixed(0) + '%'; u.lagB.style.width = Math.max(0, (f.lagHp || 0) / f.maxHp * 100).toFixed(0) + '%';
+        u.tag.classList.toggle('tg', tg); u.tag.classList.toggle('hurt', k < 100); const pt = tg ? Math.ceil(k) + '%' : ''; if (u.pc.textContent !== pt) u.pc.textContent = pt; // เป้าที่กำลังตี: แถบใหญ่ขึ้นและบอกเปอร์เซ็นต์ · ตัวอื่นที่โดนตีแล้วเหลือแค่หลอด ชื่อจะได้ไม่ซ้อนกันเวลารุม
       });
     }
     function placeCrystal() {
@@ -12118,26 +12132,26 @@ const UI = (() => {
       const box = $('.tb-mb');
       if (!Api.online()) { box.innerHTML = '<p class="h-sub">ระบบสมาชิกต้องใช้เซิร์ฟเวอร์ของเกม ตอนนี้ยังไม่เปิด เล่นแบบทดลองได้เลย</p>'; return; }
       const g = Api.guestData();
-      box.innerHTML = `<div class="seg"><button data-m="in" class="${mbMode === 'in' ? 'on' : ''}">เข้าสู่ระบบสมาชิก</button><button data-m="reg" class="${mbMode === 'reg' ? 'on' : ''}">สมัครสมาชิก</button></div>` + (mbMode === 'in' ? `
+      box.innerHTML = `<div class="seg"><button data-m="in" class="${mbMode === 'in' ? 'on' : ''}">เข้าสู่ระบบสมาชิก</button><button data-m="reg" class="${mbMode === 'reg' ? 'on' : ''}">สมัครสมาชิก</button></div>` + (mbMode === 'in' ? `<div class="tb-in">
         <p class="h-sub">สำหรับผู้เล่นนอกโรงเรียน ฮีโร่และคะแนนเก็บไว้บนเซิร์ฟเวอร์ เข้าเล่นต่อได้ทุกเครื่อง</p>
-        <div class="lbl">ชื่อผู้ใช้</div><input class="inp tx m-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" value="${esc(lastMember)}">
-        <div class="lbl">รหัสผ่าน</div><input class="inp tx m-pw" type="password" autocomplete="current-password" maxlength="40">
-        <label class="chk"><input type="checkbox" class="m-rem"><span>จำฉันไว้ในเครื่องนี้ 30 วัน (ไม่ควรเลือกถ้าใช้เครื่องร่วมกับคนอื่น)</span></label>
-        <button class="btn pk m-go" style="width:100%;margin-top:10px">เข้าสู่ระบบ ›</button>
-        <p class="h-sub mb-note">ลืมรหัสผ่าน: แจ้งชื่อผู้ใช้กับครูผู้ดูแลเกมทาง<a href="https://www.krukan.in.th/contact" target="_blank" rel="noopener">หน้าติดต่อเรา</a> ครูจะตั้งรหัสชั่วคราวให้ แล้วเธอตั้งรหัสใหม่เองหลังเข้าสู่ระบบ</p>` : `
+        <div class="f2s"><div><div class="lbl">ชื่อผู้ใช้</div><input class="inp tx m-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" value="${esc(lastMember)}">
+        </div><div><div class="lbl">รหัสผ่าน</div><input class="inp tx m-pw" type="password" autocomplete="current-password" maxlength="40"></div></div>
+        <div class="fgo"><label class="chk"><input type="checkbox" class="m-rem"><span>จำฉันไว้ในเครื่องนี้ 30 วัน (ไม่ควรเลือกถ้าใช้เครื่องร่วมกับคนอื่น)</span></label>
+        <button class="btn pk m-go" style="width:100%;margin-top:10px">เข้าสู่ระบบ ›</button></div>
+        <p class="h-sub mb-note">ลืมรหัสผ่าน: แจ้งชื่อผู้ใช้กับครูผู้ดูแลเกมทาง<a href="https://www.krukan.in.th/contact" target="_blank" rel="noopener">หน้าติดต่อเรา</a> ครูจะตั้งรหัสชั่วคราวให้ แล้วเธอตั้งรหัสใหม่เองหลังเข้าสู่ระบบ</p></div>` : `<div class="tb-reg">
         <p class="h-sub">สมัครฟรี สำหรับผู้เล่นนอกโรงเรียน กรอก 6 ช่อง อีเมลไม่บังคับ</p>
-        <div class="lbl">ชื่อผู้ใช้ <small>a-z ตัวเลข _ . ยาว 4 ถึง 20 ตัว ขึ้นต้นด้วยตัวอักษร</small></div><input class="inp tx r-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20">
-        <div class="f2"><div><div class="lbl">รหัสผ่าน <small>6 ตัวขึ้นไป</small></div><input class="inp tx r-pw" type="password" autocomplete="new-password" maxlength="40"></div>
+        <div class="rg-f"><div><div class="lbl">ชื่อผู้ใช้ <small>a-z ตัวเลข _ . ยาว 4 ถึง 20 ตัว ขึ้นต้นด้วยตัวอักษร</small></div><input class="inp tx r-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" placeholder="a-z 0-9 ยาว 4-20 ตัว"></div>
+        <div class="f2"><div><div class="lbl">รหัสผ่าน <small>6 ตัวขึ้นไป</small></div><input class="inp tx r-pw" placeholder="6 ตัวขึ้นไป" type="password" autocomplete="new-password" maxlength="40"></div>
           <div><div class="lbl">ยืนยันรหัสผ่าน</div><input class="inp tx r-pw2" type="password" autocomplete="new-password" maxlength="40"></div></div>
         <div class="f2"><div><div class="lbl">ชื่อ</div><input class="inp tx r-first" autocomplete="given-name" maxlength="40"></div>
           <div><div class="lbl">นามสกุล</div><input class="inp tx r-last" autocomplete="family-name" maxlength="40"></div></div>
-        <div class="lbl">โรงเรียน</div><input class="inp tx r-school" autocomplete="organization" maxlength="80">
-        <div class="lbl">อีเมล (ไม่บังคับ)</div><input class="inp tx r-email" type="email" autocomplete="email" maxlength="80">
+        <div><div class="lbl">โรงเรียน</div><input class="inp tx r-school" autocomplete="organization" maxlength="80"></div>
+        <div><div class="lbl">อีเมล (ไม่บังคับ)</div><input class="inp tx r-email" type="email" autocomplete="email" maxlength="80"></div></div>
         <div class="pdpa"><b>ข้อมูลที่เก็บและเหตุผล</b> เก็บเฉพาะ 6 ช่องนี้กับข้อมูลการเล่นในเกม เพื่อให้เธอเข้าสู่ระบบ บันทึกฮีโร่และคะแนน และให้ครูผู้ดูแลเกมช่วยตั้งรหัสใหม่เมื่อลืม ผู้เล่นคนอื่นเห็นแค่ชื่อฮีโร่ ไม่เห็นชื่อจริง โรงเรียน หรืออีเมล รหัสผ่านเก็บแบบแฮชที่ถอดกลับไม่ได้ ลบบัญชีและข้อมูลทั้งหมดได้เองทุกเมื่อที่หน้าบัญชีของฉัน ถ้าอายุต่ำกว่า 10 ปี ให้ผู้ปกครองอ่านและกดยินยอม</div>
-        <label class="chk"><input type="checkbox" class="r-ok"><span>อ่านแล้ว และยินยอมให้เก็บข้อมูลตามข้างบน</span></label>
+        <div class="rg-go"><div class="cks"><label class="chk"><input type="checkbox" class="r-ok"><span>อ่านแล้ว และยินยอมให้เก็บข้อมูลตามข้างบน</span></label>
         ${g ? `<label class="chk"><input type="checkbox" class="r-imp" checked><span>ย้ายฮีโร่ "${esc(g.heroName)}" จากโหมดทดลองเล่นในเครื่องนี้เข้าบัญชีใหม่ (ชุด อาวุธ และแต้มที่หาได้ เรตติ้งเริ่มใหม่)</span></label>` : ''}
-        <label class="chk"><input type="checkbox" class="r-rem"><span>จำฉันไว้ในเครื่องนี้ 30 วัน</span></label>
-        <button class="btn pk r-go" style="width:100%;margin-top:10px">สมัครสมาชิกและเข้าเล่น ›</button>`);
+        <label class="chk"><input type="checkbox" class="r-rem"><span>จำฉันไว้ในเครื่องนี้ 30 วัน</span></label></div>
+        <button class="btn pk r-go" style="width:100%;margin-top:10px">สมัครสมาชิกและเข้าเล่น ›</button></div></div>`);
       box.querySelectorAll('.seg button').forEach(b => b.onclick = () => { err.textContent = ''; drawMb(b.dataset.m); });
       const v = (c) => { const x = box.querySelector(c); return x ? x.value.trim() : ''; }, ck = (c) => { const x = box.querySelector(c); return !!(x && x.checked); };
       // ตรวจรหัสแบบแฮชหลายรอบบนเซิร์ฟเวอร์ใช้เวลาราว 3 ถึง 7 วินาที บอกให้รอบนปุ่ม
@@ -12187,10 +12201,13 @@ const UI = (() => {
     function drawSt() {
       const lv = cfg.levels.find(l => l.level === st.level);
       const rooms = lv ? lv.rooms : [], nums = lv && st.room ? (lv.numbers[st.room] || []) : [];
-      $('.tb-st').innerHTML = `<div class="lbl">ระดับชั้น</div><div class="pick-row lv">${cfg.levels.map(l => `<button data-v="${esc(l.level)}" class="${l.level === st.level ? 'on' : ''}">${esc(l.level)}</button>`).join('')}</div>
-        ${lv ? `<div class="lbl">ห้อง</div><div class="pick-row rm">${rooms.map(r => `<button data-v="${esc(r)}" class="${r === st.room ? 'on' : ''}">${esc(r)}</button>`).join('')}</div>` : ''}
-        ${st.room ? `<div class="lbl">เลขที่</div><div class="num-grid">${nums.map(n => `<button data-v="${n}" class="${n === st.number ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
-        ${st.number ? `<div class="lbl">รหัสผ่านของนักเรียน (รหัสเดียวกับที่ใช้เข้าบทเรียน)</div><input class="inp pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"><button class="btn pk go" style="width:100%;margin-top:12px">เข้าสู่สนามประลอง ›</button>` : ''}`;
+      const step = !lv ? 'lv' : !st.room ? 'rm' : !st.number ? 'no' : 'pin'; $('.tb-st').dataset.step = step; // จอเตี้ยแสดงทีละขั้น (ดูท้ายไฟล์ CSS)
+      const cr = [lv ? `<button data-c="lv">${esc(st.level)}</button>` : '', lv && st.room ? `<button data-c="rm">ห้อง ${esc(st.room)}</button>` : '', step === 'pin' ? `<button data-c="no">เลขที่ ${st.number}<small>แตะเพื่อเปลี่ยน</small></button>` : ''].join('');
+      $('.tb-st').innerHTML = `${cr ? `<div class="st-cr">${cr}</div>` : ''}<div class="f-lv"><div class="lbl">ระดับชั้น</div><div class="pick-row lv">${cfg.levels.map(l => `<button data-v="${esc(l.level)}" class="${l.level === st.level ? 'on' : ''}">${esc(l.level)}</button>`).join('')}</div></div>
+        ${lv ? `<div class="f-rm"><div class="lbl">ห้อง</div><div class="pick-row rm">${rooms.map(r => `<button data-v="${esc(r)}" class="${r === st.room ? 'on' : ''}">${esc(r)}</button>`).join('')}</div></div>` : ''}
+        ${st.room ? `<div class="f-no"><div class="lbl">เลขที่</div><div class="num-grid">${nums.map(n => `<button data-v="${n}" class="${n === st.number ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : ''}
+        ${st.number ? `<div class="lbl">รหัสผ่านของนักเรียน (รหัสเดียวกับที่ใช้เข้าบทเรียน)</div><div class="fgo"><input class="inp pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"><button class="btn pk go" style="width:100%;margin-top:12px">เข้าสู่สนามประลอง ›</button></div>` : ''}`;
+      $('.tb-st').querySelectorAll('.st-cr button').forEach(b => b.onclick = () => { const c = b.dataset.c; st.number = null; if (c !== 'no') st.room = null; if (c === 'lv') st.level = null; err.textContent = ''; drawSt(); });
       $('.tb-st').querySelectorAll('.lv button').forEach(b => b.onclick = () => { st.level = b.dataset.v; st.room = null; st.number = null; drawSt(); });
       $('.tb-st').querySelectorAll('.rm button').forEach(b => b.onclick = () => { st.room = b.dataset.v; st.number = null; drawSt(); });
       $('.tb-st').querySelectorAll('.num-grid button').forEach(b => b.onclick = () => { st.number = +b.dataset.v; drawSt(); setTimeout(() => { const p = $('.pin'); p && p.focus(); }, 30); });
@@ -12211,7 +12228,7 @@ const UI = (() => {
     const TL = cfg.tLevels && cfg.tLevels.length ? cfg.levels.filter(l => cfg.tLevels.includes(l.level)) : cfg.levels; let tl = TL[0].level; // ชั้นที่ครูเข้าได้ (ป.1 ถึง ม.3)
     function drawTc() {
       $('.tb-tc').innerHTML = `<div class="lbl">ชั้นที่สอน</div><div class="pick-row">${TL.map(l => `<button data-v="${esc(l.level)}" class="${l.level === tl ? 'on' : ''}">${esc(l.level)}</button>`).join('')}</div>
-        <div class="lbl">รหัสครู (รหัสเดียวกับหน้าครูของบทเรียน)</div><input class="inp tpw" type="password" autocomplete="current-password" maxlength="30"><button class="btn yl tgo" style="width:100%;margin-top:12px">เข้าหน้าครู ›</button>`;
+        <div class="lbl">รหัสครู (รหัสเดียวกับหน้าครูของบทเรียน)</div><div class="fgo"><input class="inp tpw" type="password" autocomplete="current-password" maxlength="30"><button class="btn yl tgo" style="width:100%;margin-top:12px">เข้าหน้าครู ›</button></div>`;
       $('.tb-tc').querySelectorAll('.pick-row button').forEach(b => b.onclick = () => { tl = b.dataset.v; drawTc(); });
       const go = $('.tgo'), pw = $('.tpw');
       const submit = async () => { err.textContent = ''; go.disabled = true; try { await onTeacher({ level: tl, password: pw.value }); } catch (e) { err.textContent = e.message; go.disabled = false; } };
