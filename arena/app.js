@@ -1,5 +1,5 @@
 /* Techno Arena · KruKan.in.th · สร้างด้วย tools/arena/build.py */
-const Catalog = {"version":3,"note":"แหล่งข้อมูลเดียวของไอเทม ราคา สกิล และสูตรแต้ม ใช้ทั้งเกม (build.py ฝังลงหน้าเว็บ) และเซิร์ฟเวอร์ (build.py เขียน Catalog.gs)","xp":{"perCourse":1000,"chapter":{"prac":40,"battle":30,"pre":10,"postPass":30,"postScore":20,"workGraded":50,"workPending":20},"final":150,"postPassAt":60},"level":{"div":25,"max":60},"daily":{"xp":30,"tp":20},"grind":{"secs":360,"stageBase":14,"stageStep":3,"quiz":8,"runMax":120,"dayMax":120,"share":0.3},"duel":{"start":1000,"k":28,"perDay":10,"tpWin":5,"tpLose":2,"weekWin":3,"weekLose":1},"leagues":[{"id":"bronze","name":"Bronze","th":"บรอนซ์","min":0,"color":"#d08a52"},{"id":"silver","name":"Silver","th":"ซิลเวอร์","min":1050,"color":"#c8d4e6"},{"id":"gold","name":"Gold","th":"โกลด์","min":1150,"color":"#ffd34f"},{"id":"platinum","name":"Platinum","th":"แพลทินัม","min":1250,"color":"#5ef2d6"},{"id":"diamond","name":"Diamond","th":"ไดมอนด์","min":1350,"color":"#7fb4ff"},{"id":"legend","name":"Legend","th":"ตำนาน","min":1450,"color":"#ff5cc8"}],"slots":[{"id":"base","th":"ร่างและใบหน้า"},{"id":"hair","th":"ทรงผม"},{"id":"top","th":"เสื้อ/ชุด"},{"id":"bottom","th":"ท่อนล่าง"},{"id":"shoes","th":"รองเท้า"},{"id":"acc","th":"เครื่องประดับคอ"}],"partPrice":{"base":300,"hair":80,"top":120,"bottom":90,"shoes":60,"acc":50},"weapons":[{"id":"Dagger","th":"มีดสั้นไบต์","hand":"main","style":"blade","price":0,"atk":0.95,"spd":1.15,"range":1.9},{"id":"Bow_Wooden","th":"ธนูไม้สัญญาณ","hand":"both","style":"ranged","price":0,"atk":0.9,"spd":1.0,"range":9},{"id":"Orb_Data","th":"คทาข้อมูล","hand":"both","style":"magic","price":0,"atk":0.92,"spd":1.0,"range":8,"code":true},{"id":"Twin_Blade","th":"ดาบคู่สายลม","hand":"both","style":"dual","twin":true,"mesh":"Claymore","scale":0.6,"tint":"#2fd3c4","tintK":0.7,"price":0,"atk":0.9,"spd":1.15,"range":1.9},{"id":"Axe_Small","th":"ขวานพิกเซล","hand":"main","style":"blade","price":120,"atk":1.05,"spd":1.0,"range":2.0},{"id":"Dagger_2","th":"มีดทองคำ","hand":"main","style":"blade","price":140,"atk":1.02,"spd":1.2,"range":1.9},{"id":"Hammer_Small","th":"ค้อนดีบัก","hand":"main","style":"blade","price":150,"atk":1.08,"spd":0.92,"range":2.0},{"id":"Twin_Fang","th":"เขี้ยวคู่ทองคำ","hand":"both","style":"dual","twin":true,"mesh":"Dagger_2","scale":1.25,"price":150,"atk":1.02,"spd":1.2,"range":1.85,"grant":"offhand:Dagger_Off"},{"id":"Axe","th":"ขวานศึกเซิร์ฟเวอร์","hand":"main","style":"blade","price":200,"atk":1.14,"spd":0.9,"range":2.2},{"id":"Bow_Wooden2","th":"ธนูพรานแบนด์วิดท์","hand":"both","style":"ranged","price":120,"atk":0.94,"spd":1.05,"range":9.5},{"id":"Staff_Crystal","th":"คทาคริสตัลควอนตัม","hand":"both","style":"magic","price":180,"atk":1.03,"spd":0.95,"range":9,"code":true},{"id":"Claymore","th":"ดาบใหญ่ไบนารี","hand":"both","style":"great","price":220,"atk":1.35,"spd":0.8,"range":2.7},{"id":"Bow_Golden","th":"ธนูทองเฟิร์มแวร์","hand":"both","style":"ranged","price":240,"atk":0.98,"spd":1.05,"range":10},{"id":"Axe_Double","th":"ขวานคู่โอเวอร์คล็อก","hand":"both","style":"great","price":260,"atk":1.48,"spd":0.76,"range":2.6},{"id":"Hammer_Double","th":"ค้อนยักษ์คอมไพล์","hand":"both","style":"great","price":280,"atk":1.54,"spd":0.72,"range":2.6},{"id":"Twin_Shade","th":"ดาบคู่เงาควอนตัม","hand":"both","style":"dual","twin":true,"mesh":"Claymore","scale":0.66,"tint":"#7a3cff","tintK":0.7,"price":280,"atk":1.04,"spd":1.18,"range":2.0},{"id":"Staff_Nova","th":"คทาโนวาซูเปอร์โนวา","hand":"both","style":"magic","price":300,"atk":1.18,"spd":0.95,"range":10,"code":true},{"id":"Bow_Evil","th":"ธนูไวรัสสีเลือด","hand":"both","style":"ranged","price":300,"atk":1.05,"spd":1.0,"range":10},{"id":"Scythe","th":"เคียวคอมไพเลอร์","hand":"both","style":"great","price":320,"atk":1.46,"spd":0.85,"range":2.9}],"offhands":[{"id":"none","th":"มือว่าง","price":0,"def":0,"block":false},{"id":"Shield_Round","th":"โล่กลมพิทักษ์","price":0,"def":0.1,"block":true},{"id":"Shield_Round_2","th":"โล่กลมขาวไฟร์วอลล์","price":140,"def":0.12,"block":true},{"id":"Shield_Heater","th":"โล่หยดน้ำแอนตี้ไวรัส","price":160,"def":0.14,"block":true},{"id":"Shield_Heater_2","th":"โล่เหล็กเข้ารหัส","price":180,"def":0.16,"block":true},{"id":"Shield_Celtic_Golden","th":"โล่ทองเคลติก","price":260,"def":0.18,"block":true},{"id":"Dagger_Off","th":"มีดมือรอง","mesh":"Dagger","price":150,"atk":0.1,"def":0,"block":false,"dual":true,"legacy":true},{"id":"Orb_Off","th":"ลูกแก้วเสริมพลัง","code":true,"price":160,"atk":0.06,"def":0.06,"block":false}],"forge":{"max":5,"price":[80,140,220,320,450],"atk":0.05,"names":["มาตรฐาน","นีออน","พลาสมา","ทองคำ","ควอนตัม","ตำนาน"],"glow":["#9fb3c8","#38e8ff","#7b6cff","#ffd34f","#ff4fd8","#ffffff"]},"dyes":[{"id":"none","th":"สีเดิม","hex":"","price":0},{"id":"cyan","th":"ฟ้านีออน","hex":"#29d9ff","price":40},{"id":"pink","th":"ชมพูไรเดอร์","hex":"#ff3fa4","price":40},{"id":"violet","th":"ม่วงจักรวาล","hex":"#8b5cff","price":40},{"id":"lime","th":"เขียวไบต์","hex":"#7dff5a","price":40},{"id":"amber","th":"ส้มอำพัน","hex":"#ffab2e","price":40},{"id":"crimson","th":"แดงเพลิง","hex":"#ff3b4e","price":40},{"id":"ice","th":"ขาวน้ำแข็ง","hex":"#dff6ff","price":50},{"id":"night","th":"ดำราตรี","hex":"#2a2f45","price":50},{"id":"teal","th":"เขียวทะเล","hex":"#19c9a6","price":40},{"id":"sky","th":"น้ำเงินฟ้า","hex":"#3d7bff","price":40},{"id":"rose","th":"ทองชมพู","hex":"#ffb3c8","price":50}],"finishes":[{"id":"matte","th":"การ์ตูนมาตรฐาน","price":0},{"id":"chrome","th":"โครเมียม","price":160},{"id":"gold","th":"ทองคำ","price":260},{"id":"holo","th":"โฮโลแกรม","price":320},{"id":"obsidian","th":"หินออบซิเดียน","price":300},{"id":"crystal","th":"คริสตัล","price":380}],"auras":[{"id":"none","th":"ไม่มี","price":0},{"id":"frost","th":"เกล็ดน้ำแข็ง","color":"#9fe8ff","price":150},{"id":"flame","th":"เปลวเพลิง","color":"#ff7a2e","price":150},{"id":"volt","th":"สายฟ้า","color":"#fff06a","price":170},{"id":"leaf","th":"ใบไม้ผลิ","color":"#7dff8a","price":150},{"id":"void","th":"ความว่างเปล่า","color":"#b26bff","price":220},{"id":"star","th":"ฝุ่นดาว","color":"#ffe9a8","price":260}],"trails":[{"id":"cyan","th":"ฟ้า","color":"#38e8ff","price":0},{"id":"pink","th":"ชมพู","color":"#ff4fb8","price":60},{"id":"gold","th":"ทอง","color":"#ffd34f","price":60},{"id":"green","th":"เขียว","color":"#6dff8e","price":60},{"id":"violet","th":"ม่วง","color":"#a77bff","price":60},{"id":"white","th":"ขาวแสง","color":"#ffffff","price":90}],"families":[{"id":"CS","th":"วิทยาการคำนวณ","match":["วิทยาการคำนวณ","CS-"],"color":"#38e8ff","icon":"</>"},{"id":"DT","th":"ออกแบบและเทคโนโลยี","match":["ออกแบบ","DT-"],"color":"#ffab2e","icon":"DT"},{"id":"IT","th":"เทคโนโลยีสารสนเทศ","match":["สารสนเทศ","โปรแกรม","เว็บ","โครงงาน","IT-"],"color":"#6dff8e","icon":"IT"},{"id":"MATH","th":"คณิตศาสตร์","match":["คณิต","MATH"],"color":"#ff4fb8","icon":"Σ"},{"id":"GEN","th":"วิชาอื่น","match":[],"color":"#a77bff","icon":"★"}],"skills":[{"id":"loop_strike","family":"CS","th":"Loop Strike","desc":"พุ่งฟันวนซ้ำ 3 รอบ เหมือนลูปที่ทำงานซ้ำ","unlock":150,"cd":9,"kind":"dash3","power":0.75},{"id":"if_shield","family":"CS","th":"If Shield","desc":"ถ้าโดนโจมตีภายใน 3 วินาที สะท้อนความเสียหายกลับ","unlock":500,"cd":13,"kind":"reflect","power":1.2},{"id":"maker_turret","family":"DT","th":"Maker Turret","desc":"สร้างป้อมยิงอัตโนมัติ 7 วินาที","unlock":150,"cd":14,"kind":"turret","power":0.35},{"id":"proto_wall","family":"DT","th":"Prototype Wall","desc":"ตั้งกำแพงต้นแบบกันกระสุนและดันศัตรูออก","unlock":500,"cd":12,"kind":"wall","power":0.4},{"id":"firewall","family":"IT","th":"Firewall","desc":"วงไฟร์วอลล์เผาผู้บุกรุกรอบตัว","unlock":150,"cd":11,"kind":"ring","power":0.22},{"id":"packet_storm","family":"IT","th":"Packet Storm","desc":"ยิงแพ็กเก็ตข้อมูลติดตามเป้า 6 ลูก","unlock":500,"cd":12,"kind":"homing","power":0.38},{"id":"vector_lance","family":"MATH","th":"Vector Lance","desc":"ลำแสงเวกเตอร์พุ่งตรงทะลุทุกอย่าง","unlock":150,"cd":10,"kind":"beam","power":1.5},{"id":"prime_crit","family":"MATH","th":"Prime Crit","desc":"3 การโจมตีถัดไปติดคริติคอลแน่นอน","unlock":500,"cd":14,"kind":"crit3","power":1.0},{"id":"nova","family":"GEN","th":"Nova Burst","desc":"ระเบิดพลังรอบตัว ผลักศัตรูกระเด็น","unlock":150,"cd":10,"kind":"nova","power":1.1},{"id":"recover","family":"GEN","th":"Recover","desc":"ฟื้นพลังชีวิต 18%","unlock":500,"cd":16,"kind":"heal","power":0.18}],"ults":{"blade":{"th":"Rider Finisher","desc":"กระโดดฟันลงพื้นเกิดคลื่นกระแทก"},"great":{"th":"Quake Breaker","desc":"ทุบพื้นแตก ศัตรูรอบตัวลอยขึ้น"},"magic":{"th":"Meteor Code","desc":"เรียกอุกกาบาตข้อมูลถล่ม 5 ลูก"},"ranged":{"th":"Arrow Rain","desc":"ห่าธนูแสงตกลงรอบเป้าหมาย"},"dual":{"th":"Phantom Dance","desc":"หายตัวฟันรอบเป้า 6 ครั้ง"}},"names":{"bad":["ควย","เหี้ย","สัส","มึง","กู","ส้นตีน","หี","แตด","fuck","shit","bitch"]},"chars":[{"id":"shibu","th":"ชิบุ","en":"Shibu","male":false,"parts":["base","hair","top","bottom","shoes","acc"],"note":"เสื้อนักเรียนเท่ ๆ กับกระโปรงพลีต"},{"id":"shino","th":"ชิโนะ","en":"Shino","male":false,"parts":["base","hair","top","bottom","shoes","acc"],"note":"ผมยาวมัดสูง พร้อมลุยทุกด่าน"},{"id":"vita","th":"วีต้า","en":"Vita","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"ชุดกระโปรงยาวสายเวท"},{"id":"vivi","th":"วีวี่","en":"Vivi","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"เดรสสดใส ผมทวินเทล"},{"id":"rubin","th":"รูบิน","en":"Rubin","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"สง่างามสายอัศวินหญิง"},{"id":"dshibu","th":"ชิบุดาร์ก","en":"Dark Shibu","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"โหมดมืดของชิบุ"},{"id":"hairf","th":"ฮานะ","en":"Hana","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"ผมสั้นคล่องแคล่ว"},{"id":"fumiriya","th":"ฟุมิริยะ","en":"Fumiriya","male":true,"parts":["base","hair","top","bottom","shoes","acc"],"note":"หนุ่มนักเรียนสายบู๊"},{"id":"hairm","th":"เคนตะ","en":"Kenta","male":true,"parts":["base","hair","top","bottom","shoes"],"note":"หนุ่มเสื้อฮู้ดสายเทค"}],"dyeSlots":["hair","top","bottom","shoes","acc"],"starter":[{"code":"CS-M1","title":"วิทยาการคำนวณ","family":"CS","xp":420},{"code":"DT-M1","title":"การออกแบบฯ","family":"DT","xp":260},{"code":"IT-M1-1","title":"คอมพิวเตอร์ซอฟต์แวร์","family":"IT","xp":180},{"code":"MATH-M2-ADD","title":"คณิตศาสตร์เพิ่มเติม","family":"MATH","xp":140}]};
+const Catalog = {"version":3,"note":"แหล่งข้อมูลเดียวของไอเทม ราคา สกิล และสูตรแต้ม ใช้ทั้งเกม (build.py ฝังลงหน้าเว็บ) และเซิร์ฟเวอร์ (build.py เขียน Catalog.gs)","xp":{"perCourse":1000,"chapter":{"prac":40,"battle":30,"pre":10,"postPass":30,"postScore":20,"workGraded":50,"workPending":20},"final":150,"postPassAt":60},"level":{"div":25,"max":60},"daily":{"xp":30,"tp":20},"grind":{"secs":360,"stageBase":14,"stageStep":3,"quiz":8,"runMax":120,"dayMax":120,"share":0.3},"duel":{"start":1000,"k":28,"perDay":10,"tpWin":5,"tpLose":2,"weekWin":3,"weekLose":1},"leagues":[{"id":"bronze","name":"Bronze","th":"บรอนซ์","min":0,"color":"#d08a52"},{"id":"silver","name":"Silver","th":"ซิลเวอร์","min":1050,"color":"#c8d4e6"},{"id":"gold","name":"Gold","th":"โกลด์","min":1150,"color":"#ffd34f"},{"id":"platinum","name":"Platinum","th":"แพลทินัม","min":1250,"color":"#5ef2d6"},{"id":"diamond","name":"Diamond","th":"ไดมอนด์","min":1350,"color":"#7fb4ff"},{"id":"legend","name":"Legend","th":"ตำนาน","min":1450,"color":"#ff5cc8"}],"slots":[{"id":"base","th":"ร่างและใบหน้า"},{"id":"hair","th":"ทรงผม"},{"id":"top","th":"เสื้อ/ชุด"},{"id":"bottom","th":"ท่อนล่าง"},{"id":"shoes","th":"รองเท้า"},{"id":"acc","th":"เครื่องประดับคอ"}],"partPrice":{"base":300,"hair":80,"top":120,"bottom":90,"shoes":60,"acc":50},"weapons":[{"id":"Dagger","th":"มีดสั้นไบต์","hand":"main","style":"blade","price":0,"atk":0.95,"spd":1.15,"range":1.9},{"id":"Bow_Wooden","th":"ธนูไม้สัญญาณ","hand":"both","style":"ranged","price":0,"atk":0.9,"spd":1.0,"range":9},{"id":"Orb_Data","th":"คทาข้อมูล","hand":"both","style":"magic","price":0,"atk":0.92,"spd":1.0,"range":8,"code":true},{"id":"Twin_Blade","th":"ดาบคู่สายลม","hand":"both","style":"dual","twin":true,"mesh":"Claymore","scale":0.6,"tint":"#2fd3c4","tintK":0.7,"price":0,"atk":0.9,"spd":1.15,"range":1.9},{"id":"Axe_Small","th":"ขวานพิกเซล","hand":"main","style":"blade","price":120,"atk":1.05,"spd":1.0,"range":2.0},{"id":"Dagger_2","th":"มีดทองคำ","hand":"main","style":"blade","price":140,"atk":1.02,"spd":1.2,"range":1.9},{"id":"Hammer_Small","th":"ค้อนดีบัก","hand":"main","style":"blade","price":150,"atk":1.08,"spd":0.92,"range":2.0},{"id":"Twin_Fang","th":"เขี้ยวคู่ทองคำ","hand":"both","style":"dual","twin":true,"mesh":"Dagger_2","scale":1.25,"price":150,"atk":1.02,"spd":1.2,"range":1.85,"grant":"offhand:Dagger_Off"},{"id":"Axe","th":"ขวานศึกเซิร์ฟเวอร์","hand":"main","style":"blade","price":200,"atk":1.14,"spd":0.9,"range":2.2},{"id":"Bow_Wooden2","th":"ธนูพรานแบนด์วิดท์","hand":"both","style":"ranged","price":120,"atk":0.94,"spd":1.05,"range":9.5},{"id":"Staff_Crystal","th":"คทาคริสตัลควอนตัม","hand":"both","style":"magic","price":180,"atk":1.03,"spd":0.95,"range":9,"code":true},{"id":"Claymore","th":"ดาบใหญ่ไบนารี","hand":"both","style":"great","price":220,"atk":1.35,"spd":0.8,"range":2.7},{"id":"Bow_Golden","th":"ธนูทองเฟิร์มแวร์","hand":"both","style":"ranged","price":240,"atk":0.98,"spd":1.05,"range":10},{"id":"Axe_Double","th":"ขวานคู่โอเวอร์คล็อก","hand":"both","style":"great","price":260,"atk":1.48,"spd":0.76,"range":2.6},{"id":"Hammer_Double","th":"ค้อนยักษ์คอมไพล์","hand":"both","style":"great","price":280,"atk":1.54,"spd":0.72,"range":2.6},{"id":"Twin_Shade","th":"ดาบคู่เงาควอนตัม","hand":"both","style":"dual","twin":true,"mesh":"Claymore","scale":0.66,"tint":"#7a3cff","tintK":0.7,"price":280,"atk":1.04,"spd":1.18,"range":2.0},{"id":"Staff_Nova","th":"คทาโนวาซูเปอร์โนวา","hand":"both","style":"magic","price":300,"atk":1.18,"spd":0.95,"range":10,"code":true},{"id":"Bow_Evil","th":"ธนูไวรัสสีเลือด","hand":"both","style":"ranged","price":300,"atk":1.05,"spd":1.0,"range":10},{"id":"Scythe","th":"เคียวคอมไพเลอร์","hand":"both","style":"great","price":320,"atk":1.46,"spd":0.85,"range":2.9}],"offhands":[{"id":"none","th":"มือว่าง","price":0,"def":0,"block":false},{"id":"Shield_Round","th":"โล่กลมพิทักษ์","price":0,"def":0.1,"block":true},{"id":"Shield_Round_2","th":"โล่กลมขาวไฟร์วอลล์","price":140,"def":0.12,"block":true},{"id":"Shield_Heater","th":"โล่หยดน้ำแอนตี้ไวรัส","price":160,"def":0.14,"block":true},{"id":"Shield_Heater_2","th":"โล่เหล็กเข้ารหัส","price":180,"def":0.16,"block":true},{"id":"Shield_Celtic_Golden","th":"โล่ทองเคลติก","price":260,"def":0.18,"block":true},{"id":"Dagger_Off","th":"มีดมือรอง","mesh":"Dagger","price":150,"atk":0.1,"def":0,"block":false,"dual":true,"legacy":true},{"id":"Orb_Off","th":"ลูกแก้วเสริมพลัง","code":true,"price":160,"atk":0.06,"def":0.06,"block":false}],"forge":{"max":5,"price":[80,140,220,320,450],"atk":0.05,"names":["มาตรฐาน","นีออน","พลาสมา","ทองคำ","ควอนตัม","ตำนาน"],"glow":["#9fb3c8","#38e8ff","#7b6cff","#ffd34f","#ff4fd8","#ffffff"]},"dyes":[{"id":"none","th":"สีเดิม","hex":"","price":0},{"id":"cyan","th":"ฟ้านีออน","hex":"#29d9ff","price":40},{"id":"pink","th":"ชมพูไรเดอร์","hex":"#ff3fa4","price":40},{"id":"violet","th":"ม่วงจักรวาล","hex":"#8b5cff","price":40},{"id":"lime","th":"เขียวไบต์","hex":"#7dff5a","price":40},{"id":"amber","th":"ส้มอำพัน","hex":"#ffab2e","price":40},{"id":"crimson","th":"แดงเพลิง","hex":"#ff3b4e","price":40},{"id":"ice","th":"ขาวน้ำแข็ง","hex":"#dff6ff","price":50},{"id":"night","th":"ดำราตรี","hex":"#2a2f45","price":50},{"id":"teal","th":"เขียวทะเล","hex":"#19c9a6","price":40},{"id":"sky","th":"น้ำเงินฟ้า","hex":"#3d7bff","price":40},{"id":"rose","th":"ทองชมพู","hex":"#ffb3c8","price":50}],"finishes":[{"id":"matte","th":"การ์ตูนมาตรฐาน","price":0},{"id":"chrome","th":"โครเมียม","price":160},{"id":"gold","th":"ทองคำ","price":260},{"id":"holo","th":"โฮโลแกรม","price":320},{"id":"obsidian","th":"หินออบซิเดียน","price":300},{"id":"crystal","th":"คริสตัล","price":380}],"auras":[{"id":"none","th":"ไม่มี","price":0},{"id":"frost","th":"เกล็ดน้ำแข็ง","color":"#9fe8ff","price":150},{"id":"flame","th":"เปลวเพลิง","color":"#ff7a2e","price":150},{"id":"volt","th":"สายฟ้า","color":"#fff06a","price":170},{"id":"leaf","th":"ใบไม้ผลิ","color":"#7dff8a","price":150},{"id":"void","th":"ความว่างเปล่า","color":"#b26bff","price":220},{"id":"star","th":"ฝุ่นดาว","color":"#ffe9a8","price":260}],"trails":[{"id":"cyan","th":"ฟ้า","color":"#38e8ff","price":0},{"id":"pink","th":"ชมพู","color":"#ff4fb8","price":60},{"id":"gold","th":"ทอง","color":"#ffd34f","price":60},{"id":"green","th":"เขียว","color":"#6dff8e","price":60},{"id":"violet","th":"ม่วง","color":"#a77bff","price":60},{"id":"white","th":"ขาวแสง","color":"#ffffff","price":90}],"families":[{"id":"CS","th":"วิทยาการคำนวณ","match":["วิทยาการคำนวณ","CS-"],"color":"#38e8ff","icon":"</>"},{"id":"DT","th":"ออกแบบและเทคโนโลยี","match":["ออกแบบ","DT-"],"color":"#ffab2e","icon":"DT"},{"id":"IT","th":"เทคโนโลยีสารสนเทศ","match":["สารสนเทศ","โปรแกรม","เว็บ","โครงงาน","IT-"],"color":"#6dff8e","icon":"IT"},{"id":"MATH","th":"คณิตศาสตร์","match":["คณิต","MATH"],"color":"#ff4fb8","icon":"Σ"},{"id":"GEN","th":"วิชาอื่น","match":[],"color":"#a77bff","icon":"★"}],"skills":[{"id":"loop_strike","family":"CS","th":"Loop Strike","desc":"พุ่งฟันวนซ้ำ 3 รอบ เหมือนลูปที่ทำงานซ้ำ","unlock":150,"cd":9,"kind":"dash3","power":0.75},{"id":"if_shield","family":"CS","th":"If Shield","desc":"ถ้าโดนโจมตีภายใน 3 วินาที สะท้อนความเสียหายกลับ","unlock":500,"cd":13,"kind":"reflect","power":1.2},{"id":"maker_turret","family":"DT","th":"Maker Turret","desc":"สร้างป้อมยิงอัตโนมัติ 7 วินาที","unlock":150,"cd":14,"kind":"turret","power":0.35},{"id":"proto_wall","family":"DT","th":"Prototype Wall","desc":"ตั้งกำแพงต้นแบบกันกระสุนและดันศัตรูออก","unlock":500,"cd":12,"kind":"wall","power":0.4},{"id":"firewall","family":"IT","th":"Firewall","desc":"วงไฟร์วอลล์เผาผู้บุกรุกรอบตัว","unlock":150,"cd":11,"kind":"ring","power":0.22},{"id":"packet_storm","family":"IT","th":"Packet Storm","desc":"ยิงแพ็กเก็ตข้อมูลติดตามเป้า 6 ลูก","unlock":500,"cd":12,"kind":"homing","power":0.38},{"id":"vector_lance","family":"MATH","th":"Vector Lance","desc":"ลำแสงเวกเตอร์พุ่งตรงทะลุทุกอย่าง","unlock":150,"cd":10,"kind":"beam","power":1.5},{"id":"prime_crit","family":"MATH","th":"Prime Crit","desc":"3 การโจมตีถัดไปติดคริติคอลแน่นอน","unlock":500,"cd":14,"kind":"crit3","power":1.0},{"id":"nova","family":"GEN","th":"Nova Burst","desc":"ระเบิดพลังรอบตัว ผลักศัตรูกระเด็น","unlock":150,"cd":10,"kind":"nova","power":1.1},{"id":"recover","family":"GEN","th":"Recover","desc":"ฟื้นพลังชีวิต 18%","unlock":500,"cd":16,"kind":"heal","power":0.18}],"ults":{"blade":{"th":"Rider Finisher","desc":"กระโดดฟันลงพื้นเกิดคลื่นกระแทก"},"great":{"th":"Quake Breaker","desc":"ทุบพื้นแตก ศัตรูรอบตัวลอยขึ้น"},"magic":{"th":"Meteor Code","desc":"เรียกอุกกาบาตข้อมูลถล่ม 5 ลูก"},"ranged":{"th":"Arrow Rain","desc":"ห่าธนูแสงตกลงรอบเป้าหมาย"},"dual":{"th":"Phantom Dance","desc":"หายตัวฟันรอบเป้า 6 ครั้ง"}},"names":{"bad":["ควย","เหี้ย","สัส","มึง","กู","ส้นตีน","หี","แตด","fuck","shit","bitch"]},"chars":[{"id":"shibu","th":"ชิบุ","en":"Shibu","male":false,"parts":["base","hair","top","bottom","shoes","acc"],"note":"เสื้อนักเรียนเท่ ๆ กับกระโปรงพลีต"},{"id":"shino","th":"ชิโนะ","en":"Shino","male":false,"parts":["base","hair","top","bottom","shoes","acc"],"note":"ผมยาวมัดสูง พร้อมลุยทุกด่าน"},{"id":"vita","th":"วีต้า","en":"Vita","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"ชุดกระโปรงยาวสายเวท"},{"id":"vivi","th":"วีวี่","en":"Vivi","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"เดรสสดใส ผมทวินเทล"},{"id":"rubin","th":"รูบิน","en":"Rubin","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"สง่างามสายอัศวินหญิง"},{"id":"dshibu","th":"ชิบุดาร์ก","en":"Dark Shibu","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"โหมดมืดของชิบุ"},{"id":"hairf","th":"ฮานะ","en":"Hana","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"ผมสั้นคล่องแคล่ว"},{"id":"fumiriya","th":"ฟุมิริยะ","en":"Fumiriya","male":true,"parts":["base","hair","top","bottom","shoes","acc"],"note":"หนุ่มนักเรียนสายบู๊"},{"id":"hairm","th":"เคนตะ","en":"Kenta","male":true,"parts":["base","hair","top","bottom","shoes"],"note":"หนุ่มเสื้อฮู้ดสายเทค"},{"id":"preseta","th":"เอมิ","en":"Emi","male":false,"fixed":true,"parts":["base","hair","top","bottom","shoes"],"note":"ผมบ๊อบน้ำตาล เสื้อคลุมมีฮู้ดสบาย ๆ (ชุดตายตัว)"},{"id":"presetb","th":"มิโอะ","en":"Mio","male":false,"fixed":true,"parts":["base","hair","top","bottom","shoes"],"note":"ผมม่วงยาว หูกระต่าย แจ็กเก็ตเบสบอล (ชุดตายตัว)"},{"id":"presetc","th":"ริคุ","en":"Riku","male":true,"fixed":true,"parts":["base","hair","top","bottom","shoes"],"note":"หนุ่มผมดำ แจ็กเก็ตสปอร์ตคอสูง (ชุดตายตัว)"},{"id":"taiga","th":"ไทกะ","en":"Taiga","male":true,"parts":["base","hair","top","bottom","shoes","acc"],"note":"ผมแดงเพลิง เครื่องแบบแดงขลิบทอง"},{"id":"yuki","th":"ยูกิ","en":"Yuki","male":true,"parts":["base","hair","top","bottom","shoes"],"note":"ผมขาวเงิน ฮู้ดสองสีโทนน้ำแข็ง"},{"id":"raiden","th":"ไรเด็น","en":"Raiden","male":true,"parts":["base","hair","top","bottom","shoes"],"note":"ผมทองตาม่วง ฮู้ดลายสายฟ้า"}],"dyeSlots":["hair","top","bottom","shoes","acc"],"starter":[{"code":"CS-M1","title":"วิทยาการคำนวณ","family":"CS","xp":420},{"code":"DT-M1","title":"การออกแบบฯ","family":"DT","xp":260},{"code":"IT-M1-1","title":"คอมพิวเตอร์ซอฟต์แวร์","family":"IT","xp":180},{"code":"MATH-M2-ADD","title":"คณิตศาสตร์เพิ่มเติม","family":"MATH","xp":140}]};
 const ArenaCfg = {"url": "https://script.google.com/macros/s/AKfycbzc0MyPQ_eiHeQAs_jV6373tYxpou37iRrisu9VRALQdSFkpoa_UTkZMOD4ug-bGxqK8Q/exec"};
 /* ---- 10-engine.js ---- */
 /* ===== Engine: ตัววาด 3D + แสงเรือง (bloom) + โทนสีภาพยนตร์ + มุมมืด + ภาพสั่นตอนโดนตี =====
@@ -669,6 +669,16 @@ const Mats = (() => {
     return grad;
   };
 
+  /* ไล่เงานุ่มสำหรับเส้นผม (ไม่ตัดเป็นขั้นแบบผ้า) */
+  let gradHair = null;
+  M.gradientHair = function () {
+    if (gradHair) return gradHair;
+    const d = new Uint8Array(32 * 4); for (let i = 0; i < 32; i++) { const x = i / 31, v = Math.round(255 * (0.4 + 0.6 * x * x * (3 - 2 * x))); d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; }
+    gradHair = new THREE.DataTexture(d, 32, 1, THREE.RGBAFormat);
+    gradHair.minFilter = gradHair.magFilter = THREE.LinearFilter; gradHair.generateMipmaps = false; gradHair.needsUpdate = true;
+    return gradHair;
+  };
+
   const GLSL_HSV = `
     vec3 ar_rgb2hsv(vec3 c){ vec4 K = vec4(0.0, -1.0/3.0, 2.0/3.0, -1.0); vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
       vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r)); float d = q.x - min(q.w, q.y); float e = 1.0e-10;
@@ -676,11 +686,44 @@ const Mats = (() => {
     vec3 ar_hsv2rgb(vec3 c){ vec3 p = abs(fract(c.xxx + vec3(1.0, 2.0/3.0, 1.0/3.0)) * 6.0 - 3.0); return c.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y); }
   `;
 
+  /* เส้นผมสมจริง (22 ธ.ค. 69): เส้นผมละเอียดตามแนว UV + โคนเข้มปลายอ่อน + แถบเงาตามเส้นผม 2 ชั้น (Kajiya-Kay)
+     แนวเส้นผมหาจากทิศที่ค่า v ของ UV เพิ่มบนผิวจริง (อนุพันธ์จอ) จึงใช้ได้กับผมทุกทรงโดยไม่ต้องมี tangent ในไฟล์ */
+  const HAIR_FN = `
+    float ar_h1(float n){ return fract(sin(n * 127.1) * 43758.5453); }
+    float ar_n1(float x){ float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(ar_h1(i), ar_h1(i + 1.0), f); }
+    float arStrand; vec3 arHairAlb;`;
+  const HAIR_BASE = `{
+    float sx = vMapUv.x, wob = 0.004 * sin(vMapUv.y * 9.0 + sx * 40.0);
+    float fw = fwidth(sx);                       // ไกลจนเส้นเล็กกว่าพิกเซล › จางลายออก กันระยิบระยับ
+    float fine = ar_n1((sx + wob) * 260.0), mid = ar_n1((sx + wob) * 70.0 + 13.0);
+    float kf = 1.0 - smoothstep(0.0015, 0.005, fw), km = 1.0 - smoothstep(0.006, 0.02, fw);
+    arStrand = mix(0.5, fine, kf) * 0.55 + mix(0.5, mid, km) * 0.45;
+    diffuseColor.rgb *= 0.74 + 0.52 * arStrand;
+    arHairAlb = diffuseColor.rgb;
+  }`;
+  const HAIR_SPEC = `{
+    vec3 px = dFdx(vViewPosition), py = dFdy(vViewPosition); vec2 ux = dFdx(vMapUv), uy = dFdy(vMapUv);
+    vec3 T = (px * uy.x - py * ux.x) * (ux.x * uy.y - ux.y * uy.x < 0.0 ? 1.0 : -1.0);
+    vec3 dn = normalize((viewMatrix * vec4(0.0, -1.0, 0.0, 0.0)).xyz);
+    T -= nV * dot(T, nV); float tl = length(T);
+    T = tl > 1e-7 ? T / tl : normalize(dn - nV * dot(dn, nV) + vec3(1e-4));
+    vec3 L = normalize((viewMatrix * vec4(0.25, 1.0, 0.35, 0.0)).xyz);
+    #if NUM_DIR_LIGHTS > 0
+      L = normalize(L + directionalLights[0].direction);
+    #endif
+    vec3 H = normalize(L + vV);
+    float jit = (arStrand - 0.5) * 0.34;
+    float d1 = dot(normalize(T + nV * (0.10 + jit)), H), d2 = dot(normalize(T + nV * (-0.16 + jit * 1.4)), H);
+    float s1 = pow(sqrt(max(0.0, 1.0 - d1 * d1)), 110.0), s2 = pow(sqrt(max(0.0, 1.0 - d2 * d2)), 26.0);
+    float lit = smoothstep(-0.25, 0.55, dot(nV, L));
+    col += (vec3(0.30) + arHairAlb * 0.35) * s1 * lit * 0.45 + (arHairAlb * 0.5 + vec3(0.02)) * s2 * lit * (0.45 + 0.55 * arStrand);
+  }`;
+
   /* สร้างวัสดุตัวละคร: map = แผ่นสีของ KayKit · opts: dye (hex|''), dyeOn (bool), finish, rim (hex), glow (hex|null) */
   M.hero = function (map, opts) {
     opts = opts || {};
     if (map && !map.userData.arAniso && Engine.renderer) { map.anisotropy = Engine.aniso(); map.userData.arAniso = 1; map.needsUpdate = true; }
-    const mat = new THREE.MeshToonMaterial({ map: map || null, gradientMap: M.gradient() });
+    const mat = new THREE.MeshToonMaterial({ map: map || null, gradientMap: opts.hair ? M.gradientHair() : M.gradient() });
     if (opts.base) mat.color.copy(opts.base);
     const src = opts.src;
     if (src) { // ความโปร่งของวัสดุต้นฉบับ (ผม ขนตา ไฮไลต์ตา)
@@ -714,13 +757,14 @@ const Mats = (() => {
 vArW = (modelMatrix * vec4(transformed, 1.0)).xyz;
           if (uBack > 0.0) { vec4 mvB = mvPosition; mvB.xyz += normalize(mvB.xyz) * uBack; vec4 cB = projectionMatrix * mvB; gl_Position.z = cB.z / cB.w * gl_Position.w; } // ผิวใต้ชุดข้ามร่าง: ถอยความลึกกันผิวทะลุผ้า`);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vArW; uniform float uTime; uniform vec3 uDye; uniform float uDyeOn; uniform float uFin; uniform vec3 uRim; uniform float uRimAmt; uniform float uGlitch; uniform float uHit; uniform float uFade;' + GLSL_HSV)
+        .replace('#include <common>', '#include <common>\nvarying vec3 vArW; uniform float uTime; uniform vec3 uDye; uniform float uDyeOn; uniform float uFin; uniform vec3 uRim; uniform float uRimAmt; uniform float uGlitch; uniform float uHit; uniform float uFade;' + GLSL_HSV + (opts.hair ? HAIR_FN : ''))
         .replace('#include <map_fragment>', `#include <map_fragment>
           if (uDyeOn > 0.5) { // ย้อมทั้งชิ้น (ใช้เฉพาะผ้า/ผม) เก็บความสว่างเดิมไว้ ลายเส้นเข้มยังอยู่
             float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
             vec3 nc = uDye * clamp(l * 1.45, 0.0, 1.25) + vec3(0.04) * l;
             diffuseColor.rgb = mix(diffuseColor.rgb, nc, 0.88);
           }
+          ${opts.hair ? HAIR_BASE : ''}
           if (uFin > 3.5 && uFin < 4.5) diffuseColor.rgb = diffuseColor.rgb * 0.28 + vec3(0.02, 0.0, 0.05);
           if (uFin > 1.5 && uFin < 2.5) { float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = vec3(1.0, 0.74, 0.28) * (0.45 + l * 0.9); }
           if (uFin > 0.5 && uFin < 1.5) { float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l * 1.1), 0.75); }
@@ -729,6 +773,7 @@ vArW = (modelMatrix * vec4(transformed, 1.0)).xyz;
           vec3 nV = normalize(normal); vec3 vV = normalize(vViewPosition);
           float fres = pow(1.0 - clamp(abs(dot(nV, vV)), 0.0, 1.0), 2.6);
           vec3 col = gl_FragColor.rgb;
+          ${opts.hair ? HAIR_SPEC : ''}
           col += uRim * fres * uRimAmt;
           if (uFin > 0.5 && uFin < 2.5) { vec3 r = reflect(-vV, nV); float sky = smoothstep(-0.2, 0.9, r.y);
             vec3 env = mix(vec3(0.05, 0.06, 0.12), vec3(1.2, 1.25, 1.4), sky) + vec3(2.2) * pow(max(0.0, r.y), 24.0);
@@ -747,13 +792,13 @@ vArW = (modelMatrix * vec4(transformed, 1.0)).xyz;
           col = mix(col, vec3(2.6, 2.4, 2.4), uHit);
           gl_FragColor.rgb = col; gl_FragColor.a *= uFade;`);
     };
-    mat.customProgramCacheKey = () => 'arhero' + (mat.transparent ? 't' : 'o') + (mat.alphaTest ? 'a' : '');
+    mat.customProgramCacheKey = () => 'arhero' + (mat.transparent ? 't' : 'o') + (mat.alphaTest ? 'a' : '') + (opts.hair ? 'h' : '');
     return mat;
   };
 
   /* เส้นขอบการ์ตูน: วาดด้านหลังของโมเดลที่ดันออกตามแนวตั้งฉากเล็กน้อย */
-  M.outline = function (width, color, back) {
-    const mat = new THREE.MeshBasicMaterial({ color: color || 0x0a0a1a, side: THREE.BackSide });
+  M.outline = function (width, color, back, map, cut) { // cut = แผ่นภาพของผ้า: ส่วนที่ภาพโปร่งใสต้องไม่มีเส้นขอบ (ไม่งั้นเห็นเป็นผ้าคลุมดำ)
+    const mat = new THREE.MeshBasicMaterial({ color: color || 0x0a0a1a, side: THREE.BackSide, map: map || cut || null, alphaTest: map || cut ? 0.5 : 0 });
     const u = { uOut: { value: width }, uFade: { value: 1 }, uBack: { value: back || 0 } };
     mat.userData.u = u;
     mat.onBeforeCompile = (sh) => {
@@ -769,9 +814,10 @@ vArW = (modelMatrix * vec4(transformed, 1.0)).xyz;
             transformed += normalize(normal) * uOut;
           #endif`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFade;')
+        .replace('#include <map_fragment>', cut ? '#include <map_fragment>\ndiffuseColor.rgb = diffuse;' : '#include <map_fragment>')
         .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a *= uFade;');
     };
-    mat.customProgramCacheKey = () => 'arout';
+    mat.customProgramCacheKey = () => 'arout' + (cut ? 'c' : '');
     return mat;
   };
 
@@ -831,6 +877,7 @@ const Models = (() => {
   Mo.need = function (ids) {
     return Promise.all([...new Set(ids)].filter(id => manifest[id]).map(id => {
       if (chars[id]) return chars[id];
+      if (manifest[id].mix) { if (!loading[id]) loading[id] = prepMix(id, manifest[id]); return loading[id]; }
       /* ภาพผิวละเอียดสูง (2048) เมื่อเครื่องแรงพอ/เลือกภาพคมสุด ถ้าโหลดไม่ได้ใช้ชุดปกติแทน */
       const sd = baseUrl + manifest[id].file, hd = sd.replace('vroid/', 'vroid-hd/');
       if (!loading[id]) loading[id] = (Engine.hd ? loadGlb(hd).catch(() => loadGlb(sd)) : loadGlb(sd)).then(g => { chars[id] = prepChar(id, g); return chars[id]; });
@@ -843,6 +890,29 @@ const Models = (() => {
     const l = normLook(look);
     return [l.base, l.hair, l.top, l.bottom, l.shoes, l.acc].filter(x => x && x !== 'none');
   };
+
+  /* ตัวละครผสม (tools/arena/make_mix_chars.py): ร่าง+ชุดจากตัวหนึ่ง ทรงผมจากอีกตัว แล้วเปลี่ยนแผ่นภาพ/สีวัสดุ */
+  async function prepMix(id, mf) {
+    await Mo.need([mf.mix.body, mf.mix.hair]);
+    const B = chars[mf.mix.body], H = chars[mf.mix.hair], tl = new THREE.TextureLoader(), maps = {};
+    await Promise.all(Object.keys(mf.tex).map(async mn => {
+      const t = await tl.loadAsync(baseUrl + mf.tex[mn]);
+      t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; maps[mn] = t;
+    }));
+    const drop = mf.drop ? new RegExp(mf.drop) : null;
+    const re = (list) => list.filter(o => !drop || !drop.test(o.material.name)).map(o => {
+      const mn = o.material.name, m = o.clone(); m.material = o.material.clone(); m.material.name = mn;
+      if (maps[mn]) { m.material.map = maps[mn]; m.material.color.set('#ffffff'); }
+      if (mf.color[mn]) m.material.color.set(mf.color[mn]);
+      return m;
+    });
+    const c = { id, g: B.g, vrm: B.vrm, bones: B.bones, parts: {}, mt: Object.assign({}, H.mt, B.mt), mixHair: H !== B };
+    ['face', 'body', 'top', 'bottom', 'shoes', 'acc'].forEach(k => { c.parts[k] = re(B.parts[k]); });
+    c.parts.hair = re(H.parts.hair);
+    const isHair = (sp) => /Hair/.test(sp.roots.join(' '));
+    c.springs = B.springs.filter(sp => !isHair(sp)).concat(H.springs.filter(isHair));
+    chars[id] = c; return c;
+  }
 
   /* แยกชิ้นส่วนของตัวละครตามชื่อวัสดุ */
   function prepChar(id, g) {
@@ -963,12 +1033,14 @@ const Models = (() => {
     const C = (id) => ch.find(c => c.id === id);
     if (!C(l.base)) l.base = 'shibu';
     const b = C(l.base);
-    const okFor = (slot, id) => { const c = C(id); return c && c.parts.includes(slot) && (slot === 'hair' || !!c.male === !!b.male); };
+    /* ชุดตายตัว (โมเดล VRoidPreset ของ pixiv ห้ามใช้ทำระบบสร้างตัวละคร): ใส่ทั้งชุดของตัวเอง ไม่ผสม ไม่ย้อม */
+    if (b.fixed) { ['hair', 'top', 'bottom', 'shoes', 'acc'].forEach(s => { l[s] = b.parts.includes(s) ? b.id : 'none'; }); l.dye = {}; }
+    const okFor = (slot, id) => { const c = C(id); return c && c.parts.includes(slot) && (!c.fixed || c.id === b.id) && (slot === 'hair' || !!c.male === !!b.male); };
     l.hair = okFor('hair', l.hair) ? l.hair : l.base;
     ['top', 'bottom', 'shoes'].forEach(s => { if (!okFor(s, l[s])) l[s] = b.parts.includes(s) ? l.base : (s === 'bottom' ? 'none' : l.base); });
     // ชุดเดรส (ตัวที่ไม่มีท่อนล่าง) ใส่ท่อนล่างไม่ได้
     const top = C(l.top); if (top && top.dress) l.bottom = 'none';
-    else if (l.bottom === 'none') { const f = ch.find(c => !!c.male === !!b.male && c.parts.includes('bottom')); l.bottom = f ? f.id : 'none'; }
+    else if (l.bottom === 'none') { const f = ch.find(c => !c.fixed && !!c.male === !!b.male && c.parts.includes('bottom')); l.bottom = f ? f.id : 'none'; }
     if (l.acc !== 'none' && !okFor('acc', l.acc)) l.acc = b.parts.includes('acc') ? l.base : 'none';
     l.dye = l.dye || {};
     l.finish = l.finish || 'matte';
@@ -1016,13 +1088,13 @@ const Models = (() => {
       const dye = slot && look.dye && look.dye[slot] ? dyeHex(look.dye[slot]) : '';
       const isBack = /HairBack/.test(mn);
       const back = slot === 'body' && (look.top !== look.base || (look.bottom !== 'none' && look.bottom !== look.base)) ? SKIN_BACK : 0;
-      const puff = slot === 'hair' && !isBack && srcChar !== B ? HAIR_PUFF : 0;
+      const puff = slot === 'hair' && !isBack && (srcChar !== B || srcChar.mixHair) ? HAIR_PUFF : 0;
       const isFace = slot === 'face';
       const fin = (slot === 'top' || slot === 'bottom' || slot === 'shoes' || slot === 'acc') ? look.finish : 'matte';
       const mt = srcChar.mt[mn] || {};
       const mat = Mats.hero(src.material.map, {
-        dye, dyeOn: !!dye, finish: fin, glitch: opts.glitch, rim: opts.rim, rimAmt: isFace ? 0.12 : 0.3,
-        base: src.material.color, shade: mt.shade, src: src.material, face: isFace, puff, back
+        dye, dyeOn: !!dye, finish: fin, glitch: opts.glitch, rim: opts.rim, rimAmt: isFace ? 0.12 : slot === 'hair' ? 0.16 : 0.3,
+        base: src.material.color, shade: mt.shade, src: src.material, face: isFace, puff, back, hair: slot === 'hair' && !!src.material.map
       });
       const sk = src.skeleton;
       const sb = sk.bones.map(b => ensureBone(b));
@@ -1038,7 +1110,10 @@ const Models = (() => {
       // เส้นขอบการ์ตูนเฉพาะผิว/ผ้า/ผม (ไม่ใส่ตา ขนตา คิ้ว)
       const outlineOk = opts.outline !== false && !/_EYE|Eyeline|Eyelash|Brow|Mouth|EyeExtra/.test(mn) && !mat.transparent;
       if (outlineOk) {
-        const om = Mats.outline((opts.outlineW || (slot === 'hair' ? 0.0045 : 0.0032)) + puff, opts.outlineC, back);
+        /* ผม: ขอบบางและเป็นสีผมเข้ม ไม่ใช่เส้นดำ ไม่งั้นทุกปอยมีเส้นดำทับจนดูเป็นแผ่น */
+        const isHair = slot === 'hair' && !opts.outlineC && !opts.outlineW;
+        const om = isHair ? Mats.outline(0.0012 + puff, new THREE.Color(dye || '#ffffff').multiply(dye ? new THREE.Color(1, 1, 1) : src.material.color).multiplyScalar(0.3), back, dye ? null : src.material.map)
+          : Mats.outline((opts.outlineW || (slot === 'hair' ? 0.0045 : 0.0032)) + puff, opts.outlineC, back, null, src.material.alphaTest > 0 || src.material.transparent ? src.material.map : null);
         const o = new THREE.SkinnedMesh(src.geometry, om);
         o.bind(m.skeleton, m.bindMatrix);
         o.position.copy(m.position); o.quaternion.copy(m.quaternion); o.scale.copy(m.scale);
@@ -1057,7 +1132,7 @@ const Models = (() => {
     const springFrom = (c, re) => c.springs.forEach(sp => { if (re.test(sp.roots.join(' '))) hero.springs.push(sp); });
     springFrom(hc, /Hair/);
     [look.top, look.bottom].forEach(id => { const c = chars[id]; if (c) springFrom(c, /Skirt|Coat|Tops|Bottom/); });
-    hero.spring = Spring.create(hero.springs, bones);
+    hero.spring = Spring.create(hero.springs, bones, bones.J_Bip_C_Head);
 
     // อาวุธ
     const forge = opts.forge || 0;
@@ -1371,18 +1446,23 @@ const Models = (() => {
 const Spring = (() => {
   const S = {};
   const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), q1 = new THREE.Quaternion(), m1 = new THREE.Matrix4();
-  S.create = function (groups, bones) {
+  /* ผม (กระดูกชื่อ HairJoint) ใช้กติกาเพิ่ม 22 ธ.ค. 69 ให้ไหวแบบผมจริง:
+     - ผมเดินทางไปกับหัว 85% เหลือแรงเฉื่อย 15% (เดิมวิ่งแล้วผมเหยียดตรงไปข้างหลังทั้งหัว)
+     - จำกัดมุมต่อข้อ โคนแข็ง ปลายพลิ้ว · ห้ามปอยผมจมเข้าหัว/หน้า · เวลาคงที่ 1/60 ไม่ขึ้นกับเฟรมเรต */
+  S.create = function (groups, bones, headBone) {
     const joints = [];
+    const hp = new THREE.Vector3(), hp0 = new THREE.Vector3(), hc = new THREE.Vector3(), dv = new THREE.Vector3(), ax = new THREE.Vector3();
     groups.forEach(gr => gr.roots.forEach(rn => {
-      const walk = (b) => {
+      const isHair = !!headBone && /^Hair/.test(rn);
+      const walk = (b, k) => {
         if (!b) return;
         const child = b.children.find(c => c.isBone);
         const tailLocal = child ? child.position.clone() : b.position.clone().normalize().multiplyScalar(0.07);
         if (tailLocal.lengthSq() < 1e-8) tailLocal.set(0, -0.05, 0);
-        joints.push({ b, rest: b.quaternion.clone(), tailLocal, len: tailLocal.length(), prev: null, cur: null, stiff: gr.stiff, grav: gr.grav, drag: gr.drag });
-        if (child) walk(child);
+        joints.push({ b, rest: b.quaternion.clone(), tailLocal, len: tailLocal.length(), prev: null, cur: null, stiff: gr.stiff, grav: gr.grav, drag: gr.drag, hair: isHair, maxA: Math.min(0.62, 0.16 + 0.13 * k) });
+        if (child) walk(child, k + 1);
       };
-      walk(bones[rn]);
+      walk(bones[rn], 0);
     }));
     let inited = false;
     return {
@@ -1390,6 +1470,13 @@ const Spring = (() => {
       reset() { inited = false; },
       update(dt) {
         if (!joints.length || dt <= 0) return;
+        if (headBone) {
+          headBone.updateWorldMatrix(true, false);
+          hp.setFromMatrixPosition(headBone.matrixWorld); hc.set(0, 0.09, 0).applyMatrix4(headBone.matrixWorld);
+          if (!inited || hp.distanceToSquared(hp0) > 4) { joints.forEach(j => { if (j.hair) j.cur = null; }); hp0.copy(hp); }
+          dv.copy(hp).sub(hp0).multiplyScalar(0.85); hp0.copy(hp);
+        }
+        const steps = Math.max(1, Math.min(3, Math.round(dt * 60)));
         joints.forEach(j => {
           const b = j.b; const p = b.parent;
           p.updateWorldMatrix(true, false);
@@ -1398,6 +1485,24 @@ const Spring = (() => {
           const head = v1.setFromMatrixPosition(b.matrixWorld);
           const restTail = j.tailLocal.clone().applyMatrix4(b.matrixWorld);
           if (!inited || !j.cur) { j.cur = restTail.clone(); j.prev = restTail.clone(); }
+          if (j.hair) {
+            const rd = restTail.clone().sub(head), L = rd.length(); if (L < 1e-6) return; rd.divideScalar(L);
+            j.cur.add(dv); j.prev.add(dv);
+            const nx = j.cur.clone(), keepD = restTail.distanceTo(hc) * 0.97;
+            for (let n = 0; n < steps; n++) {
+              const v = nx.clone().sub(j.prev).multiplyScalar(0.8 / (n ? 1 : steps)); j.prev.copy(nx);
+              nx.add(v).addScaledVector(rd, (j.stiff * 1.6 + 0.35) / 60 * Math.min(1, dt * 60)); nx.y -= (j.grav + 0.05) / 60 * Math.min(1, dt * 60);
+              const e = nx.clone().sub(hc), ed = e.length(); if (ed < keepD && ed > 1e-6) nx.addScaledVector(e, keepD / ed - 1);
+              const d = nx.clone().sub(head).normalize(), an = d.angleTo(rd);
+              if (an > j.maxA) { ax.crossVectors(rd, d); if (ax.lengthSq() > 1e-10) d.copy(rd).applyAxisAngle(ax.normalize(), j.maxA); else d.copy(rd); }
+              nx.copy(head).addScaledVector(d, L);
+            }
+            j.cur.copy(nx);
+            q1.setFromUnitVectors(rd, nx.sub(head).normalize());
+            const pw = p.getWorldQuaternion(new THREE.Quaternion()), nw = q1.clone().multiply(pw.clone().multiply(j.rest));
+            b.quaternion.copy(pw.invert().multiply(nw)); b.updateWorldMatrix(false, false);
+            return;
+          }
           const inertia = j.cur.clone().sub(j.prev).multiplyScalar(1 - j.drag);
           const stiffDir = restTail.clone().sub(head).normalize().multiplyScalar(j.stiff * dt * 1.0);
           const next = j.cur.clone().add(inertia).add(stiffDir).add(new THREE.Vector3(0, -j.grav * dt, 0));
@@ -3799,7 +3904,7 @@ const Api = (() => {
       }
       if (fn === 'buy') {
         const full = fullOwned(s); let price = 0;
-        if (a.kind === 'part') { const [id, slot] = a.id.includes(':') ? a.id.split(':') : [a.id, a.slot]; if (full.part.includes(id + ':' + slot)) fail('มีชิ้นส่วนนี้แล้ว ซื้อซ้ำไม่ได้'); price = Catalog.partPrice[slot]; if (me().tp < price) fail('แต้ม TP ไม่พอ'); s.owned.part.push(id + ':' + slot); }
+        if (a.kind === 'part') { const [id, slot] = a.id.includes(':') ? a.id.split(':') : [a.id, a.slot]; if ((Catalog.chars.find(x => x.id === id) || {}).fixed) fail('ชุดของตัวละครนี้เป็นชุดตายตัว ซื้อแยกชิ้นไม่ได้'); if (full.part.includes(id + ':' + slot)) fail('มีชิ้นส่วนนี้แล้ว ซื้อซ้ำไม่ได้'); price = Catalog.partPrice[slot]; if (me().tp < price) fail('แต้ม TP ไม่พอ'); s.owned.part.push(id + ':' + slot); }
         else if (a.kind === 'forge') { const lv = s.forge[a.id] || 0; if (lv >= Catalog.forge.max) fail('ตีบวกอาวุธนี้ถึงขั้นสูงสุดแล้ว'); price = Catalog.forge.price[lv]; if (me().tp < price) fail('แต้ม TP ไม่พอ'); s.forge[a.id] = lv + 1; }
         else { const list = { weapon: Catalog.weapons, offhand: Catalog.offhands, dye: Catalog.dyes, finish: Catalog.finishes, aura: Catalog.auras, trail: Catalog.trails }[a.kind]; const it = list && list.find(x => x.id === a.id); if (!it) fail('ไม่พบของชิ้นนี้ในร้าน'); if (full[a.kind].includes(it.id)) fail('มีของชิ้นนี้แล้ว ซื้อซ้ำไม่ได้'); price = it.price; if (me().tp < price) fail('แต้ม TP ไม่พอ'); (s.owned[a.kind] = s.owned[a.kind] || []).push(it.id); }
         if (!A.teacherPlay) s.spent += price; save(s); return me();
@@ -3835,13 +3940,13 @@ const Bots = (() => {
   B.look = function (seed) {
     const r = rnd(seed * 97 + 13);
     const ch = Catalog.chars; const b = ch[Math.floor(r() * ch.length)];
-    const same = ch.filter(c => !!c.male === !!b.male);
+    const mixable = ch.filter(c => !c.fixed), same = mixable.filter(c => !!c.male === !!b.male);
     const pick = (slot, pool) => { const p = pool.filter(c => c.parts.includes(slot)); return p.length ? p[Math.floor(r() * p.length)].id : 'none'; };
     const top = r() < 0.6 ? b.id : pick('top', same);
     const dyes = Catalog.dyes.filter(d => d.hex);
     const w = Catalog.weapons[Math.floor(r() * Catalog.weapons.length)];
     const offs = Catalog.offhands.filter(o => o.id !== 'none' && !o.dual); // มีดมือรองรุ่นเก่าไม่ใช้แล้ว (สายดาบคู่มีอาวุธของตัวเอง)
-    return { base: b.id, hair: r() < 0.5 ? b.id : pick('hair', ch), top, bottom: pick('bottom', same), shoes: pick('shoes', same), acc: r() < 0.5 ? pick('acc', same) : 'none',
+    return { base: b.id, hair: r() < 0.5 ? b.id : pick('hair', mixable), top, bottom: pick('bottom', same), shoes: pick('shoes', same), acc: r() < 0.5 ? pick('acc', same) : 'none',
       dye: { top: r() < 0.4 ? dyes[Math.floor(r() * dyes.length)].id : 'none', hair: r() < 0.25 ? dyes[Math.floor(r() * dyes.length)].id : 'none' },
       finish: Catalog.finishes[Math.floor(r() * r() * Catalog.finishes.length)].id, aura: r() < 0.35 ? Catalog.auras[1 + Math.floor(r() * (Catalog.auras.length - 1))].id : 'none',
       trail: Catalog.trails[Math.floor(r() * Catalog.trails.length)].id, weapon: w.id, offhand: w.hand === 'both' ? 'none' : offs[Math.floor(r() * offs.length)].id };
@@ -9452,9 +9557,10 @@ const UI = (() => {
       const slotTab = ['base', 'hair', 'top', 'bottom', 'shoes', 'acc'].includes(tab);
       if (slotTab) {
         const slot = tab;
-        let list = Catalog.chars.filter(c => c.parts.includes(slot) && (slot === 'hair' || slot === 'base' || !!c.male === !!b.male));
+        let list = Catalog.chars.filter(c => c.parts.includes(slot) && (slot === 'base' || (b.fixed ? c.id === b.id : !c.fixed)) && (slot === 'hair' || slot === 'base' || !!c.male === !!b.male));
         if (slot === 'bottom') { const top = charOf(draft.top); if (top && top.dress) info.textContent = 'ชุดที่ใส่อยู่เป็นชุดเดรส จึงไม่มีท่อนล่าง เปลี่ยนเสื้อเป็นแบบอื่นก่อนจึงจะเลือกท่อนล่างได้'; }
-        if (slot === 'acc') html += card({ key: 'none', name: 'ไม่ใส่', vis: '<div class="sw">∅</div>', on: draft.acc === 'none', own: true });
+        if (b.fixed && slot !== 'base') info.textContent = b.th + 'ใส่ชุดตายตัว เปลี่ยนเสื้อผ้าหรือทรงผมไม่ได้ แต่เปลี่ยนอาวุธ ผิวชุด ออร่า และแสงอาวุธได้';
+        if (slot === 'acc' && !b.fixed) html += card({ key: 'none', name: 'ไม่ใส่', vis: '<div class="sw">∅</div>', on: draft.acc === 'none', own: true });
         if (slot === 'base') info.textContent = 'เปลี่ยนตัวละครได้ฟรีทุกเมื่อ เลือกแล้วจะได้ชุดของตัวนั้นทั้งชุด อาวุธและของที่ซื้อไว้ยังอยู่ครบ กดบันทึกเพื่อใช้ตัวละครนี้';
         list.forEach(c => { const own = hasPart(c.id, slot); html += card({ key: c.id, name: c.th, vis: U.portrait(c.id), on: draft[slot] === c.id, own, ownLabel: slot === 'base' ? 'ฟรี' : (c.id === draft.base && !owned().part.includes(c.id + ':' + slot) ? 'ชุดของร่างนี้' : ''), price: own ? 0 : Catalog.partPrice[slot], lock: !own }); });
         bind = (k) => {
@@ -9465,6 +9571,7 @@ const UI = (() => {
           setDraft(slot, k);
         };
       } else if (tab === 'dye') {
+        if (b.fixed) { info.textContent = b.th + 'ใส่ชุดตายตัว จึงย้อมสีไม่ได้'; items.innerHTML = ''; return; }
         const slots = Catalog.dyeSlots || ['hair', 'top', 'bottom', 'shoes', 'acc'];
         html = slots.map(sl => `<div class="dye-row"><b>${esc((Catalog.slots.find(s => s.id === sl) || {}).th || sl)}</b><div class="dyes">${Catalog.dyes.map(dy => `<button class="dy ${(draft.dye[sl] || 'none') === dy.id ? 'on' : ''} ${dy.price && !has('dye', dy.id) ? 'lock' : ''}" data-s="${sl}" data-d="${dy.id}" title="${esc(dy.th)}${dy.price && !has('dye', dy.id) ? ' ' + dy.price + ' TP' : ''}" style="background:${dy.hex || 'linear-gradient(135deg,#444,#999)'}">${dy.id === 'none' ? '∅' : ''}</button>`).join('')}</div></div>`).join('');
         info.textContent = 'ซื้อสีครั้งเดียว ใช้ย้อมได้ทุกชิ้น · สีที่ยังไม่มีจะแสดงตัวอย่างก่อนซื้อ';
@@ -10341,6 +10448,7 @@ window.ArenaTest = async function (what) {
     window.__h = h; window.__cam = cam;
   } else if (what === 'portrait') {
     // ภาพหน้าตัวละครสำหรับการ์ดเลือกตัว (tools/arena/make_portraits.py)
+    { const st = document.createElement('style'); st.textContent = '#fsbtn{display:none!important}'; document.head.appendChild(st); }
     const w = World.hall('CS');
     const cam = new THREE.PerspectiveCamera(24, 1, 0.05, 900);
     const look = { base: qs.get('base') || 'shibu', weapon: 'Dagger' };
@@ -10349,7 +10457,7 @@ window.ArenaTest = async function (what) {
     w.scene.add(h.root); h.play('Idle_Loop', { loop: true });
     Engine.use(w.scene, cam);
     Engine.fx.vignette = 0.2;
-    Engine.loops.add((dt) => { h.update(dt * 0.0001); w.tick(0); const p = new THREE.Vector3(); h.bones.J_Bip_C_Head.getWorldPosition(p); h.root.rotation.y = -0.32; cam.position.set(p.x + 0.14, p.y + 0.04, p.z + 1.4); cam.lookAt(p.x, p.y - 0.03, p.z); });
+    Engine.loops.add((dt) => { h.root.rotation.y = -0.32; h.update(dt * 0.0001); w.tick(0); const p = new THREE.Vector3(); h.bones.J_Bip_C_Head.getWorldPosition(p); h.root.rotation.y = -0.32; cam.position.set(p.x + 0.14, p.y + 0.04, p.z + 1.4); cam.lookAt(p.x, p.y - 0.03, p.z); });
     window.__h = h;
   } else if (what === 'monster') {
     // ภาพการ์ดมอนสเตอร์โหมดล่า (tools/arena/make_mon_portraits.py) · &id=wolf &ry=มุม &at=ช่วงของท่ายืน

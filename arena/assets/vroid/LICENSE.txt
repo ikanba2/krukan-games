@@ -1,3 +1,8 @@
 ตัวละคร 3D ในโฟลเดอร์นี้มาจากโมเดลตัวอย่างของ VRoid Studio (pixiv) ที่เผยแพร่แบบ CC0 (ระบุในข้อมูลของแต่ละไฟล์)
 https://creativecommons.org/publicdomain/zero/1.0/
+
+ยกเว้น 3 ไฟล์นี้ ไม่ใช่ CC0: preseta.glb presetb.glb presetc.glb = VRoidPreset A, B, C (AvatarSample_A/B/C) ลิขสิทธิ์ของ pixiv Inc.
+ใช้ แก้ไข และแจกต่อได้ฟรีตามเงื่อนไข https://vroid.pixiv.help/hc/en-us/articles/4402394424089
+ห้ามแจกต่อแบบเก็บเงิน ห้ามติดป้าย CC0 และห้ามนำไปทำบริการสร้างตัวละคร
+
 ปรับขนาดภาพและตัดข้อมูลที่ไม่ใช้เพื่อให้โหลดเร็ว โดย tools/arena/prep_vroid.py

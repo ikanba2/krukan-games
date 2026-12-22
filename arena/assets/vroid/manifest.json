@@ -212,5 +212,143 @@
    "F00_000_Hair_00_HAIR_02",
    "F00_000_Hair_00_HAIR_03"
   ]
+ },
+ "preseta": {
+  "title": "AvatarSample_A",
+  "file": "vroid/preseta.glb",
+  "kb": 1747,
+  "male": false,
+  "mats": [
+   "F00_000_00_FaceMouth_00_FACE",
+   "F00_000_00_EyeWhite_00_EYE",
+   "F00_000_00_FaceEyeline_00_FACE",
+   "F00_000_00_FaceEyelash_00_FACE",
+   "F00_000_00_FaceBrow_00_FACE",
+   "F00_000_00_EyeIris_00_EYE",
+   "F00_000_00_EyeHighlight_00_EYE",
+   "F00_000_00_Face_00_SKIN",
+   "F00_000_00_EyeExtra_01_EYE",
+   "F00_000_00_Body_00_SKIN",
+   "F00_006_01_Tops_01_CLOTH",
+   "F00_008_01_Bottoms_01_CLOTH",
+   "F00_001_01_Shoes_01_CLOTH",
+   "F00_000_Hair_00_HAIR_01",
+   "F00_000_Hair_00_HAIR_02",
+   "F00_000_Hair_00_HAIR_03",
+   "F00_000_Hair_00_HAIR_04"
+  ]
+ },
+ "presetb": {
+  "title": "AvatarSample_B",
+  "file": "vroid/presetb.glb",
+  "kb": 2024,
+  "male": false,
+  "mats": [
+   "F00_000_00_FaceMouth_00_FACE",
+   "F00_000_00_EyeWhite_00_EYE",
+   "F00_000_00_FaceEyeline_00_FACE",
+   "F00_000_00_FaceEyelash_00_FACE",
+   "F00_000_00_FaceBrow_00_FACE",
+   "F00_000_00_EyeIris_00_EYE",
+   "F00_000_00_EyeHighlight_00_EYE",
+   "F00_000_00_Face_00_SKIN",
+   "F00_000_00_EyeExtra_01_EYE",
+   "F00_000_00_Body_00_SKIN",
+   "F00_008_01_Tops_01_CLOTH",
+   "F00_001_01_Bottoms_01_CLOTH",
+   "F00_006_01_Shoes_01_CLOTH",
+   "F00_000_Hair_00_HAIR_01",
+   "F00_000_Hair_00_HAIR_02",
+   "F00_000_Hair_00_HAIR_03",
+   "F00_000_Hair_00_HAIR_04",
+   "F00_000_Hair_00_HAIR_05",
+   "F00_000_Hair_00_HAIR_06"
+  ]
+ },
+ "presetc": {
+  "title": "AvatarSample_C",
+  "file": "vroid/presetc.glb",
+  "kb": 1797,
+  "male": true,
+  "mats": [
+   "M00_000_00_FaceBrow_00_FACE",
+   "M00_000_00_FaceMouth_00_FACE",
+   "M00_000_00_EyeIris_00_EYE",
+   "M00_000_00_EyeHighlight_00_EYE",
+   "M00_000_00_EyeWhite_00_EYE",
+   "M00_000_00_Face_00_SKIN",
+   "M00_000_00_FaceEyelash_00_FACE",
+   "M00_000_00_FaceEyeline_00_FACE",
+   "M00_000_00_EyeExtra_01_EYE",
+   "M00_000_00_Body_00_SKIN",
+   "M00_008_03_Tops_01_CLOTH",
+   "M00_008_01_Bottoms_01_CLOTH",
+   "M00_007_01_Shoes_01_CLOTH",
+   "F00_000_Hair_00_HAIR"
+  ]
+ },
+ "taiga": {
+  "title": "Taiga",
+  "male": true,
+  "mix": {
+   "body": "fumiriya",
+   "hair": "hairm"
+  },
+  "tex": {
+   "M00_000_00_Face_00_SKIN": "vroid/mix/taiga_Face.webp",
+   "M00_001_01_Body_00_SKIN": "vroid/mix/taiga_SKIN.webp",
+   "M00_000_00_EyeIris_00_EYE": "vroid/mix/taiga_EyeIris.webp",
+   "M00_000_00_FaceBrow_00_FACE": "vroid/mix/taiga_FaceBrow.webp",
+   "M00_001_01_Tops_01_CLOTH": "vroid/mix/taiga_Tops.webp",
+   "M00_001_01_AccessoryNeck_01_CLOTH": "vroid/mix/taiga_AccessoryNeck.webp",
+   "M00_001_01_Bottoms_01_CLOTH": "vroid/mix/taiga_Bottoms.webp",
+   "M00_001_01_Shoes_01_CLOTH": "vroid/mix/taiga_Shoes.webp",
+   "F00_000_Hair_00_HAIR": "vroid/mix/taiga_HAIR.webp"
+  },
+  "color": {},
+  "drop": ""
+ },
+ "yuki": {
+  "title": "Yuki",
+  "male": true,
+  "mix": {
+   "body": "hairm",
+   "hair": "vita"
+  },
+  "tex": {
+   "M00_000_00_Face_00_SKIN": "vroid/mix/yuki_Face.webp",
+   "M00_000_00_EyeIris_00_EYE": "vroid/mix/yuki_EyeIris.webp",
+   "M00_000_00_FaceBrow_00_FACE": "vroid/mix/yuki_FaceBrow.webp",
+   "M00_006_01_Tops_01_CLOTH": "vroid/mix/yuki_Tops.webp",
+   "M00_001_01_Bottoms_01_CLOTH": "vroid/mix/yuki_Bottoms.webp",
+   "M00_001_01_Shoes_01_CLOTH": "vroid/mix/yuki_Shoes.webp"
+  },
+  "color": {
+   "F00_000_HairBack_00_HAIR": "#dfeaf6",
+   "F00_000_Hair_00_HAIR_01": "#e6eff9",
+   "F00_000_Hair_00_HAIR_02": "#a9d3ee"
+  },
+  "drop": "HAIR_03"
+ },
+ "raiden": {
+  "title": "Raiden",
+  "male": true,
+  "mix": {
+   "body": "hairm",
+   "hair": "fumiriya"
+  },
+  "tex": {
+   "M00_000_00_EyeIris_00_EYE": "vroid/mix/raiden_EyeIris.webp",
+   "M00_000_00_FaceBrow_00_FACE": "vroid/mix/raiden_FaceBrow.webp",
+   "M00_006_01_Tops_01_CLOTH": "vroid/mix/raiden_Tops.webp",
+   "M00_001_01_Bottoms_01_CLOTH": "vroid/mix/raiden_Bottoms.webp",
+   "M00_001_01_Shoes_01_CLOTH": "vroid/mix/raiden_Shoes.webp"
+  },
+  "color": {
+   "M00_000_HairBack_00_HAIR": "#26262f",
+   "F00_000_Hair_00_HAIR_01": "#dca83a",
+   "F00_000_Hair_00_HAIR_02": "#26262f"
+  },
+  "drop": ""
  }
 }
