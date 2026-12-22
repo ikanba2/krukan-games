@@ -562,7 +562,7 @@ const FS = (() => {
   function inBattle() { try { const s = typeof Battle !== 'undefined' && Battle.state(); return !!(s && !s.over); } catch (e) { return false; } }
   function reenter() { if (F.want && !F.on() && !ios && !KK.needGuide && backN < 6 && matchMedia('(pointer: coarse)').matches && inBattle()) { backN++; F.toggle(true); } }
   /* ป้ายใหญ่เฉพาะหน้าเข้าเกมและหน้าหลัก ในสนามและหน้าต่างอื่นใช้ขนาดเล็ก ไม่ทับของอื่น */
-  function size() { d.body.classList.toggle('fs-wide', !!d.querySelector('.lg-logo') || !!d.querySelector('.hud-top') && !d.querySelector('#ui .scr.dim, .battle-ui')); }
+  function size() { d.body.classList.toggle('in-battle', !!d.querySelector('.battle-ui')); d.body.classList.toggle('map-on', !!d.querySelector('.fhud')); d.body.classList.toggle('fs-wide', !!d.querySelector('.lg-logo') || !!d.querySelector('.hud-top') && !d.querySelector('#ui .scr.dim, .battle-ui')); }
   function paint() {
     if (F.on()) F.want = true;
     if (!btn) return;
@@ -590,6 +590,8 @@ const FS = (() => {
     if (!gateBound) {
       gateBound = true; addEventListener('resize', checkGate); addEventListener('orientationchange', () => setTimeout(checkGate, 120));
       addEventListener('click', firstTap, true);
+      /* คลาส in-battle / map-on ใช้จัดผังจอสู้ ต้องทำงานแม้เปิดจากไอคอน (ไม่มีปุ่มเต็มจอ) */
+      const ui = d.getElementById('ui'); if (ui && window.MutationObserver) new MutationObserver(size).observe(ui, { childList: true }); size();
       addEventListener('kkfull', () => { if (DESK) de.classList.remove('kk-standalone'); if (F.standalone) { if (btn) { btn.remove(); btn = null; d.body.classList.remove('has-fs'); } } else F.init(); });
     }
     if (F.standalone || btn) return;
@@ -605,7 +607,7 @@ const FS = (() => {
     addEventListener('keydown', (e) => { if (e.code !== 'KeyP' || e.repeat || e.ctrlKey || e.altKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) return; press(); });
     d.addEventListener('fullscreenchange', paint); d.addEventListener('webkitfullscreenchange', paint);
     addEventListener('pointerup', reenter, true);
-    const ui = d.getElementById('ui'); if (ui && window.MutationObserver) new MutationObserver(size).observe(ui, { childList: true }); size();
+    size();
     paint(); call(9000); tapToFull();
   };
   return F;
@@ -7652,10 +7654,10 @@ const Battle = (() => {
     const kcap = ['U', 'I', 'O'];
     const kb = (k) => `<b class="kb">${k}</b>`; // ป้ายปุ่มลัดคีย์บอร์ดบนปุ่ม (ซ่อนบนมือถือที่ไม่มีคีย์บอร์ด)
     el.innerHTML = `<div class="bhud">
-        <div class="hpbox"><div class="nm">${Vfx.esc(me.name)} <small class="lv">Lv.${me.lvl}</small></div><div class="hp"><i class="lag"></i><i class="cur"></i><em class="hn"></em></div>${me.mp != null ? '<div class="mp"><i></i><em class="mn"></em></div>' : ''}<div class="ult"><i></i></div><div class="bf"></div></div>
-        <div class="timer">--</div>
-        <div class="hpbox r"><div class="nm"><span class="rn"></span></div><div class="hp"><i class="lag"></i><i class="cur"></i></div><div class="ult"><i></i></div><div class="rsub"></div></div>
+        <div class="uf me"><div class="uf-p"><i style="background-image:url(assets/portraits/${Models.normLook(me.look || me.spec.look).base}.webp)"></i></div><b class="uf-lv lv">Lv.${me.lvl}</b><div class="hpbox"><div class="nm">${Vfx.esc(me.name)}</div><div class="hp"><i class="lag"></i><i class="cur"></i><em class="hn"></em></div>${me.mp != null ? '<div class="mp"><i></i><em class="mn"></em></div>' : ''}<div class="ult"><i></i></div></div><div class="bf"></div></div>
+        <div class="bmid"><div class="timer">--</div><div class="rsub"></div></div>
       </div>
+      <div class="etags"></div>
       <button class="icon-btn quit" title="ออก">✕</button>
       <button class="auto-btn" title="ให้ฮีโร่สู้เอง กดสกิลแทรกได้ กดอีกครั้งเพื่อบังคับเอง (ปุ่ม T)"><b>ออโต้</b><small>ปิด</small></button>
       <div class="crys-hint">คริสตัลคำถามโผล่แล้ว เดินไปแตะเพื่อตอบ</div>
@@ -7674,8 +7676,29 @@ const Battle = (() => {
     el.querySelectorAll('.ctl [data-ic]').forEach(b => { if (!SKILL_ICONS.has(b.dataset.ic)) return; const src = 'assets/skill-icons/' + b.dataset.ic + '.webp', im = new Image(); im.onload = () => { b.style.setProperty('--ic', 'url(' + src + ')'); b.classList.add('has-ic'); }; im.src = src; });
     const $ = (s) => el.querySelector(s);
     const L = $('.hpbox .hp .lag'), C = $('.hpbox .hp .cur'), U = $('.hpbox .ult i'), UB = $('.hpbox .ult');
-    const RL = $('.hpbox.r .hp .lag'), RC = $('.hpbox.r .hp .cur'), RU = $('.hpbox.r .ult i'), RN = $('.hpbox.r .rn'), RS = $('.hpbox.r .rsub');
+    const RS = $('.rsub'), ET = $('.etags');
     const T = $('.timer'), BF = $('.bf');
+    /* เลือดศัตรูอยู่ที่ตัวศัตรูเท่านั้น ไม่มีกรอบมุมขวาบน (ผู้ใช้สั่ง 22 ธ.ค. 69) · โลกกว้างและดวลกับเพื่อนมีป้ายเหนือหัวของโหมดเองอยู่แล้ว
+       ตัวหลัก (บอส/คู่ดวล) แถบใหญ่มีเปอร์เซ็นต์ และอยู่ในจอเสมอแม้ตัวสูงเลยขอบ */
+    const eMap = new Map(), ev = new THREE.Vector3(), OWN = S.mode.id === 'farm' || S.mode.id === 'pvp', GROUP = ['team', 'swarm', 'quizrun'].includes(S.mode.id);
+    let topY = 118, topT = 0; // แถบบอสอยู่ใต้กล่องเวลา/สถานะเสมอ (วัดใหม่ทุก 0.4 วินาที)
+    const setT = (n, t) => { if (n.textContent !== t) n.textContent = t; };
+    function enemyTags(foe) {
+      const rect = Engine.rect(), main = GROUP ? null : (S.mode.camTarget && S.mode.camTarget()) || S.mode.boss || S.foe, aim = S.player.alive ? target(S.player) : null, w = rect.width, h = rect.height;
+      const list = S.fighters.filter(f => f.team === 1 && f.alive && f.hero); if (main && main.alive && main.hero && !list.includes(main)) list.push(main);
+      eMap.forEach((t, f) => { if (!list.includes(f)) { t.el.remove(); eMap.delete(f); } });
+      if (main && performance.now() - topT > 400) { topT = performance.now(); const last = RS.textContent ? RS : T; topY = last.getBoundingClientRect().bottom - rect.top + (h < 560 ? 34 : 40); }
+      list.forEach(f => {
+        const big = f === main; let t = eMap.get(f);
+        if (!t) { const d = document.createElement('div'); d.className = 'etag'; d.innerHTML = '<span></span><i><s></s><u></u><em></em></i>'; ET.appendChild(d); t = { el: d, n: d.querySelector('span'), s: d.querySelector('s'), u: d.querySelector('u'), e: d.querySelector('em') }; eMap.set(f, t); }
+        const q = big && foe && foe.maxHp > 1 ? foe : f, k = Math.max(0, Math.min(1, q.hp / (q.maxHp || 1))), g = Math.max(0, Math.min(1, (q.lagHp != null ? q.lagHp : q.hp) / (q.maxHp || 1)));
+        t.el.classList.toggle('main', big); t.el.classList.toggle('tg', !big && f === aim); setT(t.n, big && foe ? foe.name : f.name); t.u.style.width = (k * 100).toFixed(1) + '%'; t.s.style.width = (g * 100).toFixed(1) + '%'; setT(t.e, big ? Math.ceil(k * 100) + '%' : '');
+        ev.copy(f.pos); ev.y += Math.max((f.hero.height || 1.55) + 0.35, 2.0 * (f.scale || 1)); ev.project(S.cam);
+        let x = (ev.x + 1) / 2 * w, y = (1 - ev.y) / 2 * h, vis = ev.z < 1 && Math.abs(ev.x) < 1.1 && Math.abs(ev.y) < 1.1;
+        if (big) { const m = h < 560 ? 84 : 118; if (ev.z >= 1) { x = ev.x > 0 ? 0 : w; y = h * 0.4; } vis = true; x = Math.max(m, Math.min(w - m, x)); y = Math.max(topY, Math.min(h * 0.62, y)); }
+        t.el.style.display = vis ? '' : 'none'; if (vis) t.el.style.transform = `translate(${(rect.left + x).toFixed(1)}px,${(rect.top + y).toFixed(1)}px) translate(-50%,-100%)`;
+      });
+    }
     const sBtns = [$('.s1'), $('.s2'), $('.s3')], ulB = $('.ul');
     const tap = (btn, fn) => btn.addEventListener('pointerdown', (e) => { e.preventDefault(); fn(); });
     $('.atk').addEventListener('pointerdown', (e) => { e.preventDefault(); S.input.press.atk = 1; S.input.atkTouch = true; });
@@ -7704,7 +7727,7 @@ const Battle = (() => {
         potEls.push(() => { const it = PT.cur(g), key = it ? it.id + PT.inv[it.id] : ''; if (key !== last) { last = key; d.classList.toggle('no', !it); if (it) { img.src = 'assets/item-icons/' + it.id + '.webp'; img.hidden = false; n.textContent = PT.inv[it.id]; d.querySelector('.pu').title = it.th + ' · ' + it.desc; } else { img.src = 'assets/item-icons/' + { hp: 'hp1', mp: 'mp1', buff: 'atkup' }[g] + '.webp'; img.hidden = false; n.textContent = 'หมด'; } } cd.style.setProperty('--p', (PT.cd[g] / PT.max[g] * 100) + '%'); });
       });
       PT.press = (g) => { const it = PT.cur(g); if (!it) return say('ไม่มีน้ำยากลุ่มนี้ ซื้อได้ที่ร้านไอเทม'); PT.use(it); };
-      const ps = $('.pset'), lab = () => { ps.classList.toggle('on', !!PT.ap.on || PT.ap.heal > 0); ps.querySelector('span').textContent = PT.ap.on ? 'HP ต่ำกว่า ' + PT.ap.hp + '%' : PT.ap.heal ? 'ฮีลอย่างเดียว' : 'ปิด'; }; lab();
+      const ps = $('.pset'), lab = () => { ps.classList.toggle('on', !!PT.ap.on || PT.ap.heal > 0); ps.querySelector('span').textContent = PT.ap.on ? 'HP ' + PT.ap.hp + '%' : PT.ap.heal ? 'ฮีล' : 'ปิด'; ps.title = 'ตั้งค่าน้ำยาและฮีลอัตโนมัติ · ' + (PT.ap.on ? 'ดื่มเมื่อ HP ต่ำกว่า ' + PT.ap.hp + '%' : PT.ap.heal ? 'ฮีลอย่างเดียว' : 'ปิดอยู่'); }; lab();
       /* ซื้อน้ำยาระหว่างเล่น: เล่นคนเดียวเกมหยุดรอ เล่นกับเพื่อนเกมเดินต่อ */
       const pb = $('.pbuy'); if (pb) pb.onclick = async () => { pb.blur(); if (S.quizOpen) return; const mine = S, solo = !S.mode.online; if (solo) { S.frozen = true; S.quizOpen = true; Engine.slowmo(0.03); } clearInput(); try { await o.onShop((id, n) => { if (S === mine) PT.inv[id] = (PT.inv[id] || 0) + n; }); } finally { if (S === mine) { if (solo) { S.frozen = false; S.quizOpen = false; Engine.slowmo(1); } clearInput(); } } };
       ps.onclick = async () => { ps.blur(); if (S.quizOpen) return; const mine = S, solo = !S.mode.online; if (solo) { S.frozen = true; S.quizOpen = true; Engine.slowmo(0.03); } clearInput(); const ap = await UI.autoPot(PT.ap); if (S !== mine) return; if (solo) { S.frozen = false; S.quizOpen = false; Engine.slowmo(1); } clearInput(); if (ap) { PT.ap = ap; lab(); o.onAp && o.onAp(ap); } };
@@ -7712,7 +7735,7 @@ const Battle = (() => {
     // จอยสติ๊ก
     const joy = $('.joy'), knob = joy.querySelector('i'); let jid = null, jc = { x: 0, y: 0 };
     joy.addEventListener('pointerdown', (e) => { jid = e.pointerId; joy.setPointerCapture(jid); const r = joy.getBoundingClientRect(); jc = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; jm(e); });
-    const jm = (e) => { if (e.pointerId !== jid) return; let dx = e.clientX - jc.x, dy = e.clientY - jc.y; const m = Math.hypot(dx, dy), R = 56; if (m > R) { dx *= R / m; dy *= R / m; } knob.style.transform = `translate(${dx}px, ${dy}px)`; S.input.joy = { x: dx / R, y: -dy / R }; };
+    const jm = (e) => { if (e.pointerId !== jid) return; let dx = e.clientX - jc.x, dy = e.clientY - jc.y; const m = Math.hypot(dx, dy), R = Math.max(40, joy.offsetWidth * 0.38); if (m > R) { dx *= R / m; dy *= R / m; } knob.style.transform = `translate(${dx}px, ${dy}px)`; S.input.joy = { x: dx / R, y: -dy / R }; };
     joy.addEventListener('pointermove', jm);
     const jend = (e) => { if (e.pointerId !== jid) return; jid = null; knob.style.transform = ''; S.input.joy = { x: 0, y: 0 }; };
     joy.addEventListener('pointerup', jend); joy.addEventListener('pointercancel', jend); joy.addEventListener('lostpointercapture', jend);
@@ -7721,7 +7744,7 @@ const Battle = (() => {
     zone.addEventListener('pointerdown', (e) => {
       if (jid != null) return; e.preventDefault(); jid = e.pointerId; try { zone.setPointerCapture(jid); } catch (er) { }
       const x = Math.max(80, Math.min(innerWidth * 0.5, e.clientX)), y = Math.max(80, Math.min(innerHeight - 80, e.clientY));
-      joy.classList.add('float'); joy.style.left = (x - 75) + 'px'; joy.style.top = (y - 75) + 'px'; jc = { x, y }; jm(e);
+      joy.classList.add('float'); joy.style.left = (x - joy.offsetWidth / 2) + 'px'; joy.style.top = (y - joy.offsetHeight / 2) + 'px'; jc = { x, y }; jm(e);
     });
     zone.addEventListener('pointermove', jm);
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => zone.addEventListener(ev, (e) => { if (e.pointerId !== jid) return; jend(e); unfloat(); }));
@@ -7742,17 +7765,14 @@ const Battle = (() => {
         if (MB) { MB.style.width = (me.mp / me.mpMax * 100) + '%'; const t = 'MP ' + Math.floor(me.mp); if (MN.textContent !== t) MN.textContent = t; const no = (s) => me.mp < mpCost(s); sBtns.forEach((b, i) => me.skills[i] && b.classList.toggle('nomp', no(me.skills[i]))); csB.classList.toggle('nomp', no(me.wsk)); }
         potEls.forEach(fn => fn());
         U.style.width = me.ult + '%'; UB.classList.toggle('full', me.ult >= 100);
-        if (foe) {
-          RC.style.width = (foe.hp / foe.maxHp * 100) + '%'; RL.style.width = ((foe.lagHp != null ? foe.lagHp : foe.hp) / foe.maxHp * 100) + '%';
-          RU.style.width = (foe.ult || 0) + '%'; if (RN.textContent !== foe.name) RN.textContent = foe.name;
-        }
-        if (S.mode.hudSub) RS.textContent = S.mode.hudSub();
+        if (!OWN) enemyTags(foe);
+        { const a = GROUP && foe ? foe.name : '', c = S.mode.hudSub ? S.mode.hudSub() : ''; setT(RS, a && c ? a + ' · ' + c : a || c); }
         T.textContent = S.mode.timerText ? S.mode.timerText() : Math.max(0, Math.ceil(S.time));
         sBtns.forEach((b, i) => { const s = me.skills[i]; if (!s) return; const left = Math.max(0, me.cds[s.id] || 0); b.querySelector('.cd').style.setProperty('--p', gcdP(me, left, s.cd) + '%'); });
         csB.querySelector('.cd').style.setProperty('--p', gcdP(me, Math.max(0, me.cds.cls || 0), me.wsk.cd) + '%');
         ulB.querySelector('.cd').style.setProperty('--p', (100 - me.ult) + '%'); ulB.classList.toggle('ready', me.ult >= 100);
         const bf = []; if (me.buffs.team > 0) bf.push('บัฟทีม โจมตี +40% (' + Math.ceil(me.buffs.team) + ' วิ)'); if (me.buffs.atkUp > 0) bf.push('พลังโจมตี +25%'); if (me.buffs.crit > 0) bf.push('คริติคอล ×' + me.buffs.crit); if (me.buffs.reflect > 0) bf.push('สะท้อน'); if (me.buffs.slow > 0) bf.push('เดินช้า'); if (me.buffs.counter > 0) bf.push('พร้อมสวนกลับ'); if (me.buffs.rapid > 0) bf.push('เร่งสายธนู ' + Math.ceil(me.buffs.rapid) + ' วิ');
-        const s = bf.join(' · '); if (BF.textContent !== s) BF.textContent = s;
+        const s = bf.map(x => `<span class="bc">${x}</span>`).join(''); if (BF._k !== s) { BF._k = s; BF.innerHTML = s; }
       }
     };
   }
@@ -9268,6 +9288,7 @@ const Party = (() => {
   const now = () => performance.now();
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const esc = (s) => UI.esc(s);
+  const pface = (g) => g.look && /^[\w-]+$/.test(g.look.base || '') ? `<i class="pp" style="background-image:url(assets/portraits/${g.look.base}.webp)"></i>` : ''; // หน้าเพื่อนในแถบปาร์ตี้ (ชื่อไฟล์มาจากเครื่องเพื่อน จึงกรองก่อน)
   const r2 = (v) => Math.round(v * 100) / 100;
   const ICE = [{ urls: 'stun:stun.l.google.com:19302' }];
   const MAX = 20, CAP_DEF = 4, FIGHT_SECS = 480; // MAX = เพดานของระบบ · จำนวนที่รับจริงหัวหน้าห้องกำหนดเอง (n.cap) (18 ธ.ค. 69)
@@ -10432,7 +10453,7 @@ const Party = (() => {
       const html0 = few.map(g => {
         const pct = Math.max(0, Math.min(100, g.hp / (g.maxHp || 1) * 100));
         const stx = !g.seen || t - g.seen > 3000 ? 'สัญญาณขาด' : !g.alive ? 'หมดสติ รอฟื้น' : g.q ? 'กำลังตอบคำถาม' : 'สู้อยู่';
-        return `<div class="pm ${g.alive ? '' : 'ko'}">${esc(g.name)} <small>Lv.${g.lvl}</small>${aimId === g.pid ? '<em>เป้าบอส</em>' : ''}<div class="bar"><i class="${pct < 30 ? 'lo' : pct < 60 ? 'mid' : ''}" style="width:${pct.toFixed(1)}%"></i></div><span class="s">${stx}<b>${Math.max(0, Math.round(g.hp))} / ${Math.round(g.maxHp || 0)}</b></span></div>`;
+        return `<div class="pm ${g.alive ? '' : 'ko'}">${pface(g)}${esc(g.name)} <small>Lv.${g.lvl}</small>${aimId === g.pid ? '<em>เป้าบอส</em>' : ''}<div class="bar"><i class="${pct < 30 ? 'lo' : pct < 60 ? 'mid' : ''}" style="width:${pct.toFixed(1)}%"></i></div><span class="s">${stx}<b>${Math.max(0, Math.round(g.hp))} / ${Math.round(g.maxHp || 0)}</b></span></div>`;
       }).join('');
       const html = html0 ? `<div class="ph">ปาร์ตี้ ${ghosts.size + 1} คน</div>` + html0 + (all.length > few.length ? `<div class="pmore">เพื่อนอีก ${all.length - few.length} คน · หมดสติอยู่ ${all.filter(g => !g.alive).length} คน</div>` : '') : '';
       if (html !== hudKey) { hudKey = html; hudEl.innerHTML = html; }
@@ -10751,7 +10772,7 @@ const Party = (() => {
       const html = (all.length > 6 ? `<div class="ph">เหลือ ${aliveIds().length} จาก ${roster.length} คน</div>` : '') + few.map(g => {
         const pct = Math.max(0, Math.min(100, g.hp / (g.maxHp || 1) * 100)), isOut = out.includes(g.pid);
         const stx = isOut ? 'ตกรอบแล้ว' : !g.seen || t - g.seen > 3000 ? 'สัญญาณขาด' : 'สู้อยู่';
-        return `<div class="pm en ${isOut ? 'ko' : ''}">${esc(g.name)} <small>ล้ม ${kills[g.pid] || 0}</small>${tgId === g.pid ? '<em>เป้า</em>' : ''}<div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><span class="s">${stx}</span></div>`;
+        return `<div class="pm en ${isOut ? 'ko' : ''}">${pface(g)}${esc(g.name)} <small>ล้ม ${kills[g.pid] || 0}</small>${tgId === g.pid ? '<em>เป้า</em>' : ''}<div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><span class="s">${stx}</span></div>`;
       }).join('') + feed.filter(f => t - f.t < 6000).map(f => `<div class="kf ${f.me ? 'me' : ''}">${esc(f.txt)}</div>`).join('');
       if (html !== hudKey) { hudKey = html; hudEl.innerHTML = html; }
     }
@@ -10981,7 +11002,7 @@ const Farm = (() => {
       const p = s.player; p.lvl = nl; p.maxHp = Math.round(p.maxHp * (1300 + nl * 12) / (1300 + a * 12)); p.atk *= (34 + nl * 0.6) / (34 + a * 0.6);
       if (p.alive) p.hp = p.maxHp; if (p.mpMax) p.mp = p.mpMax;
       Vfx.pillar(p.pos, { color: '#ffd34f', h: 9, r: 1.2, dur: 1.4 }); Vfx.banner('เลเวลอัป! Lv.' + nl, 'win'); Sfx.play('win'); Engine.flash('#ffd34f', 0.2);
-      const l = s.hud && s.hud.el.querySelector('.hpbox .lv'); if (l) l.textContent = 'Lv.' + nl;
+      const l = s.hud && s.hud.el.querySelector('.uf.me .lv'); if (l) l.textContent = 'Lv.' + nl;
     }
 
     /* ---------- มอนสเตอร์ ---------- */
@@ -11196,11 +11217,12 @@ const Farm = (() => {
       units.forEach(u => {
         const f = u.f, d = f.pos.distanceTo(s.player.pos), show = d < (Engine.lite ? 9 : 13) || (u.big && d < 24) || t - (f.hitAt || -1e9) < 2500;
         if (!show) { if (u.tag) { u.tag.remove(); u.tag = null; } return; }
-        if (!u.tag) { u.tag = document.createElement('div'); u.tag.className = 'ftag' + (u.big ? ' big' : ''); u.tag.innerHTML = `<span>Lv.${f.lvl} ${esc(f.name)}</span><i><u></u></i>`; tagBox.appendChild(u.tag); u.bar = u.tag.querySelector('u'); }
+        if (!u.tag) { u.tag = document.createElement('div'); u.tag.className = 'ftag' + (u.big ? ' big' : ''); u.tag.innerHTML = `<span>Lv.${f.lvl} ${esc(f.name)}</span><i><s></s><u></u><em></em></i>`; tagBox.appendChild(u.tag); u.bar = u.tag.querySelector('u'); u.lagB = u.tag.querySelector('s'); u.pc = u.tag.querySelector('em'); }
         tv.copy(f.pos); tv.y = f.hero.height + 0.35; tv.project(s.cam);
         const vis = tv.z < 1 && Math.abs(tv.x) < 1.1 && Math.abs(tv.y) < 1.1; u.tag.style.display = vis ? '' : 'none'; if (!vis) return;
         u.tag.style.transform = `translate(${(rect.left + (tv.x + 1) / 2 * rect.width).toFixed(1)}px,${(rect.top + (1 - tv.y) / 2 * rect.height).toFixed(1)}px) translate(-50%,-100%)`;
-        u.bar.style.width = Math.max(0, f.hp / f.maxHp * 100).toFixed(0) + '%';
+        const k = Math.max(0, f.hp / f.maxHp * 100), tg = u === m.camU; u.bar.style.width = k.toFixed(0) + '%'; u.lagB.style.width = Math.max(0, (f.lagHp || 0) / f.maxHp * 100).toFixed(0) + '%';
+        u.tag.classList.toggle('tg', tg); u.tag.classList.toggle('hurt', k < 100); const pt = tg ? Math.ceil(k) + '%' : ''; if (u.pc.textContent !== pt) u.pc.textContent = pt; // เป้าที่กำลังตี: แถบใหญ่ขึ้นและบอกเปอร์เซ็นต์ · ตัวอื่นที่โดนตีแล้วเหลือแค่หลอด ชื่อจะได้ไม่ซ้อนกันเวลารุม
       });
     }
     function placeCrystal() {
