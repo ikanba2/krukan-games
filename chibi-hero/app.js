@@ -3774,7 +3774,7 @@ const Quiz = (() => {
   };
   Q.setScope = (s) => { try { localStorage.setItem(SK, JSON.stringify({ grade: s.grade, course: s.course || '', topic: s.topic >= 0 ? s.topic : -1 })); } catch (e) { } };
   Q.scopeText = function (me) {
-    if (QCustom.active()) return QCustom.TITLE + ' ' + QCustom.active().length + ' ข้อ';
+    if (QCustom.active()) return ((QCustom.shared && QCustom.label) || QCustom.TITLE) + ' ' + QCustom.active().length + ' ข้อ';
     const s = Q.scope(me), c = (index || []).find(i => i.code === s.course);
     return s.grade + ' · ' + (c ? c.title.replace(' ' + s.grade, '') : 'ทุกวิชา') + ' · ' + (c && s.topic >= 0 ? c.topics[s.topic].name : 'ทุกเรื่อง');
   };
@@ -3792,6 +3792,7 @@ const Quiz = (() => {
       mine.forEach(c => { if (!codes.includes(c)) codes.push(c); });
       if (!codes.length) codes = index.map(i => i.code);
     }
+    if (!onlyCourse && QCustom.shared && QCustom.active()) codes = []; // อยู่ในห้องของเพื่อน: ใช้ชุดที่หัวหน้าห้องส่งมา ไม่ต้องโหลดคลัง
     const all = await Promise.all(codes.map(course));
     pool = [];
     all.forEach(c => (c.items || []).forEach(it => pool.push(Object.assign({ course: c.code, title: c.title, family: c.family }, it))));
@@ -3807,6 +3808,7 @@ const Quiz = (() => {
   };
 
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  Q.pool = () => pool.slice();
   Q.next = function () {
     if (!pool.length) return null;
     if (!bag.length) { bag = shuffle(pool.map((x, i) => i).filter(i => !seen.has(pool[i].id))); if (!bag.length) { seen.clear(); bag = shuffle(pool.map((x, i) => i)); } }
@@ -3892,6 +3894,7 @@ const QCustom = (() => {
   const TITLE = 'คำถามที่กำหนดเอง';
   const TH = ['ก', 'ข', 'ค', 'ง', 'จ'];
   let data = null;
+  C.label = ''; // ชื่อขอบเขตของชุดที่หัวหน้าห้องส่งมา (ว่าง = ชุดที่กำหนดเอง)
   C.shared = null; // ชุดของหัวหน้าห้อง (เฉพาะตอนอยู่ในห้องเล่นกับเพื่อน)
 
   const txt = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -3923,20 +3926,23 @@ const QCustom = (() => {
   const toGame = (it, i) => ({ id: 'cu' + i, q: it.q, opts: it.opts.slice(), ans: it.ans, why: it.why || '', title: TITLE, family: [it.q].concat(it.opts).some(frac) ? 'MATH' : '', custom: true });
   /* ชุดที่ต้องใช้ตอนนี้: อยู่ในห้องที่หัวหน้าห้องส่งชุดมา ใช้ชุดนั้น · ไม่อย่างนั้นใช้ชุดของเครื่องนี้เมื่อเปิดใช้ */
   C.active = () => {
-    if (C.shared && C.shared.length) return C.shared.map(toGame);
+    if (C.shared && C.shared.length) return C.shared.map((it, i) => Object.assign(toGame(it, i), C.label ? { title: C.label } : {}, it.m ? { family: 'MATH' } : {}));
     return C.on() ? load().items.map(toGame) : null;
   };
   /* ส่งให้เพื่อนในห้อง: ตัดเป็นท่อนเล็ก ๆ (ช่องข้อมูลรับข้อความยาวมากไม่ได้) */
-  C.pack = () => {
-    if (!C.on()) return [];
-    const s = JSON.stringify(load().items.map(it => [it.q, it.opts, it.ans, it.why || ''])), out = [];
-    for (let i = 0; i < s.length; i += 6000) out.push(s.slice(i, i + 6000));
-    return out;
+  const cut = (rows) => { const s = JSON.stringify(rows), out = []; for (let i = 0; i < s.length; i += 6000) out.push(s.slice(i, i + 6000)); return out; };
+  C.pack = () => C.on() ? cut(load().items.map(it => [it.q, it.opts, it.ans, it.why || ''])) : [];
+  /* ชุดคำถามของห้อง (22 ธ.ค. 69): หัวหน้าห้องเป็นคนกำหนด ทุกเครื่องใช้ชุดเดียวกัน · รับข้อจากคลังบทเรียนหรือชุดที่กำหนดเอง › {parts, n} */
+  C.packItems = (list, max) => {
+    const a = (list || []).filter(it => !it.code && !(it.tbl && it.tbl.length)), rows = [];
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    for (let i = 0; i < a.length && rows.length < (max || 160); i++) { const c = clean({ q: (a[i].ctx ? a[i].ctx + ' ' : '') + a[i].q, opts: a[i].opts, ans: a[i].ans, why: a[i].why }); if (c) rows.push([c.q, c.opts, c.ans, c.why, a[i].family === 'MATH' ? 1 : 0]); }
+    return { parts: rows.length ? cut(rows) : [], n: rows.length };
   };
   C.unpack = (parts) => {
     try {
       const a = JSON.parse(parts.join(''));
-      const items = (Array.isArray(a) ? a : []).slice(0, MAX_ITEMS).map(r => clean({ q: r[0], opts: r[1], ans: r[2], why: r[3] })).filter(Boolean);
+      const items = (Array.isArray(a) ? a : []).slice(0, MAX_ITEMS).map(r => { const c = clean({ q: r[0], opts: r[1], ans: r[2], why: r[3] }); if (c && r[4]) c.m = 1; return c; }).filter(Boolean);
       return items.length ? items : null;
     } catch (e) { return null; }
   };
@@ -7365,7 +7371,7 @@ const Party = (() => {
   const capOf = (v) => Math.max(2, Math.min(MAX, Math.round(+v) || CAP_DEF));
   const savedCap = () => { try { return capOf(localStorage.getItem('pty_cap')); } catch (e) { return CAP_DEF; } };
   const pumpIv = () => { const c = N ? N.members.size : 2; return c <= 4 ? 50 : c <= 8 ? 66 : c <= 12 ? 90 : 120; }; // คนมาก: ส่งตำแหน่งถี่น้อยลง เครื่องหัวหน้าห้องจะไม่ล้น
-  const qText = () => { const a = QCustom.active(); return a ? 'คำถามที่กำหนดเอง ' + a.length + ' ข้อ' : 'คำถามจากบทเรียน'; };
+  const qText = () => { const n = N; if (!n) return ''; if (n.host) return n.qlab ? n.qlab + ' · ' + n.qn + ' ข้อ' : 'กำลังเตรียมชุดคำถาม'; return QCustom.shared ? (QCustom.label || QCustom.TITLE) + ' · ' + QCustom.shared.length + ' ข้อ' : 'รอชุดคำถามจากหัวหน้าห้อง'; };
   /* คนในสนามเกิน 6: แถบข้างจอโชว์ 5 คนที่ควรดูก่อน (เป้า › หมดสติ › พลังชีวิตน้อย) ที่เหลือดูหลอดพลังเหนือหัว */
   const hudPick = (all, first) => all.length <= 6 ? all : all.slice().sort((a, b) => (first(b) ? 1 : 0) - (first(a) ? 1 : 0) || (a.alive ? 1 : 0) - (b.alive ? 1 : 0)
     || Math.floor(a.hp / (a.maxHp || 1) * 5) - Math.floor(b.hp / (b.maxHp || 1) * 5) || (a.pid < b.pid ? -1 : 1)).slice(0, 5);
@@ -7561,13 +7567,22 @@ const Party = (() => {
     n.members.forEach(x => { if (x.peer && x.peer.open && x.id !== except) x.peer.send(s, fast); });
   }
   const bcastRoster = () => { const n = N; if (n && n.host) bcast({ t: 'roster', h: n.id, cap: n.cap, mon: n.mon, md: n.md, th: n.th, fi: n.stage === 'fight' ? 1 : 0, m: rosterList(n) }); };
-  /* โหมดกำหนดคำถามเอง: ส่งชุดคำถามของหัวหน้าห้องให้ลูกทีม (peer = ส่งให้เครื่องเดียว) · ไม่ได้เปิดใช้ = บอกให้ล้างชุดเดิม */
+  /* คำถามในห้อง (22 ธ.ค. 69): หัวหน้าห้องเป็นคนกำหนดคนเดียว (ขอบเขตบทเรียนหรือชุดที่กำหนดเอง) แล้วส่งชุดเดียวกันให้ทุกเครื่อง (peer = ส่งให้เครื่องเดียว) */
   let qsSeq = 0;
-  function sendQset(peer) {
+  async function buildQset() {
     const n = N; if (!n || !n.host) return;
-    const parts = QCustom.pack(), k = ++qsSeq, send = (m) => peer ? peer.send(m) : bcast(m);
-    if (!parts.length) return send({ t: 'qs', k, n: 0 });
-    parts.forEach((d, i) => send({ t: 'qs', k, i, n: parts.length, d }));
+    n.qlab = ''; renderRoom();
+    try { await Quiz.prepare(O.me, null); } catch (e) { n.qparts = n.qparts || []; throw e; }
+    if (n !== N) return;
+    const cu = QCustom.on(), r = QCustom.packItems(Quiz.pool(), cu ? 300 : 160);
+    n.qparts = r.parts; n.qn = r.n; n.qk = ++qsSeq; n.qlab = cu ? QCustom.TITLE : Quiz.scopeText(O.me); n.qcu = cu;
+    sendQset(); renderRoom();
+  }
+  function sendQset(peer) {
+    const n = N; if (!n || !n.host || !n.qparts) return;
+    const send = (m) => peer ? peer.send(m) : bcast(m), k = n.qk;
+    if (!n.qparts.length) return send({ t: 'qs', k, n: 0 });
+    n.qparts.forEach((d, i) => send({ t: 'qs', k, i, n: n.qparts.length, d, L: n.qcu ? '' : n.qlab }));
   }
   const toHost = (m, fast) => { const n = N; if (n && n.hostPeer && n.hostPeer.open) n.hostPeer.send(m, fast); };
   P.send = (m, fast) => { if (!N) return; if (N.host) bcast(m, fast); else toHost(m, fast); };
@@ -7595,7 +7610,7 @@ const Party = (() => {
     const n = N; if (!n) return;
     if (n.host) { bcast({ t: 'bye' }); sig('partyClose', { code: n.code, id: n.id }).catch(() => { }); }
     else toHost({ t: 'bye' });
-    N = null; n.closed = true; QCustom.shared = null;
+    N = null; n.closed = true; QCustom.shared = null; QCustom.label = '';
     if (n.waitDone) { n.waitDone(); n.waitDone = null; }
     clearTimeout(n.pollT); n.timers.forEach(clearInterval);
     removeEventListener('pagehide', onHide);
@@ -7611,6 +7626,7 @@ const Party = (() => {
     newSession(true, r.code, spec);
     const ok = Hunt.LIST.filter(m => Hunt.unlocked(m.id));
     N.mon = (ok.find(m => !(Hunt.records()[m.id] || {}).wins) || ok[ok.length - 1] || Hunt.LIST[0]).id;
+    buildQset().catch(e => console.warn('qset', e));
     hostPoll();
   }
   async function hostPoll() {
@@ -7684,8 +7700,8 @@ const Party = (() => {
   }
   function hostStart() {
     const n = N; if (!n || !n.host) return;
+    if (!n.qparts) { UI.toast('กำลังเตรียมชุดคำถามของห้อง รอสักครู่แล้วกดอีกครั้ง'); return; }
     const list = rosterList(n), c = list.length;
-    sendQset(); // ชุดคำถามล่าสุดไปถึงทุกเครื่องก่อนข้อความเริ่มเกม (ช่องเดียวกัน เรียงตามลำดับ)
     if (n.md === 'lvl') { n.grind = { f: 1, tl: GR().secs, fa: 0 }; return grindGo(); } // เก็บเลเวล: เล่นคนเดียวก็เริ่มได้
     if (c < 2) { UI.toast('รอเพื่อนเข้าห้องอย่างน้อย 1 คนก่อน', true); return; }
     const lv = Math.round(list.reduce((a, m) => a + (m.lv || 1), 0) / c);
@@ -7770,7 +7786,7 @@ const Party = (() => {
         if (!n.qs || n.qs.k !== m.k) n.qs = { k: m.k, p: [], c: 0 };
         const i = m.i | 0;
         if (i >= 0 && i < tot && n.qs.p[i] == null) { n.qs.p[i] = String(m.d || '').slice(0, 7000); n.qs.c++; }
-        if (n.qs.c === tot) { QCustom.shared = QCustom.unpack(n.qs.p); n.qs = null; renderRoom(); }
+        if (n.qs.c === tot) { QCustom.shared = QCustom.unpack(n.qs.p); QCustom.label = String(m.L || '').replace(/[<>]/g, '').slice(0, 80); n.qs = null; renderRoom(); }
         break;
       }
       case 'bye': n.hostGone = true; peer.close(); break;
@@ -7899,8 +7915,7 @@ const Party = (() => {
       ${n.host ? `<div class="pty-cap"><span>รับได้สูงสุด</span><button class="cdn" ${n.cap <= Math.max(2, list.length) ? 'disabled' : ''}>−</button><b>${n.cap}</b><button class="cup" ${n.cap >= MAX ? 'disabled' : ''}>+</button><span>คน</span>${[4, 8, 12, 16, 20].map(v => `<button class="cset ${v === n.cap ? 'on' : ''}" data-v="${v}" ${v < list.length ? 'disabled' : ''}>${v}</button>`).join('')}</div>${n.cap > 8 ? '<p class="pty-capn">เกิน 8 คน เครื่องหัวหน้าห้องและ Wi-Fi ต้องแรงพอ ถ้าภาพกระตุกให้ลดจำนวนคนลง</p>' : ''}` : ''}
       <div class="pty-mems ${list.length > 6 ? 'many' : ''}">${list.map(m => `<div class="pty-mem ${m.id === n.id ? 'me' : ''}"><span><b>${esc(m.n)}</b> <small>Lv.${m.lv}${m.id === n.hostId ? ' · หัวหน้าห้อง' : ''}${m.id === n.id ? ' · ฉัน' : ''}</small></span><span class="chip ro-${ROLES[m.ro] ? m.ro : 'x'}">${ROLES[m.ro] || 'พร้อม'}</span></div>`).join('')}</div>
       ${pend ? `<div class="pty-mem wait">มีเพื่อนกำลังเชื่อมต่อ ${pend} คน</div>` : ''}
-      ${n.host ? `<div class="pty-qs"><span>${esc(qText())}</span><span class="bt">${QCustom.count() ? `<button class="btn sm gh qt">${QCustom.on() ? 'ใช้คำถามจากบทเรียน' : 'ใช้คำถามที่กำหนดเอง'}</button>` : ''}<button class="btn sm gh qe">กำหนดคำถามเอง</button></span></div>`
-    : QCustom.shared ? `<div class="pty-qs"><span>รอบนี้ใช้คำถามที่หัวหน้าห้องกำหนดเอง ${QCustom.shared.length} ข้อ</span></div>` : ''}
+      <div class="pty-qs"><span><b>คำถามของห้อง</b> ${esc(qText())}<small>${n.host ? 'ทุกคนในห้องได้คำถามชุดนี้' : 'หัวหน้าห้องเป็นคนกำหนด'}</small></span>${n.host ? '<span class="bt"><button class="btn sm yl qe">เลือกคำถาม</button></span>' : ''}</div>
       </div><div class="pty-col mons">
       <div class="pty-tabs"><button class="pty-tab ${pvp || lvm ? '' : 'on'}" data-md="hunt" ${n.host ? '' : 'disabled'}>ล่าบอส</button><button class="pty-tab lv ${lvm ? 'on' : ''}" data-md="lvl" ${n.host ? '' : 'disabled'}>เก็บเลเวล</button><button class="pty-tab pv ${pvp ? 'on' : ''}" data-md="pvp" ${n.host ? '' : 'disabled'}>ดวลกัน PvP</button></div>
       ${pvp ? pvpCard : lvm ? lvlCard : `<div class="pty-sec">บอสที่จะล่า</div>
@@ -7918,8 +7933,7 @@ const Party = (() => {
       body.querySelector('.cdn').onclick = () => setCap(n.cap - 1);
       body.querySelector('.cup').onclick = () => setCap(n.cap + 1);
       body.querySelectorAll('.cset').forEach(b => b.onclick = () => setCap(+b.dataset.v));
-      body.querySelector('.qe').onclick = async () => { await QCustom.editor(); if (N === n) { sendQset(); renderRoom(); } };
-      const qt = body.querySelector('.qt'); if (qt) qt.onclick = () => { QCustom.setOn(!QCustom.on()); sendQset(); renderRoom(); };
+      body.querySelector('.qe').onclick = async () => { const ok = await UI.scopePick(O.me, 'ใช้ชุดนี้ทั้งห้อง ›'); if (ok && N === n && !n.closed) buildQset().catch(e => { UI.toast('เตรียมชุดคำถามไม่สำเร็จ: ' + e.message, true); }); };
     }
   }
 
@@ -9076,7 +9090,7 @@ const UI = (() => {
           <div class="scp-l">2. วิชา</div>${row('course', (cs.length > 1 ? [['', 'ทุกวิชา', !c]] : []).concat(cs.map(i => [i.code, i.title.replace(' ' + i.grade, ''), i.code === s.course])))}
           <div class="scp-l">3. เรื่อง</div>${c ? row('topic', [[-1, 'ทุกเรื่อง', !(s.topic >= 0)]].concat((c.topics || []).map((t, ti) => [ti, t.name, ti === s.topic]))) : '<p class="scp-n">เลือกวิชาก่อน แล้วจึงเลือกเรื่องได้</p>'}
           <p class="scp-c">มีคำถาม ${n} ข้อในขอบเขตนี้</p>`}
-          <div class="scp-b"><button class="btn pk y" type="button">${justSet ? 'บันทึก' : 'เริ่มเล่น ›'}</button><button class="btn gh n" type="button">ยกเลิก</button></div></div>`;
+          <div class="scp-b"><button class="btn pk y" type="button">${typeof justSet === 'string' ? justSet : justSet ? 'บันทึก' : 'เริ่มเล่น ›'}</button><button class="btn gh n" type="button">ยกเลิก</button></div></div>`;
         el.querySelectorAll('.scp-row button').forEach(b => b.onclick = async () => {
           const k = b.parentNode.dataset.k, v = b.dataset.v;
           if (k === 'qset') { // โหมดกำหนดคำถามเอง (18 ธ.ค. 69)
@@ -9142,14 +9156,17 @@ const UI = (() => {
   U.portrait = (id) => `<img class="pt" src="assets/portraits/${id}.webp" alt="" onerror="this.style.visibility='hidden'">`;
 
   /* ---------- เข้าสู่ระบบ ---------- */
+  /* ชั้นของคำถาม ป.1–ม.3 (22 ธ.ค. 69 เข้าเล่นได้ทุกระดับชั้น) */
+  const GRADES = ['ป.1', 'ป.2', 'ป.3', 'ป.4', 'ป.5', 'ป.6', 'ม.1', 'ม.2', 'ม.3'];
+  const gradeSeg = (c) => `<div class="seg gr-seg ${c}">${GRADES.map(g => `<button data-g="${g}" class="${Api.grade() === g ? 'on' : ''}">${g}</button>`).join('')}</div>`;
   U.login = function (cfgIn, onStudent, onTeacher, onGuest, onMember) {
     U.clear();
     const el = U.mount(`<div class="scr dim"><div class="panel login">
       <div class="lg-logo"><span>CHIBI</span><b>HERO</b></div>
-      <p class="h-sub">ฮีโร่จิ๋วของเธอเก่งขึ้นจากการเรียนในบทเรียน ป.1–6 ยิ่งเรียนยิ่งได้ชุดและพลังใหม่ ชวนเพื่อนล่าบอส ดวลเป็นทีม และตอบคำถามชาร์จท่าไม้ตาย</p>
+      <p class="h-sub">ฮีโร่จิ๋วของเธอเก่งขึ้นจากการเรียนในบทเรียน ป.1 ถึง ม.3 ยิ่งเรียนยิ่งได้ชุดและพลังใหม่ ชวนเพื่อนล่าบอส ดวลเป็นทีม และตอบคำถามชาร์จท่าไม้ตาย</p>
       <div class="tabs"><button data-t="st" class="on">นักเรียน</button><button data-t="mb">สมาชิก</button><button data-t="gu">ทดลองเล่น</button><button data-t="tc">ครู</button></div>
       <div class="tb tb-st"></div><div class="tb tb-tc" hidden></div><div class="tb tb-mb" hidden></div>
-      <div class="tb tb-gu" hidden><p class="h-sub">เล่นได้ทันทีโดยไม่ต้องเข้าสู่ระบบ ข้อมูลเก็บในเครื่องนี้เท่านั้น เลือกชั้นของเธอเพื่อรับคำถามที่ตรงกับบทเรียน</p><div class="seg gr-seg">${[1, 2, 3, 4, 5, 6].map(g => `<button data-g="ป.${g}" class="${Api.grade() === 'ป.' + g ? 'on' : ''}">ป.${g}</button>`).join('')}</div><button class="btn pk gu-go" style="width:100%">เข้าเล่นแบบทดลอง ›</button>
+      <div class="tb tb-gu" hidden><p class="h-sub">เล่นได้ทันทีโดยไม่ต้องเข้าสู่ระบบ ข้อมูลเก็บในเครื่องนี้เท่านั้น เลือกชั้นของเธอเพื่อรับคำถามที่ตรงกับบทเรียน</p>${gradeSeg('')}<button class="btn pk gu-go" style="width:100%">เข้าเล่นแบบทดลอง ›</button>
         <p class="h-sub" style="margin:12px 0 0">อยากเก็บฮีโร่ไว้เล่นต่อได้ทุกเครื่อง <button class="lnk gu-reg">สมัครสมาชิกฟรี ›</button></p></div>
       <div class="err"></div></div></div>`);
     const $ = (s) => el.querySelector(s), err = $('.err');
@@ -9172,7 +9189,7 @@ const UI = (() => {
         <div class="lbl">ชื่อผู้ใช้</div><input class="inp tx m-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" value="${esc(lastMember)}">
         <div class="lbl">รหัสผ่าน</div><input class="inp tx m-pw" type="password" autocomplete="current-password" maxlength="40">
         <label class="chk"><input type="checkbox" class="m-rem"><span>จำฉันไว้ในเครื่องนี้ 30 วัน (ไม่ควรเลือกถ้าใช้เครื่องร่วมกับคนอื่น)</span></label>
-        <div class="lbl">ชั้นของคำถามในเกม</div><div class="seg gr-seg mb-gr">${[1, 2, 3, 4, 5, 6].map(x => `<button data-g="ป.${x}" class="${Api.grade() === 'ป.' + x ? 'on' : ''}">ป.${x}</button>`).join('')}</div>
+        <div class="lbl">ชั้นของคำถามในเกม</div>${gradeSeg('mb-gr')}
         <button class="btn pk m-go" style="width:100%;margin-top:10px">เข้าสู่ระบบ ›</button>
         <p class="h-sub mb-note">ลืมรหัสผ่าน: แจ้งชื่อผู้ใช้กับครูผู้ดูแลเกมทาง<a href="https://www.krukan.in.th/contact" target="_blank" rel="noopener">หน้าติดต่อเรา</a> ครูจะตั้งรหัสชั่วคราวให้ แล้วเธอตั้งรหัสใหม่เองหลังเข้าสู่ระบบ</p>` : `
         <p class="h-sub">สมัครฟรี สำหรับผู้เล่นนอกโรงเรียน กรอก 6 ช่อง อีเมลไม่บังคับ</p>
@@ -9187,7 +9204,7 @@ const UI = (() => {
         <label class="chk"><input type="checkbox" class="r-ok"><span>อ่านแล้ว และยินยอมให้เก็บข้อมูลตามข้างบน</span></label>
         ${g ? `<label class="chk"><input type="checkbox" class="r-imp" checked><span>ย้ายฮีโร่ "${esc(g.heroName)}" จากโหมดทดลองเล่นในเครื่องนี้เข้าบัญชีใหม่ (ชุด อาวุธ และแต้มที่หาได้ เรตติ้งเริ่มใหม่)</span></label>` : ''}
         <label class="chk"><input type="checkbox" class="r-rem"><span>จำฉันไว้ในเครื่องนี้ 30 วัน</span></label>
-        <div class="lbl">ชั้นของคำถามในเกม</div><div class="seg gr-seg mb-gr">${[1, 2, 3, 4, 5, 6].map(x => `<button data-g="ป.${x}" class="${Api.grade() === 'ป.' + x ? 'on' : ''}">ป.${x}</button>`).join('')}</div>
+        <div class="lbl">ชั้นของคำถามในเกม</div>${gradeSeg('mb-gr')}
         <button class="btn pk r-go" style="width:100%;margin-top:10px">สมัครสมาชิกและเข้าเล่น ›</button>`);
       box.querySelectorAll('.seg:not(.mb-gr) button').forEach(b => b.onclick = () => { err.textContent = ''; drawMb(b.dataset.m); });
       box.querySelectorAll('.mb-gr button').forEach(b => b.onclick = () => { Api.grade(b.dataset.g); box.querySelectorAll('.mb-gr button').forEach(x => x.classList.toggle('on', x === b)); });

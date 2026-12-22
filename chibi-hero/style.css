@@ -841,6 +841,12 @@ body.rot-gate #fsbtn { display: none; }
 .combo.pop b { animation: cmbpop .18s ease-out; }
 @keyframes cmbpop { from { transform: scale(1.6); } to { transform: scale(1); } }
 @media (max-height: 520px) { .combo { top: 146px; } .combo b { font-size: 34px; } .auto-tip { bottom: 6px; font-size: 11.5px; } }
+.pty-qs small { display: block; opacity: .75; font-weight: 600; }
+
+/* ชั้นของคำถาม 9 ชั้น: แถวละ 9 บนจอกว้าง แถวละ 5 บนจอแคบ */
+.gr-seg { display: grid; grid-template-columns: repeat(9, 1fr); }
+.gr-seg button { min-width: 0; padding: 8px 2px; }
+@media (max-width: 620px) { .gr-seg { grid-template-columns: repeat(5, 1fr); } }
 
 
 /* =====================================================================
