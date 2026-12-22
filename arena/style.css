@@ -1160,3 +1160,5 @@ body.has-fs .battle-ui .autob { top: 106px; } .battle-ui .autob[hidden] { displa
 .res.wide .resf { bottom: -20px; margin-bottom: -20px; padding-bottom: 18px; box-shadow: 0 14px 0 #f6faff; }
 .hud-top .top-r .chip { color: var(--ink); background: rgba(255, 255, 255, .9); white-space: nowrap; align-self: center; }
 @media (min-height: 561px) and (min-width: 900px) { .hubm .hb b { letter-spacing: -.01em; } .hubm .hb:not(.main):not(.s6) { padding-left: 2px; padding-right: 2px; } .hubm .hb:not(.main):not(.s6) b { font-size: 13.5px; } }
+.set-row { align-items: stretch; } .set-card { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
+.pot.no .pn { font-size: 12px; color: #b3261e; }

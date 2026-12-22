@@ -7688,10 +7688,10 @@ const Battle = (() => {
     if (S.pots) {
       const PT = S.pots, say = (t) => Vfx.num(chest(S.player).add(UP), t, 'info');
       el.querySelectorAll('.pot').forEach(d => {
-        const g = d.dataset.g, img = d.querySelector('img'), n = d.querySelector('.pn'), cd = d.querySelector('.cd'); let last = '';
+        const g = d.dataset.g, img = d.querySelector('img'), n = d.querySelector('.pn'), cd = d.querySelector('.cd'); let last = null;
         d.querySelector('.pu').addEventListener('pointerdown', (e) => { e.preventDefault(); PT.press(g); });
         d.querySelector('.pc').addEventListener('pointerdown', (e) => { e.preventDefault(); const it = PT.cycle(g); say(it ? it.th : 'ไม่มีน้ำยากลุ่มนี้ ซื้อได้ที่ร้านไอเทม'); });
-        potEls.push(() => { const it = PT.cur(g), key = it ? it.id + PT.inv[it.id] : ''; if (key !== last) { last = key; d.classList.toggle('no', !it); if (it) { img.src = 'assets/item-icons/' + it.id + '.webp'; img.hidden = false; n.textContent = PT.inv[it.id]; d.querySelector('.pu').title = it.th + ' · ' + it.desc; } else { img.hidden = true; n.textContent = 'หมด'; } } cd.style.setProperty('--p', (PT.cd[g] / PT.max[g] * 100) + '%'); });
+        potEls.push(() => { const it = PT.cur(g), key = it ? it.id + PT.inv[it.id] : ''; if (key !== last) { last = key; d.classList.toggle('no', !it); if (it) { img.src = 'assets/item-icons/' + it.id + '.webp'; img.hidden = false; n.textContent = PT.inv[it.id]; d.querySelector('.pu').title = it.th + ' · ' + it.desc; } else { img.src = 'assets/item-icons/' + { hp: 'hp1', mp: 'mp1', buff: 'atkup' }[g] + '.webp'; img.hidden = false; n.textContent = 'หมด'; } } cd.style.setProperty('--p', (PT.cd[g] / PT.max[g] * 100) + '%'); });
       });
       PT.press = (g) => { const it = PT.cur(g); if (!it) return say('ไม่มีน้ำยากลุ่มนี้ ซื้อได้ที่ร้านไอเทม'); PT.use(it); };
       const ps = $('.pset'), lab = () => { ps.classList.toggle('on', !!PT.ap.on || PT.ap.heal > 0); ps.querySelector('span').textContent = PT.ap.on ? 'HP ' + PT.ap.hp + '% · MP ' + PT.ap.mp + '%' : PT.ap.heal ? 'ฮีลอย่างเดียว' : 'ปิด'; }; lab();
