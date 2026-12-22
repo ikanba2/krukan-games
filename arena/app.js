@@ -1,5 +1,5 @@
 /* Techno Arena · KruKan.in.th · สร้างด้วย tools/arena/build.py */
-const Catalog = {"version":3,"note":"แหล่งข้อมูลเดียวของไอเทม ราคา สกิล และสูตรแต้ม ใช้ทั้งเกม (build.py ฝังลงหน้าเว็บ) และเซิร์ฟเวอร์ (build.py เขียน Catalog.gs)","xp":{"perCourse":1000,"chapter":{"prac":40,"battle":30,"pre":10,"postPass":30,"postScore":20,"workGraded":50,"workPending":20},"final":150,"postPassAt":60,"primaryCap":3000,"primaryUnits":9,"onetMul":2,"onetCap":2500},"level":{"a":3,"b":0.012,"max":100,"raidDiv":25,"raidMax":60},"daily":{"xp":30,"tp":20},"grind":{"secs":360,"stageBase":14,"stageStep":3,"quiz":8,"runMax":140,"dayMax":3000,"share":7,"free":3000,"lvlMul":0.04,"tough":0.006,"partyAdd":0.1,"partyMax":0.5,"tpKill":0.7,"tpBig":8},"duel":{"start":1000,"k":28,"perDay":10,"tpWin":5,"tpLose":2,"weekWin":3,"weekLose":1},"leagues":[{"id":"bronze","name":"Bronze","th":"บรอนซ์","min":0,"color":"#d08a52"},{"id":"silver","name":"Silver","th":"ซิลเวอร์","min":1050,"color":"#c8d4e6"},{"id":"gold","name":"Gold","th":"โกลด์","min":1150,"color":"#ffd34f"},{"id":"platinum","name":"Platinum","th":"แพลทินัม","min":1250,"color":"#5ef2d6"},{"id":"diamond","name":"Diamond","th":"ไดมอนด์","min":1350,"color":"#7fb4ff"},{"id":"legend","name":"Legend","th":"ตำนาน","min":1450,"color":"#ff5cc8"}],"slots":[{"id":"base","th":"ร่างและใบหน้า"},{"id":"hair","th":"ทรงผม"},{"id":"top","th":"เสื้อ/ชุด"},{"id":"bottom","th":"ท่อนล่าง"},{"id":"shoes","th":"รองเท้า"},{"id":"acc","th":"เครื่องประดับคอ"}],"partPrice":{"base":240,"hair":70,"top":100,"bottom":80,"shoes":50,"acc":40},"weapons":[{"id":"Dagger","th":"มีดสั้นไบต์","hand":"main","style":"blade","price":0,"atk":0.95,"spd":1.15,"range":1.9},{"id":"Bow_Wooden","th":"ธนูไม้สัญญาณ","hand":"both","style":"ranged","price":0,"atk":0.9,"spd":1.0,"range":9},{"id":"Orb_Data","th":"คทาข้อมูล","hand":"both","style":"magic","price":0,"atk":0.92,"spd":1.0,"range":8,"code":true},{"id":"Twin_Blade","th":"ดาบคู่สายลม","hand":"both","style":"dual","twin":true,"mesh":"Claymore","scale":0.6,"tint":"#2fd3c4","tintK":0.7,"price":0,"atk":0.9,"spd":1.15,"range":1.9},{"id":"Axe_Small","th":"ขวานพิกเซล","hand":"main","style":"blade","price":140,"atk":1.05,"spd":1.0,"range":2.0},{"id":"Dagger_2","th":"มีดทองคำ","hand":"main","style":"blade","price":210,"atk":1.02,"spd":1.2,"range":1.9},{"id":"Hammer_Small","th":"ค้อนดีบัก","hand":"main","style":"blade","price":130,"atk":1.08,"spd":0.92,"range":2.0},{"id":"Twin_Fang","th":"เขี้ยวคู่ทองคำ","hand":"both","style":"dual","twin":true,"mesh":"Dagger_2","scale":1.25,"price":270,"atk":1.02,"spd":1.2,"range":1.85,"grant":"offhand:Dagger_Off"},{"id":"Axe","th":"ขวานศึกเซิร์ฟเวอร์","hand":"main","style":"blade","price":170,"atk":1.14,"spd":0.9,"range":2.2},{"id":"Bow_Wooden2","th":"ธนูพรานแบนด์วิดท์","hand":"both","style":"ranged","price":180,"atk":0.94,"spd":1.05,"range":9.5},{"id":"Staff_Crystal","th":"คทาคริสตัลควอนตัม","hand":"both","style":"magic","price":200,"atk":1.03,"spd":0.95,"range":9,"code":true},{"id":"Claymore","th":"ดาบใหญ่ไบนารี","hand":"both","style":"great","price":110,"atk":1.35,"spd":0.8,"range":2.7},{"id":"Bow_Golden","th":"ธนูทองเฟิร์มแวร์","hand":"both","style":"ranged","price":230,"atk":0.98,"spd":1.05,"range":10},{"id":"Axe_Double","th":"ขวานคู่โอเวอร์คล็อก","hand":"both","style":"great","price":180,"atk":1.48,"spd":0.76,"range":2.6},{"id":"Hammer_Double","th":"ค้อนยักษ์คอมไพล์","hand":"both","style":"great","price":200,"atk":1.54,"spd":0.72,"range":2.6},{"id":"Twin_Shade","th":"ดาบคู่เงาควอนตัม","hand":"both","style":"dual","twin":true,"mesh":"Claymore","scale":0.66,"tint":"#7a3cff","tintK":0.7,"price":280,"atk":1.04,"spd":1.18,"range":2.0},{"id":"Staff_Nova","th":"คทาโนวาซูเปอร์โนวา","hand":"both","style":"magic","price":360,"atk":1.18,"spd":0.95,"range":10,"code":true},{"id":"Bow_Evil","th":"ธนูไวรัสสีเลือด","hand":"both","style":"ranged","price":280,"atk":1.05,"spd":1.0,"range":10},{"id":"Scythe","th":"เคียวคอมไพเลอร์","hand":"both","style":"great","price":220,"atk":1.46,"spd":0.85,"range":2.9},{"id":"Katana","th":"คาตานะสายฟ้า","hand":"main","style":"blade","price":1,"src":"craft","tier":2,"atk":1.12,"spd":1.08,"range":2.2,"wsk":"Claymore","shape":{"k":"katana","a":"#dfe9ff","b":"#2b3a8c"},"fx":{"crit":0.06}},{"id":"Sword_Crystal","th":"ดาบผลึกพิกเซล","hand":"main","style":"blade","price":1,"src":"craft","tier":2,"atk":1.15,"spd":1.0,"range":2.1,"wsk":"Axe","shape":{"k":"crystal","a":"#7fe9ff","b":"#ffd34f"},"fx":{"skill":0.08}},{"id":"Sword_Leaf","th":"ดาบใบไม้ผลิ","hand":"main","style":"blade","price":1,"src":"craft","tier":2,"atk":1.02,"spd":1.05,"range":2.1,"wsk":"heal_slash","shape":{"k":"leaf","a":"#8df0a0","b":"#2f8f4e"},"healer":0.035,"fx":{"heal":0.15}},{"id":"Axe_Rune","th":"ขวานอักขระ","hand":"main","style":"blade","price":1,"src":"craft","tier":3,"atk":1.2,"spd":0.94,"range":2.2,"wsk":"Axe","mesh":"Axe","scale":1.08,"tint":"#8a4bff","tintK":0.65,"fx":{"atk":0.04}},{"id":"Hammer_Core","th":"ค้อนแกนควอนตัม","hand":"main","style":"blade","price":1,"src":"craft","tier":3,"atk":1.22,"spd":0.92,"range":2.1,"wsk":"Hammer_Small","mesh":"Hammer_Small","scale":1.15,"tint":"#ff9a2e","tintK":0.65,"fx":{"hp":0.08}},{"id":"Sword_Sun","th":"ดาบราชันสุริยัน","hand":"main","style":"blade","price":1,"src":"craft","tier":4,"atk":1.3,"spd":1.02,"range":2.3,"wsk":"Claymore","shape":{"k":"broad","a":"#ffe08a","b":"#d1452b"},"fx":{"atk":0.06,"crit":0.05}},{"id":"Sword_Fang","th":"ดาบเขี้ยวหมาป่า","hand":"main","style":"blade","price":1,"src":"drop","tier":2,"atk":1.14,"spd":1.1,"range":2.1,"wsk":"Axe_Small","shape":{"k":"fang","a":"#dfe6f2","b":"#5866a8"},"fx":{"crit":0.05,"move":0.03},"from":"wolf"},{"id":"Sword_Bone","th":"ดาบกระดูกทมิฬ","hand":"main","style":"blade","price":1,"src":"drop","tier":3,"atk":1.24,"spd":0.98,"range":2.2,"wsk":"Axe","shape":{"k":"bone","a":"#efe8d4","b":"#4a3a66"},"fx":{"leech":0.03},"from":"skel"},{"id":"Saber_Beam","th":"ดาบแสงโฟตอน","hand":"main","style":"blade","price":1,"src":"drop","tier":3,"atk":1.22,"spd":1.1,"range":2.3,"wsk":"Claymore","shape":{"k":"beam","a":"#38e8ff","b":"#39404f"},"fx":{"cd":0.05},"from":"leela"},{"id":"Twin_Katana","th":"คาตานะคู่จันทรา","hand":"both","style":"dual","price":1,"src":"craft","tier":2,"atk":1.06,"spd":1.2,"range":2.0,"wsk":"Twin_Blade","shape":{"k":"katana","a":"#e6dcff","b":"#6a35c9","s":0.86},"fx":{"crit":0.05},"twin":true},{"id":"Twin_Frost","th":"ใบมีดคู่เกล็ดน้ำแข็ง","hand":"both","style":"dual","price":1,"src":"craft","tier":2,"atk":1.07,"spd":1.18,"range":1.95,"wsk":"Twin_Shade","shape":{"k":"crystal","a":"#bdf4ff","b":"#3b7bd6","s":0.78},"fx":{"skill":0.08},"twin":true},{"id":"Twin_Petal","th":"ดาบคู่กลีบซากุระ","hand":"both","style":"dual","price":1,"src":"craft","tier":2,"atk":0.98,"spd":1.2,"range":1.95,"wsk":"heal_slash","shape":{"k":"leaf","a":"#ffb7dc","b":"#c23c84","s":0.82},"healer":0.022,"fx":{"heal":0.15},"twin":true},{"id":"Twin_Beam","th":"ดาบแสงคู่","hand":"both","style":"dual","price":1,"src":"craft","tier":3,"atk":1.12,"spd":1.22,"range":2.05,"wsk":"Twin_Fang","shape":{"k":"beam","a":"#ff5cd6","b":"#2f3140","s":0.86},"fx":{"cd":0.06},"twin":true},{"id":"Twin_Phoenix","th":"ดาบคู่หงส์เพลิง","hand":"both","style":"dual","price":1,"src":"craft","tier":4,"atk":1.18,"spd":1.22,"range":2.05,"wsk":"Twin_Blade","shape":{"k":"fang","a":"#ffb13d","b":"#c2261d","s":0.9},"fx":{"crit":0.06,"atk":0.04},"twin":true},{"id":"Twin_Venom","th":"เขี้ยวคู่พิษไซเบอร์","hand":"both","style":"dual","price":1,"src":"drop","tier":3,"atk":1.12,"spd":1.2,"range":1.95,"wsk":"Bow_Evil","shape":{"k":"fang","a":"#a5ff5a","b":"#5b2a86","s":0.8},"fx":{"leech":0.02},"twin":true,"from":"spider"},{"id":"Twin_Claw","th":"กรงเล็บคู่สายฟ้า","hand":"both","style":"dual","price":1,"src":"drop","tier":3,"atk":1.11,"spd":1.26,"range":1.9,"wsk":"Twin_Fang","shape":{"k":"claw","a":"#ffe45a","b":"#2d4a9e","s":0.9},"fx":{"move":0.05,"crit":0.04},"twin":true,"from":"raptor"},{"id":"Spear_Storm","th":"หอกพายุ","hand":"both","style":"great","price":1,"src":"craft","tier":2,"atk":1.48,"spd":0.88,"range":3.0,"wsk":"Claymore","shape":{"k":"spear","a":"#cfe8ff","b":"#2b5fa8"},"grip":{"dy":-0.02,"lh":0.28,"pole":1},"fx":{"crit":0.05}},{"id":"Trident_Sea","th":"ตรีศูลสมุทร","hand":"both","style":"great","price":1,"src":"craft","tier":3,"atk":1.6,"spd":0.82,"range":3.0,"wsk":"Axe_Double","shape":{"k":"trident","a":"#5ff0e0","b":"#1d6f8f"},"grip":{"dy":-0.02,"lh":0.28,"pole":1},"fx":{"skill":0.08}},{"id":"Great_Holy","th":"ดาบใหญ่แสงศักดิ์สิทธิ์","hand":"both","style":"great","price":1,"src":"craft","tier":3,"atk":1.42,"spd":0.82,"range":2.7,"wsk":"heal_circle","shape":{"k":"broad","a":"#fff4c4","b":"#d9a520","s":1.35},"healer":0.04,"grip":{"dy":0,"lh":-0.115},"fx":{"heal":0.2}},{"id":"Scythe_Night","th":"เคียวราตรี","hand":"both","style":"great","price":1,"src":"craft","tier":3,"atk":1.58,"spd":0.86,"range":2.9,"wsk":"Scythe","mesh":"Scythe","scale":1.08,"tint":"#4a1f8f","tintK":0.7,"grip":{"dy":0,"lh":0.28,"pole":1},"fx":{"leech":0.03}},{"id":"Great_Galaxy","th":"ดาบใหญ่กาแล็กซี","hand":"both","style":"great","price":1,"src":"craft","tier":4,"atk":1.72,"spd":0.82,"range":2.9,"wsk":"Claymore","shape":{"k":"crystal","a":"#b08cff","b":"#ffd34f","s":1.45},"grip":{"dy":0,"lh":-0.115},"fx":{"atk":0.06,"cd":0.04}},{"id":"Great_Bull","th":"ขวานเขากระทิง","hand":"both","style":"great","price":1,"src":"drop","tier":2,"atk":1.54,"spd":0.78,"range":2.6,"wsk":"Axe_Double","mesh":"Axe_Double","scale":1.04,"tint":"#c23b2e","tintK":0.65,"grip":{"dx":-0.13,"dy":0.34,"lh":0.3,"pole":1},"fx":{"hp":0.08},"from":"bull"},{"id":"Club_Ogre","th":"กระบองครามยักษ์","hand":"both","style":"great","price":1,"src":"drop","tier":3,"atk":1.64,"spd":0.72,"range":2.6,"wsk":"Hammer_Double","mesh":"Hammer_Double","scale":1.1,"tint":"#2f63d9","tintK":0.65,"grip":{"dy":0.2,"lh":0.28,"pole":1},"fx":{"hp":0.1},"from":"ogre"},{"id":"Great_Dragon","th":"ดาบใหญ่เกล็ดมังกร","hand":"both","style":"great","price":1,"src":"drop","tier":3,"atk":1.62,"spd":0.8,"range":2.8,"wsk":"Claymore","shape":{"k":"dragon","a":"#ff9a4a","b":"#8f1d1d","s":1.4},"grip":{"dy":0,"lh":-0.115},"fx":{"atk":0.05},"from":"dragon"},{"id":"Axe_Orc","th":"ขวานศึกออร์ค","hand":"both","style":"great","price":1,"src":"drop","tier":3,"atk":1.62,"spd":0.76,"range":2.6,"wsk":"Axe_Double","mesh":"Axe_Double","scale":1.1,"tint":"#4f8a3a","tintK":0.65,"grip":{"dx":-0.13,"dy":0.34,"lh":0.3,"pole":1},"fx":{"atk":0.04},"from":"orc"},{"id":"Lance_Horn","th":"ทวนเขาเหล็ก","hand":"both","style":"great","price":1,"src":"drop","tier":3,"atk":1.64,"spd":0.84,"range":3.1,"wsk":"Hammer_Double","shape":{"k":"lance","a":"#d7dde8","b":"#6d4a2c"},"grip":{"dy":-0.02,"lh":0.28,"pole":1},"fx":{"crit":0.05},"from":"trice"},{"id":"Hammer_Titan","th":"ค้อนไททัน","hand":"both","style":"great","price":1,"src":"drop","tier":4,"atk":1.76,"spd":0.72,"range":2.7,"wsk":"Hammer_Double","mesh":"Hammer_Double","scale":1.18,"tint":"#d8a63a","tintK":0.65,"grip":{"dy":0.2,"lh":0.28,"pole":1},"fx":{"hp":0.12},"from":"titan"},{"id":"Bow_Frost","th":"ธนูเกล็ดหิมะ","hand":"both","style":"ranged","price":1,"src":"craft","tier":2,"atk":1.04,"spd":1.05,"range":10,"wsk":"Bow_Wooden","mesh":"Bow_Golden","scale":1,"tint":"#7fdcff","tintK":0.65,"fx":{"skill":0.08}},{"id":"Bow_Flame","th":"ธนูเปลวเพลิง","hand":"both","style":"ranged","price":1,"src":"craft","tier":2,"atk":1.07,"spd":1.0,"range":10,"wsk":"Bow_Wooden2","mesh":"Bow_Evil","scale":1,"tint":"#ff7a1f","tintK":0.65,"fx":{"atk":0.04}},{"id":"Bow_Leaf","th":"ธนูใบไม้เยียวยา","hand":"both","style":"ranged","price":1,"src":"craft","tier":2,"atk":0.98,"spd":1.06,"range":10,"wsk":"heal_circle","mesh":"Bow_Wooden2","scale":1.02,"tint":"#5fdc7a","tintK":0.65,"healer":0.025,"fx":{"heal":0.2}},{"id":"Bow_Star","th":"ธนูดาวตก","hand":"both","style":"ranged","price":1,"src":"craft","tier":4,"atk":1.16,"spd":1.08,"range":11,"wsk":"Bow_Golden","mesh":"Bow_Golden","scale":1.08,"tint":"#b98cff","tintK":0.65,"fx":{"crit":0.06,"atk":0.04}},{"id":"Bow_Snake","th":"ธนูพญางู","hand":"both","style":"ranged","price":1,"src":"drop","tier":3,"atk":1.09,"spd":1.05,"range":10.5,"wsk":"Bow_Evil","mesh":"Bow_Evil","scale":1.02,"tint":"#2fc46b","tintK":0.65,"fx":{"crit":0.05},"from":"snake"},{"id":"Bow_Thorn","th":"ธนูหนามผา","hand":"both","style":"ranged","price":1,"src":"drop","tier":3,"atk":1.1,"spd":1.0,"range":10,"wsk":"Bow_Wooden2","mesh":"Bow_Wooden2","scale":1.06,"tint":"#c98a3a","tintK":0.65,"fx":{"hp":0.08},"from":"stego"},{"id":"Bow_Rex","th":"ธนูราชันย์","hand":"both","style":"ranged","price":1,"src":"drop","tier":4,"atk":1.17,"spd":1.02,"range":11,"wsk":"Bow_Golden","mesh":"Bow_Evil","scale":1.1,"tint":"#e03a3a","tintK":0.65,"fx":{"atk":0.07},"from":"trex"},{"id":"Staff_Heal","th":"คทาเยียวยา","hand":"both","style":"magic","price":1,"src":"craft","tier":2,"atk":0.98,"spd":1.0,"range":9,"wsk":"heal_circle","code":true,"staff":{"a":"#7dffa6","b":"#ffffff","d":"cross"},"healer":0.05,"fx":{"heal":0.3}},{"id":"Staff_Fire","th":"คทาเพลิงกัลป์","hand":"both","style":"magic","price":1,"src":"craft","tier":2,"atk":1.16,"spd":0.95,"range":9,"wsk":"Staff_Crystal","code":true,"staff":{"a":"#ff7a2e","b":"#7a2417","d":"flame"},"fx":{"atk":0.04}},{"id":"Staff_Ice","th":"คทาจันทร์น้ำแข็ง","hand":"both","style":"magic","price":1,"src":"craft","tier":2,"atk":1.13,"spd":1.0,"range":9.5,"wsk":"Orb_Data","code":true,"staff":{"a":"#8fe6ff","b":"#2f4f9c","d":"moon"},"fx":{"cd":0.05}},{"id":"Staff_Storm","th":"คทาพายุฟ้า","hand":"both","style":"magic","price":1,"src":"craft","tier":3,"atk":1.22,"spd":0.97,"range":10,"wsk":"Orb_Data","code":true,"staff":{"a":"#ffe45a","b":"#333a66","d":"bolt"},"fx":{"skill":0.1}},{"id":"Staff_Angel","th":"คทาปีกเทวา","hand":"both","style":"magic","price":1,"src":"craft","tier":4,"atk":1.16,"spd":1.0,"range":10,"wsk":"heal_circle","code":true,"staff":{"a":"#fff1a8","b":"#f4f7ff","d":"wing"},"healer":0.075,"fx":{"heal":0.45,"mp":20}},{"id":"Staff_Galaxy","th":"คทากาแล็กซี","hand":"both","style":"magic","price":1,"src":"craft","tier":4,"atk":1.3,"spd":0.96,"range":10.5,"wsk":"Staff_Nova","code":true,"staff":{"a":"#b36bff","b":"#1c1740","d":"galaxy"},"fx":{"skill":0.12,"cd":0.04}},{"id":"Staff_Mush","th":"คทาราชาเห็ด","hand":"both","style":"magic","price":1,"src":"drop","tier":2,"atk":1.15,"spd":0.98,"range":9,"wsk":"Staff_Crystal","code":true,"staff":{"a":"#ff6fae","b":"#efe3cf","d":"mush"},"fx":{"hp":0.08},"from":"mush"}],"offhands":[{"id":"none","th":"มือว่าง","price":0,"def":0,"block":false},{"id":"Shield_Round","th":"โล่กลมพิทักษ์","price":0,"def":0.1,"block":true},{"id":"Shield_Round_2","th":"โล่กลมขาวไฟร์วอลล์","price":120,"def":0.12,"block":true},{"id":"Shield_Heater","th":"โล่หยดน้ำแอนตี้ไวรัส","price":140,"def":0.14,"block":true},{"id":"Shield_Heater_2","th":"โล่เหล็กเข้ารหัส","price":160,"def":0.16,"block":true},{"id":"Shield_Celtic_Golden","th":"โล่ทองเคลติก","price":180,"def":0.18,"block":true},{"id":"Dagger_Off","th":"มีดมือรอง","mesh":"Dagger","price":120,"atk":0.1,"def":0,"block":false,"dual":true,"legacy":true},{"id":"Orb_Off","th":"ลูกแก้วเสริมพลัง","code":true,"price":130,"atk":0.06,"def":0.06,"block":false}],"forge":{"max":9,"price":[10,15,25,35,50,70,90,110,130],"atk":0.05,"rate":[1,1,1,1,1,0.5,0.5,0.5,0.5],"mats":[{"stone":1},{"stone":2},{"stone":3},{"stone":4},{"stone":5},{"stone":6,"core":1},{"stone":7,"core":1},{"stone":8,"core":2,"orb":1},{"stone":10,"core":3,"orb":1}],"names":["มาตรฐาน","นีออน","พลาสมา","ทองคำ","ควอนตัม","ตำนาน","อเวจี","สุริยัน","ดาราจักร","เทพเจ้า"],"glow":["#9fb3c8","#38e8ff","#7b6cff","#ffd34f","#ff4fd8","#ffffff","#ff5a3c","#ffb02e","#7dffdc","#ff2ea6"]},"dyes":[{"id":"none","th":"สีเดิม","hex":"","price":0},{"id":"cyan","th":"ฟ้านีออน","hex":"#29d9ff","price":30},{"id":"pink","th":"ชมพูไรเดอร์","hex":"#ff3fa4","price":30},{"id":"violet","th":"ม่วงจักรวาล","hex":"#8b5cff","price":30},{"id":"lime","th":"เขียวไบต์","hex":"#7dff5a","price":30},{"id":"amber","th":"ส้มอำพัน","hex":"#ffab2e","price":30},{"id":"crimson","th":"แดงเพลิง","hex":"#ff3b4e","price":30},{"id":"ice","th":"ขาวน้ำแข็ง","hex":"#dff6ff","price":30},{"id":"night","th":"ดำราตรี","hex":"#2a2f45","price":30},{"id":"teal","th":"เขียวทะเล","hex":"#19c9a6","price":30},{"id":"sky","th":"น้ำเงินฟ้า","hex":"#3d7bff","price":30},{"id":"rose","th":"ทองชมพู","hex":"#ffb3c8","price":30}],"finishes":[{"id":"matte","th":"การ์ตูนมาตรฐาน","price":0},{"id":"chrome","th":"โครเมียม","price":120},{"id":"gold","th":"ทองคำ","price":180},{"id":"holo","th":"โฮโลแกรม","price":220},{"id":"obsidian","th":"หินออบซิเดียน","price":220},{"id":"crystal","th":"คริสตัล","price":260}],"auras":[{"id":"none","th":"ไม่มี","price":0},{"id":"frost","th":"เกล็ดน้ำแข็ง","color":"#9fe8ff","price":120},{"id":"flame","th":"เปลวเพลิง","color":"#ff7a2e","price":120},{"id":"volt","th":"สายฟ้า","color":"#fff06a","price":120},{"id":"leaf","th":"ใบไม้ผลิ","color":"#7dff8a","price":120},{"id":"void","th":"ความว่างเปล่า","color":"#b26bff","price":160},{"id":"star","th":"ฝุ่นดาว","color":"#ffe9a8","price":180}],"trails":[{"id":"cyan","th":"ฟ้า","color":"#38e8ff","price":0},{"id":"pink","th":"ชมพู","color":"#ff4fb8","price":40},{"id":"gold","th":"ทอง","color":"#ffd34f","price":40},{"id":"green","th":"เขียว","color":"#6dff8e","price":40},{"id":"violet","th":"ม่วง","color":"#a77bff","price":40},{"id":"white","th":"ขาวแสง","color":"#ffffff","price":60}],"families":[{"id":"CS","th":"วิทยาการคำนวณ","match":["วิทยาการคำนวณ","CS-"],"color":"#38e8ff","icon":"</>"},{"id":"DT","th":"ออกแบบและเทคโนโลยี","match":["ออกแบบ","DT-"],"color":"#ffab2e","icon":"DT"},{"id":"IT","th":"เทคโนโลยีสารสนเทศ","match":["สารสนเทศ","โปรแกรม","เว็บ","โครงงาน","IT-"],"color":"#6dff8e","icon":"IT"},{"id":"MATH","th":"คณิตศาสตร์","match":["คณิต","MATH"],"color":"#ff4fb8","icon":"Σ"},{"id":"GEN","th":"วิชาอื่น","match":[],"color":"#a77bff","icon":"★"}],"skills":[{"id":"loop_strike","family":"CS","th":"Loop Strike","desc":"พุ่งฟันวนซ้ำ 3 รอบ เหมือนลูปที่ทำงานซ้ำ","unlock":150,"cd":9,"kind":"dash3","power":0.75},{"id":"if_shield","family":"CS","th":"If Shield","desc":"ถ้าโดนโจมตีภายใน 3 วินาที สะท้อนความเสียหายกลับ","unlock":500,"cd":13,"kind":"reflect","power":1.2},{"id":"maker_turret","family":"DT","th":"Maker Turret","desc":"สร้างป้อมยิงอัตโนมัติ 7 วินาที","unlock":150,"cd":14,"kind":"turret","power":0.35},{"id":"proto_wall","family":"DT","th":"Prototype Wall","desc":"ตั้งกำแพงต้นแบบกันกระสุนและดันศัตรูออก","unlock":500,"cd":12,"kind":"wall","power":0.4},{"id":"firewall","family":"IT","th":"Firewall","desc":"วงไฟร์วอลล์เผาผู้บุกรุกรอบตัว","unlock":150,"cd":11,"kind":"ring","power":0.22},{"id":"packet_storm","family":"IT","th":"Packet Storm","desc":"ยิงแพ็กเก็ตข้อมูลติดตามเป้า 6 ลูก","unlock":500,"cd":12,"kind":"homing","power":0.38},{"id":"vector_lance","family":"MATH","th":"Vector Lance","desc":"ลำแสงเวกเตอร์พุ่งตรงทะลุทุกอย่าง","unlock":150,"cd":10,"kind":"beam","power":1.5},{"id":"prime_crit","family":"MATH","th":"Prime Crit","desc":"3 การโจมตีถัดไปติดคริติคอลแน่นอน","unlock":500,"cd":14,"kind":"crit3","power":1.0},{"id":"nova","family":"GEN","th":"Nova Burst","desc":"ระเบิดพลังรอบตัว ผลักศัตรูกระเด็น","unlock":150,"cd":10,"kind":"nova","power":1.1},{"id":"recover","family":"GEN","th":"Recover","desc":"ฟื้นพลังชีวิต 18%","unlock":500,"cd":16,"kind":"heal","power":0.18}],"ults":{"blade":{"th":"Rider Finisher","desc":"กระโดดฟันลงพื้นเกิดคลื่นกระแทก"},"great":{"th":"Quake Breaker","desc":"ทุบพื้นแตก ศัตรูรอบตัวลอยขึ้น"},"magic":{"th":"Meteor Code","desc":"เรียกอุกกาบาตข้อมูลถล่ม 5 ลูก"},"ranged":{"th":"Arrow Rain","desc":"ห่าธนูแสงตกลงรอบเป้าหมาย"},"dual":{"th":"Phantom Dance","desc":"หายตัวฟันรอบเป้า 6 ครั้ง"}},"names":{"bad":["ควย","เหี้ย","สัส","มึง","กู","ส้นตีน","หี","แตด","fuck","shit","bitch"]},"chars":[{"id":"shibu","th":"ชิบุ","en":"Shibu","male":false,"parts":["base","hair","top","bottom","shoes","acc"],"note":"เสื้อนักเรียนเท่ ๆ กับกระโปรงพลีต","talent":{"cls":"blade","th":"หัวใจผู้พิทักษ์","desc":"HP +8%","fx":{"hp":0.08}}},{"id":"shino","th":"ชิโนะ","en":"Shino","male":false,"parts":["base","hair","top","bottom","shoes","acc"],"note":"ผมยาวมัดสูง พร้อมลุยทุกด่าน","talent":{"cls":"magic","th":"นักคำนวณเวท","desc":"สกิลแรงขึ้น 8%","fx":{"skill":0.08}}},{"id":"vita","th":"วีต้า","en":"Vita","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"ชุดกระโปรงยาวสายเวท","talent":{"cls":"great","th":"พลังชีวิตล้นเหลือ","desc":"HP +6% ตีแรงขึ้น 3%","fx":{"hp":0.06,"atk":0.03}}},{"id":"vivi","th":"วีวี่","en":"Vivi","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"เดรสสดใส ผมทวินเทล","talent":{"cls":"ranged","th":"ตาเหยี่ยว","desc":"คริติคอล +6%","fx":{"crit":0.06}}},{"id":"rubin","th":"รูบิน","en":"Rubin","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"สง่างามสายอัศวินหญิง","talent":{"cls":"dual","th":"เปลวไฟในใจ","desc":"ตีแรงขึ้น 6%","fx":{"atk":0.06}}},{"id":"dshibu","th":"ชิบุดาร์ก","en":"Dark Shibu","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"โหมดมืดของชิบุ","talent":{"cls":"dual","th":"เงาดูดพลัง","desc":"ดูดเลือด 3% ของความเสียหาย","fx":{"leech":0.03}}},{"id":"hairf","th":"ฮานะ","en":"Hana","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"ผมสั้นคล่องแคล่ว","talent":{"cls":"magic","th":"มือเยียวยา","desc":"ฮีลได้มากขึ้น 25%","fx":{"heal":0.25}}},{"id":"fumiriya","th":"ฟุมิริยะ","en":"Fumiriya","male":true,"parts":["base","hair","top","bottom","shoes","acc"],"note":"หนุ่มนักเรียนสายบู๊","talent":{"cls":"blade","th":"วินัยดาบ","desc":"รับความเสียหายลดลง 4%","fx":{"def":0.04}}},{"id":"hairm","th":"เคนตะ","en":"Kenta","male":true,"parts":["base","hair","top","bottom","shoes"],"note":"หนุ่มเสื้อฮู้ดสายเทค","talent":{"cls":"ranged","th":"ฝีเท้านักสำรวจ","desc":"เดินเร็วขึ้น 6%","fx":{"move":0.06}}},{"id":"preseta","th":"เอมิ","en":"Emi","male":false,"fixed":true,"parts":["base","hair","top","bottom","shoes"],"note":"ผมบ๊อบน้ำตาล เสื้อคลุมมีฮู้ดสบาย ๆ (ชุดตายตัว)","talent":{"cls":"magic","th":"สมาธิเต็มร้อย","desc":"MP +25","fx":{"mp":25}}},{"id":"presetb","th":"มิโอะ","en":"Mio","male":false,"fixed":true,"parts":["base","hair","top","bottom","shoes"],"note":"ผมม่วงยาว หูกระต่าย แจ็กเก็ตเบสบอล (ชุดตายตัว)","talent":{"cls":"ranged","th":"ดวงดาวนำโชค","desc":"โชค +15%","fx":{"luk":0.15}}},{"id":"presetc","th":"ริคุ","en":"Riku","male":true,"fixed":true,"parts":["base","hair","top","bottom","shoes"],"note":"หนุ่มผมดำ แจ็กเก็ตสปอร์ตคอสูง (ชุดตายตัว)","talent":{"cls":"dual","th":"จังหวะไว","desc":"สกิลพร้อมใช้เร็วขึ้น 6%","fx":{"cd":0.06}}},{"id":"taiga","th":"ไทกะ","en":"Taiga","male":true,"parts":["base","hair","top","bottom","shoes","acc"],"note":"ผมแดงเพลิง เครื่องแบบแดงขลิบทอง","talent":{"cls":"great","th":"พลังพยัคฆ์","desc":"ตีแรงขึ้น 6%","fx":{"atk":0.06}}},{"id":"yuki","th":"ยูกิ","en":"Yuki","male":true,"parts":["base","hair","top","bottom","shoes"],"note":"ผมขาวเงิน ฮู้ดสองสีโทนน้ำแข็ง","talent":{"cls":"magic","th":"ปราชญ์หิมะ","desc":"สกิลแรงขึ้น 5% MP +15","fx":{"skill":0.05,"mp":15}}},{"id":"raiden","th":"ไรเด็น","en":"Raiden","male":true,"parts":["base","hair","top","bottom","shoes"],"note":"ผมทองตาม่วง ฮู้ดลายสายฟ้า","talent":{"cls":"dual","th":"สายฟ้าฟาด","desc":"คริติคอลแรงขึ้น 18%","fx":{"critd":0.18}}}],"dyeSlots":["hair","top","bottom","shoes","acc"],"starter":[{"code":"CS-M1","title":"วิทยาการคำนวณ","family":"CS","xp":420},{"code":"DT-M1","title":"การออกแบบฯ","family":"DT","xp":260},{"code":"IT-M1-1","title":"คอมพิวเตอร์ซอฟต์แวร์","family":"IT","xp":180},{"code":"MATH-M2-ADD","title":"คณิตศาสตร์เพิ่มเติม","family":"MATH","xp":140}],"items":[{"id":"wood","th":"ไม้ข้อมูล","kind":"mat","tier":1,"desc":"ไม้เนื้อแน่นใช้ทำด้าม คันธนู และคทา"},{"id":"iron","th":"เหล็กเซิร์ฟเวอร์","kind":"mat","tier":1,"desc":"แผ่นเหล็กกล้า ใช้ทำใบอาวุธและหินตีบวก"},{"id":"cloth","th":"ผ้าไฟเบอร์","kind":"mat","tier":1,"desc":"ผ้าเหนียวใช้พันด้ามจับ"},{"id":"wire","th":"สายทองแดง","kind":"mat","tier":1,"desc":"นำพลังงานเข้าอาวุธ"},{"id":"crystal","th":"ผลึกพิกเซล","kind":"mat","tier":1,"desc":"ผลึกเก็บพลังเวท ใช้ทำคทาและน้ำยา MP"},{"id":"herb","th":"สมุนไพรเขียว","kind":"mat","tier":1,"desc":"ใช้ปรุงน้ำยา HP และอาวุธฮีล"},{"id":"chip","th":"ชิปโบราณ","kind":"mat","tier":1,"desc":"ชิ้นส่วนสมองกล ใช้ทำอาวุธพลังงาน"},{"id":"gel","th":"เจลพลังงาน","kind":"mat","tier":1,"desc":"ใช้ผสมน้ำยาทุกชนิด"},{"id":"stone","th":"หินตีบวก","kind":"mat","tier":2,"desc":"ใช้ตีบวกอาวุธทุกขั้น","price":12},{"id":"core","th":"แกนควอนตัม","kind":"mat","tier":3,"desc":"ใช้ตีบวกขั้น +6 ขึ้นไป และคราฟอาวุธหายาก"},{"id":"star","th":"ผงดาวตก","kind":"mat","tier":3,"desc":"ใช้คราฟอาวุธระดับตำนานและน้ำยาวิเศษ"},{"id":"orb","th":"ลูกแก้วตำนาน","kind":"mat","tier":4,"desc":"ของหายากที่สุด ใช้ตีบวก +8 และ +9 กับคราฟอาวุธตำนาน"},{"id":"book","th":"ตำราสกิล","kind":"book","tier":3,"desc":"อ่านแล้วได้แต้มสกิลเพิ่ม 1 แต้มถาวร"},{"id":"b_wolf","th":"เขี้ยวเงาจันทร์","kind":"mat","tier":2,"desc":"ได้จากหมาป่าเงาจันทร์ ใช้คราฟอาวุธหายาก","boss":"wolf"},{"id":"b_bull","th":"เขากระทิงเหล็ก","kind":"mat","tier":2,"desc":"ได้จากกระทิงเหล็กกล้า ใช้คราฟอาวุธหายาก","boss":"bull"},{"id":"b_mush","th":"สปอร์ราชาเห็ด","kind":"mat","tier":2,"desc":"ได้จากราชาเห็ดพิษ ใช้คราฟอาวุธหายาก","boss":"mush"},{"id":"b_ogre","th":"หินครามยักษ์","kind":"mat","tier":2,"desc":"ได้จากยักษ์กระบองคราม ใช้คราฟอาวุธหายาก","boss":"ogre"},{"id":"b_dragon","th":"เกล็ดมังกรสุริยะ","kind":"mat","tier":2,"desc":"ได้จากมังกรเปลวสุริยะ ใช้คราฟอาวุธหายาก","boss":"dragon"},{"id":"b_spider","th":"ใยพิษไซเบอร์","kind":"mat","tier":2,"desc":"ได้จากแมงมุมพิษไซเบอร์ ใช้คราฟอาวุธหายาก","boss":"spider"},{"id":"b_raptor","th":"กรงเล็บสายฟ้า","kind":"mat","tier":2,"desc":"ได้จากแร็พเตอร์สายฟ้า ใช้คราฟอาวุธหายาก","boss":"raptor"},{"id":"b_snake","th":"เกล็ดพญางู","kind":"mat","tier":2,"desc":"ได้จากพญางูมรกต ใช้คราฟอาวุธหายาก","boss":"snake"},{"id":"b_orc","th":"หมัดเหล็กออร์ค","kind":"mat","tier":2,"desc":"ได้จากขุนศึกออร์คหมัดเหล็ก ใช้คราฟอาวุธหายาก","boss":"orc"},{"id":"b_stego","th":"หนามผา","kind":"mat","tier":2,"desc":"ได้จากสเตโกหนามผา ใช้คราฟอาวุธหายาก","boss":"stego"},{"id":"b_skel","th":"กระดูกทมิฬ","kind":"mat","tier":3,"desc":"ได้จากอัศวินกระดูกทมิฬ ใช้คราฟอาวุธหายาก","boss":"skel"},{"id":"b_trice","th":"เขาไทรเซราท็อปส์","kind":"mat","tier":3,"desc":"ได้จากไทรเซราท็อปส์เขาเหล็ก ใช้คราฟอาวุธหายาก","boss":"trice"},{"id":"b_leela","th":"วงจรหุ่นรบ","kind":"mat","tier":3,"desc":"ได้จากหุ่นรบเลล่า ใช้คราฟอาวุธหายาก","boss":"leela"},{"id":"b_titan","th":"แผ่นเกราะไททัน","kind":"mat","tier":3,"desc":"ได้จากไททันเหล็กกล้า ใช้คราฟอาวุธหายาก","boss":"titan"},{"id":"b_trex","th":"ฟันราชันย์","kind":"mat","tier":3,"desc":"ได้จากทีเร็กซ์ราชันย์ ใช้คราฟอาวุธหายาก","boss":"trex"},{"id":"hp1","th":"น้ำยา HP เล็ก","kind":"pot","tier":1,"desc":"ฟื้น HP 15% ทันที","price":2,"pot":{"g":"hp","cd":8,"hp":0.15}},{"id":"hp2","th":"น้ำยา HP กลาง","kind":"pot","tier":1,"desc":"ฟื้น HP 30% ทันที","price":3,"pot":{"g":"hp","cd":11,"hp":0.3}},{"id":"hp3","th":"น้ำยา HP ใหญ่","kind":"pot","tier":2,"desc":"ฟื้น HP 50% ทันที","price":6,"pot":{"g":"hp","cd":15,"hp":0.5}},{"id":"hp4","th":"น้ำยา HP เข้มข้น","kind":"pot","tier":3,"desc":"ฟื้น HP 80% ทันที","price":11,"pot":{"g":"hp","cd":22,"hp":0.8}},{"id":"bento","th":"ข้าวกล่องนักผจญภัย","kind":"pot","tier":1,"desc":"ฟื้น HP รวม 45% ภายใน 10 วินาที","price":5,"pot":{"g":"hp","cd":14,"hot":0.45,"dur":10}},{"id":"mp1","th":"น้ำยา MP เล็ก","kind":"pot","tier":1,"desc":"ฟื้น MP 25 หน่วยทันที","price":2,"pot":{"g":"mp","cd":8,"mp":25}},{"id":"mp2","th":"น้ำยา MP กลาง","kind":"pot","tier":1,"desc":"ฟื้น MP 50 หน่วยทันที","price":3,"pot":{"g":"mp","cd":11,"mp":50}},{"id":"mp3","th":"น้ำยา MP ใหญ่","kind":"pot","tier":2,"desc":"ฟื้น MP 90 หน่วยทันที","price":6,"pot":{"g":"mp","cd":15,"mp":90}},{"id":"tea","th":"ชาพลังใจ","kind":"pot","tier":1,"desc":"ฟื้น MP รวม 70 หน่วยภายใน 10 วินาที","price":5,"pot":{"g":"mp","cd":14,"mot":70,"dur":10}},{"id":"mix","th":"น้ำยาผสม","kind":"pot","tier":2,"desc":"ฟื้น HP 25% และ MP 40 หน่วยพร้อมกัน","price":6,"pot":{"g":"hp","cd":14,"hp":0.25,"mp":40}},{"id":"elixir","th":"น้ำยาอมตะ","kind":"pot","tier":3,"desc":"ฟื้น HP และ MP เต็มทันที","price":25,"pot":{"g":"hp","cd":45,"hp":1,"mp":999}},{"id":"atkup","th":"ยาเพิ่มพลัง","kind":"pot","tier":2,"desc":"พลังโจมตี +25% นาน 20 วินาที","price":10,"pot":{"g":"buff","cd":40,"atkUp":20}},{"id":"guardup","th":"ยาเกราะเหล็ก","kind":"pot","tier":2,"desc":"รับความเสียหายลดลง 40% นาน 12 วินาที","price":10,"pot":{"g":"buff","cd":40,"guard":12}},{"id":"critup","th":"ยาตาเหยี่ยว","kind":"pot","tier":2,"desc":"โจมตี 10 ครั้งถัดไปติดคริติคอลแน่นอน","price":10,"pot":{"g":"buff","cd":45,"crit":10}}],"gear":{"stats":[{"id":"str","th":"พลัง","en":"STR","desc":"ตีแรงขึ้น","fx":{"atk":0.012}},{"id":"vit","th":"ความอึด","en":"VIT","desc":"HP มากขึ้น รับความเสียหายน้อยลง","fx":{"hp":0.016,"def":0.0025}},{"id":"agi","th":"ความไว","en":"AGI","desc":"คริติคอลบ่อยขึ้น เดินเร็วขึ้น","fx":{"crit":0.004,"critd":0.008,"move":0.002}},{"id":"int","th":"ปัญญา","en":"INT","desc":"สกิลแรงขึ้น ฮีลและ MP มากขึ้น สกิลพร้อมใช้เร็วขึ้น","fx":{"skill":0.014,"heal":0.012,"mp":1.5,"cd":0.003}},{"id":"luk","th":"โชค","en":"LUK","desc":"มีโอกาสได้ของหายากมากขึ้น","fx":{"luk":0.015,"crit":0.001}}],"statPerLvl":2,"statCap":80,"skillMax":5,"skillPow":0.08,"skillCd":0.03,"advice":{"blade":{"w":{"vit":45,"str":35,"agi":10,"int":5,"luk":5},"th":"สายถึก ยืนรับแทนเพื่อน เน้นความอึดก่อน แล้วเติมพลัง"},"dual":{"w":{"agi":45,"str":35,"vit":15,"luk":5},"th":"สายคริติคอล เน้นความไวให้คริติคอลบ่อย แล้วเติมพลัง"},"great":{"w":{"str":50,"vit":30,"agi":15,"luk":5},"th":"ตีช้าแต่หนัก เน้นพลังให้สุด แล้วเติมความอึดไว้ยืนแลก"},"ranged":{"w":{"agi":40,"str":40,"vit":10,"luk":10},"th":"ยิงรัวจากระยะไกล แบ่งความไวกับพลังเท่า ๆ กัน"},"magic":{"w":{"int":60,"vit":20,"str":10,"luk":10},"th":"พึ่งสกิลเป็นหลัก เน้นปัญญา สกิลแรงและฮีลได้มาก"}},"mons":{"wolf":{"th":"หมาป่าเงาจันทร์","rank":1,"mat":"b_wolf","weapon":"Sword_Fang","female":"shibu","male":"fumiriya"},"bull":{"th":"กระทิงเหล็กกล้า","rank":1,"mat":"b_bull","weapon":"Great_Bull","female":"vita","male":"hairm"},"mush":{"th":"ราชาเห็ดพิษ","rank":1,"mat":"b_mush","weapon":"Staff_Mush","female":"hairf","male":"yuki"},"ogre":{"th":"ยักษ์กระบองคราม","rank":1,"mat":"b_ogre","weapon":"Club_Ogre","female":"rubin","male":"raiden"},"dragon":{"th":"มังกรเปลวสุริยะ","rank":1,"mat":"b_dragon","weapon":"Great_Dragon","female":"rubin","male":"taiga"},"spider":{"th":"แมงมุมพิษไซเบอร์","rank":2,"mat":"b_spider","weapon":"Twin_Venom","female":"dshibu","male":"raiden"},"raptor":{"th":"แร็พเตอร์สายฟ้า","rank":2,"mat":"b_raptor","weapon":"Twin_Claw","female":"vivi","male":"taiga"},"snake":{"th":"พญางูมรกต","rank":2,"mat":"b_snake","weapon":"Bow_Snake","female":"shino","male":"fumiriya"},"orc":{"th":"ขุนศึกออร์คหมัดเหล็ก","rank":2,"mat":"b_orc","weapon":"Axe_Orc","female":"vita","male":"hairm"},"stego":{"th":"สเตโกหนามผา","rank":2,"mat":"b_stego","weapon":"Bow_Thorn","female":"hairf","male":"yuki"},"skel":{"th":"อัศวินกระดูกทมิฬ","rank":3,"mat":"b_skel","weapon":"Sword_Bone","female":"dshibu","male":"raiden"},"trice":{"th":"ไทรเซราท็อปส์เขาเหล็ก","rank":3,"mat":"b_trice","weapon":"Lance_Horn","female":"shino","male":"taiga"},"leela":{"th":"หุ่นรบเลล่า","rank":3,"mat":"b_leela","weapon":"Saber_Beam","female":"vivi","male":"fumiriya"},"titan":{"th":"ไททันเหล็กกล้า","rank":3,"mat":"b_titan","weapon":"Hammer_Titan","female":"shibu","male":"hairm"},"trex":{"th":"ทีเร็กซ์ราชันย์","rank":3,"mat":"b_trex","weapon":"Bow_Rex","female":"rubin","male":"yuki"}},"minis":{"bunny":{"th":"กระต่ายทุ่ง","xp":1,"mats":["herb","gel"]},"slime":{"th":"สไลม์ชมพู","xp":2,"mats":["gel","cloth"]},"raptor":{"th":"แร็พเตอร์น้อย","xp":2,"mats":["cloth","wire"]},"trice":{"th":"เจ้าทุ่งสามเขา","xp":9,"mats":["wire","herb"],"big":true},"fox":{"th":"จิ้งจอกใบไม้แดง","xp":1,"mats":["wood","iron"]},"bull":{"th":"ลูกกระทิง","xp":2,"mats":["iron","crystal"]},"golem":{"th":"ก็อบลินปีกแดง","xp":2,"mats":["crystal","cloth"]},"stego":{"th":"เจ้าหุบเขาหลังหนาม","xp":9,"mats":["cloth","wood"],"big":true},"edrone":{"th":"โดรนลาดตระเวน","xp":1,"mats":["chip","wire"]},"ewalk":{"th":"หุ่นสองขา","xp":2,"mats":["wire","iron"]},"mike":{"th":"หุ่นยามไมค์","xp":2,"mats":["iron","crystal"]},"elarge":{"th":"หุ่นยักษ์เฝ้าทะเลสาบ","xp":9,"mats":["crystal","chip"],"big":true},"bee":{"th":"ผึ้งเกราะ","xp":1,"mats":["herb","wire"]},"wasp":{"th":"ต่อพายุ","xp":2,"mats":["wire","wood"]},"para":{"th":"พาราหงอนยาว","xp":2,"mats":["wood","gel"]},"apato":{"th":"คอยาวเจ้าเนิน","xp":9,"mats":["gel","herb"],"big":true},"orc2":{"th":"ออร์คจิ๋ว","xp":1,"mats":["cloth","herb"]},"stag":{"th":"กวางเขาใหญ่","xp":2,"mats":["herb","iron"]},"tribal":{"th":"หน้ากากนักรบ","xp":2,"mats":["iron","wood"]},"ogre":{"th":"ยักษ์หัวหน้าทุ่ง","xp":9,"mats":["wood","cloth"],"big":true},"skmin":{"th":"โครงกระดูกยาม","xp":1,"mats":["iron","cloth"]},"skrogue":{"th":"โครงกระดูกนักล่า","xp":2,"mats":["cloth","crystal"]},"skmage":{"th":"โครงกระดูกจอมเวท","xp":2,"mats":["crystal","chip"]},"skel":{"th":"แม่ทัพกระดูก","xp":9,"mats":["chip","iron"],"big":true},"wolf":{"th":"ลูกหมาป่าหิมะ","xp":1,"mats":["cloth","crystal"]},"yeti":{"th":"เยติน้อย","xp":2,"mats":["crystal","gel"]},"wizard":{"th":"พ่อมดน้ำแข็ง","xp":2,"mats":["gel","iron"]},"golem2":{"th":"ราชาก็อบลินน้ำแข็ง","xp":9,"mats":["iron","cloth"],"big":true},"cactoro":{"th":"กระบองเพชรเดินได้","xp":1,"mats":["herb","crystal"]},"snake":{"th":"งูทะเลทราย","xp":2,"mats":["crystal","wire"]},"hywirl":{"th":"ภูตลมหมุน","xp":2,"mats":["wire","chip"]},"trex":{"th":"ทีเร็กซ์เจ้าทะเลทราย","xp":9,"mats":["chip","herb"],"big":true},"puffer":{"th":"ปักเป้าลอยฟ้า","xp":1,"mats":["gel","wire"]},"piranha":{"th":"ปิรันยาซ่า","xp":2,"mats":["wire","cloth"]},"manta":{"th":"กระเบนลม","xp":2,"mats":["cloth","crystal"]},"shark":{"th":"ฉลามเจ้าหาด","xp":9,"mats":["crystal","gel"],"big":true},"demon":{"th":"ปีศาจเปลวไฟ","xp":1,"mats":["iron","gel"]},"gskull":{"th":"วิญญาณหัวกะโหลก","xp":2,"mats":["gel","crystal"]},"glub2":{"th":"ลาวาสามตา","xp":2,"mats":["crystal","chip"]},"dragon":{"th":"มังกรพเนจร","xp":9,"mats":["chip","iron"],"big":true},"mushnub":{"th":"เห็ดน้อย","xp":1,"mats":["herb","gel"]},"frog":{"th":"กบป่าเห็ด","xp":2,"mats":["gel","wood"]},"mushnub2":{"th":"เห็ดหนาม","xp":2,"mats":["wood","cloth"]},"mush":{"th":"ราชาเห็ดเจ้าป่า","xp":9,"mats":["cloth","herb"],"big":true},"spider":{"th":"แมงมุมถ้ำ","xp":1,"mats":["crystal","gel"]},"squidle":{"th":"หมึกคริสตัล","xp":2,"mats":["gel","chip"]},"alien":{"th":"เอเลี่ยนสำรวจ","xp":2,"mats":["chip","wire"]},"angler":{"th":"ปลาโคมไฟยักษ์","xp":9,"mats":["wire","crystal"],"big":true},"rat":{"th":"หนูป่าไผ่","xp":1,"mats":["wood","cloth"]},"ghost":{"th":"ผีสายหมอก","xp":2,"mats":["cloth","herb"]},"orc":{"th":"ออร์คฝึกหัด","xp":2,"mats":["herb","chip"]},"george":{"th":"หุ่นยักษ์เฝ้าป่าไผ่","xp":9,"mats":["chip","wood"],"big":true},"gblob":{"th":"เยลลี่เขียว","xp":1,"mats":["gel","herb"]},"glub":{"th":"ลูกอมติดปีก","xp":2,"mats":["herb","wire"]},"spiky":{"th":"เยลลี่หนาม","xp":2,"mats":["wire","cloth"]},"alpaking":{"th":"ราชาอัลปาก้า","xp":9,"mats":["cloth","gel"],"big":true}},"recipes":[{"id":"hp1","kind":"item","mats":{"herb":1,"gel":1},"out":3},{"id":"hp2","kind":"item","mats":{"herb":2,"gel":1},"out":2},{"id":"hp3","kind":"item","mats":{"herb":3,"gel":2},"out":2},{"id":"hp4","kind":"item","mats":{"herb":5,"gel":3,"crystal":1},"out":2},{"id":"bento","kind":"item","mats":{"herb":2,"cloth":1},"out":2},{"id":"mp1","kind":"item","mats":{"crystal":1,"gel":1},"out":3},{"id":"mp2","kind":"item","mats":{"crystal":2,"gel":1},"out":2},{"id":"mp3","kind":"item","mats":{"crystal":3,"gel":2},"out":2},{"id":"tea","kind":"item","mats":{"herb":1,"crystal":1},"out":2},{"id":"mix","kind":"item","mats":{"herb":2,"crystal":2,"gel":1},"out":2},{"id":"elixir","kind":"item","mats":{"herb":5,"crystal":5,"star":1},"out":2},{"id":"atkup","kind":"item","mats":{"iron":2,"gel":2},"out":2},{"id":"guardup","kind":"item","mats":{"iron":3,"cloth":1},"out":2},{"id":"critup","kind":"item","mats":{"chip":2,"gel":2},"out":2},{"id":"stone","kind":"item","mats":{"iron":2,"wire":1},"out":1},{"id":"core","kind":"item","mats":{"stone":5,"chip":3},"out":1},{"id":"star","kind":"item","mats":{"core":2,"crystal":8},"out":1},{"id":"orb","kind":"item","mats":{"star":3,"core":3},"out":1},{"id":"book","kind":"item","mats":{"cloth":6,"chip":4,"star":1},"out":1},{"id":"Katana","kind":"weapon","mats":{"iron":10,"wire":6,"stone":3,"b_wolf":2},"out":1},{"id":"Sword_Crystal","kind":"weapon","mats":{"crystal":10,"iron":6,"stone":3,"b_bull":2},"out":1},{"id":"Sword_Leaf","kind":"weapon","mats":{"herb":10,"iron":6,"stone":3,"b_mush":2},"out":1},{"id":"Axe_Rune","kind":"weapon","mats":{"iron":14,"crystal":8,"core":2,"b_ogre":3,"b_orc":2},"out":1},{"id":"Hammer_Core","kind":"weapon","mats":{"iron":14,"chip":8,"core":2,"b_titan":3,"b_stego":2},"out":1},{"id":"Sword_Sun","kind":"weapon","mats":{"iron":20,"core":4,"star":3,"orb":1,"b_dragon":3,"b_skel":3},"out":1},{"id":"Twin_Katana","kind":"weapon","mats":{"iron":10,"cloth":6,"stone":3,"b_wolf":2},"out":1},{"id":"Twin_Frost","kind":"weapon","mats":{"crystal":10,"cloth":6,"stone":3,"b_snake":2},"out":1},{"id":"Twin_Petal","kind":"weapon","mats":{"herb":10,"cloth":6,"stone":3,"b_mush":2},"out":1},{"id":"Twin_Beam","kind":"weapon","mats":{"chip":14,"wire":8,"core":2,"b_leela":3,"b_spider":2},"out":1},{"id":"Twin_Phoenix","kind":"weapon","mats":{"wire":20,"core":4,"star":3,"orb":1,"b_dragon":3,"b_raptor":3},"out":1},{"id":"Spear_Storm","kind":"weapon","mats":{"wood":10,"iron":6,"stone":3,"b_bull":2},"out":1},{"id":"Trident_Sea","kind":"weapon","mats":{"iron":14,"crystal":8,"core":2,"b_snake":3,"b_trice":2},"out":1},{"id":"Great_Holy","kind":"weapon","mats":{"herb":14,"iron":8,"core":2,"b_ogre":3,"b_mush":2},"out":1},{"id":"Scythe_Night","kind":"weapon","mats":{"iron":14,"cloth":8,"core":2,"b_skel":3,"b_spider":2},"out":1},{"id":"Great_Galaxy","kind":"weapon","mats":{"crystal":20,"core":4,"star":3,"orb":1,"b_titan":3,"b_trex":3},"out":1},{"id":"Bow_Frost","kind":"weapon","mats":{"wood":10,"crystal":6,"stone":3,"b_snake":2},"out":1},{"id":"Bow_Flame","kind":"weapon","mats":{"wood":10,"wire":6,"stone":3,"b_ogre":2},"out":1},{"id":"Bow_Leaf","kind":"weapon","mats":{"wood":10,"herb":6,"stone":3,"b_mush":2},"out":1},{"id":"Bow_Star","kind":"weapon","mats":{"wood":20,"core":4,"star":3,"orb":1,"b_trex":3,"b_raptor":3},"out":1},{"id":"Staff_Heal","kind":"weapon","mats":{"herb":10,"crystal":6,"stone":3,"b_mush":2},"out":1},{"id":"Staff_Fire","kind":"weapon","mats":{"wood":10,"gel":6,"stone":3,"b_ogre":2},"out":1},{"id":"Staff_Ice","kind":"weapon","mats":{"wood":10,"crystal":6,"stone":3,"b_wolf":2},"out":1},{"id":"Staff_Storm","kind":"weapon","mats":{"wire":14,"crystal":8,"core":2,"b_raptor":3,"b_leela":2},"out":1},{"id":"Staff_Angel","kind":"weapon","mats":{"herb":20,"core":4,"star":3,"orb":1,"b_mush":3,"b_leela":3},"out":1},{"id":"Staff_Galaxy","kind":"weapon","mats":{"crystal":20,"core":4,"star":3,"orb":1,"b_dragon":3,"b_titan":3},"out":1}],"weaponRate":0.07,"partRate":0.12,"pity":14,"lootDay":60,"farmDay":900,"cardMs":86400000,"cards":[{"id":"c_vip","th":"บัตร VIP","desc":"EXP คูณ 2 และของดรอปคูณ 2","fx":{"exp":2,"drop":2}},{"id":"c_exp","th":"บัตร EXP","desc":"EXP จากการต่อสู้คูณ 2","fx":{"exp":2}},{"id":"c_drop","th":"บัตรดรอป","desc":"ของดรอปคูณ 2 โอกาสได้อาวุธจากบอสคูณ 2","fx":{"drop":2}},{"id":"c_tp","th":"บัตรเงิน","desc":"แต้ม TP จากการต่อสู้คูณ 2","fx":{"tp":2}},{"id":"c_power","th":"บัตรพลัง","desc":"สเตตัสทุกอย่างเพิ่ม 20%","fx":{"stat":0.2}}],"pay":{"hunt":{"xp":[70,110,160],"tp":[8,12,18],"lose":15,"ltp":2},"duel":{"xp":[25],"tp":[0],"lose":8},"swarm":{"xp":[20],"tp":[2],"each":8,"etp":1},"grind":{"xp":[0],"tp":[0],"etp":2},"raid":{"xp":[60],"tp":[8],"each":12,"etp":1}}}};
+const Catalog = {"version":3,"note":"แหล่งข้อมูลเดียวของไอเทม ราคา สกิล และสูตรแต้ม ใช้ทั้งเกม (build.py ฝังลงหน้าเว็บ) และเซิร์ฟเวอร์ (build.py เขียน Catalog.gs)","xp":{"perCourse":1000,"chapter":{"prac":40,"battle":30,"pre":10,"postPass":30,"postScore":20,"workGraded":50,"workPending":20},"final":150,"postPassAt":60,"primaryCap":3000,"primaryUnits":9,"onetMul":2,"onetCap":2500},"level":{"a":3,"b":0.012,"max":100,"raidDiv":25,"raidMax":60},"daily":{"xp":30,"tp":20},"grind":{"secs":360,"stageBase":14,"stageStep":3,"quiz":8,"runMax":140,"dayMax":3000,"share":7,"free":3000,"lvlMul":0.04,"tough":0.006,"partyAdd":0.1,"partyMax":0.5,"tpKill":0.7,"tpBig":8},"duel":{"start":1000,"k":28,"perDay":10,"tpWin":5,"tpLose":2,"weekWin":3,"weekLose":1},"leagues":[{"id":"bronze","name":"Bronze","th":"บรอนซ์","min":0,"color":"#d08a52"},{"id":"silver","name":"Silver","th":"ซิลเวอร์","min":1050,"color":"#c8d4e6"},{"id":"gold","name":"Gold","th":"โกลด์","min":1150,"color":"#ffd34f"},{"id":"platinum","name":"Platinum","th":"แพลทินัม","min":1250,"color":"#5ef2d6"},{"id":"diamond","name":"Diamond","th":"ไดมอนด์","min":1350,"color":"#7fb4ff"},{"id":"legend","name":"Legend","th":"ตำนาน","min":1450,"color":"#ff5cc8"}],"slots":[{"id":"base","th":"ร่างและใบหน้า"},{"id":"hair","th":"ทรงผม"},{"id":"top","th":"เสื้อ/ชุด"},{"id":"bottom","th":"ท่อนล่าง"},{"id":"shoes","th":"รองเท้า"},{"id":"acc","th":"เครื่องประดับคอ"}],"partPrice":{"base":240,"hair":70,"top":100,"bottom":80,"shoes":50,"acc":40},"weapons":[{"id":"Dagger","th":"มีดสั้นไบต์","hand":"main","style":"blade","price":0,"atk":0.95,"spd":1.15,"range":1.9},{"id":"Bow_Wooden","th":"ธนูไม้สัญญาณ","hand":"both","style":"ranged","price":0,"atk":0.9,"spd":1.0,"range":9},{"id":"Orb_Data","th":"คทาข้อมูล","hand":"both","style":"magic","price":0,"atk":0.92,"spd":1.0,"range":8,"code":true},{"id":"Twin_Blade","th":"ดาบคู่สายลม","hand":"both","style":"dual","twin":true,"mesh":"Claymore","scale":0.6,"tint":"#2fd3c4","tintK":0.7,"price":0,"atk":0.9,"spd":1.15,"range":1.9},{"id":"Axe_Small","th":"ขวานพิกเซล","hand":"main","style":"blade","price":140,"atk":1.05,"spd":1.0,"range":2.0},{"id":"Dagger_2","th":"มีดทองคำ","hand":"main","style":"blade","price":210,"atk":1.02,"spd":1.2,"range":1.9},{"id":"Hammer_Small","th":"ค้อนดีบัก","hand":"main","style":"blade","price":130,"atk":1.08,"spd":0.92,"range":2.0},{"id":"Twin_Fang","th":"เขี้ยวคู่ทองคำ","hand":"both","style":"dual","twin":true,"mesh":"Dagger_2","scale":1.25,"price":270,"atk":1.02,"spd":1.2,"range":1.85,"grant":"offhand:Dagger_Off"},{"id":"Axe","th":"ขวานศึกเซิร์ฟเวอร์","hand":"main","style":"blade","price":170,"atk":1.14,"spd":0.9,"range":2.2},{"id":"Bow_Wooden2","th":"ธนูพรานแบนด์วิดท์","hand":"both","style":"ranged","price":180,"atk":0.94,"spd":1.05,"range":9.5},{"id":"Staff_Crystal","th":"คทาคริสตัลควอนตัม","hand":"both","style":"magic","price":200,"atk":1.03,"spd":0.95,"range":9,"code":true},{"id":"Claymore","th":"ดาบใหญ่ไบนารี","hand":"both","style":"great","price":110,"atk":1.35,"spd":0.8,"range":2.7},{"id":"Bow_Golden","th":"ธนูทองเฟิร์มแวร์","hand":"both","style":"ranged","price":230,"atk":0.98,"spd":1.05,"range":10},{"id":"Axe_Double","th":"ขวานคู่โอเวอร์คล็อก","hand":"both","style":"great","price":180,"atk":1.48,"spd":0.76,"range":2.6},{"id":"Hammer_Double","th":"ค้อนยักษ์คอมไพล์","hand":"both","style":"great","price":200,"atk":1.54,"spd":0.72,"range":2.6},{"id":"Twin_Shade","th":"ดาบคู่เงาควอนตัม","hand":"both","style":"dual","twin":true,"mesh":"Claymore","scale":0.66,"tint":"#7a3cff","tintK":0.7,"price":280,"atk":1.04,"spd":1.18,"range":2.0},{"id":"Staff_Nova","th":"คทาโนวาซูเปอร์โนวา","hand":"both","style":"magic","price":360,"atk":1.18,"spd":0.95,"range":10,"code":true},{"id":"Bow_Evil","th":"ธนูไวรัสสีเลือด","hand":"both","style":"ranged","price":280,"atk":1.05,"spd":1.0,"range":10},{"id":"Scythe","th":"เคียวคอมไพเลอร์","hand":"both","style":"great","price":220,"atk":1.46,"spd":0.85,"range":2.9},{"id":"Katana","th":"คาตานะสายฟ้า","hand":"main","style":"blade","price":1,"src":"craft","tier":2,"atk":1.12,"spd":1.08,"range":2.2,"wsk":"Claymore","shape":{"k":"katana","a":"#dfe9ff","b":"#2b3a8c"},"fx":{"crit":0.06}},{"id":"Sword_Crystal","th":"ดาบผลึกพิกเซล","hand":"main","style":"blade","price":1,"src":"craft","tier":2,"atk":1.15,"spd":1.0,"range":2.1,"wsk":"Axe","shape":{"k":"crystal","a":"#7fe9ff","b":"#ffd34f"},"fx":{"skill":0.08}},{"id":"Sword_Leaf","th":"ดาบใบไม้ผลิ","hand":"main","style":"blade","price":1,"src":"craft","tier":2,"atk":1.02,"spd":1.05,"range":2.1,"wsk":"heal_slash","shape":{"k":"leaf","a":"#8df0a0","b":"#2f8f4e"},"healer":0.035,"fx":{"heal":0.15}},{"id":"Axe_Rune","th":"ขวานอักขระ","hand":"main","style":"blade","price":1,"src":"craft","tier":3,"atk":1.2,"spd":0.94,"range":2.2,"wsk":"Axe","mesh":"Axe","scale":1.08,"tint":"#8a4bff","tintK":0.65,"fx":{"atk":0.04}},{"id":"Hammer_Core","th":"ค้อนแกนควอนตัม","hand":"main","style":"blade","price":1,"src":"craft","tier":3,"atk":1.22,"spd":0.92,"range":2.1,"wsk":"Hammer_Small","mesh":"Hammer_Small","scale":1.15,"tint":"#ff9a2e","tintK":0.65,"fx":{"hp":0.08}},{"id":"Sword_Sun","th":"ดาบราชันสุริยัน","hand":"main","style":"blade","price":1,"src":"craft","tier":4,"atk":1.3,"spd":1.02,"range":2.3,"wsk":"Claymore","shape":{"k":"broad","a":"#ffe08a","b":"#d1452b"},"fx":{"atk":0.06,"crit":0.05}},{"id":"Sword_Fang","th":"ดาบเขี้ยวหมาป่า","hand":"main","style":"blade","price":1,"src":"drop","tier":2,"atk":1.14,"spd":1.1,"range":2.1,"wsk":"Axe_Small","shape":{"k":"fang","a":"#dfe6f2","b":"#5866a8"},"fx":{"crit":0.05,"move":0.03},"from":"wolf"},{"id":"Sword_Bone","th":"ดาบกระดูกทมิฬ","hand":"main","style":"blade","price":1,"src":"drop","tier":3,"atk":1.24,"spd":0.98,"range":2.2,"wsk":"Axe","shape":{"k":"bone","a":"#efe8d4","b":"#4a3a66"},"fx":{"leech":0.03},"from":"skel"},{"id":"Saber_Beam","th":"ดาบแสงโฟตอน","hand":"main","style":"blade","price":1,"src":"drop","tier":3,"atk":1.22,"spd":1.1,"range":2.3,"wsk":"Claymore","shape":{"k":"beam","a":"#38e8ff","b":"#39404f"},"fx":{"cd":0.05},"from":"leela"},{"id":"Twin_Katana","th":"คาตานะคู่จันทรา","hand":"both","style":"dual","price":1,"src":"craft","tier":2,"atk":1.06,"spd":1.2,"range":2.0,"wsk":"Twin_Blade","shape":{"k":"katana","a":"#e6dcff","b":"#6a35c9","s":0.86},"fx":{"crit":0.05},"twin":true},{"id":"Twin_Frost","th":"ใบมีดคู่เกล็ดน้ำแข็ง","hand":"both","style":"dual","price":1,"src":"craft","tier":2,"atk":1.07,"spd":1.18,"range":1.95,"wsk":"Twin_Shade","shape":{"k":"crystal","a":"#bdf4ff","b":"#3b7bd6","s":0.78},"fx":{"skill":0.08},"twin":true},{"id":"Twin_Petal","th":"ดาบคู่กลีบซากุระ","hand":"both","style":"dual","price":1,"src":"craft","tier":2,"atk":0.98,"spd":1.2,"range":1.95,"wsk":"heal_slash","shape":{"k":"leaf","a":"#ffb7dc","b":"#c23c84","s":0.82},"healer":0.022,"fx":{"heal":0.15},"twin":true},{"id":"Twin_Beam","th":"ดาบแสงคู่","hand":"both","style":"dual","price":1,"src":"craft","tier":3,"atk":1.12,"spd":1.22,"range":2.05,"wsk":"Twin_Fang","shape":{"k":"beam","a":"#ff5cd6","b":"#2f3140","s":0.86},"fx":{"cd":0.06},"twin":true},{"id":"Twin_Phoenix","th":"ดาบคู่หงส์เพลิง","hand":"both","style":"dual","price":1,"src":"craft","tier":4,"atk":1.18,"spd":1.22,"range":2.05,"wsk":"Twin_Blade","shape":{"k":"fang","a":"#ffb13d","b":"#c2261d","s":0.9},"fx":{"crit":0.06,"atk":0.04},"twin":true},{"id":"Twin_Venom","th":"เขี้ยวคู่พิษไซเบอร์","hand":"both","style":"dual","price":1,"src":"drop","tier":3,"atk":1.12,"spd":1.2,"range":1.95,"wsk":"Bow_Evil","shape":{"k":"fang","a":"#a5ff5a","b":"#5b2a86","s":0.8},"fx":{"leech":0.02},"twin":true,"from":"spider"},{"id":"Twin_Claw","th":"กรงเล็บคู่สายฟ้า","hand":"both","style":"dual","price":1,"src":"drop","tier":3,"atk":1.11,"spd":1.26,"range":1.9,"wsk":"Twin_Fang","shape":{"k":"claw","a":"#ffe45a","b":"#2d4a9e","s":0.9},"fx":{"move":0.05,"crit":0.04},"twin":true,"from":"raptor"},{"id":"Spear_Storm","th":"หอกพายุ","hand":"both","style":"great","price":1,"src":"craft","tier":2,"atk":1.48,"spd":0.88,"range":3.0,"wsk":"Claymore","shape":{"k":"spear","a":"#cfe8ff","b":"#2b5fa8"},"grip":{"dy":-0.02,"lh":0.28,"pole":1},"fx":{"crit":0.05}},{"id":"Trident_Sea","th":"ตรีศูลสมุทร","hand":"both","style":"great","price":1,"src":"craft","tier":3,"atk":1.6,"spd":0.82,"range":3.0,"wsk":"Axe_Double","shape":{"k":"trident","a":"#5ff0e0","b":"#1d6f8f"},"grip":{"dy":-0.02,"lh":0.28,"pole":1},"fx":{"skill":0.08}},{"id":"Great_Holy","th":"ดาบใหญ่แสงศักดิ์สิทธิ์","hand":"both","style":"great","price":1,"src":"craft","tier":3,"atk":1.42,"spd":0.82,"range":2.7,"wsk":"heal_circle","shape":{"k":"broad","a":"#fff4c4","b":"#d9a520","s":1.35},"healer":0.04,"grip":{"dy":0,"lh":-0.115},"fx":{"heal":0.2}},{"id":"Scythe_Night","th":"เคียวราตรี","hand":"both","style":"great","price":1,"src":"craft","tier":3,"atk":1.58,"spd":0.86,"range":2.9,"wsk":"Scythe","mesh":"Scythe","scale":1.08,"tint":"#4a1f8f","tintK":0.7,"grip":{"dy":0,"lh":0.28,"pole":1},"fx":{"leech":0.03}},{"id":"Great_Galaxy","th":"ดาบใหญ่กาแล็กซี","hand":"both","style":"great","price":1,"src":"craft","tier":4,"atk":1.72,"spd":0.82,"range":2.9,"wsk":"Claymore","shape":{"k":"crystal","a":"#b08cff","b":"#ffd34f","s":1.45},"grip":{"dy":0,"lh":-0.115},"fx":{"atk":0.06,"cd":0.04}},{"id":"Great_Bull","th":"ขวานเขากระทิง","hand":"both","style":"great","price":1,"src":"drop","tier":2,"atk":1.54,"spd":0.78,"range":2.6,"wsk":"Axe_Double","mesh":"Axe_Double","scale":1.04,"tint":"#c23b2e","tintK":0.65,"grip":{"dx":-0.13,"dy":0.34,"lh":0.3,"pole":1},"fx":{"hp":0.08},"from":"bull"},{"id":"Club_Ogre","th":"กระบองครามยักษ์","hand":"both","style":"great","price":1,"src":"drop","tier":3,"atk":1.64,"spd":0.72,"range":2.6,"wsk":"Hammer_Double","mesh":"Hammer_Double","scale":1.1,"tint":"#2f63d9","tintK":0.65,"grip":{"dy":0.2,"lh":0.28,"pole":1},"fx":{"hp":0.1},"from":"ogre"},{"id":"Great_Dragon","th":"ดาบใหญ่เกล็ดมังกร","hand":"both","style":"great","price":1,"src":"drop","tier":3,"atk":1.62,"spd":0.8,"range":2.8,"wsk":"Claymore","shape":{"k":"dragon","a":"#ff9a4a","b":"#8f1d1d","s":1.4},"grip":{"dy":0,"lh":-0.115},"fx":{"atk":0.05},"from":"dragon"},{"id":"Axe_Orc","th":"ขวานศึกออร์ค","hand":"both","style":"great","price":1,"src":"drop","tier":3,"atk":1.62,"spd":0.76,"range":2.6,"wsk":"Axe_Double","mesh":"Axe_Double","scale":1.1,"tint":"#4f8a3a","tintK":0.65,"grip":{"dx":-0.13,"dy":0.34,"lh":0.3,"pole":1},"fx":{"atk":0.04},"from":"orc"},{"id":"Lance_Horn","th":"ทวนเขาเหล็ก","hand":"both","style":"great","price":1,"src":"drop","tier":3,"atk":1.64,"spd":0.84,"range":3.1,"wsk":"Hammer_Double","shape":{"k":"lance","a":"#d7dde8","b":"#6d4a2c"},"grip":{"dy":-0.02,"lh":0.28,"pole":1},"fx":{"crit":0.05},"from":"trice"},{"id":"Hammer_Titan","th":"ค้อนไททัน","hand":"both","style":"great","price":1,"src":"drop","tier":4,"atk":1.76,"spd":0.72,"range":2.7,"wsk":"Hammer_Double","mesh":"Hammer_Double","scale":1.18,"tint":"#d8a63a","tintK":0.65,"grip":{"dy":0.2,"lh":0.28,"pole":1},"fx":{"hp":0.12},"from":"titan"},{"id":"Bow_Frost","th":"ธนูเกล็ดหิมะ","hand":"both","style":"ranged","price":1,"src":"craft","tier":2,"atk":1.04,"spd":1.05,"range":10,"wsk":"Bow_Wooden","mesh":"Bow_Golden","scale":1,"tint":"#7fdcff","tintK":0.65,"fx":{"skill":0.08}},{"id":"Bow_Flame","th":"ธนูเปลวเพลิง","hand":"both","style":"ranged","price":1,"src":"craft","tier":2,"atk":1.07,"spd":1.0,"range":10,"wsk":"Bow_Wooden2","mesh":"Bow_Evil","scale":1,"tint":"#ff7a1f","tintK":0.65,"fx":{"atk":0.04}},{"id":"Bow_Leaf","th":"ธนูใบไม้เยียวยา","hand":"both","style":"ranged","price":1,"src":"craft","tier":2,"atk":0.98,"spd":1.06,"range":10,"wsk":"heal_circle","mesh":"Bow_Wooden2","scale":1.02,"tint":"#5fdc7a","tintK":0.65,"healer":0.025,"fx":{"heal":0.2}},{"id":"Bow_Star","th":"ธนูดาวตก","hand":"both","style":"ranged","price":1,"src":"craft","tier":4,"atk":1.16,"spd":1.08,"range":11,"wsk":"Bow_Golden","mesh":"Bow_Golden","scale":1.08,"tint":"#b98cff","tintK":0.65,"fx":{"crit":0.06,"atk":0.04}},{"id":"Bow_Snake","th":"ธนูพญางู","hand":"both","style":"ranged","price":1,"src":"drop","tier":3,"atk":1.09,"spd":1.05,"range":10.5,"wsk":"Bow_Evil","mesh":"Bow_Evil","scale":1.02,"tint":"#2fc46b","tintK":0.65,"fx":{"crit":0.05},"from":"snake"},{"id":"Bow_Thorn","th":"ธนูหนามผา","hand":"both","style":"ranged","price":1,"src":"drop","tier":3,"atk":1.1,"spd":1.0,"range":10,"wsk":"Bow_Wooden2","mesh":"Bow_Wooden2","scale":1.06,"tint":"#c98a3a","tintK":0.65,"fx":{"hp":0.08},"from":"stego"},{"id":"Bow_Rex","th":"ธนูราชันย์","hand":"both","style":"ranged","price":1,"src":"drop","tier":4,"atk":1.17,"spd":1.02,"range":11,"wsk":"Bow_Golden","mesh":"Bow_Evil","scale":1.1,"tint":"#e03a3a","tintK":0.65,"fx":{"atk":0.07},"from":"trex"},{"id":"Staff_Heal","th":"คทาเยียวยา","hand":"both","style":"magic","price":1,"src":"craft","tier":2,"atk":0.98,"spd":1.0,"range":9,"wsk":"heal_circle","code":true,"staff":{"a":"#7dffa6","b":"#ffffff","d":"cross"},"healer":0.05,"fx":{"heal":0.3}},{"id":"Staff_Fire","th":"คทาเพลิงกัลป์","hand":"both","style":"magic","price":1,"src":"craft","tier":2,"atk":1.16,"spd":0.95,"range":9,"wsk":"Staff_Crystal","code":true,"staff":{"a":"#ff7a2e","b":"#7a2417","d":"flame"},"fx":{"atk":0.04}},{"id":"Staff_Ice","th":"คทาจันทร์น้ำแข็ง","hand":"both","style":"magic","price":1,"src":"craft","tier":2,"atk":1.13,"spd":1.0,"range":9.5,"wsk":"Orb_Data","code":true,"staff":{"a":"#8fe6ff","b":"#2f4f9c","d":"moon"},"fx":{"cd":0.05}},{"id":"Staff_Storm","th":"คทาพายุฟ้า","hand":"both","style":"magic","price":1,"src":"craft","tier":3,"atk":1.22,"spd":0.97,"range":10,"wsk":"Orb_Data","code":true,"staff":{"a":"#ffe45a","b":"#333a66","d":"bolt"},"fx":{"skill":0.1}},{"id":"Staff_Angel","th":"คทาปีกเทวา","hand":"both","style":"magic","price":1,"src":"craft","tier":4,"atk":1.16,"spd":1.0,"range":10,"wsk":"heal_circle","code":true,"staff":{"a":"#fff1a8","b":"#f4f7ff","d":"wing"},"healer":0.075,"fx":{"heal":0.45,"mp":20}},{"id":"Staff_Galaxy","th":"คทากาแล็กซี","hand":"both","style":"magic","price":1,"src":"craft","tier":4,"atk":1.3,"spd":0.96,"range":10.5,"wsk":"Staff_Nova","code":true,"staff":{"a":"#b36bff","b":"#1c1740","d":"galaxy"},"fx":{"skill":0.12,"cd":0.04}},{"id":"Staff_Mush","th":"คทาราชาเห็ด","hand":"both","style":"magic","price":1,"src":"drop","tier":2,"atk":1.15,"spd":0.98,"range":9,"wsk":"Staff_Crystal","code":true,"staff":{"a":"#ff6fae","b":"#efe3cf","d":"mush"},"fx":{"hp":0.08},"from":"mush"}],"offhands":[{"id":"none","th":"มือว่าง","price":0,"def":0,"block":false},{"id":"Shield_Round","th":"โล่กลมพิทักษ์","price":0,"def":0.1,"block":true},{"id":"Shield_Round_2","th":"โล่กลมขาวไฟร์วอลล์","price":120,"def":0.12,"block":true},{"id":"Shield_Heater","th":"โล่หยดน้ำแอนตี้ไวรัส","price":140,"def":0.14,"block":true},{"id":"Shield_Heater_2","th":"โล่เหล็กเข้ารหัส","price":160,"def":0.16,"block":true},{"id":"Shield_Celtic_Golden","th":"โล่ทองเคลติก","price":180,"def":0.18,"block":true},{"id":"Dagger_Off","th":"มีดมือรอง","mesh":"Dagger","price":120,"atk":0.1,"def":0,"block":false,"dual":true,"legacy":true},{"id":"Orb_Off","th":"ลูกแก้วเสริมพลัง","code":true,"price":130,"atk":0.06,"def":0.06,"block":false}],"forge":{"max":9,"price":[10,15,25,35,50,70,90,110,130],"atk":0.05,"rate":[1,1,1,1,1,0.5,0.5,0.5,0.5],"mats":[{"stone":1},{"stone":2},{"stone":3},{"stone":4},{"stone":5},{"stone":6,"core":1},{"stone":7,"core":1},{"stone":8,"core":2,"orb":1},{"stone":10,"core":3,"orb":1}],"names":["มาตรฐาน","นีออน","พลาสมา","ทองคำ","ควอนตัม","ตำนาน","อเวจี","สุริยัน","ดาราจักร","เทพเจ้า"],"glow":["#9fb3c8","#38e8ff","#7b6cff","#ffd34f","#ff4fd8","#ffffff","#ff5a3c","#ffb02e","#7dffdc","#ff2ea6"]},"dyes":[{"id":"none","th":"สีเดิม","hex":"","price":0},{"id":"cyan","th":"ฟ้านีออน","hex":"#29d9ff","price":30},{"id":"pink","th":"ชมพูไรเดอร์","hex":"#ff3fa4","price":30},{"id":"violet","th":"ม่วงจักรวาล","hex":"#8b5cff","price":30},{"id":"lime","th":"เขียวไบต์","hex":"#7dff5a","price":30},{"id":"amber","th":"ส้มอำพัน","hex":"#ffab2e","price":30},{"id":"crimson","th":"แดงเพลิง","hex":"#ff3b4e","price":30},{"id":"ice","th":"ขาวน้ำแข็ง","hex":"#dff6ff","price":30},{"id":"night","th":"ดำราตรี","hex":"#2a2f45","price":30},{"id":"teal","th":"เขียวทะเล","hex":"#19c9a6","price":30},{"id":"sky","th":"น้ำเงินฟ้า","hex":"#3d7bff","price":30},{"id":"rose","th":"ทองชมพู","hex":"#ffb3c8","price":30}],"finishes":[{"id":"matte","th":"การ์ตูนมาตรฐาน","price":0},{"id":"chrome","th":"โครเมียม","price":120},{"id":"gold","th":"ทองคำ","price":180},{"id":"holo","th":"โฮโลแกรม","price":220},{"id":"obsidian","th":"หินออบซิเดียน","price":220},{"id":"crystal","th":"คริสตัล","price":260}],"auras":[{"id":"none","th":"ไม่มี","price":0},{"id":"frost","th":"เกล็ดน้ำแข็ง","color":"#9fe8ff","price":120},{"id":"flame","th":"เปลวเพลิง","color":"#ff7a2e","price":120},{"id":"volt","th":"สายฟ้า","color":"#fff06a","price":120},{"id":"leaf","th":"ใบไม้ผลิ","color":"#7dff8a","price":120},{"id":"void","th":"ความว่างเปล่า","color":"#b26bff","price":160},{"id":"star","th":"ฝุ่นดาว","color":"#ffe9a8","price":180}],"trails":[{"id":"cyan","th":"ฟ้า","color":"#38e8ff","price":0},{"id":"pink","th":"ชมพู","color":"#ff4fb8","price":40},{"id":"gold","th":"ทอง","color":"#ffd34f","price":40},{"id":"green","th":"เขียว","color":"#6dff8e","price":40},{"id":"violet","th":"ม่วง","color":"#a77bff","price":40},{"id":"white","th":"ขาวแสง","color":"#ffffff","price":60}],"families":[{"id":"CS","th":"วิทยาการคำนวณ","match":["วิทยาการคำนวณ","CS-"],"color":"#38e8ff","icon":"</>"},{"id":"DT","th":"ออกแบบและเทคโนโลยี","match":["ออกแบบ","DT-"],"color":"#ffab2e","icon":"DT"},{"id":"IT","th":"เทคโนโลยีสารสนเทศ","match":["สารสนเทศ","โปรแกรม","เว็บ","โครงงาน","IT-"],"color":"#6dff8e","icon":"IT"},{"id":"MATH","th":"คณิตศาสตร์","match":["คณิต","MATH"],"color":"#ff4fb8","icon":"Σ"},{"id":"GEN","th":"วิชาอื่น","match":[],"color":"#a77bff","icon":"★"}],"skills":[{"id":"loop_strike","family":"CS","th":"Loop Strike","desc":"พุ่งฟันวนซ้ำ 3 รอบ เหมือนลูปที่ทำงานซ้ำ","unlock":150,"cd":9,"kind":"dash3","power":0.75},{"id":"if_shield","family":"CS","th":"If Shield","desc":"ถ้าโดนโจมตีภายใน 3 วินาที สะท้อนความเสียหายกลับ","unlock":500,"cd":13,"kind":"reflect","power":1.2},{"id":"maker_turret","family":"DT","th":"Maker Turret","desc":"สร้างป้อมยิงอัตโนมัติ 7 วินาที","unlock":150,"cd":14,"kind":"turret","power":0.35},{"id":"proto_wall","family":"DT","th":"Prototype Wall","desc":"ตั้งกำแพงต้นแบบกันกระสุนและดันศัตรูออก","unlock":500,"cd":12,"kind":"wall","power":0.4},{"id":"firewall","family":"IT","th":"Firewall","desc":"วงไฟร์วอลล์เผาผู้บุกรุกรอบตัว","unlock":150,"cd":11,"kind":"ring","power":0.22},{"id":"packet_storm","family":"IT","th":"Packet Storm","desc":"ยิงแพ็กเก็ตข้อมูลติดตามเป้า 6 ลูก","unlock":500,"cd":12,"kind":"homing","power":0.38},{"id":"vector_lance","family":"MATH","th":"Vector Lance","desc":"ลำแสงเวกเตอร์พุ่งตรงทะลุทุกอย่าง","unlock":150,"cd":10,"kind":"beam","power":1.5},{"id":"prime_crit","family":"MATH","th":"Prime Crit","desc":"3 การโจมตีถัดไปติดคริติคอลแน่นอน","unlock":500,"cd":14,"kind":"crit3","power":1.0},{"id":"nova","family":"GEN","th":"Nova Burst","desc":"ระเบิดพลังใส่เป้า ผลักศัตรูกระเด็น","unlock":150,"cd":10,"kind":"nova","power":1.1},{"id":"recover","family":"GEN","th":"Recover","desc":"ฟื้นพลังชีวิต 18%","unlock":500,"cd":16,"kind":"heal","power":0.18}],"ults":{"blade":{"th":"Rider Finisher","desc":"กระโดดฟันลงพื้นเกิดคลื่นกระแทก"},"great":{"th":"Quake Breaker","desc":"ทุบพื้นแตก ศัตรูรอบตัวลอยขึ้น"},"magic":{"th":"Meteor Code","desc":"เรียกอุกกาบาตข้อมูลถล่ม 5 ลูก"},"ranged":{"th":"Arrow Rain","desc":"ห่าธนูแสงตกลงรอบเป้าหมาย"},"dual":{"th":"Phantom Dance","desc":"หายตัวฟันรอบเป้า 6 ครั้ง"}},"names":{"bad":["ควย","เหี้ย","สัส","มึง","กู","ส้นตีน","หี","แตด","fuck","shit","bitch"]},"chars":[{"id":"shibu","th":"ชิบุ","en":"Shibu","male":false,"parts":["base","hair","top","bottom","shoes","acc"],"note":"เสื้อนักเรียนเท่ ๆ กับกระโปรงพลีต","talent":{"cls":"blade","th":"หัวใจผู้พิทักษ์","desc":"HP +8%","fx":{"hp":0.08}}},{"id":"shino","th":"ชิโนะ","en":"Shino","male":false,"parts":["base","hair","top","bottom","shoes","acc"],"note":"ผมยาวมัดสูง พร้อมลุยทุกด่าน","talent":{"cls":"magic","th":"นักคำนวณเวท","desc":"สกิลแรงขึ้น 8%","fx":{"skill":0.08}}},{"id":"vita","th":"วีต้า","en":"Vita","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"ชุดกระโปรงยาวสายเวท","talent":{"cls":"great","th":"พลังชีวิตล้นเหลือ","desc":"HP +6% ตีแรงขึ้น 3%","fx":{"hp":0.06,"atk":0.03}}},{"id":"vivi","th":"วีวี่","en":"Vivi","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"เดรสสดใส ผมทวินเทล","talent":{"cls":"ranged","th":"ตาเหยี่ยว","desc":"คริติคอล +6%","fx":{"crit":0.06}}},{"id":"rubin","th":"รูบิน","en":"Rubin","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"สง่างามสายอัศวินหญิง","talent":{"cls":"dual","th":"เปลวไฟในใจ","desc":"ตีแรงขึ้น 6%","fx":{"atk":0.06}}},{"id":"dshibu","th":"ชิบุดาร์ก","en":"Dark Shibu","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"โหมดมืดของชิบุ","talent":{"cls":"dual","th":"เงาดูดพลัง","desc":"ดูดเลือด 3% ของความเสียหาย","fx":{"leech":0.03}}},{"id":"hairf","th":"ฮานะ","en":"Hana","male":false,"dress":true,"parts":["base","hair","top","shoes"],"note":"ผมสั้นคล่องแคล่ว","talent":{"cls":"magic","th":"มือเยียวยา","desc":"ฮีลได้มากขึ้น 25%","fx":{"heal":0.25}}},{"id":"fumiriya","th":"ฟุมิริยะ","en":"Fumiriya","male":true,"parts":["base","hair","top","bottom","shoes","acc"],"note":"หนุ่มนักเรียนสายบู๊","talent":{"cls":"blade","th":"วินัยดาบ","desc":"รับความเสียหายลดลง 4%","fx":{"def":0.04}}},{"id":"hairm","th":"เคนตะ","en":"Kenta","male":true,"parts":["base","hair","top","bottom","shoes"],"note":"หนุ่มเสื้อฮู้ดสายเทค","talent":{"cls":"ranged","th":"ฝีเท้านักสำรวจ","desc":"เดินเร็วขึ้น 6%","fx":{"move":0.06}}},{"id":"preseta","th":"เอมิ","en":"Emi","male":false,"fixed":true,"parts":["base","hair","top","bottom","shoes"],"note":"ผมบ๊อบน้ำตาล เสื้อคลุมมีฮู้ดสบาย ๆ (ชุดตายตัว)","talent":{"cls":"magic","th":"สมาธิเต็มร้อย","desc":"MP +25","fx":{"mp":25}}},{"id":"presetb","th":"มิโอะ","en":"Mio","male":false,"fixed":true,"parts":["base","hair","top","bottom","shoes"],"note":"ผมม่วงยาว หูกระต่าย แจ็กเก็ตเบสบอล (ชุดตายตัว)","talent":{"cls":"ranged","th":"ดวงดาวนำโชค","desc":"โชค +15%","fx":{"luk":0.15}}},{"id":"presetc","th":"ริคุ","en":"Riku","male":true,"fixed":true,"parts":["base","hair","top","bottom","shoes"],"note":"หนุ่มผมดำ แจ็กเก็ตสปอร์ตคอสูง (ชุดตายตัว)","talent":{"cls":"dual","th":"จังหวะไว","desc":"สกิลพร้อมใช้เร็วขึ้น 6%","fx":{"cd":0.06}}},{"id":"taiga","th":"ไทกะ","en":"Taiga","male":true,"parts":["base","hair","top","bottom","shoes","acc"],"note":"ผมแดงเพลิง เครื่องแบบแดงขลิบทอง","talent":{"cls":"great","th":"พลังพยัคฆ์","desc":"ตีแรงขึ้น 6%","fx":{"atk":0.06}}},{"id":"yuki","th":"ยูกิ","en":"Yuki","male":true,"parts":["base","hair","top","bottom","shoes"],"note":"ผมขาวเงิน ฮู้ดสองสีโทนน้ำแข็ง","talent":{"cls":"magic","th":"ปราชญ์หิมะ","desc":"สกิลแรงขึ้น 5% MP +15","fx":{"skill":0.05,"mp":15}}},{"id":"raiden","th":"ไรเด็น","en":"Raiden","male":true,"parts":["base","hair","top","bottom","shoes"],"note":"ผมทองตาม่วง ฮู้ดลายสายฟ้า","talent":{"cls":"dual","th":"สายฟ้าฟาด","desc":"คริติคอลแรงขึ้น 18%","fx":{"critd":0.18}}}],"dyeSlots":["hair","top","bottom","shoes","acc"],"starter":[{"code":"CS-M1","title":"วิทยาการคำนวณ","family":"CS","xp":420},{"code":"DT-M1","title":"การออกแบบฯ","family":"DT","xp":260},{"code":"IT-M1-1","title":"คอมพิวเตอร์ซอฟต์แวร์","family":"IT","xp":180},{"code":"MATH-M2-ADD","title":"คณิตศาสตร์เพิ่มเติม","family":"MATH","xp":140}],"items":[{"id":"wood","th":"ไม้ข้อมูล","kind":"mat","tier":1,"desc":"ไม้เนื้อแน่นใช้ทำด้าม คันธนู และคทา"},{"id":"iron","th":"เหล็กเซิร์ฟเวอร์","kind":"mat","tier":1,"desc":"แผ่นเหล็กกล้า ใช้ทำใบอาวุธและหินตีบวก"},{"id":"cloth","th":"ผ้าไฟเบอร์","kind":"mat","tier":1,"desc":"ผ้าเหนียวใช้พันด้ามจับ"},{"id":"wire","th":"สายทองแดง","kind":"mat","tier":1,"desc":"นำพลังงานเข้าอาวุธ"},{"id":"crystal","th":"ผลึกพิกเซล","kind":"mat","tier":1,"desc":"ผลึกเก็บพลังเวท ใช้ทำคทาและน้ำยา MP"},{"id":"herb","th":"สมุนไพรเขียว","kind":"mat","tier":1,"desc":"ใช้ปรุงน้ำยา HP และอาวุธฮีล"},{"id":"chip","th":"ชิปโบราณ","kind":"mat","tier":1,"desc":"ชิ้นส่วนสมองกล ใช้ทำอาวุธพลังงาน"},{"id":"gel","th":"เจลพลังงาน","kind":"mat","tier":1,"desc":"ใช้ผสมน้ำยาทุกชนิด"},{"id":"stone","th":"หินตีบวก","kind":"mat","tier":2,"desc":"ใช้ตีบวกอาวุธทุกขั้น","price":12},{"id":"core","th":"แกนควอนตัม","kind":"mat","tier":3,"desc":"ใช้ตีบวกขั้น +6 ขึ้นไป และคราฟอาวุธหายาก"},{"id":"star","th":"ผงดาวตก","kind":"mat","tier":3,"desc":"ใช้คราฟอาวุธระดับตำนานและน้ำยาวิเศษ"},{"id":"orb","th":"ลูกแก้วตำนาน","kind":"mat","tier":4,"desc":"ของหายากที่สุด ใช้ตีบวก +8 และ +9 กับคราฟอาวุธตำนาน"},{"id":"book","th":"ตำราสกิล","kind":"book","tier":3,"desc":"อ่านแล้วได้แต้มสกิลเพิ่ม 1 แต้มถาวร"},{"id":"b_wolf","th":"เขี้ยวเงาจันทร์","kind":"mat","tier":2,"desc":"ได้จากหมาป่าเงาจันทร์ ใช้คราฟอาวุธหายาก","boss":"wolf"},{"id":"b_bull","th":"เขากระทิงเหล็ก","kind":"mat","tier":2,"desc":"ได้จากกระทิงเหล็กกล้า ใช้คราฟอาวุธหายาก","boss":"bull"},{"id":"b_mush","th":"สปอร์ราชาเห็ด","kind":"mat","tier":2,"desc":"ได้จากราชาเห็ดพิษ ใช้คราฟอาวุธหายาก","boss":"mush"},{"id":"b_ogre","th":"หินครามยักษ์","kind":"mat","tier":2,"desc":"ได้จากยักษ์กระบองคราม ใช้คราฟอาวุธหายาก","boss":"ogre"},{"id":"b_dragon","th":"เกล็ดมังกรสุริยะ","kind":"mat","tier":2,"desc":"ได้จากมังกรเปลวสุริยะ ใช้คราฟอาวุธหายาก","boss":"dragon"},{"id":"b_spider","th":"ใยพิษไซเบอร์","kind":"mat","tier":2,"desc":"ได้จากแมงมุมพิษไซเบอร์ ใช้คราฟอาวุธหายาก","boss":"spider"},{"id":"b_raptor","th":"กรงเล็บสายฟ้า","kind":"mat","tier":2,"desc":"ได้จากแร็พเตอร์สายฟ้า ใช้คราฟอาวุธหายาก","boss":"raptor"},{"id":"b_snake","th":"เกล็ดพญางู","kind":"mat","tier":2,"desc":"ได้จากพญางูมรกต ใช้คราฟอาวุธหายาก","boss":"snake"},{"id":"b_orc","th":"หมัดเหล็กออร์ค","kind":"mat","tier":2,"desc":"ได้จากขุนศึกออร์คหมัดเหล็ก ใช้คราฟอาวุธหายาก","boss":"orc"},{"id":"b_stego","th":"หนามผา","kind":"mat","tier":2,"desc":"ได้จากสเตโกหนามผา ใช้คราฟอาวุธหายาก","boss":"stego"},{"id":"b_skel","th":"กระดูกทมิฬ","kind":"mat","tier":3,"desc":"ได้จากอัศวินกระดูกทมิฬ ใช้คราฟอาวุธหายาก","boss":"skel"},{"id":"b_trice","th":"เขาไทรเซราท็อปส์","kind":"mat","tier":3,"desc":"ได้จากไทรเซราท็อปส์เขาเหล็ก ใช้คราฟอาวุธหายาก","boss":"trice"},{"id":"b_leela","th":"วงจรหุ่นรบ","kind":"mat","tier":3,"desc":"ได้จากหุ่นรบเลล่า ใช้คราฟอาวุธหายาก","boss":"leela"},{"id":"b_titan","th":"แผ่นเกราะไททัน","kind":"mat","tier":3,"desc":"ได้จากไททันเหล็กกล้า ใช้คราฟอาวุธหายาก","boss":"titan"},{"id":"b_trex","th":"ฟันราชันย์","kind":"mat","tier":3,"desc":"ได้จากทีเร็กซ์ราชันย์ ใช้คราฟอาวุธหายาก","boss":"trex"},{"id":"hp1","th":"น้ำยา HP เล็ก","kind":"pot","tier":1,"desc":"ฟื้น HP 15% ทันที","price":2,"pot":{"g":"hp","cd":8,"hp":0.15}},{"id":"hp2","th":"น้ำยา HP กลาง","kind":"pot","tier":1,"desc":"ฟื้น HP 30% ทันที","price":3,"pot":{"g":"hp","cd":11,"hp":0.3}},{"id":"hp3","th":"น้ำยา HP ใหญ่","kind":"pot","tier":2,"desc":"ฟื้น HP 50% ทันที","price":6,"pot":{"g":"hp","cd":15,"hp":0.5}},{"id":"hp4","th":"น้ำยา HP เข้มข้น","kind":"pot","tier":3,"desc":"ฟื้น HP 80% ทันที","price":11,"pot":{"g":"hp","cd":22,"hp":0.8}},{"id":"bento","th":"ข้าวกล่องนักผจญภัย","kind":"pot","tier":1,"desc":"ฟื้น HP รวม 45% ภายใน 10 วินาที","price":5,"pot":{"g":"hp","cd":14,"hot":0.45,"dur":10}},{"id":"mp1","th":"น้ำยา MP เล็ก","kind":"pot","tier":1,"desc":"ฟื้น MP 25 หน่วยทันที","price":2,"pot":{"g":"mp","cd":8,"mp":25}},{"id":"mp2","th":"น้ำยา MP กลาง","kind":"pot","tier":1,"desc":"ฟื้น MP 50 หน่วยทันที","price":3,"pot":{"g":"mp","cd":11,"mp":50}},{"id":"mp3","th":"น้ำยา MP ใหญ่","kind":"pot","tier":2,"desc":"ฟื้น MP 90 หน่วยทันที","price":6,"pot":{"g":"mp","cd":15,"mp":90}},{"id":"tea","th":"ชาพลังใจ","kind":"pot","tier":1,"desc":"ฟื้น MP รวม 70 หน่วยภายใน 10 วินาที","price":5,"pot":{"g":"mp","cd":14,"mot":70,"dur":10}},{"id":"mix","th":"น้ำยาผสม","kind":"pot","tier":2,"desc":"ฟื้น HP 25% และ MP 40 หน่วยพร้อมกัน","price":6,"pot":{"g":"hp","cd":14,"hp":0.25,"mp":40}},{"id":"elixir","th":"น้ำยาอมตะ","kind":"pot","tier":3,"desc":"ฟื้น HP และ MP เต็มทันที","price":25,"pot":{"g":"hp","cd":45,"hp":1,"mp":999}},{"id":"atkup","th":"ยาเพิ่มพลัง","kind":"pot","tier":2,"desc":"พลังโจมตี +25% นาน 20 วินาที","price":10,"pot":{"g":"buff","cd":40,"atkUp":20}},{"id":"guardup","th":"ยาเกราะเหล็ก","kind":"pot","tier":2,"desc":"รับความเสียหายลดลง 40% นาน 12 วินาที","price":10,"pot":{"g":"buff","cd":40,"guard":12}},{"id":"critup","th":"ยาตาเหยี่ยว","kind":"pot","tier":2,"desc":"โจมตี 10 ครั้งถัดไปติดคริติคอลแน่นอน","price":10,"pot":{"g":"buff","cd":45,"crit":10}}],"gear":{"stats":[{"id":"str","th":"พลัง","en":"STR","desc":"ตีแรงขึ้น","fx":{"atk":0.012}},{"id":"vit","th":"ความอึด","en":"VIT","desc":"HP มากขึ้น รับความเสียหายน้อยลง","fx":{"hp":0.016,"def":0.0025}},{"id":"agi","th":"ความไว","en":"AGI","desc":"คริติคอลบ่อยขึ้น เดินเร็วขึ้น","fx":{"crit":0.004,"critd":0.008,"move":0.002}},{"id":"int","th":"ปัญญา","en":"INT","desc":"สกิลแรงขึ้น ฮีลและ MP มากขึ้น สกิลพร้อมใช้เร็วขึ้น","fx":{"skill":0.014,"heal":0.012,"mp":1.5,"cd":0.003}},{"id":"luk","th":"โชค","en":"LUK","desc":"มีโอกาสได้ของหายากมากขึ้น","fx":{"luk":0.015,"crit":0.001}}],"statPerLvl":2,"statCap":80,"skillMax":5,"skillPow":0.08,"skillCd":0.03,"advice":{"blade":{"w":{"vit":45,"str":35,"agi":10,"int":5,"luk":5},"th":"สายถึก ยืนรับแทนเพื่อน เน้นความอึดก่อน แล้วเติมพลัง"},"dual":{"w":{"agi":45,"str":35,"vit":15,"luk":5},"th":"สายคริติคอล เน้นความไวให้คริติคอลบ่อย แล้วเติมพลัง"},"great":{"w":{"str":50,"vit":30,"agi":15,"luk":5},"th":"ตีช้าแต่หนัก เน้นพลังให้สุด แล้วเติมความอึดไว้ยืนแลก"},"ranged":{"w":{"agi":40,"str":40,"vit":10,"luk":10},"th":"ยิงรัวจากระยะไกล แบ่งความไวกับพลังเท่า ๆ กัน"},"magic":{"w":{"int":60,"vit":20,"str":10,"luk":10},"th":"พึ่งสกิลเป็นหลัก เน้นปัญญา สกิลแรงและฮีลได้มาก"}},"mons":{"wolf":{"th":"หมาป่าเงาจันทร์","rank":1,"mat":"b_wolf","weapon":"Sword_Fang","female":"shibu","male":"fumiriya"},"bull":{"th":"กระทิงเหล็กกล้า","rank":1,"mat":"b_bull","weapon":"Great_Bull","female":"vita","male":"hairm"},"mush":{"th":"ราชาเห็ดพิษ","rank":1,"mat":"b_mush","weapon":"Staff_Mush","female":"hairf","male":"yuki"},"ogre":{"th":"ยักษ์กระบองคราม","rank":1,"mat":"b_ogre","weapon":"Club_Ogre","female":"rubin","male":"raiden"},"dragon":{"th":"มังกรเปลวสุริยะ","rank":1,"mat":"b_dragon","weapon":"Great_Dragon","female":"rubin","male":"taiga"},"spider":{"th":"แมงมุมพิษไซเบอร์","rank":2,"mat":"b_spider","weapon":"Twin_Venom","female":"dshibu","male":"raiden"},"raptor":{"th":"แร็พเตอร์สายฟ้า","rank":2,"mat":"b_raptor","weapon":"Twin_Claw","female":"vivi","male":"taiga"},"snake":{"th":"พญางูมรกต","rank":2,"mat":"b_snake","weapon":"Bow_Snake","female":"shino","male":"fumiriya"},"orc":{"th":"ขุนศึกออร์คหมัดเหล็ก","rank":2,"mat":"b_orc","weapon":"Axe_Orc","female":"vita","male":"hairm"},"stego":{"th":"สเตโกหนามผา","rank":2,"mat":"b_stego","weapon":"Bow_Thorn","female":"hairf","male":"yuki"},"skel":{"th":"อัศวินกระดูกทมิฬ","rank":3,"mat":"b_skel","weapon":"Sword_Bone","female":"dshibu","male":"raiden"},"trice":{"th":"ไทรเซราท็อปส์เขาเหล็ก","rank":3,"mat":"b_trice","weapon":"Lance_Horn","female":"shino","male":"taiga"},"leela":{"th":"หุ่นรบเลล่า","rank":3,"mat":"b_leela","weapon":"Saber_Beam","female":"vivi","male":"fumiriya"},"titan":{"th":"ไททันเหล็กกล้า","rank":3,"mat":"b_titan","weapon":"Hammer_Titan","female":"shibu","male":"hairm"},"trex":{"th":"ทีเร็กซ์ราชันย์","rank":3,"mat":"b_trex","weapon":"Bow_Rex","female":"rubin","male":"yuki"}},"minis":{"bunny":{"th":"กระต่ายทุ่ง","xp":1,"mats":["herb","gel"]},"slime":{"th":"สไลม์ชมพู","xp":2,"mats":["gel","cloth"]},"raptor":{"th":"แร็พเตอร์น้อย","xp":2,"mats":["cloth","wire"]},"trice":{"th":"เจ้าทุ่งสามเขา","xp":9,"mats":["wire","herb"],"big":true},"fox":{"th":"จิ้งจอกใบไม้แดง","xp":1,"mats":["wood","iron"]},"bull":{"th":"ลูกกระทิง","xp":2,"mats":["iron","crystal"]},"golem":{"th":"ก็อบลินปีกแดง","xp":2,"mats":["crystal","cloth"]},"stego":{"th":"เจ้าหุบเขาหลังหนาม","xp":9,"mats":["cloth","wood"],"big":true},"edrone":{"th":"โดรนลาดตระเวน","xp":1,"mats":["chip","wire"]},"ewalk":{"th":"หุ่นสองขา","xp":2,"mats":["wire","iron"]},"mike":{"th":"หุ่นยามไมค์","xp":2,"mats":["iron","crystal"]},"elarge":{"th":"หุ่นยักษ์เฝ้าทะเลสาบ","xp":9,"mats":["crystal","chip"],"big":true},"bee":{"th":"ผึ้งเกราะ","xp":1,"mats":["herb","wire"]},"wasp":{"th":"ต่อพายุ","xp":2,"mats":["wire","wood"]},"para":{"th":"พาราหงอนยาว","xp":2,"mats":["wood","gel"]},"apato":{"th":"คอยาวเจ้าเนิน","xp":9,"mats":["gel","herb"],"big":true},"orc2":{"th":"ออร์คจิ๋ว","xp":1,"mats":["cloth","herb"]},"stag":{"th":"กวางเขาใหญ่","xp":2,"mats":["herb","iron"]},"tribal":{"th":"หน้ากากนักรบ","xp":2,"mats":["iron","wood"]},"ogre":{"th":"ยักษ์หัวหน้าทุ่ง","xp":9,"mats":["wood","cloth"],"big":true},"skmin":{"th":"โครงกระดูกยาม","xp":1,"mats":["iron","cloth"]},"skrogue":{"th":"โครงกระดูกนักล่า","xp":2,"mats":["cloth","crystal"]},"skmage":{"th":"โครงกระดูกจอมเวท","xp":2,"mats":["crystal","chip"]},"skel":{"th":"แม่ทัพกระดูก","xp":9,"mats":["chip","iron"],"big":true},"wolf":{"th":"ลูกหมาป่าหิมะ","xp":1,"mats":["cloth","crystal"]},"yeti":{"th":"เยติน้อย","xp":2,"mats":["crystal","gel"]},"wizard":{"th":"พ่อมดน้ำแข็ง","xp":2,"mats":["gel","iron"]},"golem2":{"th":"ราชาก็อบลินน้ำแข็ง","xp":9,"mats":["iron","cloth"],"big":true},"cactoro":{"th":"กระบองเพชรเดินได้","xp":1,"mats":["herb","crystal"]},"snake":{"th":"งูทะเลทราย","xp":2,"mats":["crystal","wire"]},"hywirl":{"th":"ภูตลมหมุน","xp":2,"mats":["wire","chip"]},"trex":{"th":"ทีเร็กซ์เจ้าทะเลทราย","xp":9,"mats":["chip","herb"],"big":true},"puffer":{"th":"ปักเป้าลอยฟ้า","xp":1,"mats":["gel","wire"]},"piranha":{"th":"ปิรันยาซ่า","xp":2,"mats":["wire","cloth"]},"manta":{"th":"กระเบนลม","xp":2,"mats":["cloth","crystal"]},"shark":{"th":"ฉลามเจ้าหาด","xp":9,"mats":["crystal","gel"],"big":true},"demon":{"th":"ปีศาจเปลวไฟ","xp":1,"mats":["iron","gel"]},"gskull":{"th":"วิญญาณหัวกะโหลก","xp":2,"mats":["gel","crystal"]},"glub2":{"th":"ลาวาสามตา","xp":2,"mats":["crystal","chip"]},"dragon":{"th":"มังกรพเนจร","xp":9,"mats":["chip","iron"],"big":true},"mushnub":{"th":"เห็ดน้อย","xp":1,"mats":["herb","gel"]},"frog":{"th":"กบป่าเห็ด","xp":2,"mats":["gel","wood"]},"mushnub2":{"th":"เห็ดหนาม","xp":2,"mats":["wood","cloth"]},"mush":{"th":"ราชาเห็ดเจ้าป่า","xp":9,"mats":["cloth","herb"],"big":true},"spider":{"th":"แมงมุมถ้ำ","xp":1,"mats":["crystal","gel"]},"squidle":{"th":"หมึกคริสตัล","xp":2,"mats":["gel","chip"]},"alien":{"th":"เอเลี่ยนสำรวจ","xp":2,"mats":["chip","wire"]},"angler":{"th":"ปลาโคมไฟยักษ์","xp":9,"mats":["wire","crystal"],"big":true},"rat":{"th":"หนูป่าไผ่","xp":1,"mats":["wood","cloth"]},"ghost":{"th":"ผีสายหมอก","xp":2,"mats":["cloth","herb"]},"orc":{"th":"ออร์คฝึกหัด","xp":2,"mats":["herb","chip"]},"george":{"th":"หุ่นยักษ์เฝ้าป่าไผ่","xp":9,"mats":["chip","wood"],"big":true},"gblob":{"th":"เยลลี่เขียว","xp":1,"mats":["gel","herb"]},"glub":{"th":"ลูกอมติดปีก","xp":2,"mats":["herb","wire"]},"spiky":{"th":"เยลลี่หนาม","xp":2,"mats":["wire","cloth"]},"alpaking":{"th":"ราชาอัลปาก้า","xp":9,"mats":["cloth","gel"],"big":true}},"recipes":[{"id":"hp1","kind":"item","mats":{"herb":1,"gel":1},"out":3},{"id":"hp2","kind":"item","mats":{"herb":2,"gel":1},"out":2},{"id":"hp3","kind":"item","mats":{"herb":3,"gel":2},"out":2},{"id":"hp4","kind":"item","mats":{"herb":5,"gel":3,"crystal":1},"out":2},{"id":"bento","kind":"item","mats":{"herb":2,"cloth":1},"out":2},{"id":"mp1","kind":"item","mats":{"crystal":1,"gel":1},"out":3},{"id":"mp2","kind":"item","mats":{"crystal":2,"gel":1},"out":2},{"id":"mp3","kind":"item","mats":{"crystal":3,"gel":2},"out":2},{"id":"tea","kind":"item","mats":{"herb":1,"crystal":1},"out":2},{"id":"mix","kind":"item","mats":{"herb":2,"crystal":2,"gel":1},"out":2},{"id":"elixir","kind":"item","mats":{"herb":5,"crystal":5,"star":1},"out":2},{"id":"atkup","kind":"item","mats":{"iron":2,"gel":2},"out":2},{"id":"guardup","kind":"item","mats":{"iron":3,"cloth":1},"out":2},{"id":"critup","kind":"item","mats":{"chip":2,"gel":2},"out":2},{"id":"stone","kind":"item","mats":{"iron":2,"wire":1},"out":1},{"id":"core","kind":"item","mats":{"stone":5,"chip":3},"out":1},{"id":"star","kind":"item","mats":{"core":2,"crystal":8},"out":1},{"id":"orb","kind":"item","mats":{"star":3,"core":3},"out":1},{"id":"book","kind":"item","mats":{"cloth":6,"chip":4,"star":1},"out":1},{"id":"Katana","kind":"weapon","mats":{"iron":10,"wire":6,"stone":3,"b_wolf":2},"out":1},{"id":"Sword_Crystal","kind":"weapon","mats":{"crystal":10,"iron":6,"stone":3,"b_bull":2},"out":1},{"id":"Sword_Leaf","kind":"weapon","mats":{"herb":10,"iron":6,"stone":3,"b_mush":2},"out":1},{"id":"Axe_Rune","kind":"weapon","mats":{"iron":14,"crystal":8,"core":2,"b_ogre":3,"b_orc":2},"out":1},{"id":"Hammer_Core","kind":"weapon","mats":{"iron":14,"chip":8,"core":2,"b_titan":3,"b_stego":2},"out":1},{"id":"Sword_Sun","kind":"weapon","mats":{"iron":20,"core":4,"star":3,"orb":1,"b_dragon":3,"b_skel":3},"out":1},{"id":"Twin_Katana","kind":"weapon","mats":{"iron":10,"cloth":6,"stone":3,"b_wolf":2},"out":1},{"id":"Twin_Frost","kind":"weapon","mats":{"crystal":10,"cloth":6,"stone":3,"b_snake":2},"out":1},{"id":"Twin_Petal","kind":"weapon","mats":{"herb":10,"cloth":6,"stone":3,"b_mush":2},"out":1},{"id":"Twin_Beam","kind":"weapon","mats":{"chip":14,"wire":8,"core":2,"b_leela":3,"b_spider":2},"out":1},{"id":"Twin_Phoenix","kind":"weapon","mats":{"wire":20,"core":4,"star":3,"orb":1,"b_dragon":3,"b_raptor":3},"out":1},{"id":"Spear_Storm","kind":"weapon","mats":{"wood":10,"iron":6,"stone":3,"b_bull":2},"out":1},{"id":"Trident_Sea","kind":"weapon","mats":{"iron":14,"crystal":8,"core":2,"b_snake":3,"b_trice":2},"out":1},{"id":"Great_Holy","kind":"weapon","mats":{"herb":14,"iron":8,"core":2,"b_ogre":3,"b_mush":2},"out":1},{"id":"Scythe_Night","kind":"weapon","mats":{"iron":14,"cloth":8,"core":2,"b_skel":3,"b_spider":2},"out":1},{"id":"Great_Galaxy","kind":"weapon","mats":{"crystal":20,"core":4,"star":3,"orb":1,"b_titan":3,"b_trex":3},"out":1},{"id":"Bow_Frost","kind":"weapon","mats":{"wood":10,"crystal":6,"stone":3,"b_snake":2},"out":1},{"id":"Bow_Flame","kind":"weapon","mats":{"wood":10,"wire":6,"stone":3,"b_ogre":2},"out":1},{"id":"Bow_Leaf","kind":"weapon","mats":{"wood":10,"herb":6,"stone":3,"b_mush":2},"out":1},{"id":"Bow_Star","kind":"weapon","mats":{"wood":20,"core":4,"star":3,"orb":1,"b_trex":3,"b_raptor":3},"out":1},{"id":"Staff_Heal","kind":"weapon","mats":{"herb":10,"crystal":6,"stone":3,"b_mush":2},"out":1},{"id":"Staff_Fire","kind":"weapon","mats":{"wood":10,"gel":6,"stone":3,"b_ogre":2},"out":1},{"id":"Staff_Ice","kind":"weapon","mats":{"wood":10,"crystal":6,"stone":3,"b_wolf":2},"out":1},{"id":"Staff_Storm","kind":"weapon","mats":{"wire":14,"crystal":8,"core":2,"b_raptor":3,"b_leela":2},"out":1},{"id":"Staff_Angel","kind":"weapon","mats":{"herb":20,"core":4,"star":3,"orb":1,"b_mush":3,"b_leela":3},"out":1},{"id":"Staff_Galaxy","kind":"weapon","mats":{"crystal":20,"core":4,"star":3,"orb":1,"b_dragon":3,"b_titan":3},"out":1}],"weaponRate":0.07,"partRate":0.12,"pity":14,"lootDay":60,"farmDay":900,"cardMs":86400000,"cards":[{"id":"c_vip","th":"บัตร VIP","desc":"EXP คูณ 2 และของดรอปคูณ 2","fx":{"exp":2,"drop":2}},{"id":"c_exp","th":"บัตร EXP","desc":"EXP จากการต่อสู้คูณ 2","fx":{"exp":2}},{"id":"c_drop","th":"บัตรดรอป","desc":"ของดรอปคูณ 2 โอกาสได้อาวุธจากบอสคูณ 2","fx":{"drop":2}},{"id":"c_tp","th":"บัตรเงิน","desc":"แต้ม TP จากการต่อสู้คูณ 2","fx":{"tp":2}},{"id":"c_power","th":"บัตรพลัง","desc":"สเตตัสทุกอย่างเพิ่ม 20%","fx":{"stat":0.2}}],"pay":{"hunt":{"xp":[70,110,160],"tp":[8,12,18],"lose":15,"ltp":2},"duel":{"xp":[25],"tp":[0],"lose":8},"swarm":{"xp":[20],"tp":[2],"each":8,"etp":1},"grind":{"xp":[0],"tp":[0],"etp":2},"raid":{"xp":[60],"tp":[8],"each":12,"etp":1}}}};
 const ArenaCfg = {"url": "https://script.google.com/macros/s/AKfycbzc0MyPQ_eiHeQAs_jV6373tYxpou37iRrisu9VRALQdSFkpoa_UTkZMOD4ug-bGxqK8Q/exec"};
 /* ===== GearCore: กติกาของไอเทม คราฟ ตีบวก สเตตัส สกิล น้ำยา และรางวัล (22 ธ.ค. 2569)
    ไฟล์นี้ใช้ทั้งในเกม (ตัวแปร Gear) และบนเซิร์ฟเวอร์ (gas-arena/Loot.gs สร้างด้วย make_catalog_gs.py ห้ามแก้ที่ปลายทาง)
@@ -245,7 +245,9 @@ const Engine = (() => {
   E.clock = clock;
   E.quality = 2; // 2 = สูง 1 = กลาง 0 = ประหยัด
   E.fx = { bloom: 0.3, threshold: 1.55, exposure: 1.04, vignette: 0.16, aberr: 0, flash: 0, flashColor: new THREE.Color(1, 1, 1), sat: 1.1, sharp: 0.3 };
-  E.GFX = { auto: 'อัตโนมัติ', ultra: 'คมสุด', high: 'สูง', low: 'ประหยัด' };
+  E.GFX = { auto: 'อัตโนมัติ', ultra: 'คมสุด', high: 'สูง', low: 'ประหยัด', min: 'ประหยัดสุด' };
+  E.lite = false; // ประหยัดสุด: สำหรับคอมเก่าที่ระดับประหยัดยังกระตุก (ผู้ใช้สั่ง 22 ธ.ค. 69) ไม่มีเส้นขอบตัวละคร ไม่มีแสงฟุ้ง ฉากโปร่ง ความละเอียดต่ำและลดเองได้อีก
+  E.LINE = 1; // ชั้นของเส้นขอบตัวละคร ปิดทั้งชั้นได้โดยไม่ต้องสร้างตัวละครใหม่
   let dprTarget = 1, dprWant = 1, dprMin = 0.7, slowStreak = 0, fastStreak = 0, downs = 0;
   E.loops = new Set();
   let scene = null, camera = null, fpsAcc = 0, fpsN = 0, fpsT = 0, autoQ = true, fpsSkip = 2;
@@ -261,7 +263,7 @@ const Engine = (() => {
     const w = Math.max(1, Math.floor(W * dpr)), h = Math.max(1, Math.floor(H * dpr));
     rtScene = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: E.quality >= 1 ? 4 : 0, depthBuffer: true });
     rtScene.texture.colorSpace = THREE.LinearSRGBColorSpace;
-    const levels = E.quality >= 1 ? 5 : 4;
+    const levels = E.lite ? 0 : E.quality >= 1 ? 5 : 4;
     let bw = Math.max(1, w >> 1), bh = Math.max(1, h >> 1);
     for (let i = 0; i < levels; i++) {
       bloomRTs.push(new THREE.WebGLRenderTarget(bw, bh, { type: THREE.HalfFloatType, depthBuffer: false }));
@@ -348,12 +350,13 @@ const Engine = (() => {
   function applyGfx(g) {
     E.gfx = g;
     const sys = devicePixelRatio || 1, mem = navigator.deviceMemory || 4;
-    autoQ = g === 'auto'; slowStreak = fastStreak = downs = 0;
+    autoQ = g === 'auto' || g === 'min'; E.lite = g === 'min'; slowStreak = fastStreak = downs = 0;
     if (g === 'ultra') { E.quality = 2; dprTarget = Math.max(1.5, Math.min(sys, 2)); E.hd = true; }
     else if (g === 'high') { E.quality = 2; dprTarget = Math.min(sys, E.mobile ? 1.5 : 1.6); E.hd = !E.mobile || mem >= 6; }
+    else if (g === 'min') { E.quality = 0; dprTarget = Math.min(sys, 0.6); E.hd = false; }
     else if (g === 'low') { E.quality = 0; dprTarget = Math.min(sys, 0.85); E.hd = false; }
     else { E.quality = E.mobile ? 1 : 2; dprTarget = E.mobile ? Math.min(sys, 1.75) : Math.max(1.25, Math.min(sys, 2)); E.hd = !E.mobile || mem >= 8; }
-    dprWant = dprTarget; dprMin = Math.min(dprTarget, 0.7);
+    dprWant = dprTarget; dprMin = E.lite ? 0.4 : Math.min(dprTarget, 0.7);
     renderer.shadowMap.enabled = E.quality >= 1;
     E.fx.sharp = E.quality >= 2 ? 0.3 : E.quality === 1 ? 0.22 : 0;
   }
@@ -365,7 +368,17 @@ const Engine = (() => {
   E.pixelRatio = () => dpr;
   E.aniso = () => Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1);
 
+  /* กรอบของภาพเกมบนจอ (อ่านซ้ำทุกครึ่งวินาที การอ่านทุกเฟรมบังคับให้เบราว์เซอร์จัดหน้าใหม่) */
+  let _rc = null, _rcT = 0;
+  E.rect = () => { const n = performance.now(); if (!_rc || n - _rcT > 500) { _rc = renderer.domElement.getBoundingClientRect(); _rcT = n; } return _rc; };
+  /* ตัวละครที่อยู่นอกจอไม่ต้องวาด: ทรงกลมครอบทั้งตัวในพิกัดของชิ้นส่วน (ชิ้นส่วนติดกระดูกคำนวณเองไม่ได้) */
+  E.cull = (root, list, h, pad) => {
+    root.updateMatrixWorld(true); const c = new THREE.Vector3(0, h / 2, 0).applyMatrix4(root.matrixWorld), k = root.matrixWorld.getMaxScaleOnAxis(), m = new THREE.Matrix4();
+    list.forEach(o => { if (!o.isSkinnedMesh) return; m.copy(o.matrixWorld).invert(); o.boundingSphere = new THREE.Sphere(c.clone().applyMatrix4(m), (h * 0.95 + (pad || 1.2)) * k * m.getMaxScaleOnAxis()); o.frustumCulled = true; });
+  };
+
   E.resize = function () {
+    _rc = null;
     const el = renderer.domElement;
     W = el.clientWidth || innerWidth; H = el.clientHeight || innerHeight;
     /* จำกัดจำนวนพิกเซลรวม (จอใหญ่มาก ๆ ไม่ให้เกิน ~5 ล้านพิกเซล) */
@@ -387,10 +400,11 @@ const Engine = (() => {
 
   function render() {
     if (!scene || !camera) { renderer.setRenderTarget(null); renderer.clear(); return; }
+    camera.layers[E.lite ? 'disable' : 'enable'](E.LINE);
     renderer.setRenderTarget(rtScene); renderer.clear(); renderer.render(scene, camera);
     const fx = E.fx;
     let bloomTex = null;
-    if (fx.bloom > 0.01) {
+    if (fx.bloom > 0.01 && !E.lite) {
       matBright.uniforms.tSrc.value = rtScene.texture; matBright.uniforms.uTh.value = fx.threshold;
       pass(matBright, bloomRTs[0]);
       for (let i = 1; i < bloomRTs.length; i++) {
@@ -448,15 +462,16 @@ const Engine = (() => {
     let raw = Math.min(0.05, (now - clock.last) / 1000); clock.last = now;
     advance(raw); render();
     /* ความละเอียดอัตโนมัติ: วัดทุก 2 วินาที ช้า › ลดความละเอียดทีละ 15% (สุดแล้วจึงลดเงา/แสง) เร็วต่อเนื่อง › เพิ่มกลับทีละ 10% */
-    if (autoQ && !document.hidden) {
+    if (!document.hidden) {
       fpsAcc += raw; fpsN++; fpsT += raw;
       if (fpsT > 2) {
         const fps = fpsN / fpsAcc;
-        if (fpsSkip > 0) { fpsSkip--; } /* ช่วงแรกของฉากใหม่มีการคอมไพล์เชดเดอร์ ไม่นับ */
+        if (!autoQ) { /* ระดับที่ผู้เล่นล็อกไว้: วัดความเร็วไว้แสดงอย่างเดียว */ }
+        else if (fpsSkip > 0) { fpsSkip--; } /* ช่วงแรกของฉากใหม่มีการคอมไพล์เชดเดอร์ ไม่นับ */
         else if (fps < 45) {
           slowStreak++; fastStreak = 0;
-          if (slowStreak >= 2) {
-            if (dprWant > dprMin + 0.01) { dprWant = Math.max(dprMin, dprWant * 0.85); downs++; E.resize(); }
+          if (slowStreak >= (E.lite ? 1 : 2)) {
+            if (dprWant > dprMin + 0.01) { dprWant = Math.max(dprMin, dprWant * (E.lite && fps < 28 ? 0.7 : 0.85)); downs++; E.resize(); }
             else if (E.quality > 0) { E.setQuality(E.quality - 1); }
             slowStreak = 0;
           }
@@ -488,8 +503,12 @@ const FS = (() => {
   const F = {}, d = document, de = d.documentElement;
   const req = de.requestFullscreen || de.webkitRequestFullscreen, exit = d.exitFullscreen || d.webkitExitFullscreen;
   const KK = window.KKFull || {};
-  F.standalone = !!KK.standalone;
-  F.can = !F.standalone && !!(req && (d.fullscreenEnabled || d.webkitFullscreenEnabled));
+  /* คอม: ติดตั้งเป็นแอปแล้วยังเป็นหน้าต่างธรรมดา ไม่ใช่เต็มจอ จึงต้องเหลือปุ่มเต็มจอไว้ (มือถือเปิดจากไอคอน = เต็มจออยู่แล้ว) */
+  const DESK = !KK.ios && !/Android/i.test(navigator.userAgent || '');
+  if (DESK) de.classList.remove('kk-standalone');
+  /* อ่านค่าสดทุกครั้ง: ios-home.js ตรวจซ้ำแล้วอาจเปลี่ยนใจหลังเปิดหน้า (Android 22 ธ.ค. 69 ปุ่มหายทั้งที่ยังอยู่ใน Chrome) */
+  Object.defineProperty(F, 'standalone', { get: () => !!KK.standalone && !DESK });
+  Object.defineProperty(F, 'can', { get: () => !F.standalone && !!(req && (d.fullscreenEnabled || d.webkitFullscreenEnabled)) });
   F.on = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
   /* มือถือ = จอสัมผัสที่ด้านสั้นของจอไม่เกิน 600 (แท็บเล็ตไม่นับ) */
   F.phone = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 600;
@@ -573,9 +592,21 @@ const FS = (() => {
   let callT = 0;
   function call(ms) { btn.classList.add('call'); clearTimeout(callT); callT = setTimeout(() => btn.classList.remove('call'), ms); }
   const press = () => { if (F.on()) F.want = false; F.toggle(); };
+  /* มือถือ Android ในเบราว์เซอร์: แถบเบราว์เซอร์กินจอเกือบครึ่ง จึงเข้าเต็มจอให้ตอนแตะปุ่มแรก ครั้งเดียวต่อการเปิดหน้า
+     เบราว์เซอร์ให้เต็มจอได้เฉพาะตอนแตะ · เว้นช่องพิมพ์ ลิงก์ และปุ่มติดตั้ง (ปุ่มติดตั้งต้องใช้สิทธิ์จากการแตะครั้งนั้นเอง) · ไม่ได้ก็เงียบ ปุ่มเต็มจอยังอยู่ */
+  let autoN = 0;
+  function firstTap(e) {
+    if (autoN || !DROID || INAPP || !F.phone() || !F.can || F.on()) return; const t = e.target;
+    if (!t || !t.closest || !t.closest('button,[data-a],[data-act],.card') || t.closest('a,input,textarea,select,label,.insc,.ins-r,#insp,#fshelp,#fsbtn,#fstap,#rotgate')) return;
+    autoN++; try { const p = req.call(de, { navigationUI: 'hide' }); if (p && p.then) p.then(() => F.lockLandscape()).catch(() => { }); } catch (er) { }
+  }
   F.init = function () {
     checkGate();
-    if (!gateBound) { gateBound = true; addEventListener('resize', checkGate); addEventListener('orientationchange', () => setTimeout(checkGate, 120)); }
+    if (!gateBound) {
+      gateBound = true; addEventListener('resize', checkGate); addEventListener('orientationchange', () => setTimeout(checkGate, 120));
+      addEventListener('click', firstTap, true);
+      addEventListener('kkfull', () => { if (DESK) de.classList.remove('kk-standalone'); if (F.standalone) { if (btn) { btn.remove(); btn = null; d.body.classList.remove('has-fs'); } } else F.init(); });
+    }
     if (F.standalone || btn) return;
     btn = d.createElement('button');
     btn.id = 'fsbtn'; btn.innerHTML = ICON + '<span>เต็มจอ</span>';
@@ -585,6 +616,7 @@ const FS = (() => {
     btn.addEventListener('keydown', (e) => { e.preventDefault(); btn.blur(); });
     btn.onclick = (e) => { e.stopPropagation(); btn.blur(); btn.classList.remove('call'); press(); };
     d.body.appendChild(btn); d.body.classList.add('has-fs');
+    if (F.bound) { paint(); call(9000); return; } F.bound = true;
     addEventListener('keydown', (e) => { if (e.code !== 'KeyP' || e.repeat || e.ctrlKey || e.altKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) return; press(); });
     d.addEventListener('fullscreenchange', paint); d.addEventListener('webkitfullscreenchange', paint);
     addEventListener('pointerup', reenter, true);
@@ -592,6 +624,99 @@ const FS = (() => {
     paint(); call(9000); tapToFull();
   };
   return F;
+})();
+
+/* ---- 13-install.js ---- */
+/* ===== Install: แนะนำให้ติดตั้งเกมลงเครื่อง (ผู้ใช้สั่ง 22 ธ.ค. 69 "ให้ผู้ใช้กดได้ง่าย ๆ ทั้ง iOS และ Android") · ไฟล์เดียวกันทั้ง arena และ primary-arena
+   การ์ดมุมขวาล่างของหน้าเข้าเกม · คนที่เข้าหน้าหลักเลย (จำบัญชีไว้) เห็นหน้าต่างแนะนำหนึ่งครั้ง · เปิดเองได้จากหน้าต่างคุณภาพภาพ
+   Android และคอม (Chrome Edge): เบราว์เซอร์ส่ง beforeinstallprompt › กดปุ่มเดียวขึ้นหน้าต่างติดตั้งของเครื่อง
+     เหตุการณ์นี้มาหลังแตะหน้าเว็บหนึ่งครั้งและอยู่ราว 30 วินาที ระหว่างนั้นปุ่มเปิดวิธีติดตั้งจากเมนู พอพร้อมแล้วเปลี่ยนเป็นปุ่มติดตั้งเลย
+   iPhone iPad: ระบบไม่ให้เว็บสั่งติดตั้งเอง › สอน 3 ขั้น · อยู่ในกรอบ (Google Sites) หรือแอป LINE Facebook › พาไปเปิดในเบราว์เซอร์ก่อน (?install=1 เปิดหน้าต่างนี้ต่อให้)
+   ติดตั้งแล้วหรือเปิดจากไอคอน = ไม่แสดงอีก · กดไว้ทีหลัง = เงียบ 7 วัน ===== */
+const Install = (() => {
+  const I = {}, d = document, KK = window.KKFull || {}, UA = navigator.userAgent || '';
+  const NAME = d.title.split(' · ')[0], KEY = 'kk_inst_' + NAME.replace(/\W+/g, '_'), DAY = 864e5;
+  const mm = (q) => { try { return matchMedia(q).matches; } catch (e) { return false; } };
+  const RUN = !!KK.standalone || navigator.standalone === true || mm('(display-mode: standalone)');
+  const IPAD = /iPad/.test(UA) || /Macintosh/.test(UA) && navigator.maxTouchPoints > 1, IOS = /iPhone|iPod/.test(UA) || IPAD, DROID = /Android/i.test(UA);
+  const LINE = /\bLine\//i.test(UA), INAPP = LINE || /FBAN|FBAV|FB_IAB|Instagram|TikTok|MicroMessenger|; wv\)/i.test(UA);
+  let framed = false; try { framed = window.top !== window.self; } catch (e) { framed = true; }
+  let ev = null, panel = null, shown = false;
+  const mem = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const save = (o) => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(mem(), o))); } catch (e) { } };
+  I.installed = () => RUN || !!mem().ok;
+  I.kind = () => RUN ? 'in' : INAPP ? 'app' : framed ? 'frame' : ev ? 'go' : IOS ? 'ios' : DROID ? 'droid' : /Chrome\//.test(UA) ? 'pc' : /Macintosh/.test(UA) && /Safari\//.test(UA) ? 'mac' : 'other';
+  const quiet = () => I.installed() || Date.now() - (mem().no || 0) < 7 * DAY;
+
+  const S = (p) => `<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const SV = { share: S('<path d="M11 13H8v16h18V13h-3M17 21V4M11.5 9 17 4l5.5 5"/>'), add: S('<rect x="5" y="5" width="24" height="24" rx="6"/><path d="M17 11v12M11 17h12"/>'),
+    dots: S('<path d="M17 7v.1M17 17v.1M17 27v.1" stroke-width="5"/>'), down: S('<path d="M17 5v15M10.5 14 17 20.5 23.5 14M6 28h22"/>'), pc: S('<path d="M18 6H5v18h24v-6M12 29h10M24 4v9M20 9.5l4 4 4-4"/>'), open: S('<path d="M14 7H6v21h21v-8M19 6h9v9M28 6 16 18"/>') };
+  const pic = '<img src="icon-192.png" alt="" onerror="this.style.display=\'none\'">';
+  /* คำที่ห้ามตัดกลางคำ (เบราว์เซอร์ตัดคำไทยผิดบ่อย) */
+  const KEEP = /จากไอคอน|ถ้าไม่เห็น|เพิ่มลงในหน้าจอหลัก|เพิ่มไปยังหน้าจอโฮม|บนหน้าจอโฮม|บนหน้าจอหลัก|บนเดสก์ท็อป|ติดตั้งแอป|"ติดตั้ง"|มุมขวาบน|มุมขวาล่าง|เบราว์เซอร์|ไอคอนติดตั้ง|ช่องที่อยู่เว็บ/g;
+  const step = (i, t) => `<li>${i}<span>${t.replace(KEEP, '<em>$&</em>')}</span></li>`;
+  const LAST = (t) => step(pic, t);
+  const url = () => location.origin + location.pathname;
+  const link = () => LINE ? url() + '?openExternalBrowser=1&install=1' : INAPP && DROID ? 'intent://' + url().replace(/^https?:\/\//, '') + '?install=1#Intent;scheme=https;package=com.android.chrome;end' : url() + '?install=1';
+
+  function body(k) {
+    if (k === 'go') return ['ติดตั้งได้ทันที', 'กดปุ่มด้านล่าง แล้วกด "ติดตั้ง" ในหน้าต่างที่เครื่องถาม', '', '<button class="btn yl ins-go">ติดตั้งเลย</button>'];
+    if (k === 'frame') return ['เปิดเกมในหน้าใหม่ก่อน', 'หน้าเว็บที่ฝังเกมอยู่นี้ติดตั้งเกมให้ไม่ได้ เปิดเกมในหน้าใหม่ แล้วหน้าติดตั้งจะขึ้นให้เอง', '', `<a class="btn yl ins-x" href="${link()}" target="_blank" rel="noopener">เปิดเกมในหน้าใหม่</a>`];
+    if (k === 'app') return ['เปิดในเบราว์เซอร์ก่อน', 'แอปที่เปิดลิงก์นี้ติดตั้งเกมให้ไม่ได้ ' + (LINE || DROID ? 'กดปุ่มด้านล่าง ถ้าไม่เปิด ให้กดเมนูที่มุมจอของแอป แล้วเลือกเปิดในเบราว์เซอร์' : 'กดเมนูที่มุมจอของแอป แล้วเลือกเปิดใน Safari'), '', LINE || DROID ? `<a class="btn yl" href="${link()}">เปิดในเบราว์เซอร์</a>` : ''];
+    if (k === 'ios') return ['ติดตั้งบน ' + (IPAD ? 'iPad' : 'iPhone'), 'ทำครั้งเดียว 3 ขั้น', step(SV.share, IPAD ? 'แตะปุ่มแชร์ที่มุมขวาบน' : 'แตะปุ่มแชร์ของเบราว์เซอร์ ถ้าไม่เห็น แตะ ••• ก่อน') + step(SV.add, 'เลือก "เพิ่มไปยังหน้าจอโฮม" แล้วแตะ "เพิ่ม"') + LAST('เปิดเกมจากไอคอนบนหน้าจอโฮม'), ''];
+    if (k === 'droid') return ['ติดตั้งบน Android', 'ทำครั้งเดียว 3 ขั้น', step(SV.dots, 'แตะเมนู ⋮ ของ Chrome มุมขวาบนหรือมุมขวาล่าง') + step(SV.down, 'เลือก "ติดตั้งแอป" หรือ "เพิ่มลงในหน้าจอหลัก"') + LAST('เปิดเกมจากไอคอนบนหน้าจอหลัก'), ''];
+    if (k === 'pc') return ['ติดตั้งบนคอมพิวเตอร์', 'ทำครั้งเดียว 3 ขั้น', step(SV.pc, 'คลิกไอคอนติดตั้งท้ายช่องที่อยู่เว็บด้านบน') + step(SV.dots, 'ไม่เห็นไอคอน ให้เปิดเมนูมุมขวาบน แล้วหาคำว่า "ติดตั้ง"') + LAST('เปิดเกมจากไอคอนบนเดสก์ท็อป'), ''];
+    if (k === 'mac') return ['ติดตั้งบน Mac', 'ใช้ Safari ทำครั้งเดียว', step(SV.share, 'คลิกปุ่มแชร์ที่มุมขวาบนของ Safari') + step(SV.add, 'เลือก "เพิ่มไปยัง Dock" แล้วกด "เพิ่ม"') + LAST('เปิดเกมจากไอคอนใน Dock'), ''];
+    if (k === 'done') return ['ติดตั้งแล้ว', 'ครั้งต่อไปเปิดเกมจากไอคอน ' + NAME + (DROID ? ' บนหน้าจอหลัก' : ' บนเดสก์ท็อปหรือในรายการแอป'), '', ''];
+    return ['ใช้ Chrome หรือ Edge', 'เบราว์เซอร์นี้ติดตั้งเกมให้ไม่ได้ เปิดลิงก์เกมด้วย Chrome หรือ Edge แล้วกดติดตั้งอีกครั้ง', '', ''];
+  }
+  const NOTE = { ios: 'บัญชีนักเรียนและสมาชิกใช้ฮีโร่ตัวเดิม ส่วนโหมดทดลองเล่นจะเริ่มใหม่ที่ไอคอน' };
+  function draw(k) {
+    if (!panel) return; k = k || I.kind(); const [h, sub, li, bt] = body(k); panel.dataset.k = k;
+    panel.innerHTML = `<div class="panel res ins"><button class="close-x">✕</button><div class="ins-h">${pic}<div><div class="h-title">${h}</div><p class="h-sub">${sub}</p></div></div>
+      ${li ? `<ol class="ins-s">${li}</ol>` : ''}${k === 'done' ? '' : `<p class="ins-n">เปิดจากไอคอนได้เลย ไม่ต้องหาลิงก์ ต้องต่ออินเทอร์เน็ตเหมือนเดิม${NOTE[k] ? '<br>' + NOTE[k] : ''}</p>`}
+      <div class="fsh-b">${bt}<button class="btn gh ins-no">${k === 'done' ? 'ตกลง' : li ? 'เข้าใจแล้ว' : 'ไว้ทีหลัง'}</button></div></div>`;
+    panel.querySelector('.close-x').onclick = panel.querySelector('.ins-no').onclick = close;
+    const g = panel.querySelector('.ins-go'); if (g) g.onclick = ask; const x = panel.querySelector('.ins-x'); if (x) x.addEventListener('click', () => setTimeout(close, 300));
+  }
+  function close() { if (!panel) return; if (panel.dataset.k !== 'done') save({ no: Date.now() }); panel.remove(); panel = null; }
+  I.open = function (k) {
+    if (panel) return; shown = true; k = k || I.kind(); if (k === 'in') k = 'done';
+    if ((k === 'droid' || k === 'pc' || k === 'ios') && FS.on()) { FS.want = false; FS.toggle(); } // ต้องเห็นเมนูของเบราว์เซอร์
+    panel = d.createElement('div'); panel.id = 'insp'; panel.className = 'scr dim'; panel.onclick = (e) => { if (e.target === panel) close(); };
+    d.body.appendChild(panel); draw(k);
+  };
+  /* กดติดตั้ง: เบราว์เซอร์พร้อม = หน้าต่างของเครื่องขึ้นทันที ไม่พร้อม = เปิดวิธีทำ */
+  async function ask() {
+    if (!ev) return I.open();
+    const p = ev; ev = null;
+    try { p.prompt(); const r = await p.userChoice; if (r && r.outcome === 'accepted') return ok(); } catch (e) { console.warn('install', e); }
+    if (panel) close(); refresh();
+  }
+  I.press = ask;
+  function ok() { save({ ok: 1 }); d.querySelectorAll('.insc').forEach(x => x.remove()); if (panel) draw('done'); else I.open('done'); }
+  function refresh() { d.querySelectorAll('.insc .ins-b').forEach(b => { b.textContent = ev ? 'ติดตั้งเลย' : 'ติดตั้ง'; }); if (panel && ev && panel.dataset.k !== 'done') draw('go'); }
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ev = e; if (mem().ok) save({ ok: 0 }); refresh(); }); // มาอีก = ถอนการติดตั้งไปแล้ว
+  addEventListener('appinstalled', () => { ev = null; ok(); });
+
+  /* การ์ดในหน้าเข้าเกม (อยู่ใน .scr ของหน้านั้น หายไปพร้อมหน้า) */
+  I.card = function (scr) {
+    if (!scr || quiet()) return; shown = true;
+    const el = d.createElement('div'); el.className = 'insc';
+    el.innerHTML = `${pic}<div class="t"><b>ติดตั้งเกมลงเครื่อง</b><small>เปิดจากไอคอน ไม่ต้องหาลิงก์</small></div><button class="btn yl ins-b">${ev ? 'ติดตั้งเลย' : 'ติดตั้ง'}</button><button class="ins-c" aria-label="ไว้ทีหลัง">✕</button>`;
+    el.querySelector('.ins-b').onclick = ask; el.querySelector('.ins-c').onclick = () => { save({ no: Date.now() }); el.remove(); };
+    scr.classList.add('has-insc'); scr.appendChild(el);
+  };
+  /* เข้าหน้าหลักโดยไม่ผ่านหน้าเข้าเกม: แนะนำหนึ่งครั้งเมื่อไม่มีหน้าต่างอื่นเปิดอยู่ */
+  I.hub = function () {
+    if (shown || quiet()) return; shown = true; let n = 0;
+    const t = setInterval(() => { if (++n > 40 || quiet()) return clearInterval(t); if (d.querySelector('.hud-top') && !d.querySelector('.scr.dim, .battle-ui, .busy')) { clearInterval(t); I.open(); } }, 1500);
+  };
+  /* มาจากปุ่มเปิดในหน้าใหม่ */
+  I.boot = function () { const q = new URLSearchParams(location.search); if (!q.has('install')) return; try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } if (!RUN) I.open(); };
+  /* แถวในหน้าต่างคุณภาพภาพ */
+  I.row = () => RUN ? '' : `<div class="ins-r">${pic}<div class="t"><b>ติดตั้งเกมลงเครื่อง</b><small>${mem().ok ? 'ติดตั้งแล้วในเครื่องนี้ เปิดจากไอคอนได้เลย' : 'มีไอคอนบนหน้าจอ เปิดเล่นได้โดยไม่ต้องหาลิงก์'}</small></div><button class="btn sm yl ins-b">${mem().ok ? 'ดูวิธีเปิด' : 'ติดตั้ง'}</button></div>`;
+  return I;
 })();
 
 /* ---- 15-sfx.js ---- */
@@ -1203,6 +1328,24 @@ const Models = (() => {
     chars[id] = c; return c;
   }
 
+  /* รวมชิ้นส่วนที่ใช้วัสดุ โครงกระดูก และชุดจุดยอดเดียวกันเป็นชิ้นเดียว (ผมจากไฟล์ VRoid แยกมาราว 60 ชิ้น = สั่งวาด 60 ครั้งต่อคน)
+     ภาพเหมือนเดิมทุกจุด แค่ต่อรายการสามเหลี่ยมเข้าด้วยกัน */
+  function joinParts(list) {
+    const by = new Map();
+    list.forEach(o => {
+      const g = o.geometry, k = o.morphTargetInfluences || !g.index || Array.isArray(o.material) ? o.uuid : [o.material.uuid, o.skeleton.uuid, ...Object.keys(g.attributes).sort().map(n => { const a = g.attributes[n]; a.arId = a.arId || ++joinId; return n + a.arId; })].join('|');
+      by.has(k) ? by.get(k).push(o) : by.set(k, [o]);
+    });
+    return [...by.values()].map(L => {
+      if (L.length < 2) return L[0];
+      const g = new THREE.BufferGeometry(), a = L[0].geometry, n = L.reduce((s, o) => s + o.geometry.index.count, 0), I = new (a.attributes.position.count > 65535 ? Uint32Array : Uint16Array)(n); let at = 0;
+      Object.keys(a.attributes).forEach(k => g.setAttribute(k, a.attributes[k]));
+      L.forEach(o => { I.set(o.geometry.index.array.subarray(0, o.geometry.index.count), at); at += o.geometry.index.count; });
+      g.setIndex(new THREE.BufferAttribute(I, 1)); const m = L[0].clone(); m.geometry = g; return m;
+    });
+  }
+  let joinId = 0;
+
   /* แยกชิ้นส่วนของตัวละครตามชื่อวัสดุ */
   function prepChar(id, g) {
     const c = { id, g, vrm: g.vrm, parts: { face: [], body: [], top: [], bottom: [], shoes: [], acc: [], hair: [] }, bones: {} };
@@ -1220,6 +1363,7 @@ const Models = (() => {
       else if (/Body_00_SKIN/.test(n)) slot = 'body';
       if (slot) c.parts[slot].push(o);
     });
+    Object.keys(c.parts).forEach(k => { c.parts[k] = joinParts(c.parts[k]); });
     // ค่า MToon ที่ prep_vroid.py เก็บไว้ (สีเงา) ใช้ทำแสงเงาแบบอนิเมะ
     c.mt = {}; ((g.vrm && g.vrm.mat) || []).forEach(m => { c.mt[m.name] = m; });
     // สปริง: กลุ่มกระดูกผม/กระโปรง (อ้างด้วยชื่อ)
@@ -1397,6 +1541,7 @@ const Models = (() => {
       parent.add(nb); bones[sb.name] = nb; return nb;
     };
     const slotFor = { hair: 'hair', top: 'top', bottom: 'bottom', shoes: 'shoes', acc: 'acc' };
+    const skels = new Map();
     const addPart = (src, srcChar, slot) => {
       const mn = src.material.name || '';
       const dye = slot && look.dye && look.dye[slot] ? dyeHex(look.dye[slot]) : '';
@@ -1410,11 +1555,11 @@ const Models = (() => {
         dye, dyeOn: !!dye, finish: fin, glitch: opts.glitch, rim: opts.rim, rimAmt: isFace ? 0.12 : slot === 'hair' ? 0.16 : 0.3,
         base: src.material.color, shade: mt.shade, src: src.material, face: isFace, puff, back, hair: slot === 'hair' && !!src.material.map
       });
-      const sk = src.skeleton;
-      const sb = sk.bones.map(b => ensureBone(b));
+      const sk = src.skeleton; let sh = skels.get(sk); // ชิ้นส่วนที่มาจากโครงเดียวกันใช้โครงร่วมกัน คำนวณและส่งเข้าการ์ดจอครั้งเดียว
+      if (!sh) skels.set(sk, sh = new THREE.Skeleton(sk.bones.map(b => ensureBone(b)), sk.boneInverses));
       const m = new THREE.SkinnedMesh(src.geometry, mat);
       if (src.morphTargetInfluences) { m.morphTargetInfluences = src.morphTargetInfluences.slice(); m.morphTargetDictionary = src.morphTargetDictionary; }
-      m.bind(new THREE.Skeleton(sb, sk.boneInverses), src.bindMatrix);
+      m.bind(sh, src.bindMatrix);
       m.position.copy(src.position); m.quaternion.copy(src.quaternion); m.scale.copy(src.scale);
       m.name = mn; m.castShadow = !isFace; m.frustumCulled = false;
       m.renderOrder = mat.transparent ? 2 : 0;
@@ -1465,10 +1610,10 @@ const Models = (() => {
     if (wm) { hero.sockets[hero.wpSide].add(wm.obj); hero.weaponMeshes.push(wm.obj); hero.mats.push(...wm.mats); hero.outlines.push(...wm.outlines); hero.tip = wm.tip; }
     hero.staff = wm && wp.style === 'magic' ? wm.obj : null;
     // อาวุธดาบคู่: ชิ้นเดียวกันอีกเล่มในมือซ้าย
-    if (wp.twin) { const tm = Weapons.build(wp.id, forge, look.finish, opts); if (tm) { hero.sockets.l.add(tm.obj); hero.weaponMeshes.push(tm.obj); hero.mats.push(...tm.mats); hero.outlines.push(...tm.outlines); } }
+    if (wp.twin) { const tm = Weapons.build(wp.id, forge, look.finish, opts); if (tm) { hero.sockets.l.add(Weapons.left(tm.obj)); hero.weaponMeshes.push(tm.obj); hero.mats.push(...tm.mats); hero.outlines.push(...tm.outlines); } }
     if (oh.id !== 'none') {
       const om = Weapons.build(oh.id, forge, look.finish, opts, true);
-      if (om) { hero.sockets.l.add(om.obj); hero.weaponMeshes.push(om.obj); hero.mats.push(...om.mats); hero.outlines.push(...om.outlines); }
+      if (om) { hero.sockets.l.add(oh.id === 'Dagger_Off' ? Weapons.left(om.obj) : om.obj); hero.weaponMeshes.push(om.obj); hero.mats.push(...om.mats); hero.outlines.push(...om.outlines); }
     }
     hero.root.add(base);
     hero.root.scale.setScalar(opts.scale || 1);
@@ -1627,7 +1772,6 @@ const Models = (() => {
       const ease = (v) => v * v * (3 - 2 * v);
       let wR = 0, wL = 0, run = 0, wD = 0, wH = 0, hold = 0, snap = false;
       const d1 = new V3(), d2 = new V3(), pR = new V3(), pL = new V3(), bk = new V3(), pl = new V3();
-      const PULL = 0.32; let phV = 0;
       function great(dt) {
         const nm = hero.curName || '', upn = hero.upperName();
         const loco = /Jog|Walk|Sprint|Run/.test(nm), idle = /Idle/.test(nm);
@@ -1652,15 +1796,31 @@ const Models = (() => {
           keep(3); place(L, pL, ax, bk, loc(pl, 0.55, -0.75, -0.3), sc); mix(3, wL * wr); fist(wL * wr);
         }
       }
+      /* ท่ายิงธนูแบบนักยิงธนูจริง (แก้ 22 ธ.ค. 69): ลำตัวตั้งตรงหันข้าง ไหล่ซ้ายนำ · หน้ามองเป้าตามแนวลูกธนู · แขนซ้ายเหยียดสุด
+         มือขวาง้างสายมาชิดแก้ม ศอกอยู่แนวเดียวกับลูกธนู · ปล่อยแล้วมือถอยตามแรง ลดลงข้างตัว แล้วค่อยหยิบดอกใหม่ */
+      const headB = bones.J_Bip_C_Head, hipB = bones.J_Bip_C_Hips, topB = spineB[spineB.length - 1];
+      const qI = new Q(), qW = new Q(), qD = new Q(), bindC = new Q(), bindH = new Q(), YAW = new V3(0, 1, 0);
+      const local = (bn, out) => { hero.root.updateWorldMatrix(true, true); hero.root.getWorldQuaternion(qI); bn.getWorldQuaternion(out).premultiply(qI.invert()); };
+      if (bow) { local(topB, bindC); local(headB, bindH); }
+      /* หมุนกระดูกทั้งสายให้ตัวปลายหันตามทิศโลกที่ต้องการ กระจายมุมเท่า ๆ กัน */
+      const turnTo = (list, end, want, w) => list.forEach((bn, i) => {
+        end.getWorldQuaternion(qW); qD.copy(want).multiply(qW.invert());
+        if (qD.w < 0) qD.set(-qD.x, -qD.y, -qD.z, -qD.w);
+        rotW(bn, qI.identity().slerp(qD, i === list.length - 1 ? w : w / (list.length - i)));
+      });
+      const facing = (yaw, bind, out) => out.copy(rootQ).multiply(q.setFromAxisAngle(YAW, yaw)).multiply(bind);
+      const want = new Q(), nock = new V3(), rel = new V3(), hand0 = new V3(), handV = new V3(), rest = new V3(), side = new V3();
+      let wS = 0, lastShot = null, far = 0.32;
       function ranged(dt) {
         const nm = hero.curName || '', upn = hero.upperName();
         const drawing = upn === 'Pistol_Shoot' || /^Pistol_(Shoot|Aim)/.test(nm);
         const relax = /Idle|Jog|Walk|Sprint|Run/.test(nm);
-        hold = drawing ? 0.45 : Math.max(0, hold - dt);
+        hold = drawing ? 0.5 : Math.max(0, hold - dt);
         const K = snap ? 1e6 : 1, dOn = drawing || (hold > 0 && relax);
-        wD = sm(wD, dOn ? 1 : 0, dt, (dOn ? 22 : 7) * K); wH = sm(wH, relax || dOn ? 1 : 0, dt, 12 * K);
+        wD = sm(wD, dOn ? 1 : 0, dt, (dOn ? 24 : 7) * K); wH = sm(wH, relax || dOn ? 1 : 0, dt, 12 * K);
+        wS = sm(wS, /Idle|^Pistol/.test(nm) ? 1 : 0, dt, 10 * K);
         const sc = hero.root.scale.x;
-        if (shot) { shot.t += dt; if (shot.t > shot.d + 0.6 || !(drawing || dOn)) shot = null; }
+        if (shot) { shot.t += dt; if (shot.t > shot.d + 0.9 || !(drawing || dOn)) shot = null; }
         if (!shot && hero.aimUp) hero.aimUp = 0;
         up3.set(0, 1, 0).applyQuaternion(rootQ);
         // ถือคันธนูข้างตัวแบบผ่อนคลาย
@@ -1670,33 +1830,49 @@ const Models = (() => {
           keep(3); place(L, pL, loc(d1, 0.12, 0.5, 0.85), loc(bk, 1, 0.1, 0), loc(pl, 0.5, -0.4, -0.75), sc); mix(3, wH); fist(wH);
         }
         if (wD > 0.002) {
-          // หันข้างให้ไหล่ซ้ายนำ แล้วหันหน้ากลับไปทางเป้า
-          const th = -1.0 * wD;
-          spineB.forEach(bn => rotW(bn, q.setFromAxisAngle(up3, th / spineB.length)));
-          neckB.forEach(bn => rotW(bn, q.setFromAxisAngle(up3, -th * 0.85 / neckB.length)));
+          // ยืนยิง: สะโพกและเท้าหันข้างด้วย · ลำตัวตั้งตรงแม้ท่าวิ่งจะเอนไปข้างหน้า
+          const hip = -0.5 * wS * wD, th = Math.max(-1.2, Math.min(0, -1.55 - twistV));
+          if (hipB && hip < -0.004) rotW(hipB, qI.setFromAxisAngle(up3, hip));
+          turnTo(spineB, topB, facing(twistV + th, bindC, want), wD * 0.92);
           aim.set(Math.sin(twistV), 0, Math.cos(twistV)).applyQuaternion(rootQ);
           rt.crossVectors(up3, aim).normalize(); // ซ้ายมือของตัวละคร
+          turnTo(neckB, headB, facing(twistV - 0.06, bindH, want), wD * 0.94);
           if (hero.aimUp) { // ยิงขึ้นฟ้า (ท่าไม้ตาย): แอ่นหลังเล็กน้อย แขนและคันธนูชี้ขึ้น
             const A = hero.aimUp * wD; spineB.forEach(bn => rotW(bn, q.setFromAxisAngle(rt, -A * 0.35 / spineB.length)));
             neckB.forEach(bn => rotW(bn, q.setFromAxisAngle(rt, -A * 0.35 / neckB.length))); aim.applyAxisAngle(rt, -A); up3.applyAxisAngle(rt, -A);
           }
-          L.u.getWorldPosition(a);
-          pL.copy(a).addScaledVector(aim, 0.415 * sc).addScaledVector(up3, 0.02 * sc);
-          y.copy(up3).addScaledVector(rt, -0.14).normalize(); d1.copy(y); bk.copy(rt);
-          keep(3); place(L, pL, d1, bk, d2.copy(rt).addScaledVector(up3, -0.5), sc); mix(3, wD); fist(wD);
-          // มือขวาที่สาย
-          let p = 0, ph = 0.03, show = false;
-          if (shot && shot.t < shot.d) { ph = PULL * ease(Math.min(1, shot.t / (shot.d * 0.85))); phV = sm(phV, ph, dt, 45); p = phV; show = true; }
-          else if (shot) { // ปล่อยแล้ว: มือถอยตามแรงเล็กน้อย สายสั่น แล้วมือเลื่อนกลับไปที่สาย
-            const g = shot.t - shot.d; p = g < 0.14 ? -0.035 * Math.sin(g * 70) * (1 - g / 0.14) : 0;
-            ph = g < 0.07 ? PULL + 0.05 * (g / 0.07) : (PULL + 0.05) * (1 - ease(Math.min(1, (g - 0.07) / 0.16))) + 0.03; phV = sm(phV, ph, dt, 45);
-          } else phV = sm(phV, ph, dt, 12);
-          ph = phV;
-          bow.set(wD > 0.5 ? p : 0, show && wD > 0.55);
-          wm.obj.updateWorldMatrix(true, false);
-          pR.set(bow.sx + ph, 0.012, 0).applyMatrix4(wm.obj.matrixWorld);
-          keep(0); ik(R, pR, d2.copy(aim).multiplyScalar(-1).addScaledVector(rt, -0.7).addScaledVector(up3, 0.25)); mix(0, wD);
-        } else bow.set(0, false);
+          // จุดง้างสุด = ข้างแก้มขวา · มือซ้ายอยู่บนแนวลูกธนูที่ผ่านแก้ม ห่างไหล่เท่าความยาวแขน
+          L.u.getWorldPosition(a); L.l.getWorldPosition(b); L.h.getWorldPosition(c);
+          const len = (a.distanceTo(b) + b.distanceTo(c)) * 0.985 + 0.045 * sc;
+          headB.getWorldPosition(rel).addScaledVector(up3, -0.075 * sc).addScaledVector(rt, -0.06 * sc).addScaledVector(aim, 0.06 * sc);
+          x.copy(rel).sub(a); const bq = x.dot(aim), disc = Math.max(0, bq * bq - (x.lengthSq() - len * len)), run1 = -bq + Math.sqrt(disc);
+          pL.copy(rel).addScaledVector(aim, run1);
+          y.copy(up3).addScaledVector(rt, -0.1).normalize(); d1.copy(y); bk.copy(rt);
+          keep(3); place(L, pL, d1, bk, d2.copy(rt).addScaledVector(up3, -0.6), sc); mix(3, wD); fist(wD);
+          far = Math.max(0.2, Math.min(0.5, run1 / sc - bow.sx));
+          // มือขวา: หยิบดอก › พาดสาย › ง้างถึงแก้ม › ปล่อย มือถอยหลัง › ลดลงข้างตัว
+          wm.obj.updateWorldMatrix(true, false); chest.getWorldPosition(ch);
+          side.copy(rt).multiplyScalar(-1);
+          rest.copy(ch).addScaledVector(side, 0.2 * sc).addScaledVector(up3, -0.3 * sc).addScaledVector(aim, 0.1 * sc);
+          let p = 0, show = false, flat = 1;
+          if (shot && shot.t < shot.d) {
+            if (lastShot !== shot) { lastShot = shot; hand0.copy(handV.lengthSq() ? handV : rest.clone().sub(ch)); }
+            const k = shot.t / shot.d, kn = Math.min(1, k / 0.26), kd = Math.max(0, Math.min(1, (k - 0.26) / 0.6));
+            p = far * ease(kd); show = k > 0.2;
+            pR.set(bow.sx + p, 0.012, 0).applyMatrix4(wm.obj.matrixWorld);
+            if (kn < 1) { nock.copy(hand0).add(ch); pR.lerpVectors(nock, pR, ease(kn)); }
+          } else {
+            const g = shot ? shot.t - shot.d : 9;
+            p = g < 0.16 ? -0.04 * Math.sin(g * 70) * (1 - g / 0.16) : 0;
+            nock.copy(rel).addScaledVector(aim, -0.13 * sc).addScaledVector(side, 0.075 * sc).addScaledVector(up3, -0.03 * sc);
+            pR.copy(rel).lerp(nock, ease(Math.min(1, g / 0.09)));
+            const dn = ease(Math.max(0, Math.min(1, (g - 0.2) / 0.3))); if (dn > 0) pR.lerp(rest, dn); flat = 1 - dn;
+          }
+          handV.copy(pR).sub(ch);
+          bow.set(wD > 0.6 ? p : 0, show && wD > 0.75);
+          d2.copy(aim).multiplyScalar(-1).addScaledVector(rt, -0.55 - 0.3 * (1 - flat)).addScaledVector(up3, -0.08 * flat - 0.7 * (1 - flat));
+          keep(0); place(R, pR, d1.copy(up3).addScaledVector(aim, 0.25), bk.copy(side), d2, sc); mix(0, wD);
+        } else { bow.set(0, false); handV.set(0, 0, 0); }
       }
       const step = (dt) => { hero.root.getWorldQuaternion(rootQ); if (bow) ranged(dt); else great(dt); snap = false; base.updateMatrixWorld(true); };
       hero.rigSnap = () => { snap = true; };
@@ -1726,6 +1902,7 @@ const Models = (() => {
     hero.setHit = (v) => hero.mats.forEach(m => m.userData.u && m.userData.u.uHit && (m.userData.u.uHit.value = v));
     hero.setFade = (v) => { hero.mats.forEach(m => { m.transparent = true; m.userData.u && m.userData.u.uFade && (m.userData.u.uFade.value = v); }); hero.outlines.forEach(o => { o.material.transparent = true; o.material.userData.u.uFade.value = v; }); };
     hero.dispose = () => { hero.mats.forEach(m => m.dispose()); hero.outlines.forEach(o => o.material.dispose()); const k = new Set(); hero.root.traverse(o => { if (o.isSkinnedMesh && o.skeleton) k.add(o.skeleton); }); k.forEach(x => x.dispose()); }; // โครงกระดูกแต่ละตัวถือพื้นผิวในการ์ดจอ 1 แผ่น ไม่คืนแล้วจะพอกขึ้นทุกครั้งที่มอนเกิดใหม่
+    hero.outlines.forEach(o => o.layers.set(Engine.LINE)); Engine.cull(hero.root, hero.meshes.concat(hero.outlines), hero.height);
     hero.play(idleFor(hero.style), { loop: true });
     return hero;
   };
@@ -1882,10 +2059,41 @@ const Monsters = (() => {
     const ab = await res.arrayBuffer();
     return new Promise((ok, bad) => new THREE.GLTFLoader().parse(ab, '', ok, bad));
   }
+  /* รวมชิ้นส่วนสีเรียบของมอนสเตอร์เป็นชิ้นเดียว (สีย้ายไปอยู่ที่จุดยอด) จาก 6-10 คำสั่งวาดต่อตัวเหลือ 1-2 · ภาพเหมือนเดิม
+     แยกไว้: ตา (ไม่มีเส้นขอบ) แผ่นสองหน้า ชิ้นที่มีภาพลาย และชิ้นเรืองแสง */
+  function fuse(g, d) {
+    const by = new Map(), sks = []; g.scene.updateMatrixWorld(true);
+    const skOf = (a) => { let i = sks.findIndex(b => b.bones.length === a.bones.length && b.bones.every((x, j) => x === a.bones[j]) && b.boneInverses.every((x, j) => x.equals(a.boneInverses[j]))); if (i < 0) { sks.push(a); i = sks.length - 1; } return i; };
+    g.scene.traverse(o => {
+      const m = o.material, q = o.geometry; if (!o.isSkinnedMesh || Array.isArray(m) || (d.map && m.map) || (d.glow && d.glow[m.name]) || o.morphTargetInfluences || !q.index || !q.attributes.normal) return;
+      const k = [skOf(o.skeleton), m.side, /Eye/.test(m.name) ? 1 : 0, o.matrixWorld.elements.map(x => x.toFixed(4)), o.bindMatrix.elements.map(x => x.toFixed(4))].join('|');
+      by.has(k) ? by.get(k).push(o) : by.set(k, [o]);
+    });
+    by.forEach(L => {
+      if (L.length < 2) return;
+      const nv = L.reduce((s, o) => s + o.geometry.attributes.position.count, 0), ni = L.reduce((s, o) => s + o.geometry.index.count, 0);
+      const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), K = new Float32Array(nv * 3), J = new Uint16Array(nv * 4), Wt = new Float32Array(nv * 4), I = new (nv > 65535 ? Uint32Array : Uint16Array)(ni); let v = 0, i = 0;
+      L.forEach(o => {
+        const a = o.geometry.attributes, c = d.tint && d.tint[o.material.name] ? new THREE.Color(d.tint[o.material.name]) : o.material.color, x = o.geometry.index, n = a.position.count;
+        for (let q = 0; q < n; q++) {
+          const w = v + q; P[w * 3] = a.position.getX(q); P[w * 3 + 1] = a.position.getY(q); P[w * 3 + 2] = a.position.getZ(q); N[w * 3] = a.normal.getX(q); N[w * 3 + 1] = a.normal.getY(q); N[w * 3 + 2] = a.normal.getZ(q);
+          K[w * 3] = c.r; K[w * 3 + 1] = c.g; K[w * 3 + 2] = c.b; ['getX', 'getY', 'getZ', 'getW'].forEach((f, e) => { J[w * 4 + e] = a.skinIndex[f](q); Wt[w * 4 + e] = a.skinWeight[f](q); });
+        }
+        for (let q = 0; q < x.count; q++) I[i++] = x.getX(q) + v; v += n;
+      });
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.BufferAttribute(K, 3)); geo.setAttribute('skinIndex', new THREE.BufferAttribute(J, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(Wt, 4)); geo.setIndex(new THREE.BufferAttribute(I, 1));
+      const f = L[0], mat = new THREE.MeshStandardMaterial({ name: /Eye/.test(f.material.name) ? 'Eye_set' : 'set', side: f.material.side }); mat.userData.fused = true;
+      const m = new THREE.SkinnedMesh(geo, mat); m.position.copy(f.position); m.quaternion.copy(f.quaternion); m.scale.copy(f.scale); f.parent.add(m); m.updateMatrixWorld(true); m.bind(f.skeleton, f.bindMatrix); L.forEach(o => o.parent.remove(o));
+    });
+  }
   M.load = function (id) {
     const d = M.DEFS[id]; if (!d) return Promise.reject(new Error('ไม่รู้จักมอนสเตอร์ ' + id));
     if (cache[id]) return Promise.resolve(cache[id]);
-    if (!loading[id]) loading[id] = loadGlb(M.base + 'monsters/' + d.file + '.glb').then(g => (cache[id] = g));
+    if (!loading[id]) loading[id] = loadGlb(M.base + 'monsters/' + d.file + '.glb').then(g => { // วัดขนาดครั้งเดียวตอนโหลด (เดิมวัดทุกจุดยอดทุกครั้งที่มอนสเตอร์เกิด ทำให้ภาพสะดุด)
+      const t = THREE.SkeletonUtils.clone(g.scene); t.updateMatrixWorld(true);
+      g.arBox = d.fit ? skinBox(t, g.animations.find(c => c.name === d.clips.idle)) : new THREE.Box3().setFromObject(t, true); // d.fit: โครงกระดูกขยาย/ย้ายตัวจากที่เก็บในไฟล์ วัดจากท่ายืนจริง
+      fuse(g, d); return (cache[id] = g);
+    });
     return loading[id];
   };
 
@@ -1907,8 +2115,7 @@ const Monsters = (() => {
     const root = new THREE.Group();
     const base = THREE.SkeletonUtils.clone(g.scene);
     base.updateMatrixWorld(true);
-    let box = new THREE.Box3().setFromObject(base, true);
-    if (d.fit) box = skinBox(base, g.animations.find(c => c.name === d.clips.idle)); // โครงกระดูกขยาย/ย้ายตัวจากที่เก็บในไฟล์: วัดขนาดจากท่ายืนจริง
+    const box = g.arBox;
     const k = d.h / Math.max(0.1, box.max.y - (d.lift ? box.min.y : d.fly ? 0 : Math.min(0, box.min.y)));
     base.scale.multiplyScalar(k);
     // ตัวยาว (ไดโนเสาร์): ตัวไม่ได้อยู่กลางจุดหมุน › เลื่อนให้กลางลำตัวอยู่ที่จุดยืน · rotY = โมเดลที่หันคนละทางกับเกม
@@ -1921,14 +2128,17 @@ const Monsters = (() => {
     root.updateMatrixWorld(true);
     const hero = { root, base, pivot, meshes: [], mats: [], outlines: [], sockets: {}, weaponMeshes: [], tip: null, twist: 0, height: d.h, curName: null, def: d, id };
     const list = []; base.traverse(o => { if (o.isSkinnedMesh || o.isMesh) list.push(o); });
+    // ตัวคัดลอกให้โครงกระดูกแยกทุกชิ้นส่วนทั้งที่เหมือนกัน › ใช้ร่วมกัน คำนวณและส่งเข้าการ์ดจอครั้งเดียวต่อตัว
+    const sks = []; list.forEach(o => { if (!o.isSkinnedMesh) return; const a = o.skeleton, q = sks.find(b => b.bones.length === a.bones.length && b.bones.every((x, i) => x === a.bones[i]) && b.boneInverses.every((x, i) => x.equals(a.boneInverses[i]))); if (q) o.bind(q, o.bindMatrix); else sks.push(a); });
     list.forEach(src => {
       const mats = Array.isArray(src.material) ? src.material : [src.material];
       const nm = mats.map(m => {
         const tint = d.tint && d.tint[m.name];
         // โมเดลที่ใช้ภาพลายผิว (หุ่นยนต์ โครงกระดูก) เก็บภาพเดิมไว้ · ที่เหลือใช้สีเรียบตามชื่อวัสดุ
         const map = d.map && m.map ? m.map : null;
-        const mat = Mats.hero(map, { base: tint ? new THREE.Color(tint) : map ? new THREE.Color('#ffffff') : m.color, rim: d.rim, rimAmt: 0.32 });
+        const mat = Mats.hero(map, { base: tint ? new THREE.Color(tint) : map || m.userData.fused ? new THREE.Color('#ffffff') : m.color, rim: d.rim, rimAmt: 0.32 });
         if (d.glow && d.glow[m.name]) { mat.emissive = new THREE.Color(d.glow[m.name]); mat.emissiveIntensity = 1; }
+        if (m.userData.fused) mat.vertexColors = true;
         mat.name = m.name; mat.side = m.side; // บางชิ้น (หมวกเห็ด) เป็นแผ่นสองหน้า ต้องวาดทั้งสองด้าน
         hero.mats.push(mat); return mat;
       });
@@ -2038,6 +2248,7 @@ const Monsters = (() => {
     hero.setExpr = () => { };
     hero.upper = () => { }; hero.upperOff = () => { }; hero.upperName = () => null;
     hero.dispose = () => { hero.mats.forEach(m => m.dispose()); hero.outlines.forEach(o => o.material.dispose()); const k = new Set(); hero.root.traverse(o => { if (o.isSkinnedMesh && o.skeleton) k.add(o.skeleton); }); k.forEach(x => x.dispose()); }; // โครงกระดูกแต่ละตัวถือพื้นผิวในการ์ดจอ 1 แผ่น ไม่คืนแล้วจะพอกขึ้นทุกครั้งที่มอนเกิดใหม่
+    hero.outlines.forEach(o => o.layers.set(Engine.LINE)); Engine.cull(hero.root, hero.meshes.concat(hero.outlines), hero.height);
     hero.play('idle', { loop: true });
     return hero;
   };
@@ -2247,7 +2458,7 @@ const Forge = (() => {
   };
   D.Katana = (K) => { // คาตานะ ลายคลื่นไฟฟ้าบนคม โกร่งแปดเหลี่ยม พู่ทอง
     K.tsuka(-0.17, 0.1, 0.0145, '#22336f', GO); K.lathe('g', [[0.02, 0.1], [0.05, 0.103], [0.052, 0.109], [0.05, 0.115], [0.02, 0.118]], '#3a3f55', { sides: 8, sq: 0.86 }); K.torus('g', 0.049, 0.0045, GO, { p: [0, 0.109, 0], r: [PI / 2, 0, PI / 8], n: 8 });
-    K.lathe('g', [[0.02, 0.116], [0.021, 0.15], [0.017, 0.155]], GO, { sq: 0.5 }); const cv = [0, -0.002, -0.012, -0.034, -0.07];
+    K.lathe('g', [[0.02, 0.116], [0.021, 0.15], [0.017, 0.155]], GO, { sq: 0.5 }); const cv = [0, 0.002, 0.012, 0.034, 0.07]; /* ปลายใบโค้งไปทางสัน (คมอยู่ -x) */
     K.blade({ y: 0.14, len: 0.74, n: 26, w: [0.0185, 0.018, 0.0172, 0.016, 0.0155, 0.0145, 0.0005], t: [0.0068, 0.0066, 0.006, 0.0055, 0.004, 0.001], cv, prof: 'single', c: [ED, '#eaf4ff', '#93a4be', '#56637c'], shade: (s) => 0.86 + 0.16 * s });
     const P = [], n = 30; for (let i = 0; i <= n; i++) { const s = i / n * 0.86; P.push([Forge.samp(cv, s) - 0.0075 + (i % 2 ? 0.0035 : -0.002), 0.155 + s * 0.74, 0.0052]); } K.tube('l', P, [0.0011, 0.0011, 0.0008], '#7fd4ff', { seg: 60, sides: 4, mz: 1 });
     K.tube('d', [[0.012, -0.17], [0.05, -0.2], [0.05, -0.27], [0.03, -0.32]], [0.004, 0.005, 0.006, 0.008], '#e0a92f', { seg: 10 });
@@ -2322,7 +2533,7 @@ const Forge = (() => {
   /* ---------- ดาบคู่ ---------- */
   D.Twin_Blade = (K) => { // ดาบลม: ใบโค้งมีครีบลม โกร่งเป็นเกลียวก้นหอย
     K.grip(-0.11, 0.06, 0.0145, '#1f5f68', '#d5f5f0'); const R = [0.009, 0.0085, 0.007, 0.005, 0.004, 0.002]; K.tube('g', [[0, 0.07], [0.04, 0.062], [0.066, 0.09], [0.05, 0.118], [0.028, 0.108], [0.034, 0.09]], R, '#7fe6d8', { seg: 18 }); K.tube('g', [[0, 0.07], [-0.04, 0.078], [-0.066, 0.05], [-0.05, 0.022], [-0.028, 0.032], [-0.034, 0.05]], R, '#7fe6d8', { seg: 18 });
-    const cv = [0, 0.012, 0.008, -0.02, -0.07]; K.blade({ y: 0.075, len: 0.62, n: 22, w: [0.018, 0.024, 0.03, 0.028, 0.018, 0], t: [0.008, 0.007, 0.006, 0.005, 0.001], cv, prof: 'single', c: ['#f4fffd', '#c4f5ec', '#5cc4bd', '#2a7f86'] });
+    const cv = [0, -0.012, -0.008, 0.02, 0.07]; K.blade({ y: 0.075, len: 0.62, n: 22, w: [0.018, 0.024, 0.03, 0.028, 0.018, 0], t: [0.008, 0.007, 0.006, 0.005, 0.001], cv, prof: 'single', c: ['#f4fffd', '#c4f5ec', '#5cc4bd', '#2a7f86'] });
     [[0.2, 0.05], [0.33, 0.06], [0.47, 0.05]].forEach(([y, l]) => { const x = Forge.samp(cv, (y - 0.075) / 0.62) + 0.007; K.tube('l', [[x + 0.004, y - l * 0.5, 0.0062], [x - 0.005, y, 0.0066], [x - 0.012, y + l * 0.6, 0.005]], [0.0006, 0.0036, 0.0005], '#9dfff0', { seg: 8, sides: 5, mz: true, sq: 0.5 }); K.feather(x + 0.014, y, 0.075, 0.013, -0.55, '#a8efe4', '#ffffff', { m: 'm' }); });
     K.tube('d', [[0, -0.115], [0.02, -0.15], [-0.01, -0.19], [0.012, -0.24]], [0.004, 0.007, 0.006, 0.001], '#2fd3c4', { sq: 0.4 });
     return { top: 0.69 };
@@ -2342,7 +2553,7 @@ const Forge = (() => {
   };
   D.Twin_Katana = (K) => { // วากิซาชิจันทรา: โกร่งพระจันทร์เสี้ยว ลายข้างขึ้นข้างแรม พู่ม่วง
     K.tsuka(-0.14, 0.075, 0.0135, '#5a2f9c', '#cfd4e6'); K.slab('g', (u, v) => { const a = 0.75 + v * 4.8, r1 = 0.028 + 0.034 * Math.abs(v - 0.5), r = r1 + (0.05 - r1) * u, q = 0.012 * (1 - u); return [O(a) * r + q, 0.088 + S(a) * r]; }, (u) => 0.006 * S(PI * Math.min(0.9, u + 0.1)) + 0.001, (u) => u > 0.7 ? '#fff6d8' : '#d9dfee', { nu: 5, nv: 22 });
-    K.lathe('g', [[0.018, 0.075], [0.021, 0.085], [0.018, 0.115]], '#cfd4e6', { sq: 0.55 }); const cv = [0, -0.001, -0.009, -0.026, -0.05]; K.blade({ y: 0.1, len: 0.58, n: 22, w: [0.0175, 0.017, 0.016, 0.0155, 0.014, 0.0004], t: [0.0064, 0.006, 0.0054, 0.004, 0.001], cv, prof: 'single', c: ['#ffffff', '#efe2ff', '#8f83b8', '#4d3f78'] });
+    K.lathe('g', [[0.018, 0.075], [0.021, 0.085], [0.018, 0.115]], '#cfd4e6', { sq: 0.55 }); const cv = [0, 0.001, 0.009, 0.026, 0.05]; K.blade({ y: 0.1, len: 0.58, n: 22, w: [0.0175, 0.017, 0.016, 0.0155, 0.014, 0.0004], t: [0.0064, 0.006, 0.0054, 0.004, 0.001], cv, prof: 'single', c: ['#ffffff', '#efe2ff', '#8f83b8', '#4d3f78'] });
     [[0.17, 0.006], [0.215, 0.0055], [0.26, 0.005], [0.305, 0.0043], [0.35, 0.0033]].forEach(([y, r]) => K.torus('l', r, 0.0012, '#d2a4ff', { p: [Forge.samp(cv, (y - 0.1) / 0.58) + 0.003, y, 0.0062], n: 16, mz: 1 }));
     [0, 1, 2].forEach(i => K.tube('d', [[0, -0.15], [0.02 + i * 0.008, -0.18], [0.012 + i * 0.014, -0.25 - i * 0.012]], [0.003, 0.004, 0.0055], ['#7d45d6', '#b18cf2', '#e4d2ff'][i], { seg: 6, sides: 5 }));
     return { top: 0.68 };
@@ -2360,7 +2571,7 @@ const Forge = (() => {
     K.tube('d', [[-0.075, 0.045], [-0.04, 0.078], [0, 0.07], [0.045, 0.062], [0.085, 0.095]], [0.004, 0.008, 0.011, 0.008, 0.003], '#6b4038', { seg: 18, sides: 7, ring: [5, 0.2] });
     const fl = (x, y, z, r, k, m) => { for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283 + k; K.slab('d', (u, v) => { const w = 0.5 * S(PI * Math.pow(v, 0.7)) * r, d = r * (0.12 + v * (v > 0.85 ? 1 - Math.abs(u - 0.5) * 0.0 - (0.5 - Math.abs(u - 0.5)) * 0.16 : 1)); return [(u - 0.5) * 2 * w, d]; }, () => r * 0.05, (u, v) => v < 0.35 ? '#ff7fb0' : '#ffd3e4', { nu: 5, nv: 7, p: [x, y, z], r: [0.35, 0, a], mz: m }); } K.ball('g', r * 0.2, '#ffd75a', { p: [x, y, z + r * 0.12], mz: m }); };
     fl(0.004, 0.072, 0.014, 0.03, 0.2, 1); fl(0.074, 0.092, 0.006, 0.021, 0.7, 1); fl(-0.066, 0.052, 0.006, 0.019, 0.1, 1);
-    const cv = [0, 0.002, -0.004, -0.022, -0.055]; K.blade({ y: 0.08, len: 0.6, n: 24, w: [0.018, 0.02, 0.021, 0.019, 0.014, 0], t: [0.0075, 0.007, 0.006, 0.0045, 0.001], cv, prof: 'single', c: ['#ffffff', '#ffe3ee', '#d98bab', '#8f3f63'] });
+    const cv = [0, -0.002, 0.004, 0.022, 0.055]; K.blade({ y: 0.08, len: 0.6, n: 24, w: [0.018, 0.02, 0.021, 0.019, 0.014, 0], t: [0.0075, 0.007, 0.006, 0.0045, 0.001], cv, prof: 'single', c: ['#ffffff', '#ffe3ee', '#d98bab', '#8f3f63'] });
     for (let i = 0; i < 8; i++) { const v = 0.1 + i * 0.095, x = Forge.samp(cv, v), k = 1 - i * 0.07; K.blade({ m: 'm', y: 0, len: 0.085 * k, n: 7, w: [0.004, 0.012 * k, 0.014 * k, 0.008 * k, 0], t: [0.007, 0.007, 0.005, 0.003, 0.001], cv: [0, 0.002, 0, -0.004], prof: 'diamond', c: ['#ffffff', '#ffb3d0', '#e8659a'], p: [x + 0.013, 0.08 + v * 0.6 - 0.02, 0], r: [0, 0, -0.42 + i * 0.045] }); }
     [0.2, 0.36, 0.52].forEach((v, i) => { const x = Forge.samp(cv, v) + 0.002, y = 0.08 + v * 0.6, r = 0.0075 - i * 0.001; for (let j = 0; j < 5; j++) { const a = j * 1.2566 + 0.3; K.ball('l', r * 0.42, '#ff9ec4', { p: [x + O(a) * r, y + S(a) * r, 0.0066 - i * 0.0007], s: [1, 1, 0.3], mz: 1 }); } });
     return { top: 0.68 };
@@ -2388,7 +2599,7 @@ const Forge = (() => {
     return { top: 0.61 };
   };
   D.Twin_Claw = (K) => { // ถุงมือเกราะซ้อนแผ่น กรงเล็บสามใบเรียวโค้งไปทางเดียวกัน
-    K.em = '#ffd21f'; K.emK = 0.9; K.lathe('d', [[0.0145, -0.07], [0.0165, 0], [0.0145, 0.05]], '#2b3550', { sides: 8 }); K.tube('m', [[0.034, 0.075], [0.05, 0.02], [0.046, -0.045], [0.014, -0.075]], [0.009, 0.0085, 0.0075, 0.006], '#5e6f9a', { seg: 16, sides: 6, flat: true });
+    K.em = '#ffd21f'; K.emK = 0.9; K.lathe('d', [[0.0145, -0.07], [0.0165, 0], [0.0145, 0.05]], '#2b3550', { sides: 8 }); K.tube('m', [[-0.034, 0.075], [-0.05, 0.02], [-0.046, -0.045], [-0.014, -0.075]], [0.009, 0.0085, 0.0075, 0.006], '#5e6f9a', { seg: 16, sides: 6, flat: true });
     [[0.035, 0.05, 0.052], [0.07, 0.045, 0.047], [0.102, 0.036, 0.04]].forEach(([y, w, h], i) => K.slab('m', (u, v) => [(u - 0.5) * 2 * w * (1 - 0.12 * v), y + v * h - 0.012 * (1 - Math.pow(2 * u - 1, 2)) * (1 - v)], (u) => (0.024 - i * 0.002) * Math.sqrt(Math.max(0.03, 1 - Math.pow(2 * u - 1, 2))), (u, v) => v < 0.18 ? '#e6ecf7' : i % 2 ? '#3c4d80' : '#50639c', { nu: 10, nv: 5 })); K.gem(0, 0.098, 0.0125, '#ffe45a', { z: 0.024, b: '#ffe9a0' });
     [-1, 0, 1].forEach(q => {
       const L = 0.42 - Math.abs(q) * 0.055, cv = [0, 0.004 + q * 0.006, -0.002 + q * 0.012, -0.034 + q * 0.012, -0.09 + q * 0.006];
@@ -2769,6 +2980,11 @@ const Weapons = (() => {
     return s;
   };
 
+  /* ทิศคม: ในมือขวา +X ของโมเดล = ทางข้อนิ้ว คมต้องอยู่ฝั่งนั้น ไม่ใช่หันเข้าข้อมือ (ผู้ใช้ติ 22 ธ.ค. 69)
+     ใบหน้าตัด 'single' ใน 34-designs ปั้นคมไว้ที่ -X จึงหมุนครึ่งรอบ · มือซ้ายข้อนิ้วอยู่ -X ผู้ถือเรียก W.left(obj) */
+  const EDGE_BACK = new Set(['Dagger', 'Katana', 'Sword_Fang', 'Twin_Blade', 'Twin_Katana', 'Twin_Petal', 'Twin_Phoenix', 'Twin_Claw', 'Great_Dragon']);
+  W.left = (obj) => { obj.rotation.y = Math.PI; return obj; };
+
   /* จุดจับของอาวุธสองมือ (ใช้เมื่อ opts.rig): dx dy = เลื่อนโมเดลในมือ (เมตร) · lh = ระยะมือซ้ายจากมือขวาตามแนวด้าม (+ ไปทางหัวอาวุธ) · pole = อาวุธด้ามยาว */
   const GRIP = { Claymore: { dy: -0.2, lh: -0.115 }, Axe_Double: { dx: -0.125, dy: 0.34, lh: 0.3, pole: 1 }, Hammer_Double: { dy: 0.2, lh: 0.28, pole: 1 }, Scythe: { dy: 0, lh: 0.28, pole: 1 } };
   W.grip = (id) => MGRIP[id] || (!Forge.DESIGN[id] && GRIP[id]) || ((Catalog.weapons.find(x => x.id === id) || {}).grip) || null;
@@ -2812,7 +3028,7 @@ const Weapons = (() => {
       if (FM.hull && lv >= 1) { const o = new THREE.Mesh(FM.hull, Mats.aura(glowHex, 0.25 + Math.min(9, lv) * 0.06, 0.004 + Math.min(9, lv) * 0.0011)); inner.add(o); mats.push(o.material); }
       const sp = FM.spins.map(q => { const g = new THREE.Group(); g.position.y = q.y; g.userData.sp = q; put(q.parts, g); inner.add(g); return g; });
       if (sp.length) grp.userData.spin = sp;
-      inner.position.y = -hold;
+      inner.position.y = -hold; if (EDGE_BACK.has(id)) inner.rotation.y = Math.PI;
       if (isSh) inner.position.set(0.04, 0, 0.08);
       if (FM.bow) { const B = FM.bow; bow = makeBow(inner, { min: { x: B.sx }, max: { x: B.sx, y: B.h } }, 1, B.str, B.fl); if (!opts.rig) inner.rotation.y = Math.PI; tip.userData.bow = true; }
       else tip.position.set(0, (FM.tip != null ? FM.tip : FM.top * 0.96) - hold, 0);
@@ -3021,7 +3237,7 @@ const Nature = (() => {
     s.tr.forEach((v, i) => {
       if (!by[i].length) return; let geo, mats, list = by[i];
       if (v[1]) {
-        const K = kits[v[0]][v[1]], M = K[Math.min(lod, K.length - 1)]; geo = M.g;
+        const K = kits[v[0]][v[1]], M = K[Math.min(Engine.lite ? 1 : lod, K.length - 1)]; geo = M.g;
         mats = M.mats.map((n, j) => M.leaf[j] ? mat({ map: T(LEAF[n]), leaf: 1, see: o.see, snow: (s.snow || 0) * 0.85 }) : mat({ map: T(BARK[n]), see: o.see, sat: n === 'Bark_NormalTree' ? 0.55 : 0.85, snow: (s.snow || 0) * 0.8, tint: gain(n) }));
         const own = v[2] ? C(v[2]) : null, palm = v[0] === 'palm';
         list = list.map((t, q) => { const c = palm ? C('#ffffff') : own ? own.clone().offsetHSL(((q * 37) % 10 - 5) * 0.003, 0, ((q * 53) % 10 - 5) * 0.012) : L[q % 3].clone().lerp(L[(q + 1) % 3], (q * 0.37) % 1); if (!palm) mulK(c, 1.45); return Object.assign({}, t, { tint: c }); });
@@ -3100,7 +3316,7 @@ const Nature = (() => {
 
   /* ---------- พื้นดิน: ภาพถ่ายจริง 3 ชั้น (หลัก แซม ทางเดิน) ย้อมด้วยสีของแผนที่ · aS = น้ำหนัก [ทางเดิน, แซม] ---------- */
   N.groundMat = function (id, fm) { // fm = {col, mix, R} อ่านสีและน้ำหนักชั้นพื้นจากภาพ (โลกกว้าง) ไม่ใช่จากจุด
-    const s = S[id], q = Engine.quality, mean = (n) => ({ value: new THREE.Vector3().fromArray(MEAN[n]) });
+    const s = S[id], q = Engine.quality, lite = Engine.lite, mean = (n) => ({ value: new THREE.Vector3().fromArray(MEAN[n]) });
     const m = new THREE.MeshLambertMaterial({ vertexColors: !fm });
     m.onBeforeCompile = (sh) => {
       if (fm) Object.assign(sh.uniforms, { tCol: { value: fm.col }, tMix: { value: fm.mix }, uRM: { value: fm.R } });
@@ -3111,16 +3327,16 @@ const Nature = (() => {
         .replace('#include <map_fragment>', `#include <map_fragment>
           { vec2 uv = vG.xz * 0.3; float far = length(vViewPosition); vec2 S = vS;
             ${fm ? 'vec2 mu = vG.xz / (2.0 * uRM) + 0.5; S = texture2D(tMix, mu).rg; diffuseColor.rgb *= texture2D(tCol, mu).rgb;' : ''}
-            vec3 a = texture2D(tA, uv).rgb, b = texture2D(tB, uv * 0.87 + 0.31).rgb, p = texture2D(tP, uv * 1.05 + 0.57).rgb;
+            ${lite ? 'vec3 d = mix(texture2D(tA, uv).rgb / mA, texture2D(tP, uv).rgb / mP, S.x); d = mix(vec3(dot(d, vec3(0.333))), d, uHue);' : `vec3 a = texture2D(tA, uv).rgb, b = texture2D(tB, uv * 0.87 + 0.31).rgb, p = texture2D(tP, uv * 1.05 + 0.57).rgb;
             ${q >= 1 ? 'vec2 ur = mat2(0.8, -0.6, 0.6, 0.8) * vG.xz * 0.11; a = mix(a, texture2D(tA, ur).rgb, 0.45); b = mix(b, texture2D(tB, ur * 1.1 + 0.2).rgb, 0.35);' : ''}
             a /= mA; b /= mB; p /= mP; float la = dot(a, vec3(0.333)), lb = dot(b, vec3(0.333)), lp = dot(p, vec3(0.333));
             float wb = smoothstep(0.25, 0.75, S.y + (lb - la) * 0.22), wp = smoothstep(0.3, 0.7, S.x + (lp - la) * 0.16);
-            vec3 d = mix(mix(a, b, wb), p, wp); d = mix(vec3(dot(d, vec3(0.333))), d, uHue); d = pow(max(d, 0.0), vec3(1.15));
+            vec3 d = mix(mix(a, b, wb), p, wp); d = mix(vec3(dot(d, vec3(0.333))), d, uHue); d = pow(max(d, 0.0), vec3(1.15));`}
             diffuseColor.rgb *= mix(clamp(d, 0.12, 2.1), vec3(1.0), smoothstep(14.0, 80.0, far) * 0.85); }`)
         .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
           ${q >= 1 ? '{ vec2 nn = texture2D(tN, vG.xz * 0.3).xy * 2.0 - 1.0; normal = normalize(normal + (viewMatrix * vec4(nn.x, 0.0, -nn.y, 0.0)).xyz * 0.9 * (1.0 - smoothstep(12.0, 45.0, length(vViewPosition)))); }' : ''}`);
     };
-    m.customProgramCacheKey = () => 'ngr' + (q >= 1 ? 1 : 0) + (fm ? 'm' : ''); return m;
+    m.customProgramCacheKey = () => 'ngr' + (lite ? 'L' : q >= 1 ? 1 : 0) + (fm ? 'm' : ''); return m;
   };
   /* สีพื้นที่จุดหนึ่ง (ใช้ทั้งระบายพื้นและโคนหญ้า ให้กลืนกัน) */
   const LIFT = { CS: 1.25, DT: 1.4, IT: 1.5, MATH: 1.3, GEN: 1.75, RAID: 3.3, LAVA: 1.9, SHROOM: 1.7, CRYSTAL: 1.45, BAMBOO: 1.35 };
@@ -3181,7 +3397,7 @@ const Nature = (() => {
   };
   /* free(x, z) › ความสูงพื้น หรือ null ถ้าวางไม่ได้ · spot(r) › [x, z] */
   N.props = function (id, r, spot, free, mul) {
-    const s = S[id], out = [], qk = [0.36, 0.7, 1][Engine.quality] * (mul || 1);
+    const s = S[id], out = [], qk = (Engine.lite ? 0.12 : [0.36, 0.7, 1][Engine.quality]) * (mul || 1);
     s.pr.forEach(([k, n, sz, tint]) => {
       const L = [], M = kits.prop[k][0]; n = Math.round(n * qk); let c = null;
       for (let i = 0; i < n * 6 && L.length < n; i++) { let p; if (c && r() < 0.72) p = [c[0] + (r() - 0.5) * 3.4, c[1] + (r() - 0.5) * 3.4]; else { p = spot(r); c = p; } const y = free(p[0], p[1]); if (y == null) { c = null; continue; } L.push({ x: p[0], y: y - 0.02, z: p[1], s: sz * (0.7 + r() * 0.65), yaw: r() * 6.283, tilt: (r() - 0.5) * 0.12, k: 0.85 + r() * 0.3 }); }
@@ -3309,7 +3525,7 @@ const World = (() => {
         }`
     });
   }
-  function sky(th) { const s = new THREE.Mesh(new THREE.SphereGeometry(400, 48, 24), skyMat(th)); s.renderOrder = -10; s.frustumCulled = false; return s; }
+  function sky(th) { const s = new THREE.Mesh(new THREE.SphereGeometry(400, 48, 24), skyMat(th)); s.renderOrder = 10; s.frustumCulled = false; return s; } // วาดหลังของทึบทั้งหมด: ระบายเฉพาะส่วนที่เห็นฟ้าจริง (เชดเดอร์เมฆหนัก)
 
   /* แผนที่สะท้อนแสงรอบตัว (ให้หิน/โลหะสะท้อนฟ้า) สร้างครั้งเดียวต่อธีม */
   const envCache = {};
@@ -3771,7 +3987,7 @@ const World = (() => {
     const r = rng(seed * 101 + 7), trees = [], bushes = [], rocks = [];
     const avoid = o.avoid || (() => false);
     const okAt = (x, z, minR) => { const d = Math.hypot(x, z); if (d < minR || avoid(x, z)) return null; const y = H(x, z); return y > WATER_Y + 0.35 && y < 60 ? y : null; };
-    const nT = q >= 2 ? 130 : q === 1 ? 80 : 45;
+    const lite = Engine.lite, nT = lite ? 16 : q >= 2 ? 130 : q === 1 ? 80 : 45;
     const centers = []; for (let i = 0; i < 9; i++) { const a = r() * 6.283, d = R + 16 + r() * 70; centers.push([Math.cos(a) * d, Math.sin(a) * d]); }
     for (let i = 0; i < nT * 3 && trees.length < nT; i++) {
       let x, z;
@@ -3785,18 +4001,19 @@ const World = (() => {
       if (nr.length) Nature.trees(id, nr, 0).forEach(m => scene.add(m)); if (fr.length) Nature.trees(id, fr, 1).forEach(m => scene.add(m));
     } else scene.add(scatter(tGeo, tMat, trees));
     const bMat = foliageMat(0.2), bGeo = bushGeo(th);
-    for (let i = 0; i < (th.bush === false ? 0 : 90) && bushes.length < (q >= 1 ? 50 : 28); i++) { const a = r() * 6.283, d = R + 2.2 + Math.pow(r(), 1.5) * 26; const x = Math.cos(a) * d, z = Math.sin(a) * d; const y = okAt(x, z, R + (o.bushMin || 2)); if (y == null) continue; bushes.push({ x, y: y - 0.05, z, s: 0.7 + r() * 0.8, yaw: r() * 6.283, k: 0.85 + r() * 0.3 }); }
+    for (let i = 0; i < (th.bush === false ? 0 : 90) && bushes.length < (lite ? 10 : q >= 1 ? 50 : 28); i++) { const a = r() * 6.283, d = R + 2.2 + Math.pow(r(), 1.5) * 26; const x = Math.cos(a) * d, z = Math.sin(a) * d; const y = okAt(x, z, R + (o.bushMin || 2)); if (y == null) continue; bushes.push({ x, y: y - 0.05, z, s: 0.7 + r() * 0.8, yaw: r() * 6.283, k: 0.85 + r() * 0.3 }); }
     if (bushes.length) { if (nat) Nature.bushes(id, bushes).forEach(m => scene.add(m)); else scene.add(scatter(bGeo, bMat, bushes)); }
     const rMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true, envMapIntensity: 0.4 }), rGeo = rockGeo(th);
-    for (let i = 0; i < 80 && rocks.length < 34; i++) { const a = r() * 6.283, d = R + 2.5 + Math.pow(r(), 1.3) * 60; const x = Math.cos(a) * d, z = Math.sin(a) * d; const y = H(x, z); if (Math.hypot(x, z) < R + 2 || avoid(x, z)) continue; rocks.push({ x, y: y - 0.1, z, s: 0.35 + Math.pow(r(), 2) * 1.6, yaw: r() * 6.283, tilt: r() * 0.4, k: 0.85 + r() * 0.3 }); }
+    for (let i = 0; i < 80 && rocks.length < (lite ? 12 : 34); i++) { const a = r() * 6.283, d = R + 2.5 + Math.pow(r(), 1.3) * 60; const x = Math.cos(a) * d, z = Math.sin(a) * d; const y = H(x, z); if (Math.hypot(x, z) < R + 2 || avoid(x, z)) continue; rocks.push({ x, y: y - 0.1, z, s: 0.35 + Math.pow(r(), 2) * 1.6, yaw: r() * 6.283, tilt: r() * 0.4, k: 0.85 + r() * 0.3 }); }
     if (nat) {
       Nature.rocks(id, rocks).forEach(m => scene.add(m));
-      const nc = Nature.colors(id), tmp = new THREE.Color(), it = [], span = o.grassSpan || 40, n = Math.round([1100, 2200, 4200][q] * nat.gd * (o.grassMul || 1)), g2 = rng(seed * 31);
+      const nc = Nature.colors(id), tmp = new THREE.Color(), it = [], span = o.grassSpan || 40, n = Math.round((lite ? 420 : [1100, 2200, 4200][q]) * nat.gd * (o.grassMul || 1)), g2 = rng(seed * 31);
       for (let i = 0; i < n * 5 && it.length < n; i++) { const a = g2() * 6.283, d = R + 0.5 + span * Math.pow(g2(), 1.8), x = Math.cos(a) * d, z = Math.sin(a) * d; if (avoid(x, z)) continue; const y = H(x, z); if (y < WATER_Y + 0.3 || y > 30) continue;
         const pt = fbm(x * 0.16 + seed, z * 0.16, 3); if (pt < 0.4 && g2() < 0.7) continue; const p = fbm(x * 0.06 + 3.1, z * 0.06 - 1.7, 3), big = fbm(x * 0.012, z * 0.012, 3);
         tmp.copy(nc.g[0]).lerp(nc.g[1], Math.min(1, p * 1.25)).lerp(nc.g[2], smooth(0.55, 0.85, big) * 0.7); it.push({ x, y: y - 0.02, z, s: (0.55 + g2() * 0.6) * (0.75 + pt * 0.45) * (o.grassH || 1), c: { r: tmp.r, g: tmp.g, b: tmp.b } }); }
       const gm = Nature.grass(id, { items: it }); if (gm) scene.add(gm);
       if (!o.bare) Nature.props(id, rng(seed * 47), (f) => { const a = f() * 6.283, d = R + 1 + Math.pow(f(), 1.5) * span * 0.7; return [Math.cos(a) * d, Math.sin(a) * d]; }, (x, z) => { if (Math.hypot(x, z) < R + 0.8 || avoid(x, z)) return null; const y = H(x, z); return y > WATER_Y + 0.3 && y < 30 ? y : null; }, o.propMul).forEach(m => scene.add(m));
+      if (lite) return { H, ticks: [] };
       const isl = islands(th, tGeo, tMat); scene.add(isl);
       return { H, ticks: [isl.userData.tick] };
     }
@@ -3820,6 +4037,7 @@ const World = (() => {
     Object.assign(key.shadow.camera, { left: -shadowR, right: shadowR, top: shadowR, bottom: -shadowR, near: 1, far: 80 });
     key.shadow.bias = -0.0003; key.shadow.normalBias = 0.03; key.shadow.radius = 3;
     scene.add(key);
+    if (Engine.lite) return key;
     const fill = new THREE.DirectionalLight(C(th.skyMid), 0.4); fill.position.set(-sun.x * 20, 8, -sun.z * 20); scene.add(fill);
     return key;
   }
@@ -3858,7 +4076,7 @@ const World = (() => {
     const col = Nature.fieldMap(RM, (x, z) => { const c = colAt(x, z), d = Math.hypot(x, z); return [c.r, c.g, c.b, (1 - smooth(0.05, 0.6, path(x, z))) * smooth(CAMP + 0.6, CAMP + 2, d) * smooth(R + 1, R - 1, d) * (0.35 + 0.65 * smooth(0.3, 0.52, fbm(x * 0.17 + 2, z * 0.17, 3))) * (1 - alt(x, z) * 0.35)]; });
     const mix = Nature.fieldMap(RM, (x, z) => [Math.max(path(x, z), smooth(CAMP + 1.8, CAMP + 0.3, Math.hypot(x, z)) * 0.8), alt(x, z), 0, 1], true);
     const g = new THREE.CircleGeometry(R + 1.6, 96); g.rotateX(-Math.PI / 2);
-    const mesh = new THREE.Mesh(g, Nature.groundMat(id, { col, mix, R: RM })); mesh.position.y = -0.03; mesh.receiveShadow = true; scene.add(mesh);
+    const mesh = new THREE.Mesh(g, Nature.groundMat(id, { col, mix, R: RM })); mesh.renderOrder = -1; mesh.position.y = -0.03; mesh.receiveShadow = true; scene.add(mesh);
     const solids = [], trees = [], rocks = [], free = (x, z, m) => { const d = Math.hypot(x, z); return d > CAMP + 4 && d < R - 1 && path(x, z) < 0.05 && !solids.some(s => Math.hypot(s.x - x, s.z - z) < s.r + m); };
     const nT = q >= 2 ? 46 : q === 1 ? 34 : 24, spot = () => { const a = r() * 6.283, d = Math.sqrt(r()) * R; return [Math.cos(a) * d, Math.sin(a) * d]; };
     for (let i = 0; i < 900 && trees.length < nT; i++) { const [x, z] = spot(); if (!free(x, z, 4.2)) continue; const s = 0.78 + r() * 0.5; solids.push({ x, z, r: 0.55 * s, tall: 1.7 * s }); trees.push({ x, y: -0.08, z, s, yaw: r() * 6.283, tilt: (r() - 0.5) * 0.05, k: 0.9 + r() * 0.2 }); }
@@ -3866,7 +4084,7 @@ const World = (() => {
     Nature.trees(id, trees, 0, { see: true, cast: q >= 1 }).forEach(m => scene.add(m)); Nature.rocks(id, rocks, { cast: q >= 1 }).forEach(m => scene.add(m));
     if (th.bush !== false) { const b = []; trees.forEach((t, i) => { if (i % 2) return; const a = r() * 6.283; b.push({ x: t.x + Math.cos(a) * 1.5, y: -0.05, z: t.z + Math.sin(a) * 1.5, s: 0.6 + r() * 0.5, yaw: r() * 6.283, k: 0.9 + r() * 0.2 }); }); Nature.bushes(id, b).forEach(m => scene.add(m)); }
     Nature.props(id, r, spot, (x, z) => { const d = Math.hypot(x, z); return d < CAMP + 1 || d > R || path(x, z) > 0.25 ? null : -0.02; }).forEach(m => scene.add(m));
-    const L = [15, 19, 24][q], n = Math.round([2100, 3800, 6500][q] * Math.max(0.12, nat.gd)), gm = Nature.grass(id, { wrap: { L, n, map: col, R: RM } }); if (gm) { gm.position.y = -0.03; scene.add(gm); }
+    const L = Engine.lite ? 11 : [15, 19, 24][q], n = Math.round((Engine.lite ? 750 : [2100, 3800, 6500][q]) * Math.max(0.12, nat.gd)), gm = Nature.grass(id, { wrap: { L, n, map: col, R: RM } }); if (gm) { gm.position.y = -0.03; scene.add(gm); }
     return { solids, camp: CAMP, follow: (p) => { if (gm) gm.userData.center.set(p.x, 0, p.z); } };
   }
 
@@ -3881,7 +4099,7 @@ const World = (() => {
     const q = Engine.quality;
     const open = !!(mw && mw.open), key = lights(scene, th, open ? 24 : R + 3, q >= 2 ? 4096 : q === 1 ? 2048 : 1024);
     if (open) {
-      const ld = land(scene, id, th, { R: R + 1.3, seed: 3 + (id.charCodeAt(0) % 5), grassMul: 0.35, propMul: 0.3 }), md = meadow(scene, id, th, R), fl = plaza(th, CAMP, true), pe = petals(th, q >= 1 ? 320 : 140, 26, 12), sun = SUN(th).multiplyScalar(30);
+      const ld = land(scene, id, th, { R: R + 1.3, seed: 3 + (id.charCodeAt(0) % 5), grassMul: 0.35, propMul: 0.3 }), md = meadow(scene, id, th, R), fl = plaza(th, CAMP, true), pe = petals(th, Engine.lite ? 40 : q >= 1 ? 320 : 140, 26, 12), sun = SUN(th).multiplyScalar(30);
       fl.position.y = 0.012; scene.add(fl, pe, key.target);
       // แสงเงาและกลีบไม้ตามผู้เล่น (ขยับทีละช่วง เงาไม่สั่น)
       const follow = (p) => { const x = Math.round(p.x * 4) / 4, z = Math.round(p.z * 4) / 4; key.target.position.set(x, 0, z); key.position.set(x + sun.x, sun.y, z + sun.z); pe.position.set(x, 0, z); md.follow && md.follow(p); };
@@ -3890,7 +4108,7 @@ const World = (() => {
     const ld = land(scene, id, th, { R: R + 1.3, seed: 3 + (id.charCodeAt(0) % 5) });
     const fl = plaza(th, R); scene.add(fl);
     const pl = pillars(th, R, 8); scene.add(pl);
-    const pe = petals(th, q >= 1 ? 260 : 120, R + 10, 14); scene.add(pe);
+    const pe = petals(th, Engine.lite ? 40 : q >= 1 ? 260 : 120, R + 10, 14); scene.add(pe);
     const ticks = [pl.userData.tick].concat(ld.ticks);
     return { scene, theme: th, R, floorMat: fl.userData.floorMat, key, tick: (t) => ticks.forEach(f => f(t)) };
   };
@@ -4011,7 +4229,7 @@ const Phys = (() => {
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = V3(), _v = V3(), _e = new THREE.Euler(), _c = new THREE.Color();
   const UP = new THREE.Vector3(0, 1, 0), ZERO = V3(), WHITE = new THREE.Color(1, 1, 1);
   const qual = () => (typeof Engine !== 'undefined' && Engine.quality != null ? Engine.quality : 1);
-  const many = (n) => Math.max(1, Math.round(n * [0.5, 0.8, 1][Math.max(0, Math.min(2, qual()))]));
+  const many = (n) => Math.max(1, Math.round(n * (Engine.lite ? 0.3 : [0.5, 0.8, 1][Math.max(0, Math.min(2, qual()))])));
   const TH = () => theme || { rock: '#8d919b', stone: '#e3dccd', stone2: '#b9ae9a', sand: '#e6d7a4', grass: ['#3f8f2c', '#6db53a', '#a9d955'], accent: '#2fc8ff' };
 
   /* ---------- รูปทรง/วัสดุที่ใช้ซ้ำ (สร้างครั้งเดียว ไม่ต้องทิ้ง) ---------- */
@@ -4678,7 +4896,9 @@ const Vfx = (() => {
 
   /* ---------- อนุภาค ---------- */
   const tmpC = new THREE.Color(), UPV = new THREE.Vector3(0, 1, 0);
+  let skip = 0;
   V.spark = function (pos, vel, col, size, life, grav, drag, shape) {
+    if (Engine.lite && (skip = 1 - skip)) return; // ประหยัดสุด: อนุภาคครึ่งเดียว
     const i = pHead; pHead = (pHead + 1) % MAXP;
     const p = pData[i];
     p.x = pos.x; p.y = pos.y; p.z = pos.z; p.vx = vel.x; p.vy = vel.y; p.vz = vel.z;
@@ -6259,7 +6479,8 @@ const Battle = (() => {
     great: [{ clip: 'Sword_Attack', hit: 0.31, mult: 1.51, speed: 1.2, max: 0.72, rec: 0.86, lunge: 2.4, ring: 2.2 }, { clip: 'Sword_Heavy', hit: 0.31, mult: 1.91, speed: 0.68, max: 0.82, rec: 0.86, lunge: 3, heavy: true, ring: 3 }],
     // สายยิง: แรงต่อนัดต่ำกว่าสายประชิด เพราะยิงจากระยะไกลได้และเดินยิงได้ (ลูกไม่ไล่ตามเป้า หลบด้วยการเดินเลี่ยงได้)
     magic: [{ clip: 'Spell_Simple_Shoot', hit: 0.3, mult: 1.59, speed: 0.56, max: 0.8, rec: 0.95, proj: 'orb' }, { clip: 'Spell_Simple_Shoot', hit: 0.3, mult: 1.59, speed: 0.58, max: 0.78, rec: 0.95, proj: 'orb' }, { clip: 'Spell_Simple_Shoot', hit: 0.3, mult: 2.42, speed: 0.5, max: 0.95, rec: 0.95, proj: 'orb', big: true }],
-    ranged: [{ clip: 'Pistol_Shoot', hit: 0.5, mult: 0.78, speed: 1.55, max: 0.38, rec: 0.85, proj: 'arrow' }, { clip: 'Pistol_Shoot', hit: 0.5, mult: 0.78, speed: 1.6, max: 0.36, rec: 0.85, proj: 'arrow' }, { clip: 'Pistol_Shoot', hit: 0.5, mult: 1.17, speed: 1.35, max: 0.48, rec: 0.85, proj: 'arrow', big: true }]
+    // ธนู: 22 ธ.ค. 69 ยิงช้าลงจาก 0.38 เป็น 0.5 วินาทีต่อดอก แรงขึ้นต่อดอก และเพิ่มอีก 19% หลังเพิ่มระยะตีของทุกสาย (วัดดวลแล้วทุกสายราว 48-56%) ให้เห็นจังหวะง้างสายชัด
+    ranged: [{ clip: 'Pistol_Shoot', hit: 0.5, mult: 1.2, speed: 1.15, max: 0.5, rec: 0.85, proj: 'arrow' }, { clip: 'Pistol_Shoot', hit: 0.5, mult: 1.2, speed: 1.18, max: 0.48, rec: 0.85, proj: 'arrow' }, { clip: 'Pistol_Shoot', hit: 0.5, mult: 1.8, speed: 1.0, max: 0.6, rec: 0.85, proj: 'arrow', big: true }]
   };
   /* ---------- คลาสตามสายอาวุธ: จุดเด่นต่างกันแต่สมดุล ----------
      hp = คูณเลือด · move = ความเร็วเดิน (ม./วิ.) · projDef = ลดความเสียหายจากกระสุน · walk = เดินขณะยิงได้ (สัดส่วนความเร็ว)
@@ -6267,10 +6488,10 @@ const Battle = (() => {
      steady = โดนตีเบาจนสะดุ้งแล้ว ไม่สะดุ้งจากการตีเบาซ้ำอีกกี่วินาที (กันสายยิงโดนรัวจนขยับไม่ได้) · aiChain = บอทตีต่อเนื่องเพิ่มอีกกี่ครั้งต่อชุด
      ค่าชุดนี้จูนด้วยบอทดวลกัน 320 เกม (8 ธ.ค. 69) อาวุธเริ่มต้นทุกสายชนะ 44 ถึง 62% */
   const CLASS = {
-    blade: { th: 'นักดาบโล่', hp: 1.23, move: 4.5, rangeAdd: 0.5, passBlock: 0.22, projPoise: true, projDef: 0.26, freeHand: 1.24, trait: 'ถึกที่สุด ตีช้าแต่หนัก ไม่สะดุ้งจากลูกธนูและลูกเวทธรรมดา กระสุนเจ็บน้อยลง 26% · ถือโล่แล้วโล่กันให้เอง 22% ของการโจมตีจากด้านหน้า (ขึ้น BLOCK เจ็บเหลือ 1 ใน 4 ไม่สะดุ้ง) และเดินป้องกันฝ่ากระสุนได้ · มือรองว่างตีแรงขึ้น 24% · มีสกิลพุ่งเข้าหาเป้า 1 สกิล ที่เหลือเป็นสกิลตีหมู่และป้องกัน' },
-    dual: { th: 'นักดาบคู่', hp: 1.0, move: 5.4, projPoise: true, projDef: 0.15, aiChain: [1, 2], dodgeCd: 0.5, evade: 0.2, rangeAdd: 0.6, crit: 0.25, cancel: true, trait: 'ตีรัวที่สุด คริติคอล 25% เดินเร็วที่สุด กลิ้งหลบตัดท่าโจมตีได้ทุกจังหวะ เบี่ยงตัวหลบเอง 20% (ขึ้น MISS) หลบแล้วตีสวนแรงขึ้น 50% · สกิลเป็นท่าพุ่งฟันหลายท่า แต่เลือดน้อยกว่าสายดาบอื่น' },
-    great: { th: 'นักรบอาวุธหนัก', hp: 1.28, move: 4.4, rangeAdd: 0.5, projPoise: true, projDef: 0.15, atkArmor: true, trait: 'ตีช้าที่สุดแต่แรงที่สุดต่อครั้ง เลือดมาก ไม่สะดุ้งจากลูกธนูและลูกเวทธรรมดา กระสุนเจ็บน้อยลง 15% ง้างท่าหนักอยู่ไม่สะดุ้ง · สกิลกวาดเป็นวงกว้างและฟื้นเลือดเองได้' },
-    ranged: { th: 'พลธนู', hp: 1.0, move: 4.7, projDef: 0, walk: 0.6, crit: 0.25, steady: 1.1, aiChain: [2, 4], trait: 'สายตีธรรมดา ยิงรัว คริติคอล 25% เดินไปยิงไปได้ ระยะยิงไกล · สกิลยิงทีละหลายดอก มีลูกธนูตรึงให้เป้าหยุด และกระโดดถอยหนี · โดนตีแล้วตั้งหลักไว ไม่สะดุ้งซ้ำติดกัน แต่เลือดน้อย' },
+    blade: { th: 'นักดาบโล่', hp: 1.26, move: 4.5, rangeAdd: 1.1, passBlock: 0.22, projPoise: true, projDef: 0.26, freeHand: 1.24, trait: 'ถึกที่สุด ตีช้าแต่หนัก ไม่สะดุ้งจากลูกธนูและลูกเวทธรรมดา กระสุนเจ็บน้อยลง 26% · ถือโล่แล้วโล่กันให้เอง 22% ของการโจมตีจากด้านหน้า (ขึ้น BLOCK เจ็บเหลือ 1 ใน 4 ไม่สะดุ้ง) และเดินป้องกันฝ่ากระสุนได้ · มือรองว่างตีแรงขึ้น 24% · มีสกิลพุ่งเข้าหาเป้า 1 สกิล ที่เหลือเป็นสกิลตีหมู่และป้องกัน' },
+    dual: { th: 'นักดาบคู่', hp: 1.0, move: 5.4, projPoise: true, projDef: 0.15, aiChain: [1, 2], dodgeCd: 0.5, evade: 0.2, rangeAdd: 1.2, crit: 0.25, cancel: true, trait: 'ตีรัวที่สุด คริติคอล 25% เดินเร็วที่สุด กลิ้งหลบตัดท่าโจมตีได้ทุกจังหวะ เบี่ยงตัวหลบเอง 20% (ขึ้น MISS) หลบแล้วตีสวนแรงขึ้น 50% · สกิลเป็นท่าพุ่งฟันหลายท่า แต่เลือดน้อยกว่าสายดาบอื่น' },
+    great: { th: 'นักรบอาวุธหนัก', hp: 1.23, move: 4.4, rangeAdd: 1.2, projPoise: true, projDef: 0.15, atkArmor: true, trait: 'ตีช้าที่สุดแต่แรงที่สุดต่อครั้ง เลือดมาก ไม่สะดุ้งจากลูกธนูและลูกเวทธรรมดา กระสุนเจ็บน้อยลง 15% ง้างท่าหนักอยู่ไม่สะดุ้ง · สกิลกวาดเป็นวงกว้างและฟื้นเลือดเองได้' },
+    ranged: { th: 'พลธนู', hp: 1.05, move: 4.7, projDef: 0, walk: 0.6, crit: 0.25, steady: 1.1, aiChain: [2, 4], trait: 'สายตีธรรมดา ยิงรัว คริติคอล 25% เดินไปยิงไปได้ ระยะยิงไกล · สกิลยิงทีละหลายดอก มีลูกธนูตรึงให้เป้าหยุด และกระโดดถอยหนี · โดนตีแล้วตั้งหลักไว ไม่สะดุ้งซ้ำติดกัน แต่เลือดน้อย' },
     magic: { th: 'จอมเวท', hp: 0.97, move: 4.3, projDef: 0, walk: 0.35, steady: 1.1, trait: 'ตีธรรมดาช้าแต่หนัก สกิลแรงที่สุดและโดนเป็นวงกว้าง ลูกเวทเลี้ยวตามเป้าได้ · มีสกิลคูลดาวน์สั้นไว้ใช้เรื่อย ๆ มีแช่แข็ง และวาร์ปหนี · โดนตีแล้วตั้งหลักไว ไม่สะดุ้งซ้ำติดกัน แต่เลือดน้อย' }
   };
   B.classes = CLASS; B.atkTable = ATK;
@@ -6296,14 +6517,14 @@ const Battle = (() => {
       { id: 'recover', kind: 'heal', th: 'Recover', desc: 'ฮึดสู้ ฟื้นพลังชีวิต 18%', cd: 15, power: 0.18, ai: [0, 30] }
     ],
     ranged: [
-      { id: 'rapid', th: 'เร่งสายธนู', desc: '6 วินาที ยิงธรรมดาเร็วขึ้น 30% และทุกครั้งยิงลูกธนูเพิ่มอีก 2 ดอก', cd: 12, power: 0.32, dur: 6, ai: [0, 12] },
-      { id: 'snare', th: 'ธนูตรึงเงา', desc: 'ยิงลูกธนูตรึง 3 ดอกติดกัน ดอกแรกที่โดนทำให้เป้าหยุดขยับไม่ได้ 1.6 วินาที (ยกโล่กันได้)', cd: 10, power: 0.6, hold: 1.6, ai: [0, 13] },
+      { id: 'rapid', th: 'เร่งสายธนู', desc: '6 วินาที ยิงธรรมดาเร็วขึ้น 30% และทุกครั้งยิงลูกธนูเพิ่มอีก 2 ดอก', cd: 12, power: 0.32, dur: 6, ai: [0, 15] },
+      { id: 'snare', th: 'ธนูตรึงเงา', desc: 'ยิงลูกธนูตรึง 3 ดอกติดกัน ดอกแรกที่โดนทำให้เป้าหยุดขยับไม่ได้ 1.6 วินาที (ยกโล่กันได้)', cd: 10, power: 0.6, hold: 1.6, ai: [0, 16] },
       { id: 'leapshot', esc: true, th: 'กระโดดถอยยิง', desc: 'ตีลังกาถอยหลัง 5 เมตร ยิงธนูเถาวัลย์ เป้าเดินช้าลง 1.5 วินาที', cd: 7, power: 1.5, ai: [0, 3.3] }
     ],
     magic: [
-      { id: 'packet_storm', kind: 'homing', th: 'Packet Storm', desc: 'ยิงแพ็กเก็ตข้อมูลติดตามเป้า 4 ลูก คูลดาวน์สั้น ใช้ได้เรื่อย ๆ', cd: 4, power: 0.45, n: 4, ai: [0, 12] },
-      { id: 'frost', th: 'น้ำแข็งตรึง', desc: 'ปล่อยไอเย็นรอบตัว 3.6 เมตร ศัตรูในวงติดสถานะแช่แข็ง ขยับไม่ได้ 1.5 วินาที', cd: 11, power: 1.6, hold: 1.5, ai: [0, 3.3] },
-      { id: 'warp', esc: true, th: 'วาร์ปควอนตัม', desc: 'วาร์ปถอยหลัง 6 เมตร ทิ้งคริสตัล 3 ก้อนไว้ที่จุดเดิม ระเบิดหลัง 0.7 วินาที', cd: 9, power: 2.5, ai: [0, 3.4] }
+      { id: 'packet_storm', kind: 'homing', th: 'Packet Storm', desc: 'ยิงแพ็กเก็ตข้อมูลติดตามเป้า 4 ลูก คูลดาวน์สั้น ใช้ได้เรื่อย ๆ', cd: 4, power: 0.45, n: 4, ai: [0, 15] },
+      { id: 'frost', th: 'น้ำแข็งตรึง', desc: 'เรียกไอเย็นลงใส่เป้าในระยะ 14 เมตร ศัตรูในวง 3.6 เมตรติดสถานะแช่แข็ง ขยับไม่ได้ 1.5 วินาที', cd: 11, power: 1.6, hold: 1.5, ai: [0, 14] },
+      { id: 'warp', esc: true, th: 'วาร์ปควอนตัม', desc: 'วาร์ปถอยหลัง 6 เมตร แล้วส่งคริสตัล 3 ก้อนไปล้อมเป้าในระยะ 12 เมตร ระเบิดหลัง 0.7 วินาที', cd: 9, power: 2.5, ai: [0, 5] }
     ]
   };
   Object.keys(KIT).forEach(c => KIT[c].forEach((s, i) => { s.lv = KIT_LV[i]; }));
@@ -6328,14 +6549,14 @@ const Battle = (() => {
     Hammer_Double: { id: 'meteor_slam', th: 'กระโดดทุบอุกกาบาต', desc: 'กระโดดสูงไปลงที่เป้าในระยะ 11 เมตร ทุบพื้นยุบ ศัตรูในวง 3 เมตรกระเด็นและมึน 0.9 วินาที', cd: 8, power: 1.55, ai: [3, 11] },
     Scythe: { id: 'reap', th: 'เคียวเกี่ยววิญญาณ', desc: 'เหวี่ยงเคียวกวาดรอบตัว 5 เมตร ดึงศัตรูเข้าหาตัว ดูดเลือดคืนครึ่งหนึ่งของดาเมจ', cd: 8, power: 1.46, ai: [0, 4.8] },
     // ธนู: ยิงทีละหลายดอก
-    Bow_Wooden: { id: 'spread', th: 'ยิงกระจายแบนด์วิดท์', desc: 'ยิงลูกธนู 5 ดอกเป็นรูปพัดแคบ ระยะ 6 เมตรโดน 3 ดอก ยิ่งใกล้ยิ่งโดนครบ 5 ดอก', cd: 6, power: 0.6, ai: [0, 7] },
-    Bow_Wooden2: { id: 'barrage', th: 'ห่าธนูรัว', desc: 'ยืนยิงรัว 8 ดอกใส่เป้าใน 1 วินาที', cd: 9, power: 0.18, ai: [2, 13] },
+    Bow_Wooden: { id: 'spread', th: 'ยิงกระจายแบนด์วิดท์', desc: 'ยิงลูกธนู 5 ดอกเป็นรูปพัดแคบ ระยะ 6 เมตรโดน 3 ดอก ยิ่งใกล้ยิ่งโดนครบ 5 ดอก', cd: 6, power: 0.6, ai: [0, 9.5] },
+    Bow_Wooden2: { id: 'barrage', th: 'ห่าธนูรัว', desc: 'ยืนยิงรัว 8 ดอกใส่เป้าใน 1 วินาที', cd: 9, power: 0.18, ai: [2, 16] },
     Bow_Golden: { id: 'pierce', th: 'ธนูทะลวงทองคำ', desc: 'ง้างสาย 0.5 วินาทีแล้วยิงลูกศรทองทะลุทุกตัวในแนว 18 เมตร เป้ากระเด็นถอยหลัง', cd: 10, power: 1.0, ai: [4, 16] },
-    Bow_Evil: { id: 'virus', th: 'ธนูไวรัส', desc: 'ยิงลูกศรไวรัส เป้าติดเชื้อ เสียเลือดต่อเนื่อง 5 วินาที และเดินช้าลง 2 วินาทีแรก', cd: 9, power: 0.34, ai: [3, 14] },
+    Bow_Evil: { id: 'virus', th: 'ธนูไวรัส', desc: 'ยิงลูกศรไวรัส เป้าติดเชื้อ เสียเลือดต่อเนื่อง 5 วินาที และเดินช้าลง 2 วินาทีแรก', cd: 9, power: 0.34, ai: [3, 16] },
     // เวท: สกิลแรงเป็นวงกว้าง
-    Orb_Data: { id: 'vector_lance', kind: 'beam', th: 'Vector Lance', desc: 'ลำแสงเวกเตอร์พุ่งตรง 14 เมตร ทะลุทุกตัวในแนว แรงมาก', cd: 9, power: 2.3, ai: [2, 13] },
-    Staff_Crystal: { id: 'nova', kind: 'nova', th: 'Nova Burst', desc: 'ระเบิดพลังรอบตัว 4 เมตร แรงมาก ผลักศัตรูกระเด็น', cd: 10, power: 2.3, ai: [0, 3.8] },
-    Staff_Nova: { id: 'blackhole', th: 'หลุมดำโนวา', desc: 'สร้างหลุมดำที่เป้าในระยะ 12 เมตร ดูดศัตรูเข้ากลาง 2 วินาทีแล้วระเบิด', cd: 12, power: 2.5, ai: [3, 12] }
+    Orb_Data: { id: 'vector_lance', kind: 'beam', th: 'Vector Lance', desc: 'ลำแสงเวกเตอร์พุ่งตรง 18 เมตร ทะลุทุกตัวในแนว แรงมาก', cd: 9, power: 2.3, ai: [2, 16] },
+    Staff_Crystal: { id: 'nova', kind: 'nova', th: 'Nova Burst', desc: 'ระเบิดพลังใส่เป้าในระยะ 14 เมตร โดนทุกตัวในวง 4 เมตร แรงมาก ผลักศัตรูกระเด็น', cd: 10, power: 2.3, ai: [0, 14] },
+    Staff_Nova: { id: 'blackhole', th: 'หลุมดำโนวา', desc: 'สร้างหลุมดำที่เป้าในระยะ 15 เมตร ดูดศัตรูเข้ากลาง 2 วินาทีแล้วระเบิด', cd: 12, power: 2.5, ai: [3, 15] }
   };
   /* สกิลของอาวุธฮีล (22 ธ.ค. 69) heal = สัดส่วนพลังชีวิตที่ฟื้นต่อครั้ง ให้ทั้งตัวเองและเพื่อนในทีมที่อยู่ในระยะ */
   WSK.heal_slash = { id: 'heal_slash', th: 'ฟันเยียวยา', desc: 'ฟันกว้างรอบตัว 4 เมตร แล้วใบไม้แสงฟื้นพลังชีวิต 10% ให้ตัวเองและเพื่อนในระยะ 7 เมตร', cd: 10, power: 1.5, heal: 0.1, ai: [0, 4.2] };
@@ -6465,6 +6686,12 @@ const Battle = (() => {
     if (b) { b.getWorldPosition(p); return p.addScaledVector(fwd(f), 0.12 * f.scale); }
     return chest(f);
   }
+  /* จุดลงของเวทระยะไกล: ที่เป้า (ไม่เกิน R เมตร) ไม่มีเป้า = ข้างหน้า 6 เมตร */
+  function spot(f, R) {
+    const t = faceTarget(f, R + 6), d = t ? t.pos.distanceTo(f.pos) : 0;
+    if (!t || d > R + 6) return f.pos.clone().addScaledVector(fwd(f), 6).setY(0);
+    return f.pos.clone().addScaledVector(V().subVectors(t.pos, f.pos).setY(0).normalize(), Math.min(d, R)).setY(0);
+  }
   function doHit(f, a) {
     const t = target(f);
     if (a.proj) {
@@ -6473,11 +6700,11 @@ const Battle = (() => {
       const tg = t, spd = a.proj === 'arrow' ? 25 : 15;
       let aim;
       if (!tg) aim = fwd(f).multiplyScalar(14).add(f.pos).setY(1);
-      else if (a.proj === 'arrow') { const c = chest(tg); aim = c.clone().addScaledVector(tg.vel, c.distanceTo(from) / spd * 0.55); aim.y = c.y; aim.sub(from).setLength(30).add(from); }
+      else if (a.proj === 'arrow') { const c = chest(tg); aim = c.clone().addScaledVector(tg.vel, c.distanceTo(from) / spd * 0.55); aim.y = c.y; aim.sub(from).setLength(38).add(from); }
       else aim = () => chest(tg);
       const fromC = from.clone();
       Vfx.shoot({
-        from, to: aim, hitTo: tg ? () => chest(tg) : null, speed: spd, color: f.color, size: a.big ? 0.26 : 0.17, kind: a.proj, homing: a.proj === 'orb' ? 1.0 : 0, hitR: tg ? (tg.hitR || 0.7 * tg.scale) : 0.7, maxT: a.proj === 'arrow' ? 0.9 : 1.5,
+        from, to: aim, hitTo: tg ? () => chest(tg) : null, speed: spd, color: f.color, size: a.big ? 0.26 : 0.17, kind: a.proj, homing: a.proj === 'orb' ? 1.0 : 0, hitR: tg ? (tg.hitR || 0.7 * tg.scale) : 0.7, maxT: a.proj === 'arrow' ? 1.25 : 1.9,
         onHit: (p) => { if (!tg || !S || S.over) return; if (wallBlocks(fromC, p, f.team)) { wallChip(p); return; } damage(f, tg, a.mult, { heavy: a.big, fromAtk: true, at: p, proj: a.proj }); if (S.mode.id === 'farm') near(f, tg, p, a); Vfx.burst(p, { n: a.big ? 26 : 14, color: f.color, color2: '#ffffff', speed: 5 }); }
       });
       // เร่งสายธนู: ยิงเพิ่มอีก 2 ดอกขนาบข้าง เล็งจุดเดียวกับดอกหลัก (เบากว่าดอกหลัก)
@@ -6578,7 +6805,10 @@ const Battle = (() => {
       return 0;
     }
     dst.hp = Math.max(0, dst.hp - dmg);
-    src.ult = Math.min(100, src.ult + dmg / dst.maxHp * 70);
+    /* เกจท่าไม้ตาย: มอนสเตอร์ฝูงเลือดน้อย ล้ม 1 ตัวเคยได้เกจถึง 75% ท่าไม้ตายจึงใช้ได้ทุก 2 วินาที (ผู้ใช้แจ้ง 22 ธ.ค. 69)
+       ตัวเล็กให้น้อยลงตามน้ำหนัก และท่าไม้ตายที่กวาดฝูงไม่เติมเกจให้ตัวเอง */
+    const gw = dst.unit ? (dst.unit.big ? 0.45 : 0.06) : dst.spec && dst.spec.ultW || 1;
+    if (gw === 1 || src.state !== 'ult') src.ult = Math.min(100, src.ult + dmg / dst.maxHp * 70 * gw);
     dst.ult = Math.min(100, dst.ult + dmg / dst.maxHp * 45);
     dst.flash = 1; dst.shkT = 0.18;
     const cls = crit ? 'crit' : (dst.isPlayer ? 'me' : '');
@@ -6832,7 +7062,7 @@ const Battle = (() => {
       faceTarget(f);
       later(0.22, () => {
         // หอกเวกเตอร์พุ่งไปจริง ทิ้งลำแสงบาง ๆ ไถพื้นเป็นร่อง แล้วปักพื้นและแตกเป็นผลึก
-        const L = 14, g = new THREE.CylinderGeometry(0.07, 0.07, L, 12, 1, true); g.rotateX(Math.PI / 2); g.translate(0, 0, L / 2);
+        const L = 18, g = new THREE.CylinderGeometry(0.07, 0.07, L, 12, 1, true); g.rotateX(Math.PI / 2); g.translate(0, 0, L / 2);
         const core = new THREE.Mesh(g, Mats.glow('#ffffff', 2.6)); const halo = new THREE.Mesh(g, Mats.glow('#ff4fb8', 1.2)); halo.scale.set(2.4, 2.4, 1);
         const grp = new THREE.Group(); grp.add(core, halo); const start = castPt(f); grp.position.copy(start); grp.rotation.y = f.yaw; S.scene.add(grp);
         S.shake = 0.18;
@@ -6865,13 +7095,16 @@ const Battle = (() => {
     },
     crit3(f, sk) { lock(f, 'Yes', 0.45, { speed: 1.6 }); f.buffs.crit = sk.n || 3; Vfx.pillar(f.pos, { color: '#ff4fb8', h: 3.5, r: 0.6 }); Vfx.burst(chest(f), { n: 12, color: '#ff4fb8', color2: '#ffd34f', speed: 4, up: 2 }); critGems(f); },
     nova(f, sk) {
-      lock(f, 'Spell_Simple_Exit', 0.5, { speed: 1.4 });
-      later(0.15, () => {
-        Vfx.ring(f.pos, { color: '#a77bff', radius: 4.5, dur: 0.45, k: 3 }); SkillFx.boom(f.pos, 3.4, '#a77bff', { dark: '#3b1c9e', tex: 'volt', smoke: false, mix: [1, 1, 2, 5] });
-        Vfx.burst(chest(f), { n: 22, color: '#a77bff', color2: '#5ef2d6', speed: 9, flat: true, grav: 0 });
-        Phys.impact(f.pos, { r: 4.5, rocks: 20, dust: 16, hot: 0.9, glow: '#a77bff', speed: 9, up: 5 });
-        S.shake = 0.25; Engine.flash('#a77bff', 0.15); Sfx.play('boom');
-        enemiesOf(f).forEach(e => { if (e.pos.distanceTo(f.pos) < 4.2 + e.radius) { damage(f, e, sk.power * 2, { heavy: true }); tmp.subVectors(e.pos, f.pos).setY(0).normalize(); e.kb.addScaledVector(tmp, 10); } });
+      const at = spot(f, 14), g0 = castPt(f);
+      lock(f, 'Spell_Simple_Shoot', 0.55, { speed: 1.2 }); Vfx.tele(at, { r: 4.2, dur: 0.38, hold: 0.1, color: '#a77bff', dark: '#3b1c9e' });
+      later(0.12, () => Vfx.streak(g0, at.clone().setY(1.2), { color: '#a77bff', width: 0.3, dur: 0.32 }));
+      later(0.42, () => {
+        if (!S || S.over) return;
+        Vfx.ring(at, { color: '#a77bff', radius: 4.5, dur: 0.45, k: 3 }); SkillFx.boom(at, 3.4, '#a77bff', { dark: '#3b1c9e', tex: 'volt', smoke: false, mix: [1, 1, 2, 5] });
+        Vfx.burst(at.clone().setY(1), { n: 22, color: '#a77bff', color2: '#5ef2d6', speed: 9, flat: true, grav: 0 });
+        Phys.impact(at, { r: 4.5, rocks: 20, dust: 16, hot: 0.9, glow: '#a77bff', speed: 9, up: 5 });
+        S.shake = 0.25; Engine.flash('#a77bff', 0.15); Sfx.play('boom', { at });
+        enemiesOf(f).forEach(e => { if (e.pos.distanceTo(at) < 4.2 + e.radius) { damage(f, e, sk.power * 2, { heavy: true }); tmp.subVectors(e.pos, at).setY(0).normalize(); e.kb.addScaledVector(tmp, 10); } });
       });
     },
     heal(f, sk) { lock(f, 'Spell_Simple_Idle_Loop', 0.38); heal(f, f.maxHp * sk.power); Phys.leaves(f.pos, { n: 18 }); Phys.sprouts(f.pos, { n: 10 }); }
@@ -7033,14 +7266,16 @@ const Battle = (() => {
     },
     /* จอมเวท: ไอเย็นแผ่รอบตัว พื้นเป็นเกล็ดน้ำแข็ง ศัตรูในวงถูกแท่งน้ำแข็งงอกขังไว้ */
     frost(f, sk) {
-      lock(f, 'Spell_Simple_Exit', 0.5, { speed: 1.4 });
-      later(0.14, () => {
-        if (!f.alive || S.over) return;
-        Vfx.ring(f.pos, { color: '#9fe8ff', dark: '#1f7fd1', radius: 3.6, dur: 0.45, k: 2 }); Vfx.card(f.pos, { tex: 'frost', color: '#6fd0ff', dark: '#1f5fc8', face: 'ground', size: 3, size2: 7.4, dur: 0.7, inn: 0.03, hold: 0.35, k: 1.7, cov: 0.7 }); Vfx.smoke(f.pos.clone().setY(0.3), { n: 6, color: '#dff4ff', dark: '#7fb0e0', size: 1.0, spread: 1.6, out: 1.8, up: 0.5, alpha: 0.5 }); Vfx.tele(f.pos, { r: 3.6, dur: 0.12, hold: 0.15, color: '#4fb8ff', dark: '#1f7fd1' });
-        Phys.decal(f.pos, { kind: 0, r: 3.8, hot: 0.6, glow: '#bfefff', col: '#e6f7ff', life: 3 });
-        for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, p = f.pos.clone().add(V().set(Math.cos(a) * 3.3, 0.4, Math.sin(a) * 3.3)); Phys.shards(p, { n: 2, color: '#cfefff', size: 0.08, speed: 2.5 }); }
-        Phys.dust(f.pos.clone(), { n: 8, size: 0.8, out: 3.2, spread: 0.6, color: '#eef9ff', light: 1, alpha: 0.6 });
-        enemiesOf(f).forEach(e => { if (e.pos.distanceTo(f.pos) < 3.6 + e.radius) { damage(f, e, sk.power, {}); freeze(e, sk.hold || 0.9); } });
+      const at = spot(f, 14), g0 = castPt(f);
+      lock(f, 'Spell_Simple_Shoot', 0.55, { speed: 1.2 }); Vfx.tele(at, { r: 3.6, dur: 0.38, hold: 0.15, color: '#4fb8ff', dark: '#1f7fd1' });
+      later(0.12, () => Vfx.streak(g0, at.clone().setY(0.8), { color: '#9fe8ff', width: 0.26, dur: 0.32 }));
+      later(0.42, () => {
+        if (!f.alive || !S || S.over) return;
+        Vfx.ring(at, { color: '#9fe8ff', dark: '#1f7fd1', radius: 3.6, dur: 0.45, k: 2 }); Vfx.card(at, { tex: 'frost', color: '#6fd0ff', dark: '#1f5fc8', face: 'ground', size: 3, size2: 7.4, dur: 0.7, inn: 0.03, hold: 0.35, k: 1.7, cov: 0.7 }); Vfx.smoke(at.clone().setY(0.3), { n: 6, color: '#dff4ff', dark: '#7fb0e0', size: 1.0, spread: 1.6, out: 1.8, up: 0.5, alpha: 0.5 });
+        Phys.decal(at, { kind: 0, r: 3.8, hot: 0.6, glow: '#bfefff', col: '#e6f7ff', life: 3 });
+        for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, p = at.clone().add(V().set(Math.cos(a) * 3.3, 0.4, Math.sin(a) * 3.3)); Phys.shards(p, { n: 2, color: '#cfefff', size: 0.08, speed: 2.5 }); }
+        Phys.dust(at.clone(), { n: 8, size: 0.8, out: 3.2, spread: 0.6, color: '#eef9ff', light: 1, alpha: 0.6 });
+        enemiesOf(f).forEach(e => { if (e.pos.distanceTo(at) < 3.6 + e.radius) { damage(f, e, sk.power, {}); freeze(e, sk.hold || 0.9); } });
       });
     },
 
@@ -7266,7 +7501,9 @@ const Battle = (() => {
       f.pos.copy(to); if (t) f.yaw = yawTo(f.pos, t.pos);
       Vfx.pillar(to, { color: '#5ef2d6', h: 3, r: 0.7, dur: 0.4 }); Vfx.ring(to, { color: '#5ef2d6', radius: 1.4, dur: 0.3, k: 2 });
       Vfx.streak(from.clone().setY(1.0), to.clone().setY(1.0), { color: '#5ef2d6', width: 0.3, dur: 0.3 });
-      const gems = [0, 1, 2].map(k => { const m = Phys.gem('#a77bff'); const a = k / 3 * 6.283; m.position.set(from.x + Math.cos(a) * 0.7, 0.9, from.z + Math.sin(a) * 0.7); m.scale.setScalar(1.6); S.scene.add(m); return m; });
+      const at = t && t.pos.distanceTo(from) < 12 + t.radius ? t.pos.clone().setY(0) : from; // คริสตัลล้อมเป้า ไม่มีเป้าในระยะ = ทิ้งไว้ที่เดิม
+      const gems = [0, 1, 2].map(k => { const m = Phys.gem('#a77bff'); const a = k / 3 * 6.283; m.position.set(at.x + Math.cos(a) * 0.9, 0.9, at.z + Math.sin(a) * 0.9); m.scale.setScalar(1.6); S.scene.add(m); return m; });
+      Vfx.tele(at, { r: 2.6, dur: 0.66, hold: 0.05, color: '#a77bff', dark: '#3b1c9e' });
       let tt = 0;
       S.props.push({
         update(dt) {
@@ -7275,16 +7512,16 @@ const Battle = (() => {
           gems.forEach((m, k) => { m.rotation.y += dt * 4; m.position.y = 0.9 + Math.sin(tt * 10 + k) * 0.06; m.scale.setScalar(1.6 + tt * 1.4); });
           if (tt < 0.7) return true;
           gems.forEach(m => { Phys.shards(m.position, { n: 8, color: '#a77bff', size: 0.09, speed: 6 }); m.parent && m.parent.remove(m); });
-          SkillFx.boom(from, 2.3, '#a77bff', { dark: '#3b1c9e', tex: 'frost', smoke: false, mix: [3, 3, 1, 2] }); Vfx.burst(from.clone().setY(0.9), { n: 22, color: '#a77bff', color2: '#5ef2d6', speed: 8 });
-          Phys.impact(from, { r: 2.6, rocks: 10, dust: 6, hot: 0.7, glow: '#a77bff', size: 0.13 }); S.shake = Math.max(S.shake, 0.25); Sfx.play('boom', { at: from });
-          enemiesOf(f).forEach(e => { if (e.pos.distanceTo(from) < 2.6 + e.radius) damage(f, e, sk.power, { heavy: true }); });
+          SkillFx.boom(at, 2.3, '#a77bff', { dark: '#3b1c9e', tex: 'frost', smoke: false, mix: [3, 3, 1, 2] }); Vfx.burst(at.clone().setY(0.9), { n: 22, color: '#a77bff', color2: '#5ef2d6', speed: 8 });
+          Phys.impact(at, { r: 2.6, rocks: 10, dust: 6, hot: 0.7, glow: '#a77bff', size: 0.13 }); S.shake = Math.max(S.shake, 0.25); Sfx.play('boom', { at });
+          enemiesOf(f).forEach(e => { if (e.pos.distanceTo(at) < 2.6 + e.radius) damage(f, e, sk.power, { heavy: true }); });
           return false;
         }
       });
     },
     /* คทาโนวา: หลุมดำลอยที่ตัวเป้า จานแสงหมุน ประกายถูกดูดเข้า ศัตรูถูกลากเข้ากลาง (เดินฝืนออกได้) แล้วระเบิด */
     blackhole(f, sk) {
-      const t = faceTarget(f); if (!t || t.pos.distanceTo(f.pos) > 12.5 + t.radius) return false;
+      const t = faceTarget(f); if (!t || t.pos.distanceTo(f.pos) > 15.5 + t.radius) return false;
       lock(f, 'Spell_Simple_Shoot', 0.55, { speed: 1.2 });
       const at = t.pos.clone().setY(0);
       later(0.25, () => {
@@ -7724,7 +7961,7 @@ const Battle = (() => {
     }
     const d = t.pos.distanceTo(f.pos);
     const ranged = f.style === 'magic' || f.style === 'ranged';
-    const want = ai.want || (ranged ? 6.5 : f.range * 0.8 + t.radius);
+    const want = ai.want || (ranged ? (ai.auto ? 9 : 7) : f.range * 0.8 + t.radius); // ออโต้สายยิงยืนห่าง 9 เมตร
     // ตอบสนองการโจมตีของคู่ต่อสู้
     if (t.state === 'atk' && !t.hitDone && d < t.range + 1.2 && !ai.reacted) {
       ai.reacted = true;
@@ -7744,12 +7981,14 @@ const Battle = (() => {
     if (S.crystal && ai.goCrystal) { tmp.subVectors(S.crystal.pos, f.pos).setY(0); if (tmp.length() > 0.5) { f.intent.copy(tmp.normalize()); return; } }
     ai.atkCd = (ai.atkCd || 0) - dt;
     if (ai.t > 0) { if (ai.move) f.intent.copy(ai.move); return; }
-    const eager = ai.auto && f.style === 'dual'; // ออโต้มีดคู่: ใช้สกิลโจมตีทุกครั้งที่พร้อม บัฟไว้ท้ายสุด (ผู้ใช้สั่ง 22 ธ.ค. 69)
+    const eager = !!ai.auto; // ออโต้ทุกสาย: ใช้สกิลโจมตีทุกครั้งที่พร้อม บัฟไว้ท้ายสุด (ผู้ใช้สั่ง 22 ธ.ค. 69 เริ่มจากมีดคู่ แล้วขยายทุกสาย)
     ai.t = eager ? 0.08 + Math.random() * 0.08 : 0.25 + (1 - ai.skill) * 0.4 + Math.random() * 0.2;
     ai.move = null;
-    /* ออโต้มีดคู่ตอนฟาร์มมอนสเตอร์ตัวเล็ก: เกจเต็มไวมาก ถ้าปล่อยทุกครั้งจะเห็นแต่ท่าไม้ตาย จึงเว้น 15 วินาทีและใช้เมื่อโดนรุม 3 ตัวขึ้นไป · บอส ตัวใหญ่ และผู้เล่นใช้ได้ทันที */
+    /* กำลังตีธรรมดาอยู่แล้วมีสกิลพร้อม: หยุดต่อคอมโบ รอจบท่าแล้วใช้สกิล (เดิมต่อคอมโบไปเรื่อย ๆ สายเวทจึงแทบไม่ได้ใช้สกิล) */
+    if (eager && f.state === 'atk' && atkReady(f)) { f.queued = false; ai.chain = 0; ai.t = 0; return; }
+    /* ออโต้ตอนฟาร์มมอนสเตอร์ตัวเล็ก: เก็บท่าไม้ตายไว้ใช้ตอนมีอย่างน้อย 2 ตัวอยู่ใกล้กัน · บอส ตัวใหญ่ และผู้เล่นใช้ได้ทันที */
     const small = eager && t.unit && !t.unit.big;
-    if (f.ult >= 100 && d < (ranged ? 12 : 4) && (!small || (!(f.cds.autoUlt > 0) && enemiesOf(f).filter(e => e.pos.distanceTo(f.pos) < 5.5).length > 2))) { if (small) f.cds.autoUlt = 15; useUlt(f); return; }
+    if (f.ult >= 100 && d < (ranged ? 13 : 4.6) && (!small || enemiesOf(f).filter(e => e.pos.distanceTo(ranged ? t.pos : f.pos) < 5.5).length > 1)) { useUlt(f); return; }
     // สายยิงโดนสายประชิดเข้าถึงตัว: หยิบสกิลเอาตัวรอด (esc) ก่อน แล้วจึงสกิลระยะใกล้ตัวอื่น (โอกาสตามฝีมือ)
     if (ranged && d < 3.4 && t.style !== 'magic' && t.style !== 'ranged' && Math.random() < 0.35 + ai.skill * 0.55) {
       const near = [];
@@ -7769,12 +8008,12 @@ const Battle = (() => {
       if (f.wsk && !(f.cds.cls > 0)) opts.push(-1);
       f.skills.forEach((sk, i) => { if (sk && !(f.cds[sk.id] > 0)) opts.push(i); });
       while (opts.length) {
-        const atkI = eager ? opts.findIndex(x => x < 0 || f.skills[x].kind !== 'crit3') : -1;
+        const atkI = eager ? opts.findIndex(x => x < 0 || !['crit3', 'reflect', 'heal'].includes(f.skills[x].kind)) : -1;
         const i = opts.splice(atkI >= 0 ? atkI : Math.floor(Math.random() * opts.length), 1)[0], sk = i < 0 ? f.wsk : f.skills[i], r = eager && sk.id === 'shadow' ? [0, 10] : sk.ai || [0, 3.3];
         if (eager && sk.kind === 'crit3' && !(d < 3.4 && (t.boss || t.hp > f.atk * 4))) continue;
         if (d <= r[0] || d >= r[1] + t.radius) continue;
         if ((sk.kind === 'heal' || sk.heal) && f.hp > f.maxHp * 0.7 && !(sk.id === 'heal_slash' && d < 3.5)) continue;                       // ฟื้นเลือดเมื่อเลือดเหลือน้อย
-        if (sk.kind === 'reflect' && t.state !== 'atk' && t.state !== 'skill') continue;  // โล่สะท้อนตอนอีกฝ่ายกำลังตี
+        if (sk.kind === 'reflect' && !(t.unit ? d < 3.2 : t.state === 'atk' || t.state === 'skill')) continue;  // โล่สะท้อนตอนอีกฝ่ายกำลังตี
         if ((sk.kind === 'crit3' || sk.id === 'rapid') && (f.buffs.crit > 0 || f.buffs.rapid > 0)) continue;
         if (i < 0 ? useClassSkill(f) : useSkill(f, i)) return;
       }
@@ -7783,7 +8022,7 @@ const Battle = (() => {
     const tRanged = t.style === 'magic' || t.style === 'ranged';
     // เดินเข้าหา: ถ้าอีกฝ่ายยิงไกล เดินซิกแซกหลบลูกธนู
     if (d > want + 0.4) { ai.move = tmp.subVectors(t.pos, f.pos).setY(0).normalize().clone(); const zz = tRanged && !ranged ? 0.55 + ai.skill * 0.3 : 0.3; if (Math.random() < zz) ai.move.add(V().set(ai.move.z, 0, -ai.move.x).multiplyScalar((Math.random() < 0.5 ? 1 : -1) * (tRanged ? 0.85 : 0.6))).normalize(); }
-    else if (ranged && d < want - 2.5) { ai.move = tmp.subVectors(f.pos, t.pos).setY(0).normalize().clone(); if (Math.random() < 0.55) { ai.move.add(V().set(ai.move.z, 0, -ai.move.x).multiplyScalar(Math.random() < 0.5 ? 0.5 : -0.5)).normalize(); ai.chain = aiMore(f); startAttack(f); } }
+    else if (ranged && d < (ai.auto ? 4.5 : want - 2.5)) { ai.move = tmp.subVectors(f.pos, t.pos).setY(0).normalize().clone(); if (Math.random() < 0.55) { ai.move.add(V().set(ai.move.z, 0, -ai.move.x).multiplyScalar(Math.random() < 0.5 ? 0.5 : -0.5)).normalize(); ai.chain = aiMore(f); startAttack(f); } }
     else if (ai.atkCd <= 0 && (eager || Math.random() < 0.35 + ai.skill * 0.35)) {
       startAttack(f); ai.chain = (Math.random() < ai.skill * 0.6 ? 1 + (Math.random() < ai.skill ? 1 : 0) : 0) + aiMore(f); ai.atkCd = eager ? 0.25 : 0.9 - ai.skill * 0.45 + Math.random() * 0.4;
       if (ranged && f.cls.walk) ai.move = V().set(Math.cos(f.yaw), 0, -Math.sin(f.yaw)).multiplyScalar(Math.random() < 0.5 ? 1 : -1); // เดินด้านข้างไปยิงไป
@@ -7793,6 +8032,13 @@ const Battle = (() => {
     if (ai.move) f.intent.copy(ai.move);
   }
 
+  /* ออโต้: มีสกิลโจมตีที่กดได้ตอนนี้หรือไม่ (ใช้หยุดชุดตีธรรมดาแล้วเปลี่ยนไปใช้สกิลทันที) */
+  function atkReady(f) {
+    if ((f.cds.gcd || 0) > 0) return false;
+    const t = target(f); if (!t) return false; const d = t.pos.distanceTo(f.pos);
+    const ok = (sk, cd) => sk && !(cd > 0) && !['crit3', 'reflect', 'heal'].includes(sk.kind) && !sk.heal && !noMp(f, sk) && d > (sk.ai || [0])[0] && d < (sk.ai || [0, 3.3])[1] + t.radius;
+    return ok(f.wsk, f.cds.cls) || f.skills.some(sk => ok(sk, sk && f.cds[sk.id]));
+  }
   /* ---------- อัปเดตนักสู้ ---------- */
   function updFighter(f, dt) {
     if (f.upd) { f.upd(f, dt); return; } // บอสล่า: สมองและการเคลื่อนที่ของตัวเอง (62-hunt.js)
@@ -7830,7 +8076,7 @@ const Battle = (() => {
       case 'atk':
         if (f.cls.walk) walkShoot(f, dt, moveSpd);
         if (!f.hitDone && f.st >= f.hitAt) { f.hitDone = true; doHit(f, f.atkDef); }
-        if (f.st >= f.atkL) { f.trail && f.trail.set(0); f.state = 'idle'; if (f.cls.walk) h.upperOff(0.14); if (f.queued || (f.ai && f.ai.chain > 0)) { if (f.ai) f.ai.chain--; startAttack(f); } }
+        if (f.st >= f.atkL) { f.trail && f.trail.set(0); f.state = 'idle'; if (f.cls.walk) h.upperOff(0.14); if (f.ai && f.ai.auto && f.ai.chain > 0 && atkReady(f)) { f.ai.chain = 0; f.ai.t = 0; } if (f.queued || (f.ai && f.ai.chain > 0)) { if (f.ai) f.ai.chain--; startAttack(f); } }
         break;
       case 'dodge': {
         const k = f.st / 0.5; f.pos.addScaledVector(f.dodgeDir, (1 - k) * 13 * dt);
@@ -7883,15 +8129,16 @@ const Battle = (() => {
       f.pos.addScaledVector(tmp.copy(f.intent).normalize(), moveSpd * f.cls.walk * m * dt);
       const my = Math.atan2(f.intent.x, f.intent.z), d = wrapA(ty - my);
       let ry, legs, sp;
-      if (Math.abs(d) <= 1.75) { ry = my + clamp(d, -0.55, 0.55); legs = f.cls.walk > 0.5 ? 'Jog_Fwd_Loop' : 'Walk_Loop'; sp = (f.cls.walk > 0.5 ? 0.7 : 0.85) * (0.6 + m * 0.4); }
-      else { ry = wrapA(my + Math.PI); legs = 'Walk_Loop'; sp = -(f.cls.walk > 0.5 ? 1.25 : 0.9) * (0.6 + m * 0.4); }
+      const bow = f.style === 'ranged'; // ธนูยืนหันข้าง (ไหล่ซ้ายนำ): เป้าอยู่ขวามือมาก ๆ ให้ก้าวถอยแทน เอวจะไม่บิดเกินจริง
+      if (bow ? d <= 1.75 && d >= -0.9 : Math.abs(d) <= 1.75) { ry = my + clamp(d, -0.55, 0.55); legs = f.cls.walk > 0.5 ? 'Jog_Fwd_Loop' : 'Walk_Loop'; sp = (f.cls.walk > 0.5 ? 0.7 : 0.85) * (0.6 + m * 0.4); }
+      else { ry = wrapA(my + Math.PI + (bow ? clamp(wrapA(d - Math.PI), -0.55, 0.55) : 0)); legs = 'Walk_Loop'; sp = -(f.cls.walk > 0.5 ? 1.25 : 0.9) * (0.6 + m * 0.4); }
       f.yaw = turn(f.yaw, ry, dt * 12);
       h.play(legs, { loop: true, speed: sp, fade: 0.12 });
     } else {
       f.yaw = turn(f.yaw, ty, dt * 12);
       if (h.curName === 'Jog_Fwd_Loop' || h.curName === 'Walk_Loop') h.play(Models.idleFor(f.style), { loop: true, fade: 0.15 });
     }
-    h.twist = clamp(wrapA(ty - f.yaw), -1.35, 1.35);
+    h.twist = clamp(wrapA(ty - f.yaw), -1.35, f.style === 'ranged' ? 1.75 : 1.35);
   }
   function turn(a, b, k) { let d = ((b - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return a + d * Math.min(1, k); }
   function pushOut(p, r) { S.world.solids.forEach(o => { const dx = p.x - o.x, dz = p.z - o.z, m = o.r + r * 0.8, d2 = dx * dx + dz * dz; if (d2 >= m * m || d2 < 1e-6) return; const d = Math.sqrt(d2); p.x = o.x + dx / d * m; p.z = o.z + dz / d * m; }); }
@@ -8085,7 +8332,7 @@ const Battle = (() => {
         potEls.push(() => { const it = PT.cur(g), key = it ? it.id + PT.inv[it.id] : ''; if (key !== last) { last = key; d.classList.toggle('no', !it); if (it) { img.src = 'assets/item-icons/' + it.id + '.webp'; img.hidden = false; n.textContent = PT.inv[it.id]; d.querySelector('.pu').title = it.th + ' · ' + it.desc; } else { img.src = 'assets/item-icons/' + { hp: 'hp1', mp: 'mp1', buff: 'atkup' }[g] + '.webp'; img.hidden = false; n.textContent = 'หมด'; } } cd.style.setProperty('--p', (PT.cd[g] / PT.max[g] * 100) + '%'); });
       });
       PT.press = (g) => { const it = PT.cur(g); if (!it) return say('ไม่มีน้ำยากลุ่มนี้ ซื้อได้ที่ร้านไอเทม'); PT.use(it); };
-      const ps = $('.pset'), lab = () => { ps.classList.toggle('on', !!PT.ap.on || PT.ap.heal > 0); ps.querySelector('span').textContent = PT.ap.on ? 'HP ' + PT.ap.hp + '% · MP ' + PT.ap.mp + '%' : PT.ap.heal ? 'ฮีลอย่างเดียว' : 'ปิด'; }; lab();
+      const ps = $('.pset'), lab = () => { ps.classList.toggle('on', !!PT.ap.on || PT.ap.heal > 0); ps.querySelector('span').textContent = PT.ap.on ? 'เปิด' : PT.ap.heal ? 'ฮีล' : 'ปิด'; ps.title = 'ตั้งค่าน้ำยาและฮีลออโต้ · ' + (PT.ap.on ? 'ดื่มเองเมื่อ HP ต่ำกว่า ' + PT.ap.hp + '% หรือ MP ต่ำกว่า ' + PT.ap.mp + '%' : PT.ap.heal ? 'ฮีลอย่างเดียว' : 'ปิดอยู่'); }; lab();
       /* ซื้อน้ำยาระหว่างเล่น: เล่นคนเดียวเกมหยุดรอ เล่นกับเพื่อนเกมเดินต่อ */
       const pb = $('.pbuy'); if (pb) pb.onclick = async () => { pb.blur(); if (S.quizOpen) return; const mine = S, solo = !S.mode.online; if (solo) { S.frozen = true; S.quizOpen = true; Engine.slowmo(0.03); } clearInput(); try { await o.onShop((id, n) => { if (S === mine) PT.inv[id] = (PT.inv[id] || 0) + n; }); } finally { if (S === mine) { if (solo) { S.frozen = false; S.quizOpen = false; Engine.slowmo(1); } clearInput(); } } };
       ps.onclick = async () => { ps.blur(); if (S.quizOpen) return; const mine = S, solo = !S.mode.online; if (solo) { S.frozen = true; S.quizOpen = true; Engine.slowmo(0.03); } clearInput(); const ap = await UI.autoPot(PT.ap); if (S !== mine) return; if (solo) { S.frozen = false; S.quizOpen = false; Engine.slowmo(1); } clearInput(); if (ap) { PT.ap = ap; lab(); o.onAp && o.onAp(ap); } };
@@ -8454,7 +8701,7 @@ const Battle = (() => {
         for (let i = 0; i < n; i++) {
           const sp = lk[(wave + i) % lk.length];
           const a = (i / n) * 6.283 + wave, r = 9 + Math.random() * 3;
-          const f = makeFighter({ name: 'กลิตช์ ' + (i + 1), look: sp.look, lvl: Math.max(1, (o.me.lvl || 1) - 3 + wave), glitch: 1, hpMul: 0.16 + wave * 0.025, atkMul: 0.35 + wave * 0.04, ai: { skill: Math.min(0.7, 0.2 + wave * 0.06) }, noKit: true }, 1);
+          const f = makeFighter({ name: 'กลิตช์ ' + (i + 1), look: sp.look, lvl: Math.max(1, (o.me.lvl || 1) - 3 + wave), glitch: 1, hpMul: 0.16 + wave * 0.025, atkMul: 0.35 + wave * 0.04, ai: { skill: Math.min(0.7, 0.2 + wave * 0.06) }, noKit: true, ultW: 0.3 }, 1);
           f.pos.set(Math.cos(a) * r, 0, Math.sin(a) * r); f.yaw = yawTo(f.pos, S.player.pos);
           Vfx.pillar(f.pos, { color: '#ff2e63', h: 5, r: 0.6 });
           alive++;
@@ -10505,7 +10752,7 @@ const Party = (() => {
     /* ----- ป้ายชื่อบนหัว ----- */
     function mountTags() { tagsEl = document.createElement('div'); tagsEl.className = 'pty-tags'; document.getElementById('ui').appendChild(tagsEl); }
     function placeTags() {
-      const s = S(), cam = s.cam, rect = Engine.renderer.domElement.getBoundingClientRect();
+      const s = S(), cam = s.cam, rect = Engine.rect();
       ghosts.forEach(g => {
         if (!g.tag) { g.tag = document.createElement('div'); g.tag.className = 'pty-tag' + (o.pvp ? ' en' : ''); g.tag.innerHTML = '<span></span><i class="hb"><u></u></i>'; g.tag.firstChild.textContent = g.name; g.tagBar = g.tag.querySelector('u'); tagsEl.appendChild(g.tag); }
         { const k = Math.max(0, Math.min(1, g.hp / (g.maxHp || 1))), w = (k * 100).toFixed(0) + '%'; if (g.tagW !== w) { g.tagW = w; g.tagBar.style.width = w; g.tagBar.className = k < 0.3 ? 'lo' : k < 0.6 ? 'mid' : ''; } } // หลอดพลังเหนือหัวเพื่อน
@@ -11450,17 +11697,17 @@ const Farm = (() => {
       f.yaw = K().turn(f.yaw, u.nr, dt * 9); loop(u, u.nst === 2 ? 'run' : u.nst === 1 ? 'walk' : 'idle', 1.1);
     }
     function dress(u, raw) { // ภาพ: ตัวไกลอัปเดตท่าห่างขึ้น ไกลมากไม่วาด เครื่องจะได้ลื่น
-      const f = u.f, d = f.pos.distanceTo(S().player.pos); f.hero.root.rotation.y = f.yaw; f.hero.root.visible = d < 40;
+      const f = u.f, d = f.pos.distanceTo(S().player.pos); f.hero.root.rotation.y = f.yaw; f.hero.root.visible = d < (Engine.lite ? 27 : 40);
       if (f.flash > 0) { f.flash = Math.max(0, f.flash - raw * 8); f.hero.setHit(f.flash * 0.32); }
       f.lagHp += (f.hp - f.lagHp) * Math.min(1, raw * 3);
-      u.fr = (u.fr || 0) + raw; if (d < 24 || u.fr > 0.12) { f.hero.update(u.fr); u.fr = 0; }
+      u.fr = (u.fr || 0) + raw; if (d < (Engine.lite ? 9 : 24) || u.fr > (d > 24 ? 0.12 : 0.06)) { f.hero.update(u.fr); u.fr = 0; }
     }
 
     /* ---------- ล้มได้ › EXP และของดรอป ---------- */
     function credit(mon, pos) {
       const s = S(), p = s.player, big = BIG(mon), k = Q.k++, pay = payOf(mon, k), xp = pay.xp; killAt = performance.now(); killPos.copy(pos); run.kills++; run.xp += xp; if (big) run.big++; Q.kills.push(mon);
       const tp = Q.full ? 0 : pay.tp; run.tpNow = (run.tpNow || 0) + tp;
-      Vfx.num(K().chest(p).setY(p.pos.y + 2.3), '+' + xp + ' EXP' + (tp ? '  +' + tp + ' TP' : ''), 'heal'); p.ult = Math.min(100, p.ult + (big ? 30 : 5));
+      Vfx.num(K().chest(p).setY(p.pos.y + 2.3), '+' + xp + ' EXP' + (tp ? '  +' + tp + ' TP' : ''), 'heal'); if (p.state !== 'ult') p.ult = Math.min(100, p.ult + (big ? 20 : 4));
       if (p.mp != null) p.mp = Math.min(p.mpMax, p.mp + 3);
       const got = Q.seed == null || Q.full ? {} : Gear.killRoll(Q.seed, k, mon, luk, o.farm.buffs().drop), pt = Battle.pots();
       Object.keys(got).forEach((id, i) => { drop(id, got[id], pos, i); if (pt && Gear.item(id).kind === 'pot') pt.inv[id] = (pt.inv[id] || 0) + got[id]; });
@@ -11529,10 +11776,12 @@ const Farm = (() => {
       if (C) C.ghosts.forEach(q => { if (q.seen) dot(q.pos.x, q.pos.z, 3.4, '#2f7fe8'); });
       g.translate(h + p.pos.x * k, h + p.pos.z * k); g.rotate(Math.PI - p.yaw); g.beginPath(); g.moveTo(0, -7); g.lineTo(5, 5); g.lineTo(0, 2.4); g.lineTo(-5, 5); g.closePath(); g.fillStyle = '#1d2840'; g.fill(); g.restore();
     }
+    let tagN = 0;
     function tags() {
-      const s = S(), rect = Engine.renderer.domElement.getBoundingClientRect(), t = performance.now();
+      if (Engine.lite && (tagN = 1 - tagN)) return;
+      const s = S(), rect = Engine.rect(), t = performance.now();
       units.forEach(u => {
-        const f = u.f, d = f.pos.distanceTo(s.player.pos), show = d < 13 || (u.big && d < 24) || t - (f.hitAt || -1e9) < 2500;
+        const f = u.f, d = f.pos.distanceTo(s.player.pos), show = d < (Engine.lite ? 9 : 13) || (u.big && d < 24) || t - (f.hitAt || -1e9) < 2500;
         if (!show) { if (u.tag) { u.tag.remove(); u.tag = null; } return; }
         if (!u.tag) { u.tag = document.createElement('div'); u.tag.className = 'ftag' + (u.big ? ' big' : ''); u.tag.innerHTML = `<span>Lv.${f.lvl} ${esc(f.name)}</span><i><u></u></i>`; tagBox.appendChild(u.tag); u.bar = u.tag.querySelector('u'); }
         tv.copy(f.pos); tv.y = f.hero.height + 0.35; tv.project(s.cam);
@@ -11855,6 +12104,7 @@ const UI = (() => {
       <div class="tb tb-gu" hidden><p class="h-sub">เล่นได้ทันทีโดยไม่ต้องเข้าสู่ระบบ ข้อมูลเก็บในเครื่องนี้เท่านั้น คะแนนไม่ขึ้นอันดับและไม่นับเป็นคะแนนเรียน</p><button class="btn pk gu-go" style="width:100%">เข้าเล่นแบบทดลอง ›</button>
         <p class="h-sub" style="margin:12px 0 0">อยากเก็บฮีโร่ไว้เล่นต่อได้ทุกเครื่อง <button class="lnk gu-reg">สมัครสมาชิกฟรี ›</button></p></div>
       <div class="err"></div></div></div>`);
+    Install.card(el.querySelector('.scr'));
     const $ = (s) => el.querySelector(s), err = $('.err');
     const showTab = (t) => { el.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); el.querySelectorAll('.tb').forEach(x => x.hidden = !x.classList.contains('tb-' + t)); err.textContent = ''; };
     el.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.t));
@@ -12053,13 +12303,15 @@ const UI = (() => {
   /* ---------- ตั้งค่าคุณภาพภาพ ---------- */
   U.gfx = function () {
     const desc = { auto: 'ปรับความละเอียดเองตามความเร็วเครื่อง เครื่องแรงได้ภาพคมเกินความละเอียดจอ เครื่องช้าลดลงให้ลื่น (แนะนำ)', ultra: 'วาดละเอียดอย่างน้อย 1.5 เท่าของจอ ภาพผิวตัวละครชุดละเอียดสูง เหมาะกับคอมที่มีการ์ดจอ',
-      high: 'ภาพคม เงานุ่ม ไม่ลดคุณภาพเองระหว่างเล่น', low: 'ลดความละเอียดและปิดเงา สำหรับเครื่องรุ่นเก่าหรือแบตเตอรี่ใกล้หมด' };
+      high: 'ภาพคม เงานุ่ม ไม่ลดคุณภาพเองระหว่างเล่น', low: 'ลดความละเอียดและปิดเงา สำหรับเครื่องรุ่นเก่าหรือแบตเตอรี่ใกล้หมด',
+      min: 'สำหรับคอมที่ระดับประหยัดยังกระตุก ภาพหยาบขึ้น ตัดเส้นขอบ แสงฟุ้ง และหญ้า ถ้ายังช้าจะลดความละเอียดให้เอง' };
     const el = document.createElement('div'); el.className = 'scr dim gfxp'; el.style.zIndex = 58;
     const draw = (note) => {
       el.innerHTML = `<div class="panel res" style="text-align:left"><button class="close-x">✕</button><div class="h-title">คุณภาพภาพ</div>
         <p class="h-sub">ความเร็วตอนนี้ ${Engine.fps ? Engine.fps + ' ภาพต่อวินาที' : 'กำลังวัด'} · วาดที่ ${Math.round(Engine.pixelRatio() * 100)}% ของจอ</p>
         <div class="gfx-opts">${Object.keys(Engine.GFX).map(k => `<button data-g="${k}" class="${Engine.gfx === k ? 'on' : ''}"><b>${Engine.GFX[k]}</b><small>${desc[k]}</small></button>`).join('')}</div>
-        ${note ? `<div class="gfx-note">${note}</div>` : ''}</div>`;
+        ${note ? `<div class="gfx-note">${note}</div>` : ''}${Install.row()}</div>`;
+      const ib = el.querySelector('.ins-r .ins-b'); if (ib) ib.onclick = () => { el.remove(); Install.installed() ? Install.open('done') : Install.press(); };
       el.querySelector('.close-x').onclick = () => el.remove();
       el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
         const reload = Engine.setGfx(b.dataset.g);
@@ -13159,7 +13411,7 @@ const App = (() => {
     Stage.setTheme(topFamily(me));
     Quiz.key = !!me.teacherPlay; Quiz.auto = () => Battle.isAuto(); // ครูเห็นเฉลย และสู้ออโต้ตอบให้เอง
     const h = UI.hub(me, act);
-    Stage.setLook(me.hero.look, { forge: forgeOf(me) });
+    Stage.setLook(me.hero.look, { forge: forgeOf(me) }); Install.hub();
     if (!me.guest && !me.member && !me.teacherPlay) { // ภารกิจประจำวัน (เฉพาะนักเรียน) โหลดตามหลัง ไม่ถ่วงหน้าหลัก
       const claim = async () => { try { const q = await UI.run('กำลังรับของขวัญ', () => Api.call('daily', { claim: true })); if (q.got) { UI.toast('ได้รับ ' + q.got + ' TP จากภารกิจวันนี้'); await refreshMe(); return hub(); } h.setDaily(q, claim); } catch (e) { } };
       Api.call('daily', {}).then(q => h.setDaily(q, claim)).catch(() => { });
@@ -13595,7 +13847,7 @@ window.ArenaTest = async function (what) {
     if (test && window.ArenaTest) { await ArenaTest(test); }
     else { Sfx.ambient(true); await App.start(); } // เสียงป่าเริ่มเมื่อผู้เล่นแตะจอครั้งแรก (เบราว์เซอร์ห้ามเล่นเสียงเองก่อน)
     setP(1, 'พร้อมลุย');
-    setTimeout(() => document.getElementById('boot').classList.add('out'), 250);
+    setTimeout(() => { document.getElementById('boot').classList.add('out'); Install.boot(); }, 250);
   } catch (e) {
     console.error(e);
     msg.textContent = 'เปิดเกมไม่สำเร็จ: ' + (e && e.message ? e.message : e) + ' ลองรีเฟรชหน้าอีกครั้ง';

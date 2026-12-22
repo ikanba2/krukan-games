@@ -11,7 +11,19 @@
   var IOS = /iPhone|iPod|iPad/.test(ua) || touchMac;
   var api = !!(de.requestFullscreen || de.webkitRequestFullscreen);
   var mm = function (q) { try { return matchMedia(q).matches; } catch (e) { return false; } };
-  var STAND = navigator.standalone === true || mm('(display-mode: standalone)') || mm('(display-mode: fullscreen)');
+  /* เปิดจากไอคอนอยู่หรือไม่ (แก้ 22 ธ.ค. 69: Android ปุ่มเต็มจอหายทั้งที่แถบ Chrome ยังโชว์)
+     display-mode: fullscreen เป็นจริงได้ตอนหน้าเว็บขอเต็มจอเองหรือโหลดหน้าใหม่ตอนเต็มจอ จึงห้ามเชื่อค่าครั้งแรกครั้งเดียว:
+     ยังเห็นแถบเบราว์เซอร์ (จอเตี้ยกว่าเครื่องเกิน 96 พิกเซล) = ไม่ใช่แอป · ตรวจซ้ำทุกครั้งที่จอเปลี่ยน แล้วแจ้งเกมด้วยเหตุการณ์ kkfull */
+  var DROID = /Android/i.test(ua), usedApi = false, settled = false;
+  var fsEl = function () { return !!(d.fullscreenElement || d.webkitFullscreenElement); };
+  var bars = function () { var a = d.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false; var s = screen, H = innerWidth > innerHeight ? Math.min(s.width, s.height) : Math.max(s.width, s.height); return H - innerHeight > 96; };
+  var isApp = function () {
+    if (navigator.standalone === true) return true;
+    var f = mm('(display-mode: fullscreen)'), s = mm('(display-mode: standalone)');
+    if (!f && !s) return false; if (DROID && bars()) return false;
+    return s || settled || !(usedApi || fsEl());
+  };
+  var STAND = isApp();
   var inFrame = false; try { inFrame = window.top !== window.self; } catch (e) { inFrame = true; }
   var inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|MicroMessenger/i.test(ua);
   var chromeIOS = /CriOS|EdgiOS|FxiOS/.test(ua);
@@ -76,6 +88,19 @@
   }
 
   window.KKFull = { ios: IOS, standalone: STAND, frame: inFrame, needGuide: need, guide: function () { show(true); } };
+  if (!IOS) {
+    var again = function () {
+      var v = isApp(); if (v === window.KKFull.standalone) return;
+      STAND = window.KKFull.standalone = v; if (!v) settled = false; de.classList.toggle('kk-standalone', v);
+      try { window.dispatchEvent(new Event('kkfull')); } catch (e) { }
+    };
+    var onFs = function () { if (fsEl()) usedApi = true; again(); };
+    d.addEventListener('fullscreenchange', onFs); d.addEventListener('webkitfullscreenchange', onFs);
+    ['resize', 'pageshow', 'load', 'orientationchange'].forEach(function (k) { window.addEventListener(k, again); });
+    ['(display-mode: fullscreen)', '(display-mode: standalone)'].forEach(function (q) { try { matchMedia(q).addEventListener('change', again); } catch (e) { } });
+    [250, 1200, 3000].forEach(function (t) { setTimeout(again, t); });
+    setTimeout(function () { if (window.KKFull.standalone && !usedApi) settled = true; }, 3500);
+  }
   if (!IOS || api) return;
   // iPhone: เกมเรียกเต็มจอ › หน้าสอน (เปิดจากไอคอนแล้ว = เต็มจออยู่แล้ว ไม่ต้องทำอะไร)
   var fake = function () { if (!STAND) show(false); return Promise.resolve(); };
