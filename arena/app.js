@@ -431,10 +431,7 @@ const Engine = (() => {
   function blackTex() { if (!_black) { _black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); _black.needsUpdate = true; } return _black; }
 
   E.paused = false; // หยุดทั้งเกมชั่วคราว (เช่น มือถือหมุนเป็นแนวตั้ง) ไม่เดินเวลาและไม่วาดภาพ
-  function frame() {
-    const now = performance.now();
-    if (E.paused) { clock.last = now; return; }
-    let raw = Math.min(0.05, (now - clock.last) / 1000); clock.last = now;
+  function advance(raw) {
     if (clock.hitstop > 0) { clock.hitstop -= raw; raw *= 0.06; }
     clock.raw = raw;
     clock.dt = raw * clock.scale;
@@ -442,7 +439,14 @@ const Engine = (() => {
     E.fx.flash = Math.max(0, E.fx.flash - raw * 3.2);
     E.fx.aberr = Math.max(0, E.fx.aberr - raw * 0.03);
     E.loops.forEach(fn => { try { fn(clock.dt, raw); } catch (e) { console.error(e); } });
-    render();
+  }
+  E.step = (n) => { for (let i = 0; i < (n || 1); i++) advance(1 / 60); render(); }; // สำหรับทดสอบ: เดินเกมทีละเฟรมตอนหยุด (E.paused)
+  E.draw = () => render();
+  function frame() {
+    const now = performance.now();
+    if (E.paused) { clock.last = now; return; }
+    let raw = Math.min(0.05, (now - clock.last) / 1000); clock.last = now;
+    advance(raw); render();
     /* ความละเอียดอัตโนมัติ: วัดทุก 2 วินาที ช้า › ลดความละเอียดทีละ 15% (สุดแล้วจึงลดเงา/แสง) เร็วต่อเนื่อง › เพิ่มกลับทีละ 10% */
     if (autoQ && !document.hidden) {
       fpsAcc += raw; fpsN++; fpsT += raw;
@@ -1721,7 +1725,7 @@ const Models = (() => {
     };
     hero.setHit = (v) => hero.mats.forEach(m => m.userData.u && m.userData.u.uHit && (m.userData.u.uHit.value = v));
     hero.setFade = (v) => { hero.mats.forEach(m => { m.transparent = true; m.userData.u && m.userData.u.uFade && (m.userData.u.uFade.value = v); }); hero.outlines.forEach(o => { o.material.transparent = true; o.material.userData.u.uFade.value = v; }); };
-    hero.dispose = () => { hero.mats.forEach(m => m.dispose()); hero.outlines.forEach(o => o.material.dispose()); };
+    hero.dispose = () => { hero.mats.forEach(m => m.dispose()); hero.outlines.forEach(o => o.material.dispose()); const k = new Set(); hero.root.traverse(o => { if (o.isSkinnedMesh && o.skeleton) k.add(o.skeleton); }); k.forEach(x => x.dispose()); }; // โครงกระดูกแต่ละตัวถือพื้นผิวในการ์ดจอ 1 แผ่น ไม่คืนแล้วจะพอกขึ้นทุกครั้งที่มอนเกิดใหม่
     hero.play(idleFor(hero.style), { loop: true });
     return hero;
   };
@@ -2033,7 +2037,7 @@ const Monsters = (() => {
     hero.setFade = (v) => { hero.mats.forEach(m => { m.transparent = true; m.userData.u && m.userData.u.uFade && (m.userData.u.uFade.value = v); }); hero.outlines.forEach(o => { o.material.transparent = true; o.material.userData.u.uFade.value = v; }); };
     hero.setExpr = () => { };
     hero.upper = () => { }; hero.upperOff = () => { }; hero.upperName = () => null;
-    hero.dispose = () => { hero.mats.forEach(m => m.dispose()); hero.outlines.forEach(o => o.material.dispose()); };
+    hero.dispose = () => { hero.mats.forEach(m => m.dispose()); hero.outlines.forEach(o => o.material.dispose()); const k = new Set(); hero.root.traverse(o => { if (o.isSkinnedMesh && o.skeleton) k.add(o.skeleton); }); k.forEach(x => x.dispose()); }; // โครงกระดูกแต่ละตัวถือพื้นผิวในการ์ดจอ 1 แผ่น ไม่คืนแล้วจะพอกขึ้นทุกครั้งที่มอนเกิดใหม่
     hero.play('idle', { loop: true });
     return hero;
   };
@@ -3919,6 +3923,81 @@ const World = (() => {
   return Wd;
 })();
 
+/* ---- 42-fxtex.js ---- */
+/* ===== ลายเอฟเฟกต์ (22 ธ.ค. 69 ยกเครื่องภาพสกิล) =====
+   ภาพขาวดำที่เจนไว้ (assets/vfx) ใช้ความสว่างเป็นแสง แล้วไล่สีเอง 3 ชั้น: ขอบเข้ม › สีหลัก › แกนสว่าง จึงเห็นสีชัดบนฉากกลางวัน
+   วัสดุและรูปทรงใช้หมุนเวียน (pool) ไม่สร้างใหม่ทุกครั้ง เครื่องไม่กระตุกตอนออกสกิล */
+const FxTex = (() => {
+  const T = {}, tex = {}, BASE = 'assets/vfx/';
+  T.NAMES = ['slash', 'flame', 'ice', 'ink', 'flash', 'wave', 'crack', 'vortex', 'frost', 'volt', 'smoke', 'fire', 'orb', 'column', 'petals', 'glint', 'cir_blade', 'cir_great', 'cir_magic', 'cir_ranged', 'cir_dual', 'cir_heal'];
+  T.get = (n) => {
+    if (tex[n]) return tex[n];
+    const t = tex[n] = new THREE.TextureLoader().load(BASE + n + '.webp', () => { t.needsUpdate = true; try { Engine.renderer && Engine.renderer.initTexture(t); } catch (e) { } });
+    t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = /^cir_|wave|crack/.test(n) ? 4 : 1;
+    return t;
+  };
+  T.load = () => T.NAMES.forEach(T.get);
+
+  const PRE = { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
+  /* ไล่สีจากความสว่าง: L ต่ำ = สีเข้ม กลาง = สีหลัก สูง = แกนสว่าง · uE = กัดกร่อนจากส่วนมืดก่อน (สลายตัวสวยกว่าจางทั้งแผ่น) */
+  const RAMP = `uniform vec3 uC, uD, uH; uniform float uA, uE, uCov, uHot;
+    vec4 ramp(float L){ float e = clamp((L - uE) / max(1.0 - uE, 0.05), 0.0, 1.0); e = e * (0.45 + 0.55 * e);
+      vec3 c = mix(uD, uC, smoothstep(0.03, 0.34, e)); c = mix(c, uH, smoothstep(0.5, 1.0, e) * uHot);
+      float a = min(1.0, e * 1.35) * uA; return vec4(c * a, a * uCov); }`;
+  const FRAG = {
+    /* แผ่นลาย: ป้ายหันหากล้อง วงเวทบนพื้น เสาแสง · uRev = เผยลายจากกลางออกขอบ (วงเวทวาดตัวเอง) */
+    card: `uniform sampler2D tT; uniform float uRev; uniform float uFadeY; uniform float uGain; varying vec2 vUv; ${RAMP}
+      void main(){ float L = min(1.0, texture2D(tT, vUv).r * uGain);
+        if (uRev < 1.2) { float r = length(vUv - 0.5) * 2.0, d = (r - uRev) / 0.07; L = L * smoothstep(uRev + 0.02, uRev - 0.12, r) * (1.0 + 1.6 * exp(-d * d)); }
+        L *= mix(1.0, smoothstep(1.0, 0.55, vUv.y), uFadeY);
+        gl_FragColor = ramp(L); }`,
+    /* รอยฟันโค้ง: ลายเลื่อนตามแนวโค้ง หัวสว่างนำ หางตาม */
+    arc: `uniform sampler2D tT; uniform float uP, uTail; varying vec2 vUv; ${RAMP}
+      void main(){ float t = 1.0 - (uP - vUv.x) / uTail; if (t < 0.0 || t > 1.0) discard;
+        float L = texture2D(tT, vec2(t, vUv.y)).r * 1.35;
+        float y = vUv.y, body = pow(t, 0.75) * smoothstep(0.0, 0.85, y) * smoothstep(1.0, 0.93, y), rim = smoothstep(0.7, 0.9, y) * smoothstep(1.0, 0.94, y) * pow(t, 0.5);
+        L = min(1.0, max(L, body * 0.42) + rim * 0.3) * smoothstep(1.0, 0.955, t); L *= smoothstep(0.0, 0.05, vUv.x) * smoothstep(1.0, 0.985, vUv.x);  // แผ่นแสงบางหลังลายพู่กัน ให้เห็นเป็นเสี้ยวเต็มวง
+        gl_FragColor = ramp(L); }`
+  };
+  const VERT = {
+    card: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    /* โค้งจากแผ่นตรง: uv.x = ตามแนวโค้ง uv.y = 0 ขอบใน 1 ขอบนอก · uBow = โค้งเป็นชาม เห็นจากด้านหลังได้ */
+    arc: `uniform float uR, uW, uArc, uBow; varying vec2 vUv;
+      void main(){ vUv = uv; float a = (uv.x - 0.5) * uArc, rr = uR - uW * (1.0 - uv.y);
+        vec3 p = vec3(cos(a) * rr, sin(a) * rr, uBow * (1.0 - uv.y) * (1.0 - uv.y)); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`
+  };
+  const EXTRA = { card: () => ({ uRev: { value: 2 }, uFadeY: { value: 0 }, uGain: { value: 1 } }), arc: () => ({ uP: { value: 0 }, uTail: { value: 0.9 }, uR: { value: 1 }, uW: { value: 0.6 }, uArc: { value: 2.2 }, uBow: { value: 0 } }) };
+  const free = { card: [], arc: [] };
+  const W = new THREE.Color(1, 1, 1), tc = new THREE.Color();
+  /* แกนสว่าง: โทนร้อนไล่เป็นเหลืองทอง (ไฟไม่ขาวซีด) โทนอื่นไล่เข้าขาวอมสีเดิม */
+  const hh = {}, GOLD = new THREE.Color('#ffd76a');
+  function hotOf(c) { c.getHSL(hh); const d = hh.h * 360; return hh.s > 0.4 && (d < 52 || d > 350) ? c.clone().lerp(GOLD, 0.8) : c.clone().lerp(W, 0.5); }
+  function mk(kind) {
+    return new THREE.ShaderMaterial(Object.assign({ vertexShader: VERT[kind], fragmentShader: FRAG[kind],
+      uniforms: Object.assign({ tT: { value: null }, uC: { value: new THREE.Color() }, uD: { value: new THREE.Color() }, uH: { value: new THREE.Color() }, uA: { value: 1 }, uE: { value: 0 }, uCov: { value: 0.8 }, uHot: { value: 1 } }, EXTRA[kind]()) }, PRE));
+  }
+  /* o: {color, dark, hot, k ความสว่าง, cov การบังพื้น 0 = แสงล้วน 1 = ทึบ} */
+  T.mat = (kind, name, o) => {
+    o = o || {}; const m = free[kind].pop() || mk(kind), u = m.uniforms, k = 0.3 + 0.5 * (o.k || 1.6);  // ความสว่างเกิน 1 มากไปจะขาวโพลนบนฉากกลางวัน
+    u.tT.value = T.get(name); tc.set(o.color || '#8fe9ff'); u.uC.value.copy(tc).multiplyScalar(k);
+    u.uD.value.copy(o.dark ? new THREE.Color(o.dark) : tc.clone().multiplyScalar(0.34)); u.uH.value.copy(o.hot ? new THREE.Color(o.hot) : hotOf(tc)).multiplyScalar(1.1 + 0.18 * (o.k || 1.6));
+    u.uA.value = 1; u.uE.value = 0; u.uCov.value = o.cov == null ? 0.92 : 0.5 + 0.5 * o.cov; u.uHot.value = 1;
+    if (kind === 'card') { u.uRev.value = 2; u.uFadeY.value = 0; u.uGain.value = o.gain || (/^cir_/.test(name) ? 1.7 : 1.1); }
+    m.userData.kind = kind; m.depthTest = true; return m;
+  };
+  T.done = (m) => { const L = free[m.userData.kind]; if (L.length < 80) L.push(m); else m.dispose(); };
+  /* รูปทรงร่วม (ไม่ต้องทิ้ง) */
+  let gP, gG, gU, gS;
+  T.geo = { get plane() { return gP || (gP = new THREE.PlaneGeometry(1, 1)); }, get ground() { if (!gG) { gG = new THREE.PlaneGeometry(1, 1); gG.rotateX(-Math.PI / 2); } return gG; }, get up() { if (!gU) { gU = new THREE.PlaneGeometry(1, 1); gU.translate(0, 0.5, 0); } return gU; }, get strip() { return gS || (gS = new THREE.PlaneGeometry(1, 1, 40, 2)); } };
+  /* อุ่นเครื่อง: วาดวัสดุแต่ละชนิดหนึ่งครั้งตอนเข้าฉาก ให้เชดเดอร์คอมไพล์ก่อนใช้จริง */
+  let warmed = null;
+  T.warm = (root) => {
+    if (!warmed) warmed = ['card', 'arc'].map(k => { const m = T.mat(k, 'slash'); m.uniforms.uA.value = 0; const s = new THREE.Mesh(k === 'arc' ? T.geo.strip : T.geo.plane, m); s.frustumCulled = false; s.scale.setScalar(0.001); return s; });
+    warmed.forEach(m => root.add(m));
+  };
+  return T;
+})();
+
 /* ---- 44-phys.js ---- */
 /* ===== Phys: วัตถุจริงประกอบเอฟเฟกต์สกิล (ไม่ใช้แสงอย่างเดียว)
    เศษหิน คริสตัลแตก ลูกบาศก์ข้อมูล ปลอกกระสุน ใบไม้ ฝุ่นควัน รอยร้าวบนพื้น หนามหิน ลูกธนูปักพื้น อุกกาบาต
@@ -4310,6 +4389,7 @@ const Phys = (() => {
   P.impact = function (pos, o) {
     o = o || {};
     const r = o.r || 3;
+    if (o.crack !== false && r >= 1.2 && typeof SkillFx !== 'undefined') SkillFx.crack(pos, r * 0.92, o.glow);
     if (o.crack !== false) P.decal(pos, { r, kind: 0, hot: o.hot == null ? 0.9 : o.hot, glow: o.glow, life: o.life || 4.5 });
     P.rocks(pos, { n: o.rocks || 14, speed: o.speed || r * 1.8, up: o.up || 6, size: o.size || 0.2, ring: r * 0.18, dark: o.dark });
     P.dustRing(pos, r * 0.25, { n: o.dust || 12, out: r * 1.2, size: o.dsize || 0.95, color: o.dcol, light: o.light });
@@ -4553,24 +4633,35 @@ const Vfx = (() => {
   const V = {};
   let scene = null, root = null, camera = null;
   const live = []; // {update(dt) › false = จบ}
-  const MAXP = 2200;
+  const MAXP = 2600;
   let pts = null, pPos, pCol, pSize, pAlpha, pData = [], pHead = 0;
 
+  /* อนุภาค 6 แบบ: 0 ดวงนุ่ม · 1 เส้นประกายยืดตามความเร็ว · 2 ดาวสี่แฉก · 3 เกล็ดคริสตัล · 4 กลีบ/ใบไม้ · 5 หกเหลี่ยมข้อมูล */
+  let pPar, pVel, pLive = 0;
   function makePoints() {
     const g = new THREE.BufferGeometry();
-    pPos = new Float32Array(MAXP * 3); pCol = new Float32Array(MAXP * 3); pSize = new Float32Array(MAXP); pAlpha = new Float32Array(MAXP);
-    g.setAttribute('position', new THREE.BufferAttribute(pPos, 3).setUsage(THREE.DynamicDrawUsage));
-    g.setAttribute('aCol', new THREE.BufferAttribute(pCol, 3).setUsage(THREE.DynamicDrawUsage));
-    g.setAttribute('aSize', new THREE.BufferAttribute(pSize, 1).setUsage(THREE.DynamicDrawUsage));
-    g.setAttribute('aAlpha', new THREE.BufferAttribute(pAlpha, 1).setUsage(THREE.DynamicDrawUsage));
-    const m = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      uniforms: { uScale: { value: 1 } },
-      vertexShader: `attribute vec3 aCol; attribute float aSize; attribute float aAlpha; varying vec3 vC; varying float vA; uniform float uScale;
-        void main(){ vC = aCol; vA = aAlpha; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aSize * uScale * (300.0 / -mv.z); gl_Position = projectionMatrix * mv; }`,
-      fragmentShader: `varying vec3 vC; varying float vA; void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d); float a = smoothstep(0.5, 0.0, r); a = a * a * (0.6 + 0.4 * smoothstep(0.25, 0.0, r) * 2.0); gl_FragColor = vec4(vC * a * vA, a * vA); }`
-    });
-    pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 5;
+    pPos = new Float32Array(MAXP * 3); pCol = new Float32Array(MAXP * 3); pSize = new Float32Array(MAXP); pAlpha = new Float32Array(MAXP); pPar = new Float32Array(MAXP * 2); pVel = new Float32Array(MAXP * 3);
+    [['position', pPos, 3], ['aCol', pCol, 3], ['aSize', pSize, 1], ['aAlpha', pAlpha, 1], ['aPar', pPar, 2], ['aVel', pVel, 3]].forEach(([n, a, k]) => g.setAttribute(n, new THREE.BufferAttribute(a, k).setUsage(THREE.DynamicDrawUsage)));
+    const m = new THREE.ShaderMaterial(Object.assign({
+      uniforms: { uScale: { value: 1 }, uAsp: { value: 1.7 } },
+      vertexShader: `attribute vec3 aCol; attribute float aSize; attribute float aAlpha; attribute vec2 aPar; attribute vec3 aVel; varying vec3 vC; varying float vA; varying vec3 vD; varying float vK; uniform float uScale, uAsp;
+        void main(){ vC = aCol; vA = aAlpha; vK = aPar.x;
+          if (aAlpha <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
+          vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
+          float st = 1.0; vec2 d = vec2(cos(aPar.y), sin(aPar.y));
+          if (vK > 0.5 && vK < 1.5) { vec4 q = projectionMatrix * modelViewMatrix * vec4(position + aVel * 0.03, 1.0); vec2 e = (q.xy / q.w - gl_Position.xy / gl_Position.w) * vec2(uAsp, 1.0); float l = length(e); if (l > 1e-5) d = e / l; st = 1.4 + min(5.6, length(aVel) * 0.9); }
+          vD = vec3(d, st); gl_PointSize = min(220.0, aSize * uScale * (300.0 / max(0.4, -mv.z)) * (st > 1.0 ? 0.55 + st * 0.3 : 1.0)); }`,
+      fragmentShader: `varying vec3 vC; varying float vA; varying vec3 vD; varying float vK;
+        void main(){ vec2 p = gl_PointCoord - 0.5; p.y = -p.y; vec2 q = vec2(dot(p, vD.xy), dot(p, vec2(-vD.y, vD.x))); float a, h = 0.0;
+          if (vK < 0.5) { float r = length(p); a = smoothstep(0.5, 0.0, r); a = a * a; h = smoothstep(0.22, 0.0, r); }
+          else if (vK < 1.5) { q.y *= vD.z * 1.25; float r = length(q); a = smoothstep(0.5, 0.0, r) * (0.55 + 0.9 * smoothstep(-0.4, 0.4, q.x)); h = smoothstep(0.26, 0.0, r); }
+          else if (vK < 2.5) { float r = length(q), ry = exp(-abs(q.x) * 34.0) * smoothstep(0.5, 0.0, abs(q.y)) + exp(-abs(q.y) * 34.0) * smoothstep(0.5, 0.0, abs(q.x)); a = ry + pow(max(0.0, 1.0 - r * 2.6), 2.0); h = smoothstep(0.2, 0.0, r); }
+          else if (vK < 3.5) { float d = abs(q.x) + abs(q.y) * 2.5; a = smoothstep(0.5, 0.44, d) * (q.y > 0.0 ? 1.0 : 0.62); h = smoothstep(0.16, 0.0, d) * 0.8; }
+          else if (vK < 4.5) { float w = 0.21 * max(0.0, 1.0 - 4.0 * q.x * q.x), d = abs(q.y) / max(w, 1e-3); a = smoothstep(1.0, 0.75, d) * (0.65 + 0.7 * (q.x + 0.5)); h = smoothstep(0.25, 0.0, d) * 0.35; }
+          else { vec2 w = abs(q); float d = max(dot(w, vec2(0.5, 0.866)), w.x); a = smoothstep(0.46, 0.42, d) * (0.3 + smoothstep(0.3, 0.44, d)); h = 0.0; }
+          a = min(1.0, a) * vA; vec3 c = mix(vC, vec3(1.9), h * 0.6); gl_FragColor = vec4(c * a, a * 0.8); }`
+    }, PREMUL));
+    pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 8;
     for (let i = 0; i < MAXP; i++) pData.push({ life: 0 });
   }
 
@@ -4579,105 +4670,139 @@ const Vfx = (() => {
     scene = sc; camera = cam; Phys.cam = cam;
     if (root && root.parent) root.parent.remove(root);
     root = new THREE.Group(); root.name = 'vfx'; sc.add(root); root.add(pts);
-    live.length = 0; pData.forEach(p => p.life = 0);
+    live.length = 0; pData.forEach(p => p.life = 0); pLive = MAXP;
+    FxTex.load(); FxTex.warm(root);
     Phys.attach(sc);
   };
   V.camera = (c) => { camera = c; Phys.cam = c; };
 
   /* ---------- อนุภาค ---------- */
   const tmpC = new THREE.Color(), UPV = new THREE.Vector3(0, 1, 0);
-  V.spark = function (pos, vel, col, size, life, grav, drag) {
+  V.spark = function (pos, vel, col, size, life, grav, drag, shape) {
     const i = pHead; pHead = (pHead + 1) % MAXP;
     const p = pData[i];
     p.x = pos.x; p.y = pos.y; p.z = pos.z; p.vx = vel.x; p.vy = vel.y; p.vz = vel.z;
-    tmpC.set(col); p.r = tmpC.r * 2.2; p.g = tmpC.g * 2.2; p.b = tmpC.b * 2.2;
-    p.size = size; p.life = life; p.max = life; p.grav = grav || 0; p.drag = drag == null ? 1.6 : drag;
+    tmpC.set(col); p.r = tmpC.r * 1.25; p.g = tmpC.g * 1.25; p.b = tmpC.b * 1.25;
+    p.size = size; p.life = life; p.max = life; p.grav = grav || 0; p.drag = drag == null ? 1.6 : drag; p.k = shape || 0; p.rot = Math.random() * 6.283; p.spin = (Math.random() - 0.5) * 9; pLive = MAXP;
   };
+  /* o.mix = ชนิดอนุภาคที่สุ่มใช้ (ค่าเริ่มต้น: เส้นประกาย ดวงนุ่ม ดาว) */
+  const MIX = [1, 1, 1, 0, 0, 2];
   V.burst = function (pos, o) {
     o = o || {};
-    const n = o.n || 24, sp = o.speed || 5, col = o.color || '#38e8ff', col2 = o.color2 || col;
+    const n = o.n || 24, sp = o.speed || 5, col = o.color || '#38e8ff', col2 = o.color2 || col, mix = o.mix || MIX;
     for (let k = 0; k < n; k++) {
       const a = Math.random() * Math.PI * 2, b = (Math.random() - (o.up ? 0.1 : 0.5)) * Math.PI * (o.flat ? 0.15 : 0.9);
-      const s = sp * (0.35 + Math.random() * 0.75);
+      const s = sp * (0.35 + Math.random() * 0.75), sh = mix[(Math.random() * mix.length) | 0];
       V.spark(pos, { x: Math.cos(a) * Math.cos(b) * s, y: Math.sin(b) * s + (o.up || 0), z: Math.sin(a) * Math.cos(b) * s },
-        Math.random() < 0.5 ? col : col2, (o.size || 0.28) * (0.5 + Math.random()), (o.life || 0.55) * (0.6 + Math.random() * 0.6), o.grav == null ? 6 : o.grav, o.drag);
+        Math.random() < 0.5 ? col : col2, (o.size || 0.28) * (0.5 + Math.random()) * (sh === 2 ? 1.5 : 1), (o.life || 0.55) * (0.6 + Math.random() * 0.6), o.grav == null ? 6 : o.grav, o.drag, sh);
     }
   };
   function updParticles(dt) {
+    if (pLive <= 0) return; // ไม่มีอนุภาคเหลือ ไม่ต้องส่งข้อมูลขึ้นการ์ดจอ
+    let alive = 0;
     for (let i = 0; i < MAXP; i++) {
       const p = pData[i];
       if (p.life <= 0) { pAlpha[i] = 0; continue; }
-      p.life -= dt;
+      alive++; p.life -= dt;
       const dr = Math.exp(-p.drag * dt);
       p.vx *= dr; p.vy = p.vy * dr - p.grav * dt; p.vz *= dr;
       p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
       if (p.y < 0.02) { p.y = 0.02; p.vy *= -0.3; }
-      const k = Math.max(0, p.life / p.max);
-      pPos[i * 3] = p.x; pPos[i * 3 + 1] = p.y; pPos[i * 3 + 2] = p.z;
-      pCol[i * 3] = p.r; pCol[i * 3 + 1] = p.g; pCol[i * 3 + 2] = p.b;
-      pSize[i] = p.size * (0.4 + k * 0.6); pAlpha[i] = Math.min(1, k * 1.6);
+      const k = Math.max(0, p.life / p.max), j = i * 3;
+      pPos[j] = p.x; pPos[j + 1] = p.y; pPos[j + 2] = p.z;
+      pCol[j] = p.r; pCol[j + 1] = p.g; pCol[j + 2] = p.b;
+      pVel[j] = p.vx; pVel[j + 1] = p.vy; pVel[j + 2] = p.vz;
+      pPar[i * 2] = p.k; pPar[i * 2 + 1] = p.rot + p.spin * (p.max - p.life);
+      pSize[i] = p.size * (0.4 + k * 0.6); pAlpha[i] = Math.min(1, k * 1.6) * (p.k === 2 ? 0.7 + 0.3 * Math.sin(p.life * 40) : 1);
     }
-    const g = pts.geometry;
-    g.attributes.position.needsUpdate = g.attributes.aCol.needsUpdate = g.attributes.aSize.needsUpdate = g.attributes.aAlpha.needsUpdate = true;
+    pLive = alive; // รอบสุดท้ายส่งค่าโปร่งใสขึ้นไปก่อนหยุด
+    const u = pts.material.uniforms; u.uAsp.value = (Engine.W || 16) / (Engine.H || 9); u.uScale.value = Math.max(0.6, (Engine.H || 720) * (Engine.pixelRatio ? Engine.pixelRatio() : 1) / 760);
+    const at = pts.geometry.attributes; at.position.needsUpdate = at.aCol.needsUpdate = at.aSize.needsUpdate = at.aAlpha.needsUpdate = at.aPar.needsUpdate = at.aVel.needsUpdate = true;
   }
 
-  /* ---------- วัสดุแสงไล่จาง ---------- */
-  function fadeMat(hex, k, opts) {
-    return new THREE.ShaderMaterial(Object.assign({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      uniforms: { uC: { value: new THREE.Color(hex).multiplyScalar(k || 2.5) }, uA: { value: 1 }, uT: { value: 0 } },
-      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `uniform vec3 uC; uniform float uA; uniform float uT; varying vec2 vUv;
-        void main(){ float edge = smoothstep(0.0, 0.35, vUv.y) * smoothstep(1.0, 0.6, vUv.y); float sweep = smoothstep(uT - 0.6, uT, vUv.x) * step(vUv.x, uT + 0.02);
-          float a = edge * sweep * uA; gl_FragColor = vec4(uC * a, a); }`
-    }, opts || {}));
-  }
+  /* ---------- แผ่นลายแสง (ภาพเจน assets/vfx ผ่าน FxTex) ----------
+     V.card(pos, o) o: {tex, color, dark, hot, k, cov, size เริ่ม, size2 จบ, w/h สัดส่วน, dur, delay, rot, spin,
+       face: 'cam' หันหากล้อง | 'ground' แปะพื้น | 'up' ตั้งฉากหมุนหากล้องรอบแกนตั้ง | Vector3 ทิศที่หันหน้าไป,
+       inn สัดส่วนเวลาที่ค่อย ๆ โผล่, hold สัดส่วนเวลาที่ค้างก่อนสลาย, vel, alpha, reveal (วงเวทวาดจากกลางออกขอบ), follow (วัตถุที่ตาม), ro ลำดับวาด} */
+  const cq = new THREE.Quaternion(), cv = new THREE.Vector3(), cz = new THREE.Vector3(0, 0, 1), easeOut = (x) => 1 - Math.pow(1 - x, 3);
+  V.card = function (pos, o) {
+    o = o || {};
+    const face = o.face || 'cam', gnd = face === 'ground', up = face === 'up', dirF = face.isVector3 ? new THREE.Quaternion().setFromUnitVectors(cz, face.clone().normalize()) : null;
+    const m = FxTex.mat('card', o.tex || 'flash', o), u = m.uniforms, mesh = new THREE.Mesh(gnd ? FxTex.geo.ground : up ? FxTex.geo.up : FxTex.geo.plane, m);
+    const s0 = o.size == null ? 1 : o.size, s1 = o.size2 == null ? s0 : o.size2, w = o.w || 1, h = o.h || 1, dur = o.dur || 0.4, inn = o.inn == null ? 0.12 : o.inn, hold = o.hold == null ? 0.35 : o.hold, al = o.alpha == null ? 1 : o.alpha;
+    mesh.position.copy(pos); if (gnd) mesh.position.y = (o.y == null ? 0.05 : o.y) + Math.random() * 0.012; mesh.renderOrder = o.ro != null ? o.ro : gnd ? 3 : 7; mesh.frustumCulled = false; mesh.visible = false; root.add(mesh);
+    if (up) u.uFadeY.value = o.fadeY == null ? 0.7 : o.fadeY;
+    let t = -(o.delay || 0), rot = o.rot == null ? Math.random() * 6.283 : o.rot, out = false; const v = o.vel ? o.vel.clone() : null;
+    const api = { mesh, u, end() { if (!out && t < dur * hold) t = dur * hold; out = true; } };
+    live.push({ update(dt) {
+      t += dt; if (t < 0) return true;
+      const k = t / dur; if (k >= 1) { root.remove(mesh); FxTex.done(m); return false; }
+      mesh.visible = true; rot += (o.spin || 0) * dt;
+      if (o.follow) { o.follow.getWorldPosition(cv); mesh.position.set(cv.x, gnd ? mesh.position.y : cv.y + (o.dy || 0), cv.z); }
+      if (v) { mesh.position.addScaledVector(v, dt); if (o.drag) v.multiplyScalar(Math.exp(-o.drag * dt)); }
+      const s = s0 + (s1 - s0) * easeOut(k); if (gnd) mesh.scale.set(s * w, 1, s * h); else mesh.scale.set(s * w, s * h, 1);
+      if (gnd) mesh.rotation.y = rot;
+      else if (up) { if (camera) mesh.rotation.y = Math.atan2(camera.position.x - mesh.position.x, camera.position.z - mesh.position.z); }
+      else { mesh.quaternion.copy(dirF || (camera ? camera.quaternion : cq)); mesh.rotateZ(rot); }
+      const f = Math.max(0, (k - hold) / (1 - hold)); u.uA.value = al * Math.min(1, inn > 0 ? k / inn : 1) * (1 - f * f); u.uE.value = f * (o.erode == null ? 0.7 : o.erode);
+      if (o.reveal) u.uRev.value = Math.min(1.3, t / o.reveal * 1.15);
+      return true;
+    } });
+    return api;
+  };
+  /* วงเวท: วาดตัวเองจากกลางออกขอบ หมุนช้า ๆ สองชั้นสวนทาง ละอองแสงลอยขึ้นจากขอบวง
+     o: {tex, color, dark, r, dur, face, y, up ละออง} */
+  V.circle = function (pos, o) {
+    o = o || {}; const r = o.r || 2, dur = o.dur || 1, tex = 'cir_' + (o.tex || 'magic'), sp = o.spin == null ? 0.9 : o.spin;
+    const base = { tex, color: o.color, dark: o.dark, face: o.face || 'ground', dur, inn: 0.05, hold: o.hold == null ? 0.62 : o.hold, erode: 0.85, follow: o.follow, delay: o.delay, cov: o.cov == null ? 0.7 : o.cov, y: o.y, dy: o.dy };
+    const A = V.card(pos, Object.assign({}, base, { size: r * 1.94, size2: r * 2.08, spin: sp, reveal: Math.min(0.32, dur * 0.4), k: 1.7, alpha: o.alpha == null ? 1 : o.alpha }));
+    if (r > 1.9) V.card(pos, Object.assign({}, base, { size: r * 1.0, size2: r * 1.1, spin: -sp * 1.8, reveal: Math.min(0.22, dur * 0.3), k: 2, alpha: 0.75, y: (o.y == null ? 0.05 : o.y) + 0.03 }));
+    const n = o.up == null ? Math.round(6 + r * 4) : o.up;
+    if (!o.face) for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, q = r * (0.7 + Math.random() * 0.28); cv.set(pos.x + Math.cos(a) * q, 0.08, pos.z + Math.sin(a) * q); V.spark(cv, { x: 0, y: 1.2 + Math.random() * 2.2, z: 0 }, Math.random() < 0.6 ? (o.color || '#8fe9ff') : '#ffffff', 0.12 + Math.random() * 0.12, 0.5 + Math.random() * dur * 0.7, -0.6, 0.8, i % 3 ? 0 : 2); }
+    return A;
+  };
+  /* แสงวาบจุดกระทบ + กลิ้นต์ */
+  V.flash = (pos, o) => V.card(pos, Object.assign({ tex: 'flash', size: 0.7, size2: 2.1, dur: 0.24, inn: 0, hold: 0.25, k: 2.2, cov: 0.55 }, o || {}));
+  V.glint = (pos, o) => V.card(pos, Object.assign({ tex: 'glint', size: 0.4, size2: 1.7, dur: 0.32, inn: 0.1, hold: 0.3, rot: 0, k: 2.2, cov: 0.35 }, o || {}));
+  /* ควันสีนุ่ม */
+  V.smoke = function (pos, o) {
+    o = o || {}; const n = o.n || 4;
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, q = Math.random() * (o.spread || 0.5); V.card(cv.set(pos.x + Math.cos(a) * q, pos.y + Math.random() * 0.3, pos.z + Math.sin(a) * q), { tex: 'smoke', color: o.color || '#cfd6e6', dark: o.dark || '#5a6278', hot: o.hot || o.color || '#ffffff', k: o.k || 0.9, cov: o.cov == null ? 0.95 : o.cov, size: (o.size || 0.8) * (0.6 + Math.random() * 0.5), size2: (o.size || 0.8) * (1.6 + Math.random()), dur: (o.dur || 0.8) * (0.7 + Math.random() * 0.6), hold: 0.1, erode: 0.95, spin: (Math.random() - 0.5) * 1.6, vel: new THREE.Vector3(Math.cos(a) * (o.out || 0.8), (o.up || 0.7) * (0.5 + Math.random()), Math.sin(a) * (o.out || 0.8)), drag: 1.8, alpha: o.alpha || 0.7, ro: 6 }); }
+  };
 
-  /* รอยฟันโค้ง: ring segment รอบตัวผู้โจมตี หมุนตามทิศหน้า */
+  /* เลือกลายจากสี: ส้มแดง = เปลวไฟ · ม่วง/ชมพู/แดงเข้ม = หมึกเงา · ที่เหลือ = ลมคม (ระบุเองได้ด้วย o.tex) */
+  const hsl = {};
+  function texOf(hex) { tmpC.set(hex || '#ffffff').getHSL(hsl); if (hsl.s < 0.18 || hsl.l > 0.9) return 'slash'; const h = hsl.h * 360; if (h >= 8 && h < 38) return 'flame'; if (h >= 255 || h < 8) return 'ink'; return 'slash'; }
+  V.texOf = texOf;
+  /* รอยฟันโค้ง: ลายพู่กันแสงกวาดตามทางดาบ หัวคมสว่างนำ หางแตกเป็นริ้ว แล้วสลายจากส่วนบางก่อน
+     flip = กวาดสวนทาง (อยู่ด้านหน้าเสมอ) */
   V.slash = function (origin, yaw, o) {
     o = o || {};
-    const r = o.radius || 1.4, w = o.width || 0.55, arc = o.arc || 2.3;
-    const g = new THREE.RingGeometry(r - w, r, 40, 1, -arc / 2, arc);
-    // uv ของ RingGeometry: ทำใหม่ให้ x = ตามแนวโค้ง y = ตามรัศมี
-    const pos = g.attributes.position, uv = g.attributes.uv;
-    for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); const a = Math.atan2(y, x); const rr = Math.hypot(x, y); uv.setXY(i, (a + arc / 2) / arc, (rr - (r - w)) / w); }
-    const m = fadeMat(o.color || '#bff6ff', o.k || 3.2);
-    const mesh = new THREE.Mesh(g, m);
+    const r = (o.radius || 1.4) * 1.08, w = Math.min(r * 0.86, (o.width || 0.55) * 1.9 + r * 0.22), arc = (o.arc || 2.3) * 1.12, dur = (o.dur || 0.22) * 1.55, white = /^#f{6}$/i.test(o.color || '');
+    const m = FxTex.mat('arc', o.tex || (white ? 'slash' : texOf(o.color)), { color: o.color || '#bff6ff', dark: o.dark || RING_DARK[(o.color || '').toLowerCase()], k: Math.min(2.2, 0.75 * (o.k || 3)) * (white ? 0.8 : 1), cov: white ? 0.25 : 0.72 }), u = m.uniforms;
+    const mesh = new THREE.Mesh(FxTex.geo.strip, m); mesh.frustumCulled = false; mesh.renderOrder = 6;
+    u.uR.value = r; u.uW.value = w; u.uArc.value = arc * (o.flip ? -1 : 1); u.uBow.value = (o.bow == null ? 0.18 : o.bow) * w; u.uTail.value = arc > 4 ? 0.75 : 0.95;
     mesh.position.copy(origin); mesh.position.y += o.y != null ? o.y : 1.0;
-    mesh.rotation.order = 'YXZ'; mesh.rotation.y = yaw - Math.PI / 2; mesh.rotation.x = -Math.PI / 2 + (o.tilt || 0.25); mesh.rotation.z = o.roll || 0;
-    if (o.flip) mesh.scale.x = -1;
+    /* หันตามตัวละคร › เงยขอบหน้าขึ้น (o.pitch) ให้กล้องที่อยู่ด้านหลังเห็นเสี้ยวเต็มใบ › เอียงซ้ายขวาตามมือที่ฟัน (o.tilt) */
+    const ti = o.tilt || 0.25, pit = o.pitch != null ? o.pitch : Math.abs(ti) < 0.01 ? 0 : arc > 4 ? 0.12 : 0.42;
+    mesh.quaternion.setFromAxisAngle(UPV, yaw - Math.PI / 2).multiply(cq.setFromAxisAngle(cz, pit)).multiply(cq.setFromAxisAngle(cv.set(1, 0, 0), -Math.PI / 2 + (Math.abs(ti) < 0.01 ? ti : (Math.abs(ti) + 0.12) * Math.sign(ti)) * (o.flip ? -1 : 1))); cq.identity(); mesh.position.y -= Math.sin(pit) * r * 0.62;
     root.add(mesh);
-    let t = 0; const dur = o.dur || 0.22;
-    live.push({ update(dt) { t += dt; const k = t / dur; m.uniforms.uT.value = Math.min(1.2, k * 1.4); m.uniforms.uA.value = k < 0.6 ? 1 : Math.max(0, 1 - (k - 0.6) / 0.6); mesh.scale.setScalar(1 + k * 0.12); if (o.flip) mesh.scale.x *= -1; if (k > 1.25) { root.remove(mesh); g.dispose(); m.dispose(); return false; } return true; } });
+    let t = 0;
+    live.push({ update(dt) {
+      t += dt; const k = t / dur; if (k >= 1) { root.remove(mesh); FxTex.done(m); return false; }
+      const sw = Math.min(1, k / 0.34), f = Math.max(0, (k - 0.45) / 0.55);
+      u.uP.value = 0.12 + 0.88 * (1 - (1 - sw) * (1 - sw)) + f * 0.12; u.uE.value = f * 0.85; u.uA.value = 1 - f * f * 0.9; mesh.scale.setScalar(1 + k * 0.1); return true;
+    } });
   };
 
   /* คลื่นกระแทกบนพื้น */
   /* o.dark = สีเข้มด้านนอกของวง (ผสม premultiplied เห็นชัดบนพื้นหินสว่าง) ขอบในสว่าง · วงสีขาวล้วนให้วาบสั้นไม่ค้างเป็นแผ่นขาว */
   V.ring = function (pos, o) {
     o = o || {};
-    const white = /^#f{6}$/i.test(o.color || '');
-    const dark = o.dark || (white ? null : RING_DARK[(o.color || '').toLowerCase()]);
-    let g, m;
-    if (dark) {
-      g = new THREE.RingGeometry(0.62, 1, 72);
-      m = new THREE.ShaderMaterial(Object.assign({
-        side: THREE.DoubleSide,
-        uniforms: { uC: { value: new THREE.Color(o.color || '#38e8ff').multiplyScalar(Math.min(2.2, o.k || 2)) }, uD: { value: new THREE.Color(dark) }, uA: { value: 1 } },
-        vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-        fragmentShader: `uniform vec3 uC; uniform vec3 uD; uniform float uA; varying vec2 vP;
-          void main(){ float x = clamp((length(vP) - 0.62) / 0.38, 0.0, 1.0);
-            float I = smoothstep(0.0, 0.16, x) * smoothstep(1.0, 0.5, x) * uA;
-            vec3 c = mix(uC, uD, smoothstep(0.12, 0.62, x));
-            gl_FragColor = vec4(c * I, I * 0.78); }`
-      }, PREMUL));
-    } else {
-      g = new THREE.RingGeometry(0.85, 1, 64);
-      m = new THREE.MeshBasicMaterial({ color: new THREE.Color(o.color || '#38e8ff').multiplyScalar(white ? Math.min(1.3, o.k || 3) : (o.k || 3)), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-    }
-    const mesh = new THREE.Mesh(g, m); mesh.rotation.x = -Math.PI / 2; mesh.position.copy(pos); mesh.position.y = (o.y || 0.06); mesh.renderOrder = 2;
-    root.add(mesh);
-    let t = 0; const dur = white ? Math.min(0.2, o.dur || 0.5) : (o.dur || 0.5), R = o.radius || 3;
-    live.push({ update(dt) { t += dt; const k = t / dur; const e = 1 - Math.pow(1 - Math.min(1, k), 3); mesh.scale.setScalar(0.2 + e * R); const a = Math.max(0, 1 - k); if (m.uniforms) m.uniforms.uA.value = a; else m.opacity = a; if (k >= 1) { root.remove(mesh); g.dispose(); m.dispose(); return false; } return true; } });
+    const white = /^#f{6}$/i.test(o.color || ''), R = o.radius || 3, dur = o.dur || 0.5, c = o.color || '#38e8ff', dark = o.dark || RING_DARK[c.toLowerCase()];
+    if (white) { V.card(pos, { tex: 'wave', color: '#ffffff', dark: '#8fb6e8', face: 'ground', y: o.y, size: R * 0.5, size2: R * 2.1, dur: Math.min(0.26, dur), inn: 0, hold: 0.1, k: 1.1, cov: 0.2, alpha: 0.7, erode: 0.8 }); return; }
+    V.card(pos, { tex: 'wave', color: c, dark, face: 'ground', y: o.y, size: R * 0.45, size2: R * 2.3, dur: dur * 1.15, inn: 0, hold: 0.15, k: 0.85 * (o.k || 2.2), cov: 0.8, erode: 0.9, spin: 0.5 });
+    if (R >= 1.6) V.card(pos, { tex: 'flash', color: c, dark, face: 'ground', y: o.y, size: R * 0.3, size2: R * 1.5, dur: dur * 0.6, inn: 0, hold: 0.1, k: 1.6, cov: 0.4, alpha: 0.75 });
   };
   /* สีเข้มคู่ของสีสกิลที่ใช้บ่อย (ขอบนอกวงคลื่น) */
   const RING_DARK = { '#9fe8ff': '#1f7fd1', '#4fb8ff': '#1b4fa8', '#5ef2d6': '#0f8f86', '#a77bff': '#4b1fa8', '#6dff8e': '#1f9a4a', '#ff8a3a': '#9a2a08', '#ffd34f': '#a86400', '#ffc93a': '#a86400', '#d42cff': '#5a0f7a', '#38e8ff': '#0b5f9a', '#ff4fb8': '#8a1f6b', '#ff2e63': '#7a0f2a', '#4fc3ff': '#1b2f8f', '#ffab2e': '#9a4a00', '#5dff7a': '#1f8a3a' };
@@ -4698,10 +4823,13 @@ const Vfx = (() => {
           float prof = smoothstep(0.0, 0.12, y) * pow(1.0 - y, 1.25);
           float face = pow(clamp(vF, 0.0, 1.0), 1.4);
           float str = n3(vec3(cos(an) * 1.7 + uSeed, sin(an) * 1.7, y * 2.8 - uTime * 2.6));
-          float I = prof * face * (0.4 + 0.8 * smoothstep(0.3, 0.85, str)) * uA;
+          float I = prof * face * (0.25 + 0.7 * smoothstep(0.35, 0.85, str)) * uA;
           vec3 c = mix(uD, uC, smoothstep(0.1, 0.5, I)) + smoothstep(0.5, 0.95, I) * 0.7;
           gl_FragColor = vec4(c * I, I * 0.6); }`
     }, PREMUL));
+    { const p0 = new THREE.Vector3(pos.x, 0, pos.z), dk = o.dark || RING_DARK[(o.color || '').toLowerCase()], du = o.dur || 0.8;
+      V.card(p0, { tex: 'column', color: o.color, dark: dk, face: 'up', size: 1, w: rad * 3.4, h: h * 1.05, dur: du, inn: 0.08, hold: 0.3, k: 2, cov: 0.45, erode: 0.8, rot: 0 });
+      V.card(p0, { tex: 'glint', color: o.color, dark: dk, face: 'ground', size: rad * 2, size2: rad * 5, dur: du * 0.8, inn: 0.05, hold: 0.2, k: 1.6, cov: 0.4 }); }
     const mesh = new THREE.Mesh(g, m); mesh.position.copy(pos); mesh.position.y = 0; root.add(mesh);
     let t = 0; const dur = o.dur || 0.8;
     live.push({ update(dt) { t += dt; const k = t / dur; mesh.scale.set(1 + k * 0.4, Math.min(1, k * 5), 1 + k * 0.4); m.uniforms.uA.value = Math.max(0, 1 - k); mesh.rotation.y += dt * 2; if (k >= 1) { root.remove(mesh); g.dispose(); m.dispose(); return false; } return true; } });
@@ -4892,13 +5020,14 @@ const Vfx = (() => {
   V.heal = function (pos, o) {
     o = o || {};
     const col = o.color || '#6dff8e';
-    V.pillar(pos, { color: col, h: 3.2, r: 0.75, dur: 0.9 });
-    V.ring(pos, { color: col, radius: 1.9, dur: 0.55, k: 1.8 });
+    V.circle(pos, { tex: 'heal', color: col, dark: '#0f8a4a', r: 1.35, dur: 1.0, up: 0 });
+    V.pillar(pos, { color: col, h: 3.0, r: 0.6, dur: 0.85 });
+    V.card(cv.set(pos.x, 0.9, pos.z), { tex: 'petals', color: col, dark: '#0f8a4a', size: 1.2, size2: 2.6, dur: 0.75, k: 1.4, cov: 0.6, spin: 2.4, alpha: 0.8 });
     const p = new THREE.Vector3();
-    for (let k = 0; k < 26; k++) {
-      const a = k / 26 * 6.283 * 2, r = 0.55 + (k % 3) * 0.12;
+    for (let k = 0; k < 24; k++) {
+      const a = k / 24 * 6.283 * 2, r = 0.55 + (k % 3) * 0.12;
       p.set(pos.x + Math.cos(a) * r, 0.1 + k * 0.03, pos.z + Math.sin(a) * r);
-      V.spark(p, { x: -Math.sin(a) * 1.1, y: 1.6 + Math.random() * 1.4, z: Math.cos(a) * 1.1 }, k % 4 ? col : '#eaffd6', 0.16 + Math.random() * 0.1, 0.9 + Math.random() * 0.5, -0.4, 0.9);
+      V.spark(p, { x: -Math.sin(a) * 1.1, y: 1.6 + Math.random() * 1.4, z: Math.cos(a) * 1.1 }, k % 4 ? col : '#eaffd6', 0.16 + Math.random() * 0.12, 0.9 + Math.random() * 0.5, -0.4, 0.9, k % 2 ? 4 : 2);
     }
   };
 
@@ -4949,8 +5078,22 @@ const Vfx = (() => {
   };
   /* เส้นแสงพุ่ง (ท่าพุ่ง/วาร์ป): แถบแสงจากจุดเริ่มถึงจุดหยุด จางหายเร็ว */
   /* o: {color, dark, width, dur, rev หัวสว่างอยู่ที่จุดเริ่ม, jit สั่นข้างแบบสายฟ้า (เมตร)} */
+  const sx = new THREE.Vector3(), sy = new THREE.Vector3(), sz = new THREE.Vector3(), sm = new THREE.Matrix4();
   V.streak = function (from, to, o) {
     o = o || {};
+    if (!o.jit) { // แถบลายพู่กันแสง หัวคมอยู่ปลายทาง หันหากล้องรอบแกนของมันเอง
+      const a = o.rev ? to : from, b = o.rev ? from : to, L = a.distanceTo(b); if (L < 0.05) return;
+      const white = /^#f{6}$/i.test(o.color || ''), m = FxTex.mat('card', o.tex || (white ? 'slash' : texOf(o.color)), { color: o.color, dark: o.dark || RING_DARK[(o.color || '').toLowerCase()], k: white ? 1.3 : 1.8, cov: white ? 0.25 : 0.7 }), u = m.uniforms, mesh = new THREE.Mesh(FxTex.geo.plane, m);
+      mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; mesh.renderOrder = 7; root.add(mesh);
+      const dir = sx.subVectors(b, a).normalize().clone(), mid = a.clone().lerp(b, 0.5), W = Math.max(0.35, (o.width || 0.32) * 4.2), dur = (o.dur || 0.3) * 1.3; let t = 0;
+      live.push({ update(dt) {
+        t += dt; const k = t / dur; if (k >= 1) { root.remove(mesh); mesh.matrixAutoUpdate = true; FxTex.done(m); return false; }
+        sz.subVectors(camera ? camera.position : UPV, mid).normalize(); sy.crossVectors(sz, dir); if (sy.lengthSq() < 0.02) sy.copy(UPV); sy.normalize(); sz.crossVectors(dir, sy).normalize();
+        const w = W * (1 - k * 0.55); sm.makeBasis(sx.copy(dir).multiplyScalar(L * 1.06), sy.multiplyScalar(w), sz); sm.setPosition(mid); mesh.matrix.copy(sm); mesh.matrixWorldNeedsUpdate = true;
+        u.uE.value = Math.max(0, k - 0.25) / 0.75 * 0.85; u.uA.value = 1 - k * k; return true;
+      } });
+      return;
+    }
     const n = o.jit ? 14 : 10;
     const r = V.ribbon({ color: o.color, dark: o.dark, width: o.width || 0.32, n: n + 1, fade: o.dur || 0.3 });
     const a = o.rev ? to : from, b = o.rev ? from : to, d = new THREE.Vector3().subVectors(b, a), sd = new THREE.Vector3(-d.z, 0, d.x).normalize();
@@ -4985,7 +5128,8 @@ const Vfx = (() => {
     }, PREMUL));
     const mesh = new THREE.Mesh(g, m); mesh.position.set(pos.x, 0.03, pos.z); mesh.scale.set(R, 1, R); mesh.renderOrder = 2; root.add(mesh);
     let t = 0, out = -1; const dur = o.dur || 0.6, hold = o.hold || 0;
-    const api = { pos: mesh.position, end() { if (out < 0) out = 0; } };
+    const deco = R > 1.5 && o.deco !== false ? V.card(pos, { tex: 'cir_' + (o.cir || 'great'), color: o.color, dark: o.dark, face: 'ground', y: 0.045, size: R * 1.9, size2: R * 1.96, spin: 0.5, dur: dur + hold + 0.25, inn: 0.1, hold: 0.8, alpha: 0.5, k: 1.3, cov: 0.6, reveal: Math.max(0.2, dur * 0.85), ro: 2 }) : null;
+    const api = { pos: mesh.position, end() { if (out < 0) out = 0; if (deco) deco.end(); } };
     live.push({ update(dt) {
       t += dt; const u = m.uniforms;
       if (out < 0) { u.uA.value = Math.min(1, t / 0.1); u.uK.value = Math.min(1, t / dur); if (t >= dur + hold) out = 0; return true; }
@@ -5054,6 +5198,35 @@ const Vfx = (() => {
   };
 
   /* ---------- กระสุน: เป็นวัตถุจริง (ลูกธนู คริสตัล ลูกบาศก์ข้อมูล หัวกระสุน อุกกาบาต) มีแสงประกอบเล็กน้อย ---------- */
+  /* หางดาวหางของกระสุน: หัวแสงร้อนกลม + หางริ้วเรียวยาวไล่สี หันหากล้องรอบแนวบิน (วัสดุใช้ร่วมกันต่อสี ไม่สร้างใหม่ทุกนัด) */
+  const COM = { arrow: [2.5, 0.42, 1.5], orb: [1.9, 0.62, 2.4], packet: [1.3, 0.5, 2], bullet: [1.7, 0.3, 1.2], meteor: [4.6, 1.5, 2.6] }, comM = new Map(); let comG = null;
+  function comet(kind, col, size) {
+    const c = COM[kind] || COM.orb;
+    if (!comG) comG = new THREE.PlaneGeometry(1, 1);
+    let m = comM.get(col);
+    if (!m) {
+      const hc = new THREE.Color(col); m = new THREE.ShaderMaterial(Object.assign({ side: THREE.DoubleSide,
+        uniforms: { uC: { value: hc.clone().multiplyScalar(1.7) }, uD: { value: new THREE.Color(RING_DARK[col.toLowerCase()] || hc.clone().multiplyScalar(0.34)) }, uH: { value: hc.clone().lerp(new THREE.Color(1, 1, 1), 0.78).multiplyScalar(1.9) }, uTime: Mats.time },
+        vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `uniform vec3 uC, uD, uH; uniform float uTime; varying vec2 vUv;
+          float h1(float x){ return fract(sin(x * 91.7) * 43758.5); }
+          void main(){ float x = vUv.x / 0.86, y = (vUv.y - 0.5) * 2.0;
+            float row = floor(vUv.y * 9.0), st = 0.55 + 0.45 * h1(row + floor(vUv.x * 7.0 - uTime * 16.0));
+            float w = 0.10 + 0.62 * clamp(x, 0.0, 1.0), b = exp(-y * y / (w * w * 0.42));
+            float L = x < 1.0 ? pow(clamp(x, 0.0, 1.0), 1.5) * b * mix(st, 1.0, x * x) : 0.0;
+            vec2 q = vec2((vUv.x - 0.84) * 6.4, y); L = max(L, exp(-dot(q, q) * 3.2));
+            vec3 c = mix(uD, uC, smoothstep(0.06, 0.42, L)); c = mix(c, uH, smoothstep(0.55, 0.98, L)); float a = min(1.0, L * 1.25);
+            gl_FragColor = vec4(c * a, a * 0.8); }` }, PREMUL)); comM.set(col, m);
+    }
+    const me = new THREE.Mesh(comG, m), k = Math.max(0.75, Math.min(2.2, size / 0.17)), L = c[0] * (0.7 + 0.3 * k), W = c[1] * (0.6 + 0.4 * k); me.matrixAutoUpdate = false; me.frustumCulled = false; me.renderOrder = 6; root.add(me);
+    const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), P = new THREE.Vector3(), from = new THREE.Vector3(), M = new THREE.Matrix4(); let first = true;
+    return { set(p, vel) {
+      if (first) { from.copy(p); first = false; }
+      X.copy(vel).normalize(); const l = Math.min(L, 0.5 + p.distanceTo(from)); P.copy(p).addScaledVector(X, 0.16 - l * 0.36);
+      Z.subVectors(camera ? camera.position : UPV, P).normalize(); Y.crossVectors(Z, X); if (Y.lengthSq() < 0.02) Y.copy(UPV); Y.normalize(); Z.crossVectors(X, Y).normalize();
+      M.makeBasis(X.multiplyScalar(l), Y.multiplyScalar(W), Z); M.setPosition(P); me.matrix.copy(M); me.matrixWorldNeedsUpdate = true;
+    }, end() { root.remove(me); } };
+  }
   /* opts: {from, to(Vector3|fn), speed, color, size, homing, onHit(pos), arc, kind:'orb'|'arrow'|'packet'|'bullet'|'meteor', maxT, ground} */
   V.shoot = function (o) {
     const grp = new THREE.Group(); grp.position.copy(o.from);
@@ -5070,6 +5243,7 @@ const Vfx = (() => {
     let t = 0;
     const rb = o.trail ? V.ribbon({ color: o.trail === true ? col : o.trail, width: o.trailW || 0.16, n: o.trailN || 14 }) : null;
     if (rb) rb.push(grp.position);
+    const cm = comet(o.kind || 'orb', o.trail && o.trail !== true ? o.trail : col, o.size || 0.16);
     live.push({
       update(dt) {
         t += dt;
@@ -5078,7 +5252,7 @@ const Vfx = (() => {
         prevP.copy(grp.position);
         grp.position.addScaledVector(vel, dt);
         if (pj.align) grp.lookAt(grp.position.clone().add(vel)); // หัวชี้ตามทางบิน
-        if (rb) rb.push(grp.position);
+        if (rb) rb.push(grp.position); cm.set(grp.position, vel);
         pj.tick && pj.tick(grp, vel, dt);
         if (Math.random() < pj.spark) V.spark(grp.position, { x: (Math.random() - 0.5) * 0.6, y: (Math.random() - 0.5) * 0.6, z: (Math.random() - 0.5) * 0.6 }, pj.sparkCol || col, pj.sparkSize || 0.2, 0.28, 0, 2);
         // ระยะจากเป้าถึงช่วงทางที่บินผ่านเฟรมนี้ (ลูกเร็วหรือเฟรมตกก็ไม่ทะลุผ่านเป้า)
@@ -5091,7 +5265,7 @@ const Vfx = (() => {
           if (hit && pj.hit) pj.hit(p, vel, !!o.ground);
           if (hit && o.ground && pj.keep) { grp.position.y = 0.22 * pj.obj.scale.x; Phys.stick(grp, { life: o.stay || 2.2 }); }
           else root.remove(grp);
-          if (rb) rb.stop();
+          if (rb) rb.stop(); cm.end();
           return false;
         }
         return true;
@@ -5127,12 +5301,19 @@ const Vfx = (() => {
     const pos = new Float32Array(N * 2 * 3), uv = new Float32Array(N * 2 * 2), idx = [];
     for (let i = 0; i < N; i++) { uv[i * 4] = i / (N - 1); uv[i * 4 + 1] = 0; uv[i * 4 + 2] = i / (N - 1); uv[i * 4 + 3] = 1; if (i < N - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
-    const m = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      uniforms: { uC: { value: new THREE.Color(hex || '#38e8ff').multiplyScalar(2.6) }, uA: { value: 0 } },
+    /* ริ้วแสงละเอียดตามคมอาวุธ: ปลายคมสว่างจัด ด้านในเป็นเส้นริ้วบางไหลตามทางฟัน */
+    const hc = new THREE.Color(hex || '#38e8ff'), m = new THREE.ShaderMaterial(Object.assign({
+      side: THREE.DoubleSide,
+      uniforms: { uC: { value: hc.clone().multiplyScalar(1.9) }, uD: { value: new THREE.Color(RING_DARK[(hex || '').toLowerCase()] || hc.clone().multiplyScalar(0.36)) }, uH: { value: hc.clone().lerp(new THREE.Color(1, 1, 1), 0.8).multiplyScalar(2) }, uA: { value: 0 } },
       vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `uniform vec3 uC; uniform float uA; varying vec2 vUv; void main(){ float a = pow(clamp(1.0 - vUv.x, 0.0, 1.0), 1.4) * smoothstep(0.0, 0.5, vUv.y) * uA; gl_FragColor = vec4(uC * a, a); }`
-    });
+      fragmentShader: `uniform vec3 uC, uD, uH; uniform float uA; varying vec2 vUv;
+        float h1(float x){ return fract(sin(x * 91.7) * 43758.5); }
+        void main(){ float y = vUv.y * 22.0, i = floor(y), f = smoothstep(0.0, 1.0, fract(y)), st = mix(h1(i), h1(i + 1.0), f);
+          float along = clamp(1.0 - vUv.x / (0.45 + 0.55 * st), 0.0, 1.0), edge = smoothstep(0.7, 0.97, vUv.y) * smoothstep(1.0, 0.985, vUv.y);
+          float L = pow(along, 1.3) * (smoothstep(0.05, 0.75, vUv.y) * (0.25 + 0.55 * st) + edge * 0.9);
+          vec3 c = mix(uD, uC, smoothstep(0.05, 0.4, L)); c = mix(c, uH, smoothstep(0.55, 1.0, L));
+          float a = min(1.0, L) * uA; gl_FragColor = vec4(c * a, a * 0.7); }`
+    }, PREMUL));
     const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; root.add(mesh);
     const hist = []; const a = new THREE.Vector3(), b = new THREE.Vector3();
     let on = 0;
@@ -5155,35 +5336,42 @@ const Vfx = (() => {
   /* ---------- ตัวเลขดาเมจ (DOM) ---------- */
   const layer = () => document.getElementById('fx-layer');
   const pv = new THREE.Vector3();
+  /* ตัวเลขดาเมจ: เด้งพุ่งออกคนละทางแล้วตกโค้ง ไม่ทับกันเป็นกอง · ข้อความ (ชื่อสกิล บัฟ) ลอยขึ้นช้า ๆ เรียงเป็นชั้น */
+  const LANE = [0, -52, 50, -26, 78, 26, -80]; let nLane = 0; const infoT = [];
   V.num = function (pos, text, cls) {
     if (!camera) return;
-    const el = document.createElement('div'); el.className = 'dmg ' + (cls || ''); el.textContent = text;
-    layer().appendChild(el);
-    const base = pos.clone(); const dx = (Math.random() - 0.5) * 50; let t = 0;
+    const L = layer(); if (L.childElementCount > 46) return; // กันรกจอและกันหน่วงตอนตีหมู่ใหญ่
+    const el = document.createElement('div'); el.className = 'dmg ' + (cls || ''); el.textContent = text; L.appendChild(el);
+    const base = pos.clone(), isN = /^\d/.test(text), crit = /crit/.test(cls || ''), k = innerHeight < 560 ? 0.7 : 1;
+    let t = 0, dx, vx, vy, g, life, slot = -1;
+    if (isN) { dx = LANE[nLane++ % LANE.length] * k; vx = (dx || (Math.random() - 0.5) * 30) * 0.9; vy = -(crit ? 150 : 175 + Math.random() * 50) * k; g = 400 * k; life = crit ? 1.05 : 0.85; }
+    else { slot = 0; while (infoT[slot]) slot++; infoT[slot] = 1; dx = 0; vx = 0; vy = -26; g = 0; life = 1.05; }
     live.push({
-      update(dt) {
-        t += dt;
-        pv.copy(base); pv.y += t * 0.9; pv.project(camera);
-        const x = (pv.x * 0.5 + 0.5) * innerWidth + dx * t, y = (-pv.y * 0.5 + 0.5) * innerHeight;
-        const s = t < 0.12 ? 0.6 + t / 0.12 * 0.8 : Math.max(1, 1.4 - (t - 0.12) * 2);
-        el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${s})`;
-        el.style.opacity = String(Math.max(0, 1 - Math.max(0, t - 0.6) / 0.4));
-        if (t > 1.0 || pv.z > 1) { el.remove(); return false; }
+      update(dt, raw) {
+        t += Math.max(dt, (raw || 0) * 0.5);
+        if (slot >= 0 && t > 0.75) { infoT[slot] = 0; slot = -1; }
+        pv.copy(base).project(camera);
+        const x = (pv.x * 0.5 + 0.5) * innerWidth + dx * 0.6 + vx * t, y = (-pv.y * 0.5 + 0.5) * innerHeight + vy * t + g * t * t * 0.5 - (isN ? 30 * k : this.o0);
+        const s = crit ? (t < 0.09 ? 1.75 - t / 0.09 * 0.75 : t < 0.16 ? 1 + (t - 0.09) * 2 : Math.max(1, 1.14 - (t - 0.16))) : (t < 0.1 ? 0.5 + t / 0.1 * 0.85 : Math.max(1, 1.35 - (t - 0.1) * 2.6));
+        el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${s.toFixed(3)})`;
+        el.style.opacity = String(Math.max(0, 1 - Math.max(0, t - life * 0.65) / (life * 0.35)));
+        if (t > life || pv.z > 1) { el.remove(); if (slot >= 0) infoT[slot] = 0; return false; }
         return true;
-      }
+      }, o0: slot * 25 * k
     });
   };
 
   /* ป้ายตัดฉาก (คัตอิน) และป้ายกลางจอ */
   /* ป้ายท่าไม้ตาย: แถบเฉียงสีประจำท่า (--uc) ไอคอนท่า + ชื่อ + คำอธิบาย แสงกวาดผ่านหนึ่งครั้ง และแสงเรืองขอบจอสั้น ๆ (ไม่มีลายเส้น) */
-  V.cutin = function (title, sub, color, icon) {
+  V.cutin = function (title, sub, color, icon, base, who) {
+    document.querySelectorAll('.cutin').forEach(e => e.remove());
     const el = document.createElement('div'); el.className = 'cutin';
     if (color) el.style.setProperty('--uc', color);
     const ic = icon && typeof SKILL_ICONS !== 'undefined' && SKILL_ICONS.has(icon) ? `<img class="cic" src="assets/skill-icons/${icon}.webp" alt="">` : '';
-    el.innerHTML = `<div class="sw"></div>${ic}<div class="tx">${esc(title)}<small>${esc(sub || '')}</small></div>`;
+    el.innerHTML = `${base ? `<div class="bu" style="background-image:url(assets/busts/${base}.webp)"></div>` : ''}${ic}<div class="tx">${who ? `<em>${esc(who)}</em>` : ''}${esc(title)}<small>${esc(sub || '')}</small></div>`;
     const edge = document.createElement('div'); edge.className = 'cutin-edge'; if (color) edge.style.setProperty('--uc', color);
     document.body.appendChild(edge); document.body.appendChild(el);
-    setTimeout(() => el.remove(), 1250); setTimeout(() => edge.remove(), 600);
+    document.body.classList.add('ci-on'); clearTimeout(V._ci); V._ci = setTimeout(() => document.body.classList.remove('ci-on'), 1150); setTimeout(() => el.remove(), 1230); setTimeout(() => edge.remove(), 600);
   };
   /* ตัวเลขนับถอยหลังกลางจอ: ตัวเลขไล่สี + วงแสงนุ่มขยายออก + ประกายแสงวิ่งออกรอบตัว (ไม่มีเส้นขอบ) · n = 0 แสดงข้อความเริ่ม */
   V.count = function (n, text) {
@@ -5209,49 +5397,53 @@ const Vfx = (() => {
     const dir = (o.dir ? o.dir.clone() : new THREE.Vector3(0, 0, 1)).setY(0); if (dir.lengthSq() < 1e-4) dir.set(0, 0, 1); dir.normalize();
     const side = new THREE.Vector3(-dir.z, 0, dir.x);
     const P = (a, b, u) => new THREE.Vector3(at.x + side.x * a + dir.x * (u || 0), at.y + b, at.z + side.z * a + dir.z * (u || 0));
-    const pick = (Math.random() * 3) | 0;
+    /* ประกายพุ่งไปทางที่ฟัน ไม่ใช่ระเบิดกลมทุกครั้ง */
+    const spray = (n, sp, sz, sh) => { for (let i = 0; i < n; i++) { const s = sp * (0.4 + Math.random() * 0.8), a = (Math.random() - 0.5) * 1.7, u = (Math.random() - 0.25) * 0.9; V.spark(at, { x: (dir.x * Math.cos(a) + side.x * Math.sin(a)) * s, y: u * s + 1.2, z: (dir.z * Math.cos(a) + side.z * Math.sin(a)) * s }, i % 3 ? c : '#ffffff', sz * (0.6 + Math.random() * 0.8), 0.26 + Math.random() * 0.3, 9, 2.2, sh == null ? 1 : sh); } };
+    const flash = (sz, col, tex) => V.card(at, { tex: tex || 'flash', color: col || c, size: sz * 0.45, size2: sz, dur: 0.2, inn: 0, hold: 0.25, k: 2.1, cov: 0.5, erode: 0.8 });
     if (st === 'dual') {
       const n = big ? 3 : 2;
-      for (let i = 0; i < n; i++) { const a = (Math.random() - 0.5) * 0.5, L = 0.5 + Math.random() * 0.3, s = i % 2 ? 1 : -1; V.streak(P(-L * s, L * (0.6 + a)), P(L * s, -L * (0.6 - a)), { color: i === 1 ? '#ffffff' : c, width: 0.12, dur: 0.16 }); }
-      V.burst(at, { n: 8, color: c, color2: '#ffffff', speed: 7, size: 0.16, life: 0.3 });
+      for (let i = 0; i < n; i++) { const a = (Math.random() - 0.5) * 0.5, L = 0.75 + Math.random() * 0.35, s = i % 2 ? 1 : -1; V.streak(P(-L * s, L * (0.6 + a)), P(L * s, -L * (0.6 - a)), { color: c, width: 0.13, dur: 0.16 + i * 0.03 }); }
+      flash(big ? 1.5 : 0.95); spray(big ? 12 : 7, 9, 0.18);
     } else if (st === 'great') {
-      V.ring(at, { color: c, radius: big ? 2.2 : 1.5, dur: 0.32, k: 2.2 });
-      V.streak(P(0, 0.9), P(0, -0.7), { color: '#ffffff', width: 0.26, dur: 0.18 });
-      V.burst(at, { n: big ? 22 : 12, color: c, color2: '#ffe9b0', speed: 6, up: 3, size: 0.3 });
+      flash(big ? 2.7 : 1.8); V.card(at, { tex: 'fire', color: c, face: 'up', rot: 0, size: 0.8, size2: big ? 2.1 : 1.4, dur: 0.34, inn: 0, hold: 0.15, k: 1.5, fadeY: 0.2 });
+      if (big) V.ring(new THREE.Vector3(at.x, 0, at.z), { color: c, radius: 2, dur: 0.34, k: 2.2 });
+      spray(big ? 20 : 11, 8, 0.27); V.burst(at, { n: big ? 8 : 4, color: '#ffe9b0', speed: 5, up: 3, size: 0.22, mix: [3] });
     } else if (st === 'ranged') {
-      V.streak(P(0, 0, -0.9), P(0, 0, 1.3), { color: c, width: 0.1, dur: 0.2 });
-      V.burst(at, { n: 9, color: c, color2: '#ffffff', speed: 4, flat: true, grav: 0, size: 0.18, life: 0.35 });
+      V.streak(P(0, 0, -1.1), P(0, 0, 1.5), { color: c, width: 0.12, dur: 0.2 });
+      flash(big ? 1.7 : 1.05); spray(big ? 13 : 8, 10, 0.17);
     } else if (st === 'magic') {
-      if (pick === 0) V.pillar(at, { color: c, h: big ? 3.4 : 2.4, r: 0.3, dur: 0.32 });
-      else if (pick === 1) { V.ring(at, { color: c, radius: 1.3, dur: 0.3, k: 2 }); V.burst(at, { n: 10, color: c, color2: '#ffffff', speed: 3, up: 3.5, grav: -2, size: 0.22, life: 0.6 }); }
-      else for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + Math.random() * 0.4, r = 1.3; const p = new THREE.Vector3(at.x + Math.cos(a) * r, at.y + (Math.random() - 0.5) * 1.2, at.z + Math.sin(a) * r); V.spark(p, { x: (at.x - p.x) * 5, y: (at.y - p.y) * 5, z: (at.z - p.z) * 5 }, i % 2 ? c : '#ffffff', 0.24, 0.26, 0, 0); }
-      V.burst(at, { n: 8, color: c, color2: '#ffffff', speed: 5, size: 0.2 });
+      const e = ['orb', 'volt', 'frost'][(Math.random() * 3) | 0];
+      flash(big ? 2.2 : 1.5, c, e); V.glint(at, { color: c, size2: big ? 2.4 : 1.5, dur: 0.26 });
+      V.burst(at, { n: big ? 14 : 8, color: c, color2: '#ffffff', speed: 4, up: 1.6, grav: -1, size: 0.2, life: 0.6, mix: [2, 0, 5] });
     } else {
-      const s = Math.random() < 0.5 ? 1 : -1, L = big ? 0.95 : 0.7;
-      V.streak(P(-L * s, L * 0.7), P(L * s, -L * 0.7), { color: c, width: big ? 0.2 : 0.14, dur: 0.18 });
-      V.burst(at, { n: big ? 18 : 10, color: c, color2: '#ffffff', speed: 5, size: 0.24 });
+      const s = Math.random() < 0.5 ? 1 : -1, L = big ? 1.35 : 0.95;
+      V.streak(P(-L * s, L * 0.7), P(L * s, -L * 0.7), { color: c, width: big ? 0.26 : 0.17, dur: 0.18 });
+      flash(big ? 1.9 : 1.15); spray(big ? 15 : 8, 8, 0.2);
     }
     if (o.crit) {
-      [[1, 0], [0, 1], [0.7, 0.7], [-0.7, 0.7]].forEach(([a, b]) => V.streak(P(-a * 0.9, -b * 0.9), P(a * 0.9, b * 0.9), { color: '#fff6c0', width: 0.08, dur: 0.22 }));
-      V.burst(at, { n: 14, color: '#ffd34f', color2: '#ffffff', speed: 8, size: 0.22 });
+      V.card(at, { tex: 'flash', color: '#ffd34f', dark: '#c25a00', size: 1.1, size2: 3.1, dur: 0.3, inn: 0, hold: 0.2, k: 2.4, cov: 0.5 });
+      V.glint(at, { color: '#fff0a8', dark: '#e08a00', size: 0.8, size2: 3.4, dur: 0.36 });
+      V.burst(at, { n: 14, color: '#ffd34f', color2: '#ffffff', speed: 9, size: 0.24, mix: [1, 1, 2] });
     }
   };
-  /* ล้มคู่ต่อสู้: เสาแสงสีของคนล้ม + วงคลื่นสองชั้น */
+  /* ล้มคู่ต่อสู้: วิญญาณแสงลอยขึ้น + เสาแสงสีของคนล้ม + คลื่นพื้น */
   V.koFx = function (pos, color) {
-    V.pillar(pos, { color: color, h: 5, r: 0.55, dur: 0.55 });
-    V.ring(pos, { color: color, radius: 3, dur: 0.5, k: 2.4 }); V.ring(pos, { color: '#ffffff', radius: 1.8, dur: 0.35, k: 2 });
+    V.pillar(pos, { color: color, h: 5, r: 0.55, dur: 0.6 });
+    V.ring(pos, { color: color, radius: 2.8, dur: 0.5, k: 2.4 });
+    V.card(cv.set(pos.x, pos.y + 0.9, pos.z), { tex: 'flash', color, size: 0.8, size2: 3, dur: 0.3, inn: 0, k: 2.1, cov: 0.4 });
+    for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283, r = Math.random() * 0.6; V.spark(cv.set(pos.x + Math.cos(a) * r, 0.3 + Math.random(), pos.z + Math.sin(a) * r), { x: Math.cos(a) * 0.5, y: 1.6 + Math.random() * 2, z: Math.sin(a) * 0.5 }, i % 3 ? color : '#ffffff', 0.17, 0.8 + Math.random() * 0.6, -0.5, 0.7, i % 2 ? 5 : 2); }
   };
   /* ตัวนับคอมโบของผู้เล่น (ตีโดนต่อเนื่อง) โผล่กลางขวาจอ ครบ 10 20 30 มีป้ายชม */
   V.combo = function (n) {
     let el = document.getElementById('combo');
     if (!(n >= 3)) { if (el) el.classList.remove('on'); return; }
-    if (!el) { el = document.createElement('div'); el.id = 'combo'; el.className = 'combo'; el.innerHTML = '<b></b><small>HIT</small>'; (document.getElementById('ui') || document.body).appendChild(el); }
-    el.querySelector('b').textContent = n; el.classList.toggle('hot', n >= 10); el.classList.add('on'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    if (!el) { el = document.createElement('div'); el.id = 'combo'; el.className = 'combo'; el.innerHTML = '<b></b><small>COMBO</small><u></u>'; (document.getElementById('ui') || document.body).appendChild(el); }
+    el.querySelector('b').textContent = n; el.classList.toggle('hot', n >= 10); el.classList.add('on'); { const u = el.querySelector('u'); u.replaceWith(u.cloneNode()); } el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
   };
   V.esc = esc;
 
   V.add = (o) => live.push(o);
-  V.clear = function () { live.length = 0; pData.forEach(p => p.life = 0); const l = layer(); if (l) l.innerHTML = ''; Phys.clear(); };
+  V.clear = function () { live.length = 0; infoT.length = 0; pData.forEach(p => p.life = 0); const l = layer(); if (l) l.innerHTML = ''; Phys.clear(); };
   V.update = function (dt, raw) {
     if (!root) return;
     for (let i = live.length - 1; i >= 0; i--) { let keep = true; try { keep = live[i].update(dt, raw); } catch (e) { console.error(e); keep = false; } if (keep === false) live.splice(i, 1); }
@@ -5259,6 +5451,113 @@ const Vfx = (() => {
     Phys.update(dt);
   };
   return V;
+})();
+
+/* ---- 46-skillfx.js ---- */
+/* ===== ฉากร่ายสกิลและท่าไม้ตาย (22 ธ.ค. 69 ผู้ใช้สั่งยกเครื่องให้เป็นแนว MMORPG) =====
+   ซ้อนเพิ่มบนเอฟเฟกต์เดิมของแต่ละท่า: วงเวทประจำสายใต้เท้า วงร่ายด้านหน้า แสงวาบที่มือ และชั้นใหญ่ของท่าไม้ตาย
+   rank: 2 = ผู้เล่น (เต็ม) · 1 = คู่ต่อสู้ตัวหลัก · 0 = คนอื่นในสนาม (วงเดียวเบา ๆ ไม่ให้จอรกและเครื่องไม่หนัก) */
+const SkillFx = (() => {
+  const F = {}, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  F.UC = { blade: '#38e8ff', great: '#ffab2e', magic: '#4fc3ff', ranged: '#ffc93a', dual: '#c86bff' };
+  F.UD = { blade: '#0b3f9e', great: '#8a2f00', magic: '#17308f', ranged: '#8a4b00', dual: '#3a1070' };
+  /* สีและลายวงเวทของแต่ละสกิล */
+  const SK = {
+    flash: ['#4fb4ff', 'blade'], firewall: ['#ff7a2a', 'great'], if_shield: ['#ffc93a', 'blade'], loop_strike: ['#c86bff', 'dual'], shadow: ['#8a4dff', 'dual'], prime_crit: ['#ff4fb8', 'dual'],
+    charge: ['#ffab2e', 'great'], slam: ['#ffab2e', 'great'], recover: ['#6dff8e', 'heal'], rapid: ['#ffc93a', 'ranged'], snare: ['#b06bff', 'ranged'], leapshot: ['#6dff8e', 'ranged'],
+    packet_storm: ['#6dff8e', 'magic'], frost: ['#6fd0ff', 'magic'], warp: ['#5ef2d6', 'magic'], maker_turret: ['#ffab2e', 'great'], proto_wall: ['#ffd34f', 'blade'], axethrow: ['#4fa8ff', 'blade'],
+    bash: ['#ffd34f', 'great'], fissure: ['#ff8a3a', 'great'], crossdash: ['#c86bff', 'dual'], flurry: ['#ff4fb8', 'dual'], rebound: ['#5ef2d6', 'dual'], wave: ['#38e8ff', 'great'], whirl: ['#ff5a1f', 'great'],
+    meteor_slam: ['#ff8a3a', 'great'], reap: ['#a77bff', 'dual'], spread: ['#38e8ff', 'ranged'], barrage: ['#38e8ff', 'ranged'], pierce: ['#ffc93a', 'ranged'], virus: ['#ff2e63', 'ranged'],
+    vector_lance: ['#ff4fb8', 'magic'], nova: ['#a77bff', 'magic'], blackhole: ['#9b5cff', 'magic'], heal_slash: ['#6dff8e', 'heal'], heal_circle: ['#6dff8e', 'heal']
+  };
+  /* ดอกปิดของแต่ละสกิล (ดาเมจแรกที่โดน): ลายต่างกันตามธาตุของท่า */
+  const HT = { flash: 'volt', firewall: 'fire', loop_strike: 'ink', shadow: 'ink', charge: 'fire', snare: 'vortex', leapshot: 'petals', packet_storm: 'volt', frost: 'frost', warp: 'vortex', axethrow: 'flash', bash: 'flash', fissure: 'fire', crossdash: 'ink',
+    flurry: 'petals', rebound: 'flash', wave: 'frost', whirl: 'fire', reap: 'ink', spread: 'flash', barrage: 'volt', pierce: 'flash', virus: 'vortex', vector_lance: 'flash', nova: 'orb', heal_slash: 'petals' };
+  F.hitSk = function (sk, st, p, sc, main) {
+    const tex = HT[sk.id]; if (!tex) return; const col = F.colorOf(sk, st), dark = F.UD[st], k = Math.min(2.2, sc || 1);
+    Vfx.card(p, { tex, color: col, dark, size: 0.9 * k, size2: 2.9 * k, dur: 0.4, inn: 0, hold: 0.22, k: 2, cov: 0.62, spin: tex === 'vortex' ? 5 : tex === 'petals' ? 2.4 : 0 });
+    Vfx.glint(p, { color: col, size2: 2.4 * k, dur: 0.24 });
+    if (!main) return; Vfx.ring(V3(p.x, 0, p.z), { color: col, dark, radius: 1.9 * k, dur: 0.4, k: 1.9 });
+    Vfx.burst(p, { n: 14, color: col, color2: '#ffffff', speed: 6, up: 1.5, size: 0.24, life: 0.5, mix: tex === 'petals' ? [4, 4, 1] : tex === 'frost' ? [3, 1, 2] : [1, 1, 2, 5] });
+  };
+  F.colorOf = (sk, st) => (SK[sk && sk.id] || [F.UC[st] || '#8fe9ff'])[0];
+  const fwd = (f) => V3(Math.sin(f.yaw), 0, Math.cos(f.yaw));
+  /* ริ้วแสงดูดเข้าหาจุด (รวมพลัง) */
+  function gather(p, col, n, r) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, b = (Math.random() - 0.35) * 2.4, q = r * (0.7 + Math.random() * 0.5), o = V3(Math.cos(a) * q, b * 0.6 * r * 0.5, Math.sin(a) * q); Vfx.spark(V3(p.x + o.x, p.y + o.y, p.z + o.z), o.multiplyScalar(-3.4), i % 3 ? col : '#ffffff', 0.16, 0.28, 0, 0.6, 1); } }
+  F.gather = gather;
+
+  F.cast = function (f, sk, rank) {
+    const m = SK[sk.id] || [F.UC[f.style] || '#8fe9ff', 'magic'], col = m[0], dark = F.UD[f.style], c = V3(f.pos.x, 0, f.pos.z), sc = f.scale || 1;
+    if (!rank) { Vfx.circle(c, { tex: m[1], color: col, r: 1.05 * sc, dur: 0.6, up: 0, alpha: 0.8 }); return; }
+    const hand = V3(f.pos.x, f.pos.y + 1.15 * sc, f.pos.z).addScaledVector(fwd(f), 0.55 * sc), melee = f.style === 'blade' || f.style === 'dual' || f.style === 'great';
+    Vfx.circle(c, { tex: m[1], color: col, r: (melee ? 1.55 : 1.8) * sc, dur: melee ? 0.75 : 1.0, up: rank > 1 ? 14 : 6 });
+    Vfx.ring(c, { color: col, radius: 1.7 * sc, dur: 0.32, k: 1.6 });
+    if (melee) { Vfx.glint(hand, { color: col, size2: 1.9, dur: 0.28 }); if (rank > 1) gather(hand, col, 8, 1.3); }
+    else {
+      const p = hand.clone().addScaledVector(fwd(f), 0.45);
+      Vfx.circle(p, { tex: m[1], color: col, r: f.style === 'ranged' ? 0.62 : 0.85, dur: 0.6, face: fwd(f), up: 0, spin: 2.2 });
+      Vfx.glint(p, { color: col, size2: 1.5, dur: 0.3 }); if (rank > 1) gather(p, col, 10, 1.4);
+    }
+    if (sk.id === 'flash' || sk.id === 'crossdash' || sk.id === 'warp') Vfx.card(V3(c.x, 1.1 * sc, c.z).addScaledVector(fwd(f), -0.3), { tex: 'volt', color: col, dark, size: 1.2, size2: 2.6, dur: 0.36, inn: 0, hold: 0.15, k: 2, cov: 0.6 });
+    if (m[1] === 'heal') Vfx.card(V3(c.x, 0, c.z), { tex: 'column', color: col, dark: '#0f8a4a', face: 'up', rot: 0, w: 1.5, h: 3.4, dur: 0.9, k: 1.5, cov: 0.35, erode: 0.8 });
+  };
+
+  /* พื้นแตกเรืองแสง: ใช้กับทุกแรงกระแทกหนัก (Phys.impact) */
+  F.crack = function (p, r, col, dark) {
+    Vfx.card(V3(p.x, 0, p.z), { tex: 'crack', color: col || '#ffab2e', dark, face: 'ground', y: 0.055, size: r * 1.5, size2: r * 2.1, dur: 1.15, inn: 0.02, hold: 0.3, k: 1.8, cov: 0.55, erode: 0.95, ro: 3 });
+  };
+  F.boom = function (p, r, col, o) { // ระเบิดเต็มชั้น: แสงวาบ › ดาวกระแทก › คลื่น › ควัน › สะเก็ด
+    o = o || {}; const at = V3(p.x, (p.y || 0) + (o.y == null ? 0.9 : o.y), p.z), g = V3(p.x, 0, p.z);
+    Vfx.card(at, { tex: o.tex || 'flash', color: col, dark: o.dark, size: r * 0.7, size2: r * 2.2, dur: 0.34, inn: 0, hold: 0.2, k: 2.3, cov: 0.55 });
+    Vfx.card(at, { tex: 'orb', color: col, dark: o.dark, size: r * 0.7, size2: r * 1.2, dur: 0.16, inn: 0, hold: 0.1, k: 1.6, cov: 0.3, alpha: 0.7 });
+    Vfx.ring(g, { color: col, dark: o.dark, radius: r * 1.15, dur: 0.55, k: 2.4 });
+    if (o.smoke !== false) Vfx.smoke(V3(p.x, 0.3, p.z), { n: o.smokeN || 5, color: o.sc || '#d8dcea', dark: o.sd || '#6b7086', size: r * 0.55, spread: r * 0.5, out: r * 0.6, up: 1.1, dur: 0.95, alpha: 0.55 });
+    Vfx.burst(at, { n: o.n || 22, color: col, color2: '#ffffff', speed: 4 + r * 2, up: 2.5, size: 0.28, life: 0.7, mix: o.mix || [1, 1, 1, 2, 3] });
+  };
+
+  /* ---------- ท่าไม้ตาย ---------- */
+  /* ช่วงเปิดท่า: วงเวทใหญ่ประจำสาย เสาแสง พลังรวมเข้าหาตัว */
+  F.ultStart = function (f, t, main) {
+    const st = F.UC[f.style] ? f.style : 'blade', col = F.UC[st], dark = F.UD[st], c = V3(f.pos.x, 0, f.pos.z), body = V3(f.pos.x, f.pos.y + 1.1 * (f.scale || 1), f.pos.z);
+    Vfx.circle(c, { tex: st, color: col, dark, r: main ? 3.3 : 2.4, dur: 1.5, hold: 0.55, up: main ? 34 : 12 });
+    Vfx.card(c, { tex: 'column', color: col, dark, face: 'up', rot: 0, w: 2.6, h: 5.6, dur: 0.62, inn: 0.06, hold: 0.15, k: 1.3, cov: 0.2, erode: 0.9, alpha: 0.7 });
+    Vfx.ring(c, { color: col, dark, radius: 3.6, dur: 0.5, k: 1.8 });
+    Vfx.card(body, { tex: 'flash', color: col, dark, size: 0.8, size2: 2.8, dur: 0.26, inn: 0, hold: 0.1, k: 1.8, cov: 0.35 });
+    if (main) gather(body, col, 22, 2.6);
+    const tp = t && V3(t.pos.x, 0, t.pos.z);
+    if (tp && (st === 'magic' || st === 'ranged')) { // วงเวทบนฟ้าเหนือเป้า + วงบนพื้นใต้เป้า
+      const sky = V3(tp.x, st === 'magic' ? 7.4 : 7.0, tp.z);
+      [[4.2, 0.55, 0], [2.7, -0.9, 0.12]].forEach(([r, sp, dl], i) => Vfx.card(sky.clone().setY(sky.y - i * 0.5), { tex: 'cir_' + st, color: col, dark, face: V3(0, -1, 0), size: r * 1.7, size2: r * 2, spin: sp, dur: 1.65, delay: 0.1 + dl, inn: 0.08, hold: 0.75, k: 2, cov: 0.6, reveal: 0.35 }));
+      Vfx.circle(tp, { tex: st, color: col, dark, r: 3.4, dur: 1.75, hold: 0.75, delay: 0.12, up: 10 });
+    }
+    if (tp && st === 'dual') Vfx.circle(tp, { tex: 'dual', color: col, dark, r: 2.9, dur: 1.35, hold: 0.7, delay: 0.06, up: 10 });
+  };
+  /* จังหวะลงดาบ/ทุบ/ปิดท่า */
+  F.ultHit = function (f, p, main) {
+    const st = F.UC[f.style] ? f.style : 'blade', col = F.UC[st], dark = F.UD[st], g = V3(p.x, 0, p.z), y = f.yaw || 0;
+    if (st === 'blade') {
+      F.crack(g, 4.4, col, dark); F.boom(g, 3, col, { dark, tex: 'frost' });
+      // เสี้ยวดาบยักษ์ตั้งฉาก 2 เล่มไขว้ + คลื่นดาบวิ่งออก 5 ทาง
+      Vfx.slash(V3(p.x, 0, p.z), y, { radius: 3.6, width: 1.5, arc: 2.9, color: col, dark, roll: 0, tilt: 1.35, y: 1.3, dur: 0.34, k: 3 });
+      Vfx.slash(V3(p.x, 0, p.z), y, { radius: 3.2, width: 1.1, arc: 2.6, color: '#bff6ff', dark, tilt: 0.25, y: 0.9, dur: 0.3, k: 3 });
+      for (let i = 0; i < 6; i++) { const a = y + i / 6 * 6.283 + 0.3; Vfx.streak(V3(p.x + Math.sin(a) * 0.8, 0.35, p.z + Math.cos(a) * 0.8), V3(p.x + Math.sin(a) * 5, 0.35, p.z + Math.cos(a) * 5), { color: i % 2 ? '#bff6ff' : col, dark, width: 0.3, dur: 0.38 }); }
+    } else if (st === 'great') {
+      F.crack(g, 6.4, col, dark); F.boom(g, 4.4, col, { dark, tex: 'fire', n: 30, smokeN: 8, sc: '#e8d3b0', sd: '#7a5a38', mix: [1, 1, 3, 3, 2] });
+      for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + 0.2, r = 2.7; Vfx.card(V3(p.x + Math.cos(a) * r, -0.1, p.z + Math.sin(a) * r), { tex: 'fire', color: '#ff8a2a', dark: '#8a1f00', face: 'up', rot: 0, size: 1.2, size2: 2.9, dur: 0.6, delay: 0.04 + (i % 3) * 0.05, inn: 0.08, hold: 0.2, k: 1.7, cov: 0.7, fadeY: 0.3 }); }
+    } else if (st === 'dual') {
+      const c = V3(p.x, (p.y || 0) + 1.05, p.z), sx = Math.cos(y), sz = -Math.sin(y), L = 3.3;
+      [[1, '#ff5cc8'], [-1, col]].forEach(([s, cc], i) => Vfx.streak(V3(c.x - sx * L * s, c.y + 2.1, c.z - sz * L * s), V3(c.x + sx * L * s, c.y - 0.95, c.z + sz * L * s), { color: cc, dark, tex: 'ink', width: 0.62, dur: 0.42 + i * 0.06 }));
+      F.boom(g, 2.6, col, { dark, tex: 'flash', smoke: false, mix: [4, 4, 1, 2] });
+      Vfx.card(c, { tex: 'petals', color: '#e08aff', dark, size: 1.6, size2: 5.2, dur: 0.85, inn: 0.04, hold: 0.25, k: 1.6, cov: 0.6, spin: 2 });
+      Vfx.smoke(c.clone().setY(0.4), { n: 4, color: '#7a4dc8', dark: '#22103f', hot: '#c79bff', size: 1.1, spread: 0.7, out: 1.4, dur: 0.8, alpha: 0.5 });
+    } else if (st === 'magic') { F.crack(g, 3.4, col, dark); F.boom(g, 3, col, { dark, tex: 'frost', sc: '#cfe9ff', sd: '#5a78b8', mix: [1, 3, 3, 2, 5] }); }
+    else { // ห่าธนู: เสาแสงทองปิดท่า
+      Vfx.pillar(g, { color: col, h: 7, r: 1.2, dur: 0.7 }); F.boom(g, 3, col, { dark, mix: [1, 1, 2] });
+    }
+  };
+  /* ลูกย่อยของท่าไม้ตาย (ดาวหางแต่ละลูก) */
+  F.ultMini = function (p, col, dark, r) { F.crack(p, r * 0.9, col, dark); F.boom(p, r * 0.75, col, { dark, tex: 'frost', smokeN: 2, n: 10, sc: '#cfe9ff', sd: '#5a78b8', mix: [1, 3, 3, 2] }); };
+  return F;
 })();
 
 /* ---- 50-api.js ---- */
@@ -6251,6 +6550,7 @@ const Battle = (() => {
       damage(dst, src, mult * pw, { reflected: true, heavy: true });
       return 0;
     }
+    if (src.fxSk && !o.dot) { const x = src.fxSk; src.fxSk = null; if (performance.now() - x.at < 1600) SkillFx.hitSk(x.sk, src.style, at, dst.scale, x.rk > 1); }
     let crit = false;
     if (o.fromAtk && src.buffs.crit > 0) { crit = true; src.buffs.crit--; } else if (!src.noCrit && !o.dot && Math.random() < (src.cls && src.cls.crit != null ? src.cls.crit : 0.08)) crit = true; // ดาบคู่ 25% ธนู 22% สายอื่น 8%
     let dmg = src.atk * mult * (0.9 + Math.random() * 0.2) * (crit ? 1.8 + ((src.gx && src.gx.critd) || 0) : 1) * (src.state === 'ult' && src.ultMul ? src.ultMul : 1) * (1 - dst.def) * (src.buffs.atkUp > 0 ? 1.25 : 1) * (src.buffs.team > 0 ? 1.4 : 1);
@@ -6280,9 +6580,9 @@ const Battle = (() => {
     dst.hp = Math.max(0, dst.hp - dmg);
     src.ult = Math.min(100, src.ult + dmg / dst.maxHp * 70);
     dst.ult = Math.min(100, dst.ult + dmg / dst.maxHp * 45);
-    dst.flash = 1;
+    dst.flash = 1; dst.shkT = 0.18;
     const cls = crit ? 'crit' : (dst.isPlayer ? 'me' : '');
-    Vfx.num(at, (blocked ? '🛡 ' : '') + dmg, cls);
+    Vfx.num(at, String(dmg).replace(/\B(?=(\d{3})+$)/g, ','), cls + (blocked ? ' gd' : '') + (o.dot ? ' dot' : ''));
     if (auto && (dst.isPlayer || src.isPlayer)) { Vfx.num(chest(dst).add(UP), 'BLOCK', 'blk'); if (dst.state === 'idle' || dst.state === 'move') { dst.hero.upper('Idle_Shield_Loop', { loop: true, speed: 1.4, fade: 0.05 }); later(0.38, () => { if (dst.alive && dst.state !== 'block') dst.hero.upperOff(0.15); }); } }
     /* เอฟเฟกต์ตอนโดนแยกตามสายอาวุธ (เฉพาะจังหวะที่ผู้เล่นเกี่ยวข้อง นอกนั้นใช้ประกายแบบเบา) + ตัวนับคอมโบของผู้เล่น */
     if (blocked || o.dot || !(src.isPlayer || dst.isPlayer)) Vfx.burst(at, { n: crit ? 30 : 16, color: blocked ? '#ffd34f' : src.color, color2: '#ffffff', speed: crit ? 7 : 5, size: 0.24 });
@@ -6358,11 +6658,14 @@ const Battle = (() => {
   /* ---------- สกิล ---------- */
   /* ร่ายสกิล 1 ตัว (ทั้งชุดประจำสายและสกิลประจำอาวุธ): มี kind = ท่าในตาราง SK · ไม่มี = ท่าในตาราง CSK ตาม id
      คืน false = ใช้ไม่ได้ตอนนี้ (เช่น เป้าไกลเกิน) จะไม่เสียคูลดาวน์ */
+  const fxRank = (f) => f.isPlayer ? 2 : !f.ghost && f === S.foe && !S.mode.team ? 1 : 0; // ความละเอียดของฉากร่าย (ดู 46-skillfx.js)
   function cast(f, sk) {
     const fn = sk.kind ? SK[sk.kind] : CSK[sk.id]; if (!fn) return false;
     if (f.state === 'block') setBlock(f, false);
     f.bubble.set(0);
-    return fn(f, sk) !== false;
+    const rk = fxRank(f); f.fxSk = rk ? { sk, at: performance.now(), rk } : null; // ดอกปิดท่าขึ้นที่ดาเมจแรก (SkillFx.hitSk)
+    if (fn(f, sk) === false) { f.fxSk = null; return false; }
+    SkillFx.cast(f, sk, rk); return true;
   }
   function noMp(f, sk) {
     if (f.mp == null || f.mp >= mpCost(sk)) return false;
@@ -6564,7 +6867,7 @@ const Battle = (() => {
     nova(f, sk) {
       lock(f, 'Spell_Simple_Exit', 0.5, { speed: 1.4 });
       later(0.15, () => {
-        Vfx.ring(f.pos, { color: '#a77bff', radius: 4.5, dur: 0.45, k: 3 }); Vfx.ring(f.pos, { color: '#ffffff', radius: 3.2, dur: 0.35, k: 2 });
+        Vfx.ring(f.pos, { color: '#a77bff', radius: 4.5, dur: 0.45, k: 3 }); SkillFx.boom(f.pos, 3.4, '#a77bff', { dark: '#3b1c9e', tex: 'volt', smoke: false, mix: [1, 1, 2, 5] });
         Vfx.burst(chest(f), { n: 22, color: '#a77bff', color2: '#5ef2d6', speed: 9, flat: true, grav: 0 });
         Phys.impact(f.pos, { r: 4.5, rocks: 20, dust: 16, hot: 0.9, glow: '#a77bff', speed: 9, up: 5 });
         S.shake = 0.25; Engine.flash('#a77bff', 0.15); Sfx.play('boom');
@@ -6733,7 +7036,7 @@ const Battle = (() => {
       lock(f, 'Spell_Simple_Exit', 0.5, { speed: 1.4 });
       later(0.14, () => {
         if (!f.alive || S.over) return;
-        Vfx.ring(f.pos, { color: '#9fe8ff', dark: '#1f7fd1', radius: 3.6, dur: 0.45, k: 2 }); Vfx.tele(f.pos, { r: 3.6, dur: 0.12, hold: 0.15, color: '#4fb8ff', dark: '#1f7fd1' });
+        Vfx.ring(f.pos, { color: '#9fe8ff', dark: '#1f7fd1', radius: 3.6, dur: 0.45, k: 2 }); Vfx.card(f.pos, { tex: 'frost', color: '#6fd0ff', dark: '#1f5fc8', face: 'ground', size: 3, size2: 7.4, dur: 0.7, inn: 0.03, hold: 0.35, k: 1.7, cov: 0.7 }); Vfx.smoke(f.pos.clone().setY(0.3), { n: 6, color: '#dff4ff', dark: '#7fb0e0', size: 1.0, spread: 1.6, out: 1.8, up: 0.5, alpha: 0.5 }); Vfx.tele(f.pos, { r: 3.6, dur: 0.12, hold: 0.15, color: '#4fb8ff', dark: '#1f7fd1' });
         Phys.decal(f.pos, { kind: 0, r: 3.8, hot: 0.6, glow: '#bfefff', col: '#e6f7ff', life: 3 });
         for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, p = f.pos.clone().add(V().set(Math.cos(a) * 3.3, 0.4, Math.sin(a) * 3.3)); Phys.shards(p, { n: 2, color: '#cfefff', size: 0.08, speed: 2.5 }); }
         Phys.dust(f.pos.clone(), { n: 8, size: 0.8, out: 3.2, spread: 0.6, color: '#eef9ff', light: 1, alpha: 0.6 });
@@ -6861,7 +7164,7 @@ const Battle = (() => {
         if (!f.alive || S.over) return;
         const p = f.pos.clone().setY(0);
         S.shake = 0.42; Engine.flash('#ff8a3a', 0.15); Sfx.play('boom', { at: p });
-        Vfx.ring(p, { color: '#ff8a3a', radius: 3.2, k: 2.6 }); Vfx.ring(p, { color: '#ffffff', radius: 2.0, dur: 0.3, k: 2 });
+        SkillFx.boom(p, 2.8, '#ff8a3a', { dark: '#8a1f00', tex: 'fire', sc: '#e8d3b0', sd: '#7a5a38', mix: [1, 1, 3] });
         Phys.impact(p, { r: 3.2, rocks: 18, dust: 12, hot: 1, glow: '#ff8a3a', speed: 8, up: 6, size: 0.2 });
         for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + Math.random() * 0.4, d = V().set(Math.cos(a), 0, Math.sin(a)); Phys.spike(p.clone().addScaledVector(d, 2.2), { h: 0.7 + Math.random() * 0.4, r: 0.3, delay: 0.03 * k, hold: 0.5, out: d, tilt: 0.5 }); }
         enemiesOf(f).forEach(e => { if (e.pos.distanceTo(p) < 3 + e.radius) { damage(f, e, sk.power, { heavy: true }); tmp.subVectors(e.pos, p).setY(0).normalize(); e.kb.addScaledVector(tmp, 7 * (e.kbMul != null ? e.kbMul : 1)); if (e.state !== 'block') stun(e, 0.9); } });
@@ -6972,7 +7275,7 @@ const Battle = (() => {
           gems.forEach((m, k) => { m.rotation.y += dt * 4; m.position.y = 0.9 + Math.sin(tt * 10 + k) * 0.06; m.scale.setScalar(1.6 + tt * 1.4); });
           if (tt < 0.7) return true;
           gems.forEach(m => { Phys.shards(m.position, { n: 8, color: '#a77bff', size: 0.09, speed: 6 }); m.parent && m.parent.remove(m); });
-          Vfx.ring(from, { color: '#a77bff', radius: 2.8, k: 2.4 }); Vfx.burst(from.clone().setY(0.9), { n: 22, color: '#a77bff', color2: '#5ef2d6', speed: 8 });
+          SkillFx.boom(from, 2.3, '#a77bff', { dark: '#3b1c9e', tex: 'frost', smoke: false, mix: [3, 3, 1, 2] }); Vfx.burst(from.clone().setY(0.9), { n: 22, color: '#a77bff', color2: '#5ef2d6', speed: 8 });
           Phys.impact(from, { r: 2.6, rocks: 10, dust: 6, hot: 0.7, glow: '#a77bff', size: 0.13 }); S.shake = Math.max(S.shake, 0.25); Sfx.play('boom', { at: from });
           enemiesOf(f).forEach(e => { if (e.pos.distanceTo(from) < 2.6 + e.radius) damage(f, e, sk.power, { heavy: true }); });
           return false;
@@ -6991,6 +7294,7 @@ const Battle = (() => {
         const geos = [new THREE.SphereGeometry(0.8, 24, 16), new THREE.SphereGeometry(1.02, 24, 16)];
         const mats = [new THREE.MeshBasicMaterial({ color: '#05010a' }), Mats.glow('#7a3cff', 0.8, { side: THREE.BackSide })];
         const ms = geos.map((gg, i) => new THREE.Mesh(gg, mats[i])); g.add(...ms);
+        Vfx.card(at, { tex: 'vortex', color: '#8a4dff', dark: '#1c0838', face: 'ground', size: 5.4, size2: 7.2, spin: -5, dur: 2.2, inn: 0.12, hold: 0.8, k: 1.5, cov: 0.85, ro: 4 });
         const disc = Vfx.swirl({ r: 2.6, inner: 0.36, color: '#9b5cff', dark: '#1c0838', hot: '#ffd6ff', spin: 3, twist: 2.4 }); disc.mesh.rotation.x = -Math.PI / 2 + 0.35; g.add(disc.mesh);
         const pull = Vfx.swirl({ r: 4.5, inner: 0.14, color: '#6a2fd0', dark: '#140528', hot: '#c9a2ff', spin: 1.8, twist: 2.8, alpha: 0.55 }); pull.mesh.rotation.x = -Math.PI / 2; pull.mesh.position.set(at.x, 0.04, at.z); S.scene.add(pull.mesh);
         Vfx.tele(at, { r: 3.2, dur: 2.0, color: '#b48cff', dark: '#4b1fa8' });
@@ -7005,7 +7309,7 @@ const Battle = (() => {
             enemiesOf(f).forEach(e => { tmp.subVectors(at, e.pos).setY(0); const d = tmp.length(); if (d < 4.5 + e.radius && d > 0.3) e.pos.addScaledVector(tmp.normalize(), Math.min(d, 1.9 * dt) * (e.boss ? 0.12 : 1)); });
             if (tick <= 0) { tick = 0.5; enemiesOf(f).forEach(e => { if (e.pos.distanceTo(at) < 2.0 + e.radius) damage(f, e, sk.power * 0.12, { noReact: true, kb: 0.01 }); }); }
             if (tt < L) return true;
-            Vfx.ring(at, { color: '#a77bff', radius: 3.4, k: 2.6 }); Vfx.ring(at, { color: '#ffffff', radius: 2.2, dur: 0.3, k: 2 });
+            Vfx.ring(at, { color: '#a77bff', radius: 3.4, k: 2.6 }); SkillFx.boom(at, 3, '#9b5cff', { dark: '#1c0838', tex: 'volt', y: 1.2, sc: '#8a6fd0', sd: '#22103f' });
             Vfx.burst(g.position.clone(), { n: 28, color: '#a77bff', color2: '#ff6bd5', speed: 9 }); Phys.impact(at, { r: 3.2, rocks: 14, dust: 10, hot: 0.9, glow: '#a77bff', size: 0.16, speed: 8 });
             S.shake = Math.max(S.shake, 0.35); Engine.flash('#a77bff', 0.15); Sfx.play('boom', { at });
             enemiesOf(f).forEach(e => { if (e.pos.distanceTo(at) < 3.2 + e.radius) { damage(f, e, sk.power, { heavy: true }); tmp.subVectors(e.pos, at).setY(0).normalize(); e.kb.addScaledVector(tmp, 8 * (e.kbMul != null ? e.kbMul : 1)); } });
@@ -7098,7 +7402,7 @@ const Battle = (() => {
       later(0.29, () => {
         if (!f.alive || !S || S.over) return;
         const fw = fwd(f), c = f.pos.clone().addScaledVector(fw, 1.4).setY(0), R = 5.2;
-        Vfx.ring(c, { color: C1, radius: 3.2, dur: 0.4, k: 2.4 }); Vfx.ring(c, { color: '#ffffff', radius: 2, dur: 0.3, k: 2 });
+        SkillFx.boom(c, 2.4, C1, { smokeN: 4, sc: '#e8d3b0', sd: '#7a5a38', mix: [1, 1, 3] });
         Phys.impact(c, { r: 3.0, rocks: 18, dust: 12, hot: 0.8, glow: C1, speed: 8, up: 6, size: 0.18 });
         for (let k = 0; k < 7; k++) { const a = f.yaw + (k - 3) * 0.26, d = V().set(Math.sin(a), 0, Math.cos(a)); for (let j = 1; j <= 3; j++) Phys.spike(f.pos.clone().addScaledVector(d, 1.0 + j * 1.3), { h: 0.5 + j * 0.3, r: 0.26, delay: 0.05 * j, hold: 0.6, out: d, tilt: 0.4 }); }
         S.shake = Math.max(S.shake, 0.4); Sfx.play('boom', { at: c });
@@ -7299,8 +7603,9 @@ const Battle = (() => {
     const u = Catalog.ults[f.style] || Catalog.ults.blade;
     /* สีประจำท่าไม้ตาย (ตรงกับไอคอน) ใช้ทั้งป้ายและเอฟเฟกต์ ไม่ขึ้นกับสีแสงอาวุธ */
     const uc = ({ blade: '#38e8ff', great: '#ffab2e', magic: '#4fc3ff', ranged: '#ffc93a', dual: '#c86bff' })[f.style] || f.color;
-    if (f.isPlayer || S.mode.id === 'raid') Vfx.cutin(u.th, u.desc, uc, 'ult_' + (Catalog.ults[f.style] ? f.style : 'blade'));
-    if (!f.ghost && !(S.mode.team && !f.isPlayer && t !== S.player)) Engine.flash(uc, 0.22); Sfx.play('ult', { at: f.pos }); // ศึกทีม: ท่าไม้ตายของบอทที่ไม่ได้เล็งเรา ไม่ทำให้จอช้า // ท่าไม้ตายของเพื่อนในปาร์ตี้ไม่ทำให้จอเราช้าลง
+    if (f.isPlayer || S.mode.id === 'raid') Vfx.cutin(u.th, u.desc, uc, 'ult_' + (Catalog.ults[f.style] ? f.style : 'blade'), f.look && f.look.base, f.name);
+    if (!f.ghost && !(S.mode.team && !f.isPlayer && t !== S.player)) Engine.flash(uc, 0.12); Sfx.play('ult', { at: f.pos }); // ศึกทีม: ท่าไม้ตายของบอทที่ไม่ได้เล็งเรา ไม่ทำให้จอช้า // ท่าไม้ตายของเพื่อนในปาร์ตี้ไม่ทำให้จอเราช้าลง
+    const mainFx = f.isPlayer || fxRank(f) === 1; SkillFx.ultStart(f, t, mainFx); if (f.isPlayer) S.camPunch = 0.9; // กล้องขยับเข้าใกล้ชั่วครู่ (ไม่ลดความเร็วเกม)
     f.hero.setExpr('Joy', 0.7); f.exprT = 1.5;
     const end = (L) => later(L, () => { if (f.state === 'ult') { f.state = 'idle'; f.armor = 0; } });
     const ultDmg = (e, m, heavy) => { if (S.mode.ultHit) S.mode.ultHit(f, e, m); else damage(f, e, m, { heavy }); };
@@ -7311,10 +7616,10 @@ const Battle = (() => {
       later(0.54, () => { f.hero.play('Sword_Heavy', { speed: 1.9, restart: true, fade: 0.05 }); });
       later(0.68, () => {
         // ฟันลงพื้น: พื้นแตกร้าวเรือง หินกระเด็น หนามหินเล็กผุดรอบจุดกระแทก วงฝุ่น
-        Vfx.ring(f.pos, { color: uc, radius: 5, k: 2.4 }); Vfx.ring(f.pos, { color: '#ffffff', radius: 3, dur: 0.35, k: 2 }); Vfx.burst(f.pos.clone().setY(0.3), { n: 24, color: uc, color2: '#ffffff', speed: 10, up: 3 }); Vfx.pillar(f.pos, { color: uc, h: 5, r: 1.0 });
+        Vfx.ring(f.pos, { color: uc, radius: 5, k: 2.4 }); Vfx.pillar(f.pos, { color: uc, h: 5, r: 1.0 }); SkillFx.ultHit(f, f.pos, mainFx);
         Phys.impact(f.pos, { r: 4.2, rocks: 24, dust: 18, hot: 1, glow: uc, speed: 9, up: 6, size: 0.2 });
         for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283 + Math.random() * 0.4, d = V().set(Math.cos(a), 0, Math.sin(a)); Phys.spike(f.pos.clone().addScaledVector(d, 2.1 + Math.random() * 0.4), { h: 0.8 + Math.random() * 0.5, r: 0.3, delay: 0.03 * k, hold: 0.7, out: d, tilt: 0.45 }); }
-        S.shake = 0.45; Engine.flash('#ffffff', 0.3); Sfx.play('boom'); if (t.alive && t.pos.distanceTo(f.pos) < 3.5 + t.radius) ultDmg(t, 4.2, true);
+        S.shake = 0.45; Engine.flash(uc, 0.12); Sfx.play('boom'); if (t.alive && t.pos.distanceTo(f.pos) < 3.5 + t.radius) ultDmg(t, 4.2, true);
       });
       end(1.3);
     } else if (style === 'great') {
@@ -7323,7 +7628,7 @@ const Battle = (() => {
       later(0.12, () => Vfx.pillar(f.pos, { color: uc, h: 4, r: 0.9 }));
       later(0.43, () => {
         // ทุบพื้นแตก: รอยร้าวใหญ่ หนามหินพุ่งขึ้น 2 วง ศัตรูลอยขึ้น
-        S.shake = 0.5; Engine.flash('#ffd34f', 0.25); Sfx.play('boom');
+        S.shake = 0.5; Engine.flash('#ffd34f', 0.1); Sfx.play('boom'); SkillFx.ultHit(f, f.pos, mainFx);
         for (let k = 0; k < 3; k++) later(k * 0.12, () => Vfx.ring(f.pos, { color: k === 1 ? '#ffffff' : uc, radius: 3 + k * 2, k: 2.4 }));
         Phys.impact(f.pos, { r: 6, rocks: 26, dust: 22, hot: 1, glow: '#ffab2e', speed: 10, up: 7, size: 0.21 });
         [[2.4, 8, 0], [4.0, 12, 0.12]].forEach(([rad, n, dl]) => { for (let k = 0; k < n; k++) { const a = k / n * 6.283 + Math.random() * 0.3, d = V().set(Math.cos(a), 0, Math.sin(a)); Phys.spike(f.pos.clone().addScaledVector(d, rad + Math.random() * 0.4), { h: 1.2 + Math.random() * 0.7, r: 0.42, delay: dl + Math.random() * 0.06, hold: 1.0, out: d, tilt: 0.38 }); } });
@@ -7340,7 +7645,7 @@ const Battle = (() => {
         const from = to.clone().add(V().set(-3 + Math.random() * 6, 14, -3));
         Vfx.tele(to, { r: last ? 2.8 : 2.3, dur: from.distanceTo(to) / 30, color: uc, dark: '#1b2f8f' });
         Vfx.shoot({ from, to, speed: 30, color: '#7fd8ff', size: last ? 0.8 : 0.5, kind: 'meteor', ground: true, hitR: 0.6, maxT: 2, trail: '#38a8ff', trailW: last ? 0.75 : 0.55, trailN: 12,
-          onHit: (p) => { Sfx.play('boom', { at: p }); Vfx.ring(p, { color: uc, radius: last ? 3.4 : 2.8, k: 2.2 }); Vfx.burst(p.setY(0.3), { n: last ? 22 : 14, color: '#7fd8ff', color2: '#ffffff', speed: 8, up: 3 }); S.shake = last ? 0.42 : 0.3; if (last) Engine.flash(uc, 0.15); if (t.alive && t.pos.distanceTo(p) < 2.3 + t.radius) ultDmg(t, 1.0, last); } });
+          onHit: (p) => { Sfx.play('boom', { at: p }); p.setY(0.1); if (last) SkillFx.ultHit(f, p, mainFx); else SkillFx.ultMini(p, uc, '#17308f', 2.8); S.shake = last ? 0.42 : 0.3; if (last) Engine.flash(uc, 0.15); if (t.alive && t.pos.distanceTo(p) < 2.3 + t.radius) ultDmg(t, 1.0, last); } });
       });
       end(1.6);
     } else if (style === 'ranged') {
@@ -7353,7 +7658,7 @@ const Battle = (() => {
         const ang = Math.random() * 6.283, r = Math.random() * 2.2;
         const to = rainAt.clone().add(V().set(Math.cos(ang) * r, 0.05, Math.sin(ang) * r));
         Vfx.shoot({ from: to.clone().add(V().set(0.8, 12, 0.5)), to, speed: 34, color: uc, size: 0.42, kind: 'arrow', trail: '#ffd34f', trailW: 0.22, trailN: 9, ground: true, hitR: 0.4, maxT: 1.5, stay: 1.8 + Math.random() * 0.6,
-          onHit: (p) => { Vfx.burst(p.setY(0.2), { n: 5, color: uc, color2: '#fff3c4', speed: 4, up: 2 }); if (k === 15) { Vfx.ring(rainAt, { color: uc, radius: 3.4, k: 2 }); S.shake = Math.max(S.shake, 0.25); } if (t.alive && t.pos.distanceTo(p) < 1.3 + t.radius) ultDmg(t, 0.34, k === 15); } });
+          onHit: (p) => { Vfx.burst(p.setY(0.2), { n: 5, color: uc, color2: '#fff3c4', speed: 4, up: 2 }); if (k === 15) { SkillFx.ultHit(f, rainAt, mainFx); S.shake = Math.max(S.shake, 0.25); } if (t.alive && t.pos.distanceTo(p) < 1.3 + t.radius) ultDmg(t, 0.34, k === 15); } });
       });
       end(1.7);
     } else { // dual: Phantom Dance
@@ -7378,6 +7683,8 @@ const Battle = (() => {
           const yEnd = tipLen * 0.8; let vy = -16;
           Phys.anim({ update(dt) { if (!S) return false; o.position.y += vy * dt; if (o.position.y <= yEnd) { o.position.y = yEnd; Phys.rocks(gp, { n: 3, speed: 2.5, up: 3.5, size: 0.1 }); Phys.dust(gp, { n: 2, size: 0.5 }); Phys.stick(o, { life: 1.4 - k * 0.16, wobble: 0.14, onEnd: () => wm.mats.forEach(m => m.dispose()) }); return false; } return true; } });
         }
+        { const c = chest(t), q = a + 1.57, L = 1.9; Vfx.streak(V().set(c.x - Math.cos(q) * L, c.y + (k % 2 ? 0.9 : -0.7), c.z - Math.sin(q) * L), V().set(c.x + Math.cos(q) * L, c.y + (k % 2 ? -0.7 : 0.9), c.z + Math.sin(q) * L), { color: k % 2 ? '#ff7ad8' : uc, dark: '#3a1070', width: 0.3, dur: 0.26 }); }
+        if (k === 5) SkillFx.ultHit(f, t.pos, mainFx);
         ultDmg(t, 0.68, k === 5);
       });
       later(1.15, () => f.hero.setFade(1));
@@ -7715,22 +8022,23 @@ const Battle = (() => {
     const kcap = ['U', 'I', 'O'];
     const kb = (k) => `<b class="kb">${k}</b>`; // ป้ายปุ่มลัดคีย์บอร์ดบนปุ่ม (ซ่อนบนมือถือที่ไม่มีคีย์บอร์ด)
     el.innerHTML = `<div class="bhud">
-        <div class="hpbox"><div class="nm">${Vfx.esc(me.name)} <small class="lv">Lv.${me.lvl}</small></div><div class="hp"><i class="lag"></i><i class="cur"></i><em class="hn"></em></div>${me.mp != null ? '<div class="mp"><i></i><em class="mn"></em></div>' : ''}<div class="ult"><i></i></div><div class="bf"></div></div>
+        <div class="uf me"><div class="uf-p c-${me.style}"><i style="background-image:url(assets/busts/${me.look.base}.webp)"></i></div><b class="uf-lv lv">Lv.${me.lvl}</b>
+          <div class="hpbox"><div class="nm"><span>${Vfx.esc(me.name)}</span></div><div class="hp"><i class="lag"></i><i class="cur"></i><em class="hn"></em></div>${me.mp != null ? '<div class="mp"><i></i><em class="mn"></em></div>' : ''}<div class="ult"><i></i></div></div><div class="bf"></div></div>
         <div class="timer">--</div>
-        <div class="hpbox r"><div class="nm"><span class="rn"></span></div><div class="hp"><i class="lag"></i><i class="cur"></i></div><div class="ult"><i></i></div><div class="rsub"></div></div>
+        <div class="uf foe"><div class="hpbox r"><div class="nm"><span class="rn"></span></div><div class="hp"><i class="lag"></i><i class="cur"></i><em class="fn"></em></div><div class="ult"><i></i></div><div class="rsub"></div></div><div class="uf-p"><i class="fp"></i></div></div>
       </div>
       <button class="icon-btn quit" title="ออก">✕</button>
       <button class="autob" hidden><b>ออโต้</b><span>ปิด</span></button>
       <div class="goal"></div>
-      <div class="crys-hint">💎 คริสตัลคำถามโผล่แล้ว เดินไปแตะเพื่อตอบ</div>
+      <div class="crys-hint"><img src="assets/ui/upgrade.webp" alt="">คริสตัลคำถามโผล่แล้ว เดินไปแตะเพื่อตอบ</div>
       <div class="joyzone"></div><div class="auto-tip">ออโต้เปิดอยู่ · กดสกิลและลากจอยเองได้</div>
       <div class="joy"><i></i></div>
       ${S.pots ? `<div class="pots">${[['hp', 'HP', '5'], ['mp', 'MP', '6'], ['buff', 'บัฟ', '7']].map(([g, t, k]) => `<div class="pot" data-g="${g}"><button class="pu" title="${t}"><img alt=""><span class="pn">0</span><span class="cd"></span>${kb(k)}</button><button class="pc" title="เปลี่ยนขวด">${t} ⟳</button></div>`).join('')}<button class="pset" title="ตั้งค่าน้ำยาและฮีลออโต้"><b>ออโต้</b><span></span></button>${o.onShop ? '<button class="pbuy" title="ซื้อน้ำยา">ซื้อ</button>' : ''}</div>` : ''}
       <div class="ctl">
-        <button class="atk" data-ic="attack" title="โจมตี"><span class="lb">โจมตี</span>${kb('J')}</button><button class="dg" data-ic="dodge" title="หลบ"><span class="lb">หลบ</span>${kb('K')}</button><button class="bl" data-ic="block" title="ป้องกัน"><span class="lb">ป้องกัน</span>${kb('L')}</button>
-        ${[0, 1, 2].map(i => { const s = sk[i], k = (me.kit || [])[i]; return `<button class="s${i + 1}${s ? '' : ' lk'}" ${s ? `data-ic="${s.id}" title="${Vfx.esc(s.th + ' · ' + s.desc)}"` : k ? `disabled data-ic="locked" title="${Vfx.esc(k.th + ' · ปลดล็อกที่ Lv.' + k.lv)}"` : 'disabled'}><span class="lb">${s ? Vfx.esc(s.th) : k ? 'Lv.' + k.lv : '–'}</span><span class="cd"></span>${s ? kb(kcap[i]) : k ? `<b class="lkv">Lv.${k.lv}</b>` : ''}</button>`; }).join('')}
-        <button class="cs" data-ic="${me.wsk.id}" title="${Vfx.esc(me.wsk.th + ' · ' + me.wsk.desc)}"><span class="lb">${Vfx.esc(me.wsk.th)}</span><span class="cd"></span>${kb('E')}</button>
-        <button class="ul" data-ic="ult_${me.style}" title="ท่าไม้ตาย"><span class="lb">ท่าไม้ตาย</span><span class="cd"></span>${kb('F')}</button>
+        <button class="atk" data-ic="attack" title="โจมตี"><i class="im"></i><span class="lb">โจมตี</span>${kb('J')}</button><button class="dg" data-ic="dodge" title="หลบ"><i class="im"></i><span class="lb">หลบ</span>${kb('K')}</button><button class="bl" data-ic="block" title="ป้องกัน"><i class="im"></i><span class="lb">ป้องกัน</span>${kb('L')}</button>
+        ${[0, 1, 2].map(i => { const s = sk[i], k = (me.kit || [])[i]; return `<button class="s${i + 1}${s ? '' : ' lk'}" ${s ? `data-ic="${s.id}" title="${Vfx.esc(s.th + ' · ' + s.desc)}"` : k ? `disabled data-ic="locked" title="${Vfx.esc(k.th + ' · ปลดล็อกที่ Lv.' + k.lv)}"` : 'disabled'}><i class="im"></i><span class="lb">${s ? Vfx.esc(s.th) : k ? 'Lv.' + k.lv : '–'}</span><span class="cd"></span><em class="cdn"></em>${s ? kb(kcap[i]) : k ? `<b class="lkv">Lv.${k.lv}</b>` : ''}</button>`; }).join('')}
+        <button class="cs" data-ic="${me.wsk.id}" title="${Vfx.esc(me.wsk.th + ' · ' + me.wsk.desc)}"><i class="im"></i><span class="lb">${Vfx.esc(me.wsk.th)}</span><span class="cd"></span><em class="cdn"></em>${kb('E')}</button>
+        <button class="ul" data-ic="ult_${me.style}" title="ท่าไม้ตาย"><i class="im"></i><span class="lb">ท่าไม้ตาย</span><span class="cd"></span><em class="cdn"></em>${kb('F')}</button>
       </div>
       <div class="keys-hint">WASD เดิน · J โจมตี · K หลบ · ค้าง L ป้องกัน${me.shield ? ' (ถือโล่เดินได้)' : ''}${me.cls.walk ? ' · เดินขณะยิงได้' : ''}<br>E ${Vfx.esc(me.wsk.th)} (สกิลอาวุธ) · ${sk.map((s, i) => s ? kcap[i] + ' ' + Vfx.esc(s.th) : '').filter(Boolean).join(' · ') || 'ยังไม่มีสกิลประจำสาย'} · F ท่าไม้ตาย</div>`;
     ui.appendChild(el);
@@ -7739,7 +8047,7 @@ const Battle = (() => {
     const $ = (s) => el.querySelector(s);
     const L = $('.hpbox .hp .lag'), C = $('.hpbox .hp .cur'), U = $('.hpbox .ult i'), UB = $('.hpbox .ult');
     const RL = $('.hpbox.r .hp .lag'), RC = $('.hpbox.r .hp .cur'), RU = $('.hpbox.r .ult i'), RN = $('.hpbox.r .rn'), RS = $('.hpbox.r .rsub');
-    const T = $('.timer'), BF = $('.bf');
+    const T = $('.timer'), BF = $('.bf'), FN = $('.fn'), FP = $('.fp'), FU = $('.uf.foe'); let fpKey = null, bfKey = '';
     const sBtns = [$('.s1'), $('.s2'), $('.s3')], ulB = $('.ul');
     const tap = (btn, fn) => btn.addEventListener('pointerdown', (e) => { e.preventDefault(); fn(); });
     $('.atk').addEventListener('pointerdown', (e) => { e.preventDefault(); S.input.press.atk = 1; S.input.atkTouch = true; });
@@ -7765,7 +8073,7 @@ const Battle = (() => {
       const GOALS = { duel: 'ลดพลังคู่ต่อสู้ให้หมดก่อนหมดเวลา · เก็บคริสตัลแล้วตอบถูกเพื่อชาร์จพลัง', team3: 'ล้มทีมตรงข้ามให้ครบ 3 คน · เก็บคริสตัลแล้วตอบถูกเพื่อชาร์จพลัง', hunt: 'ล้มบอสก่อนหมดเวลา · เห็นวงแดงบนพื้นให้รีบหลบ แล้วสวนตอนบอสเหนื่อย',
         swarm: 'กำจัดกลิตช์ให้หมดทีละระลอก · จบระลอกเก็บคริสตัลตอบคำถาม', raid: 'ตอบคำถามให้ถูกเพื่อชาร์จพลัง แล้วช่วยกันล้มบอสของห้อง', pvp: 'อยู่รอดเป็นคนสุดท้าย · อย่าออกนอกวงสนาม' };
       const g = $('.goal'), txt = S.mode.goal || GOALS[S.mode.id] || '';
-      if (txt) { g.innerHTML = '<b>เป้าหมาย</b>' + Vfx.esc(txt); setTimeout(() => g.classList.add('min'), 10000); } else g.remove();
+      if (txt) { g.innerHTML = '<b>เป้าหมาย</b>' + Vfx.esc(txt); setTimeout(() => g.classList.add('min'), 10000); } else g.remove(); setTimeout(() => { const k = $('.keys-hint'); if (k) k.classList.add('off'); }, 14000);
     }
     const HN = $('.hn'), MB = $('.mp i'), MN = $('.mn'), MPB = $('.mp'), potEls = [];
     if (S.pots) {
@@ -7803,6 +8111,13 @@ const Battle = (() => {
     const allUp = (e) => { if (!e.touches || !e.touches.length) { joyReset(); if (S) { S.input.blockTouch = false; S.input.atkTouch = false; } } };
     addEventListener('touchend', allUp, { passive: true }); addEventListener('touchcancel', allUp, { passive: true });
     if (!matchMedia('(hover: none)').matches && !('ontouchstart' in window)) { joy.style.display = 'none'; zone.style.display = 'none'; }
+    /* คูลดาวน์: วงมืดหมุนลด + เลขวินาที · พร้อมใช้แล้วมีแสงวาบหนึ่งครั้ง */
+    sBtns.concat(csB, ulB).forEach(b => { b._cd = b.querySelector('.cd'); b._cn = b.querySelector('.cdn'); });
+    const flashBtn = (b) => { b.classList.remove('rdy'); void b.offsetWidth; b.classList.add('rdy'); };
+    const cool = (b, left, cd) => {
+      b._cd.style.setProperty('--p', gcdP(S.player, left, cd) + '%');
+      const t = left > 0.05 ? (left < 1 ? left.toFixed(1) : String(Math.ceil(left))) : ''; if (b._cn && b._cn.textContent !== t) { if (!t && b._cn.textContent) flashBtn(b); b._cn.textContent = t; }
+    };
     return {
       el, joyReset,
       dispose() { removeEventListener('touchend', allUp); removeEventListener('touchcancel', allUp); },
@@ -7810,7 +8125,7 @@ const Battle = (() => {
       crystalHint(on) { $('.crys-hint').classList.toggle('on', on); },
       update() {
         const me = S.player, foe = S.mode.hudFoe ? S.mode.hudFoe() : S.foe;
-        C.style.width = (me.hp / me.maxHp * 100) + '%'; L.style.width = (me.lagHp / me.maxHp * 100) + '%';
+        C.style.width = (me.hp / me.maxHp * 100) + '%'; L.style.width = (me.lagHp / me.maxHp * 100) + '%'; C.parentNode.classList.toggle('lo', me.hp / me.maxHp < 0.3);
         { const t = Math.max(0, Math.ceil(me.hp)) + ' / ' + me.maxHp; if (HN.textContent !== t) HN.textContent = t; }
         if (MB) { MB.style.width = (me.mp / me.mpMax * 100) + '%'; const t = 'MP ' + Math.floor(me.mp); if (MN.textContent !== t) MN.textContent = t; const no = (s) => me.mp < mpCost(s); sBtns.forEach((b, i) => me.skills[i] && b.classList.toggle('nomp', no(me.skills[i]))); csB.classList.toggle('nomp', no(me.wsk)); }
         potEls.forEach(fn => fn());
@@ -7819,13 +8134,23 @@ const Battle = (() => {
           RC.style.width = (foe.hp / foe.maxHp * 100) + '%'; RL.style.width = ((foe.lagHp != null ? foe.lagHp : foe.hp) / foe.maxHp * 100) + '%';
           RU.style.width = (foe.ult || 0) + '%'; if (RN.textContent !== foe.name) RN.textContent = foe.name;
         }
+        FU.classList.toggle('none', !foe || (S.mode.id === 'farm' && !foe.hp));
+        if (foe) { // ภาพคู่ต่อสู้: ผู้เล่น/บอท = ครึ่งตัว · มอนสเตอร์ = ภาพการ์ด · กลุ่ม = ตราหัวกะโหลก
+          const src = foe.pic ? foe.pic : foe.look && foe.look.base ? 'assets/busts/' + foe.look.base + '.webp' : 'assets/ui/raid.webp', bust = /busts/.test(src);
+          if (src !== fpKey) { fpKey = src; FP.style.backgroundImage = 'url(' + src + ')'; FP.classList.toggle('mon', !bust); FP.classList.toggle('emb', /ui\//.test(src)); }
+          const t = foe.maxHp > 1 ? Math.max(0, Math.ceil(foe.hp / foe.maxHp * 100)) + '%' : ''; if (FN.textContent !== t) FN.textContent = t;
+        }
         if (S.mode.hudSub) RS.textContent = S.mode.hudSub();
         T.textContent = S.mode.timerText ? S.mode.timerText() : Math.max(0, Math.ceil(S.time));
-        sBtns.forEach((b, i) => { const s = me.skills[i]; if (!s) return; const left = Math.max(0, me.cds[s.id] || 0); b.querySelector('.cd').style.setProperty('--p', gcdP(me, left, s.cd) + '%'); });
-        csB.querySelector('.cd').style.setProperty('--p', gcdP(me, Math.max(0, me.cds.cls || 0), me.wsk.cd) + '%');
-        ulB.querySelector('.cd').style.setProperty('--p', (100 - me.ult) + '%'); ulB.classList.toggle('ready', me.ult >= 100);
-        const bf = []; if (me.buffs.team > 0) bf.push('บัฟทีม โจมตี +40% (' + Math.ceil(me.buffs.team) + ' วิ)'); if (me.buffs.atkUp > 0) bf.push('พลังโจมตี +25%'); if (me.buffs.crit > 0) bf.push('คริติคอล ×' + me.buffs.crit); if (me.buffs.reflect > 0) bf.push('สะท้อน'); if (me.buffs.slow > 0) bf.push('เดินช้า'); if (me.buffs.counter > 0) bf.push('พร้อมสวนกลับ'); if (me.buffs.rapid > 0) bf.push('เร่งสายธนู ' + Math.ceil(me.buffs.rapid) + ' วิ');
-        const s = bf.join(' · '); if (BF.textContent !== s) BF.textContent = s;
+        sBtns.forEach((b, i) => { const s = me.skills[i]; if (s) cool(b, Math.max(0, me.cds[s.id] || 0), s.cd); });
+        cool(csB, Math.max(0, me.cds.cls || 0), me.wsk.cd);
+        ulB._cd.style.setProperty('--p', (100 - me.ult) + '%'); { const t = me.ult >= 100 ? '' : Math.floor(me.ult) + '%'; if (ulB._cn.textContent !== t) ulB._cn.textContent = t; } if (me.ult >= 100 && !ulB.classList.contains('ready')) flashBtn(ulB); ulB.classList.toggle('ready', me.ult >= 100);
+        /* บัฟเป็นชิป: ไอคอน + ผลสั้น ๆ + เวลาที่เหลือ */
+        const b = me.buffs, sec = (x) => x < 90 ? Math.ceil(x) + ' วิ' : '', bf = [];
+        if (b.team > 0) bf.push(['skill-icons/crystal', 'โจมตี +40%', sec(b.team)]); if (b.atkUp > 0) bf.push(['item-icons/atkup', 'โจมตี +25%', sec(b.atkUp)]); if (b.guard > 0) bf.push(['skill-icons/block', 'รับดาเมจ -40%', sec(b.guard)]);
+        if (b.crit > 0) bf.push(['skill-icons/prime_crit', 'คริแน่นอน', '×' + b.crit]); if (b.reflect > 0) bf.push(['skill-icons/if_shield', 'สะท้อน', sec(b.reflect)]); if (b.rapid > 0) bf.push(['skill-icons/rapid', 'ยิงเร็ว', sec(b.rapid)]);
+        if (b.counter > 0) bf.push(['skill-icons/dodge', 'สวนกลับ', 'พร้อม']); if (b.slow > 0) bf.push(['skill-icons/snare', 'เดินช้า', sec(b.slow), 1]);
+        const s = JSON.stringify(bf); if (s !== bfKey) { bfKey = s; BF.innerHTML = bf.map(x => `<span class="bc${x[3] ? ' bad' : ''}"><img src="assets/${x[0]}.webp" alt=""><b>${x[1]}</b><i>${x[2]}</i></span>`).join(''); }
       }
     };
   }
@@ -7907,13 +8232,15 @@ const Battle = (() => {
   function camUpdate(dt, raw) {
     const p = S.mode.camFocus ? S.mode.camFocus() : S.player, t = S.mode.camTarget ? S.mode.camTarget() : target(p);
     const cam = S.cam;
-    if (t) { const want = Math.atan2(p.pos.x - t.pos.x, p.pos.z - t.pos.z); if (t.pos.distanceTo(p.pos) > 1.2) S.camYaw = turn(S.camYaw, want, raw * 1.6); }
+    if (t) { const want = Math.atan2(p.pos.x - t.pos.x, p.pos.z - t.pos.z); if (t.pos.distanceTo(p.pos) > 1.2) S.camYaw = turn(S.camYaw, want + 0.17, raw * 1.6); }
     else if (S.mode.camFollow && p.state === 'move') { const want = p.yaw + Math.PI; if (Math.abs(wrapA(want - S.camYaw)) < 2.3) S.camYaw = turn(S.camYaw, want, raw * 0.9); } // โลกกว้าง: ไม่มีเป้าใกล้ ๆ กล้องค่อย ๆ หันตามทางที่เดิน
     /* มือถือแนวตั้ง: ถอยกล้องออกและยกสูงขึ้น ให้เห็นทั้งสองฝ่าย และดันฉากต่อสู้ขึ้นเหนือปุ่มควบคุม */
     const port = innerHeight > innerWidth * 1.1;
     if (S.camPull > 0) S.camPull = Math.max(0, S.camPull - raw);
     const pull = 1 + 0.32 * Math.min(1, (S.camPull || 0) / 0.25); // ท่ากระโดด/วาร์ปถอยหลัง: กล้องถอยออกชั่วครู่ ตัวละครไม่ชนกล้อง
-    const dist = (S.mode.camDist || 5.4) * (port ? 1.5 : 1) * pull, hgt = (S.mode.camH || 2.7) * (port ? 1.45 : 1) * (1 + (pull - 1) * 0.5);
+    if (S.camPunch > 0) S.camPunch = Math.max(0, S.camPunch - raw);
+    const pun = 1 - 0.15 * Math.sin(Math.min(1, (S.camPunch || 0) / 0.9) * Math.PI);
+    const dist = (S.mode.camDist || 5.4) * (port ? 1.5 : 1) * pull * pun, hgt = (S.mode.camH || 2.7) * (port ? 1.45 : 1) * (1 + (pull - 1) * 0.5);
     // ช่วงนับถอยหลัง: กล้องเริ่มจากด้านข้างที่ไกลกว่า แล้วกวาดเข้ามาอยู่หลังตัวละครพอดีตอนเริ่มสู้
     let ik = 0; if (S.introK > 0) { S.introK = Math.max(0, S.introK - raw / 2.7); ik = S.introK * S.introK * (3 - 2 * S.introK); }
     const cy = S.camYaw + ik * 0.95, cd = dist * (1 + ik * 0.5);
@@ -8086,7 +8413,7 @@ const Battle = (() => {
           m.A.concat(m.E).forEach(f => { f.maxHp = Math.round(f.maxHp * (o.hpAll || 1.8)); f.hp = f.lagHp = f.maxHp; });
         },
         camFocus() { return S.player.alive ? S.player : (m.A.find(f => f.alive) || S.player); },
-        hudFoe() { const n = m.E.filter(f => f.alive).length; return { name: 'ทีมคู่แข่ง · เหลือ ' + n + ' คน', hp: m.E.reduce((s, f) => s + Math.max(0, f.hp), 0), lagHp: m.E.reduce((s, f) => s + Math.max(0, f.lagHp), 0), maxHp: m.E.reduce((s, f) => s + f.maxHp, 0) || 1, ult: 0 }; },
+        hudFoe() { const n = m.E.filter(f => f.alive).length; return { pic: 'assets/ui/party.webp', name: 'ทีมคู่แข่ง · เหลือ ' + n + ' คน', hp: m.E.reduce((s, f) => s + Math.max(0, f.hp), 0), lagHp: m.E.reduce((s, f) => s + Math.max(0, f.lagHp), 0), maxHp: m.E.reduce((s, f) => s + f.maxHp, 0) || 1, ult: 0 }; },
         hudSub() { return ''; }, // รายชื่อรายคนอยู่ในแถบ .t3 แล้ว
         onDeath(f, by) {
           if (by && by.isPlayer && f.team === 1) myKo++;
@@ -8166,7 +8493,7 @@ const Battle = (() => {
           m.boss = f; m.hp = raid.hp; m.hpMax = raid.hpMax;
         },
         timerText() { const left = Math.max(0, Math.round((new Date(raid.endsAt).getTime() - Date.now()) / 1000)); return Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); },
-        hudFoe() { return { name: raid.title || 'บอส', hp: m.hp, maxHp: m.hpMax, lagHp: m.hp, ult: 0 }; },
+        hudFoe() { return { look: S.o.bossLook, name: raid.title || 'บอส', hp: m.hp, maxHp: m.hpMax, lagHp: m.hp, ult: 0 }; },
         hudSub() { return 'ดาเมจของฉัน ' + myDmg + ' · ตอบถูกเท่านั้นจึงลดพลังบอส'; },
         tick(dt) {
           const p = S.player;
@@ -9023,7 +9350,7 @@ const Hunt = (() => {
           }
         }
       },
-      hudFoe() { const f = m.boss; return f ? { name: def.th + (b && b.rage ? ' · คลั่ง' : ''), hp: f.hp, maxHp: f.maxHp, lagHp: f.lagHp, ult: 0 } : null; },
+      hudFoe() { const f = m.boss; return f ? { name: def.th + (b && b.rage ? ' · คลั่ง' : ''), hp: f.hp, maxHp: f.maxHp, lagHp: f.lagHp, ult: 0, pic: 'assets/portraits/mon_' + def.id + '.webp' } : null; },
       hudSub() {
         if (!b) return '';
         const st = b.st === 'down' ? 'ล้มอยู่! โจมตีแรงขึ้น' : b.st === 'rest' ? 'หอบเหนื่อย บุกเลย' : b.st === 'stag' ? 'เซ' : '';
@@ -9286,6 +9613,7 @@ const Party = (() => {
   const now = () => performance.now();
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const esc = (s) => UI.esc(s);
+  const pface = (g) => g.look && /^[\w-]+$/.test(g.look.base || '') ? `<i class="pp" style="background-image:url(assets/portraits/${g.look.base}.webp)"></i>` : ''; // หน้าเพื่อนในแถบปาร์ตี้ (ชื่อไฟล์มาจากเครื่องเพื่อน จึงกรองก่อน)
   const r2 = (v) => Math.round(v * 100) / 100;
   const ICE = [{ urls: 'stun:stun.l.google.com:19302' }];
   const MAX = 20, CAP_DEF = 4, FIGHT_SECS = 480; // MAX = เพดานของระบบ · จำนวนที่รับจริงหัวหน้าห้องกำหนดเอง (n.cap) (18 ธ.ค. 69)
@@ -10444,7 +10772,7 @@ const Party = (() => {
       const html0 = few.map(g => {
         const pct = Math.max(0, Math.min(100, g.hp / (g.maxHp || 1) * 100));
         const stx = !g.seen || t - g.seen > 3000 ? 'สัญญาณขาด' : !g.alive ? 'หมดสติ รอฟื้น' : g.q ? 'กำลังตอบคำถาม' : 'สู้อยู่';
-        return `<div class="pm ${g.alive ? '' : 'ko'}">${esc(g.name)} <small>Lv.${g.lvl}</small>${aimId === g.pid ? '<em>เป้าบอส</em>' : ''}<div class="bar"><i class="${pct < 30 ? 'lo' : pct < 60 ? 'mid' : ''}" style="width:${pct.toFixed(1)}%"></i></div><span class="s">${stx}<b>${Math.max(0, Math.round(g.hp))} / ${Math.round(g.maxHp || 0)}</b></span></div>`;
+        return `<div class="pm ${g.alive ? '' : 'ko'}">${pface(g)}${esc(g.name)} <small>Lv.${g.lvl}</small>${aimId === g.pid ? '<em>เป้าบอส</em>' : ''}<div class="bar"><i class="${pct < 30 ? 'lo' : pct < 60 ? 'mid' : ''}" style="width:${pct.toFixed(1)}%"></i></div><span class="s">${stx}<b>${Math.max(0, Math.round(g.hp))} / ${Math.round(g.maxHp || 0)}</b></span></div>`;
       }).join('');
       const html = html0 ? `<div class="ph">ปาร์ตี้ ${ghosts.size + 1} คน</div>` + html0 + (all.length > few.length ? `<div class="pmore">เพื่อนอีก ${all.length - few.length} คน · หมดสติอยู่ ${all.filter(g => !g.alive).length} คน</div>` : '') : '';
       if (html !== hudKey) { hudKey = html; hudEl.innerHTML = html; }
@@ -10579,7 +10907,7 @@ const Party = (() => {
         if (t - lastHud > 150) { lastHud = t; renderHud(); }
         C.placeTags();
       },
-      hudFoe() { return boss ? { name: def.th + (b && b.rage ? ' · คลั่ง' : ''), hp: boss.hp, maxHp: boss.maxHp, lagHp: boss.lagHp, ult: 0 } : null; },
+      hudFoe() { return boss ? { name: def.th + (b && b.rage ? ' · คลั่ง' : ''), hp: boss.hp, maxHp: boss.maxHp, lagHp: boss.lagHp, ult: 0, pic: 'assets/portraits/mon_' + def.id + '.webp' } : null; },
       hudSub() {
         const st = !b ? '' : b.st === 'down' ? 'ล้มอยู่! โจมตีแรงขึ้น' : b.st === 'rest' ? 'หอบเหนื่อย บุกเลย' : b.st === 'stag' ? 'เซ' : '';
         return (G ? 'ด่าน ' + G.f + ' · EXP ' + Math.round(run.xp) + ' · ' : '') + 'หมดสติรวม ' + faints + '/' + fmax + (aimId === myId_ ? ' · บอสไล่เราอยู่' : '') + (st ? ' · ' + st : '') + (netMsg ? ' · ' + netMsg : '');
@@ -10763,7 +11091,7 @@ const Party = (() => {
       const html = (all.length > 6 ? `<div class="ph">เหลือ ${aliveIds().length} จาก ${roster.length} คน</div>` : '') + few.map(g => {
         const pct = Math.max(0, Math.min(100, g.hp / (g.maxHp || 1) * 100)), isOut = out.includes(g.pid);
         const stx = isOut ? 'ตกรอบแล้ว' : !g.seen || t - g.seen > 3000 ? 'สัญญาณขาด' : 'สู้อยู่';
-        return `<div class="pm en ${isOut ? 'ko' : ''}">${esc(g.name)} <small>ล้ม ${kills[g.pid] || 0}</small>${tgId === g.pid ? '<em>เป้า</em>' : ''}<div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><span class="s">${stx}</span></div>`;
+        return `<div class="pm en ${isOut ? 'ko' : ''}">${pface(g)}${esc(g.name)} <small>ล้ม ${kills[g.pid] || 0}</small>${tgId === g.pid ? '<em>เป้า</em>' : ''}<div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><span class="s">${stx}</span></div>`;
       }).join('') + feed.filter(f => t - f.t < 6000).map(f => `<div class="kf ${f.me ? 'me' : ''}">${esc(f.txt)}</div>`).join('');
       if (html !== hudKey) { hudKey = html; hudEl.innerHTML = html; }
     }
@@ -10829,7 +11157,7 @@ const Party = (() => {
       },
       hudFoe() {
         const g = ghosts.get(tgId);
-        return g ? { name: g.name, hp: g.hp, maxHp: g.maxHp, lagHp: g.lagHp, ult: 0 } : { name: 'ไม่มีคู่แข่งใกล้ ๆ', hp: 0, maxHp: 1, lagHp: 0, ult: 0 };
+        return g ? { name: g.name, hp: g.hp, maxHp: g.maxHp, lagHp: g.lagHp, ult: 0, look: g.look } : { name: 'ไม่มีคู่แข่งใกล้ ๆ', hp: 0, maxHp: 1, lagHp: 0, ult: 0 };
       },
       hudSub() {
         const s = S();
@@ -10993,7 +11321,7 @@ const Farm = (() => {
       const p = s.player; p.lvl = nl; p.maxHp = Math.round(p.maxHp * (1300 + nl * 32) / (1300 + a * 32)); p.atk *= (34 + nl * 1.7) / (34 + a * 1.7);
       if (p.alive) p.hp = p.maxHp; if (p.mpMax) p.mp = p.mpMax;
       Vfx.pillar(p.pos, { color: '#ffd34f', h: 9, r: 1.2, dur: 1.4 }); Vfx.banner('เลเวลอัป! Lv.' + nl, 'win'); Sfx.play('win'); Engine.flash('#ffd34f', 0.2);
-      const l = s.hud && s.hud.el.querySelector('.hpbox .lv'); if (l) l.textContent = 'Lv.' + nl;
+      const l = s.hud && s.hud.el.querySelector('.uf.me .lv'); if (l) l.textContent = 'Lv.' + nl;
     }
 
     /* ---------- มอนสเตอร์ ---------- */
@@ -11275,7 +11603,7 @@ const Farm = (() => {
         tags();
         if (!regT) regT = t; else if (t - regT > (Q.err ? 12000 : 25000)) { regT = t; flush(); }
       },
-      hudFoe() { const u = m.camU; return u ? { name: u.f.name + ' Lv.' + u.f.lvl, hp: u.f.hp, maxHp: u.f.maxHp, lagHp: u.f.lagHp, ult: 0 } : { name: 'เดินหามอนสเตอร์', hp: 0, maxHp: 1, lagHp: 0, ult: 0 }; },
+      hudFoe() { const u = m.camU; return u ? { name: u.f.name + ' Lv.' + u.f.lvl, hp: u.f.hp, maxHp: u.f.maxHp, lagHp: u.f.lagHp, ult: 0, pic: 'assets/portraits/mob_' + u.mon + '.webp' } : { name: 'เดินหามอนสเตอร์', hp: 0, maxHp: 1, lagHp: 0, ult: 0 }; },
       hudSub() { return netMsg; },
       timerText() { const t = Math.floor((performance.now() - t0) / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); },
       camTarget() {
@@ -11513,6 +11841,7 @@ const UI = (() => {
   /* มือถือแนวนอน: จอเตี้ย (สูงไม่เกิน 560) และกว้างกว่าสูง › ใช้แผงด้านข้างแทนแผงล่าง ไม่งั้นแผงล่างเหลือที่ให้เลือกของแค่ไม่กี่สิบพิกเซล */
   U.short = () => innerHeight <= 560 && innerWidth > innerHeight;
   U.sideLayout = () => innerWidth > 760 || U.short();
+  U.em = (id, cls) => `<img class="em ${cls || ''}" src="assets/ui/${id}.webp" alt="">`; // ตราภาพเจน (โหมด เมนู หน้าต่าง)
   U.portrait = (id) => `<img class="pt" src="assets/portraits/${id}.webp" alt="" onerror="this.style.visibility='hidden'">`;
 
   /* ---------- เข้าสู่ระบบ ---------- */
@@ -11674,7 +12003,7 @@ const UI = (() => {
     U.clear();
     const h = me.hero, d = me.duel || {};
     // เมนูซ้าย + แผง XP ขวา (จอกว้างและมือถือแนวนอน) · จอแคบแนวตั้ง เมนูอยู่ล่าง
-    Stage.pad = () => !U.sideLayout() ? { r: 0, b: 330, l: 0, t: 70 } : U.short() ? { r: Math.min(300, innerWidth * 0.32), b: 0, l: Math.min(296, innerWidth * 0.36), t: 46 } : { r: 360, b: 0, l: 330, t: 60 };
+    Stage.pad = () => !U.sideLayout() ? { r: 0, b: 330, l: 0, t: 70 } : U.short() ? { r: Math.min(300, innerWidth * 0.32), b: 0, l: Math.min(262, innerWidth * 0.32), t: 40 } : { r: 350, b: 100, l: 350, t: 40 };
     Stage.zoom = 1;
     const byFam = {};
     Object.keys(me.xp.byCourse || {}).forEach(code => { const c = me.xp.byCourse[code]; (byFam[c.family] = byFam[c.family] || []).push(Object.assign({ code }, c)); });
@@ -11684,28 +12013,22 @@ const UI = (() => {
       return `<div class="sj"><div class="t"><b style="color:${f.color}">${esc(c.title)}</b><span>${c.xp} XP</span></div><div class="bar"><i style="width:${pct}%;color:${f.color};background:${f.color}"></i></div></div>`;
     }).join('')).join('');
     // ชุดสกิลประจำสายอาวุธที่ถืออยู่ (ปลดล็อกตามเลเวลฮีโร่)
-    const kCls = armsCls(me), skills = (Battle.kits[kCls] || []).map(s => { const on = me.lvl >= s.lv; return `<span class="sk-tag ${on ? 'on' : ''}" style="${on ? 'background:#38e8ff' : ''}" title="${esc(s.desc)}">${esc(s.th)}${on ? '' : ' · Lv.' + s.lv}</span>`; }).join('');
+    const kCls = armsCls(me), skills = (Battle.kits[kCls] || []).map(s => { const on = me.lvl >= s.lv; return `<span class="skh${on ? ' on' : ''}" title="${esc(s.desc)}"><i style="background-image:url(assets/skill-icons/${s.id}.webp)"></i><b>${esc(s.th)}</b><small>${on ? 'พร้อมใช้' : 'Lv.' + s.lv}</small></span>`; }).join('');
+    const ban = (a, cls, im, t, sub, x) => `<button class="hb hc ${cls || ''}" data-a="${a}" style="--im:url(assets/ui/${im}.webp)">${x || ''}<b>${t}</b><small>${sub}</small></button>`;
+    const dock = (a, ic, t, sub, x) => `<button class="hb hd ${a === 'gear' ? 'bagb' : ''}" data-a="${a}">${U.em(ic)}<b>${t}</b><small>${sub}</small>${x || ''}</button>`;
     const el = U.mount(`<div class="hud-top">
-        <div class="prof"><div class="lvl-ring">${ring(lvlProgress(me), '#38e8ff')}<span>${me.lvl}</span><small>LV</small></div>
-          <div><div class="nm">${esc(h.heroName)}</div><div class="sub">${U.leagueChip(d.league)} <span class="rt">${d.rating || 1000} · ชนะ ${d.wins || 0} แพ้ ${d.losses || 0}</span></div><div class="sub"><span class="tp">${U.tpText(me)}</span> TP · พลัง ${me.power}</div></div></div>${U.buffChips(me)}
+        <div class="pf"><div class="uf-p c-${kCls}"><i style="background-image:url(assets/busts/${Models.normLook(h.look).base}.webp)"></i></div><b class="uf-lv">Lv.${me.lvl}</b>
+          <div class="pf-b"><div class="nm">${esc(h.heroName)}</div><div class="sub">${U.leagueChip(d.league)} <span class="rt">${d.rating || 1000} · ชนะ ${d.wins || 0} แพ้ ${d.losses || 0}</span></div>
+          <div class="cur"><span class="c1"><span class="tp">${U.tpText(me)}</span> TP</span><span class="c2">พลัง <b>${me.power}</b></span></div></div></div>${U.buffChips(me)}
         <div class="top-r${me.member ? ' mem' : ''}">${me.teacherPlay ? '<button class="btn yl sm tools"><img class="ii" src="assets/item-icons/teach.webp" alt="">เครื่องมือครู</button>' : me.guest ? '<span class="chip">โหมดทดลอง</span>' : me.member ? `<span class="chip">สมาชิก · ${esc(me.username)}</span><button class="icon-btn acct" title="บัญชีของฉัน">${ICON.user}</button>` : `<span class="chip">${esc(me.room)} เลขที่ ${me.number}</span>`}<button class="icon-btn gfx" title="คุณภาพภาพ">${ICON.gfx}</button><button class="icon-btn snd" title="เสียง">${Sfx.muted() ? ICON.mute : ICON.snd}</button><button class="icon-btn out" title="${me.teacherPlay ? 'กลับหน้าครู' : 'ออกจากระบบ'}">${ICON.out}</button></div>
       </div>
-      <div class="panel subj"><div class="dq" hidden></div><h4>${me.member ? 'XP เริ่มต้นของสมาชิก' : 'XP จากการเรียน'} (รวม ${me.xp.total})</h4>${me.member ? '<p class="h-sub" style="margin:0 0 8px">สมาชิกทุกคนเริ่มที่ XP เท่ากัน ล่ามอนสเตอร์ ล้มบอส และดวล เพื่อรับ EXP กับแต้ม TP</p>' : ''}${subj || '<p class="h-sub">ยังไม่มีคะแนนจากบทเรียน เรียนและทำแบบฝึกในบทเรียนแต่ละวิชาเพื่อเพิ่ม XP ทุกวิชานับรวมกันเป็นพลังของฮีโร่ตัวเดียว</p>'}
-        ${U.expRow(me)}
-        <h4 style="margin-top:12px">สกิลสาย${esc((Battle.classes[kCls] || {}).th || '')} (ปลดล็อกตามเลเวล)</h4><div class="sk-tags">${skills}</div></div>
-      <div class="hubm">
-        <div class="mg g-fight"><h5>เล่น</h5>
-          <button class="hb main" data-a="solo"><span class="ic">${ICON.duel}</span><b>เล่นคนเดียว</b><small>ล่าบอส ดวล ทีม 3 ต่อ 3 กลิตช์บุก</small></button>
-          <button class="hb main fr" data-a="party"><span class="ic">${ICON.party}</span><b>เล่นกับเพื่อน</b><small>เปิดห้องเล่นด้วยกันได้ถึง 20 คน</small></button>
-          <button class="hb s4 farm" data-a="farm"><span class="ic">${ICON.farm}</span><b>โลกกว้าง</b><small>ฟาร์มเลเวล</small></button>
-          <button class="hb s4" data-a="raid"><span class="ic">${ICON.raid}</span><b>บอสห้องเรียน</b><small>ครูเปิดในคาบ</small><span class="live" hidden>LIVE</span></button>
-          <button class="hb s4${U.tutDone() ? '' : ' cta'}" data-a="tutor"><span class="ic">${ICON.train}</span><b>สอนเล่น</b><small>${U.tutDone() ? 'ทบทวนปุ่ม' : 'เริ่มตรงนี้'}</small></button></div>
-        <div class="mg g-hero"><h5>ฮีโร่ของฉัน</h5>
-          <button class="hb s6 bagb" data-a="gear"><span class="ic">${ICON.bag}</span><b>กระเป๋า</b><small>คราฟ อัปเกรด</small><span class="dot" hidden></span></button>
-          <button class="hb s6 arms" data-a="arms"><span class="ic">${CLS_IC[armsCls(me)] || ICON.arms}</span><b>อาวุธ</b><small>${esc(lookWp(me).th)}</small></button>
-          <button class="hb s4" data-a="ward"><span class="ic">${ICON.ward}</span><b>แต่งตัว</b><small>ชุด สี ออร่า</small></button>
-          <button class="hb s4" data-a="char"><span class="ic">${ICON.char}</span><b>ตัวละคร</b><small>เปลี่ยนฟรี</small></button>
-          <button class="hb s4" data-a="ranks"><span class="ic">${ICON.ranks}</span><b>อันดับ</b><small>สัปดาห์นี้</small></button></div>
+      <div class="panel subj"><div class="dq" hidden></div><h4>${U.em('char')}เลเวลฮีโร่</h4>${U.expRow(me)}
+        <h4>${U.em('skill')}สกิลสาย${esc((Battle.classes[kCls] || {}).th || '')}</h4><div class="skhs">${skills}</div>
+        <h4>${U.em('quest')}${me.member ? 'XP เริ่มต้นของสมาชิก' : 'XP จากการเรียน'} <em>รวม ${me.xp.total}</em></h4>${me.member ? '<p class="h-sub" style="margin:0 0 8px">สมาชิกทุกคนเริ่มที่ XP เท่ากัน ล่ามอนสเตอร์ ล้มบอส และดวล เพื่อรับ EXP กับแต้ม TP</p>' : ''}${subj || '<p class="h-sub">ยังไม่มีคะแนนจากบทเรียน เรียนและทำแบบฝึกในบทเรียนแต่ละวิชาเพื่อเพิ่ม XP ทุกวิชานับรวมกันเป็นพลังของฮีโร่ตัวเดียว</p>'}</div>
+      <div class="hubm v2">
+        <div class="hf">${ban('solo', 'c-solo', 'ban_solo', 'เล่นคนเดียว', 'ล่าบอส ดวล ทีม 3 ต่อ 3 กลิตช์บุก')}${ban('party', 'c-party', 'ban_party', 'เล่นกับเพื่อน', 'เปิดห้องเล่นด้วยกันได้ถึง 20 คน')}${ban('farm', 'c-world', 'ban_world', 'โลกกว้าง', 'ฟาร์มเลเวล เก็บวัตถุดิบ 14 แผนที่')}
+          <div class="hf2"><button class="hb h2" data-a="raid">${U.em('raid')}<b>บอสห้องเรียน</b><small>ครูเปิดในคาบ</small><span class="live" hidden>LIVE</span></button><button class="hb h2${U.tutDone() ? '' : ' cta'}" data-a="tutor">${U.em('tutor')}<b>สอนเล่น</b><small>${U.tutDone() ? 'ทบทวนปุ่ม' : 'เริ่มตรงนี้'}</small></button></div></div>
+        <div class="hdock">${dock('gear', 'bag', 'กระเป๋า', 'คราฟ อัปเกรด', '<span class="dot" hidden></span>')}${dock('arms', 'arms', 'อาวุธ', esc(lookWp(me).th))}${dock('ward', 'ward', 'แต่งตัว', 'ชุด สี ออร่า')}${dock('char', 'char', 'ตัวละคร', 'เปลี่ยนฟรี')}${dock('ranks', 'ranks', 'อันดับ', 'สัปดาห์นี้')}</div>
       </div>`);
     el.querySelectorAll('.hb').forEach(b => b.onclick = () => b.dataset.a === 'solo' ? U.modes(me, act) : act(b.dataset.a));
     { const n = U.nextStep(me), dt = el.querySelector('.bagb .dot'); if (n && n.go[0] !== 'craft' || (n && /ครบแล้ว/.test(n.t))) { dt.hidden = false; el.querySelector('.bagb small').textContent = { stat: 'มีแต้มสเตตัส', skill: 'มีแต้มสกิล', craft: 'คราฟได้แล้ว', forge: 'ตีบวกได้', bag: 'มีตำราสกิล', shop: 'น้ำยาใกล้หมด' }[n.go[0]] || n.t; } }
@@ -12043,17 +12366,17 @@ const UI = (() => {
   U.modes = function (me, act) {
     const d = me.duel || {}, hw = Hunt.LIST.filter(m => (Hunt.records()[m.id] || {}).wins).length;
     const L = [
-      ['farm', ICON.farm, 'โลกกว้าง', 'เดินล่ามอนสเตอร์ตัวเล็กเก็บเลเวลและไอเทม 14 แผนที่', 'มอนสเตอร์เกิดใหม่ตลอด เล่นนานเท่าไรก็ได้'],
-      ['duel', ICON.duel, 'ดวลจัดอันดับ', 'สู้ 1 ต่อ 1 กับร่างเงาของเพื่อน', 'ชนะได้เรตติ้งและแต้ม TP · วันนี้ ' + (d.today || 0) + ' จาก ' + (d.perDay || Catalog.duel.perDay) + ' ครั้ง'],
-      ['hunt', ICON.hunt, 'ล่าบอส', 'สู้บอสตัวใหญ่ หลบวงแดงแล้วสวนกลับ', 'ล้มแล้ว ' + hw + ' จาก ' + Hunt.LIST.length + ' ตัว'],
-      ['team3', ICON.team3, 'ทีม 3 ต่อ 3', 'เรากับร่างเงาเพื่อน 2 คน สู้อีกทีม', 'ไม่นับเรตติ้ง เล่นได้ไม่จำกัด'],
-      ['train', ICON.train, 'ซ้อมกับบอท', 'ฝึกมือกับบอท เลือกระดับได้', 'ไม่เสียแต้ม'],
-      ['swarm', ICON.swarm, 'กลิตช์บุก', 'เอาตัวรอดจากฝูงกลิตช์ทีละระลอก', 'ทำคะแนนให้สูงที่สุด'],
-      ['tutor', ICON.train, 'สอนเล่น', 'ฝึกเดิน โจมตี หลบ ใช้สกิล และเก็บคริสตัล', 'ใช้เวลาประมาณ 1 นาที']
+      ['farm', 'world', 'โลกกว้าง', 'เดินล่ามอนสเตอร์ตัวเล็กเก็บเลเวลและไอเทม 14 แผนที่', 'มอนสเตอร์เกิดใหม่ตลอด เล่นนานเท่าไรก็ได้'],
+      ['duel', 'solo', 'ดวลจัดอันดับ', 'สู้ 1 ต่อ 1 กับร่างเงาของเพื่อน', 'ชนะได้เรตติ้งและแต้ม TP · วันนี้ ' + (d.today || 0) + ' จาก ' + (d.perDay || Catalog.duel.perDay) + ' ครั้ง'],
+      ['hunt', 'raid', 'ล่าบอส', 'สู้บอสตัวใหญ่ หลบวงแดงแล้วสวนกลับ', 'ล้มแล้ว ' + hw + ' จาก ' + Hunt.LIST.length + ' ตัว'],
+      ['team3', 'party', 'ทีม 3 ต่อ 3', 'เรากับร่างเงาเพื่อน 2 คน สู้อีกทีม', 'ไม่นับเรตติ้ง เล่นได้ไม่จำกัด'],
+      ['train', 'tutor', 'ซ้อมกับบอท', 'ฝึกมือกับบอท เลือกระดับได้', 'ไม่เสียแต้ม'],
+      ['swarm', 'energy', 'กลิตช์บุก', 'เอาตัวรอดจากฝูงกลิตช์ทีละระลอก', 'ทำคะแนนให้สูงที่สุด'],
+      ['tutor', 'quest', 'สอนเล่น', 'ฝึกเดิน โจมตี หลบ ใช้สกิล และเก็บคริสตัล', 'ใช้เวลาประมาณ 1 นาที']
     ];
     const el = U.mount(`<div class="scr dim"><div class="panel res mds"><button class="close-x">✕</button><div class="h-title">เล่นคนเดียว</div>
       <p class="h-sub">เลือกโหมดที่อยากเล่น ทุกโหมดมีคำถามจากบทเรียนให้ตอบเพื่อชาร์จพลัง</p>
-      <div class="mdl">${L.map(x => `<button class="mdc" data-a="${x[0]}"><span class="ic">${x[1]}</span><b>${esc(x[2])}</b><span>${esc(x[3])}</span><small>${esc(x[4])}</small></button>`).join('')}</div></div></div>`);
+      <div class="mdl">${L.map(x => `<button class="mdc" data-a="${x[0]}">${U.em(x[1])}<b>${esc(x[2])}</b><span>${esc(x[3])}</span><small>${esc(x[4])}</small></button>`).join('')}</div></div></div>`);
     el.querySelector('.close-x').onclick = () => el.remove();
     el.querySelectorAll('.mdc').forEach(b => b.onclick = () => { el.remove(); act(b.dataset.a); });
   };
@@ -12069,7 +12392,7 @@ const UI = (() => {
       { t: 'โจมตี 3 ครั้ง', h: key('J', 'แตะปุ่มดาบใหญ่'), ok: (c) => c.atk >= 3 },
       { t: 'กลิ้งหลบ', h: key('K', 'แตะปุ่มหลบ') + ' ตอนศัตรูตี จะไม่โดน', ok: (c) => c.dodge >= 1 },
       { t: 'ป้องกัน', h: touch ? 'แตะปุ่มโล่ค้างไว้' : 'กด L ค้างไว้', ok: (c) => c.block >= 1 },
-      { t: 'ใช้สกิล', h: key('E', 'แตะปุ่มสกิลวงกลมเล็ก') + ' สกิลมีเวลารอก่อนใช้ซ้ำ', ok: (c) => c.skill >= 1 },
+      { t: 'ใช้สกิล', h: key('E', 'แตะปุ่มสกิลหกเหลี่ยม') + ' สกิลมีเวลารอก่อนใช้ซ้ำ', ok: (c) => c.skill >= 1 },
       { t: 'เก็บคริสตัลแล้วตอบคำถาม', h: 'เดินไปแตะคริสตัลสีฟ้า ตอบถูกได้ชาร์จพลัง', on: () => { const f = p.pos.clone(); f.x += Math.sin(p.yaw) * 3; f.z += Math.cos(p.yaw) * 3; const r = Math.hypot(f.x, f.z); if (r > 12) f.multiplyScalar(12 / r); Battle.spawnCrystal(f); }, ok: (c) => c.quiz >= 1 },
       { t: 'ล้มหุ่นซ้อมให้ได้', h: 'ใช้ทุกอย่างที่ฝึกมา พลังเต็มหลอดแล้วกดท่าไม้ตาย', ok: () => false }
     ];
@@ -12130,7 +12453,7 @@ const UI = (() => {
     if (qs.buffs > 0) extra.push(['ได้บัฟทีม', qs.buffs + ' ครั้ง']);
     const adv = r.noAdvice ? '' : Quiz.advice(App.me);
     const rows = extra.map(x => `<div><span>${esc(x[0])}</span><b>${x[1]}</b></div>`).join('') + (adv ? `<p class="adv">${esc(adv)}</p>` : '');
-    const el = U.mount(`<div class="scr dim"><div class="panel res ${r.win ? 'yl' : ''}"><div class="big" style="color:${r.win ? 'var(--yl)' : 'var(--dim)'}">${esc(r.title || (r.win ? 'ชนะ!' : 'แพ้'))}</div>
+    const el = U.mount(`<div class="scr dim"><div class="panel res rs ${r.win ? 'win' : 'lose'}"><div class="rs-h">${U.em(r.win ? 'ranks' : 'solo')}</div><div class="big">${esc(r.title || (r.win ? 'ชนะ!' : 'แพ้'))}</div>
       <div class="h-sub">${esc(r.sub || '')}</div><div class="rows">${rows}</div>
       <div class="resf">${onAgain ? '<button class="btn pk again">' + esc(r.againLabel || 'เล่นอีกครั้ง') + '</button>' : ''}<button class="btn gh back">กลับหน้าหลัก</button></div></div></div>`);
     if (onAgain) el.querySelector('.again').onclick = onAgain;
@@ -12162,7 +12485,7 @@ const UI = (() => {
     U.clear();
     let room = t.rooms[0], data = null;
     const lv = (cfg.levels || []).find(l => l.level === t.level) || { courses: [], open: true };
-    const el = U.mount(`<div class="scr dim"><div class="panel list teach"><div class="ward-head"><div><div class="h-title">หน้าครู · ${esc(t.level)}</div><div class="h-sub" style="margin:0">ดูพลังฮีโร่ของนักเรียน แจกของ เปิดศึกบอสห้องเรียน และตั้งค่าเกมของชั้นนี้</div></div><button class="icon-btn out" title="ออกจากระบบ">⏻</button></div>
+    const el = U.mount(`<div class="scr dim"><div class="panel list teach"><div class="ward-head"><div><div class="h-title">หน้าครู · ${esc(t.level)}</div><div class="h-sub" style="margin:0">ดูพลังฮีโร่ของนักเรียน แจกของ เปิดศึกบอสห้องเรียน และตั้งค่าเกมของชั้นนี้</div></div><button class="icon-btn out" title="ออกจากระบบ">${ICON.out}</button></div>
       <div class="pick-row rooms">${t.rooms.map(r => `<button data-r="${esc(r)}" class="${r === room ? 'on' : ''}">${esc(r)}</button>`).join('')}</div>
       <div class="t-act" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn yl sm play" title="ครูสร้างฮีโร่ของตัวเองและเล่นได้ทุกโหมด ปรับเลเวลและใช้ของได้อิสระ ไม่ขึ้นอันดับนักเรียน">เล่นเกมในฐานะครู</button><button class="btn pk sm gift"><img class="ii" src="assets/item-icons/gift.webp" alt="">แจกไอเทมและบัตร</button><button class="btn sm raid">เปิดศึกบอสห้องนี้</button><button class="btn sm board">จอบอส (ฉายหน้าห้อง)</button><button class="btn gh sm open"></button><button class="btn gh sm refresh">ดึงคะแนนใหม่</button><button class="btn gh sm csel">วิชาที่นับแต้ม</button><button class="btn gh sm mem" title="ดูรายชื่อผู้เล่นนอกโรงเรียนที่สมัครเอง ตั้งรหัสชั่วคราวเมื่อลืมรหัส และลบบัญชี">สมาชิกภายนอก</button></div>
       <div class="body"><div class="spin" style="margin:20px auto"></div></div></div></div>`);
@@ -12420,7 +12743,7 @@ const UI = (() => {
     tab = tab || 'bag'; let sel = focus || null, flt = 'all', only = false, style = (W(Models.normLook(me.hero.look).weapon) || Catalog.weapons[0]).style, draft = null, qty = 1, busy = false;
     const H = () => Api.gearHero(me), bag = () => Gear.bag(H()).i;
     const el = U.mount(`<div class="scr dim gearw"><div class="panel gear"><div class="g-top"><div class="h-title">กระเป๋าและอัปเกรด</div><span class="g-res"></span><button class="btn sm sv">บันทึกลงระบบ</button><button class="icon-btn x" title="กลับหน้าหลัก">✕</button></div>
-      <div class="g-tabs">${TABS.map(t => `<button data-t="${t[0]}">${svg(t[2])}<b>${t[1]}</b><i></i></button>`).join('')}</div>
+      <div class="g-tabs">${TABS.map(t => `<button data-t="${t[0]}">${U.em({ bag: 'bag', craft: 'forge', forge: 'upgrade', stat: 'stat', skill: 'skill', shop: 'shop' }[t[0]])}<b>${t[1]}</b><i></i></button>`).join('')}</div>
       <div class="g-next"></div><div class="g-main"><div class="g-list"></div><div class="g-side"></div></div></div></div>`);
     const $ = (s) => el.querySelector(s), list = $('.g-list'), side = $('.g-side'), narrow = () => innerWidth < 760 && !U.short();
     const go = (to) => {
@@ -12625,7 +12948,7 @@ const UI = (() => {
     const end = (v) => { el.remove(); res(v); }; el.querySelector('.close-x').onclick = () => end(null); el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => end(list[+b.dataset.i]));
   });
   /* ---------- โลกกว้าง: เลือกแผนที่ ---------- */
-  U.mapCards = (cur, only) => Object.keys(Farm.MAPS).filter(id => !only || id === cur).sort((a, b) => (b === cur) - (a === cur)).map(id => { const t = World.THEMES[id], ms = Farm.mons(id), mats = [...new Set([].concat.apply([], ms.map(m => G.minis[m].mats)))]; return `<button class="fpc${cur === id ? ' on' : ''}" data-th="${id}" style="--s1:${t.skyTop};--s2:${t.horizon};--g1:${t.grass[1]};--g2:${t.grass[0]}"><span class="mt">${mats.slice(0, 4).map(ic).join('')}</span><b>${esc(t.name)}</b><small>${ms.map(m => esc(G.minis[m].th)).join(' ')}</small></button>`; }).join('');
+  U.mapCards = (cur, only) => Object.keys(Farm.MAPS).filter(id => !only || id === cur).sort((a, b) => (b === cur) - (a === cur)).map(id => { const t = World.THEMES[id], ms = Farm.mons(id), mats = [...new Set([].concat.apply([], ms.map(m => G.minis[m].mats)))]; return `<button class="fpc${cur === id ? ' on' : ''}" data-th="${id}" style="--im:url(assets/maps/${id}.webp);--s1:${t.skyTop};--s2:${t.horizon};--g1:${t.grass[1]};--g2:${t.grass[0]}"><span class="mt">${mats.slice(0, 4).map(ic).join('')}</span><b>${esc(t.name)}</b><small>${ms.map(m => esc(G.minis[m].th)).join(' ')}</small></button>`; }).join('');
   U.farmPick = function (me, onPick, onBack) {
     U.clear(); const g = me.grind || {}, last = (() => { try { return localStorage.getItem('arena_map'); } catch (e) { return ''; } })();
     const el = U.mount(`<div class="scr dim"><div class="panel list fpick"><button class="close-x">✕</button><div class="h-title">โลกกว้าง</div><p class="h-sub tip">มอนสเตอร์อยู่เป็นฝูง ยืนตีจุดเดิมเก็บ EXP แต้ม TP และวัตถุดิบได้เรื่อย ๆ มอนสเตอร์แกร่งตามเลเวลของเรา ลูกธนูและลูกเวทโดนตัวข้าง ๆ ด้วย ยิ่งไกลแคมป์ยิ่งแกร่ง · ชวนเพื่อนได้ที่ "เล่นกับเพื่อน"${g.dayMax ? ' · EXP วันนี้ ' + g.today + ' จาก ' + g.dayMax : ''}</p><div class="body">${U.mapCards(last)}</div></div></div>`);
@@ -13176,6 +13499,15 @@ window.ArenaTest = async function (what) {
     Engine.use(w.scene, cam);
     Engine.fx.vignette = 0.2;
     Engine.loops.add((dt) => { h.root.rotation.y = -0.32; h.update(dt * 0.0001); w.tick(0); const p = new THREE.Vector3(); h.bones.J_Bip_C_Head.getWorldPosition(p); h.root.rotation.y = -0.32; cam.position.set(p.x + 0.14, p.y + 0.04, p.z + 1.4); cam.lookAt(p.x, p.y - 0.03, p.z); });
+    window.__h = h;
+  } else if (what === 'bust') {
+    // ภาพครึ่งตัวพื้นโปร่ง (tools/arena/make_busts.py) ใช้ในกรอบสถานะและป้ายท่าไม้ตาย · &base=yuki &bg=000000|ffffff
+    const w = World.hall('CS'), cam = new THREE.PerspectiveCamera(24, 1, 0.05, 900), look = { base: qs.get('base') || 'shibu', weapon: qs.get('wp') || 'Claymore' };
+    await Models.need(Models.lookIds(look));
+    const h = Models.buildHero(look, { forge: 0 }), g = h.root; w.scene.add(g); h.play(Models.idleFor(h.style), { loop: true }); for (let i = 0; i < 40; i++) h.update(1 / 60); h.setExpr && h.setExpr('Angry', 0.35);
+    w.scene.children.forEach(o => { if (!o.isLight && o !== g) o.visible = false; }); w.scene.fog = null; w.scene.background = new THREE.Color('#' + (qs.get('bg') || '000000'));
+    Engine.use(w.scene, cam); Engine.fx.vignette = 0; document.querySelectorAll('#ui, #fsbtn').forEach(e => e.style.display = 'none');
+    Engine.loops.add(() => { g.rotation.y = +(qs.get('ry') || 0.48); h.update(0.00001); const hd = h.bones.J_Bip_C_Head, nk = h.bones.J_Bip_C_Neck; if (hd) { hd.rotation.x += +(qs.get('hx') || 0.34); hd.rotation.y += +(qs.get('hy') || 0); hd.updateMatrixWorld(true); } const p = new THREE.Vector3(); hd.getWorldPosition(p); cam.position.set(p.x + 0.1, p.y - 0.1, p.z + 2.15); cam.lookAt(p.x + 0.05, p.y - 0.15, p.z); });
     window.__h = h;
   } else if (what === 'monster') {
     // ภาพการ์ดมอนสเตอร์โหมดล่า (tools/arena/make_mon_portraits.py) · &id=wolf &ry=มุม &at=ช่วงของท่ายืน

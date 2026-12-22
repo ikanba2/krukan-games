@@ -1528,7 +1528,7 @@ const Models = (() => {
     };
     hero.setHit = (v) => hero.mats.forEach(m => m.userData.u && m.userData.u.uHit && (m.userData.u.uHit.value = v));
     hero.setFade = (v) => { hero.mats.forEach(m => { m.transparent = true; m.userData.u && m.userData.u.uFade && (m.userData.u.uFade.value = v); }); hero.outlines.forEach(o => { o.material.transparent = true; o.material.userData.u.uFade.value = v; }); };
-    hero.dispose = () => { hero.mats.forEach(m => m.dispose()); hero.outlines.forEach(o => o.material.dispose()); };
+    hero.dispose = () => { hero.mats.forEach(m => m.dispose()); hero.outlines.forEach(o => o.material.dispose()); const k = new Set(); hero.root.traverse(o => { if (o.isSkinnedMesh && o.skeleton) k.add(o.skeleton); }); k.forEach(x => x.dispose()); }; // คืนพื้นผิวโครงกระดูกให้การ์ดจอ ไม่งั้นพอกขึ้นทุกครั้งที่มอนเกิดใหม่
     hero.play(idleFor(hero.style), { loop: true });
     return hero;
   };
@@ -1756,7 +1756,7 @@ const Monsters = (() => {
     hero.setFade = (v) => { hero.mats.forEach(m => { m.transparent = true; m.userData.u && m.userData.u.uFade && (m.userData.u.uFade.value = v); }); hero.outlines.forEach(o => { o.material.transparent = true; o.material.userData.u.uFade.value = v; }); };
     hero.setExpr = () => { };
     hero.upper = () => { }; hero.upperOff = () => { }; hero.upperName = () => null;
-    hero.dispose = () => { hero.mats.forEach(m => m.dispose()); hero.outlines.forEach(o => o.material.dispose()); };
+    hero.dispose = () => { hero.mats.forEach(m => m.dispose()); hero.outlines.forEach(o => o.material.dispose()); const k = new Set(); hero.root.traverse(o => { if (o.isSkinnedMesh && o.skeleton) k.add(o.skeleton); }); k.forEach(x => x.dispose()); }; // คืนพื้นผิวโครงกระดูกให้การ์ดจอ ไม่งั้นพอกขึ้นทุกครั้งที่มอนเกิดใหม่
     hero.play('idle', { loop: true });
     return hero;
   };
