@@ -1,0 +1,4 @@
+ฉากธรรมชาติของ TECHNO ARENA (22 ธ.ค. 2569) ใช้ของสำเร็จรูปสัญญาอนุญาต CC0 1.0 (สาธารณสมบัติ)
+- ต้นไม้ พุ่มไม้ หิน หญ้า ดอกไม้: Quaternius, Stylized Nature MegaKit และ Ultimate Stylized Nature  https://quaternius.com
+- พื้นผิวดินและหญ้า: Poly Haven  https://polyhaven.com
+ปรับขนาด ลดจำนวนสามเหลี่ยม และแต่งสีโดย KruKan ด้วย tools/arena/prep_nature.py
