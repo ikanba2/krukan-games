@@ -1370,3 +1370,17 @@ body .pty-hud .pm small, body .pty-hud .pm .s { color: #c9d4f6; } body .pty-hud 
 @media (max-height: 560px) { body .pty-hud { top: 108px; } body .pty-hud .pm { width: 150px; min-height: 30px; padding: 2px 12px 4px 34px; } .pty-hud .pp { left: 3px; top: 3px; width: 26px; height: 26px; } .combo, .farm-on .combo { top: 84px; right: calc(84px + var(--safe-r)); } .combo b { font-size: 34px; } }
 @media (max-width: 700px) and (min-height: 561px) { body .pty-hud { top: 176px; } .combo, .farm-on .combo { top: 170px; right: 72px; } }
 @media (max-height: 560px) { .farm-on .goal { max-width: 226px; } }
+/* จอเตี้ย (มือถือแนวนอน): เว้นระยะระหว่างของที่เคยชิดหรือทับกัน */
+.goal { transition: opacity .15s; }
+@media (max-height: 560px) {
+  .ci-on .goal { opacity: 0 !important; }
+  .fpc, .pty-maps .fpc { min-height: 114px; } .fpc .mt { right: 5px; top: 5px; padding: 1px 4px; } .fpc .mt .ii { width: 20px; height: 20px; }
+  .hdock { padding: 3px 13px 4px; } .hubm .hdock .hd { width: 56px; }
+}
+/* มือถือจอเล็ก (กว้างไม่เกิน 740 แนวนอน) */
+@media (max-width: 740px) and (max-height: 560px) {
+  .hdock { padding: 3px 9px 4px; } .hubm .hdock .hd { width: 45px; padding: 0; } .hd .em { width: 34px; height: 34px; } .hubm .hdock .hd b { font-size: 10.5px; }
+  .subj h4 em { display: none; } .skh b { font-size: 9.5px; }
+  .pots { left: calc(166px + var(--safe-l)); transform: scale(.8); transform-origin: 0 100%; } .battle-ui:has(.pots) .auto-tip { left: calc(293px + var(--safe-l)); bottom: 70px; max-width: 250px; }
+  .cutin { width: 54vw; } .cutin .tx small { white-space: nowrap; font-size: 11px; }
+}
