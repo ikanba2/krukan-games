@@ -475,7 +475,8 @@ const Engine = (() => {
 })();
 
 /* ---- 12-fullscreen.js ---- */
-/* ===== Fullscreen: ปุ่มเต็มจอที่อยู่ทุกหน้า (เบราว์เซอร์ที่ไม่รองรับจะซ่อนปุ่ม)
+/* ===== Fullscreen: ปุ่มเต็มจอที่อยู่ทุกหน้า สีส้มมีตัวหนังสือ ไม่ซ่อนแม้เต็มจอตรง ๆ ไม่ได้ (ผู้ใช้สั่ง 22 ธ.ค. 69 "หา fullscreen ไม่เจอ")
+   กดแล้วทำตามที่เครื่องทำได้: เต็มจอทันที › เปิดเกมในแท็บใหม่ (อยู่ในกรอบที่ไม่อนุญาต) › บอกวิธีเปิดในเบราว์เซอร์ (แอป LINE Facebook) · คีย์ลัด P
    iPhone (10 ธ.ค. 69): ios-home.js ที่ publish.py ใส่ให้ แทน requestFullscreen ด้วยหน้าสอนเพิ่มไปยังหน้าจอโฮม ปุ่มจึงโผล่ และกดแล้วขึ้นหน้าสอน
    เปิดจากไอคอนหน้าจอโฮมแล้ว (KKFull.standalone, <html class="kk-standalone">) = เต็มจออยู่แล้ว ไม่สร้างปุ่ม
    เกมห้ามขอเต็มจอเองเมื่อ KKFull.needGuide (หน้าสอนต้องขึ้นเฉพาะตอนผู้เล่นกดปุ่มเต็มจอเอง) ===== */
@@ -489,14 +490,40 @@ const FS = (() => {
   /* มือถือ = จอสัมผัสที่ด้านสั้นของจอไม่เกิน 600 (แท็บเล็ตไม่นับ) */
   F.phone = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 600;
   F.lockLandscape = function () { try { const o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(() => { }); } catch (e) { } };
+  let framed = false; try { framed = window.top !== window.self; } catch (e) { framed = true; }
+  const UA = navigator.userAgent || '', LINE = /\bLine\//i.test(UA), INAPP = LINE || /FBAN|FBAV|FB_IAB|Instagram|TikTok|MicroMessenger|; wv\)/i.test(UA), DROID = /Android/i.test(UA);
+  const pageUrl = () => location.origin + location.pathname;
+  /* เต็มจอตรง ๆ ไม่ได้: เปิดหน้าเกมเป็นแท็บของตัวเอง หรือบอกวิธีออกจากแอป */
+  F.help = function () {
+    if (d.getElementById('fshelp')) return;
+    const el = d.createElement('div'); el.id = 'fshelp'; el.className = 'scr dim'; const u = pageUrl(), fight = inBattle();
+    const go = LINE ? u + '?openExternalBrowser=1' : INAPP && DROID ? 'intent://' + u.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end' : u + '#fs';
+    const tip = framed && !INAPP ? ['เปิดเกมในหน้าใหม่ก่อน', 'หน้าเว็บนี้ไม่อนุญาตให้เกมขยายเต็มจอ เปิดเกมในแท็บของตัวเอง แล้วแตะจอหนึ่งครั้ง เกมจะเต็มจอ', 'เปิดเกมในหน้าใหม่']
+      : INAPP ? ['เปิดในเบราว์เซอร์ก่อน', 'แอปที่เปิดลิงก์นี้ขยายเต็มจอไม่ได้ ' + (LINE || DROID ? 'กดปุ่มด้านล่างเพื่อเปิดในเบราว์เซอร์ ถ้าไม่เปิด ให้กดปุ่มเมนูที่มุมจอของแอป แล้วเลือกเปิดในเบราว์เซอร์' : 'กดปุ่มเมนูที่มุมจอของแอป แล้วเลือกเปิดในเบราว์เซอร์'), LINE || DROID ? 'เปิดในเบราว์เซอร์' : '']
+        : ['เบราว์เซอร์นี้ขยายเองไม่ได้', 'คอมพิวเตอร์กดปุ่ม F11 ที่แป้นพิมพ์ มือถือให้เปิดลิงก์เกมด้วย Chrome แล้วกดปุ่มเต็มจออีกครั้ง', ''];
+    el.innerHTML = `<div class="panel res"><button class="close-x">✕</button><div class="h-title">${tip[0]}</div><p class="h-sub">${tip[1]}</p>${fight ? '<p class="h-sub"><b>รอบที่กำลังสู้อยู่จะไม่ตามไปหน้าใหม่ จบรอบก่อนแล้วค่อยเปิดก็ได้</b></p>' : ''}
+      <div class="fsh-b">${tip[2] ? `<a class="btn yl" href="${go}"${INAPP ? '' : ' target="_blank"'}>${tip[2]}</a>` : ''}<button class="btn gh cp">คัดลอกลิงก์เกม</button></div></div>`;
+    const x = () => el.remove(); el.querySelector('.close-x').onclick = x; el.onclick = (e) => { if (e.target === el) x(); };
+    const a = el.querySelector('a'); if (a) a.addEventListener('click', () => setTimeout(x, 300));
+    el.querySelector('.cp').onclick = async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(u); b.textContent = 'คัดลอกแล้ว'; } catch (er) { b.outerHTML = `<input class="inp" readonly value="${u}">`; const i = el.querySelector('input'); i.focus(); i.select(); } };
+    d.body.appendChild(el);
+  };
+  /* มาจากปุ่มเปิดหน้าใหม่ (#fs): เบราว์เซอร์ให้เต็มจอได้หลังแตะจอเท่านั้น จึงมีแผ่นให้แตะหนึ่งครั้ง */
+  function tapToFull() {
+    if (location.hash !== '#fs') return; try { history.replaceState(null, '', pageUrl()); } catch (e) { }
+    if (!F.can || F.on()) return; const b = d.createElement('button'); b.id = 'fstap'; b.innerHTML = ICON + '<b>แตะเพื่อเล่นเต็มจอ</b>'; b.onclick = () => { b.remove(); F.toggle(true); }; d.body.appendChild(b);
+  }
+  const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square"/><path class="i-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square"/></svg>';
   F.toggle = function (wantOn) {
-    if (!F.can) return;
+    if (F.standalone) return;
+    if (!F.can) return F.help();
     if (F.on()) { if (wantOn !== true) { try { exit.call(d); } catch (e) { } } else if (F.phone()) F.lockLandscape(); return; }
     try {
       const p = req.call(de, { navigationUI: 'hide' });
       // มือถือ: เข้าเต็มจอแล้วล็อกแนวนอนให้เอง (Android ทำได้ iPhone ไม่มีคำสั่งนี้)
-      if (p && p.then) p.then(() => { if (F.phone()) F.lockLandscape(); }).catch(() => { });
-    } catch (e) { }
+      if (p && p.then) p.then(() => { if (F.phone()) F.lockLandscape(); }).catch(() => { if (!KK.needGuide && !F.on()) F.help(); });
+      else if (!KK.needGuide) setTimeout(() => { if (!F.on()) F.help(); }, 1200); // เบราว์เซอร์รุ่นเก่าไม่บอกผล: รอดูแล้วค่อยบอกวิธี
+    } catch (e) { F.help(); }
   };
 
   /* ---------- มือถือเล่นแนวนอนเท่านั้น (ผู้ใช้สั่ง 6 ธ.ค. 69: ไม่ต้องปรับหน้าจอสองแบบ)
@@ -509,7 +536,7 @@ const FS = (() => {
       gate = d.createElement('div'); gate.id = 'rotgate';
       gate.innerHTML = `<div class="rg-in"><svg class="rg-ph" viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="8" width="24" height="44" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M28 46h8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
         <b>หมุนมือถือเป็นแนวนอน</b><p>เกมนี้เล่นแนวนอนเท่านั้น สนามจะกว้างขึ้น ปุ่มและแผงเลือกของก็ใหญ่และกดง่ายกว่า</p>
-        ${F.can ? '<button class="btn pk rg-go">เต็มจอแนวนอน</button>' : ''}<small>ถ้าหมุนเครื่องแล้วจอไม่หมุนตาม ให้ปิดล็อกการหมุนจอของมือถือก่อน</small></div>`;
+        ${F.standalone ? '' : '<button class="btn pk rg-go">เต็มจอแนวนอน</button>'}<small>ถ้าหมุนเครื่องแล้วจอไม่หมุนตาม ให้ปิดล็อกการหมุนจอของมือถือก่อน</small></div>`;
       const go = gate.querySelector('.rg-go'); if (go) go.onclick = (e) => { e.stopPropagation(); F.toggle(true); };
       d.body.appendChild(gate);
     }
@@ -526,31 +553,39 @@ const FS = (() => {
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function inBattle() { try { const s = typeof Battle !== 'undefined' && Battle.state(); return !!(s && !s.over); } catch (e) { return false; } }
   function reenter() { if (F.want && !F.on() && !ios && !KK.needGuide && backN < 6 && matchMedia('(pointer: coarse)').matches && inBattle()) { backN++; F.toggle(true); } }
+  /* ป้ายใหญ่เฉพาะหน้าเข้าเกมและหน้าหลัก ในสนามและหน้าต่างอื่นใช้ขนาดเล็ก ไม่ทับของอื่น */
+  function size() { d.body.classList.toggle('fs-wide', !!d.querySelector('.lg-logo') || !!d.querySelector('.hud-top') && !d.querySelector('#ui .scr.dim, .battle-ui')); }
   function paint() {
     if (F.on()) F.want = true;
     if (!btn) return;
-    const on = F.on();
+    const on = F.on(), was = btn.classList.contains('on');
     btn.classList.toggle('on', on);
-    btn.title = on ? 'ออกจากโหมดเต็มจอ' : 'เต็มจอ';
+    btn.querySelector('span').textContent = on ? 'ย่อจอ' : 'เต็มจอ';
+    btn.title = (on ? 'ออกจากโหมดเต็มจอ' : 'เล่นเต็มจอ') + ' (ปุ่ม P)';
     btn.setAttribute('aria-label', btn.title);
+    if (was && !on) call(7000); // เพิ่งหลุดเต็มจอ: เต้นเรียกสายตาให้กดกลับได้ทันที
     d.body.classList.toggle('is-fs', on);
   }
+  let callT = 0;
+  function call(ms) { btn.classList.add('call'); clearTimeout(callT); callT = setTimeout(() => btn.classList.remove('call'), ms); }
+  const press = () => { if (F.on()) F.want = false; F.toggle(); };
   F.init = function () {
     checkGate();
     if (!gateBound) { gateBound = true; addEventListener('resize', checkGate); addEventListener('orientationchange', () => setTimeout(checkGate, 120)); }
-    if (!F.can || btn) return;
+    if (F.standalone || btn) return;
     btn = d.createElement('button');
-    btn.id = 'fsbtn'; btn.className = 'icon-btn';
-    btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="i-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/><path class="i-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg>';
+    btn.id = 'fsbtn'; btn.innerHTML = ICON + '<span>เต็มจอ</span>';
     /* ปุ่มนี้ห้ามถือโฟกัส: ถ้าโฟกัสค้าง การกด Space (หลบ) หรือ Enter ระหว่างเล่นจะเท่ากับกดปุ่มนี้ซ้ำ = หลุดเต็มจอ (แก้ 8 ธ.ค. 69) */
     btn.tabIndex = -1;
     btn.addEventListener('mousedown', (e) => e.preventDefault());
     btn.addEventListener('keydown', (e) => { e.preventDefault(); btn.blur(); });
-    btn.onclick = (e) => { e.stopPropagation(); btn.blur(); if (F.on()) F.want = false; F.toggle(); };
+    btn.onclick = (e) => { e.stopPropagation(); btn.blur(); btn.classList.remove('call'); press(); };
     d.body.appendChild(btn); d.body.classList.add('has-fs');
+    addEventListener('keydown', (e) => { if (e.code !== 'KeyP' || e.repeat || e.ctrlKey || e.altKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) return; press(); });
     d.addEventListener('fullscreenchange', paint); d.addEventListener('webkitfullscreenchange', paint);
     addEventListener('pointerup', reenter, true);
-    paint();
+    const ui = d.getElementById('ui'); if (ui && window.MutationObserver) new MutationObserver(size).observe(ui, { childList: true }); size();
+    paint(); call(9000); tapToFull();
   };
   return F;
 })();
