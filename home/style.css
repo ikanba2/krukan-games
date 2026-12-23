@@ -990,3 +990,6 @@ body:not(.portrait) #room::after { content: ""; position: fixed; z-index: 2; lef
 .aw-bt a { padding: 6px 16px; clip-path: var(--slant); --cut: 7px; background: #fff; color: #2a1c00; font-family: var(--head); font-weight: 700; font-size: 13.5px; text-decoration: none; }
 .aw-bt a.aw-2 { background: #14213d; color: #fff; }
 @media (max-width: 640px) { .aw { grid-template-columns: 1fr; } .aw-in b { font-size: 22px; } }
+
+/* 23 ธ.ค. 2569 จัดการชั้นเรียนมี 6 เครื่องมือ: จอแนวนอนกว้าง จบแถวก่อนถึงปืนของฮีโร่ */
+@media (min-width: 1100px) { body:not(.portrait) .grid-ct { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 88%; } }
