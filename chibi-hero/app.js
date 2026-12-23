@@ -11828,6 +11828,28 @@ const UI = (() => {
   };
 
   /* ---------- สร้างฮีโร่ (เลือกตัวเริ่มต้น + ตั้งชื่อ) ---------- */
+  /* แถบการ์ดเลื่อนแนวนอน (ครูสั่ง 23 ธ.ค. 69 "ต้องกดเลื่อนซ้ายขวาได้ แผงตัวละครเกินหน้าจอ"):
+     ปุ่มซ้าย/ขวาอยู่นอกแถบ ไม่ทับการ์ด · ปัดนิ้ว ลากเมาส์ ล้อเมาส์ก็เลื่อนได้ · การ์ดพอดีจอแล้วปุ่มหายไปเอง */
+  U.strip = function (row) {
+    const box = document.createElement('div'), chev = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    box.className = 'strip'; row.replaceWith(box);
+    box.innerHTML = `<button type="button" class="st-ar l" aria-label="เลื่อนไปทางซ้าย">${chev('M15 5l-7 7 7 7')}</button><button type="button" class="st-ar r" aria-label="เลื่อนไปทางขวา">${chev('M9 5l7 7-7 7')}</button>`;
+    const [L, Rt] = box.children; box.insertBefore(row, Rt);
+    const upd = () => { const m = row.scrollWidth - row.clientWidth; box.classList.toggle('fit', m < 3); L.disabled = row.scrollLeft < 4; Rt.disabled = row.scrollLeft > m - 4; };
+    const go = (d) => row.scrollBy({ left: d * Math.max(150, row.clientWidth * 0.8), behavior: 'smooth' });
+    L.onclick = () => go(-1); Rt.onclick = () => go(1);
+    row.addEventListener('scroll', upd, { passive: true });
+    row.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { row.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+    let x0 = null, s0 = 0, moved = false; // ลากด้วยเมาส์ (นิ้วใช้การปัดของเบราว์เซอร์เอง)
+    row.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button) return; x0 = e.clientX; s0 = row.scrollLeft; moved = false; });
+    const mv = (e) => { if (x0 == null) return; const d = e.clientX - x0; if (Math.abs(d) > 6) { moved = true; row.scrollLeft = s0 - d; } }, up = () => { x0 = null; };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+    row.addEventListener('click', (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+    row.addEventListener('dragstart', (e) => e.preventDefault());
+    const ro = new ResizeObserver(() => { if (!box.isConnected) { ro.disconnect(); removeEventListener('pointermove', mv); removeEventListener('pointerup', up); return; } upd(); }); ro.observe(row); upd();
+    return { see: (el, smooth) => { const a = el.getBoundingClientRect(), r = row.getBoundingClientRect(); row.scrollTo({ left: row.scrollLeft + a.left - r.left - (r.width - a.width) / 2, behavior: smooth ? 'smooth' : 'auto' }); } };
+  };
+
   U.create = function (me, onDone) {
     U.clear();
     const lxp = (me.xp && me.xp.total) || 0, canUse = (c) => me.tpInf || lxp >= (c.need || 0);
@@ -11836,9 +11858,10 @@ const UI = (() => {
     const el = U.mount(`<div class="cr-head"><div class="h-title">เลือกฮีโร่ของเธอ</div><div class="h-sub">เลือกตัวที่ชอบ ได้ทรงผมและชุดของตัวนั้นทั้งชุด ตัวที่ยังล็อกอยู่จะใช้ได้เมื่อสะสม XP จากบทเรียนถึงเกณฑ์ ลากที่ตัวละครเพื่อหมุนดู</div></div>
       <div class="create"><div class="set-row">${Catalog.chars.map(c => `<button class="set-card ${c.id === pick ? 'on' : ''} ${canUse(c) ? '' : 'lock'}" data-id="${c.id}">${U.portrait(c.id)}<b>${esc(c.th)}</b><small>${canUse(c) ? esc(c.note || '') : 'เรียนให้ได้ ' + c.need + ' XP จึงใช้ได้'}</small></button>`).join('')}</div>
       <div class="cr-row"><input class="inp nm" maxlength="16" placeholder="ตั้งชื่อฮีโร่ (2–16 ตัวอักษร)" value="${esc(me.hero && me.hero.heroName || '')}"><button class="btn pk go">ยืนยันฮีโร่ ›</button></div><div class="err"></div></div>`);
+    const cards = [...el.querySelectorAll('.set-card')], strip = U.strip(el.querySelector('.set-row'));
     const show = () => Stage.setLook(Models.fullSet(pick, { weapon: 'Dagger' }), { pose: 'Yes' });
-    el.querySelectorAll('.set-card').forEach(b => b.onclick = () => { const c = charOf(b.dataset.id); if (!canUse(c)) { Stage.setLook(Models.fullSet(c.id, { weapon: 'Dagger' })); el.querySelector('.err').textContent = c.th + ' ยังล็อกอยู่ ต้องมี XP จากบทเรียน ' + c.need + ' ขึ้นไป (ตอนนี้มี ' + lxp + ')'; return; } el.querySelector('.err').textContent = ''; pick = b.dataset.id; el.querySelectorAll('.set-card').forEach(x => x.classList.toggle('on', x === b)); show(); });
-    show();
+    cards.forEach(b => b.onclick = () => { strip.see(b, true); const c = charOf(b.dataset.id); if (!canUse(c)) { Stage.setLook(Models.fullSet(c.id, { weapon: 'Dagger' })); el.querySelector('.err').textContent = c.th + ' ยังล็อกอยู่ ต้องมี XP จากบทเรียน ' + c.need + ' ขึ้นไป (ตอนนี้มี ' + lxp + ')'; return; } el.querySelector('.err').textContent = ''; pick = b.dataset.id; el.querySelectorAll('.set-card').forEach(x => x.classList.toggle('on', x === b)); show(); });
+    show(); strip.see(cards.find(x => x.dataset.id === pick) || cards[0]);
     const nm = el.querySelector('.nm');
     nm.style.letterSpacing = '0'; nm.style.fontSize = '18px';
     el.querySelector('.go').onclick = async () => {
