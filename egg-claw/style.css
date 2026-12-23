@@ -3,7 +3,7 @@
 @font-face{font-family:Kanit;font-weight:700;font-display:swap;src:url(fonts/Kanit-Bold.woff2) format("woff2")}
 :root{--u:min(1vw,1.7778vh);--gold:#ffd166;--pink:#ff2f7d;--ink:#160824;--line:rgba(255,214,130,.38);--f:max(13px,calc(var(--u)*1.25))}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:#12061f;color:#fff;font-family:Kanit,"Noto Sans Thai",sans-serif;font-weight:600;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#12061f;color:#fff;font-family:Kanit,"Noto Sans Thai",sans-serif;font-weight:600;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}#gl,#app{touch-action:none}.t-on{display:none}.touch .t-on{display:inline}.touch .t-off{display:none}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,td:focus-visible{outline:2px solid #7fe3ff;outline-offset:2px}
 svg{width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -88,3 +88,17 @@ aside,section{display:flex;flex-direction:column;gap:.7em;min-height:0;min-width
 @media (max-width:900px){.names .body{grid-template-columns:10em 1fr}.set .body{grid-template-columns:1fr}.ln{grid-template-columns:1fr}.ln .seg+input{grid-column:1}.names .body,.hist .body,.pv .body{height:80vh;height:80dvh}.box header{padding:.4em .9em .2em 1em}.body{padding:.4em 1em 1em}}
 @media (max-width:560px){.names .body{grid-template-columns:1fr;grid-template-rows:auto 1fr}.rms{flex-direction:row}.note{display:none}}
 @media (prefers-reduced-motion:reduce){#go{animation:none}}
+
+#hint i{font-style:normal}
+
+/* ---------- หน้าต้อนรับ ชวนเปิดเต็มจอ ---------- */
+#wel{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(10,2,22,.5);transition:opacity .3s;animation:welin .35s both}#wel.off{opacity:0;pointer-events:none}@keyframes welin{0%{opacity:0}}
+#wel>div{position:relative;top:calc(var(--u)*6.8);display:flex;flex-direction:column;align-items:center;text-align:center;padding:max(16px,calc(var(--u)*2.2)) max(22px,calc(var(--u)*4.4)) max(16px,calc(var(--u)*2.2));border-radius:max(18px,calc(var(--u)*2.4));background:linear-gradient(180deg,#43186b,#230a3f 60%,#1a0630);box-shadow:0 calc(var(--u)*1.2) calc(var(--u)*4) rgba(0,0,0,.6),0 0 calc(var(--u)*5) rgba(255,90,170,.35);animation:welup .55s .05s cubic-bezier(.2,1.5,.4,1) both}@keyframes welup{0%{opacity:0;transform:translateY(5vh) scale(.9)}}
+#wel h2{margin:0;font-weight:700;font-size:max(24px,calc(var(--u)*4.2));line-height:1.4;color:var(--gold);text-shadow:0 .06em .2em rgba(0,0,0,.7)}
+#wel p{margin:0;font-size:max(14px,calc(var(--u)*1.9));line-height:1.6;color:#f3e8ff;text-shadow:0 1px 6px #000}
+#wfs{display:flex;align-items:center;gap:.45em;margin-top:max(16px,calc(var(--u)*2.4));padding:.42em 1.1em;border-radius:.55em;background:linear-gradient(180deg,#ffb43a,#ff7a1f 55%,#ee431c);color:#fff;font-size:max(28px,calc(var(--u)*5));line-height:1.45;text-shadow:0 .05em .12em rgba(120,30,0,.75);animation:glow 1.4s ease-in-out infinite}#wfs b{font-weight:700}#wfs svg{width:1.15em;height:1.15em;stroke-width:2.6}#wfs:hover{filter:brightness(1.1)}#wfs:active{transform:scale(.96)}
+@keyframes glow{0%,100%{box-shadow:0 .12em .5em rgba(0,0,0,.5),0 0 .35em rgba(255,140,40,.45)}50%{box-shadow:0 .12em .5em rgba(0,0,0,.5),0 0 1.1em rgba(255,150,50,.95)}}
+#wel small{margin-top:calc(var(--u)*1);font-size:max(12px,calc(var(--u)*1.3));color:#d9c8f2}.touch #wel small{display:none}#wel kbd{padding:.1em .5em;border-radius:.3em;background:#fff;color:#3a0f5e;font:inherit;font-weight:700}#wel .k{margin-top:calc(var(--u)*2);font-size:max(20px,calc(var(--u)*3.2))}
+#wno{margin-top:max(12px,calc(var(--u)*1.8));padding:.5em 1.4em;border-radius:2em;background:rgba(255,255,255,.14);font-size:max(14px,calc(var(--u)*1.55));line-height:1.5}#wno:hover{background:rgba(255,255,255,.26)}
+.wel #app{opacity:0;pointer-events:none}#app{transition:opacity .3s}
+#nav .hot{animation:glow2 1.6s ease-in-out infinite}@keyframes glow2{50%{box-shadow:0 0 calc(var(--u)*1.4) rgba(255,140,40,.95),inset 0 0 0 1px rgba(255,235,190,.7)}}

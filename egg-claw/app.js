@@ -654,14 +654,15 @@ const Eggs = (() => {
 /* คันโยก + ปุ่มคีบ 3 มิติบนแผงหน้าตู้: ลากด้วยเมาส์หรือนิ้ว ลูกศร/WASD และจอยเกม USB จริง
    โหมดตู้คีบเอง คันโยกเอียงตามการเลื่อนของกรงเล็บเหมือนมีคนจับอยู่ */
 const Joy = (() => {
-  const S = { drag: false }, V3 = THREE.Vector3, PX = 4.05, TILT = .5; let stick, boot, cap, capM, mark, beam, T = 0, x = 0, z = 0, vx = 0, vz = 0, dir = 0, press = 0, id = null, ox = 0, oy = 0, padOn = false, padB = false, lcx = 0, lcz = 0, sink = 0, joyG, btnG;
+  const S = { drag: false }, V3 = THREE.Vector3, PX = 4.05, TILT = .5; let red, tap = false, stick, boot, cap, capM, mark, beam, T = 0, x = 0, z = 0, vx = 0, vz = 0, dir = 0, press = 0, id = null, ox = 0, oy = 0, padOn = false, padB = false, lcx = 0, lcz = 0, sink = 0, joyG, btnG;
   const v = new V3(), w = new V3();
   const rr = (a, b, r) => { const s = new THREE.Shape(); s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a, -b + r); s.lineTo(a, b - r); s.quadraticCurveTo(a, b, a - r, b); s.lineTo(-a + r, b); s.quadraticCurveTo(-a, b, -a, b - r); s.lineTo(-a, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b); return s; };
   const slab = (a, b, r, h, bv) => { const g = new THREE.ExtrudeGeometry(rr(a, b, r), { depth: h, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 4, curveSegments: 8 }); g.rotateX(-Math.PI / 2); g.translate(0, -h - bv, 0); return g; };
   const lathe = (a, n = 36) => new THREE.LatheGeometry(a.map(p => new THREE.Vector2(p[0], p[1])), n);
 
   S.init = function () {
-    const m = M.mats, add = M.add, red = new THREE.MeshPhysicalMaterial({ color: '#e0041c', roughness: .14, clearcoat: 1, clearcoatRoughness: .03 }), rub = new THREE.MeshStandardMaterial({ color: '#1b1820', roughness: .7 }), plate = new THREE.MeshStandardMaterial({ color: '#b9c0cf', roughness: .38, metalness: 1 }), gold = m.trim;
+    const m = M.mats, add = M.add, rub = new THREE.MeshStandardMaterial({ color: '#1b1820', roughness: .7 }), plate = new THREE.MeshStandardMaterial({ color: '#b9c0cf', roughness: .38, metalness: 1 }), gold = m.trim;
+    red = new THREE.MeshPhysicalMaterial({ color: '#e0041c', emissive: '#ff1a3c', emissiveIntensity: 0, roughness: .14, clearcoat: 1, clearcoatRoughness: .03 });
     const pod = px => {
       const g = new THREE.Group(); g.position.set(px, -.22, 4.62); g.rotation.x = TILT; M.sc.add(g); add(slab(1.2, .84, .34, .7, .09), m.body, 0, 0, 0, g); add(slab(1.06, .7, .26, .03, .02), plate, 0, .05, 0, g);
       const p = rr(1.14, .78, .3).getSpacedPoints(64).slice(0, -1).map(q => new V3(q.x, .015, -q.y)); add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p, true), 120, .035, 8, true), m.nA, 0, 0, 0, g);
@@ -687,20 +688,28 @@ const Joy = (() => {
   const scr = (g, y, o) => { o.set(0, y, 0); g.localToWorld(o); o.project(M.cam); return o.set((o.x * .5 + .5) * innerWidth, (-o.y * .5 + .5) * innerHeight, 0); };
   const unit = () => { scr(joyG, 0, v); scr(btnG, 0, w); return Math.hypot(w.x - v.x, w.y - v.y) / (2 * PX); };   // พิกเซลต่อหน่วย
   S.ball = () => { scr(stick, 1.5, v); return [v.x, v.y]; }; S.btn = () => { scr(btnG, .3, v); return [v.x, v.y]; };
-  const onStick = (px, py, u) => { const a = S.ball(), b = scr(joyG, .1, w), dx = b.x - a[0], dy = b.y - a[1], t = U.clamp(((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy + 1e-6), 0, 1); return Math.hypot(px - a[0] - dx * t, py - a[1] - dy * t) < Math.max(26, u * .62); };
-  const onBtn = (px, py, u) => { const a = S.btn(); return Math.hypot(px - a[0], (py - a[1]) * 1.25) < Math.max(30, u * .8); };
+  /* นิ้วใหญ่กว่าเมาส์: พื้นที่จับคันโยกและปุ่มกว้างขึ้น */
+  const onStick = (px, py, u, big) => { const a = S.ball(), b = scr(joyG, .1, w), dx = b.x - a[0], dy = b.y - a[1], t = U.clamp(((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy + 1e-6), 0, 1); return Math.hypot(px - a[0] - dx * t, py - a[1] - dy * t) < (big ? Math.max(48, u * 1.05) : Math.max(26, u * .62)); };
+  const onBtn = (px, py, u, big) => { const a = S.btn(); return Math.hypot(px - a[0], (py - a[1]) * 1.25) < (big ? Math.max(48, u * 1.1) : Math.max(30, u * .8)); };
+  const buzz = n => { try { navigator.vibrate && navigator.vibrate(n); } catch (e) { } };
   function pointer() {
     const free = e => !(e.target.closest && e.target.closest('button,.modal,input,select,textarea,#rev')) && !UI.isOpen();
     addEventListener('pointerdown', e => {
-      if (id !== null || !free(e)) return; const st = Show.state, u = unit(); if (st !== 'idle' && st !== 'manual') return;
-      if (onBtn(e.clientX, e.clientY, u)) { e.preventDefault(); UI.act(); return; } if (st === 'idle' && !onStick(e.clientX, e.clientY, u)) return;
-      id = e.pointerId; ox = e.clientX; oy = e.clientY; S.drag = true; document.body.style.cursor = 'grabbing'; e.preventDefault();
+      const big = e.pointerType !== 'mouse'; document.documentElement.classList.toggle('touch', big);
+      if (!free(e)) return; const st = Show.state, u = unit(); if (st !== 'idle' && st !== 'manual') return;
+      if (onBtn(e.clientX, e.clientY, u, big)) { e.preventDefault(); buzz(30); UI.act(); return; }   // ใช้นิ้วที่สองกดได้ ทั้งที่นิ้วแรกยังจับคันโยก
+      if (id !== null || (st === 'idle' && !onStick(e.clientX, e.clientY, u, big))) return;
+      id = e.pointerId; tap = st === 'idle'; if (big) buzz(12); ox = e.clientX; oy = e.clientY; S.drag = true; document.body.style.cursor = 'grabbing'; e.preventDefault();
     });
     addEventListener('pointermove', e => {
       if (e.pointerId !== id) { if (e.pointerType === 'mouse' && (Show.state === 'idle' || Show.state === 'manual')) { const u = unit(), f = free(e); document.body.style.cursor = f && onBtn(e.clientX, e.clientY, u) ? 'pointer' : f && onStick(e.clientX, e.clientY, u) ? 'grab' : ''; } return; }
-      const u = Math.max(46, unit() * .8); let a = (e.clientX - ox) / u, b = (e.clientY - oy) / u; const l = Math.hypot(a, b); if (l > 1) { a /= l; b /= l; ox = e.clientX - a * u; oy = e.clientY - b * u; } Show.ctl.x = a; Show.ctl.z = b; if (l > .25) S.want();
+      const u = Math.max(46, unit() * .8); let a = (e.clientX - ox) / u, b = (e.clientY - oy) / u; const l = Math.hypot(a, b); if (l > 1) { a /= l; b /= l; ox = e.clientX - a * u; oy = e.clientY - b * u; } Show.ctl.x = a; Show.ctl.z = b; if (l > .25) { tap = false; S.want(); }
     });
-    const up = e => { if (e.pointerId !== id) return; id = null; S.drag = false; Show.ctl.x = Show.ctl.z = 0; document.body.style.cursor = ''; }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    const free1 = () => { id = null; tap = false; S.drag = false; Show.ctl.x = Show.ctl.z = 0; document.body.style.cursor = ''; };
+    addEventListener('pointerup', e => { if (e.pointerId !== id) return; const t = tap; free1(); if (t) S.want(); });   // แตะคันโยกเฉย ๆ ก็เริ่มรอบบังคับเอง
+    addEventListener('pointercancel', e => { if (e.pointerId === id) free1(); }); addEventListener('blur', () => { if (id !== null) free1(); });
+    addEventListener('touchmove', e => { if (id !== null && e.cancelable) e.preventDefault(); }, { passive: false }); addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); });   // กันจอเลื่อน และเมนูคลิกขวาตอนกดค้างบนจอทัช
+    if (matchMedia('(pointer:coarse)').matches) document.documentElement.classList.add('touch');
   }
   /* แตะคันโยกตอนตู้ว่าง = เริ่มรอบบังคับเอง */
   S.want = () => { if (Show.state === 'idle' && !UI.isOpen()) { DB.put('joy', 1); UI.start('manual'); } };
@@ -716,6 +725,7 @@ const Joy = (() => {
     T += dt; pads(); const st = Show.state, man = st === 'manual', c = M.claw; let tx = 0, tz = 0;
     if (man || S.drag) { tx = Show.ctl.x; tz = Show.ctl.z; } else if (st === 'play' || st === 'drop') { tx = U.clamp((c.x - lcx) / dt / 5, -1, 1); tz = U.clamp((c.z - lcz) / dt / 3, -1, 1); if (Math.hypot(tx, tz) < .12) tx = tz = 0; } lcx = c.x; lcz = c.z;
     const n = Math.max(1, Math.ceil(dt / .008)), h = dt / n; for (let i = 0; i < n; i++) { vx += ((tx - x) * 520 - vx * 24) * h; vz += ((tz - z) * 520 - vz * 24) * h; x += vx * h; z += vz * h; }
+    red.emissiveIntensity += ((S.drag ? .55 : 0) - red.emissiveIntensity) * (1 - Math.exp(-14 * dt));
     const L = .46; stick.rotation.set(z * L - TILT + .12, 0, -x * L); boot.rotation.set((z * L - TILT + .12) * .62, 0, -x * L * .62);
     const d = Math.hypot(tx, tz) > .4 ? 1 + Math.round(Math.atan2(tz, tx) / (Math.PI / 4)) + 4 : 0; if (d !== dir) { if (man || S.drag) Snd.stick(!!d); dir = d; }
     press = Math.max(0, press - dt * 2.4); cap.position.y = .07 - .13 * Math.min(1, press * 2.2); const pu = man ? .5 + .5 * Math.sin(T * 7) : .15; capM.emissiveIntensity = .25 + pu * .9; S.face.color.setScalar(.82 + pu * .45);
@@ -867,8 +877,8 @@ const UI = (() => {
       <div id="clock"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle id="ck" cx="50" cy="50" r="44" pathLength="100"/></svg><b></b><small>วินาที</small></div>
       <div id="call"></div>
       <button id="skip">ข้ามไปเปิดไข่</button>
-      <div id="hint"><span>ลากคันโยก หรือกดลูกศร</span><span>Spacebar = คีบ</span><button id="stop">ยกเลิก</button></div>
-      <div id="tip">จับคันโยกลาก บังคับเองได้เลย</div>
+      <div id="hint"><span><i class="t-off">ลากคันโยก หรือกดลูกศร</i><i class="t-on">ใช้นิ้วโยกคันโยก</i></span><span><i class="t-off">Spacebar = คีบ</i><i class="t-on">แตะปุ่มเขียว = คีบ</i></span><button id="stop">ยกเลิก</button></div>
+      <div id="tip">ใช้นิ้วหรือเมาส์โยกเองได้เลย</div>
       <div id="rev"><div class="rv-n"></div><div class="rv-p"><img src="art/plate_name.webp" alt=""><div class="rv-t"><div></div></div></div><div class="rv-b"><button class="btn hot" data-r="next">คีบคนต่อไป</button><button class="btn" data-r="back">${ic('back')}ไม่อยู่ ใส่ไข่คืนตู้</button><button class="btn" data-r="home">กลับหน้าตู้</button></div></div>
       <div id="turn"><b>หมุนจอเป็นแนวนอน</b><span>ตู้คีบไข่ออกแบบให้เต็มจอทีวีแนวนอน</span></div>
       <div id="toast"></div>`;
@@ -878,7 +888,7 @@ const UI = (() => {
     $('#nav').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; Snd.unlock(); Snd.click(); ({ names: S.names, hist: S.hist, set: S.settings, mute: mute, fs: S.fs })[b.dataset.a](); };
     $('#skip').onclick = () => Show.skip(); $('#stop').onclick = () => { Snd.click(); Show.cancel(); };
     $('#rev').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; Snd.click(); const r = b.dataset.r; r === 'next' ? Show.next() : Show.close(r === 'back'); };
-    keys(); addEventListener('pointerdown', () => Snd.unlock()); addEventListener('fullscreenchange', S.sync); addEventListener('webkitfullscreenchange', S.sync);
+    keys(); addEventListener('pointerdown', () => Snd.unlock()); addEventListener('resize', seeFull); addEventListener('fullscreenchange', seeFull); addEventListener('fullscreenchange', S.sync); addEventListener('webkitfullscreenchange', S.sync);
     document.addEventListener('ec-full', () => S.toast('พื้นที่เก็บข้อมูลของเบราว์เซอร์เต็ม บันทึกไม่ได้')); document.addEventListener('paste', onPaste);
     S.mode('idle'); S.sync();
   };
@@ -889,6 +899,17 @@ const UI = (() => {
   /* ---------- เต็มจอ ---------- */
   const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
   S.fs = function () { const r = H.requestFullscreen || H.webkitRequestFullscreen, no = () => S.toast('เบราว์เซอร์นี้เข้าเต็มจอเองไม่ได้ ให้กดปุ่ม F11 ที่แป้นพิมพ์'); if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else if (r) { try { const p = r.call(H); if (p && p.catch) p.catch(no); } catch (e) { no(); } } else no(); };
+
+  /* ---------- หน้าต้อนรับ: ชวนเปิดเต็มจอทุกครั้งที่เข้า (เบราว์เซอร์บังคับให้ผู้ใช้กดเอง) ---------- */
+  const isFull = () => !!fsEl() || navigator.standalone === true || matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches; let wel = null;
+  S.welcome = function () {
+    if (wel || isFull()) return; const can = !!(H.requestFullscreen || H.webkitRequestFullscreen) && document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false;
+    wel = document.createElement('div'); wel.id = 'wel'; wel.setAttribute('role', 'dialog'); wel.setAttribute('aria-label', 'แนะนำให้เปิดเต็มจอ');
+    wel.innerHTML = `<div><h2>เปิดเต็มจอก่อนเริ่มคีบ</h2><p>ตู้จะใหญ่เต็มทีวี นักเรียนหลังห้องอ่านชื่อได้ชัด</p>${can ? `<button id="wfs">${ic('full')}<b>เปิดเต็มจอ</b></button><small class="t-off">หรือกด Enter ที่แป้นพิมพ์</small>` : '<p class="k">กดปุ่ม <kbd>F11</kbd> ที่แป้นพิมพ์</p>'}<button id="wno">${can ? 'ใช้ขนาดหน้าต่างนี้' : 'เข้าใช้งาน'}</button></div>`;
+    document.body.append(wel); H.classList.add('wel'); wel.onclick = e => { const b = e.target.closest('button'); if (!b) return; Snd.unlock(); Snd.click(); S.bye(b.id === 'wfs'); };
+  };
+  S.bye = full => { if (!wel) return; const w = wel; wel = null; H.classList.remove('wel'); w.classList.add('off'); setTimeout(() => w.remove(), 350); if (full && !fsEl()) S.fs(); };
+  const seeFull = () => { if (wel && isFull()) S.bye(); };
 
   /* ---------- แผงหน้าตู้ ---------- */
   S.sync = function () {
@@ -921,7 +942,7 @@ const UI = (() => {
     m.close = () => { m.remove(); if (openBox === m) openBox = null; onClose && onClose(); }; m.addEventListener('pointerdown', e => { if (e.target === m) m._bg = 1; }); m.addEventListener('click', e => { if (e.target.closest('.x') || (e.target === m && m._bg)) { Snd.click(); m.close(); } m._bg = 0; }); openBox = m; return m;
   }
   const closeBox = () => { if (openBox) openBox.close(); };
-  S.isOpen = () => !!openBox || !!$('.ask');
+  S.isOpen = () => !!openBox || !!wel || !!$('.ask');
   /* ถามยืนยันในหน้าเดียวกัน (กล่องของเบราว์เซอร์ทำให้หลุดเต็มจอ) */
   S.ask = (t, d, yes, no = 'ยกเลิก', danger) => new Promise(r => { const m = document.createElement('div'); m.className = 'modal ask'; m.innerHTML = `<div class="box sm"><header><h2>${esc(t)}</h2></header><div class="body"><p>${esc(d)}</p><div class="row end"><button class="btn" data-n>${esc(no)}</button><button class="btn ${danger ? 'red' : 'hot'}" data-y>${esc(yes)}</button></div></div></div>`; const end = v => { m.remove(); Snd.click(); r(v); }; m.addEventListener('click', e => { if (e.target.closest('[data-y]')) end(true); else if (e.target.closest('[data-n]') || e.target === m) end(false); }); m._end = end; $('#app').appendChild(m); $('[data-y]', m).focus(); });
 
@@ -1027,7 +1048,8 @@ const UI = (() => {
   const dn = {}; const arrows = () => { Show.ctl.x = (dn.ArrowRight || dn.KeyD ? 1 : 0) - (dn.ArrowLeft || dn.KeyA ? 1 : 0); Show.ctl.z = (dn.ArrowDown || dn.KeyS ? 1 : 0) - (dn.ArrowUp || dn.KeyW ? 1 : 0); };
   function keys() {
     addEventListener('keydown', e => {
-      const ed = e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'); if (e.key === 'Escape') { const q = document.querySelectorAll('.ask'), a = q[q.length - 1]; if (a) { a._end(false); return; } if (openBox) { closeBox(); return; } if (Show.state === 'show') Show.close(false); else Show.cancel(); return; }
+      const ed = e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'); if (wel) { if (e.key === 'Escape') S.bye(); else if (!e.repeat && (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space' || e.code === 'KeyF')) { e.preventDefault(); Snd.unlock(); S.bye(document.activeElement && document.activeElement.id === 'wno' ? false : true); } return; }
+      if (e.key === 'Escape') { const q = document.querySelectorAll('.ask'), a = q[q.length - 1]; if (a) { a._end(false); return; } if (openBox) { closeBox(); return; } if (Show.state === 'show') Show.close(false); else Show.cancel(); return; }
       if (ed || S.isOpen() || e.ctrlKey || e.metaKey || e.altKey) return; const c = e.code;
       if (/^(Arrow|Key[WASD]$)/.test(c) && (Show.state === 'manual' || (Show.state === 'idle' && c.startsWith('Arrow')))) { dn[c] = 1; arrows(); e.preventDefault(); if (Show.state === 'idle' && !e.repeat) Joy.want(); return; } if (e.repeat) { if (c === 'Space') e.preventDefault(); return; }
       if (c === 'Space' || c === 'Enter' || c === 'NumpadEnter' || c === 'PageDown') { e.preventDefault(); S.act(); }
@@ -1047,7 +1069,7 @@ const App = (() => {
     try {
       Gfx.init($('#gl')); sc = new THREE.Scene(); cam = new THREE.PerspectiveCamera(30, 1.78, .5, 260); load(20, 'กำลังประกอบตู้'); await new Promise(r => setTimeout(r, 30));
       M.init(sc, cam); Cam.init(cam); UI.init(); Gfx.onResize = (w, h) => { cam.aspect = w / h; cam.updateProjectionMatrix(); Cam.fit(w / h); M.fitBg(w, h); }; const lv = A.gfx(false); Gfx.level(lv); load(45, 'กำลังติดไฟหน้าตู้');
-      await M.theme(DB.set.theme); load(80, 'กำลังเทไข่ลงตู้'); Eggs.fill(Show.eggsFor(), 'pour'); M.level(lv); Cam.to('full', 99); Cam.step(.016); Gfx.r.compile(sc, cam); Gfx.render(sc, cam); load(100); last = performance.now(); requestAnimationFrame(loop); setTimeout(() => { $('#boot').classList.add('off'); Show.state = 'idle'; UI.sync(); }, 250);
+      await M.theme(DB.set.theme); load(80, 'กำลังเทไข่ลงตู้'); Eggs.fill(Show.eggsFor(), 'pour'); M.level(lv); Cam.to('full', 99); Cam.step(.016); Gfx.r.compile(sc, cam); Gfx.render(sc, cam); load(100); last = performance.now(); requestAnimationFrame(loop); setTimeout(() => { $('#boot').classList.add('off'); Show.state = 'idle'; UI.sync(); UI.welcome(); }, 250);
     } catch (e) { console.error(e); $('#boot p').textContent = 'เครื่องนี้เปิดภาพ 3 มิติไม่ได้ ลองเปิดด้วย Google Chrome รุ่นล่าสุด'; }
   };
   function loop(t) {
@@ -1058,5 +1080,5 @@ const App = (() => {
   A.draw = () => Gfx.render(sc, cam);
   return A;
 })();
-window.EC = { App, Show, M, Eggs, Phys, DB, UI, Gfx, Cam, Names, U, Snd };
+window.EC = { App, Show, Joy, M, Eggs, Phys, DB, UI, Gfx, Cam, Names, U, Snd };
 App.start();
