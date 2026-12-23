@@ -131,6 +131,7 @@ const DB = (() => {
   D.rooms = get('rooms', null); if (!D.rooms || !D.rooms.length) D.rooms = [{ id: 'r1', name: 'ห้องของฉัน', rows: [], out: [] }];
   D.cur = get('cur', D.rooms[0].id);
   D.hist = get('hist', []);
+  D.MAXN = 3000;   // รายชื่อสูงสุดต่อห้อง (ไข่ในตู้วาดสูงสุด 1,000 ใบ แต่สุ่มจากรายชื่อทั้งหมด)
   D.uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   D.room = () => D.rooms.find(r => r.id === D.cur) || D.rooms[0];
   D.left = () => { const r = D.room(), o = new Set(r.out); return r.rows.filter(x => !o.has(x.i)); };
@@ -847,7 +848,7 @@ const Show = (() => {
   S.next = async function () { if (S.state !== 'show') return; await S.close(false); if (DB.left().length) S.go(); };
   S.skip = () => { if (S.state === 'play' || S.state === 'drop') S.speed = 7; };
 
-  /* จำนวนไข่ในตู้: 1 ใบต่อ 1 คน (สูงสุด 1,000) ถ้ารายชื่อน้อยกว่า 120 เติมให้เต็มตู้สวย ๆ ตัวเลขคนที่เหลือดูจากแผงหน้าตู้ */
+  /* จำนวนไข่ในตู้: 1 ใบต่อ 1 คน (สูงสุด 1,000 ใบ ถ้ารายชื่อเกินนี้ผู้โชคดีก็ยังสุ่มจากทุกคน เพียงแต่ในตู้เห็นไข่ 1,000 ใบ) ถ้ารายชื่อน้อยกว่า 120 เติมให้เต็มตู้สวย ๆ ตัวเลขคนที่เหลือดูจากแผงหน้าตู้ */
   S.eggsFor = () => { const n = DB.room().rows.length, l = DB.left().length; return n >= 120 ? U.clamp(l, 1, Phys.MAX) : 120 - (n - l); };
   S.refill = how => { Eggs.fill(S.eggsFor(), how); if (how === 'pour') Snd.pour(); };
 
@@ -963,15 +964,15 @@ const UI = (() => {
     sec.innerHTML = `<div class="row"><label class="fld">ชื่อห้อง<input id="rn" maxlength="40" value="${esc(r.name)}"></label><span class="sp"></span><b class="cnt">${n ? `รวม ${n.toLocaleString()} คน · อยู่ในตู้ ${DB.left().length.toLocaleString()} · คีบแล้ว ${(n - DB.left().length).toLocaleString()}` : ''}</b></div>
       <div class="row tools"><button class="btn hot" data-n="paste">${ic('paste')}วางจาก Excel</button><button class="btn" data-n="add">${ic('plus')}เพิ่มทีละคน</button><button class="btn" data-n="num">ใช้เลขที่แทนชื่อ</button><span class="sp"></span>${r.out.length ? `<button class="btn" data-n="reset">${ic('back')}ใส่ไข่คืนครบทุกคน</button>` : ''}${n ? '<button class="btn" data-n="clear">ล้างรายชื่อ</button>' : ''}${DB.rooms.length > 1 ? '<button class="btn" data-n="del">ลบห้องนี้</button>' : ''}</div>
       ${n ? `<div class="tbl"><table><thead><tr><th>ที่</th><th>คำนำหน้า</th><th>ชื่อ</th><th>สกุล</th><th>ไข่</th><th></th></tr></thead><tbody>${r.rows.map((x, i) => row(x, i, out)).join('')}</tbody></table></div>`
-        : `<button class="zone" data-n="paste">${ic('paste')}<b>คัดลอกรายชื่อจาก Excel แล้วกด Ctrl + V ตรงนี้ได้เลย</b><span>แยกช่อง คำนำหน้า · ชื่อ · สกุล ให้เอง มีเลขที่หรือรหัสนักเรียนติดมาก็ได้ รองรับ 1,000 คน</span></button>`}`;
+        : `<button class="zone" data-n="paste">${ic('paste')}<b>คัดลอกรายชื่อจาก Excel แล้วกด Ctrl + V ตรงนี้ได้เลย</b><span>แยกช่อง คำนำหน้า · ชื่อ · สกุล ให้เอง มีเลขที่หรือรหัสนักเรียนติดมาก็ได้ รองรับ 3,000 คนต่อห้อง</span></button>`}`;
   }
   const row = (x, i, out) => `<tr data-i="${x.i}"><td>${i + 1}</td><td data-k="p" ${PO}>${esc(x.p)}</td><td data-k="f" ${PO}>${esc(x.f)}</td><td data-k="l" ${PO}>${esc(x.l)}</td><td><button class="st${out.has(x.i) ? ' off' : ''}" data-n="tog">${out.has(x.i) ? 'คีบแล้ว' : 'อยู่ในตู้'}</button></td><td><button class="ico" data-n="rm" aria-label="ลบชื่อนี้">${ic('trash')}</button></td></tr>`;
-  function addRow(k = 'p') { const r = DB.room(), x = { i: DB.uid(), p: '', f: '', l: '' }; r.rows.push(x); changed = true; if (r.rows.length === 1) drawNames(); else $('tbody', nm).insertAdjacentHTML('beforeend', row(x, r.rows.length - 1, new Set())); const t = $(`tr[data-i="${x.i}"] td[data-k=${k}]`, nm); t.focus(); t.scrollIntoView({ block: 'nearest' }); soon(); }
+  function addRow(k = 'p') { const r = DB.room(); if (r.rows.length >= DB.MAXN) { S.toast(`ห้องนี้เต็มแล้ว ใส่ได้สูงสุด ${DB.MAXN.toLocaleString()} คน`); return; } const x = { i: DB.uid(), p: '', f: '', l: '' }; r.rows.push(x); changed = true; if (r.rows.length === 1) drawNames(); else $('tbody', nm).insertAdjacentHTML('beforeend', row(x, r.rows.length - 1, new Set())); const t = $(`tr[data-i="${x.i}"] td[data-k=${k}]`, nm); t.focus(); t.scrollIntoView({ block: 'nearest' }); soon(); }
   async function namesClick(e) {
     const rb = e.target.closest('[data-room]'); if (rb) { Snd.click(); tidy(); if (rb.dataset.room !== DB.cur) { DB.cur = rb.dataset.room; changed = true; DB.saveRooms(); S.sync(); drawNames(); } return; }
     const b = e.target.closest('[data-n]'); if (!b) return; const a = b.dataset.n, r = DB.room(), tr = b.closest('tr'); if (a !== 'paste') Snd.click();
     if (a === 'room') { tidy(); const id = 'r' + DB.uid(); DB.rooms.push({ id, name: 'ห้อง ' + (DB.rooms.length + 1), rows: [], out: [] }); DB.cur = id; changed = true; DB.saveRooms(); drawNames(); const i = $('#rn', nm); i.focus(); i.select(); }
-    else if (a === 'old') { DB.oldRooms().filter(o => !DB.rooms.some(x => x.name === o.name && x.rows.length)).forEach(o => DB.rooms.push({ id: 'r' + DB.uid(), name: o.name, rows: o.names.map(s => ({ i: DB.uid(), ...Names.fromFull(s) })), out: [] })); if (!DB.room().rows.length) { DB.rooms = DB.rooms.filter(x => x.rows.length); DB.cur = DB.rooms[0].id; } changed = true; DB.saveRooms(); S.sync(); drawNames(); S.toast('ดึงรายชื่อมาแล้ว'); }
+    else if (a === 'old') { DB.oldRooms().filter(o => !DB.rooms.some(x => x.name === o.name && x.rows.length)).forEach(o => DB.rooms.push({ id: 'r' + DB.uid(), name: o.name, rows: o.names.slice(0, DB.MAXN).map(s => ({ i: DB.uid(), ...Names.fromFull(s) })), out: [] })); if (!DB.room().rows.length) { DB.rooms = DB.rooms.filter(x => x.rows.length); DB.cur = DB.rooms[0].id; } changed = true; DB.saveRooms(); S.sync(); drawNames(); S.toast('ดึงรายชื่อมาแล้ว'); }
     else if (a === 'paste') { Snd.click(); try { const t = await navigator.clipboard.readText(); if (t && t.trim()) return preview(t); S.toast('ยังไม่ได้คัดลอกอะไรไว้ ไปเลือกรายชื่อใน Excel แล้วกด Ctrl + C ก่อน'); } catch (er) { preview(''); } }
     else if (a === 'add') addRow();
     else if (a === 'num') numDlg();
@@ -982,8 +983,8 @@ const UI = (() => {
     else if (a === 'rm') { r.rows = r.rows.filter(x => x.i !== tr.dataset.i); r.out = r.out.filter(x => x !== tr.dataset.i); changed = true; DB.saveRooms(); S.sync(); const top = $('.tbl', nm).scrollTop; drawNames(); if ($('.tbl', nm)) $('.tbl', nm).scrollTop = top; }
   }
   const tidy = () => { DB.rooms.forEach(r => { r.rows = r.rows.filter(x => x.f || x.l); }); };
-  function numDlg() { const m = document.createElement('div'); m.className = 'modal ask'; m.innerHTML = '<div class="box sm"><header><h2>ใช้เลขที่แทนชื่อ</h2></header><div class="body"><div class="row"><label class="fld">เลขที่ 1 ถึง<input id="nn" type="number" min="2" max="1000" value="40"></label></div><p>ใช้แทนรายชื่อเดิมของห้องนี้</p><div class="row end"><button class="btn" data-no>ยกเลิก</button><button class="btn hot" data-ok>ใส่เลย</button></div></div></div>'; $('#app').appendChild(m); $('#nn', m).select(); m._end = () => m.remove(); m.addEventListener('click', e => { if (e.target.closest('[data-no]') || e.target === m) m.remove(); if (e.target.closest('[data-ok]')) { const n = U.clamp(Math.round(+$('#nn', m).value) || 40, 2, 1000); m.remove(); setRows(Array.from({ length: n }, (_, i) => ({ p: '', f: 'เลขที่ ' + (i + 1), l: '' })), false); } }); }
-  function setRows(a, append) { const r = DB.room(), rows = a.map(o => ({ i: DB.uid(), ...o })); if (append) r.rows = r.rows.concat(rows); else { r.rows = rows; r.out = []; r.t0 = Date.now(); } changed = true; const ok = DB.saveRooms(); S.sync(); drawNames(); if (ok) S.toast(`ใส่รายชื่อแล้ว ${r.rows.length.toLocaleString()} คน`); }
+  function numDlg() { const m = document.createElement('div'); m.className = 'modal ask'; m.innerHTML = '<div class="box sm"><header><h2>ใช้เลขที่แทนชื่อ</h2></header><div class="body"><div class="row"><label class="fld">เลขที่ 1 ถึง<input id="nn" type="number" min="2" max="3000" value="40"></label></div><p>ใช้แทนรายชื่อเดิมของห้องนี้</p><div class="row end"><button class="btn" data-no>ยกเลิก</button><button class="btn hot" data-ok>ใส่เลย</button></div></div></div>'; $('#app').appendChild(m); $('#nn', m).select(); m._end = () => m.remove(); m.addEventListener('click', e => { if (e.target.closest('[data-no]') || e.target === m) m.remove(); if (e.target.closest('[data-ok]')) { const n = U.clamp(Math.round(+$('#nn', m).value) || 40, 2, DB.MAXN); m.remove(); setRows(Array.from({ length: n }, (_, i) => ({ p: '', f: 'เลขที่ ' + (i + 1), l: '' })), false); } }); }
+  function setRows(a, append) { const r = DB.room(), room = DB.MAXN - (append ? r.rows.length : 0), cut = a.length - Math.max(0, room); if (cut > 0) a = a.slice(0, Math.max(0, room)); const rows = a.map(o => ({ i: DB.uid(), ...o })); if (append) r.rows = r.rows.concat(rows); else { r.rows = rows; r.out = []; r.t0 = Date.now(); } changed = true; const ok = DB.saveRooms(); S.sync(); drawNames(); if (cut > 0) S.toast(`ใส่ได้สูงสุด ${DB.MAXN.toLocaleString()} คนต่อห้อง ตัดรายชื่อที่เกิน ${cut.toLocaleString()} คนออก`); else if (ok) S.toast(`ใส่รายชื่อแล้ว ${r.rows.length.toLocaleString()} คน`); }
 
   /* วางได้ทุกที่ในหน้ารายชื่อ และวางบนหน้าตู้ตรง ๆ ก็ได้ */
   function onPaste(e) {
@@ -1000,7 +1001,7 @@ const UI = (() => {
     };
     const grid = () => {
       const rs = Names.build(an), seen = {}, dup = rs.filter(o => { const k = o.f + ' ' + o.l; return seen[k] ? true : (seen[k] = 1, false); }).length, nc = an.roles.length;
-      $('.pi', m).innerHTML = rs.length ? `พบ <b>${rs.length.toLocaleString()}</b> คน ตัวอย่างชื่อที่จะขึ้นจอ: <b>${esc(Names.show(rs[0]))}</b>${dup ? ` · มีชื่อซ้ำ ${dup} คน (ใส่ให้ครบตามที่วาง)` : ''}` : 'ยังไม่พบชื่อ ลองเลือกหัวตารางด้านล่างให้ตรงกับข้อมูล';
+      $('.pi', m).innerHTML = rs.length ? `พบ <b>${rs.length.toLocaleString()}</b> คน ตัวอย่างชื่อที่จะขึ้นจอ: <b>${esc(Names.show(rs[0]))}</b>${dup ? ` · มีชื่อซ้ำ ${dup} คน (ใส่ให้ครบตามที่วาง)` : ''}${rs.length > DB.MAXN ? ` · <b class="warn">ห้องหนึ่งใส่ได้สูงสุด ${DB.MAXN.toLocaleString()} คน ส่วนที่เกินจะถูกตัดออก</b>` : ''}` : 'ยังไม่พบชื่อ ลองเลือกหัวตารางด้านล่างให้ตรงกับข้อมูล';
       $('.tbl', m).innerHTML = `<table><thead><tr>${an.roles.map((r, c) => `<th><select data-c="${c}">${Object.entries(RL).map(([k, v]) => `<option value="${k}"${k === r ? ' selected' : ''}>${v}</option>`).join('')}</select></th>`).join('')}</tr></thead><tbody>${an.grid.slice(an.start, an.start + 60).map(r => '<tr>' + Array.from({ length: nc }, (_, c) => `<td class="${an.roles[c] === 'x' ? 'dim' : ''}">${esc(r[c])}</td>`).join('') + '</tr>').join('')}</tbody></table>`; m.querySelectorAll('[data-ok],[data-ap]').forEach(b => { b.disabled = !rs.length; });
     };
     m.addEventListener('change', e => { const s = e.target.closest('[data-c]'); if (!s) return; const v = s.value, c = +s.dataset.c; if (v !== 'x') an.roles.forEach((r, i) => { if (r === v || (v === 'full' && 'fl'.includes(r)) || ('fl'.includes(v) && r === 'full')) an.roles[i] = 'x'; }); an.roles[c] = v; grid(); });
