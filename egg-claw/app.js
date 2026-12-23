@@ -907,7 +907,7 @@ const UI = (() => {
 
   /* ---------- ป้ายชื่อผู้ได้ ---------- */
   function fit(el, w, h) { let lo = 8, hi = h; for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; el.style.fontSize = m + 'px'; if (el.offsetWidth <= w && el.offsetHeight <= h) lo = m; else hi = m; } el.style.fontSize = Math.floor(lo) + 'px'; }
-  let cur = null; function layName() { if (!cur) return; const b = $('.rv-t'); fit($('.rv-t div'), b.clientWidth * .95, b.clientHeight); }
+  let cur = null; function layName() { if (!cur) return; const b = $('.rv-t'); fit($('.rv-t div'), b.clientWidth * .95, b.clientHeight * .87); }
   S.reveal = function (w) {
     cur = w; const p = DB.set.prefix ? w.p : '', a = ART.plate_name, t = $('.rv-t'); if (a) { t.style.left = a.x * 100 + '%'; t.style.top = a.y * 100 + '%'; t.style.width = a.w * 100 + '%'; t.style.height = a.h * 100 + '%'; $('.rv-p').style.aspectRatio = a.ar; }
     $('.rv-t div').innerHTML = `<b>${esc(p + w.f)}</b>${w.l ? `<span>${esc(w.l)}</span>` : ''}`; const l = DB.left().length; $('.rv-n').textContent = 'ผู้โชคดีคนที่ ' + DB.hist.filter(h => h.rid === DB.cur && !h.back && h.t >= (DB.room().t0 || 0)).length + ' · ' + DB.room().name; $('[data-r=next]').textContent = l ? 'คีบคนต่อไป' : 'ครบทุกคนแล้ว'; H.classList.add('rev'); layName(); document.fonts.ready.then(layName);
