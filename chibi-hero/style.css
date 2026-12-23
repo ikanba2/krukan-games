@@ -1,6 +1,7 @@
 /* TECHNO ARENA · หน้าตาแบบมังงะไซเบอร์: แผ่นเฉียงมุมคม พื้นไล่สีเข้ม แสงเรืองแทนขอบหนา */
 @font-face { font-family: 'Kanit'; src: url('assets/fonts/Kanit-SemiBold.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
 @font-face { font-family: 'Kanit'; src: url('assets/fonts/Kanit-Bold.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: 'TH Sarabun New'; src: url('assets/fonts/THSarabunNew-Bold.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
 :root {
   --bg: #050816; --ink: #eef3ff; --dim: #9aa7c7; --cy: #38e8ff; --pk: #ff3fa4; --yl: #ffd34f; --vi: #8b5cff; --gn: #6dff8e; --rd: #ff4e6a;
   --panel: linear-gradient(135deg, rgba(20, 26, 58, .92), rgba(10, 13, 32, .94));
@@ -2020,3 +2021,58 @@ body.in-battle.in-battle #fsbtn { right: calc(var(--hr) + var(--mw) + var(--bh) 
   .f2s { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; } .scr .panel.login:has(.tb-mb:not([hidden]) .r-go) { width: min(860px, calc(100vw - 200px)); } .scr:has(.tb-mb:not([hidden]) .r-go) .insc { display: none; } .login:has(.tb-mb:not([hidden]) .r-go) > .h-sub, .login .tb-reg > .h-sub { display: none; }
   .rg-f { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 12px; } .login .rg-f .inp.tx { height: 44px; } .rg-go .cks { display: flex; flex-wrap: wrap; gap: 0 22px; } .login .tb-reg > .lbl { float: left; line-height: 38px; margin: 10px 14px 0 0; } .login .tb-reg > .mb-gr { margin: 10px 0 0; } .login .tb-reg > .pdpa { clear: both; } .login:has(.tb-mb:not([hidden]) .r-go) .err:empty { display: none; } .rg-f .f2 { display: contents; } .rg-f .lbl small { display: none; } .rg-f .inp::placeholder { font-size: 14px; }
 }
+
+/* =====================================================================================================
+   คำถามสด + กล้องหมุนเอง (23 ธ.ค. 69 แบบเดียวกับ TECHNO ARENA) ทรงมนโทนครีมของ CHIBI
+   คำถามเป็นกรอบเล็กริมซ้าย เกมไม่หยุด · จอคอม = ล่างซ้าย · จอสัมผัสใหญ่ = เหนือจอย · มือถือแนวนอน = ใต้กรอบฮีโร่ · มือถือแนวตั้ง = ใต้แถวบน
+   ตัวหนังสือคำถาม ตัวเลือก และเฉลย = TH Sarabun New ตัวหนา (ผู้ใช้สั่ง) ฟอนต์นี้ตัวเล็กกว่า Kanit จึงตั้งเลขใหญ่กว่า
+   ===================================================================================================== */
+.in-battle #ui .surge.live, .in-battle #ui .surge.live button { font-family: 'TH Sarabun New', Kanit, sans-serif; font-weight: 700; }
+.in-battle #ui .surge.live { left: var(--hl); top: auto; bottom: calc(16px + var(--safe-b)); transform: none; width: 360px; max-width: none; max-height: min(420px, 58vh); padding: 9px 13px 12px; z-index: 14; color: var(--ink); background: rgba(255, 253, 246, .97); border-radius: 20px; box-shadow: 0 4px 0 var(--lip); animation: qlIn .22s ease-out; scrollbar-width: thin; touch-action: pan-y; }
+.in-battle #ui .surge.live::before, .in-battle #ui .surge.live::after { content: none; }
+.in-battle #ui .surge.live.touch { bottom: calc(158px + var(--safe-b)); }
+@keyframes qlIn { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+.in-battle #ui .surge.live .tag { margin: 0 0 4px; padding: 0; gap: 10px; font-size: 19px; line-height: 1; font-weight: 800; letter-spacing: 0; color: #7656f0; } .in-battle #ui .surge.live .tag span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .in-battle #ui .surge.live .qs { flex: none; min-width: 28px; text-align: right; font-size: 24px; line-height: 1; color: var(--ink); }
+.in-battle #ui .surge.live .tbar { height: 6px; margin: 0 0 7px; } .in-battle #ui .surge.live.hurry .qs { color: #e0364f; } .in-battle #ui .surge.live.hurry .tbar i { background: #f0667e; } .in-battle #ui .surge.live.done .tbar { visibility: hidden; }
+.in-battle #ui .surge.live .ctx { margin-bottom: 2px; font-size: calc(20px * var(--qz, 1)); line-height: 1.15; color: #5d6480; } .in-battle #ui .surge.live .q { margin: 0 0 8px; font-size: calc(25px * var(--qz, 1)); line-height: 1.14; font-weight: 700; color: var(--ink); } .in-battle #ui .surge.live pre { margin: 0 0 8px; padding: 6px 10px; font-size: calc(13px * var(--qz, 1)); } .in-battle #ui .surge.live .qt th, .in-battle #ui .surge.live .qt td { padding: 3px 6px; font-size: calc(20px * var(--qz, 1)); color: inherit; }
+.in-battle #ui .surge.live .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 7px; padding-bottom: 3px; } .in-battle #ui .surge.live.long .opts { grid-template-columns: 1fr; }
+.in-battle #ui .surge.live .opts button { min-height: calc(42px * var(--qz, 1)); padding: 4px 9px 4px 39px; font-size: calc(22px * var(--qz, 1)); line-height: 1.05; font-weight: 700; color: var(--ink); background: #fff; border-radius: 14px; box-shadow: 0 3px 0 var(--lip), 0 0 0 1px rgba(42, 47, 82, .07); transform: none; touch-action: pan-y; }
+.in-battle #ui .surge.live .opts button i { left: 7px; width: 25px; height: 25px; font-size: calc(19px * var(--qz, 1)); line-height: 1; }
+.in-battle #ui .surge.live .opts button:not(:disabled):hover { background: #eef8ff; } .in-battle #ui .surge.live .opts button:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--lip); } .in-battle #ui .surge.live .opts button:disabled { opacity: 1; cursor: default; } .in-battle #ui .surge.live.done .opts button:not(.ok):not(.no) { opacity: .5; }
+.in-battle #ui .surge.live .opts button.key { background: #fff1c2; } .in-battle #ui .surge.live .opts button.ok { background: #c9f5d9; box-shadow: 0 3px 0 #3fbf6a; } .in-battle #ui .surge.live .opts button.no { background: #ffd3da; box-shadow: 0 3px 0 #f0667e; }
+.in-battle #ui .surge.live .why { margin-top: 7px; font-size: calc(18px * var(--qz, 1)); line-height: 1.12; color: #5d6480; } .in-battle #ui .surge.live .why:empty { display: none; } .in-battle #ui .surge.live.done .why { font-size: calc(21px * var(--qz, 1)); color: var(--ink); } .surge.live .why .r { color: #12874f; } .surge.live .why .w { color: #c92742; } .surge.live .why .t { color: #7656f0; }
+.qlive .keys-hint { visibility: hidden; }
+.in-battle #ui .tq { gap: 9px; padding: 2px 16px 3px; font-size: 13px; font-weight: 800; white-space: nowrap; flex-wrap: nowrap; } .in-battle #ui .tq u { text-decoration: none; } .tq u.ok { color: #7dffb5; } .tq u.no { color: #ffa3b4; }
+@media (max-height: 560px) {
+  .in-battle #ui .surge.live, .in-battle #ui .surge.live.touch { top: calc(var(--ht) + var(--under)); bottom: auto; width: min(380px, 41vw); max-height: calc(100vh - var(--ht) - var(--under) - 18px - var(--safe-b)); max-height: calc(100dvh - var(--ht) - var(--under) - 18px - var(--safe-b)); padding: 5px 10px 8px; border-radius: 16px; }
+  .in-battle #ui .surge.live.touch { max-height: calc(100vh - var(--ht) - var(--under) - 128px - var(--safe-b)); max-height: calc(100dvh - var(--ht) - var(--under) - 128px - var(--safe-b)); }
+  .in-battle #ui .surge.live .tag { margin-bottom: 2px; font-size: 16px; } .in-battle #ui .surge.live .qs { font-size: 20px; } .in-battle #ui .surge.live .tbar { height: 4px; margin-bottom: 4px; } .in-battle #ui .surge.live .q { margin-bottom: 5px; font-size: calc(21px * var(--qz, 1)); line-height: 1.08; } .in-battle #ui .surge.live .ctx { font-size: calc(17px * var(--qz, 1)); line-height: 1.08; }
+  .in-battle #ui .surge.live .opts, .in-battle #ui .surge.live.long .opts { grid-template-columns: 1fr 1fr; gap: 6px 5px; } .in-battle #ui .surge.live .opts button { min-height: calc(33px * var(--qz, 1)); padding: 2px 7px 2px 30px; font-size: calc(18.5px * var(--qz, 1)); line-height: 1; border-radius: 11px; } .in-battle #ui .surge.live .opts button i { left: 5px; width: 20px; height: 20px; font-size: calc(16px * var(--qz, 1)); }
+  .in-battle #ui .surge.live .why { margin-top: 4px; font-size: calc(16px * var(--qz, 1)); line-height: 1.05; } .in-battle #ui .surge.live.done .why { font-size: calc(17.5px * var(--qz, 1)); }
+  .in-battle #ui .surge.live.done .opts button:not(.ok):not(.no) { display: none; }
+  .qlive .fhud .fst, .qlive .fhud .ffeed, .qlive .pty-hud, .qlive .goal { visibility: hidden; } .in-battle #ui .tq { padding: 1px 12px 2px; font-size: 11px; gap: 7px; }
+}
+@media (max-width: 760px) and (min-height: 561px) {
+  .in-battle #ui .surge.live, .in-battle #ui .surge.live.touch { left: var(--hl); right: var(--hr); width: auto; top: calc(var(--ht) + var(--map) + 18px); bottom: auto; max-height: 40vh; } .in-battle #ui .surge.live.long .opts { grid-template-columns: 1fr 1fr; }
+  .qlive .fhud .fst, .qlive .fhud .ffeed, .qlive .pty-hud, .qlive .goal { visibility: hidden; }
+}
+/* จอเตี้ยมาก (มือถือแนวนอนที่แถบเบราว์เซอร์ยังโชว์): ใต้กรอบฮีโร่ไม่พอ ย้ายไปช่องกลางบนระหว่างกรอบฮีโร่กับปุ่มขวาบน */
+@media (max-height: 340px) { .in-battle #ui .surge.live, .in-battle #ui .surge.live.touch { left: calc(var(--hl) + var(--pf) + var(--pw) + 8px); right: calc(var(--hr) + 282px); top: calc(var(--ht) + var(--bh) + 4px); width: auto; max-height: calc(100vh - var(--ht) - var(--bh) - 66px); max-height: calc(100dvh - var(--ht) - var(--bh) - 66px); } .qlive .fhud .fst, .qlive .fhud .ffeed, .qlive .pty-hud { visibility: visible; } .qlive .rsub, .qlive .goal { visibility: hidden; } }
+/* ควิซทีมไม่หยุดเกมแล้ว: หลอดท่าไม้ตายและบัฟต้องเห็นตลอด */
+.tq-on .hpbox .ult, .tq-on .hpbox .ul, .tq-on .hpbox .bf, .tq-on .uf .bf { visibility: visible; }
+/* หมุนกล้องเอง: พื้นที่ลาก + ปุ่มกล้อง (แถวสองใต้ปุ่มออก) · ตัวนับคอมโบเลื่อนซ้ายหลบปุ่ม */
+.lookzone { position: fixed; inset: 0; touch-action: none; pointer-events: auto; } @media (hover: hover) { .lookzone { cursor: grab; } .lookzone.drag { cursor: grabbing; } }
+.in-battle #ui .camb { position: fixed; z-index: 12; right: calc(var(--hr) + var(--mw)); top: calc(var(--ht) + var(--bh) + 9px); width: 58px; height: var(--bh); padding: 0; display: grid; align-content: center; justify-items: center; line-height: 1.12; color: var(--ink); background: var(--cream); border-radius: 14px; box-shadow: 0 3px 0 var(--lip); touch-action: none; }
+.in-battle #ui .camb b { font-size: 12px; font-weight: 900; } .in-battle #ui .camb small { font-size: 10.5px; font-weight: 800; color: #5d6480; } .in-battle #ui .camb.on { color: #4a3200; background: #ffd95e; box-shadow: 0 3px 0 #d99a00; } .in-battle #ui .camb.on small { color: #6b4400; }
+.in-battle #ui .combo { right: calc(var(--hr) + var(--mw) + 70px); }
+@media (max-height: 560px), (max-width: 760px) { .in-battle #ui .camb { width: 48px; border-radius: 12px; } .in-battle #ui .camb b { font-size: 11px; } .in-battle #ui .camb small { font-size: 9.5px; } .in-battle #ui .combo { right: calc(var(--hr) + var(--mw) + 58px); } }
+@media (max-height: 340px) { .in-battle #ui .camb { top: var(--ht); right: calc(var(--hr) + var(--mw) + 150px); } body:has(.surge.live) .auto-tip { opacity: 0 !important; } }
+/* จอแคบแนวนอน: คำแนะนำอยู่ระหว่างจอยกับปุ่มสกิล ตัดเป็นสองบรรทัด */
+@media (max-width: 740px) and (max-height: 560px) { .in-battle #ui .auto-tip, .in-battle #ui .battle-ui:has(.pots) .auto-tip { left: calc(var(--hl) + 264px); width: max-content; max-width: 216px; white-space: normal; text-align: center; line-height: 1.3; border-radius: 14px; } }
+/* แถบควิซทีม: ไม่ทับกรอบคำถามที่อยู่ซ้ายบน · จอเตี้ยมากอยู่ใต้กรอบพลังชีวิตฝั่งซ้าย */
+@media (max-height: 560px) and (min-width: 561px) { body:has(.surge.live) .in-battle #ui .tq, .in-battle:has(.surge.live) #ui .tq { left: max(50%, calc(var(--hl) + min(380px, 41vw) + 104px)); } }
+@media (max-height: 340px) { .in-battle:has(.surge.live) #ui .tq { left: var(--hl); top: calc(var(--ht) + 54px) !important; transform: none; animation: none; max-width: 192px; padding: 1px 9px 2px; gap: 5px; font-size: 10.5px; } .in-battle:has(.tq) #ui .pty-hud .ph { visibility: hidden; } }
+/* จอแคบแนวนอน: มีป้ายบัฟซ้อนตั้งแต่ 2 ใบ เลื่อนบรรทัดสถานะใต้นาฬิกาหลบไปทางขวา */
+@media (max-width: 740px) and (max-height: 560px) { .in-battle:has(.uf.me .bc + .bc) #ui .rsub { position: relative; left: 26px; } }
+/* ระหว่างคำแนะนำขึ้น ซ่อนแถบบอกปุ่มที่อยู่ตำแหน่งเดียวกัน */
+.in-battle:has(.auto-tip.on) #ui .keys-hint { visibility: hidden; }

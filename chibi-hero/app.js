@@ -5501,14 +5501,17 @@ const Bots = (() => {
   const B = {};
   const NAMES = ['ByteNinja', 'ดาบไบนารี', 'Pixel Rider', 'ลูปไม่รู้จบ', 'Firewall', 'ควอนตัมเกิร์ล', 'Debug Hero', 'แสงเลเซอร์', 'Null Pointer', 'Sigma Blade', 'เมฆข้อมูล', 'Kernel Ace'];
   function rnd(seed) { let x = seed; return () => (x = (x * 16807) % 2147483647) / 2147483647; }
-  B.look = function (seed) {
-    const r = rnd(seed * 97 + 13);
-    const ch = Catalog.chars; const b = ch[Math.floor(r() * ch.length)];
+  /* ร่างเงาในรายชื่อ (เมล็ดเลขน้อย): ทิ้ง 3 ค่าแรกของตัวสุ่มเพราะใกล้ 0 เสมอ เดิมคู่แข่งทุกคนเลยเป็นเด็กชายคนเดียวกัน (แก้ 23 ธ.ค. 69)
+     และอาวุธไม่แรงเกินเลเวล: อาวุธดรอป/คราฟต์เริ่มที่ Lv.15 · เมล็ดเลขมาก = บอสห้องเรียน หน้าตาคงเดิม */
+  B.look = function (seed, lvl) {
+    const r = rnd(seed * 97 + 13), few = seed < 1000; if (few) { r(); r(); r(); }
+    const ch = Catalog.chars; const b = few ? ch[(seed * 7) % ch.length] : ch[Math.floor(r() * ch.length)];
     const pick = (slot) => { const p = ch.filter(c => c.parts.includes(slot)); return p.length ? p[Math.floor(r() * p.length)].id : 'none'; };
     const own = (slot) => b.parts.includes(slot) ? b.id : 'none';
     const mix = (slot, k) => r() < k ? pick(slot) : own(slot);
     const dyes = Catalog.dyes.filter(d => d.hex);
-    const w = Catalog.weapons[Math.floor(r() * Catalog.weapons.length)];
+    const wl = lvl ? Catalog.weapons.filter(x => x.price === 1 || x.src ? lvl >= 15 : x.price <= 120 + lvl * 20) : Catalog.weapons;
+    const w = wl[Math.floor(r() * wl.length)];
     const offs = Catalog.offhands.filter(o => o.id !== 'none' && !o.dual);
     return { base: b.id, hair: mix('hair', 0.5), hat: mix('hat', 0.35), top: mix('top', 0.35), bottom: mix('bottom', 0.35), shoes: mix('shoes', 0.35), back: mix('back', 0.4), acc: r() < 0.25 ? pick('acc') : own('acc'),
       dye: { top: r() < 0.3 ? dyes[Math.floor(r() * dyes.length)].id : 'none' },
@@ -5520,7 +5523,7 @@ const Bots = (() => {
     for (let i = 0; i < 8; i++) {
       const lvl = Math.max(1, (me ? me.lvl : 3) + (i % 5) - 2), rating = 960 + i * 22 + (i % 3) * 9;
       let l = Catalog.leagues[0]; Catalog.leagues.forEach(x => { if (rating >= x.min) l = x; });
-      out.push({ id: 'bot' + i, heroName: NAMES[i], room: 'ร่างเงาฝึกซ้อม', lvl, rating, league: l.id, look: B.look(i + 1), skills: Catalog.skills.filter((s, k) => (k + i) % 4 === 0).slice(0, 2).map(s => s.id), power: 100 + lvl * 8, bot: true });
+      out.push({ id: 'bot' + i, heroName: NAMES[i], room: 'ร่างเงาฝึกซ้อม', lvl, rating, league: l.id, look: B.look(i + 1, lvl), skills: Catalog.skills.filter((s, k) => (k + i) % 4 === 0).slice(0, 2).map(s => s.id), power: 100 + lvl * 8, bot: true });
     }
     return out;
   };
@@ -5592,6 +5595,7 @@ const Quiz = (() => {
     // ถ้าคลังของวิชาเจาะจงว่าง ใช้วิชาของชั้นแทน
     if (!pool.length && onlyCourse) return Q.prepare(me, null);
     bag = [];
+    try { document.fonts.load("700 20px 'TH Sarabun New'", 'กA'); } catch (e) { } // ฟอนต์คำถามพร้อมก่อนคำถามแรก
     stats = { right: 0, total: 0 };
     return pool.length;
   };
@@ -5615,58 +5619,64 @@ const Quiz = (() => {
   }
   Q.fmt = fmt;
 
-  /* แสดงคำถาม · o: {tag, time (วินาที), slow (สโลว์ระหว่างตอบ), onShow} › Promise<{right, skipped}> */
+  const tblHtml = (it) => it.tbl && it.tbl.length ? '<table class="tbl qt">' + it.tbl.map((r, i) => '<tr>' + r.map(c => (i ? '<td>' : '<th>') + fmt(String(c), it.family) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table>' : '';
+  function askLive(it, o) {
+    Q.cancel();
+    const ui = document.getElementById('ui'), el = document.createElement('div'), joy = document.querySelector('.joy'), touch = !!joy && joy.style.display !== 'none', n = it.opts.length;
+    el.className = 'panel surge live' + (touch ? ' touch' : '') + (it.opts.some(x => String(x.t).length > 26) ? ' long' : '');
+    el.innerHTML = `<div class="tag"><span>${Vfx.esc(o.tag || it.title || 'คำถามชาร์จพลัง')}</span><b class="qs"></b></div><div class="tbar"><i></i></div>
+      ${it.ctx ? `<div class="ctx">${fmt(it.ctx, it.family)}</div>` : ''}<div class="q">${fmt(it.q, it.family)}</div>${it.code ? `<pre>${Vfx.esc(it.code)}</pre>` : ''}${tblHtml(it)}
+      <div class="opts">${it.opts.map((x, i) => `<button type="button" tabindex="-1" data-i="${i}"><i>${i + 1}</i>${fmt(x.t, it.family)}</button>`).join('')}</div>
+      <div class="why">${touch ? '' : 'กดเลข 1 ถึง ' + n + ' เพื่อตอบ ระหว่างนี้สู้ต่อได้'}</div>`;
+    ui.appendChild(el); ui.classList.add('qlive');
+    /* ข้อยาวบนจอเตี้ย: ย่อตัวหนังสือทีละนิดจนเห็นครบทุกตัวเลือกโดยไม่ต้องเลื่อน (ต่ำสุด 72%) */
+    const fit = () => { let z = 1; el.style.setProperty('--qz', 1); while (z > 0.73 && el.scrollHeight > el.clientHeight + 1) { z -= 0.04; el.style.setProperty('--qz', z.toFixed(2)); } };
+    fit(); document.fonts && document.fonts.ready.then(() => el.isConnected && fit()); addEventListener('resize', fit);
+    const T = o.time || 45, t0 = performance.now(), bar = el.querySelector('.tbar i'), qs = el.querySelector('.qs'), why = el.querySelector('.why'), B = [...el.querySelectorAll('.opts button')];
+    let done = false, shut = false, iv = 0, res;
+    return new Promise(r => {
+      res = r;
+      /* เลข 1–5 ใช้ตอบเฉพาะตอนมีคำถามค้าง (0.7 วินาทีแรกยังเป็นปุ่มสกิล กันกดสกิลค้างแล้วกลายเป็นตอบ) ปุ่มอื่นไปถึงเกมตามปกติ */
+      const keys = (e) => {
+        const k = /^[1-5]$/.test(e.key) ? +e.key - 1 : -1; if (k < 0 || k >= n || done || e.repeat || performance.now() - t0 < 700 || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return;
+        e.preventDefault(); e.stopPropagation(); finish(k);
+      };
+      const close = () => { if (shut) return; shut = true; clearInterval(iv); removeEventListener('keydown', keys, true); removeEventListener('resize', fit); el.remove(); if (live === cancel) { live = null; ui.classList.remove('qlive'); } };
+      const cancel = live = () => { const d = done; done = true; close(); if (!d) res({ right: false, cancelled: true, item: it }); };
+      function finish(i) {
+        if (done) return; done = true; clearInterval(iv); stats.total++;
+        const right = i >= 0 && !!it.opts[i].ok;
+        if (right) stats.right++;
+        Sfx.play(right ? 'right' : 'wrong');
+        B.forEach((b, k) => { if (it.opts[k].ok) b.classList.add('ok'); else if (k === i) b.classList.add('no'); b.disabled = true; });
+        el.classList.add('done'); qs.textContent = ''; why.innerHTML = (right ? '<b class="r">ถูกต้อง</b> ' : i < 0 ? '<b class="t">หมดเวลา</b> ' : '<b class="w">ยังไม่ถูก</b> ') + fmt(it.why || '', it.family);
+        fit(); el.addEventListener('pointerdown', (e) => { e.preventDefault(); close(); }); // แตะกรอบเพื่อปิดเร็วขึ้น
+        setTimeout(close, right ? 2200 : 6000);
+        o.onAnswer && o.onAnswer(right); res({ right, item: it });
+      }
+      /* แตะตอบด้วยนิ้วที่สองขณะลากจอยอยู่: เบราว์เซอร์ไม่ส่ง click ให้นิ้วที่สอง จึงฟัง pointerup เอง */
+      B.forEach((b, i) => { let id = null; b.onpointerdown = (e) => { id = e.pointerId; }; b.onpointercancel = () => { id = null; }; b.onpointerup = (e) => { if (e.pointerId === id) { id = null; e.stopPropagation(); finish(i); } }; b.onclick = () => finish(i); });
+      addEventListener('keydown', keys, true);
+      const tick = () => { const left = T - (performance.now() - t0) / 1000; bar.style.width = Math.max(0, left / T * 100) + '%'; qs.textContent = Math.ceil(Math.max(0, left)); el.classList.toggle('hurry', left < 6); if (left <= 0) finish(-1); };
+      iv = setInterval(tick, 200); tick();
+      if (Q.key) { // โหมดครู: เห็นเฉลยตั้งแต่คำถามขึ้น · เปิดออโต้ไว้ ระบบตอบให้หลังได้อ่าน 3 วินาที
+        const k = it.opts.findIndex(x => x.ok); if (B[k]) B[k].classList.add('key');
+        if (Q.auto && Q.auto()) setTimeout(() => { if (!done && Q.auto()) finish(k); }, 3000);
+      }
+      o.onShow && o.onShow(el);
+    });
+  }
+
+  /* ปิดกรอบคำถามสดที่ค้างอยู่ (จบการต่อสู้ หรือมีข้อใหม่มา) ไม่นับเป็นข้อที่ตอบ */
+  let live = null;
+  Q.cancel = () => { if (live) live(); };
+  /* แสดงคำถาม · o: {tag, time (วินาที), item, onAnswer, onShow} › Promise<{right, skipped, cancelled}>
+     ผู้ใช้สั่ง 23 ธ.ค. 69 "ไม่ให้ขัดจังหวะผู้เล่น เป็นกรอบไม่ต้องใหญ่ ตัวละครยังเล่นไปปกติ": กรอบเล็กริมซ้าย เกมไม่หยุด
+     ตอบแล้วได้ผลทันที เฉลยค้างให้อ่านแล้วปิดเอง */
   Q.ask = function (o) {
     o = o || {};
     const it = o.item || Q.next(); // o.item = ข้อที่หัวหน้าห้องส่งมา (ควิซทีม ทุกคนได้ข้อเดียวกัน)
-    if (!it) return Promise.resolve({ right: false, skipped: true });
-    const ui = document.getElementById('ui');
-    const el = document.createElement('div'); el.className = 'panel surge';
-    const L = ['ก', 'ข', 'ค', 'ง', 'จ'];
-    let tbl = '';
-    if (it.tbl && it.tbl.length) tbl = '<table class="tbl qt">' + it.tbl.map((r, i) => '<tr>' + r.map(c => (i ? '<td>' : '<th>') + fmt(String(c), it.family) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table>';
-    el.innerHTML = `<div class="tag"><span>${Vfx.esc(o.tag || 'คำถามชาร์จพลัง')} · ${Vfx.esc(it.title || '')}</span><span class="qs"></span></div>
-      ${it.ctx ? `<div class="ctx">${fmt(it.ctx, it.family)}</div>` : ''}
-      <div class="q">${fmt(it.q, it.family)}</div>${it.code ? `<pre>${Vfx.esc(it.code)}</pre>` : ''}${tbl}
-      <div class="opts">${it.opts.map((x, i) => `<button data-i="${i}"><i>${L[i]}</i>${fmt(x.t, it.family)}</button>`).join('')}</div>
-      <div class="tbar"><i></i></div><div class="why"></div>`;
-    ui.appendChild(el); document.body.classList.add('q-on');   // ระหว่างตอบคำถาม ซ่อนปุ่มและป้ายที่จะทับแผ่นคำถาม (kids.css)
-    const prevScale = Engine.clock.scale;
-    if (o.slow != null) Engine.slowmo(o.slow);
-    const T = o.time || 20; let left = T, done = false;
-    const bar = el.querySelector('.tbar i'), qs = el.querySelector('.qs');
-    const keys = (e) => {
-      const k = { '1': 0, '2': 1, '3': 2, '4': 3 }[e.key]; if (k != null && !done) { const b = el.querySelector(`button[data-i="${k}"]`); b && b.click(); e.preventDefault(); e.stopPropagation(); return; }
-      // Space/Enter ระหว่างมีคำถาม: ห้ามไปกดปุ่มนอกแผ่นคำถามที่โฟกัสค้างอยู่ (เคยไปกดปุ่มเต็มจอ ทำให้หลุดเต็มจอ)
-      if ((e.key === ' ' || e.key === 'Enter') && !el.contains(e.target)) e.preventDefault();
-    };
-    addEventListener('keydown', keys, true);
-    return new Promise(res => {
-      let iv = setInterval(() => {
-        left -= 0.1; bar.style.width = Math.max(0, left / T * 100) + '%'; qs.textContent = Math.ceil(Math.max(0, left)) + ' วิ';
-        if (left <= 0 && !done) finish(-1);
-      }, 100);
-      function finish(i) {
-        if (done) return; done = true; clearInterval(iv);
-        stats.total++;
-        const right = i >= 0 && it.opts[i].ok;
-        if (right) stats.right++;
-        Sfx.play(right ? 'right' : 'wrong');
-        el.querySelectorAll('.opts button').forEach((b, k) => { if (it.opts[k].ok) b.classList.add('ok'); else if (k === i) b.classList.add('no'); b.disabled = true; });
-        el.querySelector('.why').innerHTML = (right ? '<b style="color:var(--gn)">ถูกต้อง</b> ' : (i < 0 ? '<b style="color:var(--yl)">หมดเวลา</b> ' : '<b style="color:var(--rd)">ยังไม่ถูก</b> ')) + fmt(it.why || '', it.family);
-        const btn = document.createElement('button'); btn.className = 'btn sm' + (right ? '' : ' gh'); btn.style.marginTop = '10px'; btn.textContent = right ? 'ไปต่อ ›' : 'เข้าใจแล้ว ›';
-        el.appendChild(btn);
-        const close = () => { document.body.classList.remove('q-on'); removeEventListener('keydown', keys, true); removeEventListener('keydown', cont, true); el.remove(); if (o.slow != null) Engine.slowmo(prevScale || 1); res({ right, item: it }); };
-        const cont = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); close(); } }; // หยุดไม่ให้ปุ่มนี้ไปถึงเกม (Space = กลิ้งหลบ)
-        btn.onclick = close;
-        setTimeout(() => addEventListener('keydown', cont, true), 250);
-        // ตอบถูกปิดเองเร็ว ตอบผิดให้เวลาอ่านเหตุผล
-        setTimeout(() => { if (el.isConnected) close(); }, right ? 1700 : 6000);
-        o.onAnswer && o.onAnswer(right);
-      }
-      el.querySelectorAll('.opts button').forEach(b => b.onclick = () => finish(+b.dataset.i));
-      o.onShow && o.onShow(el);
-    });
+    return it ? askLive(it, o) : Promise.resolve({ right: false, skipped: true });
   };
   return Q;
 })();
@@ -7446,8 +7456,12 @@ const Battle = (() => {
   function aiTick(f, dt) {
     const ai = f.ai, t = target(f);
     f.intent.set(0, 0, 0);
-    if (!t || !canAct(f) && f.state !== 'atk') return;
+    /* ไม่มีศัตรูเหลือ (กลิตช์บุกจบระลอก): เดินไปเก็บคริสตัลคำถามเอง (ผู้ใช้สั่ง 23 ธ.ค. 69) คำตอบผู้เล่นเลือกเอง */
+    if (!t) { if (canAct(f) && S.crystal && !(f.isPlayer && S.quizLive)) { tmp.subVectors(S.crystal.pos, f.pos).setY(0); if (tmp.length() > 0.5) f.intent.copy(tmp.normalize()); } return; }
+    if (!canAct(f) && f.state !== 'atk') return;
     ai.t = (ai.t || 0) - dt;
+    /* โลกกว้าง: ช่วงรอฝูงเกิดใหม่ (ศัตรูอยู่ไกล) ออโต้ไปเก็บคริสตัลใกล้ ๆ ก่อน */
+    if (ai.auto && S.mode.aiHold && S.crystal && !S.quizLive && f.state !== 'atk' && t.pos.distanceTo(f.pos) > 7 && S.crystal.pos.distanceTo(f.pos) < 14) { tmp.subVectors(S.crystal.pos, f.pos).setY(0); if (tmp.length() > 0.5) { f.intent.copy(tmp.normalize()); return; } }
     if (S.mode.aiHold && f.state !== 'atk' && S.mode.aiHold(f, t)) return;
     // โหมดล่า: เห็นวงเตือนบนพื้นแล้วเดินออก ใกล้โดนจริงค่อยกลิ้งหลบ (โอกาสตามฝีมือ)
     if (S.mode.aiDanger && f.state !== 'atk') {
@@ -7477,7 +7491,7 @@ const Battle = (() => {
       return;
     }
     // คริสตัลคำถาม
-    if (S.crystal && ai.goCrystal) { tmp.subVectors(S.crystal.pos, f.pos).setY(0); if (tmp.length() > 0.5) { f.intent.copy(tmp.normalize()); return; } }
+    if (S.crystal && ai.goCrystal && !(f.isPlayer && S.quizLive)) { tmp.subVectors(S.crystal.pos, f.pos).setY(0); if (tmp.length() > 0.5) { f.intent.copy(tmp.normalize()); return; } }
     ai.atkCd = (ai.atkCd || 0) - dt;
     if (ai.t > 0) { if (ai.move) f.intent.copy(ai.move); return; }
     const eager = !!ai.auto; // ออโต้ทุกสาย: ใช้สกิลโจมตีทุกครั้งที่พร้อม บัฟไว้ท้ายสุด (ผู้ใช้สั่ง 22 ธ.ค. 69 เริ่มจากมีดคู่ แล้วขยายทุกสาย)
@@ -7517,7 +7531,7 @@ const Battle = (() => {
         if (i < 0 ? useClassSkill(f) : useSkill(f, i)) return;
       }
     }
-    if (S.crystal && Math.random() < 0.25 + ai.skill * 0.25) { ai.goCrystal = true; return; }
+    if (S.crystal && !(f.isPlayer && S.quizLive) && Math.random() < 0.25 + ai.skill * 0.25) { ai.goCrystal = true; return; }
     const tRanged = t.style === 'magic' || t.style === 'ranged';
     // เดินเข้าหา: ถ้าอีกฝ่ายยิงไกล เดินซิกแซกหลบลูกธนู
     if (d > want + 0.4) { ai.move = tmp.subVectors(t.pos, f.pos).setY(0).normalize().clone(); const zz = tRanged && !ranged ? 0.55 + ai.skill * 0.3 : 0.3; if (Math.random() < zz) ai.move.add(V().set(ai.move.z, 0, -ai.move.x).multiplyScalar((Math.random() < 0.5 ? 1 : -1) * (tRanged ? 0.85 : 0.6))).normalize(); }
@@ -7557,7 +7571,8 @@ const Battle = (() => {
     if (f.flash > 0) { f.flash = Math.max(0, f.flash - dt * 8); h.setHit(f.flash * 0.32); }
     if (f.exprT > 0) { f.exprT -= dt; if (f.exprT <= 0) h.setExpr(null); }
     f.lagHp += (f.hp - f.lagHp) * Math.min(1, dt * 2.5);
-    if (f.alive && f.ai && !S.frozen) { aiTick(f, dt); if (f === S.player && S.input.manOn) f.intent.copy(S.input.man); } // ออโต้: ลากจอยเมื่อไรเดินตามจอย
+    /* ออโต้: ผู้เล่นบังคับเดินเองอยู่ = สมองออโต้พักทั้งหมด ไม่ตี ไม่ใช้สกิล ปล่อยแล้วสู้ต่อเอง (ผู้ใช้สั่ง 23 ธ.ค. 69 ทุกโหมด) */
+    if (f.alive && f.ai && !S.frozen) { if (f === S.player && S.input.manT > 0) { const a = f.ai; a.chain = 0; a.t = 0; a.move = null; a.goCrystal = false; f.intent.copy(S.input.man); } else aiTick(f, dt); }
     const moveSpd = (f.cls.move || 4.4) * (f.scale > 1.5 ? 0.6 : 1) * (f.buffs.slow > 0 ? 0.72 : 1);
     switch (f.state) {
       case 'idle': case 'move': {
@@ -7673,6 +7688,7 @@ const Battle = (() => {
     for (const f of S.fighters) {
       if (!f.alive || f.pos.distanceTo(c.pos) > 1.1 + f.radius) continue;
       if (S.mode.onTake && !f.isPlayer) continue; // ควิซทีม: ผู้เล่นเท่านั้นที่เก็บได้
+      if (f.isPlayer && S.quizLive) continue; // ข้อเดิมยังไม่ตอบ
       takeCrystal(f); break;
     }
   }
@@ -7696,20 +7712,21 @@ const Battle = (() => {
     if (S.hud) S.hud.crystalHint(false);
     return true;
   }
+  /* ตอบถูก: บัฟโจมตี +25% นานตามโหมด เท่ากับ TECHNO ARENA · ดวล 20 · 3v3 30 · กลิตช์บุก ล่าบอส 45 · ปาร์ตี้ 40 · ทุ่งผจญภัย 60 วินาที · บอท 10 */
+  const quizBuff = (f) => f.isPlayer ? S.mode.quizBuff || 30 : 10;
   function reward(f) {
-    f.ult = Math.min(100, f.ult + 45); f.buffs.atkUp = 8; heal(f, f.maxHp * 0.06);
+    f.ult = Math.min(100, f.ult + 45); f.buffs.atkUp = Math.max(f.buffs.atkUp || 0, quizBuff(f)); heal(f, f.maxHp * 0.06);
     Vfx.pillar(f.pos, { color: '#ffd34f', h: 6, r: 0.9 });
   }
-  /* o (ควิซทีม): {item ข้อที่กำหนดมา, onAnswer, hold: () => Promise รอผลทั้งทีมก่อนปล่อยให้ขยับ} */
+  /* คำถามสด (23 ธ.ค. 69): กรอบเล็กริมจอ เกมเดินต่อ ผู้เล่นเดิน ตี หลบ ใช้สกิลได้ตามปกติ และโดนตีได้ตามปกติ
+     S.quizLive = มีข้อค้างอยู่ (กันคริสตัลดวงใหม่) · o (ควิซทีม): {item ข้อที่กำหนดมา, onAnswer, team} */
   async function askQuiz(f, tag, o) {
-    o = o || {}; const mine = S;
-    S.frozen = true; S.quizOpen = true; clearInput();
-    f.intent.set(0, 0, 0); S.fighters.forEach(x => { if (x.state === 'block') setBlock(x, false); });
-    const r = await Quiz.ask({ tag, time: S.mode.quizTime || 20, slow: 0.03, item: o.item, onAnswer: o.onAnswer });
+    o = o || {}; const mine = S; S.quizLive = true;
+    const r = await Quiz.ask({ tag, time: S.mode.quizTime || 45, item: o.item, onAnswer: o.onAnswer });
     if (S !== mine) return;
-    if (o.hold) { Engine.slowmo(0.03); await o.hold(); if (S !== mine) return; } // ควิซทีม: เกมหยุดจนทุกคนตอบครบ
-    S.frozen = false; S.quizOpen = false; Engine.slowmo(1); clearInput();
-    if (r.right) { reward(f); if (!o.hold) Vfx.banner('ชาร์จพลัง!', 'go'); }
+    S.quizLive = false;
+    if (S.over || r.cancelled || r.skipped) return false;
+    if (r.right) { reward(f); if (!o.team) Vfx.num(chest(f).setY(f.pos.y + 1.7 * f.scale), 'ตอบถูก! โจมตี +25%', 'heal'); }
     S.mode.onQuiz && S.mode.onQuiz(r.right, f);
     return r.right;
   }
@@ -7772,9 +7789,10 @@ const Battle = (() => {
       </div>
       <div class="etags"></div>
       <button class="icon-btn quit" title="ออก">✕</button>
+      <button class="camb"><b>กล้อง</b><small>ตามเป้า</small></button>
       <button class="auto-btn" title="ให้ฮีโร่สู้เอง กดสกิลแทรกได้ กดอีกครั้งเพื่อบังคับเอง (ปุ่ม T)"><b>ออโต้</b><small>ปิด</small></button>
       <div class="crys-hint">คริสตัลคำถามโผล่แล้ว เดินไปแตะเพื่อตอบ</div>
-      <div class="joyzone"></div><div class="auto-tip">ออโต้เปิดอยู่ · กดสกิลและลากจอยเองได้</div>
+      <div class="lookzone"></div><div class="joyzone"></div><div class="auto-tip">ออโต้เปิดอยู่ · กดสกิลและลากจอยเองได้</div>
       <div class="joy"><i></i></div>
       ${S.pots ? `<div class="pots">${[['hp', 'HP', '5'], ['buff', 'เสริม', '6']].map(([g, t, k]) => `<div class="pot" data-g="${g}"><button class="pu" title="${t}"><img alt=""><span class="pn">0</span><span class="cd"></span>${kb(k)}</button><button class="pc" title="เปลี่ยนขวด">${t} ⟳</button></div>`).join('')}<button class="pset" title="ตั้งค่าน้ำยาและฮีลออโต้"><b>ออโต้</b><span></span></button>${o.onShop ? '<button class="pbuy" title="ซื้อน้ำยา">ซื้อ</button>' : ''}</div>` : ''}
       <div class="ctl">
@@ -7783,7 +7801,7 @@ const Battle = (() => {
         <button class="cs" data-ic="${me.wsk.id}" title="${Vfx.esc(me.wsk.th + ' · ' + me.wsk.desc)}"><span class="lb">${Vfx.esc(me.wsk.th)}</span><span class="cd"></span>${kb('E')}</button>
         <button class="ul" data-ic="ult_${me.style}" title="ท่าไม้ตาย"><span class="lb">ท่าไม้ตาย</span><span class="cd"></span>${kb('F')}</button>
       </div>
-      <div class="keys-hint">WASD เดิน · J โจมตี · K หลบ · ค้าง L ป้องกัน${me.shield ? ' (ถือโล่เดินได้)' : ''}${me.cls.walk ? ' · เดินขณะยิงได้' : ''}<br>E ${Vfx.esc(me.wsk.th)} (สกิลอาวุธ) · ${sk.map((s, i) => s ? kcap[i] + ' ' + Vfx.esc(s.th) : '').filter(Boolean).join(' · ') || 'ยังไม่มีสกิลประจำสาย'} · F ท่าไม้ตาย</div>`;
+      <div class="keys-hint">ลากเมาส์หมุนกล้อง · ล้อเมาส์ซูม · Z X หมุน · C กล้องอิสระ<br>WASD เดิน · J โจมตี · K หลบ · ค้าง L ป้องกัน${me.shield ? ' (ถือโล่เดินได้)' : ''}${me.cls.walk ? ' · เดินขณะยิงได้' : ''}<br>E ${Vfx.esc(me.wsk.th)} (สกิลอาวุธ) · ${sk.map((s, i) => s ? kcap[i] + ' ' + Vfx.esc(s.th) : '').filter(Boolean).join(' · ') || 'ยังไม่มีสกิลประจำสาย'} · F ท่าไม้ตาย</div>`;
     ui.appendChild(el);
     // ไอคอนปุ่ม (ภาพเจน assets/skill-icons) โหลดได้จึงแทนตัวหนังสือ ยังไม่มีไฟล์ก็แสดงชื่อเหมือนเดิม
     el.querySelectorAll('.ctl [data-ic]').forEach(b => { if (!SKILL_ICONS.has(b.dataset.ic)) return; const src = 'assets/skill-icons/' + b.dataset.ic + '.webp', im = new Image(); im.onload = () => { b.style.setProperty('--ic', 'url(' + src + ')'); b.classList.add('has-ic'); }; im.src = src; });
@@ -7825,7 +7843,7 @@ const Battle = (() => {
     $('.quit').onclick = () => o.onQuit && o.onQuit();
     /* ออโต้: ให้สมองบอทบังคับฮีโร่ของเรา (ฝีมือปานกลาง เล่นเองเก่งกว่า) คำถามยังต้องตอบเองเสมอ */
     const autoB = $('.auto-btn');
-    const setAuto = (on) => { const p = S.player; if (p.spec.ai) return; p.ai = on ? { skill: 0.5, auto: true } : null; p.intent.set(0, 0, 0); setBlock(p, false); autoB.classList.toggle('on', !!on); autoB.querySelector('small').textContent = on ? 'เปิด' : 'ปิด'; S.autoOn = !!on; { const tip = $('.auto-tip'); tip.classList.toggle('on', !!on); if (on) setTimeout(() => tip.classList.remove('on'), 6000); } try { localStorage.setItem('kkhero_auto', on ? '1' : '0'); } catch (e) { } };
+    const setAuto = (on) => { const p = S.player; if (p.spec.ai) return; p.ai = on ? { skill: 0.5, auto: true } : null; p.intent.set(0, 0, 0); setBlock(p, false); autoB.classList.toggle('on', !!on); autoB.querySelector('small').textContent = on ? 'เปิด' : 'ปิด'; S.autoOn = !!on; { const tip = $('.auto-tip'), AT = S.autoTip || (S.autoTip = tip.textContent); tip.textContent = AT; tip.classList.toggle('on', !!on); if (on) setTimeout(() => { if (tip.textContent === AT) tip.classList.remove('on'); }, 6000); } try { localStorage.setItem('kkhero_auto', on ? '1' : '0'); } catch (e) { } };
     autoB.addEventListener('pointerdown', (e) => { e.preventDefault(); setAuto(!S.autoOn); });
     S.setAuto = setAuto; S.toggleAuto = () => setAuto(!S.autoOn);
     if (S.mode.noAuto) autoB.style.display = 'none';
@@ -7845,6 +7863,30 @@ const Battle = (() => {
       const pb = $('.pbuy'); if (pb) pb.onclick = async () => { pb.blur(); if (S.quizOpen) return; const mine = S, solo = !S.mode.online; if (solo) { S.frozen = true; S.quizOpen = true; Engine.slowmo(0.03); } clearInput(); try { await o.onShop((id, n) => { if (S === mine) PT.inv[id] = (PT.inv[id] || 0) + n; }); } finally { if (S === mine) { if (solo) { S.frozen = false; S.quizOpen = false; Engine.slowmo(1); } clearInput(); } } };
       ps.onclick = async () => { ps.blur(); if (S.quizOpen) return; const mine = S, solo = !S.mode.online; if (solo) { S.frozen = true; S.quizOpen = true; Engine.slowmo(0.03); } clearInput(); const ap = await UI.autoPot(PT.ap); if (S !== mine) return; if (solo) { S.frozen = false; S.quizOpen = false; Engine.slowmo(1); } clearInput(); if (ap) { PT.ap = ap; lab(); o.onAp && o.onAp(ap); } };
     }
+    /* หมุนกล้องเอง (ผู้ใช้สั่ง 23 ธ.ค. 69): ลากนิ้วหรือเมาส์บนพื้นที่ว่างของจอ · จีบสองนิ้วหรือล้อเมาส์ = ซูม · Z X หมุนด้วยคีย์บอร์ด
+       กล้องตามเป้า: ปล่อยมือ 3.5 วินาทีแล้วกล้องค่อย ๆ กลับไปหาเป้า · กล้องอิสระ (ปุ่มกล้อง หรือ C): อยู่ตรงที่หมุนไว้ตลอด
+       พื้นที่ลาก (.lookzone) อยู่ใต้ปุ่มและจอยทุกอัน จึงไม่แย่งนิ้วกัน · ลากพร้อมกดสกิลหรือเดินด้วยอีกนิ้วได้ */
+    const CB = $('.camb'), LZ = $('.lookzone'), tip = $('.auto-tip'), touchUi = matchMedia('(hover: none)').matches || 'ontouchstart' in window, C0 = S;
+    let tipT = 0; const tipShow = (t, ms) => { tip.textContent = t; tip.classList.add('on'); clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), ms); };
+    const camSave = () => { try { localStorage.setItem('kkhero_cam', JSON.stringify({ f: S.camFree ? 1 : 0, z: +S.camZ.toFixed(2), u: 1 })); } catch (e) { } };
+    const camLab = () => { CB.classList.toggle('on', S.camFree); CB.querySelector('small').textContent = S.camFree ? 'อิสระ' : 'ตามเป้า'; CB.title = S.camFree ? 'กล้องอยู่ตรงที่หมุนไว้ แตะเพื่อให้กล้องตามเป้า (ปุ่ม C)' : 'กล้องหันหาเป้าให้เอง แตะเพื่อใช้กล้องอิสระ (ปุ่ม C)'; };
+    S.toggleCam = () => { S.camFree = !S.camFree; if (!S.camFree) { S.camHold = 0; S.camPit = 0; } camLab(); camSave(); tipShow(S.camFree ? 'กล้องอิสระ: ลากจอเพื่อหมุน กล้องจะไม่หันเอง' : 'กล้องตามเป้า: กล้องหันหาเป้าให้เอง ยังลากหมุนได้', 3500); };
+    let seen = false; try { const v = JSON.parse(localStorage.getItem('kkhero_cam') || 'null'); if (v) { S.camFree = !!v.f; S.camZ = Math.max(0.6, Math.min(1.6, +v.z || 1)); seen = !!v.u; } } catch (e) { }
+    camLab(); tap(CB, () => S.toggleCam());
+    if (!seen) setTimeout(() => { if (S === C0 && !seen) tipShow(touchUi ? 'ลากนิ้วบนจอที่ว่างเพื่อหมุนกล้อง · จีบสองนิ้วเพื่อซูม' : 'ลากเมาส์บนจอเพื่อหมุนกล้อง · ล้อเมาส์ซูม', 8000); }, S.autoOn ? 9500 : 3500);
+    const fing = new Map(); let pinch = 0;
+    const gap = () => { const a = [...fing.values()]; return a.length > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0; };
+    LZ.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button === 1) return; e.preventDefault(); fing.set(e.pointerId, { x: e.clientX, y: e.clientY }); pinch = gap(); try { LZ.setPointerCapture(e.pointerId); } catch (er) { } LZ.classList.add('drag'); });
+    LZ.addEventListener('pointermove', (e) => {
+      const f = fing.get(e.pointerId); if (!f || !S) return; const dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY;
+      if (fing.size > 1) { const g = gap(); if (pinch > 20 && g > 20) { S.camZ = Math.max(0.6, Math.min(1.6, S.camZ * pinch / g)); S.camHold = 3.5; } pinch = g; return; }
+      const k = e.pointerType === 'mouse' ? 0.0056 : Math.max(0.0052, Math.min(0.009, 5.4 / innerWidth));
+      S.camYaw = wrapA(S.camYaw - dx * k); S.camPit = Math.max(-1, Math.min(1.2, S.camPit + dy * k * 0.62)); S.camHold = 3.5; S.camDrag = 0.25;
+      if (!seen) { seen = true; tip.classList.remove('on'); }
+    });
+    const lookEnd = (e) => { if (!fing.delete(e.pointerId)) return; pinch = gap(); if (!fing.size) { LZ.classList.remove('drag'); if (S === C0) camSave(); } };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => LZ.addEventListener(ev, lookEnd)); LZ.addEventListener('contextmenu', (e) => e.preventDefault());
+    LZ.addEventListener('wheel', (e) => { e.preventDefault(); S.camZ = Math.max(0.6, Math.min(1.6, S.camZ * Math.exp(Math.max(-120, Math.min(120, e.deltaY)) * 0.0011))); camSave(); }, { passive: false });
     // จอยสติ๊ก
     const joy = $('.joy'), knob = joy.querySelector('i'); let jid = null, jc = { x: 0, y: 0 };
     joy.addEventListener('pointerdown', (e) => { jid = e.pointerId; joy.setPointerCapture(jid); const r = joy.getBoundingClientRect(); jc = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; jm(e); });
@@ -7861,7 +7903,7 @@ const Battle = (() => {
     });
     zone.addEventListener('pointermove', jm);
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => zone.addEventListener(ev, (e) => { if (e.pointerId !== jid) return; jend(e); unfloat(); }));
-    const joyReset = () => { jid = null; knob.style.transform = ''; unfloat(); if (S) S.input.joy = { x: 0, y: 0 }; };
+    const joyReset = () => { fing.clear(); pinch = 0; LZ.classList.remove('drag'); jid = null; knob.style.transform = ''; unfloat(); if (S) S.input.joy = { x: 0, y: 0 }; };
     // กันจอยค้าง: ไม่มีนิ้วเหลือบนจอแล้ว = ปล่อยจอยและปุ่มป้องกันแน่นอน (บางจังหวะ เช่น หลุดเต็มจอ เบราว์เซอร์ไม่ส่ง pointerup มาที่จอย)
     const allUp = (e) => { if (!e.touches || !e.touches.length) { joyReset(); if (S) { S.input.blockTouch = false; S.input.atkTouch = false; } } };
     addEventListener('touchend', allUp, { passive: true }); addEventListener('touchcancel', allUp, { passive: true });
@@ -7884,7 +7926,7 @@ const Battle = (() => {
         sBtns.forEach((b, i) => { const s = me.skills[i]; if (!s) return; const left = Math.max(0, me.cds[s.id] || 0); b.querySelector('.cd').style.setProperty('--p', gcdP(me, left, s.cd) + '%'); });
         csB.querySelector('.cd').style.setProperty('--p', gcdP(me, Math.max(0, me.cds.cls || 0), me.wsk.cd) + '%');
         ulB.querySelector('.cd').style.setProperty('--p', (100 - me.ult) + '%'); ulB.classList.toggle('ready', me.ult >= 100);
-        const bf = []; if (me.buffs.team > 0) bf.push('บัฟทีม โจมตี +40% (' + Math.ceil(me.buffs.team) + ' วิ)'); if (me.buffs.atkUp > 0) bf.push('พลังโจมตี +25%'); if (me.buffs.crit > 0) bf.push('คริติคอล ×' + me.buffs.crit); if (me.buffs.reflect > 0) bf.push('สะท้อน'); if (me.buffs.slow > 0) bf.push('เดินช้า'); if (me.buffs.counter > 0) bf.push('พร้อมสวนกลับ'); if (me.buffs.rapid > 0) bf.push('เร่งสายธนู ' + Math.ceil(me.buffs.rapid) + ' วิ');
+        const bf = []; if (me.buffs.team > 0) bf.push('ทีมแรง +40% ' + Math.ceil(me.buffs.team) + ' วิ'); if (me.buffs.atkUp > 0) bf.push('โจมตี +25% ' + Math.ceil(me.buffs.atkUp) + ' วิ'); if (me.buffs.crit > 0) bf.push('คริติคอล ×' + me.buffs.crit); if (me.buffs.reflect > 0) bf.push('สะท้อน'); if (me.buffs.slow > 0) bf.push('เดินช้า'); if (me.buffs.counter > 0) bf.push('พร้อมสวนกลับ'); if (me.buffs.rapid > 0) bf.push('เร่งสายธนู ' + Math.ceil(me.buffs.rapid) + ' วิ');
         const s = bf.map(x => `<span class="bc">${x}</span>`).join(''); if (BF._k !== s) { BF._k = s; BF.innerHTML = s; }
       }
     };
@@ -7901,6 +7943,7 @@ const Battle = (() => {
     if (S.quizOpen) { if (!down) keys[e.code] = false; return; }
     keys[e.code] = down;
     if (down && !e.repeat && e.code === 'KeyT' && S.toggleAuto && !S.mode.noAuto) { S.toggleAuto(); return; }
+    if (down && !e.repeat && e.code === 'KeyC' && S.toggleCam) { S.toggleCam(); return; }
     if (down && !e.repeat && S.pots && POTKEY[e.code]) { S.pots.press(POTKEY[e.code]); return; }
     if (down && !e.repeat && KEYMAP[e.code]) { S.input.press[KEYMAP[e.code]] = 1; e.preventDefault(); }
     if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
@@ -7911,7 +7954,7 @@ const Battle = (() => {
   function clearInput() {
     Object.keys(keys).forEach(k => keys[k] = false);
     if (!S) return;
-    S.input.press = {}; S.input.blockTouch = false; S.input.atkTouch = false; S.input.holdT = 0; S.input.manOn = false; S.input.joy = { x: 0, y: 0 };
+    S.input.press = {}; S.input.blockTouch = false; S.input.atkTouch = false; S.input.holdT = 0; S.input.manOn = false; S.input.manT = 0; S.input.joy = { x: 0, y: 0 };
     S.hud && S.hud.joyReset && S.hud.joyReset();
     if (S.player) S.player.intent.set(0, 0, 0);
   }
@@ -7931,8 +7974,10 @@ const Battle = (() => {
     const a = S.camYaw; const fx = -Math.sin(a), fz = -Math.cos(a), rx = Math.cos(a), rz = -Math.sin(a);
     mi.set(fx * y + rx * x, 0, fz * y + rz * x); if (mi.lengthSq() > 1) mi.normalize();
     if (m < 0.12) mi.set(0, 0, 0);
-    I.manOn = auto && m >= 0.12;
-    if (S.frozen) { mi.set(0, 0, 0); I.manOn = false; I.press = {}; I.buf = {}; return; }
+    /* manT = เวลาที่ออโต้ยังพักอยู่ ค้างต่อ 0.2 วินาทีหลังปล่อย กันออโต้แทรกตอนเปลี่ยนทิศ · เริ่มบังคับ = ตัดท่าตีธรรมดาที่ออโต้ออกค้างไว้ทันที */
+    const man0 = I.manT > 0; I.manOn = auto && m >= 0.12; I.manT = I.manOn ? 0.2 : auto ? Math.max(0, (I.manT || 0) - dt) : 0;
+    if (I.manOn && !man0 && f.state === 'atk' && !(keys.KeyJ || I.atkTouch) && !S.frozen) { f.trail && f.trail.set(0); f.state = 'idle'; f.queued = false; f.ai.chain = 0; if (f.cls.walk) f.hero.upperOff(0.08); }
+    if (S.frozen) { mi.set(0, 0, 0); I.manOn = false; I.manT = 0; I.press = {}; I.buf = {}; return; }
     const blk = keys.KeyL || I.blockTouch;
     if (!auto) setBlock(f, !!blk && f.state !== 'atk');
     else if (blk) { I.manBlk = true; f.ai.blockT = 0.3; setBlock(f, f.state !== 'atk'); }
@@ -7967,13 +8012,20 @@ const Battle = (() => {
   function camUpdate(dt, raw) {
     const p = S.player, t = S.mode.camTarget ? S.mode.camTarget() : target(p);
     const cam = S.cam;
-    if (t) { const want = Math.atan2(p.pos.x - t.pos.x, p.pos.z - t.pos.z); if (t.pos.distanceTo(p.pos) > 1.2) S.camYaw = turn(S.camYaw, want, raw * 1.6); }
+    /* ผู้เล่นหมุนกล้องเอง: พักการหันตามเป้าไว้ชั่วคราว (หรือตลอด ถ้าใช้กล้องอิสระ) และเล็งกล้องไปที่ตัวละครแทนจุดกึ่งกลางกับเป้า */
+    const kr = (keys.KeyZ ? 1 : 0) - (keys.KeyX ? 1 : 0); if (kr && !S.quizOpen) { S.camYaw = wrapA(S.camYaw + kr * raw * 2.4); S.camHold = 3.5; S.camDrag = 0.25; }
+    if (S.camHold > 0) S.camHold = Math.max(0, S.camHold - raw); if (S.camDrag > 0) S.camDrag -= raw;
+    const own = S.camFree || S.camHold > 0; S.freeK += ((own ? 1 : 0) - S.freeK) * Math.min(1, raw * (own ? 5 : 1.8));
+    if (own) { /* อยู่ตรงที่ผู้เล่นหมุนไว้ */ }
+    else if (t) { const want = Math.atan2(p.pos.x - t.pos.x, p.pos.z - t.pos.z); if (t.pos.distanceTo(p.pos) > 1.2) S.camYaw = turn(S.camYaw, want, raw * 1.6); }
     else if (S.mode.camFollow && p.state === 'move') { const want = p.yaw + Math.PI; if (Math.abs(wrapA(want - S.camYaw)) < 2.3) S.camYaw = turn(S.camYaw, want, raw * 0.9); } // โลกกว้าง: ไม่มีเป้าใกล้ ๆ กล้องค่อย ๆ หันตามทางที่เดิน
     /* มือถือแนวตั้ง: ถอยกล้องออกและยกสูงขึ้น ให้เห็นทั้งสองฝ่าย และดันฉากต่อสู้ขึ้นเหนือปุ่มควบคุม */
     const port = innerHeight > innerWidth * 1.1;
     if (S.camPull > 0) S.camPull = Math.max(0, S.camPull - raw);
     const pull = 1 + 0.32 * Math.min(1, (S.camPull || 0) / 0.25); // ท่ากระโดด/วาร์ปถอยหลัง: กล้องถอยออกชั่วครู่ ตัวละครไม่ชนกล้อง
-    const dist = (S.mode.camDist || 5.4) * (port ? 1.5 : 1) * pull, hgt = (S.mode.camH || 2.7) * (port ? 1.45 : 1) * (1 + (pull - 1) * 0.5);
+    let dist = (S.mode.camDist || 5.4) * (port ? 1.5 : 1) * pull, hgt = (S.mode.camH || 2.7) * (port ? 1.45 : 1) * (1 + (pull - 1) * 0.5);
+    { // มุมเงยและซูมของผู้เล่น: หมุนรอบอกตัวละคร กล้องไม่มุดพื้น ไม่ข้ามหัว
+      const r = Math.hypot(dist, hgt - 1.1) * S.camZ, a0 = Math.atan2(hgt - 1.1, dist), lo = Math.asin(Math.max(-1, Math.min(1, -0.55 / r))), a = Math.max(lo, Math.min(1.35, a0 + S.camPit)); S.camPit = a - a0; dist = Math.cos(a) * r; hgt = 1.1 + Math.sin(a) * r; }
     // ช่วงนับถอยหลัง: กล้องเริ่มจากด้านข้างที่ไกลกว่า แล้วกวาดเข้ามาอยู่หลังตัวละครพอดีตอนเริ่มสู้
     let ik = 0; if (S.introK > 0) { S.introK = Math.max(0, S.introK - raw / 2.7); ik = S.introK * S.introK * (3 - 2 * S.introK); }
     const cy = S.camYaw + ik * 0.95, cd = dist * (1 + ik * 0.5);
@@ -7982,8 +8034,8 @@ const Battle = (() => {
     let ck = 1;
     if (S.world.solids) { const dx = Math.sin(cy), dz = Math.cos(cy); S.world.solids.forEach(o => { if (!o.tall) return; const ox = o.x - p.pos.x, oz = o.z - p.pos.z, al = ox * dx + oz * dz; if (al < 0.4 || al > cd + o.tall + 1) return; if (Math.abs(ox * dz - oz * dx) < o.tall * 0.45) ck = Math.min(ck, Math.max(0.78, (al - o.tall) / cd)); }); }
     const want = tmp.set(p.pos.x + Math.sin(cy) * cd * ck, hgt * (1 + ik * 0.25 + (1 - ck) * 0.35) + p.pos.y * 0.5, p.pos.z + Math.cos(cy) * cd * ck);
-    cam.position.lerp(want, Math.min(1, raw * 6));
-    const look = tmp2.copy(p.pos); if (t) look.lerp(t.pos, Math.max(S.mode.lookMix || 0.38, port ? 0.5 : 0)); look.y = (port ? 0.15 : 1.1) + (t ? (t.scale - 1) * 0.8 : 0);
+    cam.position.lerp(want, Math.min(1, raw * (S.camDrag > 0 ? 20 : 6)));
+    const look = tmp2.copy(p.pos); if (t) look.lerp(t.pos, Math.max(S.mode.lookMix || 0.38, port ? 0.5 : 0) * (1 - 0.88 * S.freeK)); look.y = (port ? 0.15 : 1.1) + (t ? (t.scale - 1) * 0.8 : 0) * (1 - 0.6 * S.freeK);
     S.look.lerp(look, Math.min(1, raw * 8));
     if (S.shake > 0) { S.shake = Math.max(0, S.shake - raw * 1.6); cam.position.x += (Math.random() - 0.5) * S.shake; cam.position.y += (Math.random() - 0.5) * S.shake; }
     cam.lookAt(S.look);
@@ -7994,7 +8046,7 @@ const Battle = (() => {
     if (!S) return;
     if (!S.over && !S.frozen) {
       S.time -= dt;
-      S.nextCrystal -= dt; if (S.mode.crystals !== false && S.nextCrystal <= 0 && !S.crystal) spawnCrystal();
+      S.nextCrystal -= dt; if (S.mode.crystals !== false && S.nextCrystal <= 0 && !S.crystal && !S.quizLive) spawnCrystal();
     }
     playerInput(dt);
     if (S.cmbT > 0) { S.cmbT -= dt; if (S.cmbT <= 0) { S.cmbN = 0; Vfx.combo(0); } }
@@ -8014,7 +8066,7 @@ const Battle = (() => {
   }
 
   function finish(r) {
-    S.over = true; S.fighters.forEach(f => { f.intent.set(0, 0, 0); f.trail && f.trail.set(0); });
+    S.over = true; Quiz.cancel(); S.fighters.forEach(f => { f.intent.set(0, 0, 0); f.trail && f.trail.set(0); });
     if (S.player.state !== 'ult') Engine.slowmo(0.3); // ท่าไม้ตายไม่มีภาพช้า (ผู้ใช้สั่ง 22 ธ.ค. 69)
     const win = r.win;
     if (S.player.alive) { S.player.hero.play(win ? 'Dance_Loop' : 'Idle_No_Loop', { loop: true, fade: 0.3 }); S.player.hero.setExpr(win ? 'Joy' : 'Sorrow', 0.8); }
@@ -8036,7 +8088,7 @@ const Battle = (() => {
     Sfx.ambient(true, { dusk: o.theme === 'RAID' });
     const cam = new THREE.PerspectiveCamera(48, 1, 0.1, 1200);
     S = { o, mode, world, scene: world.scene, cam, R: world.R, fighters: [], props: [], walls: [], timers: [], dealt: {}, input: { joy: { x: 0, y: 0 }, press: {} },
-      time: mode.time || 99, shake: 0, camYaw: 0, look: V().set(0, 1, 0), crystal: null, nextCrystal: mode.firstCrystal || 9, onEnd: o.onEnd, t0: performance.now() };
+      time: mode.time || 99, shake: 0, camYaw: 0, camPit: 0, camZ: 1, camHold: 0, camDrag: 0, camFree: false, freeK: 0, look: V().set(0, 1, 0), crystal: null, nextCrystal: mode.firstCrystal || 9, onEnd: o.onEnd, t0: performance.now() };
     S.elapsed = () => (performance.now() - S.t0) / 1000;
     Vfx.attach(world.scene, cam);
     await Models.need([].concat(Models.lookIds(Models.normLook(o.me.look)), ...(o.foes || []).concat(o.bossLook ? [{ look: o.bossLook }] : []).map(s => Models.lookIds(Models.normLook(s.look)))));
@@ -8070,7 +8122,7 @@ const Battle = (() => {
     return S;
   };
   B.stop = function () {
-    try { Vfx.down(0); } catch (e) { } document.body.classList.remove('q-on');   // เก็บตัวนับถอยหลังหมดสติที่อาจค้างอยู่
+    try { Vfx.down(0); } catch (e) { }   // เก็บตัวนับถอยหลังหมดสติที่อาจค้างอยู่
     if (!S) return;
     Engine.loops.delete(B._loop);
     removeEventListener('keydown', onKey); removeEventListener('keyup', onKey);
@@ -8080,7 +8132,7 @@ const Battle = (() => {
     Object.keys(keys).forEach(k => keys[k] = false);
     S.fighters.slice().forEach(f => { f.disposed = true; f.hero.dispose(); });
     S.hud && S.hud.el.remove();
-    document.querySelectorAll('.surge').forEach(e => e.remove());
+    Quiz.cancel(); document.querySelectorAll('.surge').forEach(e => e.remove());
     Vfx.clear(); Engine.slowmo(1);
     S.mode.dispose && S.mode.dispose();
     Sfx.ambient(true); // กลับเสียงป่ากลางวัน
@@ -8108,7 +8160,7 @@ const Battle = (() => {
     /* ดวล 1:1 (นับอันดับกับร่างเงาเพื่อน หรือซ้อมกับบอท) */
     duel(o) {
       return {
-        id: o.mode, time: 99, intro: o.ranked ? 'RANKED DUEL' : 'TRAINING',
+        id: o.mode, quizBuff: 20, time: 99, intro: o.ranked ? 'RANKED DUEL' : 'TRAINING',
         setup(S) {
           const sp = o.foes[0];
           const f = makeFighter(Object.assign({ ai: { skill: sp.aiSkill != null ? sp.aiSkill : 0.55 }, atkMul: 0.85 }, sp), 1);
@@ -8141,12 +8193,12 @@ const Battle = (() => {
         Vfx.banner('ระลอก ' + wave, 'go');
       }
       const m = {
-        id: 'swarm', adv: true, time: 150, intro: 'GLITCH SWARM', crystals: false, firstCrystal: 999,
+        id: 'swarm', adv: true, quizBuff: 45, time: 150, intro: 'GLITCH SWARM', crystals: false, firstCrystal: 999,
         setup() { spawnWave(); },
         onDeath(f) { if (f.team === 1) { kills++; alive--; S.player.ult = Math.min(100, S.player.ult + 6); } },
         tick(dt) {
           if (S.over) return;
-          if (alive <= 0 && clearT <= 0) { clearT = 2.2; spawnCrystal(V().set(0, 0, 0)); }
+          if (alive <= 0 && clearT <= 0) { clearT = 2.2; if (!S.quizLive) spawnCrystal(V().set(0, 0, 0)); } // ข้อเดิมยังค้าง = ไประลอกถัดไปเลย ไม่รอ
           if (clearT > 0 && !S.crystal && !S.quizOpen) { clearT -= dt; if (clearT <= 0) spawnWave(); }
         },
         onQuiz(right) { if (right) { kills += 2; } },
@@ -8282,16 +8334,16 @@ const Battle = (() => {
         },
         async ask() {
           const p = S.player;
-          S.frozen = true; S.quizOpen = true; clearInput();
-          const r = await Quiz.ask({ tag: 'ตอบถูก = โจมตีบอส', time: 25, slow: 0.03 });
-          if (!S) return;
-          S.frozen = false; S.quizOpen = false; Engine.slowmo(1); clearInput();
+          const mine = S; S.quizLive = true;
+          const r = await Quiz.ask({ tag: 'ตอบถูก = โจมตีบอส', time: 45 });
+          if (!S || S !== mine) return;
+          S.quizLive = false; if (r.cancelled || S.over) return;
           if (r.right) {
             try {
               const res = await rcall('raidHit', { id: raid.id, right: true });
               if (!S) return;
               m.hp = res.hp; m.hpMax = res.hpMax; myDmg = res.myDmg || (myDmg + res.dmg); raid.status = res.status;
-              p.ult = 100; m.pendingDmg = res.dmg; if (p.alive) useUlt(p);
+              p.ult = 100; m.pendingDmg = res.dmg; if (p.alive) { if (p.state === 'atk' || p.state === 'block') { p.trail && p.trail.set(0); p.state = 'idle'; p.queued = false; } useUlt(p); }
               Vfx.num(chest(m.boss).add(V().set(0, 2, 0)), '-' + res.dmg, 'crit');
             } catch (e) { UI.toast(e.message, true); }
           } else { try { await rcall('raidHit', { id: raid.id, right: false }); } catch (e) { } }
@@ -9099,7 +9151,7 @@ const Hunt = (() => {
     let b = null, faints = 0, respawn = 0;
     const m = {
       id: 'hunt', adv: true, time: 480, intro: 'HUNT!', R: 22, camDist: 8.8, camH: 3.9, lookMix: 0.5,
-      crystals: true, crystalEvery: 24, firstCrystal: 16, quizTime: 20,
+      crystals: true, crystalEvery: 24, firstCrystal: 16, quizTime: 45, quizBuff: 45,
       async setup(S) {
         TELES.forEach(T => { T.kill(); T.tick(1); }); TELES = [];
         await Monsters.load(def.id);
@@ -10268,7 +10320,7 @@ const Party = (() => {
     function myState() {
       const s = S(), p = s.player;
       return { t: 'p', x: r2(p.pos.x), y: r2(p.pos.y), z: r2(p.pos.z), r: r2(p.yaw), a: A.a, k: A.k, l: A.l, s: r2(A.s), fd: A.f, u: A.u, uk: A.uk, us: r2(A.us), ul: A.ul,
-        w: r2(p.hero.twist || 0), hp: Math.round(p.hp), mh: p.maxHp, al: p.alive ? 1 : 0, q: s.quizOpen ? 1 : 0 };
+        w: r2(p.hero.twist || 0), hp: Math.round(p.hp), mh: p.maxHp, al: p.alive ? 1 : 0, q: s.quizLive ? 1 : 0 };
     }
     function sendFx(k, i) {
       const m = { t: 'fx', k, i };
@@ -10347,9 +10399,9 @@ const Party = (() => {
       b = HK().makeBoss(s, def, { me: { lvl: ctx.lv }, hpMul: ctx.hpMul, atkMul: ctx.atkMul });
       b.stgMax *= ctx.stgMul;
       boss = b.f;
-      /* บอสเดินด้วยเวลาจริง: ตอนหัวหน้าห้องตอบคำถามหรือใช้ท่าไม้ตาย (จอช้าลง) บอสของคนอื่นต้องไม่หยุดตาม */
+      /* บอสเดินด้วยเวลาจริง: ตอนหัวหน้าห้องใช้ท่าไม้ตาย (จอช้าลง) บอสของคนอื่นต้องไม่หยุดตาม */
       const drive = boss.upd; boss.upd = () => { };
-      m.drive = (raw) => { const fz = s.frozen; if (s.quizOpen) s.frozen = false; try { drive(boss, raw); } finally { s.frozen = fz; } };
+      m.drive = (raw) => drive(boss, raw);
       const h = boss.hero, play = h.play, hold = h.hold;
       let la = { n: '', sp: 1 };
       h.play = (nm, oo) => {
@@ -10396,7 +10448,7 @@ const Party = (() => {
     function aim() {
       const s = S(); if (!host || !s || !boss) return null;
       const t = now();
-      const ok = (f) => f && f.alive && !f.disposed && !(f === s.player ? s.quizOpen : f.q);
+      const ok = (f) => f && f.alive && !f.disposed;
       if (!ok(aimF) || t > aimT) {
         aimT = t + 3500 + Math.random() * 1500;
         const cands = [s.player].concat([...ghosts.values()].filter(g => g.seen)).filter(ok);
@@ -10446,7 +10498,7 @@ const Party = (() => {
           if (mv.fx === 'furrow' && Math.random() < 0.4) Phys.rocks(boss.pos, { n: 1, speed: 3, up: 4, size: 0.14 });
           if (mv.fx === 'spark' && Math.random() < 0.7) Vfx.burst(boss.pos.clone().setY(boss.hero.height * 0.4), { n: 3, color: '#9ff6ff', color2: '#38e8ff', speed: 3, up: 2, size: 0.18 });
           const me = s.player;
-          if (b.dk && b.dk !== hitDk && me.alive && !s.quizOpen) {
+          if (b.dk && b.dk !== hitDk && me.alive) {
             tmp.subVectors(me.pos, boss.pos).setY(0);
             if (tmp.length() < boss.radius + me.radius + 0.35) { hitDk = b.dk; K().damage(boss, me, mv.dmg * (b.rage ? 1.1 : 1), { heavy: mv.heavy, kb: mv.kb }); s.shake = 0.35; Phys.impact(me.pos.clone(), { r: 1.6, rocks: 8, dust: 6, hot: 0.4, size: 0.16 }); }
           }
@@ -10565,23 +10617,23 @@ const Party = (() => {
       const all = [...ghosts.values()], few = hudPick(all, (g) => aimId === g.pid);
       const html0 = few.map(g => {
         const pct = Math.max(0, Math.min(100, g.hp / (g.maxHp || 1) * 100));
-        const stx = !g.seen || t - g.seen > 3000 ? 'สัญญาณขาด' : !g.alive ? 'หมดสติ รอฟื้น' : g.q ? 'กำลังตอบคำถาม' : 'สู้อยู่';
+        const stx = !g.seen || t - g.seen > 3000 ? 'สัญญาณขาด' : !g.alive ? 'หมดสติ รอฟื้น' : g.q ? 'สู้และตอบคำถาม' : 'สู้อยู่';
         return `<div class="pm ${g.alive ? '' : 'ko'}">${pface(g)}${esc(g.name)} <small>Lv.${g.lvl}</small>${aimId === g.pid ? '<em>เป้าบอส</em>' : ''}<div class="bar"><i class="${pct < 30 ? 'lo' : pct < 60 ? 'mid' : ''}" style="width:${pct.toFixed(1)}%"></i></div><span class="s">${stx}<b>${Math.max(0, Math.round(g.hp))} / ${Math.round(g.maxHp || 0)}</b></span></div>`;
       }).join('');
       const html = html0 ? `<div class="ph">ปาร์ตี้ ${ghosts.size + 1} คน</div>` + html0 + (all.length > few.length ? `<div class="pmore">เพื่อนอีก ${all.length - few.length} คน · หมดสติอยู่ ${all.filter(g => !g.alive).length} คน</div>` : '') : '';
       if (html !== hudKey) { hudKey = html; hudEl.innerHTML = html; }
     }
     /* ----- ควิซทีม (9 ธ.ค. 69): คริสตัลดวงเดียวกันทั้งห้อง ใครเก็บ ทุกคนได้ข้อเดียวกัน (จากขอบเขตของหัวหน้าห้อง)
-       บอสกับเวลาหยุดรอ · ตอบถูกมากกว่าผิด = บัฟทั้งทีม · โชว์ effect ที่ตัวคนตอบถูก/ผิด
+       ทุกคนสู้ต่อระหว่างตอบ บอสกับเวลาเดินตามปกติ (23 ธ.ค. 69) · ตอบถูกมากกว่าผิด = บัฟทั้งทีม · โชว์ effect ที่ตัวคนตอบถูก/ผิด
        ข้อความ: cs (หัวหน้า›ทุกคน คริสตัลเกิด) ct (ลูกทีม›หัวหน้า เก็บแล้ว) cq (หัวหน้า›ทุกคน เริ่มข้อ) qa (คำตอบของแต่ละคน) qr (ผลทีม) ----- */
     let tq = null, tqEl = null;
-    const TQ_BUFF = 15;
+    const TQ_BUFF = 40;
     function tqNames() { const a = [{ id: myId_, n: 'ฉัน' }]; ghosts.forEach(g => { if (g.seen && now() - g.seen < 4000) a.push({ id: g.pid, n: g.name }); }); return a; }
     function tqStrip() {
       if (!tq) return;
       if (!tqEl) { tqEl = document.createElement('div'); tqEl.className = 'tq'; const u = document.getElementById('ui'); u.appendChild(tqEl); u.classList.add('tq-on'); }
-      const list = tq.names, r = list.filter(x => tq.ans[x.id] === 1).length, w = list.filter(x => tq.ans[x.id] === 0).length;
-      tqEl.innerHTML = `<b>ควิซทีม</b><span class="g">ถูกมากกว่าผิด ได้บัฟทั้งทีม</span><div class="l">${list.map(x => `<i class="${tq.ans[x.id] === 1 ? 'ok' : tq.ans[x.id] === 0 ? 'no' : ''}">${esc(x.n)}<em>${tq.ans[x.id] === 1 ? 'ถูก' : tq.ans[x.id] === 0 ? 'ผิด' : 'กำลังคิด'}</em></i>`).join('')}</div><span class="sc"><u class="ok">ถูก ${r}</u><u class="no">ผิด ${w}</u></span>`;
+      const v = tq.names.map(x => tq.ans[x.id]), n = (k) => v.filter(x => x === k).length, r = n(1), w = n(0), z = v.length - r - w;
+      tqEl.innerHTML = `<b>ควิซทีม</b><u class="ok">ถูก ${r}</u><u class="no">ผิด ${w}</u>${z ? `<u>กำลังคิด ${z}</u>` : ''}`;
     }
     function tqAns(pid, ok) {
       const s = S(); if (!tq || !s || tq.ans[pid] != null) return;
@@ -10599,11 +10651,10 @@ const Party = (() => {
     function tqStart(item) {
       const s = S(); if (!s || s.over || endR || tq || !item || !item.opts) return;
       Battle.dropCrystal();
-      let res; const hold = new Promise(r => { res = r; });
-      const q = tq = { ans: {}, res, t: now(), names: tqNames() };
+      const q = tq = { ans: {}, t: now(), names: tqNames() };
       tqStrip();
-      setTimeout(() => { if (tq === q) tqEnd(null); }, 36000); // หัวหน้าห้องหลุดกลางข้อ: ไม่ค้าง
-      Battle.askQuiz(s.player, 'ควิซทีม · ตอบถูกมากกว่าผิดได้บัฟทั้งทีม', { item, hold: () => hold,
+      setTimeout(() => { if (tq === q) tqEnd(null); }, 57000); // หัวหน้าห้องหลุดกลางข้อ: ไม่ค้าง
+      Battle.askQuiz(s.player, 'ควิซทีม · ถูกมากกว่าผิดได้บัฟ', { item, team: true,
         onAnswer: (ok) => { tqAns(myId_, ok); if (host) bcast({ t: 'qa', f: myId_, ok: ok ? 1 : 0 }); else toHost({ t: 'qa', ok: ok ? 1 : 0 }); } });
     }
     function tqHostStart() { // หัวหน้าห้อง: เลือกข้อจากขอบเขตของตัวเองแล้วส่งให้ทุกคน
@@ -10615,14 +10666,13 @@ const Party = (() => {
     function tqHostTick() {
       if (!host || !tq) return;
       const need = tqNames().map(x => x.id);
-      if (!need.every(id => tq.ans[id] != null) && now() - tq.t < 23000) return;
+      if (!need.every(id => tq.ans[id] != null) && now() - tq.t < 48000) return;
       const v = Object.values(tq.ans), r = v.filter(x => x === 1).length, w = v.length - r + need.filter(id => tq.ans[id] == null).length;
       bcast({ t: 'qr', r, w }); tqEnd({ r, w });
     }
     function tqEnd(res) {
       const q = tq; if (!q) return; tq = null;
       if (tqEl) { const el = tqEl; tqEl = null; el.classList.add('out'); setTimeout(() => { el.remove(); if (!tqEl) document.getElementById('ui').classList.remove('tq-on'); }, 1800); }
-      q.res();
       const s = S(); if (!s || s.over || !res) return;
       const p = s.player;
       if (res.r > res.w) {
@@ -10635,7 +10685,7 @@ const Party = (() => {
     /* ----- ตัวโหมด ----- */
     const m = {
       id: 'party', adv: true, online: true, goal: G ? 'ล้มมอนสเตอร์ให้ได้มากด่านที่สุดก่อนหมดเวลา · เก็บคริสตัลแล้วทุกคนตอบ ถูกมากกว่าผิดได้บัฟทีม' : 'ช่วยกันล้มบอสก่อนหมดเวลา · เก็บคริสตัลแล้วทุกคนตอบ ถูกมากกว่าผิดได้บัฟทีม', count: !(G && G.f > 1), time: T0, intro: G ? 'ด่าน ' + G.f : 'HUNT!', R: 22, camDist: 8.8, camH: 3.9, lookMix: 0.5,
-      crystals: true, crystalEvery: G ? 18 : 24, firstCrystal: G ? 9 : 16, quizTime: 20,
+      crystals: true, crystalEvery: G ? 18 : 24, firstCrystal: G ? 9 : 16, quizTime: 45, quizBuff: 40,
       allies: () => [...ghosts.values()].filter(g => g.alive && g.seen),
       healAlly(g, amt) { const q = { t: 'hl', to: g.pid, a: Math.round(amt) }; if (host) bcast(q); else toHost(q); },
       async setup(s) {
@@ -10674,16 +10724,16 @@ const Party = (() => {
       tick(dt) {
         const s = S(), p = s.player, raw = Engine.clock.raw || dt, t = now();
         if (!host && !tq) s.nextCrystal = 999; // คริสตัลเกิดตามหัวหน้าห้องเท่านั้น
-        if (host && tq) { t0 += raw * 1000; tqHostTick(); } // ควิซทีม: บอสกับเวลาหยุดรอทุกคนตอบ
-        else if (host) {
+        if (tq && (s.over || endR)) tqEnd(null);
+        if (host) {
+          tqHostTick();
           if (!s.over) tl = T0 - (t - t0) / 1000;
           m.drive(raw);
           if (b.st === 'roar' && b.roared && !roarSent) { roarSent = true; bcast({ t: 'rr' }); }
           if (b.st !== 'roar') roarSent = false;
         }
         ghosts.forEach(g => ghostTick(g, raw));
-        // บอสเดินต่อตลอดเวลา: ระหว่างตอบคำถามหรือใช้ท่าไม้ตาย (จอเราช้าลง) จึงไม่โดนตี
-        if (s.quizOpen) p.iframe = Math.max(p.iframe, 0.3);
+        // บอสเดินต่อตลอดเวลา: ระหว่างใช้ท่าไม้ตายจึงไม่โดนตี
         if (p.state === 'ult') p.iframe = Math.max(p.iframe, 0.15);
         Vfx.down(!p.alive && !s.over && !endR ? respawn : 0, myKo);
         if (!p.alive && !s.over && !endR) {
@@ -11148,7 +11198,7 @@ const Farm = (() => {
       return u;
     }
     const people = () => { const L = [S().player]; if (C) C.ghosts.forEach(g => { if (g.seen) L.push(g); }); return L; };
-    const okT = (f) => f && f.alive && !f.disposed && Math.hypot(f.pos.x, f.pos.z) > S().world.camp + 0.4 && !(f === S().player ? S().quizOpen : f.q);
+    const okT = (f) => f && f.alive && !f.disposed && Math.hypot(f.pos.x, f.pos.z) > S().world.camp + 0.4;
     function freeSpot(a, b) {
       const sol = S().world.solids || [], ps = people(); let p = null;
       for (let i = 0; i < 30; i++) {
@@ -11195,7 +11245,7 @@ const Farm = (() => {
         const x = strikes[i]; x.t += dt; x.T.set(Math.min(1, x.t / x.w));
         if (!x.u.f.alive) { x.T.kill(); strikes.splice(i, 1); continue; }
         if (x.t < x.w) continue;
-        if (p.alive && !s.quizOpen && x.T.hit(p.pos, p.radius)) K().damage(x.u.f, p, 1, { heavy: x.u.big, kb: x.u.big ? 6 : 1.6 });
+        if (p.alive && x.T.hit(p.pos, p.radius)) K().damage(x.u.f, p, 1, { heavy: x.u.big, kb: x.u.big ? 6 : 1.6 });
         if (x.u.big) { Phys.dust(x.T.center(), { n: 8, size: 1, out: 2.4, spread: 1 }); s.shake = Math.max(s.shake, 0.15); }
         x.T.kill(); strikes.splice(i, 1);
       }
@@ -11346,7 +11396,7 @@ const Farm = (() => {
     function heal(msg) { const p = S().player; if (msg.to === me_ && p.alive) K().heal(p, Math.min(p.maxHp * 0.6, Math.max(0, +msg.a || 0))); }
 
     const m = {
-      id: 'farm', adv: true, online: !!ctx, calmKo: true, crystals: false, firstCrystal: 9999, time: 36000, count: false, intro: 'ทุ่งผจญภัย', R, world: { open: true }, camDist: 7.2, camH: 3.9, lookMix: 0.28, camFollow: true, quizTime: 20,
+      id: 'farm', adv: true, online: !!ctx, calmKo: true, crystals: false, firstCrystal: 9999, time: 36000, count: false, intro: 'ทุ่งผจญภัย', R, world: { open: true }, camDist: 7.2, camH: 3.9, lookMix: 0.28, camFollow: true, quizTime: 45, quizBuff: 60,
       goal: 'มอนสเตอร์อยู่เป็นฝูง ยืนตีจุดเดิมได้ เกิดใหม่ไว · แคมป์กลางฟื้นเลือด',
       async setup(s) {
         HK().clearTeles(); await Promise.all(F.mons(thId).map(x => Monsters.load(x)));
@@ -11374,17 +11424,17 @@ const Farm = (() => {
       },
       onQuiz(right, f) {
         if (!right || !f.isPlayer) return;
-        run.quiz++; K().heal(f, f.maxHp * 0.3); f.buffs.atkUp = 20; if (f.mp != null) f.mp = f.mpMax;
-        Vfx.num(K().chest(f).setY(2.4), 'ฟื้นพลัง โจมตีแรงขึ้น 20 วินาที', 'info');
+        run.quiz++; K().heal(f, f.maxHp * 0.3); if (f.mp != null) f.mp = f.mpMax;
+        Vfx.num(K().chest(f).setY(2.4), 'เลือดฟื้น', 'info');
       },
       tick(dt) {
         const s = S(), p = s.player, raw = Engine.clock.raw || dt, live = ctx ? raw : (s.frozen ? 0 : dt), t = performance.now();
         if (s.world.follow) s.world.follow(p.pos);
-        if (s.quizOpen || p.state === 'ult') p.iframe = Math.max(p.iframe, 0.3);
+        if (p.state === 'ult') p.iframe = Math.max(p.iframe, 0.3);
         if (live > 0 && !s.over) {
           units.forEach(u => (host ? brain : follow)(u, live)); tickStrikes(live); HK().tickTeles(live); tickDrops(live);
           if (host) slots.forEach(sl => { if (!sl.u) { sl.t -= live; if (sl.t <= 0) spawnSlot(sl); } });
-          if (!s.crystal && !s.quizOpen && p.alive) { crysT -= live; if (crysT <= 0) { crysT = 38; placeCrystal(); } }
+          if (!s.crystal && !s.quizLive && p.alive) { crysT -= live; if (crysT <= 0) { crysT = 38; placeCrystal(); } }
           if (p.alive && Math.hypot(p.pos.x, p.pos.z) < s.world.camp) { p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.06 * live); if (p.mp != null) p.mp = Math.min(p.mpMax, p.mp + p.mpMax * 0.08 * live); }
           if (!p.alive) {
             faint -= live;
