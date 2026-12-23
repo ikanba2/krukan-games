@@ -15099,7 +15099,7 @@ const UI = (() => {
 
     function drawSlots() {
       const b = B();
-      $('.wr-slots').innerHTML = SLOTS.map(s => { const id = b.eq[s.id], x = id && I(id), t = tierOf(x), lv = id ? b.ge[id] || 0 : 0; return `<button class="ws${id ? '' : ' em'}${tab === s.id ? ' on' : ''}" data-s="${s.id}" style="--tc:${id ? t[1] : '#8794b5'}" title="${esc(x ? x.th : 'ช่อง' + s.th + 'ว่าง')}"><span class="wi">${ic(id || 'g_cadet_' + s.id)}${lv ? `<i>+${lv}</i>` : ''}</span><span class="wn"><small>${esc(s.th)}</small><b>${x ? esc(Gear.set(x.set).th) : 'ว่าง'}</b></span></button>`; }).join('');
+      $('.wr-slots').innerHTML = SLOTS.map(s => { const id = b.eq[s.id], x = id && I(id), t = tierOf(x), lv = id ? b.ge[id] || 0 : 0; return `<button class="ws${id ? '' : ' nil'}${tab === s.id ? ' on' : ''}" data-s="${s.id}" style="--tc:${id ? t[1] : '#8794b5'}" title="${esc(x ? x.th : 'ช่อง' + s.th + 'ว่าง')}"><span class="wi">${ic(id || 'g_cadet_' + s.id)}${lv ? `<i>+${lv}</i>` : ''}</span><span class="wn"><small>${esc(s.th)}</small><b>${x ? esc(Gear.set(x.set).th) : 'ว่าง'}</b></span></button>`; }).join('');
       $('.wr-slots').querySelectorAll('.ws').forEach(q => q.onclick = () => { tab = q.dataset.s; sel = b.eq[tab] || null; trySet = null; draw(true); });
       const g = Gear.gearFx(H(), me.lvl), sets = Object.keys(g.cnt).filter(k => g.cnt[k] >= 3).map(k => { const S = Gear.set(k); return `<span class="ss" style="--tc:${TIER[S.tier][1]}">${esc(S.th)} ครบ ${g.cnt[k] >= 5 ? 5 : 3} ชิ้น</span>`; }).join('');
       $('.wr-sum').innerHTML = Object.keys(g.fx).length ? `<h5>ผลรวมจากชุดที่ใส่</h5><div>${sets}${U.fxChips(g.fx)}</div>` : '';
