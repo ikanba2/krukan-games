@@ -1596,7 +1596,7 @@ const Models = (() => {
     const C = (id) => ch.find(c => c.id === id);
     if (!C(l.base)) l.base = 'shibu';
     const b = C(l.base);
-    /* ชุดตายตัว (โมเดล VRoidPreset ของ pixiv ห้ามใช้ทำระบบสร้างตัวละคร): ใส่ทั้งชุดของตัวเอง ไม่ผสม ไม่ย้อม */
+    /* ชุดตายตัว (โมเดล VRoidPreset ของ pixiv ห้ามใช้ทำระบบสร้างตัวละคร): เสื้อผ้าของตัวเองไม่ผสมกับตัวอื่น ไม่ย้อม · ชุดเกราะที่เราทำเองสวมทับได้เหมือนทุกตัว (23 ธ.ค. 69) */
     if (b.fixed) { ['hair', 'top', 'bottom', 'shoes', 'acc'].forEach(s => { l[s] = b.parts.includes(s) ? b.id : 'none'; }); l.dye = {}; }
     const okFor = (slot, id) => { const c = C(id); return c && c.parts.includes(slot) && (!c.fixed || c.id === b.id) && (slot === 'hair' || !!c.male === !!b.male); };
     l.hair = okFor('hair', l.hair) ? l.hair : l.base;
@@ -1606,7 +1606,7 @@ const Models = (() => {
     else if (l.bottom === 'none') { const f = ch.find(c => !c.fixed && !!c.male === !!b.male && c.parts.includes('bottom')); l.bottom = f ? f.id : 'none'; }
     if (l.acc !== 'none' && !okFor('acc', l.acc)) l.acc = b.parts.includes('acc') ? l.base : 'none';
     /* ชุดสวมใส่ที่เห็น (look.g) · ชุดเดรสที่สวมเฉพาะเสื้อเกราะ ต้องมีท่อนล่างมารับ */
-    { const g = {}; ['top', 'bottom', 'glove', 'shoes', 'wing'].forEach(s => { if (l.g && Armor.set(l.g[s]) && (l.c || !/^champ/.test(l.g[s])) && (!b.fixed || s === 'wing')) g[s] = l.g[s]; }); if (Object.keys(g).length) l.g = g; else delete l.g;
+    { const g = {}; ['top', 'bottom', 'glove', 'shoes', 'wing'].forEach(s => { if (l.g && Armor.set(l.g[s]) && (l.c || !/^champ/.test(l.g[s]))) g[s] = l.g[s]; }); if (Object.keys(g).length) l.g = g; else delete l.g;
       if (g.top && l.bottom === 'none' && !b.fixed) { const f = ch.find(c => !c.fixed && !!c.male === !!b.male && c.parts.includes('bottom')); l.bottom = f ? f.id : 'none'; } }
     if (l.p && !Catalog.pet.kinds.some(k => k.id === l.p)) delete l.p; // สัตว์เลี้ยงที่พาไป
     l.dye = l.dye || {};
@@ -1656,7 +1656,8 @@ const Models = (() => {
       const mn = src.material.name || '';
       const dye = slot && look.dye && look.dye[slot] ? dyeHex(look.dye[slot]) : '';
       const isBack = /HairBack/.test(mn);
-      const back = slot === 'bottom' && (GS.top || GS.shoes) ? 0.03 : slot === 'shoes' && GS.bottom ? 0.02 : slot === 'body' && (look.top !== look.base || (look.bottom !== 'none' && look.bottom !== look.base)) ? SKIN_BACK : 0;
+      // ผ้าเดิมที่ถอยหลบเกราะ (3 ซม.) ต้องยังอยู่หน้าผิว ผิวจึงถอยมากกว่าเสมอ ไม่งั้นใส่เกราะแค่บางช่องแล้วกางเกงเดิมหาย
+      const back = slot === 'bottom' && (GS.top || GS.shoes) ? 0.03 : slot === 'shoes' && GS.bottom ? 0.02 : slot === 'body' && (GS.top || GS.bottom || GS.shoes || look.top !== look.base || (look.bottom !== 'none' && look.bottom !== look.base)) ? SKIN_BACK : 0;
       const puff = slot === 'hair' && !isBack && (srcChar !== B || srcChar.mixHair) ? HAIR_PUFF : 0;
       const isFace = slot === 'face';
       const fin = (slot === 'top' || slot === 'bottom' || slot === 'shoes' || slot === 'acc') ? look.finish : 'matte';
@@ -2145,7 +2146,7 @@ const Armor = (() => {
   A.base = 'assets/';
   A.set = (id) => Catalog.armor.sets.find(s => s.id === id) || (Catalog.armor.champs || []).find(s => s.id === id); // champs = ชุดพิเศษอันดับ 1–5
   /* ชุดที่ต้องใช้แผ่นลาย (ปีกไม่ใช้) */
-  A.ids = (look) => { const g = look && look.g, c = Catalog.chars.find(x => x.id === look.base) || {}; return !g || c.fixed ? [] : [...new Set(CLOTH.map(s => g[s]).filter(x => x && A.set(x)))].map(x => 'armor:' + x); };
+  A.ids = (look) => { const g = look && look.g; return !g ? [] : [...new Set(CLOTH.map(s => g[s]).filter(x => x && A.set(x)))].map(x => 'armor:' + x); };
   A.need = (id) => {
     const s = id.replace('armor:', ''); if (tex[s]) return tex[s];
     if (!loading[s]) loading[s] = new THREE.TextureLoader().loadAsync(A.base + 'armor/' + s + (Engine.quality === 0 ? '_sd' : '') + '.webp').then(t => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return (tex[s] = t); }).catch(e => { console.warn('โหลดลายชุดไม่ได้', s, e); delete loading[s]; return null; });
@@ -2176,7 +2177,7 @@ const Armor = (() => {
     }
     const ng = rep.length, gN = Array.from({ length: ng }, () => new V3()), nb = Array.from({ length: ng }, () => new Set()), t1 = new V3(), t2 = new V3();
     for (let i = 0; i < F.length; i += 3) { const a = id[F[i]], b = id[F[i + 1]], d = id[F[i + 2]]; if (a === b || b === d || a === d) continue; t1.subVectors(rep[b], rep[a]).cross(t2.subVectors(rep[d], rep[a])); gN[a].add(t1); gN[b].add(t1); gN[d].add(t1); nb[a].add(b).add(d); nb[b].add(a).add(d); nb[d].add(a).add(b); }
-    gN.forEach(v => v.normalize());
+    gN.forEach(v => v.normalize()); const capId = [];
     const smooth = (X, k, w) => { for (let q = 0; q < k; q++) X = X.map((v, i) => { const s = v.clone(); let m = 1; nb[i].forEach(j => { s.add(X[j]); m++; }); return v.clone().lerp(s.multiplyScalar(1 / m), w ? w(rep[i]) : 1); }); return X; };
     /* พองผิว: ลำตัวเกลี่ยเรียบเป็นทรงเสื้อ มือเก็บรูปนิ้ว เท้าเกลี่ยรวมนิ้วเป็นทรงรองเท้า แล้วดันให้พ้นผิวเดิมเสมอ */
     const hand = (p) => Math.abs(p.x) > xw - 0.015, foot = (p) => p.y < ya + 0.01, off = (p) => hand(p) ? 0.005 : foot(p) ? 0.013 : p.y < B.cut.bt && Math.abs(p.x) < xs ? 0.012 : 0.011;
@@ -2184,7 +2185,26 @@ const Armor = (() => {
     const Nn = smooth(gN.map(v => v.clone()), 2, p => hand(p) ? 0.3 : 1).map(v => v.normalize());
     V.forEach((v, i) => { const p = rep[i], d = t1.subVectors(v, p).dot(gN[i]), m = off(p) * 0.72; if (d < m) v.addScaledVector(gN[i], m - d); });
     { let lo = Infinity; V.forEach((v, i) => { if (foot(rep[i])) lo = Math.min(lo, v.y); }); V.forEach((v, i) => { if (foot(rep[i]) && v.y < lo + 0.014) v.y = lo - 0.002; }); } // พื้นรองเท้าเรียบ
-    return (bodies[c.id] = Object.assign(B, { P, U, J, W, F, id, rep, V, Nn, xs, H, nk, polar: {}, soft: {} }));
+    /* ร่างที่ปั้นนิ้วเท้าแยกนิ้ว (ฮานะ ริคุ ราว 310 จุดต่อข้าง ร่างปกติราว 75): ตัดปลายเท้าออก แล้วต่อหัวรองเท้ามนแทน */
+    ['L', 'R'].forEach(s => {
+      const tb = bp[`J_Bip_${s}_ToeBase`], sg = s === 'L' ? -1 : 1; if (!tb) return; const L = []; V.forEach((v, i) => { const p = rep[i]; if (foot(p) && p.x * sg > 0 && p.z < tb.z + 0.03) L.push(i); }); if (L.length < 200) return;
+      const z0 = tb.z - 0.002, G = F.slice(), first = new Map(); F.length = 0; for (let i = 0; i < n; i++) if (!first.has(id[i])) first.set(id[i], i);
+      for (let i = 0; i < G.length; i += 3) if (![0, 1, 2].every(q => { const g = G[i + q], r = rep[g < n ? id[g] : capId[g - n]]; return foot(r) && r.x * sg > 0 && r.z < z0; })) F.push(G[i], G[i + 1], G[i + 2]);
+      const zs = z0 + 0.012, ring = L.filter(i => Math.abs(V[i].z - zs) < 0.009).map(i => V[i]), lo = Math.min(...ring.map(v => v.y)), hi = Math.max(...ring.map(v => v.y)), xa = Math.min(...ring.map(v => v.x)), xb = Math.max(...ring.map(v => v.x)), tip = Math.min(...L.map(i => V[i].z)) - 0.004;
+      const NA = 28, NT = 12, cx = (xa + xb) / 2, rx = (xb - xa) / 2 + 0.0015, h = hi - lo + 0.0015, sk = L.map(i => ({ v: V[i], k: first.get(i) })).filter(x => x.k != null), base = P.length, gb = V.length;
+      for (let t = 0; t <= NT; t++) for (let a = 0; a < NA; a++) {
+        const f = Math.pow(t / NT, 0.72), w = a / NA * 6.28318, z = zs + (tip - zs) * f, e = Math.pow(Math.max(0, 1 - Math.pow(f, 3)), 0.42), ca = Math.cos(w), sa = Math.sin(w), sq = (x, k) => Math.sign(x) * Math.pow(Math.abs(x), k);
+        const y = lo + h * (0.36 + (sa > 0 ? 0.64 * sq(sa, 0.8) * e * (1 - 0.3 * f) : 0.36 * sq(sa, 0.45) * Math.pow(e, 0.35))), v = new V3(cx + rx * sq(ca, 0.75) * e, y, z);
+        const near = (q) => { let m = null, d = 9; sk.forEach(x => { const r = x.v.distanceToSquared(q); if (r < d) { d = r; m = x.k; } }); return m; }, kw = near(v), ku = t ? null : near(v), k = base + t * NA + a;
+        P.push(v.clone()); U.push(t ? U[base + a].slice() : U[ku].slice()); J.push(J[kw].slice()); W.push(W[kw].slice()); V.push(v); rep.push(v.clone()); Nn.push(new V3()); capId.push(gb + t * NA + a);
+        if (t < NT) { const b = base + t * NA + (a + 1) % NA, c1 = k + NA, d1 = b + NA; F.push(k, b, c1, b, d1, c1); }
+      }
+      const at = (k) => k - base + gb, o = new V3(cx, lo + h * 0.4, (zs + tip) / 2); let flip = 0;
+      for (let i = F.length - NA * NT * 6; i < F.length; i += 3) { const [x, y, z] = [at(F[i]), at(F[i + 1]), at(F[i + 2])]; t1.subVectors(V[y], V[x]).cross(t2.subVectors(V[z], V[x])); if (t1.dot(t2.copy(V[x]).sub(o)) < 0) flip += 1; else flip -= 1; Nn[x].add(t1); Nn[y].add(t1); Nn[z].add(t1); }
+      if (flip > 0) for (let i = F.length - NA * NT * 6; i < F.length; i += 3) { const q = F[i + 1]; F[i + 1] = F[i + 2]; F[i + 2] = q; }
+      for (let i = gb; i < V.length; i++) { Nn[i].multiplyScalar(flip > 0 ? -1 : 1).normalize(); rep[i].addScaledVector(Nn[i], -0.006); }
+    });
+    return (bodies[c.id] = Object.assign(B, { P, U, J, W, F, id: capId.length ? [...id, ...capId] : id, rep, V, Nn, xs, H, nk, polar: {}, soft: {} }));
   }
 
   /* ---------- ตัดผิวเป็นชิ้นตามระนาบ แล้วพับขอบเข้าหาตัว ---------- */
@@ -2224,7 +2244,7 @@ const Armor = (() => {
   A.trim = (c, m, slot, S) => {
     const B = prep(c), k = B.cut, key = c.id + slot + CLOTH.map(s => (S[s] ? 1 : 0)).join(''), g = m.geometry; g.arTrim = g.arTrim || {}; if (g.arTrim[key]) return g.arTrim[key];
     const M = 0.014, p = new V3(), pos = g.attributes.position, T = [], X = (q) => Math.abs(q.x), eb = B.bp.J_Bip_L_LowerArm;
-    const legs = ['L', 'R'].map(s => [B.bp[`J_Bip_${s}_LowerLeg`], B.bp[`J_Bip_${s}_Foot`]]), near = (q) => legs.some(([a, b]) => { const t = Math.max(0, Math.min(1, (a.y - q.y) / (a.y - b.y))); return Math.hypot(q.x - (a.x + (b.x - a.x) * t), q.z - (a.z + (b.z - a.z) * t)) < 0.11; });
+    const legs = ['L', 'R'].map(s => [B.bp[`J_Bip_${s}_LowerLeg`], B.bp[`J_Bip_${s}_Foot`]]), near = (q) => legs.some(([a, b]) => { const t = Math.max(0, Math.min(1, (a.y - q.y) / (a.y - b.y))); return Math.hypot(q.x - (a.x + (b.x - a.x) * t), q.z - (a.z + (b.z - a.z) * t)) < 0.17; });
     if (slot === 'body') {
       if (S.top) T.push(q => X(q) < k.sl - M && q.y < k.ne - M && q.y > k.hem + M);
       if (S.bottom) T.push(q => X(q) < 0.4 && q.y < k.wa - M && q.y > (S.shoes ? k.pl : k.pl2) + M);
@@ -14511,7 +14531,6 @@ const UI = (() => {
   U.wear = function (me, onClose, focus) {
     U.clear(); Stage.pad = U.sidePad; Stage.zoom = 0.86;
     const H = () => Api.gearHero(me), B = () => Gear.bag(H()), ctx = () => ({ lvl: me.lvl, now: Date.now(), day: '', rnd: Math.random, cost: () => { } }), forge = () => (me.hero.forge || {})[(me.hero.look || {}).weapon] || 0;
-    const fixed = !!(Catalog.chars.find(c => c.id === (me.hero.look || {}).base) || {}).fixed;
     const CH = A.champs, chOf = (id) => CH.find(c => c.id === id), champOn = () => (me.champ && !(B().fa & 4) ? me.champ.r : 0); // ชุดพิเศษของอันดับ 1–5
     let tab = 'top', sel = null, trySet = null, busy = false, want = null, timer = 0, sending = null;
     if (focus && chOf(focus)) { tab = 'set'; trySet = focus; }
@@ -14544,8 +14563,7 @@ const UI = (() => {
       if (trySet) { SLOTS.forEach(s => { g[s.id] = trySet; }); if (ch) l.c = ch.r; tip = ch && ch.r === on ? 'กำลังสวมชุดพิเศษอันดับ ' + on : 'กำลังลองดูทั้งชุด ' + (ch || Gear.set(trySet)).th; }
       else if (sel && B().eq[I(sel).slot] !== sel) { g[I(sel).slot] = I(sel).set; tip = 'กำลังลองใส่ ' + I(sel).th; }
       else if (on) tip = 'สวมชุดพิเศษอันดับ ' + on + ' ทับอยู่ ค่าพลังจากชุดเกราะยังได้ครบ';
-      if (fixed) tip = 'ตัวละครนี้เปลี่ยนชุดที่เห็นไม่ได้ (เห็นเฉพาะปีก) แต่ได้ค่าพลังครบทุกชิ้น';
-      l.g = g; Stage.setLook(l, { forge: forge(), pose }); const t = $('.wr-tip'); t.textContent = tip || 'ลากที่ตัวละครเพื่อหมุนดูรอบตัว'; t.classList.toggle('try', !!tip && !fixed);
+      l.g = g; Stage.setLook(l, { forge: forge(), pose }); const t = $('.wr-tip'); t.textContent = tip || 'ลากที่ตัวละครเพื่อหมุนดูรอบตัว'; t.classList.toggle('try', !!tip);
     }
 
     function drawSlots() {
