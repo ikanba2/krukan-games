@@ -5299,7 +5299,8 @@ const Api = (() => {
     if (!URL_) throw new Error('ยังไม่ได้ตั้งค่าเซิร์ฟเวอร์ของเกม ลองเล่นแบบผู้เยี่ยมชมได้');
     let res;
     try {
-      res = await fetch(URL_, { method: 'POST', body: JSON.stringify({ fn, args: args || {}, token }), redirect: 'follow' });
+      const body = JSON.stringify({ fn, args: args || {}, token });
+      res = await fetch(URL_, { method: 'POST', body, redirect: 'follow', keepalive: A.bye && body.length < 15000 }); // กำลังปิดหน้าเกม: เบราว์เซอร์ส่งต่อให้จนถึงแม้หน้าปิดไปแล้ว
     } catch (e) {
       if ((tries || 0) < 2) { await new Promise(r => setTimeout(r, 700 * ((tries || 0) + 1))); return call(fn, args, (tries || 0) + 1); }
       throw new Error('ต่อเซิร์ฟเวอร์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่');
@@ -5346,7 +5347,7 @@ const Api = (() => {
   A.gearHero = (me) => ({ owned: Object.assign({}, me.hero.owned, { bag: me.hero.bag || {} }), forge: me.hero.forge || {}, look: me.hero.look || {} });
   /* ครูเล่นบอสห้องเรียน: ระหว่างโหมดครูเล่นเกมใช้ตัวจำลองในเครื่อง แต่ศึกบอสต้องคุยกับเซิร์ฟเวอร์จริงด้วยโทเค็นครู */
   A.teacherCall = async (fn, args) => {
-    const r = await fetch(URL_, { method: 'POST', body: JSON.stringify({ fn, args: args || {}, token }), redirect: 'follow' }), j = await r.json();
+    const body = JSON.stringify({ fn, args: args || {}, token }), r = await fetch(URL_, { method: 'POST', body, redirect: 'follow', keepalive: A.bye && body.length < 15000 }), j = await r.json();
     if (!j.ok) throw new Error(j.error || 'เกิดข้อผิดพลาด'); return j.data;
   };
   A.raidState = async (id) => {
@@ -5363,8 +5364,8 @@ const Api = (() => {
     const load = () => { try { return JSON.parse(localStorage.getItem(KEY())) || null; } catch (e) { return null; } };
     const save = (s) => { s.at = Date.now(); try { localStorage.setItem(KEY(), JSON.stringify(s)); } catch (e) { } if (A.teacherPlay) pushSoon(); };
     /* ฮีโร่ของครู: เก็บบนระบบด้วย (รอ 2.5 วินาทีหลังแก้ล่าสุดแล้วค่อยส่ง) เข้าเครื่องไหนก็ได้ตัวเดิม */
-    let pushT = 0; const pushSoon = () => { clearTimeout(pushT); pushT = setTimeout(() => L.push().catch(e => console.warn('teacher hero', e.message)), 2500); };
-    L.push = async () => { clearTimeout(pushT); const s = load(); if (s && token) await A.teacherCall('tHero', { json: JSON.stringify(s) }); };
+    let pushT = 0; L.dirty = false; const pushSoon = () => { clearTimeout(pushT); L.dirty = true; pushT = setTimeout(() => L.push().catch(e => console.warn('teacher hero', e.message)), 2500); };
+    L.push = async () => { clearTimeout(pushT); const s = load(); if (s && token) await A.teacherCall('tHero', { json: JSON.stringify(s) }); L.dirty = false; };
     L.pull = async () => { const r = await A.teacherCall('tHero', {}), a = r && r.hero, b = load(); if (a && a.owned && (!b || (a.at || 0) > (b.at || 0))) { try { localStorage.setItem(KEY(), JSON.stringify(a)); } catch (e) { } } };
     function state() {
       let s = load();
@@ -5492,7 +5493,7 @@ const Api = (() => {
     return L;
   })();
   A.resetGuest = () => Local.reset();
-  A.teacherPull = () => Local.pull(); A.teacherPush = () => Local.push();
+  A.teacherPull = () => Local.pull(); A.teacherPush = () => Local.push(); A.teacherDirty = () => Local.dirty;
   return A;
 })();
 
@@ -5548,7 +5549,7 @@ const Quiz = (() => {
     return courses[code];
   }
 
-  Q.quick = (it) => !it.code && !(it.tbl && it.tbl.length) && (it.ctx || '').length <= 60 && (it.q || '').length + (it.ctx || '').length <= 120 && Math.max.apply(null, it.opts.map(x => String(x).length)) <= 40;
+  Q.quick = (it) => it.src === 'kb' || !it.code && !(it.tbl && it.tbl.length) && (it.ctx || '').length <= 60 && (it.q || '').length + (it.ctx || '').length <= 120 && Math.max.apply(null, it.opts.map(x => String(x).length)) <= 40;
   /* เตรียมคลังตามผู้เล่น: ชั้นเดียวกัน · วิชาที่มีคะแนนได้น้ำหนักมากกว่า · course = เจาะจงวิชาเดียว (บอสห้อง) */
   /* ขอบเขตคำถามที่ผู้เล่นเลือกก่อนเล่น (9 ธ.ค. 69): {grade, course, topic} · course ว่าง = ทุกวิชาของชั้น · topic ว่าง = ทุกเรื่อง
      จำค่าล่าสุดไว้ในเครื่อง · ค่าเริ่มต้น = ชั้นของผู้เล่น ทุกวิชา ทุกเรื่อง · ศึกที่ครูกำหนดวิชาเอง (บอสห้องเรียน) ไม่ใช้ค่านี้ */
@@ -5568,7 +5569,7 @@ const Quiz = (() => {
   Q.scopeText = function (me) {
     if (QCustom.active()) return ((QCustom.shared && QCustom.label) || QCustom.TITLE) + ' ' + QCustom.active().length + ' ข้อ';
     const s = Q.scope(me), c = (index || []).find(i => i.code === s.course);
-    return s.grade + ' · ' + (c ? c.title.replace(' ' + s.grade, '') : 'ทุกวิชา') + ' · ' + (c && s.topic >= 0 ? c.topics[s.topic].name : 'ทุกเรื่อง');
+    return s.grade + ' · ' + (c ? c.title.replace(' ' + s.grade, '') : 'ทุกวิชา') + ' · ' + (c && s.topic >= 0 ? (/^ป/.test(c.grade) ? 'บทที่ ' + (s.topic + 1) + ' ' : '') + c.topics[s.topic].name : 'ทุกเรื่อง');
   };
 
   Q.prepare = async function (me, onlyCourse) {
@@ -11518,7 +11519,7 @@ const Farm = (() => {
     const api = {
       run, flush,
       async finish() {
-        for (let i = 0; i < 4; i++) { await flush(); if (!Q.kills.length && !usedDelta()) break; await new Promise(r => setTimeout(r, Q.err ? 1500 : 3000)); }
+        for (let i = 0; i < 4; i++) { await flush(); if (!Q.kills.length && !usedDelta() && !Q.err) break; await new Promise(r => setTimeout(r, Q.err ? 1500 : 3000)); }
         return Object.assign({}, run, { secs: Math.round((performance.now() - t0) / 1000), unsaved: Q.kills.length, full: Q.full });
       }
     };
@@ -11668,7 +11669,7 @@ const UI = (() => {
           <div class="scp-l">ชุดคำถาม</div>${row('qset', [['0', 'คำถามจากบทเรียน', !cu], ['1', 'คำถามที่กำหนดเอง (' + (qn ? qn + ' ข้อ' : 'ยังไม่มี') + ')', cu], ['e', 'จัดการชุดคำถาม', false]])}
           ${cu ? `<p class="scp-c">คำถามที่กำหนดเอง ${qn} ข้อ</p>` : `<div class="scp-l">1. ชั้นเรียน</div>${row('grade', grades.map(g => [g, g, g === s.grade]))}
           <div class="scp-l">2. วิชา</div>${row('course', (cs.length > 1 ? [['', 'ทุกวิชา', !c]] : []).concat(cs.map(i => [i.code, i.title.replace(' ' + i.grade, ''), i.code === s.course])))}
-          <div class="scp-l">3. เรื่อง</div>${c ? row('topic', [[-1, 'ทุกเรื่อง', !(s.topic >= 0)]].concat((c.topics || []).map((t, ti) => [ti, t.name, ti === s.topic]))) : '<p class="scp-n">เลือกวิชาก่อน แล้วจึงเลือกเรื่องได้</p>'}
+          <div class="scp-l">3. เรื่อง</div>${c ? row('topic', [[-1, 'ทุกเรื่อง', !(s.topic >= 0)]].concat((c.topics || []).map((t, ti) => [ti, (/^ป/.test(c.grade) ? 'บทที่ ' + (ti + 1) + ' ' : '') + t.name, ti === s.topic]))) : '<p class="scp-n">เลือกวิชาก่อน แล้วจึงเลือกเรื่องได้</p>'}
           <p class="scp-c">มีคำถาม ${n} ข้อในขอบเขตนี้</p>`}
           <div class="scp-b"><button class="btn pk y" type="button">${typeof justSet === 'string' ? justSet : justSet ? 'บันทึก' : 'เริ่มเล่น ›'}</button><button class="btn gh n" type="button">ยกเลิก</button></div></div>`;
         el.querySelectorAll('.scp-row button').forEach(b => b.onclick = async () => {
@@ -12913,7 +12914,31 @@ const App = (() => {
   function mySpec() { const me = A.me; return { name: me.hero.heroName, look: me.hero.look, lvl: me.lvl, skills: me.hero.skills || [], forge: forgeOf(me), gx: Gear.bonus(Api.gearHero(me), me.lvl, me.hero.look, Date.now()), sl: Gear.skillOf(Api.gearHero(me), UI.styleOf(me)) }; }
   /* กระเป๋าน้ำยาในสนาม: ตั้งค่าอัตโนมัติเก็บลงระบบ ซื้อเพิ่มระหว่างเล่นได้ ออกกลางคันหักน้ำยาที่ใช้ไปแล้ว */
   const bagOpt = () => ({ bag: A.me.hero.bag, onAp: (ap) => { A.me.hero.bag.ap = ap; UI.saveAll(A.me, true); }, onShop: (cb) => UI.potShop(A.me, cb) });
-  function spend() { const p = Battle.pots(); if (p && Object.keys(p.used).length) Api.gear(A.me, 'use', { used: Object.assign({}, p.used) }).catch(() => { }); }
+  function spend() { const p = Battle.pots(), used = Object.assign({}, p && p.used); if (Object.keys(used).length) { Object.keys(p.used).forEach(k => delete p.used[k]); return Api.gear(A.me, 'use', { used }).catch(() => { }); } }
+
+  /* ===== บันทึกตัวละครขึ้นเซิร์ฟเวอร์ตอนออกเกม (ผู้ใช้สั่ง 24 ธ.ค. 69 ทำแบบเดียวกับ TECHNO ARENA) =====
+     ปุ่มออก: รอจนเซิร์ฟเวอร์ตอบว่าเก็บแล้วจึงออก ถ้าเก็บไม่ได้ให้เลือกลองใหม่ · ปิดแท็บหรือสลับแอป: ส่งของที่ยังค้างทันที (keepalive) */
+  const progNew = (me) => { const a = UI.progress(), b = ((me.hero || {}).bag || {}).pr || {}, h = b.h || {}; return a.sw > (b.sw || 0) || a.t3 > (b.t3 || 0) || Object.keys(a.h || {}).some(id => { const n = a.h[id] || {}, o = h[id] || {}; return (n.wins | 0) > (o.wins | 0) || (n.best > 0 && !(o.best > 0 && o.best <= n.best)); }); }; // มีสถิติใหม่ที่ระบบยังไม่มี
+  async function saveOut() {
+    const me = A.me; if (!me || !me.hero || !me.hero.look) return true;
+    const here = me.guest && !me.teacherPlay;
+    for (;;) {
+      const done = UI.busy(here ? 'กำลังบันทึกตัวละครไว้ในเครื่องนี้' : 'กำลังบันทึกตัวละครลงเซิร์ฟเวอร์'); let er = null;
+      try { await Api.gear(me, 'prog', { pr: UI.progress(), ap: (me.hero.bag || {}).ap }); if (me.teacherPlay) await Api.teacherPush(); } catch (e) { er = e; } finally { done(); }
+      if (!er) return here ? 'บันทึกตัวละครไว้ในเครื่องนี้แล้ว' : 'บันทึกตัวละครลงเซิร์ฟเวอร์แล้ว';
+      if (er.relogin) return true;
+      if (!(await UI.confirm('ยังบันทึกตัวละครไม่ได้ ' + er.message + ' ถ้าออกตอนนี้ การเปลี่ยนแปลงล่าสุดอาจหาย', 'ลองบันทึกอีกครั้ง', 'ออกเลย'))) return true;
+    }
+  }
+  function saveBye(e) {
+    const me = A.me; if (!me || (me.guest && !me.teacherPlay)) return; Api.bye = true;
+    try {
+      let fl = null; if (Farm.cur) fl = Farm.cur.flush(); else if (e && e.type === 'pagehide' && Battle.state()) spend();
+      if (me.teacherPlay) Promise.resolve(fl).then(() => { if (Api.teacherDirty()) return Api.teacherPush(); }).catch(() => { }); else if (progNew(me)) UI.saveAll(me, true);
+    } catch (x) { console.warn('saveBye', x); }
+    setTimeout(() => { Api.bye = false; }, 3000);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveBye(); }); addEventListener('pagehide', saveBye);
   const loot = (a) => Api.gear(A.me, 'loot', a);
   A.openGear = (tab, id) => UI.gear(A.me, () => Party.info() ? act('party') : hub(), tab, id, nav); // อยู่ในห้องกับเพื่อน: ปิดแล้วกลับห้อง
   function nav(t, id) { if (t === 'hunt') return act('hunt', id); act(t); }
@@ -12995,7 +13020,7 @@ const App = (() => {
     if (a === 'farm') return UI.farmPick(me, (th) => farm(th), () => hub());
     if (a === 'tools') return UI.teachTools(me, () => hub());
     if (a === 'grant') return A.grantHome();
-    if (a === 'logout') return me.teacherPlay && !(A.teacher && A.teacher.playOnly) ? teacherHome() : logout();
+    if (a === 'logout') { const r = await saveOut(); if (A.me !== me) return; if (me.teacherPlay && !(A.teacher && A.teacher.playOnly)) await teacherHome(); else await logout(); if (typeof r === 'string') UI.toast(r); return; }
     if (a === 'members') return UI.memberAdmin();
     if (a === 'scope') { await Quiz.index(); if (await UI.scopePick(A.me, true)) UI.toast('ใช้ขอบเขตคำถาม: ' + Quiz.scopeText(A.me)); return; }
     if (a === 'account') return UI.account(me, (msg) => { logout(); UI.toast(msg); });
@@ -13220,7 +13245,7 @@ const App = (() => {
   /* ---------- ครู ---------- */
   function teacherHome() {
     // ออกจากโหมดเล่นเกมของครู (ถ้าอยู่) กลับไปใช้เซิร์ฟเวอร์ด้วยโทเค็นครูเดิม
-    if (Api.teacherPlay) Api.teacherPush().catch(() => { });
+    if (Api.teacherPlay && Api.teacherDirty()) Api.teacherPush().catch(() => { });
     Api.guest = false; Api.teacherPlay = false; A.me = null; sessionStorage.removeItem('kkhero_play');
     Battle.stop(); Board.stop(); Stage.show(null); Stage.pad = { r: 0, b: 0, l: 0, t: 0 };
     UI.teacher(A.teacher, A.cfg || {}, (a, x) => { if (a === 'logout') logout(); if (a === 'board') Board.start(x, () => teacherHome()); if (a === 'play') teacherPlay(); });

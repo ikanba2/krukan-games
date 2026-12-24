@@ -9487,9 +9487,9 @@ const Quiz = (() => {
   const SCOPE_KEY = 'arena_qscope';
   Q.scope = () => { try { const s = JSON.parse(localStorage.getItem(SCOPE_KEY) || 'null'); return s && s.grade ? s : null; } catch (e) { return null; } };
   Q.setScope = (s) => { try { localStorage.setItem(SCOPE_KEY, JSON.stringify(s)); } catch (e) { } };
-  Q.scopeText = (s) => { if (!s && QCustom.active()) return QCustom.TITLE + ' ' + QCustom.active().length + ' ข้อ'; s = s || Q.scope(); if (!s || !index) return ''; const c = s.course && index.find(i => i.code === s.course), h = c && s.ch && (c.chs || []).find(x => x.ch === s.ch); return s.grade + ' · ' + (c ? c.title : 'ทุกวิชา') + (h ? ' · บทที่ ' + h.ch + (h.title ? ' ' + h.title : '') : c ? ' · ทุกเรื่อง' : ''); };
+  Q.scopeText = (s) => { if (!s && QCustom.active()) return QCustom.TITLE + ' ' + QCustom.active().length + ' ข้อ'; s = s || Q.scope(); if (!s || !index) return ''; const c = s.course && index.find(i => i.code === s.course), h = c && s.ch && (c.chs || []).find(x => x.ch === s.ch); return s.grade + ' · ' + (c ? c.title.replace(' ' + s.grade, '') : 'ทุกวิชา') + (h ? ' · บทที่ ' + h.ch + (h.title ? ' ' + h.title : '') : c ? ' · ทุกเรื่อง' : ''); };
 
-  Q.quick = (it) => !it.code && !(it.tbl && it.tbl.length) && (it.ctx || '').length <= 60 && (it.q || '').length + (it.ctx || '').length <= 120 && Math.max.apply(null, it.opts.map(x => String(x).length)) <= 40;
+  Q.quick = (it) => it.src === 'kb' || !it.code && !(it.tbl && it.tbl.length) && (it.ctx || '').length <= 60 && (it.q || '').length + (it.ctx || '').length <= 120 && Math.max.apply(null, it.opts.map(x => String(x).length)) <= 40;
   /* เตรียมคลังตามผู้เล่น: ชั้นเดียวกัน · วิชาที่มีคะแนนได้น้ำหนักมากกว่า · course = เจาะจงวิชาเดียว (บอสห้อง) */
   Q.prepare = async function (me, onlyCourse) {
     await Q.index();
@@ -16290,7 +16290,8 @@ const UI = (() => {
       const body = el.querySelector('.scb'), cnt = el.querySelector('.cnt2');
       const chip = (on, attr, label, sub) => `<button class="sc-c${on ? ' on' : ''}" ${attr}><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
       const draw = () => {
-        const cs = idx.filter(i => i.grade === s.grade), c = cs.find(i => i.code === s.course);
+        const cs = idx.filter(i => i.grade === s.grade); if (cs.length === 1) s.course = cs[0].code; // ชั้นที่มีวิชาเดียว (ป.1–6) เลือกให้เลย จะได้เห็นรายการบททันที
+        const c = cs.find(i => i.code === s.course);
         if (!c) { s.course = ''; s.ch = 0; }
         const chs = c ? (c.chs || []) : [];
         if (s.ch && !chs.some(x => x.ch === s.ch)) s.ch = 0;
@@ -16309,7 +16310,7 @@ const UI = (() => {
           qbind(); return;
         }
         body.innerHTML = qrow + `<div class="sc-r"><h5>1 ชั้นเรียน</h5><div class="sc-l">${grades.map(g => chip(g === s.grade, `data-g="${esc(g)}"`, g)).join('')}</div></div>
-          <div class="sc-r"><h5>2 วิชา</h5><div class="sc-l">${chip(!c, 'data-c=""', 'ทุกวิชาของ ' + s.grade, total + ' ข้อ')}${cs.map(i => chip(i.code === s.course, `data-c="${esc(i.code)}"`, i.title.replace(/\s*ม\.\d$/, ''), i.count + ' ข้อ')).join('')}</div></div>
+          <div class="sc-r"><h5>2 วิชา</h5><div class="sc-l">${cs.length > 1 ? chip(!c, 'data-c=""', 'ทุกวิชาของ ' + s.grade, total + ' ข้อ') : ''}${cs.map(i => chip(i.code === s.course, `data-c="${esc(i.code)}"`, i.title.replace(/\s*[มป]\.\d$/, ''), i.count + ' ข้อ')).join('')}</div></div>
           <div class="sc-r"><h5>3 เรื่อง</h5><div class="sc-l">${c ? chip(!s.ch, 'data-h="0"', 'ทุกเรื่องในวิชานี้', c.count + ' ข้อ') + chs.map(x => chip(x.ch === s.ch, `data-h="${x.ch}"`, 'บทที่ ' + x.ch + (x.title ? ' ' + x.title : ''), x.count + ' ข้อ')).join('') : '<p class="h-sub" style="margin:0">เลือกวิชาก่อน จึงเลือกเรื่องได้</p>'}</div></div>`;
         const n = one ? one.count : c ? c.count : total;
         cnt.textContent = 'คำถามในขอบเขตนี้ ' + n + ' ข้อ' + (one && n < 4 ? ' (น้อยกว่า 4 ข้อ เกมจะใช้ทั้งวิชาแทน)' : '');
