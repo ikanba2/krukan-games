@@ -978,7 +978,7 @@ const Sfx = (() => {
     revIn = ctx.createGain(); revIn.gain.value = 1; revIn.connect(rev); const rg = ctx.createGain(); rg.gain.value = 0.32; rev.connect(rg); rg.connect(comp);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    loadAll();
+    loadAll(); voWant.forEach(voLoad);
     if (ambWant) ambStart();
     return true;
   }
@@ -1039,6 +1039,7 @@ const Sfx = (() => {
     const g = chain(vol, sp, o, t, life);
     if (o.dur) { g.gain.setValueAtTime(vol, t + Math.max(0, life - 0.12)); g.gain.linearRampToValueAtTime(0.0001, t + life); }
     src.connect(g); src.start(t, o.off || 0, o.dur ? o.dur : undefined);
+    if (o.on) o.on(g, (o.delay || 0) + life, id);
     return true;
   }
   /* เสียงสังเคราะห์ (ชั้นเนื้อเสียง/สำรอง) */
@@ -1092,6 +1093,36 @@ const Sfx = (() => {
     if (!ok) { tone('sawtooth', 95, 62, o.kind === 'roar' ? 1.0 : 0.45, 0.16, { sp }); noise(o.kind === 'roar' ? 1.0 : 0.45, 0.25, 'bandpass', 520, 260, { sp, q: 2 }); }
     if (o.kind === 'roar') thump(0.35, { sp }, 70);
   }
+
+  /* ---------- เสียงออกแรงของตัวละคร (ไม่ใช่คำพูด) · ไฟล์จาก make_voice.py ----------
+     ชุด: f1 สดใส f2 กลาง f3 ผู้ใหญ่ (หญิง) · m1 หนุ่ม m2 ดุดัน m3 ทุ้ม (ชาย)
+     ชนิด: a ตีปกติ · b ตีหนัก/สกิล · h เจ็บ · j กลิ้งหลบ · u ท่าไม้ตาย · k ล้ม · โหลดเฉพาะชุดของคนที่อยู่ในสนาม */
+  const VO = { f1: 'a3h3j3', f2: 'a3h3j3', f3: 'a3h3j3', m1: 'a3b3h2j2u2k1', m2: 'a3b2h2j2u2k1', m3: 'a2b2h2j2u2k1' }, voSet = {}, voGot = {};
+  Object.keys(VO).forEach(s => { voSet[s] = {}; VO[s].replace(/([a-z])(\d)/g, (_, k, n) => { voSet[s][k] = Array.from({ length: +n }, (x, i) => s + k + (i + 1)); }); });
+  // ตัวละคร: [ชุดเสียง, อัตราเร็ว (ต่ำ = เสียงใหญ่ขึ้น)]
+  const VC = {
+    vivi: ['f1', 1], hairf: ['f1', 0.94], shibu: ['f2', 1], vita: ['f2', 1.06], preseta: ['f2', 0.95], shino: ['f3', 1], presetb: ['f3', 1.06], rubin: ['f3', 0.95], dshibu: ['f3', 0.91],
+    fumiriya: ['m1', 1], yuki: ['m1', 1.06], hairm: ['m2', 1.03], raiden: ['m2', 0.94], presetc: ['m3', 1.05], taiga: ['m3', 0.96]
+  };
+  S.voiceOf = (base) => VC[base] || (((typeof Catalog !== 'undefined' && Catalog.chars.find(c => c.id === base)) || {}).male ? ['m1', 1] : ['f2', 1]);
+  const voWant = new Set();
+  function voLoad(s) {
+    voWant.add(s); if (!ctx || voGot[s]) return; voGot[s] = 1;
+    Object.values(voSet[s]).forEach(L => L.forEach(id => fetch(S.base + 'vo/' + id + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(decode).then(b => { bufs[id] = b; }).catch(() => { })));
+  }
+  S.voiceNeed = (base) => voLoad(S.voiceOf(base)[0]);
+  /* หรี่เสียงเดิมของคนเดียวกันก่อนเปล่งเสียงใหม่ */
+  S.hush = (g) => { if (ctx && g) { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setTargetAtTime(0, ctx.currentTime, 0.03); } };
+  /* คืน true ถ้ามีเสียงออก · o.on(gain, วินาทีจนจบ, id) */
+  S.voice = function (kind, o) {
+    if (muted || !init()) return false;
+    const [s, r] = S.voiceOf(o.base), V = voSet[s], sp = space(o.at); voLoad(s);
+    const go = (ids, x) => smp(ids, Object.assign({ sp, rate: r, vary: 0.03, vol: 0.62 * (o.vol || 1), wet: sp.send * 0.8, must: !!o.me, delay: o.delay || 0, on: o.on }, x));
+    if (V[kind]) return go(V[kind]);
+    if (kind === 'u') { go(V.j, { rate: r * 0.96, on: null }); return go([V.a[1], V.a[2]], { rate: r * 0.92, vol: 0.74 * (o.vol || 1), delay: (o.delay || 0) + 0.26 }); } // หญิง: สูดแรงแล้วเปล่งเสียง
+    if (kind === 'k') return go([V.h[2]], { rate: r * 0.86 });
+    return go(V.a, { rate: r * 0.97, vol: 0.7 * (o.vol || 1) });
+  };
 
   /* ---------- ตัวเลือกเสียงตามเหตุการณ์ ---------- */
   S.play = function (name, o) {
@@ -10106,7 +10137,7 @@ const Battle = (() => {
     hero.setExpr(null);
     /* สัตว์เลี้ยง: ตัวเดินตามมองเห็นทุกคน · บัฟคิดเฉพาะเครื่องเจ้าของ (ร่างเงาเพื่อนไม่มี spec.pet) */
     if (look.p && !spec.noKit) Pets.join(f, S, look.p); if (spec.pet) Pets.arm(f, spec.pet, S.mode.vs ? 0.5 : 1);
-    S.fighters.push(f);
+    Sfx.voiceNeed(look.base); S.fighters.push(f);
     return f;
   }
 
@@ -10160,6 +10191,24 @@ const Battle = (() => {
   const chest = (f) => { const p = f.pos.clone(); p.y += f.chestH || 1.05 * f.scale; return p; };
   const canAct = (f) => f.alive && !S.over && !S.frozen && (f.state === 'idle' || f.state === 'move' || f.state === 'block');
 
+  /* ---------- เสียงออกแรง (Sfx.voice) ----------
+     ชนิด: [โอกาสของเรา, โอกาสของคนอื่น, เว้นจากเสียงก่อนหน้าของคนเดียวกัน (วินาที), ลำดับความสำคัญ, ไฟล์]
+     ไม่ร้องทุกครั้งที่ตี ไม่ให้ดังถี่จนรำคาญ · เล่นออโต้ร้องน้อยลงอีก · ลำดับสูงกว่าตัดเสียงเดิมของคนเดียวกันได้ */
+  const VOX = { a: [0.42, 0.22, 0.95, 1, 'a'], b: [0.9, 0.4, 0.6, 2, 'b'], s: [1, 0.5, 0.45, 3, 'b'], c: [0.7, 0.3, 0.6, 3, 'a'], j: [0.55, 0.12, 0.8, 1, 'j'], h: [0.5, 0.3, 0.8, 2, 'h'], H: [0.95, 0.5, 0.5, 4, 'h'], u: [1, 1, 0, 6, 'u'], k: [1, 0.9, 0, 7, 'k'] };
+  function vox(f, kind, delay) {
+    const base = f && f.look && f.look.base, v = VOX[kind]; if (!base || f.disposed) return false;
+    const now = performance.now(), me = f.isPlayer, auto = me && (S.auto || (f.ai && f.ai.auto)), big = v[3] >= 6, c = f.vo;
+    if (c && c.end > now ? v[3] <= c.pr : c && now - c.end < v[2] * (auto ? 2200 : 1000)) return false;
+    if (Math.random() > v[me ? 0 : 1] * (auto && !big && kind !== 'H' ? 0.5 : 1)) return false;
+    if (!me) { // คนอื่น: ไกลไม่ร้อง และไม่ร้องพร้อมกันหลายคน
+      if (S.player && S.player.pos && f.pos.distanceTo(S.player.pos) > (big ? 34 : 18)) return false;
+      if (!big && now < (S.voxT || 0)) return false; S.voxT = now + 320;
+    }
+    return Sfx.voice(v[4], { base, me, at: f.pos, delay: delay || 0, vol: me ? 1 : 0.7, on: (g, end) => {
+      if (c && c.end > now) Sfx.hush(c.g); f.vo = { g, end: now + end * 1000, pr: v[3] };
+    } });
+  }
+
   /* ---------- การกระทำ ---------- */
   /* อาวุธหนักที่ช้าอยู่แล้ว (ค้อนไททัน กระบองยักษ์) ยืดเวลาน้อยกว่าดาบใหญ่ที่เบากว่า · แรงต่อครั้งปรับตามเวลา ดาเมจต่อวินาทีเท่าเดิม */
   const heavyK = (f) => f.style === 'great' ? 1.42 / clamp(1.17 + (f.spd - 0.54) * 0.75, 1.1, 1.5) : 1;
@@ -10183,6 +10232,7 @@ const Battle = (() => {
     if (a.lunge) { const t = target(f); const d = t ? t.pos.distanceTo(f.pos) : 9; if (d > f.range * 0.7) f.kb.addScaledVector(fwd(f), Math.min(a.lunge, (d - f.range * 0.6) * 4)); }
     f.trail && f.trail.set(1);
     if (!a.proj) Sfx.play('swing', { style: f.style, heavy: a.heavy, at: f.pos, quiet: !(f.isPlayer || target(f) === S.player) });
+    vox(f, a.heavy ? 'b' : 'a', Math.max(0, f.hitAt - 0.14)); // เปล่งเสียงตอนเหวี่ยงเข้าเป้า ไม่ใช่ตอนง้าง
   }
 
   /* จุดออกของกระสุน: ลูกเวทออกจากปลายคทา (มือที่ยื่น) · ลูกธนูออกจากกลางคันธนูแล้วเลื่อนไปหน้าคันเล็กน้อย (ตรงหัวลูกธนูที่พาดอยู่) */
@@ -10255,7 +10305,7 @@ const Battle = (() => {
     if (f.cls.dodgeCd) f.buffs.counter = 1.3; // คู่มีด: หลบแล้วตีสวนแรงขึ้น
     if (f.hero.body) f.hero.body.stop(); f.hero.play('Roll', { speed: 1.5, restart: true, fade: 0.05 });
     f.trail && f.trail.set(0);
-    Vfx.burst(f.pos.clone().setY(0.2), { n: 4, color: f.color, speed: 2, flat: true, grav: 0 }); Phys.dust(f.pos, { n: 4, size: 0.55, out: 1.6, spread: 0.3, up: 0.4 }); if (f.isPlayer) Sfx.play('dodge', { at: f.pos });
+    Vfx.burst(f.pos.clone().setY(0.2), { n: 4, color: f.color, speed: 2, flat: true, grav: 0 }); Phys.dust(f.pos, { n: 4, size: 0.55, out: 1.6, spread: 0.3, up: 0.4 }); if (f.isPlayer) Sfx.play('dodge', { at: f.pos }); vox(f, 'j');
   }
 
   function setBlock(f, on) {
@@ -10350,6 +10400,7 @@ const Battle = (() => {
       const poise = o.proj && !o.heavy && dst.cls && dst.cls.projPoise;
       const cut = dst.unit ? dst.unit.st !== 'wind' && (o.heavy || crit) : o.heavy || crit || (dst.state === 'atk' && !dst.hitDone);
       const rx = dst.armor <= 0 && dst.state !== 'ult' && dst.state !== 'skill' && !o.noReact && !poise && !(dst.steadyT > 0 && !o.heavy); if (rx) hitReact(dst, o.heavy);
+      if (!o.dot && dst.hp > 0 && src !== dst) { if ((rx && (o.heavy || crit)) || dmg > dst.maxHp * 0.12) vox(dst, 'H'); else if (rx) vox(dst, 'h'); }
       if (!o.dot && dst.hp > 0) {
         const far = (o.kb || (o.heavy ? 7 : 2.4)) * (dst.kbMul != null ? dst.kbMul : 1) >= 4.5 && !dst.boss && !(dst.unit && dst.unit.big);
         if (far && !dst.launch) { if (rx && !dst.unit && !dst.ghost && src !== dst && !(dst.sts && dst.sts.freeze)) dst.yaw = yawTo(dst.pos, src.pos); mark(src, dst, 'push', 0.5, tmp.subVectors(dst.pos, src.pos).setY(0).normalize()); }
@@ -10479,7 +10530,7 @@ const Battle = (() => {
     if (f.petRev && !f.ghost && Pets.revive(f)) return;
     if (f.hero.body) f.hero.body.stop();
     f.alive = false; f.state = 'dead'; f.st = 0; f.trail && f.trail.set(0); f.bubble.set(0);
-    f.hero.play('Death01', { speed: 1, restart: true, fade: 0.08 }); if (!f.boss) Sfx.play('ko', { at: f.pos }); f.hero.setExpr('Sorrow', 0.9);
+    f.hero.play('Death01', { speed: 1, restart: true, fade: 0.08 }); if (!f.boss) Sfx.play('ko', { at: f.pos }); vox(f, 'k'); f.hero.setExpr('Sorrow', 0.9);
     Vfx.burst(chest(f), { n: 26, color: f.spec.glitch ? '#ff2e63' : by.color, color2: '#ffffff', speed: 7 });
     if (by && (by.isPlayer || f.isPlayer || f.boss)) Vfx.koFx(f.pos.clone(), f.spec.glitch ? '#ff2e63' : (by.color || '#ffd34f'));
     later(0.55, () => { if (S) Phys.dust(f.pos, { n: 6, size: 0.8, out: 1.6, spread: 0.6 }); });
@@ -10500,7 +10551,7 @@ const Battle = (() => {
     f.skId = sk.id;
     const rk = fxRank(f); f.fxSk = rk ? { sk, at: performance.now(), rk } : null; // ดอกปิดท่าขึ้นที่ดาเมจแรก (SkillFx.hitSk)
     HF = f.style === 'great' ? HEFT : 1; let ok; try { ok = fn(f, sk); } finally { HF = 1; } if (ok === false) { f.fxSk = null; return false; }
-    SkillFx.cast(f, sk, rk); return true;
+    SkillFx.cast(f, sk, rk); vox(f, sk.power > 0 && !sk.heal ? 's' : 'c', f.style === 'great' ? 0.24 : 0.08); return true;
   }
   function noMp(f, sk) {
     if (f.mp == null || f.mp >= mpCost(sk)) return false;
@@ -11429,7 +11480,7 @@ const Battle = (() => {
     /* สีประจำท่าไม้ตาย (ตรงกับไอคอน) ใช้ทั้งป้ายและเอฟเฟกต์ ไม่ขึ้นกับสีแสงอาวุธ */
     const uc = ({ blade: '#38e8ff', great: '#ffab2e', magic: '#4fc3ff', ranged: '#ffc93a', dual: '#c86bff' })[f.style] || f.color;
     if (f.isPlayer || S.mode.id === 'raid') Vfx.cutin(u.th, u.desc, uc, 'ult_' + (Catalog.ults[f.style] ? f.style : 'blade'), f.look && Models.face(f.look), f.name);
-    if (!f.ghost && !(S.mode.team && !f.isPlayer && t !== S.player)) Engine.flash(uc, 0.12); Sfx.play('ult', { at: f.pos }); // ศึกทีม: ท่าไม้ตายของบอทที่ไม่ได้เล็งเรา ไม่ทำให้จอช้า // ท่าไม้ตายของเพื่อนในปาร์ตี้ไม่ทำให้จอเราช้าลง
+    if (!f.ghost && !(S.mode.team && !f.isPlayer && t !== S.player)) Engine.flash(uc, 0.12); Sfx.play('ult', { at: f.pos }); vox(f, 'u', 0.12); // ศึกทีม: ท่าไม้ตายของบอทที่ไม่ได้เล็งเรา ไม่ทำให้จอช้า // ท่าไม้ตายของเพื่อนในปาร์ตี้ไม่ทำให้จอเราช้าลง
     const mainFx = f.isPlayer || fxRank(f) === 1; SkillFx.ultStart(f, t, mainFx); if (f.isPlayer) S.camPunch = 0.9; // กล้องขยับเข้าใกล้ชั่วครู่ (ไม่ลดความเร็วเกม)
     f.hero.setExpr('Joy', 0.7); f.exprT = 1.5;
     const end = (L) => later(L, () => { if (f.state === 'ult') { f.state = 'idle'; f.armor = 0; } });
