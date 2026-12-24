@@ -4385,31 +4385,39 @@ const ArmorRider = (() => {
   /* ---------- ชายเสื้อคลุม: ผ้าสองข้าง ข้างละ 4 แนวกระดูก แนวละ 3 ท่อน ---------- */
   const CH = 4, SEGS = 3, YT = 1.176; R.TAIL = []; ['L', 'R'].forEach(s => { for (let c = 0; c < CH; c++) for (let j = 0; j < SEGS; j++) R.TAIL.push(`Coat_${s}${c}${j}`); });
   const hem = (u) => u < 0.55 ? 0.43 + (0.575 - 0.43) * (u / 0.55) : 0.575 + (0.45 - 0.575) * ((u - 0.55) / 0.45);
-  /* จุดบนผ้า: u 0 = ขอบหน้า 1 = แหวกหลัง · v 0 = เข็มขัด 1 = ชาย */
+  /* แนวหลัง: ผ้าสองข้างติดกันตั้งแต่เข็มขัดถึง SV แล้วค่อยผ่าแคบ ๆ ถึงชาย (มีผ้าซับมาเจนต้ารองหลังรอยผ่า) */
+  const SV = 0.46, SA = 5.6, SB = 0.05, slit = (v) => v <= SV ? 0 : Math.pow((v - SV) / (1 - SV), 1.1);
+  /* จุดบนผ้า: u 0 = ขอบหน้า 1 = แนวกลางหลัง · v 0 = เข็มขัด 1 = ชาย */
   const cloth = (s) => (u, v, o) => {
-    const a0 = 40 + 62 * Math.pow(v, 1.15), a1 = 179 - 13 * Math.pow(v, 1.4), d = (a0 + (a1 - a0) * u) * RAD, y = YT + (hem(u) - YT) * v, c = Math.cos(d), sn = Math.sin(d), rx = 0.152 + 0.186 * Math.pow(v, 1.08), rz = (c > 0 ? 0.128 : 0.106) + 0.19 * Math.pow(v, 1.12), fold = 0.012 * v * Math.sin(u * 21 + 0.6) + 0.006 * v * Math.sin(u * 43);
+    const a0 = 40 + 62 * Math.pow(v, 1.15), a1 = 180 - SA * slit(v), d = (a0 + (a1 - a0) * u) * RAD, y = YT + (hem(u) - YT) * v, c = Math.cos(d), sn = Math.sin(d), rx = 0.152 + 0.186 * Math.pow(v, 1.08), rz = (c > 0 ? 0.128 : 0.106) + 0.19 * Math.pow(v, 1.12), fold = 0.012 * v * Math.sin(u * 21 + 0.6) + 0.006 * v * Math.sin(u * 43);
     const r = 1 / Math.sqrt(sn * sn / (rx * rx) + c * c / (rz * rz)) + fold + (o || 0); return new V3(s * sn * r, y - (o || 0) * 0.3, -0.008 - c * r);
   };
   R.coat = (C) => {
     const K = C.kit('J_Bip_C_Hips'), q = lowQ(); LR(sd => {
-      const s = sd === 'L' ? -1 : 1, S = cloth(s), U = [0, 0.028, 0.034, 0.075, 0.081], Vv = [0, 0.05]; for (let i = 1, n = q ? 6 : 13; i < n; i++) U.push(0.081 + (1 - 0.162) * i / n); U.push(0.919, 0.925, 0.966, 0.972, 1); for (let i = 1, n = q ? 5 : 10; i < n; i++) Vv.push(0.05 + 0.85 * i / n); Vv.push(0.9, 0.905, 0.95, 0.955, 1);
+      const s = sd === 'L' ? -1 : 1, S = cloth(s), U = [0, 0.028, 0.034, 0.075, 0.081], Vv = [0, 0.05]; for (let i = 1, n = q ? 6 : 13; i < n; i++) U.push(0.081 + (1 - 0.162) * i / n); U.push(0.919, 0.925, 0.966, 0.972, 1); for (let i = 1, n = q ? 5 : 10; i < n; i++) { const x = 0.05 + 0.85 * i / n; if (Math.abs(x - SV) > 0.02 && Math.abs(x - SV + SB) > 0.02) Vv.push(x); } Vv.push(SV - SB, SV, 0.9, 0.905, 0.95, 0.955, 1); Vv.sort((a, b) => a - b); const cap = (u, v) => u < 0.8 ? v : v + 0.062 * (u > 0.925 ? (1 - u) / 0.075 : (u - 0.8) / 0.125) * Math.exp(-Math.pow((v - SV) / 0.12, 2)); // หัวรอยผ่าเป็นยอดแหลม
       const base = ArmorRider.TAIL.indexOf(`Coat_${sd}00`), mk = (m, off, fn, inner) => {
-        const p = [], n = [], c = [], ji = [], jw = [], ad = (u, v) => { const a = S(u, v, off), e = 0.004, t1 = S(Math.min(1, u + e), v, off).sub(S(Math.max(0, u - e), v, off)), t2 = S(u, Math.min(1, v + e), off).sub(S(u, Math.max(0, v - e), off)), nn = t1.cross(t2).normalize(), o = S(u, v, off + 0.01).sub(a); if (nn.dot(o) < 0) nn.negate(); if (inner) nn.negate(); p.push(a.x, a.y, a.z); n.push(nn.x, nn.y, nn.z); const uc = u * (CH - 1), c0 = Math.min(CH - 2, Math.floor(uc)), fu = uc - c0, vj = Math.max(0, Math.min(SEGS - 1, v * SEGS - 0.5)), j0 = Math.min(SEGS - 2, Math.floor(vj)), fv = vj - j0; [[c0, j0, (1 - fu) * (1 - fv)], [c0 + 1, j0, fu * (1 - fv)], [c0, j0 + 1, (1 - fu) * fv], [c0 + 1, j0 + 1, fu * fv]].forEach(([a1, b1, w]) => { ji.push(base + a1 * SEGS + b1); jw.push(w); }); };
+        const p = [], n = [], c = [], ji = [], jw = [], ad = (u, v0) => { const v = cap(u, v0), a = S(u, v, off), e = 0.004, t1 = S(Math.min(1, u + e), v, off).sub(S(Math.max(0, u - e), v, off)), t2 = S(u, Math.min(1, v + e), off).sub(S(u, Math.max(0, v - e), off)), nn = t1.cross(t2).normalize(), o = S(u, v, off + 0.01).sub(a); if (nn.dot(o) < 0) nn.negate(); if (inner) nn.negate(); p.push(a.x, a.y, a.z); n.push(nn.x, nn.y, nn.z); const uc = u * (CH - 1), c0 = Math.min(CH - 2, Math.floor(uc)), fu = uc - c0, vj = Math.max(0, Math.min(SEGS - 1, v * SEGS - 0.5)), j0 = Math.min(SEGS - 2, Math.floor(vj)), fv = vj - j0; [[c0, j0, (1 - fu) * (1 - fv)], [c0 + 1, j0, fu * (1 - fv)], [c0, j0 + 1, (1 - fu) * fv], [c0 + 1, j0 + 1, fu * fv]].forEach(([a1, b1, w]) => { ji.push(base + a1 * SEGS + b1); jw.push(w); }); };
         for (let i = 0; i + 1 < U.length; i++) for (let j = 0; j + 1 < Vv.length; j++) {
           const col = fn((U[i] + U[i + 1]) / 2, (Vv[j] + Vv[j + 1]) / 2, U[i + 1] - U[i], Vv[j + 1] - Vv[j]); if (!col) continue; const a = [U[i], Vv[j]], b = [U[i + 1], Vv[j]], d = [U[i], Vv[j + 1]], e = [U[i + 1], Vv[j + 1]], f = (s > 0) === !inner; (f ? [a, b, e, a, e, d] : [a, e, b, a, d, e]).forEach(x => { ad(x[0], x[1]); const g = C3(col).multiplyScalar(0.82 + 0.18 * (0.5 + 0.5 * Math.sin(x[0] * 21 + 0.6))); c.push(g.r, g.g, g.b); });
         }
         addRaw(K, m, p, n, c, { ji, jw, tail: 1 });
       };
-      const st = (u, v) => (u > 0.034 && u < 0.075 && v < 0.95) || (u > 0.925 && u < 0.966 && v < 0.95 && v > 0.12) || (v > 0.905 && v < 0.95 && u > 0.034 && u < 0.966), sl = (u, v) => !st(u, v) && ((u > 0.028 && u < 0.034) || (u > 0.075 && u < 0.081) || (u > 0.919 && u < 0.925) || (u > 0.966 && u < 0.972) || (v > 0.9 && v < 0.905) || (v > 0.95 && v < 0.955));
+      const st = (u, v) => (u > 0.034 && u < 0.075 && v < 0.95) || (u > 0.925 && u < 0.966 && v < 0.95 && v > SV - SB) || (u >= 0.966 && v > SV - SB && v < SV) || (v > 0.905 && v < 0.95 && u > 0.034 && u < 0.966), sl = (u, v) => !st(u, v) && ((u > 0.028 && u < 0.034) || (u > 0.075 && u < 0.081) || (v > SV - SB && ((u > 0.919 && u < 0.925) || (u > 0.966 && u < 0.972))) || (v > 0.9 && v < 0.905) || (v > 0.95 && v < 0.955));
       mk('d', 0.0022, (u, v) => st(u, v) ? null : sl(u, v) ? '#0d0d11' : '#24242c'); mk('p', 0.0024, (u, v) => st(u, v) ? MG : null); // ด้านนอก
-      mk('d', -0.0022, (u, v) => (u < 0.034 || u > 0.966 || v > 0.95) ? '#1c1c23' : '#e0106c', true); // ซับใน
+      mk('d', -0.0022, (u, v) => (u < 0.034 || (u > 0.966 && v > SV) || v > 0.95) ? '#1c1c23' : '#e0106c', true); // ซับใน
       /* สันขอบผ้า */
-      { const E = []; const go = (u0, v0, u1, v1, n) => { for (let i = 0; i < n; i++) E.push([[u0 + (u1 - u0) * i / n, v0 + (v1 - v0) * i / n], [u0 + (u1 - u0) * (i + 1) / n, v0 + (v1 - v0) * (i + 1) / n]]); }; const m = q ? 7 : 12; go(0, 0, 0, 1, m); go(0, 1, 0.55, 1, m); go(0.55, 1, 1, 1, m); go(1, 1, 1, 0, m);
+      { const E = []; const go = (u0, v0, u1, v1, n) => { for (let i = 0; i < n; i++) E.push([[u0 + (u1 - u0) * i / n, v0 + (v1 - v0) * i / n], [u0 + (u1 - u0) * (i + 1) / n, v0 + (v1 - v0) * (i + 1) / n]]); }; const m = q ? 7 : 12; go(0, 0, 0, 1, m); go(0, 1, 0.55, 1, m); go(0.55, 1, 1, 1, m); go(1, 1, 1, SV, m);
         const p = [], n = [], c = [], ji = [], jw = [], g = C3('#15151b'), put1 = (u, v, o, nn) => { const a = S(u, v, o); p.push(a.x, a.y, a.z); n.push(nn.x, nn.y, nn.z); c.push(g.r, g.g, g.b); const uc = u * (CH - 1), c0 = Math.min(CH - 2, Math.floor(uc)), fu = uc - c0, vj = Math.max(0, Math.min(SEGS - 1, v * SEGS - 0.5)), j0 = Math.min(SEGS - 2, Math.floor(vj)), fv = vj - j0; [[c0, j0, (1 - fu) * (1 - fv)], [c0 + 1, j0, fu * (1 - fv)], [c0, j0 + 1, (1 - fu) * fv], [c0 + 1, j0 + 1, fu * fv]].forEach(([a1, b1, w]) => { ji.push(base + a1 * SEGS + b1); jw.push(w); }); }, ce = S(0.5, 0.6, 0);
         E.forEach(([a, b]) => { const A = S(a[0], a[1], 0.0022), Bb = S(b[0], b[1], 0.0022), Cc = S(a[0], a[1], -0.0022), nn = Bb.clone().sub(A).cross(Cc.clone().sub(A)).normalize(), f = nn.dot(A.clone().sub(ce)) < 0; if (f) nn.negate(); const T = [[a, 1], [b, 1], [b, -1], [a, 1], [b, -1], [a, -1]], I = f ? [0, 2, 1, 3, 5, 4] : [0, 1, 2, 3, 4, 5]; I.forEach(i => put1(T[i][0][0], T[i][0][1], T[i][1] * 0.0022, nn)); }); addRaw(K, 'd', p, n, c, { ji, jw, tail: 1 }); }
       /* ปกขาวมาเจนต้าใต้เข็มขัด ติดไปกับขอบหน้าผ้า */
       { const KT = C.kit(`Coat_${sd}00`), k = [0.42, 0.74], S1 = (u, v, o) => S(Math.max(0, u), v, o).add(new V3(-s * Math.max(0, -u) * 0.42 * 0.86, 0, -Math.max(0, -u) * 0.42 * 0.3)); patch(KT, S1, [[0.05, 0.0], [0.1, 0.0], [0.082, 0.13], [0.105, 0.2], [0.07, 0.29], [0.03, 0.13]], { k, off: 0.009, h: 0.009, c: MG2, c2: MG, m: 'p', b: 0.0014, seg: 0.013 }); patch(KT, S1, [[-0.075, 0.0], [0.045, 0.0], [0.022, 0.12], [-0.012, 0.19], [-0.05, 0.12]], { k, off: 0.012, h: 0.011, c: WH2, c2: WH, m: 'w', b: 0.0022, seg: 0.013 }); patch(KT, S1, [[0.028, 0.135], [0.056, 0.21], [0.03, 0.31], [-0.01, 0.39], [-0.03, 0.29], [-0.01, 0.2]], { k, off: 0.0105, h: 0.01, c: WH2, c2: WH, m: 'w', b: 0.0022, seg: 0.013 }); }
     });
+    /* ผ้าซับจีบรองหลังรอยผ่า: เห็นสีมาเจนต้าในรอยผ่าแทนขากับพื้น */
+    { const SL = cloth(-1), SR = cloth(1), W = q ? [-1, -0.5, 0, 0.5, 1] : [-1, -0.72, -0.42, -0.18, 0, 0.18, 0.42, 0.72, 1], V = [], nv = q ? 6 : 10, L0 = ArmorRider.TAIL.indexOf('Coat_L00'), R0 = ArmorRider.TAIL.indexOf('Coat_R00'); V.push(SV - 0.1); for (let i = 0; i <= nv; i++) V.push(SV + 0.025 + (0.955 - SV - 0.025) * i / nv); V.splice(nv + 1, 0, 0.93);
+      const P = (w, v) => { const aw = Math.abs(w), S = w < 0 ? SL : SR, k = 1 - aw, pt = S(1 - 0.115 * aw, v, -0.0075 - 0.034 * slit(v) * k * k); if (w === 0) pt.x = 0; else { const e = S(0.885, v, -0.0075); pt.x = e.x * aw; } return pt; };
+      const p = [], n = [], c = [], ji = [], jw = [], ad = (w, v, inn) => { const a = P(w, v), e = 0.01, t1 = P(Math.min(1, w + e), v).sub(P(Math.max(-1, w - e), v)), t2 = P(w, Math.min(1, v + e)).sub(P(w, v - e)), nn = t1.cross(t2).normalize(); if (nn.z < 0) nn.negate(); if (inn) nn.negate(); p.push(a.x, a.y, a.z); n.push(nn.x, nn.y, nn.z); const vj = Math.max(0, Math.min(SEGS - 1, v * SEGS - 0.5)), j0 = Math.min(SEGS - 2, Math.floor(vj)), fv = vj - j0, m = CH - 1, B = Math.abs(w) === 1 ? (w < 0 ? [[L0 + (m - 1) * SEGS, 0.34], [L0 + m * SEGS, 0.66]] : [[R0 + (m - 1) * SEGS, 0.34], [R0 + m * SEGS, 0.66]]) : [[L0 + m * SEGS, (1 - w) / 2], [R0 + m * SEGS, (1 + w) / 2]]; B.forEach(([b, x]) => { ji.push(b + j0, b + j0 + 1); jw.push(x * (1 - fv), x * fv); }); };
+      for (let i = 0; i + 1 < W.length; i++) for (let j = 0; j + 1 < V.length; j++) [0, 1].forEach(inn => { const a = [W[i], V[j]], b = [W[i + 1], V[j]], d = [W[i], V[j + 1]], e = [W[i + 1], V[j + 1]], mid = Math.abs(W[i] + W[i + 1]) / 2, g = C3(V[j] >= 0.93 || V[j] < SV ? '#1c1c23' : '#e0106c').multiplyScalar(0.62 + 0.38 * Math.min(1, mid * 1.6)); (inn ? [a, b, e, a, e, d] : [a, e, b, a, d, e]).forEach(x => { ad(x[0], x[1], inn); c.push(g.r, g.g, g.b); }); });
+      addRaw(K, 'd', p, n, c, { ji, jw, tail: 1 }); }
   };
 
   /* กระดูกผ้า + แรงเฉื่อย + ชนขา */
@@ -4417,23 +4425,36 @@ const ArmorRider = (() => {
     const bones = hero.bones, hips = bones.J_Bip_C_Hips, H0 = B.bp.J_Bip_C_Hips, chains = [];
     LR(sd => { const S = cloth(sd === 'L' ? -1 : 1); for (let c = 0; c < CH; c++) { const u = c / (CH - 1), J = []; for (let j = 0; j <= SEGS; j++) J.push(S(u, j / SEGS, 0)); let par = hips, prev = H0; const bs = []; for (let j = 0; j < SEGS; j++) { const b = new THREE.Bone(); b.name = `Coat_${sd}${c}${j}`; b.position.copy(J[j]).sub(prev); par.add(b); bones[b.name] = b; bs.push(b); par = b; prev = J[j]; } chains.push({ bs, a: J[0].clone().sub(H0), r: [0, 1, 2].map(j => J[j + 1].clone().sub(J[j])), len: [0, 1, 2].map(j => J[j + 1].distanceTo(J[j])), out: new V3(J[2].x, 0, J[2].z - H0.z).normalize(), J, p: null, q: null }); } });
     chains.forEach((c, i) => { if (i % CH < CH - 1) c.gap = [1, 2, 3].map(j => c.J[j].distanceTo(chains[i + 1].J[j])); });
-    const caps = []; LR(sd => { caps.push([bones[`J_Bip_${sd}_UpperLeg`], bones[`J_Bip_${sd}_LowerLeg`], 0.112, 0.088], [bones[`J_Bip_${sd}_LowerLeg`], bones[`J_Bip_${sd}_Foot`], 0.092, 0.082]); });
+    const SG = [0, 0.012, 0.045], caps = []; LR(sd => { caps.push([bones[`J_Bip_${sd}_UpperLeg`], bones[`J_Bip_${sd}_LowerLeg`], 0.112, 0.088], [bones[`J_Bip_${sd}_LowerLeg`], bones[`J_Bip_${sd}_Foot`], 0.092, 0.082]); });
     const qH = new THREE.Quaternion(), qB = new THREE.Quaternion(), qW = new THREE.Quaternion(), qP = new THREE.Quaternion(), qS = new THREE.Quaternion(), hp = new V3(), A = new V3(), rd = new V3(), v = new V3(), d = new V3(), e = new V3(), o = new V3(), ca = [], cb = [], last = new V3(); caps.forEach(() => { ca.push(new V3()); cb.push(new V3()); }); let first = true;
+    const mp = new V3(), sv = new V3(), hit1 = (i, p, o, sc) => {
+      d.copy(cb[i]).sub(ca[i]); const t = Math.max(0, Math.min(1, e.copy(p).sub(ca[i]).dot(d) / Math.max(1e-6, d.lengthSq()))), r = (caps[i][2] + (caps[i][3] - caps[i][2]) * t) * sc; e.copy(ca[i]).addScaledVector(d, t).sub(p).negate(); const l = e.length(); if (l >= r) return false;
+      if (e.dot(o) < 0) e.addScaledVector(o, -1.6 * e.dot(o)); const m = e.length(); if (m < 1e-5) return false; e.multiplyScalar((r - l) / m); return true;
+    }, hit = (p, o, sc) => { sv.set(0, 0, 0); let y = false; for (let i = 0; i < 4; i++) if (hit1(i, p, o, sc)) { y = true; sv.add(e); p.add(e); } e.copy(sv); return y; };
     hero.coat = (dt) => {
       const sc = hero.root.scale.x; hips.updateWorldMatrix(true, false); hips.getWorldQuaternion(qH); hero.base.getWorldQuaternion(qB); hp.setFromMatrixPosition(hips.matrixWorld); qW.copy(qB).slerp(qH, 0.45);
       caps.forEach(([a, b], i) => { a.updateWorldMatrix(true, false); b.updateWorldMatrix(true, false); ca[i].setFromMatrixPosition(a.matrixWorld); cb[i].setFromMatrixPosition(b.matrixWorld); });
       if (first || last.distanceToSquared(hp) > 1.5) chains.forEach(c => { c.p = null; }); first = false; last.copy(hp); const n = Math.max(1, Math.min(4, Math.round(dt * 60))), floor = hero.root.position.y + 0.03;
       chains.forEach(c => {
-        A.copy(c.a).multiplyScalar(sc).applyQuaternion(qH).add(hp); o.copy(c.out).applyQuaternion(qB);
+        A.copy(c.a).multiplyScalar(sc).applyQuaternion(qH).add(hp); o.copy(c.out).applyQuaternion(qH);
         if (!c.p) { c.p = []; c.q = []; let z = A.clone(); c.r.forEach(r => { z = z.clone().add(rd.copy(r).multiplyScalar(sc).applyQuaternion(qW)); c.p.push(z.clone()); c.q.push(z.clone()); }); }
         for (let s = 0; s < n; s++) { let up = A; for (let j = 0; j < SEGS; j++) {
           const p = c.p[j], q = c.q[j], L = c.len[j] * sc; rd.copy(c.r[j]).multiplyScalar(sc).applyQuaternion(qW); v.copy(p).sub(q).multiplyScalar(0.9); const vl = v.length(); if (vl > 0.09) v.multiplyScalar(0.09 / vl); q.copy(p); p.add(v); p.y -= 0.0016; e.copy(up).add(rd).sub(p); p.addScaledVector(e, [0.16, 0.085, 0.06][j]);
-          caps.forEach(([, , r0, r1], i) => { d.copy(cb[i]).sub(ca[i]); const t = Math.max(0, Math.min(1, e.copy(p).sub(ca[i]).dot(d) / Math.max(1e-6, d.lengthSq()))), r = (r0 + (r1 - r0) * t) * sc; e.copy(ca[i]).addScaledVector(d, t).sub(p).negate(); const l = e.length(); if (l < r) { if (e.dot(o) < 0) e.addScaledVector(o, -1.6 * e.dot(o)); const m = e.length(); if (m > 1e-5) p.addScaledVector(e, (r - l) / m); } });
+          for (let i = 0; i < 4; i++) if (hit1(i, p, o, sc)) p.add(e);
           if (p.y < floor) p.y = floor; e.copy(p).sub(up); const l = e.length() || 1; p.copy(up).addScaledVector(e, L / l); up = p;
         } }
       });
-      /* ผ้าแนวข้างกันไม่แยกหรือทับกันเกินไป */
-      for (let i = 0; i + 1 < chains.length; i++) { if (i % CH === CH - 1) continue; const a = chains[i], b = chains[i + 1]; for (let j = 0; j < SEGS; j++) { const L = a.gap[j] * sc; e.copy(b.p[j]).sub(a.p[j]); const l = e.length() || 1e-5, w = l > L * 1.12 ? L * 1.12 : l < L * 0.72 ? L * 0.72 : 0; if (w) { e.multiplyScalar((l - w) / l * 0.5); a.p[j].add(e); b.p[j].sub(e); } } }
+      for (let k = 0; k < 3; k++) {
+        /* ผ้าแนวข้างกันไม่แยกหรือทับกันเกินไป */
+        for (let i = 0; i + 1 < chains.length; i++) { if (i % CH === CH - 1) continue; const a = chains[i], b = chains[i + 1]; for (let j = 0; j < SEGS; j++) { const L = a.gap[j] * sc; e.copy(b.p[j]).sub(a.p[j]); const l = e.length() || 1e-5, w = l > L * 1.12 ? L * 1.12 : l < L * 0.72 ? L * 0.72 : 0; if (w) { e.multiplyScalar((l - w) / l * 0.5); a.p[j].add(e); b.p[j].sub(e); } } }
+        /* ขาไม่ลอดออกระหว่างแนวกระดูกผ้า: เช็คจุดกึ่งกลางผ้าด้วย */
+        for (let i = 0; i + 1 < chains.length; i++) { if (i % CH === CH - 1) continue; const a = chains[i], b = chains[i + 1]; for (let j = 0; j < SEGS; j++) for (let h = 0; h < 2; h++) {
+          mp.copy(a.p[j]).add(b.p[j]); if (h) { if (!j) continue; mp.add(a.p[j - 1]).add(b.p[j - 1]).multiplyScalar(0.25); } else mp.multiplyScalar(0.5);
+          if (hit(mp, o.copy(a.out).add(b.out).applyQuaternion(qH).normalize(), sc)) { a.p[j].add(e); b.p[j].add(e); if (h) { a.p[j - 1].add(e); b.p[j - 1].add(e); } }
+        } }
+        /* ตะเข็บหลัง: ข้อบนติดกันสนิท ข้อล่างแยกได้นิดเดียว ข้างที่ขาดันออกไปไกลกว่าเป็นตัวนำ ผ้าจึงไม่จมเข้าขา */
+        const a = chains[CH - 1], b = chains[2 * CH - 1]; for (let j = 0; j < SEGS; j++) { rd.copy(b.J[j + 1]).sub(a.J[j + 1]).multiplyScalar(sc).applyQuaternion(qW); e.copy(b.p[j]).sub(a.p[j]).sub(rd); const l = e.length(), m = SG[j] * sc; if (l > m) { e.multiplyScalar((l - m) / l); o.copy(a.out).add(b.out).applyQuaternion(qH); const w = e.dot(o) > 0 ? 0.8 : 0.2; a.p[j].addScaledVector(e, w); b.p[j].addScaledVector(e, w - 1); } }
+      }
       chains.forEach(c => {
         A.copy(c.a).multiplyScalar(sc).applyQuaternion(qH).add(hp); qP.copy(qH); let up = A; for (let j = 0; j < SEGS; j++) { rd.copy(c.r[j]).applyQuaternion(qW).normalize(); d.copy(c.p[j]).sub(up).normalize(); qS.setFromUnitVectors(rd, d).multiply(qW); c.bs[j].quaternion.copy(qP.clone().invert().multiply(qS)); qP.copy(qS); up = c.p[j]; }
       });
