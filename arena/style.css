@@ -126,7 +126,7 @@ input, select { font-family: inherit; }
 .ward-tabs { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
 .ward-tabs button { padding: 7px 12px; font-size: 14.5px; font-weight: 800; background: rgba(255, 255, 255, .06); clip-path: var(--cut-s); color: var(--dim); }
 .ward-tabs button.on { background: linear-gradient(135deg, var(--cy), var(--vi)); color: #071022; }
-.items { flex: 1; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; align-content: start; padding-bottom: 8px; }
+.items { flex: 1; overflow: auto; display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; align-content: start; padding-bottom: 8px; }
 .item { position: relative; padding: 8px; text-align: center; background: rgba(255, 255, 255, .05); clip-path: var(--cut-s); min-height: 120px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .item canvas, .item .sw { width: 76px; height: 76px; }
 .item .sw { display: grid; place-items: center; clip-path: var(--cut-s); font-size: 30px; }
@@ -1060,7 +1060,7 @@ body.has-fs .battle-ui .autob { top: 106px; } .battle-ui .autob[hidden] { displa
 .hb .dot { position: absolute; right: 7px; top: 7px; width: 11px; height: 11px; border-radius: 50%; background: var(--pk); animation: blink 1.4s infinite; } .hb .dot[hidden] { display: none; }
 .has-fs .g-top { padding-right: 34px; } .gk .kkey { display: inline-grid; place-items: center; min-width: 21px; height: 20px; padding: 0 4px; margin-right: 4px; font-style: normal; font-size: 12px; font-weight: 900; color: #fff; background: #7656f0; clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%); }
 .igrid .wi { filter: drop-shadow(0 3px 4px rgba(29, 40, 64, .28)); }
-.battle-ui:has(.pots) .keys-hint { max-width: calc(50vw - 200px); } @media (max-width: 1000px) { .battle-ui:has(.pots) .keys-hint { display: none; } }
+.battle-ui:has(.pots) .keys-hint { max-width: calc(50vw - 200px); } 
 .fpc { min-height: 126px; }
 .pty-maps { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 7px; } .pty-maps .fpc.on::after { content: 'เลือกแล้ว'; }
 .pty-qs small { display: block; color: var(--dim); font-weight: 600; }
@@ -1112,7 +1112,7 @@ body.has-fs .battle-ui .autob { top: 106px; } .battle-ui .autob[hidden] { displa
 .pots ~ .auto-tip, .battle-ui:has(.pots) .auto-tip { bottom: calc(120px + var(--safe-b)); }
 .keys-hint { color: #e6ebfa; background: var(--hud); } .battle-ui:has(.pots) .keys-hint { max-width: calc(50vw - 250px); }
 .farm-on .pty-hud, .battle-ui:has(.bhud) ~ .pty-hud { top: 128px; } .farm-on .pty-hud { left: auto; right: calc(78px + var(--safe-r)); }
-@media (max-width: 1240px) { .bhud { grid-template-columns: minmax(0, 300px) 1fr minmax(0, 300px); } .battle-ui:has(.pots) .keys-hint { display: none; } }
+@media (max-width: 1240px) { .bhud { grid-template-columns: minmax(0, 300px) 1fr minmax(0, 300px); } }
 @media (max-height: 560px) {
   .bhud { grid-template-columns: minmax(0, 236px) 1fr minmax(0, 236px); gap: 8px; padding: 6px 8px; } .bhud .hpbox { padding: 3px 10px 6px; } .bhud .hpbox .nm { font-size: 13px; min-height: 17px; margin-bottom: 1px; } .bhud .hpbox .lv { font-size: 12px; } .bhud .hpbox .hp { height: 12px; } .bhud .mp { height: 11px; margin-top: 3px; } .bhud .hpbox .ult { height: 11px; margin-top: 3px; } .bhud .hpbox.r .ult { height: 5px; } .bhud .hpbox:not(.r) .ult::after { font-size: 9.5px; } .bhud .timer { font-size: 22px; padding: 0 14px 2px; }
   .goal, .crys-hint, .tq { top: calc(78px + env(safe-area-inset-top, 0px)); } .goal { max-width: 250px; } .farm-on .goal { top: calc(78px + env(safe-area-inset-top, 0px)); max-width: 220px; }
@@ -1476,7 +1476,7 @@ body.in-battle.in-battle #fsbtn { right: calc(var(--hr) + var(--mw) + var(--bh) 
 @media (max-height: 560px), (max-width: 760px) {
   .in-battle #ui .uf-lv { font-size: 10px !important; line-height: 12px; } .in-battle #ui .uf .hpbox { padding: 2px 12px 4px 15px; } .in-battle #ui .hpbox .nm { margin: 0 0 1px; font-size: 11px; line-height: 1.2; } .in-battle #ui .hpbox .hp { height: 11px; } .in-battle #ui .hp em { font-size: 9.5px; } .in-battle #ui .hpbox .ult { height: 3px; }
   .in-battle #ui .bc { font-size: 10px; padding: 0 7px 0 1px; gap: 3px; } .in-battle #ui .bc b { display: none; } .in-battle #ui .bc img { width: 15px; height: 15px; }
-  .in-battle #ui .timer { padding: 0 15px 2px; font-size: 15px; } .in-battle #ui .rsub { font-size: 10.5px; padding: 0 12px 1px; } .in-battle #ui .goal { max-width: min(250px, calc(100vw - 460px)); padding: 1px 16px 2px; font-size: 11px; } .in-battle #ui .crys-hint, .in-battle #ui .tq { top: calc(var(--ht) + 26px); } .in-battle #ui .crys-hint { padding: 3px 13px; font-size: 11.5px; }
+  .in-battle #ui .timer { padding: 0 15px 2px; font-size: 15px; } .in-battle #ui .rsub { font-size: 10.5px; padding: 0 12px 1px; } .in-battle #ui .goal { max-width: min(250px, calc(100vw - 480px)); padding: 1px 16px 2px; font-size: 11px; } .in-battle #ui .crys-hint, .in-battle #ui .tq { top: calc(var(--ht) + 26px); } .in-battle #ui .crys-hint { padding: 3px 13px; font-size: 11.5px; }
   .in-battle #ui .fmap span { padding: 0 8px 1px; font-size: 9.5px; line-height: 13px; margin-top: -9px; } .in-battle #ui .icon-btn.quit { font-size: 13px; } .in-battle #ui .autob { width: 44px; } .in-battle #ui .autob b { font-size: 10.5px; } .in-battle #ui .autob span { font-size: 9.5px; } body.in-battle.in-battle #fsbtn { right: calc(var(--hr) + var(--mw) + var(--bh) + 55px); width: 42px; } body.in-battle #fsbtn svg { width: 13px; height: 13px; } body.in-battle #fsbtn span { font-size: 9.5px; }
   .in-battle #ui .combo { top: calc(var(--ht) + var(--bh) + 6px); } .in-battle #ui .combo b { font-size: 27px; } .in-battle #ui .combo small { font-size: 9px; padding: 0 7px 1px; } .in-battle #ui .combo u { width: 50px; }
   .in-battle #ui .fst { width: 158px; padding: 3px 12px 3px 8px; } .in-battle #ui .flv i { height: 4px; } .in-battle #ui .fsm { font-size: 10.5px; margin-top: 1px; } .in-battle #ui .fst .fsm b { font-size: 11.5px; } .in-battle #ui .fbn { font-size: 9.5px; }
@@ -1789,3 +1789,69 @@ body:has(.panel.ao) #fsbtn { visibility: hidden; } body .scr .panel.ao > .close-
 .ptm:disabled { opacity: 1; cursor: default; } .ptm b { font-size: 20px; line-height: 1.25; } .ptm small { font-size: 14px; font-weight: 700; color: #ffe08a; } .ptm .ml { color: #fff; background: var(--sc); position: absolute; top: 0; right: 0; padding: 3px 14px 3px 16px; font-size: 13px; font-weight: 800; clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%); }
 .ptm em { position: absolute; right: 14px; bottom: 11px; padding: 5px 12px; font-style: normal; font-size: 14px; font-weight: 800; color: #3a2400; background: linear-gradient(180deg, #ffe08a, #f2b52e); clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px); }
 @media (max-height: 560px) { .fmd p { display: none; } .ptm { min-height: 78px; padding: 6px 10px; } .ptm b { font-size: 16px; } .ptm small { font-size: 12px; } .ptm em { right: 10px; bottom: 7px; padding: 3px 9px; font-size: 12px; } .ptm .ml { font-size: 11.5px; padding: 2px 10px 2px 13px; } }
+
+/* =====================================================================================================
+   ใช้ง่ายขึ้น (ผู้ใช้สั่ง 24 ธ.ค. 69): ปุ่มเล่นต่อ · ป้ายคำถาม · สอนเล่นชี้ปุ่ม · แผ่นปุ่มลัด · ตัวหนังสือและปุ่มเล็กบนมือถือ
+   ===================================================================================================== */
+.hubm .hf .hplay { display: grid; grid-template-columns: 54px 1fr auto; grid-template-rows: auto auto; justify-items: start; align-content: center; column-gap: 12px; min-height: 76px; padding: 8px 18px 9px 12px; text-align: left; color: #3a2400; background: var(--goldbtn); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%); animation: hpGlow 2.4s ease-in-out infinite; }
+@keyframes hpGlow { 0%, 100% { filter: none; } 50% { filter: brightness(1.09) saturate(1.1); } }
+.hplay .em { grid-column: 1; grid-row: 1 / 3; align-self: center; width: 54px; height: 54px; filter: drop-shadow(0 2px 4px rgba(80, 48, 0, .5)); } .hubm .hf .hplay b { grid-column: 2; grid-row: 1; align-self: end; font-size: 27px; line-height: 1.1; } .hubm .hf .hplay small { grid-column: 2; grid-row: 2; align-self: start; font-size: 14px; font-weight: 800; color: #5a3a05; } .hplay i { grid-column: 3; grid-row: 1 / 3; align-self: center; font-style: normal; font-size: 34px; font-weight: 900; line-height: 1; }
+.hubm .hf .hc { min-height: 84px; } @media (max-height: 700px) and (min-height: 561px) { .hubm .hf .hc { min-height: 72px; } .hubm .hf .hplay { min-height: 68px; } }
+
+.qchip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 36px; padding: 3px 5px 3px 12px; font-size: 13.5px; font-weight: 700; line-height: 1.25; letter-spacing: 0; color: #26304f; background: rgba(58, 80, 173, .12); clip-path: var(--cut-s); } .qchip:hover { filter: brightness(1.04); }
+.qchip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .qchip b { font-weight: 900; color: #1b2760; } .qchip em { flex: none; padding: 4px 11px 5px; font-style: normal; font-size: 13px; font-weight: 900; color: #fff; background: var(--azure); clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
+.qcr { display: flex; justify-content: center; flex: none; margin-top: 10px; } .panel.list > .h-title:has(.qchip) { white-space: nowrap; display: flex; align-items: center; gap: 12px; padding-right: 48px; } .h-title .qchip { flex: 0 1 auto; min-width: 0; } .wm-side .qchip { flex: none; justify-content: space-between; }
+body.has-fs .panel.list > .h-title:has(.qchip) { padding-right: 92px; }
+.mdc:first-child { background: linear-gradient(90deg, rgba(14, 18, 52, .8), rgba(14, 18, 52, .45) 48%, rgba(14, 18, 52, 0) 80%), url(assets/ui/ban_solo.webp) 80% 40% / cover; }
+.tip2 b { color: #1b2760; } .opp .rm { font-style: normal; } .nxt { margin-left: 8px; padding: 1px 11px 2px; font-style: normal; font-size: 12px; font-weight: 900; color: #3a2400; background: var(--goldbtn); clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); } .hcard.nx { box-shadow: inset 0 0 0 1px var(--gold); }
+.g-pts .pb2 { display: flex; gap: 7px; margin-left: auto; flex: none; } .g-pts .pb2 .btn { min-height: 38px; white-space: nowrap; } .chk { min-height: 34px; align-items: center; } .chk input { margin: 0; }
+
+/* สอนเล่น: ปุ่มที่ต้องกดเรืองแสง ปุ่มอื่นจาง */
+.tut { left: 50%; top: calc(10px + env(safe-area-inset-top, 0px)); width: min(340px, 40vw); margin-left: calc(min(340px, 40vw) / -2); z-index: 12; background: #fdfdff; }
+.tut kbd, .keys-hint kbd, .keyb kbd { display: inline-block; min-width: 24px; padding: 1px 7px 2px; font: inherit; font-weight: 900; text-align: center; color: var(--gold2); background: #101840; clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); } .tut kbd { margin: 0 2px; }
+.tut-on .timer, .tut-on .rsub, .tut-on .camb { visibility: hidden; } .tut-on.tut-one .ctl button:not(.tut-hl) { opacity: .3; } .tut-on.tut-one .joy:not(.tut-hl) { opacity: .45; }
+.tut-hl { animation: tutHl 1s ease-in-out infinite; } @keyframes tutHl { 0%, 100% { filter: brightness(1.05) drop-shadow(0 0 5px rgba(255, 214, 102, .75)); } 50% { filter: brightness(1.4) drop-shadow(0 0 16px rgba(255, 214, 102, 1)); } }
+
+/* แผ่นปุ่มลัดคีย์บอร์ด + ปุ่มเปิด */
+.keys-hint { display: grid; grid-template-columns: auto auto; gap: 5px 18px; bottom: 54px; padding: 10px 24px 11px 14px !important; font-size: 13.5px !important; line-height: 1.4; } .keys-hint span { display: flex; align-items: center; gap: 8px; white-space: nowrap; } .keys-hint.off { visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+.battle-ui:has(.pots) .keys-hint { max-width: none; } .keyb { position: fixed; z-index: 11; left: calc(14px + var(--safe-l)); bottom: 14px; display: flex; align-items: center; gap: 7px; min-height: 34px; padding: 2px 16px 3px 8px; font-size: 13px; font-weight: 800; color: #e8eeff; background: var(--plate); clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); } .keyb.on { color: #3a2400; background: var(--goldbtn); } .q-on .keyb, .qlive .keyb { visibility: hidden; }
+@media (hover: none), (max-width: 900px), (max-height: 560px) { .keys-hint, .keyb { display: none; } }
+/* สลับขวด: โชว์เครื่องหมายเฉพาะเมื่อมีหลายชนิด และขยายพื้นที่แตะ */
+.pot .pc { position: relative; pointer-events: none; } .pot.multi .pc { pointer-events: auto; } .pot.multi .pc::after { content: ''; position: absolute; inset: -7px -6px -12px; }
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .hf { top: 76px; gap: 4px; } .hubm .hf .hplay { grid-template-columns: 34px 1fr auto; column-gap: 8px; min-height: 50px; padding: 4px 12px 5px 8px; } .hplay .em { width: 34px; height: 34px; } .hubm .hf .hplay b { font-size: 19px; } .hubm .hf .hplay small { font-size: 11.5px; } .hplay i { font-size: 25px; }
+  .hubm .hf .hc { min-height: 50px; } .hubm .hf .hc small { font-size: 11.5px; } .hubm .hf .h2 b { font-size: 12px; } .skh b, .skh small { font-size: 11px; }
+  .qchip { min-height: 32px; font-size: 12.5px; padding-left: 10px; } .qchip em { font-size: 12px; padding: 3px 9px 4px; } .qcr { margin-top: 6px; } .opp .rm, .side-l .tip2 span { display: none; }
+  .g-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; } .g-chips::-webkit-scrollbar { display: none; } .g-chips button { flex: none; min-height: 34px; }
+  .g-chips:not(.wr-st) { padding-right: 26px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); }
+  .g-mats { grid-template-columns: 1fr 1fr; } .gm { grid-template-columns: 30px 1fr; gap: 0 7px; padding: 3px 7px 3px 4px; } .gm .ii { grid-row: 1 / 3; width: 30px; height: 30px; } .gm span { min-width: 0; } .gm b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gm small { display: none; } .gm em { font-size: 12px; }
+  .g-forge { display: grid; grid-template-columns: 64px 1fr auto; column-gap: 10px; align-items: center; text-align: left; } .g-forge .gf-ic { grid-row: 1 / 3; width: 64px; height: 64px; } .g-forge h3 { grid-column: 2 / 4; font-size: 16px; } .g-forge .gf-up { grid-column: 2; justify-self: start; margin: 0; } .g-forge .gf-rate { grid-column: 3; grid-row: 2; margin: 0; padding: 3px 10px; gap: 7px; font-size: 12.5px; white-space: nowrap; } .g-forge .gf-rate b { font-size: 17px; } .g-forge .h-sub, .g-forge .g-ok { grid-column: 1 / -1; font-size: 12.5px; margin: 4px 0 0; }
+  .g-pts small { font-size: 12px; } .g-pts .pb2 .btn { min-height: 34px; font-size: 13px; padding: 0 12px; }
+  .sc-c { min-height: 34px; align-content: center; } .sc-c b { font-size: 13px; } .sc-c small { font-size: 11px; }
+}
+@media (max-height: 560px), (max-width: 760px) {
+  .in-battle #ui .hp em { font-size: 10.5px; } .in-battle #ui .mp em { font-size: 10px; } .in-battle #ui .fmap span, .in-battle #ui .autob span, .in-battle #ui .camb span, .in-battle #ui .pset span, .in-battle #ui .pot .pc, body.in-battle #fsbtn span { font-size: 10.5px; } .in-battle #ui .pot .pc { line-height: 14px; }
+}
+.rpay { margin: 8px 0; padding: 8px 14px; font-weight: 900; color: #6b4300; background: linear-gradient(90deg, rgba(255, 214, 102, .55), rgba(255, 214, 102, .12)); clip-path: var(--cut-s); } .raidboard .rb-join { width: max-content; max-width: 94vw; padding: 8px 30px 10px; font-size: clamp(14px, 1.75vw, 24px); line-height: 1.45; color: #fff; background: rgba(16, 24, 62, .92); } .rb-join b { color: #ffd966; }
+.raidboard .rb-time { display: inline-block; margin-top: 6px; padding: 1px 22px 3px; color: #ffe27a; background: rgba(16, 24, 62, .86); clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 12px 100%); } .raidboard .rb-time:empty { display: none; } .raidboard .fd { color: #14204a; }
+.raidboard .rb-top { width: min(1100px, calc(100vw - 170px)); }
+@media (max-height: 560px) { .raidboard .rb-name { font-size: 21px; } .raidboard .rb-top { top: 6px; } .raidboard .rb-hp { height: 20px; margin-top: 3px; } .raidboard .rb-hp span { font-size: 13px; line-height: 20px; } .raidboard .rb-time { font-size: 14px; margin-top: 3px; } .raidboard .rb-side, .raidboard .rb-feed { top: 84px; width: 214px; } .raidboard .rb-side { padding: 10px 12px; } .raidboard .rb-list { max-height: 26vh; } .raidboard .fd { font-size: 12.5px; padding: 3px 10px; } .raidboard .rb-join { bottom: 8px; padding: 5px 20px 6px; } }
+/* แถบล่างค้างจอ: ปุ่มหลักไม่ทับเนื้อหา */
+.wm-side { overflow: hidden; } .wm-b { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; touch-action: pan-y; } .wm-side .go { position: static; margin-top: 0; }
+.g-head { position: relative; } .g-head .gox { position: absolute; top: -2px; right: 0; min-height: 30px; padding: 0 12px; font-size: 12.5px; } .g-foot { margin-top: 10px; } .g-foot .g-qty { margin-top: 0; } .g-foot .btn { width: 100%; margin-top: 10px; }
+@media (min-width: 700px), (min-width: 600px) and (max-height: 560px) and (orientation: landscape) { .g-side > .mk { position: sticky; bottom: 0; z-index: 2; clip-path: none; box-shadow: 0 0 0 9px #edf3fd; } .g-foot { position: sticky; bottom: 0; z-index: 2; background: #edf3fd; box-shadow: 0 0 0 9px #edf3fd; } .g-side .g-foot .mk { position: static; box-shadow: none; } }
+@media (max-height: 560px) and (orientation: landscape) {
+  .wm-b { gap: 5px; } .g-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .g-foot .g-qty { flex: none; gap: 4px; } .g-foot .g-qty span { font-size: 0; } .g-foot .g-qty span::after { content: 'จำนวน'; font-size: 12px; } .g-foot .g-qty button { min-width: 34px; min-height: 36px; } .g-foot .btn { flex: 1; min-width: 0; margin: 0; padding: 0 8px; }
+  .side-l > .h-title { font-size: 20px; } body.has-fs .side-l > .h-title:has(.qchip) { gap: 8px; padding-right: 46px; } .opp small { white-space: nowrap; font-size: 12px; }
+}
+@media (max-height: 320px) {
+  .hubm .hf { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; } .hubm .hf .hplay, .hubm .hf .c-world { grid-column: 1 / -1; } .hubm .hf .hplay { min-height: 42px; height: 42px; } .hplay .em { width: 28px; height: 28px; }
+  .hubm .hf .hb.hc { height: 42px; min-height: 0; padding: 2px 10px 4px; } .hubm .hf .hb.hc b { font-size: 15px; } .hubm .hf .hb.hc small { display: none; } .hubm .hf .hf2 { grid-column: 1 / -1; } .hubm .hf .h2 { min-height: 32px; }
+  .mdc small, .mdc em { display: none; } .wmk.fpc b { display: none; }
+  .g-head > .ii { width: 32px; height: 32px; } .g-head { grid-template-columns: 32px 1fr; } .g-head p:not(.lvr), .g-head small, .g-head em { display: none; } .g-head { min-height: 32px; } .gm { padding-top: 0; padding-bottom: 1px; } .gm .ii { width: 24px; height: 24px; } .gm b, .gm em { line-height: 1.25; } .g-foot .g-qty button, .g-foot .btn { min-height: 34px; height: 34px; } .g-side h4 { display: none; } .g-side .g-mats { margin-top: 6px; } .g-forge .gf-ic { width: 44px; height: 44px; } .g-forge { grid-template-columns: 44px 1fr auto; } .gf-rate:not(.risk) + .h-sub { display: none; }
+  .pty-pvp.fmd, .pty-pvp.fmd + .pty-sec, .ptm small { display: none; } .ptm { min-height: 44px; } .pty-go .pty-st { display: none; }
+}
+@media (max-width: 760px) and (min-height: 561px) { .hubm .hf .hplay { grid-column: 1 / -1; min-height: 62px; } }
+@media (max-width: 1100px) and (min-height: 561px) and (orientation: landscape) { .wm-pic { min-height: 66px; padding: 6px 12px; } .wm-pic b { font-size: 19px; } .wm-b, .wm-side { gap: 6px; } .wm-mon { gap: 4px; } .wm-mon span { grid-template-columns: 34px 1fr auto; padding: 1px 9px 1px 2px; } .wm-mon img { width: 34px; height: 34px; } }
+@media (max-width: 760px) and (max-height: 560px) and (orientation: landscape) { .g-foot { margin-top: 6px; } .g-side h4 { margin: 5px 0 3px; } .g-head p { font-size: 12px; line-height: 1.3; } .g-head > .ii { width: 50px; height: 50px; } .g-head { grid-template-columns: 50px 1fr; } .wm-mon small { display: none; } .wm-mon span { min-height: 27px; } .wm-mon img { width: 25px; height: 25px; grid-row: auto; } .side-l > .h-title { font-size: 18px; } .side-l .qchip span { font-size: 0; } .side-l .qchip span b { font-size: 12px; } }
