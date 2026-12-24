@@ -2017,10 +2017,48 @@ const Models = (() => {
       const loc = (v, X, Y, Z) => v.set(X, Y, Z).applyQuaternion(rootQ);
       const sm = (v, to, dt, k) => v + (to - v) * Math.min(1, dt * k);
       const ease = (v) => v * v * (3 - 2 * v);
-      const rel0 = new V3(), qH0 = new Q(); let wT = 0, wR = 0, wL = 0, run = 0, wD = 0, wH = 0, hold = 0, snap = false; const hvP = new Q(), hvT = new Q(), hvR = new Q(); let hvOn = false, hvF = 0;
+      const v0 = new V3(), rel0 = new V3(), qH0 = new Q(); let wT = 0, wR = 0, wL = 0, run = 0, wD = 0, wH = 0, hold = 0, snap = false; const hvP = new Q(), hvT = new Q(), hvR = new Q(); let hvOn = false, hvF = 0;
       const d1 = new V3(), d2 = new V3(), pR = new V3(), pL = new V3(), bk = new V3(), pl = new V3();
       /* มือซ้ายจับด้ามด้วยเมื่อไร: ตั้งท่าสู้ = จับสองมือ · พาดบ่า ปักพื้น หรือวิ่ง = มือเดียว แขนซ้ายแกว่งตามจังหวะก้าว */
-      const two = () => { const k = G ? G.calm : 1, rn = G ? Math.min(1, G.run + G.walk) : run; return Math.max(0, 1 - 1.6 * Math.max(k, rn)); };
+      const two = () => { const k = G ? G.calm : 1, rn = G ? Math.min(1, G.run + G.walk) : run; return kindOf === 'great' ? 1 : Math.max(0, 1 - 1.6 * Math.max(k, rn)); };
+      /* กันอาวุธทะลุตัว (32-bodyclear.js): หาจุดที่จมลึกที่สุด › ถ้าอยู่ใกล้มือให้ขยับมือออก ถ้าอยู่ไกลให้หมุนอาวุธออก ทำซ้ำจนพ้นผิว */
+      const BC = BodyClear.make(hero, bones, [look.base, look.hair, JSON.stringify(look.g || 0), look.top, look.bottom, look.shoes, look.body].join('|')), cp = Array.from({ length: 420 }, () => new V3()), cs = new V3(), cc = new V3(), cq = new Q(), cf = new V3(), cw = new V3(), cn = new V3(), n0 = new V3();
+      const clear = (A, ob, key, pad, skipP, turn) => {
+        const sc = hero.root.scale.x, H = Weapons.hull(ob, key), n = Math.min(cp.length, H.length); let moved = 0;
+        for (let it = 0; it < 12; it++) {
+          if (!it) BC.pose(); ob.updateWorldMatrix(true, false); for (let i = 0; i < n; i++) cp[i].copy(H[i]).applyMatrix4(ob.matrixWorld);
+          const h = BC.deepest(cp, n, pad, skipP); if (h.i < 0 || h.d < 0.002) break; moved = 1; const d = h.d * sc * (it < 8 ? 1.02 : 0.7); cn.copy(h.n);
+          if (h.p === (A === R ? 'armR' : 'armL') && it % 2 === 0 && it < 8) { // โดนต้นแขนข้างที่ถือเอง: ขยับศอกหลบ มือกับอาวุธอยู่ที่เดิม
+            A.u.getWorldPosition(a); A.l.getWorldPosition(b); A.h.getWorldPosition(c); t.copy(c).sub(a).normalize(); n0.copy(b).sub(a).addScaledVector(t, -t.dot(b)+t.dot(a)); const rr = n0.length(); if (rr > 0.03 * sc) { y.crossVectors(t, n0).divideScalar(rr); const sg = y.dot(cn) > 0 ? -1 : 1; A.h.getWorldQuaternion(cq); const qh = cq.clone(); rotW(A.u, cq.setFromAxisAngle(t.clone(), sg * Math.min(0.5, d / Math.max(0.05 * sc, rr) * 1.1))); setW(A.h, qh); BC.pose(); continue; }
+          }
+          A.s.getWorldPosition(cs); cf.copy(cp[h.i]).sub(cs); const L = cf.length(), far = turn === 0 ? 0 : Math.min(0.9, Math.max(0, (L / sc - 0.12) / 0.45)) * (turn == null ? 1 : turn);
+          if (far > 0.01) { cw.copy(cf).addScaledVector(cn, d * far).setLength(L); rotW(A.h, cq.setFromUnitVectors(x.copy(cf).normalize(), y.copy(cw).normalize())); if (sfOn) { A.h.getWorldQuaternion(cq); const an = cq.angleTo(sfQ); if (an > 0.55) setW(A.h, cq.slerp(sfQ, 1 - 0.55 / an)); } }
+          if (far < 0.99) { A.u.getWorldPosition(a); A.l.getWorldPosition(b); A.h.getWorldPosition(c); pl.copy(b).sub(a).addScaledVector(t.copy(c).sub(a).normalize(), -t.dot(b.sub(a))); if (pl.lengthSq() < 4e-4) loc(pl, A === R ? -0.7 : 0.7, -0.6, -0.3); A.h.getWorldQuaternion(cq); const qh = cq.clone(); ik(A, cc.copy(c).addScaledVector(cn, d * (1 - far)), pl.normalize()); setW(A.h, qh); }
+        }
+        return moved;
+      };
+      const wkey = wp.id + hero.wpSide;
+      /* หลบแบบต่อเนื่อง (24 ธ.ค. 69): เก็บเฉพาะ "ส่วนที่ต้องขยับหลบ" แล้วไล่ตามแบบนุ่ม ขยับออกเร็ว คืนช้า อาวุธจึงไม่กระตุกตามจังหวะขา · หมุนหลบได้ไม่เกินราว 32 องศา */
+      const sfS = [0, 1].map(() => ({ p: new V3(), q: new Q(), e: new V3(), tp: new V3(), tq: new Q(), te: new V3(), n: Math.floor(Math.random() * 3), m: 0, on: false })), sfC = new V3(), sfQ = new Q(), sfE = new V3(), sfD = new Q(), sfI = new Q(), sfP = new V3(); let sfOn = false;
+      const safe = (S, A, dt, fn) => {
+        const sc = hero.root.scale.x; A.h.getWorldPosition(sfC); A.h.getWorldQuaternion(sfQ); sfI.copy(rootQ).invert(); S.n = (S.n + 1) % 3; const fresh = snap || dt <= 0 || S.n === 0; // คำนวณจริงทุก 3 เฟรม ระหว่างนั้นไล่ตามค่าเดิม (ประหยัดเครื่อง)
+        if (!fresh && !S.on) return; let m = S.m;
+        if (fresh) { sfOn = true; m = S.m = fn(); sfOn = false; if (!m && !S.on) return;
+        A.u.getWorldPosition(a); A.l.getWorldPosition(b); A.h.getWorldPosition(c); t.copy(c).sub(a).normalize(); sfE.copy(b).sub(a); sfE.addScaledVector(t, -t.dot(sfE)); if (sfE.lengthSq() < 4e-4) loc(sfE, A === R ? -0.7 : 0.7, -0.6, -0.3); sfE.applyQuaternion(sfI).normalize();
+        sfP.copy(c).sub(sfC).divideScalar(sc).applyQuaternion(sfI); if (sfP.length() > 0.3) sfP.setLength(0.3); A.h.getWorldQuaternion(sfD); sfD.multiply(cq.copy(sfQ).invert()).premultiply(sfI).multiply(rootQ); if (sfD.w < 0) sfD.set(-sfD.x, -sfD.y, -sfD.z, -sfD.w);
+        S.tp.copy(sfP); S.tq.copy(sfD); S.te.copy(sfE); } else { sfP.copy(S.tp); sfD.copy(S.tq); sfE.copy(S.te); }
+        const g0 = S.p.length(), a0 = 2 * Math.acos(Math.min(1, Math.abs(S.q.w))), g1 = sfP.length(), a1 = 2 * Math.acos(Math.min(1, sfD.w));
+        if (snap || !S.on) { if (snap) { S.p.copy(sfP); S.q.copy(sfD); } else { S.p.set(0, 0, 0); S.q.identity(); } S.e.copy(sfE); S.on = true; }
+        if (!snap) { const f = Math.max(dt, 0); const kp = 1 - Math.exp(-f * (g1 >= g0 * 0.8 ? 20 : 3.5)), kq = 1 - Math.exp(-f * (a1 >= a0 * 0.8 ? 20 : 3.5)); S.p.lerp(sfP, Math.min(kp, f * 0.9 / Math.max(1e-4, S.p.distanceTo(sfP)))); S.q.slerp(sfD, Math.min(kq, f * 2.6 / Math.max(1e-4, S.q.angleTo(sfD)))); S.e.lerp(sfE, 1 - Math.exp(-f * 10)).normalize(); }
+        if (!m && S.p.length() < 0.002 && a0 < 0.01) { S.on = false; return; }
+        ik(A, sfP.copy(S.p).multiplyScalar(sc).applyQuaternion(rootQ).add(sfC), sfE.copy(S.e).applyQuaternion(rootQ)); setW(A.h, sfD.copy(rootQ).multiply(S.q).multiply(sfI).multiply(sfQ));
+      };
+      /* วางปลายดาบ: หมุนมือจนขอบใบที่ต่ำที่สุดแตะพื้นพอดี ทุกความยาวดาบ */
+      const dv = new V3(), dl = new V3(), dh = new V3();
+      const drag = (w, up) => { // up = แค่ยกให้พ้นพื้น ไม่กดลง
+        const sc = hero.root.scale.x, ob = wm.obj, rim = Weapons.rim(ob, wp.id + hero.wpSide), gy = hero.root.getWorldPosition(p0).y + 0.006 * sc;
+        for (let n = 0; n < 2; n++) { ob.updateWorldMatrix(true, false); let lo = 1e9; rim.forEach(r => { dv.copy(r).applyMatrix4(ob.matrixWorld); if (dv.y < lo) { lo = dv.y; dl.copy(dv); } }); R.s.getWorldPosition(dh); dv.copy(dl).sub(dh); const h = Math.hypot(dv.x, dv.z), L = dv.length(); if (h < 0.05 || (up && lo > gy + 0.02 * sc)) break; const to = Math.max(-1, Math.min(0.9, (gy + (up ? 0.03 * sc : 0) - dh.y) / L)), an = (Math.asin(to) - Math.asin(Math.max(-1, Math.min(1, dv.y / L)))) * w; ax.set(-dv.z, 0, dv.x).normalize(); if (Math.abs(an) > 1e-4) rotW(R.h, q.setFromAxisAngle(ax, an)); }
+      };
       function great(dt) {
         const nm = hero.curName || '', upn = hero.upperName();
         const loco = /Jog|Walk|Sprint|Run/.test(nm), idle = nm === 'Idle_Loop'; clk += dt;
@@ -2037,23 +2075,31 @@ const Models = (() => {
         if (snap || !hvOn || dt <= 0) { if (snap || !hvOn) hvP.copy(hvT); hvOn = true; }
         else { const an = hvP.angleTo(hvT), st = Math.max(Math.min(an * (1 - Math.exp(-dt * (guard ? 12 : 40))), (9 + 19 * hvF) * dt), an - 2.5); if (an > 1e-4) hvP.slerp(hvT, Math.min(1, st / an)); }
         setW(R.h, hvT.copy(rootQ).multiply(hvP));
+        const wG = kindOf === 'great' && guard ? wR * (G ? G.calm * (1 - Math.min(1, G.run + G.walk)) : 1 - run) : 0, wGe = wG > 0.3 ? ease(Math.min(1, (wG - 0.3) / 0.7)) : 0; if (wGe) drag(wGe);
         /* ตอนฟัน: ท่าเดิมเหวี่ยงมือเดียว มือซ้ายเอื้อมไม่ถึงด้าม › ดึงมือขวาเข้าหาตัวเท่าที่มือซ้ายจับถึง (มุมดาบและแนวฟันเท่าเดิม) */
         wT = sm(wT, !guard && /^Sword_/.test(upn || nm) ? 1 : 0, dt, 16 * K);
         const wP = Math.max(wT, guard ? wL : 0); // ตอนตั้งท่าสู้ก็ใช้ด้วย: ร่างแขนสั้นมือซ้ายต้องถึงด้ามจริง
-        if (wP > 0.01) {
+        const pull = (lim, slide) => { // คืนค่าว่าต้องดึงจริงไหม
           R.s.getWorldPosition(pR); R.s.getWorldQuaternion(q); ax.set(0, 1, 0).applyQuaternion(q); L.u.getWorldPosition(a); L.l.getWorldPosition(b); L.h.getWorldPosition(c);
-          const mx = (a.distanceTo(b) + b.distanceTo(c)) * 0.97; t.copy(pR).addScaledVector(ax, gp.lh * sc).sub(a); const far = t.length();
+          const mx = (a.distanceTo(b) + b.distanceTo(c)) * 0.97; t.copy(pR).addScaledVector(ax, gp.lh * sc).sub(a); if (slide && kindOf === 'great') for (let k = gp.lh + 0.015; k < -0.09 && t.length() > mx; k += 0.015) { v0.copy(pR).addScaledVector(ax, k * sc).sub(a); if (v0.length() >= t.length()) break; t.copy(v0); } const far = t.length();
           if (far > mx) {
-            rel0.copy(t).multiplyScalar((mx / far - 1) * wP); if (rel0.length() > 0.42 * sc) rel0.setLength(0.42 * sc);
+            rel0.copy(t).multiplyScalar((mx / far - 1) * wP); if (rel0.length() > lim * sc) rel0.setLength(lim * sc);
             R.u.getWorldPosition(a); R.l.getWorldPosition(b); R.h.getWorldPosition(c); pl.copy(b).sub(a).addScaledVector(t.copy(c).sub(a).normalize(), -t.dot(b.sub(a))); if (pl.lengthSq() < 4e-4) loc(pl, -0.6, -0.6, -0.4);
-            R.h.getWorldQuaternion(qH0); ik(R, p0.copy(c).add(rel0), pl.normalize()); setW(R.h, qH0);
+            R.h.getWorldQuaternion(qH0); ik(R, p0.copy(c).add(rel0), pl.normalize()); setW(R.h, qH0); return far > mx + 0.004 * sc;
           }
-        }
+          return false;
+        };
+        if (wP > 0.01) pull(0.42);
+        if (guard && wR > 0.5) safe(sfS[0], R, dt, () => { let any = 0; for (let n = 0; n < 3; n++) { const m = clear(R, wm.obj, wkey, 0.02, null); any |= m; if (!m || wP < 0.01 || !pull(n < 2 ? 0.2 : 0.09, true)) break; } return any; }); else sfS[0].on = false; // กันทะลุ กับ มือซ้ายถึงด้าม สลับกันจนพอดีทั้งคู่
+        if (guard && !wGe && kindOf === 'great' && run > 0.05) drag(1, true);
+        if (wGe) drag(wGe); // มือขวาขยับแล้ว วางปลายดาบให้แตะพื้นอีกรอบ
         if (wL > 0.002) {
           R.s.getWorldPosition(pR); R.s.getWorldQuaternion(q); ax.set(0, 1, 0).applyQuaternion(q);
           pL.copy(pR).addScaledVector(ax, gp.lh * sc);
           L.u.getWorldPosition(a); L.l.getWorldPosition(b); L.h.getWorldPosition(c);
-          const reach = a.distanceTo(b) + b.distanceTo(c) + 0.05 * sc, dist = a.distanceTo(pL);
+          const reach = a.distanceTo(b) + b.distanceTo(c) + 0.05 * sc;
+          if (guard && kindOf === 'great') for (let k = gp.lh + 0.015, d0 = a.distanceTo(pL); k < -0.09 && d0 > reach - 0.055 * sc; k += 0.015) { p0.copy(pR).addScaledVector(ax, k * sc); const d1 = a.distanceTo(p0); if (d1 >= d0) break; d0 = d1; pL.copy(p0); } // แขนสั้นเอื้อมไม่ถึง: เลื่อนมือซ้ายขึ้นตามด้ามมาชิดมือขวา
+          const dist = a.distanceTo(pL);
           const wr = Math.max(0, Math.min(1, (reach * 1.12 - dist) / (reach * 0.14)));
           if (gp.pole) loc(bk, 0.45, 0.75, 0.35); else loc(bk, 1, 0, 0.25 + 0.4 * wR);
           keep(3); if (guard) holdHand(L, pL.clone(), ax.clone(), loc(pl, 0.55, -0.75, -0.3).clone(), null, sc); else place(L, pL, ax, bk, loc(pl, 0.55, -0.75, -0.3), sc); mix(3, wL * wr); if (gL) gL.out.forEach(([b, r]) => b.quaternion.slerp(r, wL * wr));
@@ -2069,13 +2115,13 @@ const Models = (() => {
           L: { ready: { p: [0.2, -0.2, 0.29], d: [0.2, 0.4, 0.86], e: [0.6, -0.7, -0.35] }, rest: { p: [0.265, -0.42, 0.03], d: [0.44, -0.68, 0.52], e: [0.55, -0.15, -0.85] }, run: { p: [0.3, -0.35, -0.08], d: [0.42, -0.42, -0.8], e: [0.6, -0.05, -0.85] } } },
         shield: { L: { ready: { p: [0.06, -0.17, 0.3], d: [0.12, 1, 0.08], e: [1, -0.4, 0.05], f: 1 }, rest: { p: [0.13, -0.27, 0.24], d: [0.1, 1, 0], e: [1, -0.5, -0.1], f: 1 }, run: { p: [0.1, -0.2, 0.27], d: [0.1, 1, 0], e: [1, -0.4, -0.05], f: 1 } } },
         orb: { L: { ready: { p: [0.2, -0.16, 0.3], d: [0.1, 0.98, 0.1], e: [0.5, -0.8, -0.3] }, rest: { p: [0.22, -0.2, 0.25], d: [0.08, 0.99, 0.08], e: [0.5, -0.8, -0.3] }, run: { p: [0.22, -0.2, 0.22], d: [0.1, 0.98, 0.1], e: [0.5, -0.8, -0.3] } } },
-        great: { R: { ready: { p: [0.06, -0.2, 0.27], d: [0.38, 0.8, 0.46], e: [-0.5, -0.75, -0.35], k: [-0.72, 0, 0.72] }, rest: { p: [-0.13, -0.2, 0.25], d: [-0.44, 0.66, -0.6], e: [-0.7, -0.7, 0.1], k: [-0.1, 0.62, 0.78] }, run: { p: [-0.13, -0.2, 0.24], d: [-0.4, 0.56, -0.74], e: [-0.7, -0.7, 0.1], k: [-0.1, 0.72, 0.68] } } },
+        great: { R: { ready: { p: [0.05, -0.17, 0.33], d: [0.4, 0.9, 0.1], e: [-0.5, -0.75, -0.35], k: [-0.72, 0, 0.72] }, rest: { p: [-0.23, -0.4, 0.17], d: [-0.84, -0.46, -0.1], e: [-1, -0.2, -0.4] }, run: { p: [-0.25, -0.33, 0.18], d: [-0.68, -0.4, -0.56], e: [-1, 0.1, -0.5] }, via: [-1.5, 1.1, -0.1] } }, // เดิน/วิ่ง = จับสองมือข้างเอวขวา ใบทอดไปข้างหลังพ้นพื้น · ยืนพัก = ปลายดาบแตะพื้นข้างตัว (24 ธ.ค. 69)
         pole: { R: { ready: { p: [-0.19, -0.3, 0.06], d: [0.34, 0.46, 0.82], e: [-0.6, -0.5, -0.6] }, rest: { p: [-0.31, -0.3, 0.13], d: [-0.03, 1, 0.02], e: [-0.4, -0.4, -0.85], k: [-0.86, 0, -0.5], g: 1 }, run: { p: [-0.27, -0.34, 0.0], d: [0.02, 0.5, 0.86], e: [-0.55, -0.1, -0.85] } } },
-        haft: { R: { ready: { p: [-0.17, -0.29, 0.1], d: [0.42, 0.62, 0.62], e: [-0.6, -0.55, -0.55] }, rest: { p: [-0.31, -0.3, 0.13], d: [-0.03, 1, 0.02], e: [-0.4, -0.4, -0.85], k: [-0.86, 0, -0.5], g: 1 }, run: { p: [-0.14, -0.19, 0.24], d: [-0.3, 0.5, -0.82], e: [-0.7, -0.7, 0.1], k: [-0.1, 0.8, 0.6] } } },
-        staff: { L: { ready: { p: [0.3, -0.2, 0.2], d: [0.08, 1, 0.06], e: [0.6, -0.65, -0.45], g: 1 }, rest: { p: [0.33, -0.2, 0.16], d: [0.05, 1, 0.02], e: [0.6, -0.65, -0.45], g: 1 }, run: { p: [0.28, -0.28, 0.14], d: [0.1, 0.9, 0.55], e: [0.6, -0.45, -0.65] } } },
+        haft: { R: { ready: { p: [-0.17, -0.29, 0.1], d: [0.42, 0.62, 0.62], e: [-0.6, -0.55, -0.55] }, rest: { p: [-0.31, -0.3, 0.13], d: [-0.03, 1, 0.02], e: [-0.4, -0.4, -0.85], k: [-0.86, 0, -0.5], g: 1 }, run: { p: [-0.26, -0.1, 0.2], d: [0.02, 0.5, -0.86], e: [-0.8, -0.6, 0.1], k: [-0.1, 0.78, 0.63] } } },
+        staff: { L: { ready: { p: [0.36, -0.2, 0.25], d: [0.14, 1, 0.24], e: [0.6, -0.65, -0.45], g: 1 }, rest: { p: [0.37, -0.2, 0.22], d: [0.13, 1, 0.21], e: [0.6, -0.65, -0.45], g: 1 }, run: { p: [0.35, -0.27, 0.2], d: [0.18, 0.8, 0.7], e: [0.6, -0.45, -0.65] } } },
         bow: { L: { ready: { p: [0.23, -0.3, 0.16], d: [0.1, 0.8, 0.6], e: [0.55, -0.35, -0.75] }, rest: { p: [0.235, -0.36, 0.08], d: [0.07, 0.94, 0.34], e: [0.55, -0.3, -0.8] }, run: { p: [0.26, -0.33, 0.06], d: [0.1, 0.34, 0.94], e: [0.55, -0.1, -0.85] } } }
       };
-      const ohK = oh.id === 'none' ? null : /^Shield/.test(oh.id) ? 'shield' : oh.id === 'Orb_Off' ? 'orb' : 'dual', SPEAR = /^(Spear|Trident|Lance)/.test(wp.id), G = hero.gait;
+      const ohK = oh.id === 'none' ? null : /^Shield/.test(oh.id) ? 'shield' : oh.id === 'Orb_Off' ? 'orb' : 'dual', SPEAR = /^(Spear|Trident|Lance|Scythe)/.test(wp.id), G = hero.gait;
       const kindOf = bow ? 'bow' : rod ? 'staff' : twin ? 'dual' : side1 ? 'blade' : gp.pole ? (SPEAR ? 'pole' : 'haft') : 'great'; hero.poleArm = !!(gp && gp.pole);
       const main = hero.weaponMeshes[0] ? Weapons.extent(wm.obj, wp.id + hero.wpSide) : { lo: -0.2, hi: 1 }, FREE = ohK && side1 ? HP[ohK].L : null, fw = wm && wm.obj;
       const HANDS = []; if (HP[kindOf].R) HANDS.push([R, HP[kindOf].R, 0, -1, main]); if (HP[kindOf].L) HANDS.push([L, HP[kindOf].L, 3, 1, main]); if (FREE) HANDS.push([L, FREE, 3, 1, ohK === 'dual' ? { lo: -0.15, hi: 0.6 } : null]);
@@ -2093,7 +2139,7 @@ const Models = (() => {
       };
       /* ผสมท่าตามสถานะ แล้ววางมือ · คืนน้ำหนักที่ใช้ */
       const pose = (i, w, dt) => {
-        const [A, P, i0, m, ext] = HANDS[i], H = hs[i], sc = hero.root.scale.x, k = G ? G.calm : 1, rn = G ? Math.min(1, G.run + G.walk * (kindOf === 'great' || kindOf === 'haft' ? 1 : 0.3)) : run, sw = G ? G.sw * m : 0, on = (f, o) => { v3(va, P.ready[f]); v3(vb, P.rest[f]); va.lerp(vb, k); v3(vb, P.run[f]); return o.copy(va.lerp(vb, rn)); };
+        const [A, P, i0, m, ext] = HANDS[i], H = hs[i], sc = hero.root.scale.x, k = G ? G.calm : 1, rn = G ? Math.min(1, G.run + G.walk * (kindOf === 'great' || kindOf === 'haft' ? 1 : 0.3)) : run, sw = G ? G.sw * m : 0, on = (f, o) => { if (f === 'd' && P.via) { const w = 1 - (1 - k) * (1 - rn), s = 1 - w; v3(vb, P.rest.d).lerp(v3(va, P.run.d), rn).multiplyScalar(w * w); return o.set(0, 0, 0).add(vb).addScaledVector(v3(va, P.ready.d), s * s).addScaledVector(v3(va, P.via), w * s); } v3(va, P.ready[f]); v3(vb, P.rest[f]); va.lerp(vb, k); v3(vb, P.run[f]); return o.copy(va.lerp(vb, rn)); };
         const gr = ((P.ready.g || 0) * (1 - k) + (P.rest.g || 0) * k) * (1 - rn) * (1 - (G ? G.walk : 0)); // เดิน = ยกพ้นพื้นนิดเดียว
         on('p', pR).multiplyScalar(armK); on('d', d1).normalize(); on('e', ve);
         /* จังหวะก้าว: แขนแกว่งสวนขา · ลมหายใจตอนยืน */
@@ -2111,6 +2157,7 @@ const Models = (() => {
         const nm = hero.curName || '', loco = /Jog|Walk|Sprint|Run/.test(nm), guard = (nm === 'Idle_Loop' || loco) && !hero.upperName(), K = snap ? 1e6 : 1; clk += dt;
         wR = sm(wR, guard ? 1 : 0, dt, 12 * K); run = sm(run, loco ? 1 : 0, dt, 9 * K); hero.staffK = rod ? wR : 0; if (wR < 0.002) { hero.staffK = 0; hs.forEach(h => { h.on = false; }); return; }
         chest.getWorldPosition(ch); bodyFrame(); HANDS.forEach((h, i) => pose(i, wR, dt));
+        if (wR > 0.5) HANDS.forEach((h, i) => { const ob = h[0].h === (hero.wpSide === 'r' ? R : L).h ? wm.obj : hero.weaponMeshes[1]; if (ob) safe(sfS[i], h[0], dt, () => clear(h[0], ob, ob === wm.obj ? wkey : (oh.id !== 'none' ? oh.id : wp.id) + '#2', 0.014, ohK === 'shield' && ob !== wm.obj ? ['armL'] : null, ohK === 'shield' && ob !== wm.obj ? 0 : 1)); }); else sfS.forEach(x => { x.on = false; });
       }
       /* ท่ายิงธนูแบบนักยิงธนูจริง (แก้ 22 ธ.ค. 69): ลำตัวตั้งตรงหันข้าง ไหล่ซ้ายนำ · หน้ามองเป้าตามแนวลูกธนู · แขนซ้ายเหยียดสุด
          มือขวาง้างสายมาชิดแก้ม ศอกอยู่แนวเดียวกับลูกธนู · ปล่อยแล้วมือถอยตามแรง ลดลงข้างตัว แล้วค่อยหยิบดอกใหม่ */
@@ -2142,7 +2189,7 @@ const Models = (() => {
         // ถือคันธนูข้างตัวแบบผ่อนคลาย
         if (wH > 0.002 && wD < 0.999) {
           chest.getWorldPosition(ch);
-          bodyFrame(); pose(0, wH, dt);
+          bodyFrame(); pose(0, wH, dt); if (wH > 0.5 && wD < 0.3) safe(sfS[1], L, dt, () => clear(L, wm.obj, wkey, 0.018, null, 1)); else sfS[1].on = false;
         }
         if (wD > 0.002) {
           // ยืนยิง: สะโพกและเท้าหันข้างด้วย · ลำตัวตั้งตรงแม้ท่าวิ่งจะเอนไปข้างหน้า
@@ -2724,7 +2771,8 @@ const Stance = (() => {
     ranged: { ready: { L: [0.1, 0.14, 0.16], R: [-0.11, -0.12, -0.76], yaw: -0.42, sh: [-0.008, -0.01], drop: 0.025, roll: 0.025, tw: 0, lean: 0.01, chin: 0 }, rest: { L: [0.085, 0.08, 0.2], R: [-0.08, -0.055, -0.5], yaw: -0.24, sh: [-0.026, -0.016], drop: 0.005, roll: 0.055, tw: 0.02, lean: -0.035, chin: -0.02 } }
   };
   /* ลำตัวตอนวิ่ง: lean = โน้มเพิ่ม (+หน้า) จากท่าวิ่งเดิม · up = ยืดตัวขึ้น */
-  const RUN = { blade: -0.05, dual: 0.06, great: 0.03, pole: 0.0, magic: -0.1, ranged: -0.07 };
+  const TWIST = { great: -0.26 }; // ลากดาบใหญ่: อกหันไปหาดาบ หน้ายังมองทางที่ไป
+  const RUN = { blade: -0.05, dual: 0.06, great: 0.07, pole: 0.0, magic: -0.1, ranged: -0.07 };
   const NAT = { Walk_Loop: 0.89, Jog_Fwd_Loop: 5.15, Sprint_Loop: 7.18 }; // ความเร็วพื้นของคลิปที่ความเร็ว 1 (เมตร/วินาที วัดจากเท้าที่แตะพื้น)
   S.NAT = NAT;
   /* จังหวะก้าวตามความเร็ว: ช้า = ก้าวเนิบ เร็ว = ก้าวถี่ · ความยาวก้าวปรับเองให้เท้าไม่ไถล */
@@ -2772,6 +2820,7 @@ const Stance = (() => {
         up = sm(up, clamp(s / ws * (1 - ks * ks) / (2 * Math.max(0.5, hp.y - 0.08)), -0.05, 0.075), dt, 12 * K); hp.y += up * wM;
         legs.forEach(l => { l.A.z = mixN(l.A.z, l.A.z * ks, wM); l.A.x = mixN(l.A.x, l.A.x * 0.8, wM); const lift = l.A.y - l.y0; if (lift > 0.06) l.A.y -= (lift - 0.06) * 0.35 * clamp(1 - ks, 0, 1) * wM; });
         const ln = (RUN[kd] || 0) * G.run * (1 - wI); if (ln) spine.forEach(bn => rot(bn, ax, ln / spine.length)); if (ln) head.forEach(bn => rot(bn, ax, -ln * 0.7 / head.length));
+        const tr = (TWIST[kd] || 0) * wM; if (tr) { spine.forEach(bn => rot(bn, ay, tr / spine.length)); head.forEach(bn => rot(bn, ay, -tr * 0.9 / head.length)); }
       } else up = sm(up, 0, dt, 12);
       /* ---- ท่ายืน ---- */
       if (wI > 0.004) {
@@ -2791,6 +2840,59 @@ const Stance = (() => {
   };
   function S_snap(hero, fn) { hero.stanceSnap = fn; }
   return S;
+})();
+
+/* ---- 32-bodyclear.js ---- */
+/* ===== กันอาวุธทะลุตัว (ผู้ใช้สั่ง 24 ธ.ค. 69: "ดาบทะลุตัวมั่วไปหมด") =====
+   วัดรูปตัวจริงของฮีโร่แต่ละตัวรวมชุดที่ใส่ครั้งเดียว: แบ่งตัวเป็นท่อน (สะโพก อก หัว ต้นแขน ขา) แต่ละท่อนเก็บรัศมีรอบแกนเป็นตาราง ความสูง x มุม
+   ทุกเฟรม: จุดบนผิวอาวุธจุดไหนอยู่ลึกกว่าผิวตัว บอกความลึกและทิศที่ต้องดันออก › 30-models.js ขยับมือและหมุนอาวุธให้พ้น */
+const BodyClear = (() => {
+  const B = {}, NA = 16, NH = 10, cache = {};
+  const PART = [['hip', /^J_Bip_C_(Hips|Spine)$|Skirt/, 'C_Hips'], ['chest', /^J_Bip_C_(Chest|UpperChest)$|_Shoulder$|Bust/, 'C_UpperChest'], ['head', /^J_Bip_C_(Neck|Head)$/, 'C_Head'], ['armL', /^J_Bip_L_UpperArm$/, 'L_UpperArm', 'L_LowerArm'], ['armR', /^J_Bip_R_UpperArm$/, 'R_UpperArm', 'R_LowerArm'],
+    ['legL', /^J_Bip_L_UpperLeg$/, 'L_UpperLeg', 'L_LowerLeg'], ['legR', /^J_Bip_R_UpperLeg$/, 'R_UpperLeg', 'R_LowerLeg'], ['shinL', /^J_Bip_L_LowerLeg$/, 'L_LowerLeg', 'L_Foot'], ['shinR', /^J_Bip_R_LowerLeg$/, 'R_LowerLeg', 'R_Foot'], ['footL', /^J_Bip_L_(Foot|ToeBase)$/, 'L_Foot', 'L_ToeBase', 2.3], ['footR', /^J_Bip_R_(Foot|ToeBase)$/, 'R_Foot', 'R_ToeBase', 2.3]];
+  function measure(hero, bones, skip) {
+    const V3 = THREE.Vector3, M4 = THREE.Matrix4, v = new V3(), m = new M4(), P = PART.map(p => ({ n: p[0], pts: [], bn: bones['J_Bip_' + p[2]], to: p[3] && bones['J_Bip_' + p[3]], ex: p[4] || 1.08 }));
+    hero.root.traverse(o => {
+      if (!o.isSkinnedMesh || skip.has(o) || !o.visible) return; const g = o.geometry, p = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, sk = o.skeleton, nm = sk.bones.map(b => b.name); if (!si || !sw) return;
+      const of = nm.map(n => PART.findIndex(q => q[1].test(n))), inv = sk.bones.map((b, i) => { const k = of[i]; if (k < 0) return null; const t = nm.indexOf('J_Bip_' + PART[k][2]); return t < 0 ? null : new M4().multiplyMatrices(sk.boneInverses[t], o.bindMatrix); });
+      let use = null; if (g.index) { use = new Uint8Array(p.count); const a = g.index.array, r = g.groups && g.groups.length ? null : g.drawRange; const e = r && r.count !== Infinity ? Math.min(a.length, r.start + r.count) : a.length; for (let i = r ? r.start : 0; i < e; i++) use[a[i]] = 1; }
+      const leg = nm.map(n => /Skirt/.test(n) ? PART.findIndex(q => q[0] === (/_L_/.test(n) ? 'legL' : 'legR')) : -1), linv = leg.map(k => { if (k < 0) return null; const t = nm.indexOf('J_Bip_' + PART[k][2]); return t < 0 ? null : new M4().multiplyMatrices(sk.boneInverses[t], o.bindMatrix); }); // กระโปรงขยับตามต้นขาด้วย
+      const st = Math.max(1, Math.floor(p.count / 9000)); for (let i = 0; i < p.count; i += st) { if (use && !use[i]) continue; let b = 0, w = -1; for (let k = 0; k < 4; k++) { const x = sw.getComponent(i, k); if (x > w) { w = x; b = si.getComponent(i, k); } } if (!inv[b]) continue; v.fromBufferAttribute(p, i).applyMatrix4(inv[b]); P[of[b]].pts.push(v.x, v.y, v.z); if (linv[b]) { v.fromBufferAttribute(p, i).applyMatrix4(linv[b]); if (Math.hypot(v.x, v.z) < 0.2) P[leg[b]].pts.push(v.x, v.y, v.z); } }
+    });
+    return P.map(q => {
+      if (!q.bn || q.pts.length < 60) return null; const ax = q.to ? q.to.position.clone().normalize() : new V3(0, 1, 0), u = Math.abs(ax.z) > 0.9 ? new V3(1, 0, 0) : new V3(0, 0, 1); u.addScaledVector(ax, -u.dot(ax)).normalize(); const w = new V3().crossVectors(ax, u);
+      const n = q.pts.length / 3, H = []; let a0 = 1e9, a1 = -1e9; for (let i = 0; i < n; i++) { v.set(q.pts[i * 3], q.pts[i * 3 + 1], q.pts[i * 3 + 2]); const h = v.dot(ax); H.push([h, v.dot(u), v.dot(w)]); a0 = Math.min(a0, h); a1 = Math.max(a1, h); }
+      const lim = q.to ? q.to.position.length() : 0; if (lim) { a0 = Math.max(a0, -lim * 0.05); a1 = Math.min(a1, lim * q.ex); } const c = [], R = new Float32Array(NH * NA).fill(-1), S = Array.from({ length: NH }, () => [1e9, -1e9, 1e9, -1e9]), bin = (h) => Math.max(0, Math.min(NH - 1, Math.floor((h - a0) / (a1 - a0) * NH)));
+      H.forEach(([h, x, y]) => { if (h < a0 - 0.01 || h > a1 + 0.01) return; const s = S[bin(h)]; s[0] = Math.min(s[0], x); s[1] = Math.max(s[1], x); s[2] = Math.min(s[2], y); s[3] = Math.max(s[3], y); });
+      S.forEach((s, i) => { c[i] = s[0] > s[1] ? null : [(s[0] + s[1]) / 2, (s[2] + s[3]) / 2]; }); for (let i = 0; i < NH; i++) if (!c[i]) c[i] = c[i - 1] || c.find(Boolean) || [0, 0];
+      H.forEach(([h, x, y]) => { if (h < a0 - 0.01 || h > a1 + 0.01) return; const i = bin(h), dx = x - c[i][0], dy = y - c[i][1], k = Math.floor((Math.atan2(dy, dx) / 6.28319 + 1) * NA) % NA; R[i * NA + k] = Math.max(R[i * NA + k], Math.hypot(dx, dy)); });
+      for (let i = 0; i < NH; i++) for (let k = 0; k < NA; k++) if (R[i * NA + k] < 0) { let s = 0, t = 0; for (let d = 1; d <= 3 && !t; d++) [k - d, k + d].forEach(j => { const r = R[i * NA + (j + NA) % NA]; if (r >= 0) { s += r; t++; } }); R[i * NA + k] = t ? -(s / t) - 1000 : 0; }
+      for (let i = 0; i < R.length; i++) if (R[i] <= -1000) R[i] = -(R[i] + 1000);
+      return { n: q.n, bn: q.n, ax, u, w, a0, a1, c, R };
+    }).filter(Boolean);
+  }
+  /* สร้างตัววัดของฮีโร่ · key = ร่าง + ชุด (ชุดเดียวกันใช้ผลวัดเดิม) */
+  B.make = (hero, bones, key) => {
+    let D = null; const skip = new Set(), im = {}, q = new THREE.Vector3(), nW = new THREE.Vector3(), M = {}; hero.weaponMeshes.forEach(w => w.traverse(o => skip.add(o)));
+    const api = { hit: { d: 0, n: new THREE.Vector3(), i: -1 } };
+    api.pose = () => { if (!D) D = cache[key] || (cache[key] = measure(hero, bones, skip)); D.forEach(p => { const b = p.b = bones['J_Bip_' + PART.find(x => x[0] === p.n)[2]]; (im[p.n] = im[p.n] || new THREE.Matrix4()).copy(b.matrixWorld).invert(); M[p.n] = b.matrixWorld; }); };
+    /* จุดที่ลึกที่สุดของชุดจุด (พิกัดโลก) · skipP = ท่อนที่ไม่ต้องคิด · pad = ระยะห่างจากผิว (เมตรของฮีโร่) */
+    api.deepest = (pts, n, pad, skipP) => {
+      const H = api.hit; H.d = 0; H.i = -1;
+      for (let j = 0; j < D.length; j++) {
+        const p = D[j]; if (skipP && skipP.indexOf(p.n) >= 0) continue; const m = im[p.n], L = p.a1 - p.a0;
+        for (let i = 0; i < n; i++) {
+          q.copy(pts[i]).applyMatrix4(m); const h = q.dot(p.ax); if (h < p.a0 || h > p.a1) continue; const f = Math.max(0, Math.min(NH - 1, (h - p.a0) / L * NH - 0.5)), i0 = Math.floor(f), i1 = Math.min(NH - 1, i0 + 1), g = f - i0;
+          const cx = p.c[i0][0] + (p.c[i1][0] - p.c[i0][0]) * g, cy = p.c[i0][1] + (p.c[i1][1] - p.c[i0][1]) * g, x = q.dot(p.u) - cx, y = q.dot(p.w) - cy, r = Math.hypot(x, y); if (r > 0.6) continue;
+          const t = ((Math.atan2(y, x) / 6.28319 + 1) * NA - 0.5 + NA) % NA, k0 = Math.floor(t), k1 = (k0 + 1) % NA, e = t - k0, R = p.R, rr = (R[i0 * NA + k0] * (1 - e) + R[i0 * NA + k1] * e) * (1 - g) + (R[i1 * NA + k0] * (1 - e) + R[i1 * NA + k1] * e) * g, d = rr + pad - r;
+          if (d > H.d) { H.d = d; H.i = i; H.p = p.n; if (r < 1e-4) nW.copy(p.u); else nW.copy(p.u).multiplyScalar(x / r).addScaledVector(p.w, y / r); H.n.copy(nW).transformDirection(M[p.n]); }
+        }
+      }
+      return H;
+    };
+    return api;
+  };
+  return B;
 })();
 
 /* ---- 32-monsters.js ---- */
@@ -3555,20 +3657,27 @@ const Forge = (() => {
   };
 
   /* ---------- ขั้น 4 ---------- */
-  D.Great_Dragon = (K) => { // ดาบใหญ่เกล็ดมังกร: ใบกว้างหยักเหมือนสันหลังมังกร แกนลาวา กรามมังกรงับใบ ปีกเป็นโกร่ง สะเก็ดไฟลอย
-    K.em = '#ff4a14'; K.emK = 1.1; K.grip(-0.34, 0.062, 0.018, '#3a1a18', '#c9822a', { pitch: 0.02 }); K.tube('d', [[0, -0.33], [0.035, -0.38], [0.02, -0.45], [-0.03, -0.48], [-0.07, -0.45]], [0.03, 0.028, 0.02, 0.012, 0.001], '#8f1d1d', { sides: 7, ring: [4, 0.2], seg: 16 });
-    K.lathe('m', [[0.026, 0.07], [0.07, 0.09], [0.1, 0.15], [0.1, 0.24], [0.08, 0.32]], '#7a1a1a', { sides: 8, sq: 0.62 }); K.gem(0, 0.2, 0.046, '#ff7a2a', { z: 0.06, b: '#ffcf7a', sides: 10 });
-    // กรามคู่มีเขี้ยวงับโคนใบ
-    K.ext('m', [[0.06, 0.1], [0.15, 0.13], [0.215, 0.24], [0.23, 0.38], [0.2, 0.52], [0.178, 0.44], [0.16, 0.34], [0.1, 0.27]], { t: 0.05, b: 0.02, e: 0.012, c: ['#8f1f1d', '#d8503a', '#3f0d10'], mx: true }); [[0.168, 0.4, 0.09], [0.15, 0.33, 0.07], [0.125, 0.29, 0.055]].forEach(([x, y, l]) => [0.03, -0.03].forEach(z => K.tube('d', [[x, y, z], [x - l * 0.5, y + l * 0.25, z * 0.95], [x - l * 0.75, y + l * 0.85, z * 0.8]], [0.015, 0.011, 0.001], '#fff3dc', { sides: 6, seg: 6, mx: true }))); K.ball('l', 0.016, '#ffd23a', { p: [0.155, 0.23, 0.046], s: [1.5, 0.7, 1], r: [0, 0, 0.7], mz: 1 }); K.ball('l', 0.016, '#ffd23a', { p: [-0.155, 0.23, 0.046], s: [1.5, 0.7, 1], r: [0, 0, -0.7], mz: 1 });
-    // ปีกเป็นโกร่ง
-    K.ext('d', [[0.09, 0.12], [0.2, 0.05], [0.33, 0.07], [0.45, 0.2], [0.52, 0.44], [0.43, 0.34], [0.4, 0.43], [0.335, 0.29], [0.29, 0.36], [0.23, 0.22], [0.14, 0.2]], { t: 0.011, b: 0.009, c: ['#a5261f', '#e0603a', '#ffb070'], mx: true, p: [0, 0, -0.012] }); [[[0.09, 0.12], [0.22, 0.05], [0.36, 0.09], [0.47, 0.22], [0.525, 0.45]], [[0.25, 0.055], [0.35, 0.2], [0.402, 0.435]], [[0.2, 0.06], [0.26, 0.2], [0.292, 0.365]]].forEach((P, i) => K.tube('d', P, i ? [0.011, 0.009, 0.001] : [0.026, 0.021, 0.018, 0.013, 0.001], '#4d1213', { c2: '#ffcf9a', sides: 6, seg: 14, mx: true }));
-    // ใบ
-    const R = [[0, 0.24], [0.08, 0.26]]; [[0.158, 0.44], [0.172, 0.6], [0.176, 0.77], [0.17, 0.94], [0.158, 1.1], [0.142, 1.25], [0.122, 1.39]].forEach(([w, y]) => R.push([w - 0.03, y - 0.06], [w + 0.012, y + 0.075], [w - 0.022, y + 0.085])); R.push([0.085, 1.56], [0, 1.94]);
-    K.ext('m', sym(R), { t: 0.034, b: 0.036, c: ['#3c0c10', '#ff8a3c', '#ffe3bd'], g: '#6d1717' }); K.tube('l', [[0.075, 0.42, 0.035], [0.1, 0.56, 0.035], [0.078, 0.7, 0.035], [0.1, 0.86, 0.035], [0.072, 1.02, 0.035], [0.082, 1.2, 0.035], [0.05, 1.38, 0.034], [0.02, 1.6, 0.03]], [0.004, 0.0085, 0.005, 0.0085, 0.005, 0.007, 0.004, 0.001], '#ffa53a', { seg: 40, sides: 5 }); K.tube('l', [[-0.075, 0.42, -0.035], [-0.1, 0.56, -0.035], [-0.078, 0.7, -0.035], [-0.1, 0.86, -0.035], [-0.072, 1.02, -0.035], [-0.082, 1.2, -0.035], [-0.05, 1.38, -0.034], [-0.02, 1.6, -0.03]], [0.004, 0.0085, 0.005, 0.0085, 0.005, 0.007, 0.004, 0.001], '#ffa53a', { seg: 40, sides: 5 });
-    [1, -1].forEach(z => K.tube('l', [[-0.1, 0.5, z * 0.035], [-0.074, 0.64, z * 0.035], [-0.1, 0.8, z * 0.035], [-0.076, 0.95, z * 0.035], [-0.088, 1.12, z * 0.035], [-0.05, 1.3, z * 0.035]].map(p => z > 0 ? p : [-p[0], p[1], p[2]]), [0.002, 0.007, 0.005, 0.0075, 0.005, 0.001], '#ff7a2a', { seg: 30, sides: 5 }));
-    for (let i = 0; i < 11; i++) { const y = 0.42 + i * 0.105, k = 1 - i * 0.055; [1, -1].forEach(z => K.lathe('m', [[0.0006, -0.075 * k], [0.05 * k, -0.02 * k], [0.044 * k, 0.03 * k], [0.0006, 0.052 * k]], i % 2 ? '#a52a22' : '#d0452e', { sides: 5, sq: 0.46, p: [0, y, z * (0.034 - i * 0.0012)], r: [z * 0.16, 0, 0] })); }
-    K.spin(1.0, 0.8, (k) => { [0, 1, 2, 3, 4, 5].forEach(i => { const a = i * 1.047; k.cut(0, 0, 0.011 + (i % 3) * 0.004, 0.024 + (i % 2) * 0.012, i % 2 ? '#ffb04a' : '#ff6a2a', { p: [O(a) * 0.27, -0.5 + i * 0.2, S(a) * 0.27], r: [0.3, 0, 0.4] }); }); }, 0.03); K.spin(0.2, -0.9, (k) => { k.torus('l', 0.13, 0.005, '#ff9a3a', { r: [PI / 2, 0, 0], n: 40 }); }, 0);
-    return { top: 1.94 };
+  D.Great_Dragon = (K) => { // ดาบมังกรเพลิง (ปั้นใหม่ 24 ธ.ค. 69 ผู้ใช้บอกของเดิมโอเวอร์): ใบเหล็กดำทรงเพรียวคมสองด้าน ร่องกลางเรืองลาวาเส้นเดียว โกร่งเขามังกรสั้น เกล็ดเฉพาะโคนใบ
+    K.em = '#ff5a1c'; K.emK = 0.8; const DK = '#2a2d39', MD = '#4a4f60', RD = '#8e1f1c', GL = '#d9a441';
+    // ด้ามและท้ายด้าม: กรงเล็บสามซี่จับอัญมณี
+    K.grip(-0.33, 0.062, 0.0175, '#4a1717', GL, { pitch: 0.02 }); K.lathe('m', [[0.016, -0.325], [0.031, -0.34], [0.026, -0.358], [0.014, -0.366]], MD, { sides: 8 }); K.ball('x', 0.024, '#ff6a2a', { p: [0, -0.386, 0], s: [1, 1.25, 1] });
+    [0, 1, 2].forEach(i => { const q = i * 2.094 + PI / 2, c = O(q), z = S(q); K.tube('g', [[c * 0.014, -0.356, z * 0.014], [c * 0.031, -0.38, z * 0.031], [c * 0.021, -0.412, z * 0.021], [c * 0.004, -0.424, z * 0.004]], [0.007, 0.007, 0.005, 0.0012], GL, { sides: 6, seg: 9 }); });
+    // โกร่ง: ปลอกคอเหลี่ยม เขามังกรสั้นสองข้างงอนขึ้นหาใบ
+    K.lathe('m', [[0.024, 0.066], [0.05, 0.08], [0.056, 0.112], [0.046, 0.15], [0.036, 0.17]], MD, { sides: 8, sq: 0.7 }); K.torus('g', 0.05, 0.005, GL, { p: [0, 0.082, 0], r: [PI / 2, 0, 0], s: [1, 0.72, 1] });
+    K.tube('m', [[0.03, 0.112, 0], [0.1, 0.096, 0], [0.165, 0.118, 0], [0.205, 0.176, 0], [0.212, 0.25, 0]], [0.031, 0.027, 0.021, 0.013, 0.001], DK, { c2: '#c9b9a2', sides: 7, seg: 18, mx: true }); [[0.082, 0.098, 0.0305], [0.112, 0.1, 0.0275]].forEach(([x, y, r]) => K.torus('g', r, 0.004, GL, { p: [x, y, 0], r: [0, PI / 2, 0.06], mx: true }));
+    // หน้ากากมังกรเล็กทับโคนใบ: คิ้วสองข้างกับอัญมณี
+    K.ext('m', sym([[0, 0.13], [0.052, 0.15], [0.074, 0.215], [0.046, 0.255], [0.03, 0.33], [0, 0.375]]), { t: 0.037, b: 0.012, e: 0.009, c: ['#5e1a1a', '#b4473a', '#33100f'] }); K.gem(0, 0.198, 0.021, '#ff7a2a', { z: 0.041, b: GL, sides: 8 }); [1, -1].forEach(z => K.tube('g', [[0.014, 0.236, z * 0.04], [0.04, 0.246, z * 0.038], [0.066, 0.222, z * 0.033]], [0.0025, 0.005, 0.0015], GL, { sides: 5, seg: 8, mx: true }));
+    // ใบ: เอวคอดเล็กน้อย มีเดือยสั้นหนึ่งคู่ แล้วเรียวยาวถึงปลาย
+    K.ext('m', sym([[0, 0.17], [0.062, 0.18], [0.07, 0.3], [0.128, 0.37], [0.094, 0.45], [0.083, 0.62], [0.09, 0.95], [0.1, 1.26], [0.082, 1.5], [0.044, 1.72], [0, 1.88]]), { t: 0.026, b: 0.034, c: [DK, '#c3cad8', '#ffffff'], g: '#3a3e4d' });
+    K.ext('m', sym([[0, 0.37], [0.026, 0.42], [0.022, 0.62], [0.022, 1.3], [0.012, 1.48], [0, 1.58]]), { t: 0.0285, b: 0.005, e: 0.004, c: ['#17181f', '#6c7285'] });
+    [1, -1].forEach(z => {
+      K.tube('l', [[0, 0.42, z * 0.0285], [0.004 * z, 0.7, z * 0.0285], [-0.004 * z, 1.0, z * 0.0285], [0.002 * z, 1.28, z * 0.028], [0, 1.52, z * 0.0265]], [0.0015, 0.0062, 0.0055, 0.005, 0.0008], '#ff8a35', { seg: 30, sides: 5 });
+      // ลายเปลวไฟสลักสั้น ๆ ข้างร่องกลาง
+      [[0.52, 0.03], [0.72, 0.033], [0.92, 0.036]].forEach(([y, x], i) => K.tube('l', [[x, y, z * 0.0268], [x + 0.014, y + 0.05, z * 0.026], [x + 0.004, y + 0.1 - i * 0.012, z * 0.0265]], [0.0008, 0.0034, 0.0006], '#ff7a2a', { sides: 4, seg: 10, mx: true }));
+      // เกล็ดสามแผ่นไล่ขนาดที่โคนใบ
+      [[0.4, 1], [0.462, 0.8], [0.514, 0.62]].forEach(([y, k], i) => K.lathe('m', [[0.0006, -0.05 * k], [0.03 * k, -0.012 * k], [0.026 * k, 0.018 * k], [0.0006, 0.034 * k]], [RD, '#a83228', '#c4503a'][i], { sides: 5, sq: 0.36, p: [0, y, z * 0.029], r: [z * 0.14, 0, 0] }));
+    });
+    return { top: 1.88 };
   };
   D.Great_Galaxy = (K) => { // ดาบกาแล็กซี: ใบผลึกห้าชิ้นลอยต่อกันด้วยลำแสง แกนดาวในวงโคจรไขว้ โกร่งจันทร์เสี้ยวทอง
     K.em = '#8a4bff'; K.emK = 0.62; K.grip(-0.34, 0.066, 0.018, '#2b2458', '#ffd76a', { pitch: 0.02 }); K.ball('x', 0.042, '#a88bff', { p: [0, -0.4, 0] }); K.torus('g', 0.06, 0.0065, '#ffd76a', { p: [0, -0.4, 0], r: [1.2, 0.3, 0] }); K.lathe('g', [[0.02, 0.064], [0.05, 0.08], [0.036, 0.1], [0.03, 0.13]], '#ffd76a', { sides: 8 });
@@ -4128,6 +4237,24 @@ const Weapons = (() => {
     if (exts[key]) return exts[key]; const m = new THREE.Matrix4(), bx = new THREE.Box3(), b1 = new THREE.Box3(); obj.updateWorldMatrix(true, true); const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert();
     obj.traverse(o => { if (!o.isMesh || !o.castShadow || !o.geometry) return; for (let q = o; q && q !== obj; q = q.parent) if (q.userData.hg || q.userData.sp) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); bx.union(b1.copy(o.geometry.boundingBox).applyMatrix4(m.copy(inv).multiply(o.matrixWorld))); });
     const p = obj.position.y; return exts[key] = bx.isEmpty() ? { lo: -0.2, hi: 1 } : { lo: Math.min(-0.05, bx.min.y + p), hi: Math.max(0.2, bx.max.y + p) };
+  };
+  /* จุดขอบนอกของใบอาวุธครึ่งปลาย (พิกัดในอาวุธ) ใช้วัดว่าใบแตะพื้นพอดีตอนลากดาบ */
+  const rims = {};
+  W.rim = function (obj, key) {
+    if (rims[key]) return rims[key]; const e = W.extent(obj, key), m = new THREE.Matrix4(), v = new THREE.Vector3(), N = 12, y0 = e.hi * 0.3, C = Array.from({ length: N }, () => []); obj.updateWorldMatrix(true, true); const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert(), oy = obj.position.y;
+    obj.traverse(o => { if (!o.isMesh || !o.castShadow || !o.geometry) return; for (let q = o; q && q !== obj; q = q.parent) if (q.userData.hg || q.userData.sp) return; const p = o.geometry.attributes.position; m.copy(inv).multiply(o.matrixWorld);
+      for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); const k = Math.floor((v.y + oy - y0) / (e.hi - y0) * N); if (k < 0) continue; const c = C[Math.min(N - 1, k)]; [[v.x, 1], [v.x, -1], [v.z, 1], [v.z, -1], [v.y, 1]].forEach(([q, s], j) => { if (!c[j] || q * s > c[j].k) c[j] = { k: q * s, v: v.clone() }; }); } });
+    return rims[key] = C.flat().filter(Boolean).map(c => c.v);
+  };
+  /* จุดรอบผิวอาวุธทั้งเล่ม (พิกัดในอาวุธ) ใช้กันอาวุธทะลุตัว: ตัดเป็นท่อนละราว 6 ซม. เก็บขอบนอก 8 ทิศกับแกนกลาง */
+  const hulls = {};
+  W.hull = function (obj, key) {
+    if (hulls[key]) return hulls[key]; const m = new THREE.Matrix4(), v = new THREE.Vector3(), C = new Map(); obj.updateWorldMatrix(true, true); const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert();
+    obj.traverse(o => { if (!o.isMesh || !o.castShadow || !o.geometry) return; for (let q = o; q && q !== obj; q = q.parent) if (q.userData.hg || q.userData.sp) return; const p = o.geometry.attributes.position, ix = o.geometry.index, T = []; m.copy(inv).multiply(o.matrixWorld);
+      const put = (x, y, z) => { const k = Math.round(y / 0.055); let c = C.get(k); if (!c) C.set(k, c = []); for (let j = 0; j < 8; j++) { const s = x * Math.cos(j * Math.PI / 4) + z * Math.sin(j * Math.PI / 4); if (!c[j] || s > c[j][3]) c[j] = [x, y, z, s]; } };
+      for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); T.push(v.x, v.y, v.z); put(v.x, v.y, v.z); }
+      const n = ix ? ix.count : p.count; for (let i = 0; i + 2 < n; i += 3) for (let e = 0; e < 3; e++) { const a = (ix ? ix.getX(i + e) : i + e) * 3, b = (ix ? ix.getX(i + (e + 1) % 3) : i + (e + 1) % 3) * 3, L = Math.abs(T[a + 1] - T[b + 1]), s = Math.min(40, Math.floor(L / 0.05)); for (let k = 1; k <= s; k++) { const f = k / (s + 1); put(T[a] + (T[b] - T[a]) * f, T[a + 1] + (T[b + 1] - T[a + 1]) * f, T[a + 2] + (T[b + 2] - T[a + 2]) * f); } } });
+    const out = []; C.forEach(c => { let y = 0, x = 0, z = 0, n = 0; c.forEach(q => { if (!q) return; if (!out.some(o => Math.abs(o.x - q[0]) + Math.abs(o.y - q[1]) + Math.abs(o.z - q[2]) < 0.006)) out.push(new THREE.Vector3(q[0], q[1], q[2])); x += q[0]; y += q[1]; z += q[2]; n++; }); out.push(new THREE.Vector3(x / n, y / n, z / n)); }); return hulls[key] = out;
   };
   W.arrowGeo = () => src.Arrow ? src.Arrow.meshes : null;
   return W;
