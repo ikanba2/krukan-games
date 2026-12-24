@@ -1288,6 +1288,7 @@ const Mats = (() => {
       uRimAmt: { value: opts.rimAmt != null ? opts.rimAmt : 0.4 },
       uGlitch: { value: opts.glitch || 0 },
       uHit: { value: 0 },
+      uTint: { value: new THREE.Color('#7be82a') }, uTintK: { value: 0 }, // สีของสถานะผิดปกติ (47-statusfx.js)
       uFade: { value: 1 },
       uPuff: { value: opts.puff || 0 },
       uBack: { value: opts.back || 0 }
@@ -1306,7 +1307,7 @@ const Mats = (() => {
 vArW = (modelMatrix * vec4(transformed, 1.0)).xyz;
           if (uBack > 0.0) { vec4 mvB = mvPosition; mvB.xyz += normalize(mvB.xyz) * uBack; vec4 cB = projectionMatrix * mvB; gl_Position.z = cB.z / cB.w * gl_Position.w; } // ผิวใต้ชุดข้ามร่าง: ถอยความลึกกันผิวทะลุผ้า`);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vArW; uniform float uTime; uniform vec3 uDye; uniform float uDyeOn; uniform float uFin; uniform vec3 uRim; uniform float uRimAmt; uniform float uGlitch; uniform float uHit; uniform float uFade;' + GLSL_HSV + (opts.hair ? HAIR_FN : ''))
+        .replace('#include <common>', '#include <common>\nvarying vec3 vArW; uniform float uTime; uniform vec3 uDye; uniform float uDyeOn; uniform float uFin; uniform vec3 uRim; uniform float uRimAmt; uniform float uGlitch; uniform float uHit; uniform float uFade; uniform vec3 uTint; uniform float uTintK;' + GLSL_HSV + (opts.hair ? HAIR_FN : ''))
         .replace('#include <map_fragment>', `#include <map_fragment>
           if (uDyeOn > 0.5) { // ย้อมทั้งชิ้น (ใช้เฉพาะผ้า/ผม) เก็บความสว่างเดิมไว้ ลายเส้นเข้มยังอยู่
             float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
@@ -1338,6 +1339,7 @@ vArW = (modelMatrix * vec4(transformed, 1.0)).xyz;
           if (uGlitch > 0.0) { float sc = step(0.5, fract(vArW.y * 22.0 + uTime * 3.0));
             col = mix(col, vec3(0.75, 0.15, 1.1) * (0.6 + sc * 0.8) + vec3(0.1, 0.9, 1.0) * fres * 2.0, 0.55 * uGlitch);
             gl_FragColor.a = 0.92; }
+          if (uTintK > 0.0) { float tl = dot(col, vec3(0.3, 0.59, 0.11)); col = mix(col, uTint * (0.22 + tl * 1.15), uTintK) + uTint * fres * uTintK * 0.7; }
           col = mix(col, vec3(2.6, 2.4, 2.4), uHit);
           gl_FragColor.rgb = col; gl_FragColor.a *= uFade;`);
     };
@@ -1880,13 +1882,14 @@ const Models = (() => {
     const qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), WUP = new THREE.Vector3(0, 1, 0);
     let up = null, twistV = 0;
     hero.twist = 0;
+    const body = Motion.attach(hero, bones, base); // ย่อเข่า บิดเอว โน้มตัว (31-motion.js)
     hero.upper = (name, o) => {
       o = o || {}; const c = upperClip(name); if (!c) return;
       const a = upMixer.clipAction(c);
       if (up && up.a !== a) up.a.stop();
       a.reset(); a.setLoop(o.loop ? THREE.LoopRepeat : THREE.LoopOnce, o.loop ? Infinity : 1); a.clampWhenFinished = true;
       a.timeScale = o.speed || 1; a.enabled = true; a.setEffectiveWeight(1); a.play();
-      up = { a, name, w: up ? up.w : 0, on: true, fin: o.fade || 0.07, fout: 0.15 };
+      up = { a, name, w: up ? up.w : 0, on: true, fin: o.fade || 0.07, fout: 0.15, tm: o.hit && !o.loop ? Motion.timer(a, c.duration, o.speed || 1, o.hit) : null };
       if (name === 'Pistol_Shoot') shot = { t: 0, d: 0.315 / (o.speed || 1) };
     };
     hero.upperOff = (fade) => { if (up) { up.on = false; up.fout = fade || 0.15; } };
@@ -1897,7 +1900,7 @@ const Models = (() => {
         if (up.w <= 0 && !up.on) { up.a.stop(); up = null; }
         else {
           upBones.forEach((b, i) => upSave[i].copy(b.quaternion));
-          upMixer.update(dt); reapply(upMixer);
+          if (up.tm) up.tm.tick(dt); upMixer.update(dt); reapply(upMixer);
           if (up.w < 1) upBones.forEach((b, i) => { qA.copy(b.quaternion); b.quaternion.copy(upSave[i]).slerp(qA, up.w); });
         }
       }
@@ -2088,9 +2091,11 @@ const Models = (() => {
     })();
     hero.rigSnap = hero.rigSnap || (() => {});
     hero.update = (dt) => {
+      if (hero.warp && hero.warp.a === hero.cur) hero.warp.tick(dt);
       hero.mixer.update(dt); reapply(hero.mixer);
+      if (body) body.pre(dt);
       ground();
-      applyUpper(dt); holdFingers(); if (hero.wing) Armor.tick(hero, dt);
+      applyUpper(dt); if (body) body.post(); holdFingers(); if (hero.wing) Armor.tick(hero, dt);
       hero.weaponMeshes.forEach(w => Weapons.tick(w, Engine.clock.t));
       base.updateMatrixWorld(true);
       if (RIG) RIG(dt);
@@ -2137,6 +2142,7 @@ const Models = (() => {
     if (prev && prev !== a) { a.crossFadeFrom(prev, o.fade != null ? o.fade : 0.16, false); }
     a.play();
     hero.cur = a; hero.curName = name;
+    hero.warp = o.hit && !o.loop ? Motion.timer(a, clip.duration, o.speed || 1, o.hit) : null; // ง้างช้า ปล่อยเร็ว (31-motion.js)
     return a;
   }
   Mo.clipDur = (n) => clips[n] ? clips[n].duration : 0.6;
@@ -2445,6 +2451,145 @@ const Armor = (() => {
   return A;
 })();
 
+/* ---- 31-motion.js ---- */
+/* ===== ท่าทางคล่องตัว (ผู้ใช้สั่ง 24 ธ.ค. 69) =====
+   1) จังหวะท่า: ง้างช้า › ปล่อยเร็ว › ค่อย ๆ คลาย (เดิมคลิปเล่นความเร็วเท่ากันตลอดจึงดูแข็ง) เวลาที่โดนเป้าคงเดิมทุกท่า
+   2) ชั้นลำตัว: ย่อเข่า บิดเอว โน้มตัว เอียงตัว ทับบนท่าเดิมทุกท่า แต่ละสกิลมีลีลาของตัวเอง (ตาราง MV)
+   3) ท่าของคนที่ติดสถานะ: กระเด็น ลอย สะอึก ติดพิษ มึน สโลว์ แช่แข็ง (ใช้คู่กับ 47-statusfx.js) */
+const Motion = (() => {
+  const M = { gain: 1 }, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ez = (k) => k * k * (3 - 2 * k);
+  /* c = ช่วงของคลิปที่อาวุธโดนเป้า (0 ถึง 1) · เส้นโค้งผ่านจุด (c, c) พอดี ดาเมจจึงตรงกับภาพเหมือนเดิม */
+  const herm = (k, s0, s1) => { const k2 = k * k, k3 = k2 * k; return (k3 - 2 * k2 + k) * s0 + (-2 * k3 + 3 * k2) + (k3 - k2) * s1; };
+  M.warp = (u, c) => u <= 0 ? 0 : u >= 1 ? 1 : u < c ? c * herm(u / c, 0.42, 2.35) : c + (1 - c) * herm((u - c) / (1 - c), 2.35, 0.22);
+  /* ตัวคุมเวลาของคลิปหนึ่งครั้ง: hit = วินาทีที่โดนเป้านับจากเริ่มท่า */
+  M.timer = (a, dur, speed, hit) => { const c = clamp(hit * speed / dur, 0.05, 0.92); let t = 0; return { a, tick(dt) { if (dt <= 0) return; t += dt; const v = M.warp(t * speed / dur, c) * dur; a.timeScale = Math.max(0, (v - a.time) / dt); } }; };
+
+  /* ---------- ลีลาของแต่ละท่า ----------
+     ค่าต่อจังหวะ [วินาที, โน้มหน้า, บิดเอว (+ซ้าย), เอียงข้าง, ย่อเข่า, พุ่งทั้งตัว] หน่วยเรเดียน ย่อเข่า 0 ถึง 1
+     ช่องที่ 7 (ไม่ใส่ก็ได้) = เหวี่ยงแขนข้างที่ถืออาวุธ ลบ = ยกขึ้น บวก = กดลงไปข้างหน้า (สายเวท)
+     แม่แบบ: t = เวลาที่โดน L = ความยาวท่า k = ความแรง */
+  const A = {
+    slashR: (t, L, k) => [[t * 0.62, -0.1 * k, -0.62 * k, -0.08 * k, 0.32 * k, 0], [t, 0.22 * k, 0.3 * k, 0.06 * k, 0.42 * k, 0.06 * k], [t + 0.1, 0.26 * k, 0.6 * k, 0.1 * k, 0.36 * k, 0.05 * k], [L, 0, 0, 0, 0, 0]],
+    slashL: (t, L, k) => [[t * 0.62, -0.06 * k, 0.6 * k, 0.1 * k, 0.32 * k, 0], [t, 0.2 * k, -0.28 * k, -0.06 * k, 0.4 * k, 0.05 * k], [t + 0.1, 0.22 * k, -0.52 * k, -0.1 * k, 0.32 * k, 0.04 * k], [L, 0, 0, 0, 0, 0]],
+    chop: (t, L, k) => [[t * 0.6, -0.34 * k, -0.28 * k, 0, 0.12 * k, -0.08 * k], [t, 0.42 * k, 0.14 * k, 0, 0.7 * k, 0.1 * k], [t + 0.09, 0.56 * k, 0.18 * k, 0, 0.85 * k, 0.1 * k], [t + 0.2, 0.4 * k, 0.1 * k, 0, 0.6 * k, 0.05 * k], [L, 0, 0, 0, 0, 0]],
+    throw: (t, L, k) => [[t * 0.6, -0.24 * k, -0.7 * k, -0.12 * k, 0.3 * k, -0.06 * k], [t, 0.3 * k, 0.45 * k, 0.1 * k, 0.32 * k, 0.12 * k], [t + 0.12, 0.42 * k, 0.6 * k, 0.12 * k, 0.4 * k, 0.12 * k], [L, 0, 0, 0, 0, 0]],
+    cast: (t, L, k) => [[t * 0.62, -0.18 * k, -0.5 * k, -0.05 * k, 0.3 * k, -0.03 * k, -1.15 * k], [t, 0.24 * k, 0.34 * k, 0.04 * k, 0.24 * k, 0.08 * k, 0.32 * k], [t + 0.1, 0.16 * k, 0.28 * k, 0, 0.3 * k, 0.02 * k, 0.4 * k], [L, 0, 0, 0, 0, 0, 0]],
+    beam: (t, L, k) => [[t * 0.75, -0.2 * k, -0.45 * k, -0.06 * k, 0.45 * k, -0.04 * k, -0.8 * k], [t, 0.24 * k, 0.24 * k, 0.04 * k, 0.4 * k, 0.1 * k, 0.2 * k], [t + 0.07, -0.12 * k, 0.12 * k, 0, 0.55 * k, -0.1 * k, -0.3 * k], [t + 0.26, 0.06 * k, 0.1 * k, 0, 0.4 * k, 0, 0.05], [L, 0, 0, 0, 0, 0, 0]],
+    raise: (t, L, k) => [[t * 0.55, 0.32 * k, -0.12 * k, 0, 0.62 * k, 0.03 * k, 0.35 * k], [t, -0.24 * k, 0, 0, 0.05 * k, -0.04 * k, -1.2 * k], [t + 0.16, -0.18 * k, 0, 0, 0.12 * k, -0.02 * k, -1.1 * k], [L, 0, 0, 0, 0, 0, 0]],
+    stomp: (t, L, k) => [[t * 0.55, -0.16 * k, -0.2 * k, 0, 0.05 * k, 0], [t, 0.36 * k, 0.12 * k, 0, 0.75 * k, 0.06 * k], [t + 0.16, 0.26 * k, 0.06 * k, 0, 0.6 * k, 0], [L, 0, 0, 0, 0, 0]],
+    shot: (t, L, k) => [[t * 0.7, 0.03 * k, 0, 0, 0.22 * k, 0.03 * k], [t, 0.02 * k, 0, 0, 0.26 * k, 0], [t + 0.05, -0.12 * k, 0, 0, 0.16 * k, -0.06 * k], [L, 0, 0, 0, 0, 0]],
+    dash: (t, L, k) => [[0.02, 0.12 * k, -0.5 * k, 0, 0.5 * k, 0.1 * k], [t * 0.7, 0.34 * k, -0.3 * k, -0.1 * k, 0.3 * k, 0.42 * k], [t, 0.3 * k, 0.4 * k, 0.1 * k, 0.45 * k, 0.24 * k], [t + 0.1, 0.1 * k, 0.55 * k, 0.12 * k, 0.6 * k, -0.06 * k], [L, 0, 0, 0, 0, 0]],
+    guard: (t, L, k) => [[t * 0.6, 0.12 * k, 0.3 * k, 0, 0.5 * k, 0], [t, -0.06 * k, -0.12 * k, 0, 0.66 * k, 0.04 * k], [L, 0, 0, 0, 0.1, 0]]
+  };
+  const seq = (...p) => p.reduce((a, b) => a.concat(b), []);
+  /* ชื่อสกิล: [แม่แบบ, เวลาที่โดน, ความแรง] หรือฟังก์ชันสร้างจังหวะเอง */
+  const MV = {
+    loop_strike: (L) => seq([0, 0.22, 0.44].map((s, i) => { const d = i % 2 ? -1 : 1; return [[s + 0.03, 0.16, -0.55 * d, -0.08 * d, 0.55, 0.12], [s + 0.1, 0.36, 0.42 * d, 0.12 * d, 0.3, 0.38], [s + 0.17, 0.2, 0.62 * d, 0.1 * d, 0.45, 0.1]]; }).flat(), [[L, 0, 0, 0, 0, 0]]),
+    if_shield: ['guard', 0.14, 1], maker_turret: ['throw', 0.2, 0.7], proto_wall: ['throw', 0.17, 0.8], firewall: ['raise', 0.2, 1.15],
+    packet_storm: (L) => [[0.07, -0.16, -0.5, -0.05, 0.4, 0, -1.2], [0.13, 0.24, 0.3, 0.06, 0.3, 0.06, 0.3], [0.21, -0.06, 0.55, 0.12, 0.42, 0, -0.75], [0.28, 0.2, -0.25, -0.06, 0.3, 0.06, 0.3], [0.36, -0.08, -0.5, -0.1, 0.42, 0, -0.85], [0.44, 0.26, 0.36, 0.06, 0.3, 0.08, 0.35], [L, 0, 0, 0, 0, 0, 0]],
+    vector_lance: ['beam', 0.22, 1.2], nova: ['raise', 0.3, 1.1], prime_crit: ['raise', 0.2, 1], frost: ['throw', 0.3, 0.9], blackhole: ['cast', 0.25, 1.25], heal_circle: ['raise', 0.2, 0.8], rapid: ['raise', 0.12, 0.7],
+    heal_slash: ['slashR', 0.16, 1], reap: ['slashR', 0.15, 1.35], flash: ['dash', 0.17, 1.1], charge: ['dash', 0.3, 1.15], crossdash: ['dash', 0.16, 1.15],
+    shadow: (L) => [[0.05, 0.3, 0.5, 0.1, 0.8, 0.05], [0.14, 0.26, -0.35, -0.08, 0.35, 0.16], [0.24, 0.1, -0.6, -0.1, 0.4, 0], [0.34, 0.3, 0.45, 0.1, 0.4, 0.16], [0.44, 0.2, 0.6, 0.1, 0.4, 0.06], [L, 0, 0, 0, 0, 0]],
+    warcry: ['chop', 0.29, 1], slam: ['chop', 0.29, 1.15], fissure: ['chop', 0.29, 1.15], bash: ['chop', 0.24, 0.95], wave: ['slashR', 0.22, 1.35], axethrow: ['throw', 0.2, 1],
+    meteor_slam: (L) => [[0.06, 0.3, 0, 0, 0.95, 0], [0.16, -0.36, -0.2, 0, 0.35, -0.16], [0.36, -0.4, -0.1, 0, 0.55, -0.1], [0.47, 0.5, 0.1, 0, 0.7, 0.16], [0.55, 0.6, 0.12, 0, 1, 0.12], [L, 0, 0, 0, 0, 0]],
+    whirl: (L) => [[0.12, 0.05, -0.5, -0.1, 0.5, 0], [0.25, 0.14, 0.3, 0.16, 0.45, 0.06], [0.6, 0.14, 0.34, -0.14, 0.5, 0.06], [0.95, 0.14, 0.34, 0.16, 0.45, 0.06], [1.3, 0.16, 0.34, -0.14, 0.5, 0.06], [L, 0, 0, 0, 0, 0]],
+    flurry: (L) => seq([0, 1, 2, 3, 4].map(i => { const d = i % 2 ? -1 : 1, s = 0.1 + i * 0.13; return [[s, 0.18, 0.34 * d, 0.1 * d, 0.38, 0.08], [s + 0.07, 0.12, -0.1 * d, 0, 0.3, 0.02]]; }).flat(), [[0.69, -0.24, -0.4, 0, 0.1, -0.05], [0.77, 0.44, 0.3, 0, 0.7, 0.1], [L, 0, 0, 0, 0, 0]]),
+    rebound: (L) => [[0.03, 0.14, -0.5, 0, 0.55, 0.1], [0.12, 0.34, 0.2, 0.1, 0.3, 0.42], [0.2, 0.05, 0.5, 0.16, 0.75, -0.2], [0.33, 0.16, 0.4, 0, 0.8, 0], [0.45, 0.36, -0.3, -0.1, 0.3, 0.42], [0.55, 0.05, -0.45, -0.12, 0.65, -0.14], [L, 0, 0, 0, 0, 0]],
+    leapshot: (L) => [[0.05, 0.25, 0, 0, 0.8, 0], [0.16, -0.1, 0, 0, 0.35, -0.32], [0.34, 0.04, 0, 0, 0.55, -0.12], [0.5, 0.26, 0, 0, 0.85, 0.05], [L, 0, 0, 0, 0, 0]],
+    spread: ['shot', 0.18, 1.4], pierce: ['shot', 0.5, 2], virus: ['shot', 0.18, 1.2],
+    snare: (L) => [[0.14, 0.03, 0, 0, 0.3, 0.02], [0.2, -0.12, 0, 0, 0.2, -0.05], [0.32, 0.03, 0, 0, 0.3, 0.02], [0.38, -0.12, 0, 0, 0.2, -0.05], [0.49, 0.03, 0, 0, 0.3, 0.02], [0.55, -0.14, 0, 0, 0.18, -0.06], [L, 0, 0, 0, 0, 0]],
+    barrage: (L) => seq([0, 1, 2, 3].map(i => [[0.1 + i * 0.22, 0.03, 0, 0, 0.36, 0.02], [0.17 + i * 0.22, -0.1, 0, 0, 0.26, -0.05]]).flat(), [[L, 0, 0, 0, 0, 0]]),
+    warp: (L) => [[0.04, 0.3, 0, 0, 0.9, 0], [0.16, -0.12, 0.2, 0, 0.3, -0.1], [L, 0, 0, 0, 0, 0]],
+    /* ท่าไม้ตาย */
+    ult_blade: () => [[0.08, 0.3, 0, 0, 0.95, 0], [0.24, -0.38, -0.25, 0, 0.3, -0.16], [0.52, -0.42, -0.2, 0, 0.5, -0.12], [0.66, 0.5, 0.15, 0, 0.75, 0.16], [0.76, 0.62, 0.2, 0, 1, 0.14], [1.05, 0.34, 0.1, 0, 0.6, 0.05], [1.3, 0, 0, 0, 0, 0]],
+    ult_great: () => [[0.24, -0.4, -0.35, 0, 0.1, -0.12], [0.43, 0.46, 0.18, 0, 0.85, 0.12], [0.54, 0.6, 0.2, 0, 1, 0.12], [0.8, 0.4, 0.1, 0, 0.7, 0.04], [1, 0, 0, 0, 0, 0]],
+    ult_magic: () => [[0.16, 0.34, -0.15, 0, 0.7, 0.03, 0.4], [0.36, -0.26, 0, 0, 0.06, -0.05, -1.35], [1.05, -0.22, 0, 0, 0.1, -0.03, -1.25], [1.16, 0.3, 0.1, 0, 0.5, 0.08, 0.4], [1.6, 0, 0, 0, 0, 0, 0]],
+    ult_ranged: () => [[0.2, 0, 0, 0, 0.4, 0], [0.3, -0.14, 0, 0, 0.2, -0.06], [0.6, 0, 0, 0, 0.3, 0], [1.7, 0, 0, 0, 0, 0]],
+    ult_dual: () => seq([0, 1, 2, 3, 4, 5].map(i => { const d = i % 2 ? -1 : 1, s = 0.1 + i * 0.16; return [[s, 0.1, -0.5 * d, -0.1 * d, 0.5, 0.05], [s + 0.07, 0.3, 0.45 * d, 0.14 * d, 0.35, 0.22]]; }).flat(), [[1.3, 0, 0, 0, 0, 0]])
+  };
+  const build = (d, L) => !d ? null : typeof d === 'function' ? d(L) : A[d[0]](d[1], Math.max(L, d[1] + 0.24), d[2]);
+  /* เวลาที่โดนเป้าของสกิล ใช้คุมจังหวะคลิป (ท่าวน ท่ายิงธนู และท่าโพสไม่ต้อง) */
+  M.hitOf = (id, clip) => { const d = MV[id]; return Array.isArray(d) && clip && !/^(Pistol|Jump|NinjaJump|Yes|Interact)|_Loop$/.test(clip) ? d[1] : 0; };
+  /* คทาอยู่มือซ้าย: กลับทิศบิดเอวของท่าร่าย */
+  const mir = (hero, k) => hero.wpSide === 'l' && k ? k.map(q => [q[0], q[1], -q[2], -q[3], q[4], q[5], q[6] || 0]) : k, CASTY = { cast: 1, beam: 1, raise: 1 };
+  M.skill = (hero, id, L) => { const d = MV[id]; let k = build(d, L); if (id === 'packet_storm' || (Array.isArray(d) && CASTY[d[0]])) k = mir(hero, k); if (k && hero.body) hero.body.play(k); };
+  /* ตีธรรมดา: สายประชิดสลับซ้ายขวา ครั้งที่ 3 จามลง · สายยิงขยับเฉพาะแรงถีบ (ขายังเดินอยู่) */
+  M.attack = (hero, style, a, i, hit, L) => {
+    if (!hero.body) return; const p = style === 'ranged' ? ['shot', 0.7] : style === 'magic' ? ['cast', a.big ? 1.05 : 0.85] : a.spin ? ['slashR', 1.25] : a.clip === 'Sword_Heavy' || a.clip === 'Sword_Attack' ? ['chop', style === 'great' ? 1 : 0.8] : [a.flip ? 'slashL' : 'slashR', style === 'great' ? 1.1 : style === 'dual' ? 0.8 : 0.95];
+    { const k = A[p[0]](hit, Math.max(L, hit + 0.2), p[1]); hero.body.play(style === 'magic' ? mir(hero, k) : k, style === 'ranged' || style === 'magic'); }
+  };
+
+  /* ---------- ชั้นลำตัวของฮีโร่ (กระดูก VRoid) ---------- */
+  M.attach = (hero, bones, base) => {
+    const g = (n) => bones['J_Bip_' + n], hips = g('C_Hips'), spine = ['C_Spine', 'C_Chest', 'C_UpperChest'].map(g).filter(Boolean), head = [g('C_Neck'), g('C_Head')].filter(Boolean), legs = ['L', 'R'].map(s => [g(s + '_UpperLeg'), g(s + '_LowerLeg'), g(s + '_Foot')]); legs.forEach(l => { if (l[1]) l.r = l[1].quaternion.clone(); });
+    if (!hips || spine.length < 2 || legs.some(l => l.some(b => !b))) return null;
+    const Q = THREE.Quaternion, V3 = THREE.Vector3, bq = new Q(), pq = new Q(), qd = new Q(), qh = new Q(), qi = new Q(), qt = new Q(), pv = new V3(), pv2 = new V3();
+    const X = new V3(), Y = new V3(), Z = new V3(), base0 = base.quaternion.clone(), pos0 = base.position.clone();
+    const armOf = () => { const s = hero.wpSide === 'l' ? 'L' : 'R'; return [g(s + '_UpperArm'), g(s + '_LowerArm')]; }, B = { v: [0, 0, 0, 0, 0, 0], out: [0, 0, 0, 0, 0, 0], lean: 0, roll: 0, sLean: 0, sRoll: 0, dip: 0, dipV: 0, hunch: 0, sag: 0, sway: 0, push: 0, air: 0, spin: 0, jolt: 0, n: 0 };
+    let keys = null, from = null, t = 0, upOnly = false, sH = 0, sG = 0, sS = 0, sP = 0, sA = 0, st = Math.random() * 9, turned = false;
+    B.play = (k, up) => { keys = k; from = B.v.slice(); t = 0; upOnly = !!up; };
+    B.stop = () => { keys = null; };
+    /* ย่อรับแรงตอนลงพื้น (สปริง) */
+    B.land = (k) => { B.dipV += 7 * (k || 1); };
+    const rot = (b, ax, a) => { if (Math.abs(a) < 0.002) return; b.parent.getWorldQuaternion(pq); qd.setFromAxisAngle(ax, a); b.quaternion.premultiply(qi.copy(pq).invert().multiply(qd).multiply(pq)); };
+    const step = (dt) => {
+      if (keys) {
+        t += dt; let a = null, b = null, pt = 0; for (let i = 0; i < keys.length; i++) { if (t < keys[i][0]) { b = keys[i]; a = i ? keys[i - 1] : null; pt = a ? a[0] : 0; break; } }
+        if (!b) { const e = keys[keys.length - 1]; for (let i = 0; i < 6; i++) B.v[i] = e[i + 1] || 0; keys = null; }
+        else { const k = ez(clamp((t - pt) / Math.max(0.001, b[0] - pt), 0, 1)); for (let i = 0; i < 6; i++) { const p = a ? a[i + 1] || 0 : from[i]; B.v[i] = p + ((b[i + 1] || 0) - p) * k; } }
+      } else { const k = Math.exp(-dt * 11); for (let i = 0; i < 6; i++) B.v[i] *= k; }
+      const f = (v, to, r) => v + (to - v) * Math.min(1, dt * r); st += dt;
+      B.sLean = f(B.sLean, B.lean, 7); B.sRoll = f(B.sRoll, B.roll, 7);
+      B.dipV += (-B.dip * 190 - B.dipV * 17) * dt; B.dip = clamp(B.dip + B.dipV * dt, -0.12, 0.9);
+      sH = f(sH, B.hunch, 5); sG = f(sG, B.sag, 5); sS = f(sS, B.sway, 6); sP = f(sP, B.push, B.push > sP ? 22 : 7); sA = f(sA, B.air, B.air ? 13 : 16); if (B.jolt > 0) B.jolt = Math.max(0, B.jolt - dt * 2.3);
+      /* สะอึก: หงายสั้น ๆ แล้วงอตัว 2 จังหวะ */
+      const j = B.jolt > 0 ? 1 - B.jolt : 1, hic = B.jolt > 0 ? Math.sin(j * 6.283 * 1.5 + 3.5) * Math.pow(1 - j, 0.7) : 0;
+      const o = B.out, v = M.gain === 1 ? B.v : B.v.map(x => x * M.gain), sw = Math.sin(st * 3.3), s2 = Math.cos(st * 2.3);
+      o[0] = v[0] + B.sLean + sH + hic * 0.95 + sS * (0.3 + 0.24 * s2) - sP * 0.3;
+      o[1] = v[1] + sS * 0.26 * Math.sin(st * 1.9);
+      o[2] = v[2] + B.sRoll + sS * 0.4 * sw;
+      o[3] = clamp((upOnly ? 0 : v[3]) + Math.max(0, B.dip) + sG + sS * 0.34 + (B.jolt > 0 ? 0.35 * (1 - j) : 0) + sP * 0.35, 0, 1.05);
+      o[4] = (upOnly ? 0 : v[4]) + sS * 0.07 * s2; o[5] = v[5];
+    };
+    /* ก่อนตรึงเท้า: สะโพกและขา (ย่อเข่าแล้ว ground() เลื่อนสะโพกลงให้เท้าแตะพื้นเอง) */
+    B.pre = (dt) => {
+      if (turned) { base.quaternion.copy(base0); base.position.copy(pos0); turned = false; base.updateMatrixWorld(true); }
+      step(dt); const o = B.out; B.n = Math.abs(o[0]) + Math.abs(o[1]) + Math.abs(o[2]) + o[3] + Math.abs(o[4]) + Math.abs(o[5]) + Math.abs(sA) + sP; if (B.n < 0.004) return;
+      /* คลิปเดิมย่อเข่าหรือโน้มตัวอยู่แล้วเท่าไร เติมเฉพาะส่วนที่ขาด ไม่ให้ตัวติดพื้น */
+      if (o[3] > 0.01) { let fl = 0; legs.forEach(l => { fl += Math.acos(Math.min(1, Math.abs(l[1].quaternion.dot(l.r)))); }); o[3] *= clamp(1 - fl / 1.15, 0.12, 1); }
+      hips.getWorldPosition(pv); (head[head.length - 1] || spine[spine.length - 1]).getWorldPosition(pv2); base.getWorldQuaternion(bq); pv2.sub(pv); { const f = Z.set(0, 0, -1).applyQuaternion(bq), ti = Math.atan2(pv2.dot(f), Math.max(0.05, pv2.y)); if (o[0] * ti > 0) o[0] *= clamp(1 - Math.abs(ti) / 0.85, 0.1, 1); }
+      X.set(-1, 0, 0).applyQuaternion(bq); Y.set(0, 1, 0).applyQuaternion(bq); Z.set(0, 0, -1).applyQuaternion(bq); // แกนของตัวละคร (หน้า = +Z)
+      const hy = o[1] * 0.38, hz = o[2] * 0.45, cr = o[3];
+      if (Math.abs(hy) + Math.abs(hz) > 0.004) { // หมุนสะโพก แต่ขายังยืนที่เดิม
+        legs.forEach(l => { l.q = l.q || new Q(); l[0].getWorldQuaternion(l.q); }); rot(hips, Y, hy); rot(hips, Z, -hz);
+        legs.forEach(l => { hips.getWorldQuaternion(pq); qt.copy(l[0].quaternion); l[0].quaternion.copy(pq.invert().multiply(l.q)); l[0].quaternion.slerp(qt, 0.25); });
+      }
+      if (cr > 0.01) legs.forEach((l, i) => { const a = cr * 0.78, w = i ? 0.8 : 1.12; rot(l[0], X, -a * w); rot(l[1], X, a * 2 * w); rot(l[2], X, -a * w * 0.92); rot(l[0], Z, (i ? 1 : -1) * cr * 0.1); });
+      if (Math.abs(o[4]) > 0.004) rot(hips, X, o[4]);
+    };
+    /* หลังท่าครึ่งบน: เอว อก และหัวที่ยังมองไปข้างหน้า */
+    B.post = () => {
+      if (B.n < 0.004) return; const o = B.out, n = spine.length;
+      spine.forEach(b => { rot(b, X, o[0] / n); rot(b, Y, o[1] * 0.62 / n); rot(b, Z, -o[2] * 0.7 / n); });
+      if (Math.abs(o[5]) > 0.01) { const [arm, fore] = armOf(); if (arm) rot(arm, X, o[5] * 0.8); if (fore && o[5] < 0) rot(fore, X, o[5] * 0.45); }
+      const hx = -(o[0] + o[4]) * 0.55 + sS * 0.3, hy = -o[1] * 0.7; head.forEach(b => { rot(b, X, hx / head.length); rot(b, Y, hy / head.length); rot(b, Z, sS * 0.24 * Math.sin(st * 3.3 + 1) / head.length); });
+      /* กระเด็นและลอย: หงายทั้งตัวรอบสะโพก */
+      const a = -(sP * 0.42 + sA); if (Math.abs(a) > 0.004) { hips.getWorldPosition(pv); hero.root.worldToLocal(pv); qh.setFromAxisAngle(pv2.set(1, 0, 0), a); base.quaternion.copy(qh).multiply(base0); pv2.copy(pos0).sub(pv).applyQuaternion(qh).add(pv); base.position.copy(pv2); base.position.y -= sP * 0.05; turned = true; base.updateMatrixWorld(true); }
+    };
+    hero.body = B; return B;
+  };
+
+  /* โน้มตัวตามแรงวิ่ง: ออกตัวโน้มหน้า หยุดแล้วหงายนิด เลี้ยวแล้วเอียงเข้าโค้ง (เรียกทุกเฟรมจาก updFighter) */
+  M.loco = (f, dt) => {
+    const B = f.hero.body; if (!B || dt <= 0) return;
+    const m = f._mo || (f._mo = { sp: 0, yaw: f.yaw, yr: 0, air: false }), sn = Math.sin(f.yaw), cs = Math.cos(f.yaw), mv = f.state === 'move' || f.state === 'idle' || f.state === 'atk', fw = mv ? f.vel.x * sn + f.vel.z * cs : 0;
+    const ac = clamp((fw - m.sp) / dt, -40, 40); m.sp += (fw - m.sp) * Math.min(1, dt * 9); let dy = f.yaw - m.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); m.yaw = f.yaw; m.yr += (clamp(dy / dt, -9, 9) - m.yr) * Math.min(1, dt * 10);
+    B.lean = f.state === 'move' ? clamp(ac * 0.011, -0.16, 0.2) + 0.045 : f.state === 'idle' ? clamp(ac * 0.009, -0.16, 0.05) : 0; B.roll = f.state === 'move' ? clamp(-m.yr * 0.045 * Math.min(1, Math.abs(fw) / 3), -0.24, 0.24) : 0;
+    const up = !!f.leap || !!f.launch; if (m.air && !up && f.alive) B.land(f.launchHit ? 1.3 : 1); m.air = up; if (!up) f.launchHit = false;
+  };
+  return M;
+})();
+
 /* ---- 32-monsters.js ---- */
 /* ===== Monsters: โมเดลมอนสเตอร์สำหรับโหมดล่าบอส (Quaternius Ultimate Monsters / Animated Animals · CC0)
    แต่ละไฟล์มีท่าทางของตัวเอง ไม่ต้องแปลงโครง · ใช้วัสดุการ์ตูนชุดเดียวกับฮีโร่ + เส้นขอบ
@@ -2662,7 +2807,7 @@ const Monsters = (() => {
     const LV = [0, 0, 0], pz = pivot.position.z, py = pivot.position.y;
     /* ท่าทางเสริมด้วยโค้ด (ทุกตัว แม้ตัวที่ไม่มีท่าสะดุ้งในไฟล์):
        lean = เอียงตัวเข้าโค้ง/โน้มไปหน้าตอนวิ่ง · flinch = สะดุ้งถอยตอนโดนตี (สปริง) · look = หันหัวมองเป้าหมาย */
-    const L = hero.lean = { roll: 0, pitch: 0, rollT: 0, pitchT: 0, fl: 0, flv: 0, look: 0, lookT: 0, tp: 0, topT: 0 };
+    const L = hero.lean = { roll: 0, pitch: 0, rollT: 0, pitchT: 0, fl: 0, flv: 0, look: 0, lookT: 0, tp: 0, topT: 0, xp: 0, xr: 0, sp: 0, sr: 0 }; // xp xr = ท่าของสถานะ (47-statusfx.js)
     const head = hero.sockets.head !== base ? hero.sockets.head : null;
     const hq0 = new THREE.Quaternion(), nq0 = new THREE.Quaternion(), pq = new THREE.Quaternion(), qw = new THREE.Quaternion(), qd = new THREE.Quaternion();
     let looked = false;
@@ -2683,7 +2828,8 @@ const Monsters = (() => {
       L.tp += (L.topT - L.tp) * Math.min(1, dt * 3.2);
       const lv = vt ? LUNGE(vt.loop ? (vt.t = (vt.t + dt * vt.sp) % 1) : (vt.t += dt * vt.sp), vt.j) : [0, 0, 0], le = Math.min(1, dt * 18); for (let i = 0; i < 3; i++) LV[i] += (lv[i] - LV[i]) * le;
       pivot.position.z = pz + LV[1] * d.h; pivot.position.y = py + LV[2] * d.h;
-      pivot.rotation.x = L.pitch + L.fl + LV[0]; pivot.rotation.z = L.roll + L.tp * 1.45;
+      { const k = Math.min(1, dt * 14); L.sp += (L.xp - L.sp) * k; L.sr += (L.xr - L.sr) * k; }
+      pivot.rotation.x = L.pitch + L.fl + LV[0] + L.sp; pivot.rotation.z = L.roll + L.tp * 1.45 + L.sr;
       L.look += (L.lookT - L.look) * Math.min(1, dt * 5);
       if (head && dt > 0 && Math.abs(L.look) > 0.003) {
         hq0.copy(head.quaternion); if (neck) nq0.copy(neck.quaternion); looked = true;
@@ -6406,7 +6552,7 @@ const Vfx = (() => {
   const MAXP = 2600;
   let pts = null, pPos, pCol, pSize, pAlpha, pData = [], pHead = 0;
 
-  /* อนุภาค 6 แบบ: 0 ดวงนุ่ม · 1 เส้นประกายยืดตามความเร็ว · 2 ดาวสี่แฉก · 3 เกล็ดคริสตัล · 4 กลีบ/ใบไม้ · 5 หกเหลี่ยมข้อมูล */
+  /* อนุภาค 6 แบบ: 0 ดวงนุ่ม · 1 เส้นประกายยืดตามความเร็ว · 2 ดาวสี่แฉก · 3 เกล็ดคริสตัล · 4 กลีบ/ใบไม้ · 5 หกเหลี่ยมข้อมูล · 6 ฟองใส (พิษ) */
   let pPar, pVel, pLive = 0;
   function makePoints() {
     const g = new THREE.BufferGeometry();
@@ -6428,6 +6574,7 @@ const Vfx = (() => {
           else if (vK < 2.5) { float r = length(q), ry = exp(-abs(q.x) * 34.0) * smoothstep(0.5, 0.0, abs(q.y)) + exp(-abs(q.y) * 34.0) * smoothstep(0.5, 0.0, abs(q.x)); a = ry + pow(max(0.0, 1.0 - r * 2.6), 2.0); h = smoothstep(0.2, 0.0, r); }
           else if (vK < 3.5) { float d = abs(q.x) + abs(q.y) * 2.5; a = smoothstep(0.5, 0.44, d) * (q.y > 0.0 ? 1.0 : 0.62); h = smoothstep(0.16, 0.0, d) * 0.8; }
           else if (vK < 4.5) { float w = 0.21 * max(0.0, 1.0 - 4.0 * q.x * q.x), d = abs(q.y) / max(w, 1e-3); a = smoothstep(1.0, 0.75, d) * (0.65 + 0.7 * (q.x + 0.5)); h = smoothstep(0.25, 0.0, d) * 0.35; }
+          else if (vK > 5.5) { float r = length(p); a = smoothstep(0.46, 0.42, r) * (0.22 + 0.9 * smoothstep(0.26, 0.42, r)); float g = smoothstep(0.11, 0.05, length(p - vec2(-0.15, 0.16))); a = max(a, g); h = g; }
           else { vec2 w = abs(q); float d = max(dot(w, vec2(0.5, 0.866)), w.x); a = smoothstep(0.46, 0.42, d) * (0.3 + smoothstep(0.3, 0.44, d)); h = 0.0; }
           a = min(1.0, a) * vA; vec3 c = mix(vC, vec3(1.9), h * 0.6); gl_FragColor = vec4(c * a, a * 0.8); }`
     }, PREMUL));
@@ -7114,20 +7261,20 @@ const Vfx = (() => {
     if (!camera) return;
     const L = layer(); if (L.childElementCount > 46) return; // กันรกจอและกันหน่วงตอนตีหมู่ใหญ่
     const el = document.createElement('div'); el.className = 'dmg ' + (cls || ''); el.textContent = text; L.appendChild(el);
-    const base = pos.clone(), isN = /^\d/.test(text), crit = /crit/.test(cls || ''), k = innerHeight < 560 ? 0.7 : 1;
+    const base = pos.clone(), isN = /^\d/.test(text), crit = /crit/.test(cls || ''), k = innerHeight < 560 ? 0.7 : 1, isS = /\bst\b/.test(cls || ''), tb = isS ? V.stT || (V.stT = []) : infoT; // ชื่อสถานะขึ้นข้างตัว ไม่ทับป้ายชื่อเหนือหัว
     let t = 0, dx, vx, vy, g, life, slot = -1;
     if (isN) { dx = LANE[nLane++ % LANE.length] * k; vx = (dx || (Math.random() - 0.5) * 30) * 0.9; vy = -(crit ? 150 : 175 + Math.random() * 50) * k; g = 400 * k; life = crit ? 1.05 : 0.85; }
-    else { slot = 0; while (infoT[slot]) slot++; infoT[slot] = 1; dx = 0; vx = 0; vy = -26; g = 0; life = 1.05; }
+    else { slot = 0; while (tb[slot]) slot++; tb[slot] = 1; dx = isS ? 135 * k : 0; vx = 0; vy = -26; g = 0; life = 1.05; }
     live.push({
       update(dt, raw) {
         t += Math.max(dt, (raw || 0) * 0.5);
-        if (slot >= 0 && t > 0.75) { infoT[slot] = 0; slot = -1; }
+        if (slot >= 0 && t > 0.75) { tb[slot] = 0; slot = -1; }
         pv.copy(base).project(camera);
         const x = (pv.x * 0.5 + 0.5) * innerWidth + dx * 0.6 + vx * t, y = (-pv.y * 0.5 + 0.5) * innerHeight + vy * t + g * t * t * 0.5 - (isN ? 30 * k : this.o0);
         const s = crit ? (t < 0.09 ? 1.75 - t / 0.09 * 0.75 : t < 0.16 ? 1 + (t - 0.09) * 2 : Math.max(1, 1.14 - (t - 0.16))) : (t < 0.1 ? 0.5 + t / 0.1 * 0.85 : Math.max(1, 1.35 - (t - 0.1) * 2.6));
         el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${s.toFixed(3)})`;
         el.style.opacity = String(Math.max(0, 1 - Math.max(0, t - life * 0.65) / (life * 0.35)));
-        if (t > life || pv.z > 1) { el.remove(); if (slot >= 0) infoT[slot] = 0; return false; }
+        if (t > life || pv.z > 1) { el.remove(); if (slot >= 0) tb[slot] = 0; return false; }
         return true;
       }, o0: slot * 25 * k
     });
@@ -7215,7 +7362,7 @@ const Vfx = (() => {
   V.esc = esc;
 
   V.add = (o) => live.push(o);
-  V.clear = function () { live.length = 0; infoT.length = 0; pData.forEach(p => p.life = 0); const l = layer(); if (l) l.innerHTML = ''; Phys.clear(); };
+  V.clear = function () { live.length = 0; infoT.length = 0; if (V.stT) V.stT.length = 0; pData.forEach(p => p.life = 0); const l = layer(); if (l) l.innerHTML = ''; Phys.clear(); };
   V.update = function (dt, raw) {
     if (!root) return;
     for (let i = live.length - 1; i >= 0; i--) { let keep = true; try { keep = live[i].update(dt, raw); } catch (e) { console.error(e); keep = false; } if (keep === false) live.splice(i, 1); }
@@ -7329,6 +7476,131 @@ const SkillFx = (() => {
   };
   /* ลูกย่อยของท่าไม้ตาย (ดาวหางแต่ละลูก) */
   F.ultMini = function (p, col, dark, r) { F.crack(p, r * 0.9, col, dark); F.boom(p, r * 0.75, col, { dark, tex: 'frost', smokeN: 2, n: 10, sc: '#cfe9ff', sd: '#5a78b8', mix: [1, 3, 3, 2] }); };
+  return F;
+})();
+
+/* ---- 47-statusfx.js ---- */
+/* ===== ภาพของสถานะผิดปกติ (ผู้ใช้สั่ง 24 ธ.ค. 69: กระเด็น ลอย สะอึก ติดพิษ มึน สโลว์ แข็ง ต้องเห็นชัด) =====
+   ทุกสถานะเห็นได้ 4 ทางพร้อมกัน: ท่าของตัวที่โดน · สีบนตัว · เอฟเฟกต์รอบตัวและที่พื้น · ป้ายชื่อพร้อมเวลาที่เหลือ
+   ใช้กับฮีโร่ มอนสเตอร์ บอส และร่างเพื่อนออนไลน์เหมือนกันหมด · ตัวสถานะและเวลาอยู่ใน 60-combat.js (e.sts) */
+const StatusFx = (() => {
+  const F = {};
+  let scene = null;
+  const V3 = () => new THREE.Vector3(), rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  F.attach = (s) => { scene = s; };
+
+  /* ---------- ไอคอน ---------- */
+  const IC = {
+    burn: 'M12 2c1 4 5.500 5.700 5.500 11.200a5.500 5.500 0 0 1-11 0c0-2.200 1-3.900 2.200-5 0 1.700.7 2.800 1.700 3.100C10 8.200 10.600 4.700 12 2z',
+    bleed: 'M12 2.200C15 7 18.200 10.500 18.200 14.800a6.200 6.200 0 0 1-12.400 0C5.800 10.500 9 7 12 2.200z',
+    poison: 'M12 2.500a8.500 8.500 0 0 0-5.200 15.200V21h3v-2h1.200v2h2v-2h1.200v2h3v-3.300A8.500 8.500 0 0 0 12 2.500zM8.800 14a2.200 2.200 0 1 1 0-4.400 2.200 2.200 0 0 1 0 4.400zm6.400 0a2.200 2.200 0 1 1 0-4.400 2.200 2.200 0 0 1 0 4.400z',
+    brk: 'M12 1.800l8.200 3.100v6.200c0 5-3.600 8.600-8.200 11.100-4.600-2.500-8.200-6.100-8.200-11.100V4.900L12 1.800zm1.300 3.700l-4.800 6.700h3.300l-1.900 6 5.600-7.600h-3.400l1.200-5.100z',
+    weak: 'M3.500 4l8.500 7 8.500-7v4.300l-8.500 7-8.500-7zM3.500 11l8.500 7 8.500-7v4l-8.500 7-8.500-7z',
+    slow: 'M5.500 2h13v3.800L14 12l4.500 6.200V22h-13v-3.800L10 12 5.500 5.800zM9 5.500l3 4 3-4z',
+    root: 'M7 10V8a5 5 0 0 1 10 0v2h1.800v11.200H5.200V10zm2.600 0h4.800V8a2.400 2.400 0 0 0-4.800 0z',
+    stun: 'M12 1.600l3 6.900 7.500.7-5.700 4.900 1.700 7.300L12 17.500l-6.500 3.900 1.700-7.300L1.500 9.200 9 8.500z',
+    freeze: 'M10.900 1.500h2.200v4l2.600-2 1.200 1.700-3.800 2.900v2l1.800-1 .7-4.700 2.100.3-.5 3.200 3.500-2 1.100 1.900-3.500 2 3 1.300-.8 1.900-4.500-1.800L14 12l2 .8 4.500-1.800.8 1.900-3 1.300 3.500 2-1.100 1.900-3.500-2 .5 3.200-2.100.3-.7-4.700-1.800-1v2l3.800 2.900-1.200 1.700-2.600-2v4h-2.200v-4l-2.600 2-1.200-1.700 3.800-2.900v-2l-1.800 1-.7 4.700-2.100-.3.500-3.200-3.500 2-1.100-1.900 3.500-2-3-1.300.8-1.900L8 12.800l2-.8-2-.8L3.500 13l-.8-1.900 3-1.300-3.500-2 1.100-1.900 3.500 2-.5-3.200 2.100-.3.700 4.700 1.800 1v-2L7.100 5.200l1.200-1.700 2.600 2z',
+    push: 'M12.500 4l9 8-9 8v-4.500H7v-3h4v-1.800H2.500v-3h10zM2.500 12.500h3v3h-3z',
+    air: 'M12 1.500l7.500 8.500H15v6H9v-6H4.500zM5.500 18.500h13v3h-13z',
+    flinch: 'M10.200 2h3.600l-.7 12h-2.200zM12 16.200a2.600 2.600 0 1 1 0 5.300 2.600 2.600 0 0 1 0-5.300zM3.200 5.500l3.200 3.600-1.600 1.300-3-3.900zM20.800 5.500l-3.200 3.600 1.600 1.300 3-3.900z'
+  };
+  F.icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${IC[k] || IC.stun}"/></svg>`;
+  /* ป้ายสถานะ: ไอคอน + ชื่อ + แถบเวลา (ชื่อซ่อนด้วย CSS ในมอนสเตอร์ที่ไม่ใช่เป้า จะได้ไม่รก) */
+  const ORDER = ['freeze', 'stun', 'air', 'push', 'flinch', 'root', 'poison', 'burn', 'bleed', 'slow', 'brk', 'weak'];
+  F.chips = (e, D) => { const T = e.sts; if (!T) return ''; let s = ''; for (const k of ORDER) if (T[k] && D[k]) s += `<span class="sc" style="--c:${D[k].c}" title="${D[k].th}">${F.icon(k)}<b>${D[k].th}</b><u style="width:${Math.max(10, Math.ceil(clamp(T[k].t / (T[k].L || 1), 0, 1) * 8) * 12.5)}%"></u></span>`; return s; };
+
+  /* ---------- สีบนตัว ---------- */
+  F.tint = (h, hex, k) => { if (h._tk === k && h._tc === hex) return; h._tk = k; h._tc = hex; h.mats.forEach(m => { const u = m.userData.u; if (!u || !u.uTintK) return; if (hex) u.uTint.value.set(hex); u.uTintK.value = k; }); };
+
+  /* ---------- วงที่เท้า: 0 สโลว์ คลื่นหนืดไหลเข้าหาตัว · 1 แอ่งพิษ · 2 รากตรึง ---------- */
+  const gFoot = new THREE.PlaneGeometry(2, 2); gFoot.rotateX(-Math.PI / 2);
+  const FOOT = { slow: [0, '#58b4ff', '#0d3f8f'], poison: [1, '#8ef03a', '#2b6a10'], root: [2, '#c58bff', '#43187f'] };
+  function foot(k) {
+    const d = FOOT[k], m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, uniforms: { uM: { value: d[0] }, uC: { value: new THREE.Color(d[1]) }, uD: { value: new THREE.Color(d[2]) }, uA: { value: 0 }, uTime: Mats.time },
+      vertexShader: 'varying vec2 vU; void main(){ vU = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform float uM, uA, uTime; uniform vec3 uC, uD; varying vec2 vU;
+        float h2(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+        void main(){ float d = length(vU), a = atan(vU.y, vU.x), al = 0.0; vec3 c = uC;
+          if (uM < 0.5) { float w = fract(d * 2.6 + uTime * 0.75 + 0.04 * sin(a * 6.0 + uTime)); float r = smoothstep(0.0, 0.5, w) * smoothstep(1.0, 0.62, w); al = (0.34 + r * 0.66) * smoothstep(1.0, 0.72, d) * smoothstep(0.08, 0.4, d); c = mix(uD, uC * 1.25, r); }
+          else if (uM < 1.5) { float e = 0.74 + 0.07 * sin(a * 5.0 + uTime * 1.3) + 0.05 * sin(a * 9.0 - uTime * 1.9); float in1 = smoothstep(e, e - 0.05, d); vec2 g = vU * 5.0, i = floor(g), f = fract(g) - 0.5; float n = h2(i), ph = fract(uTime * (0.5 + n * 0.5) + n * 7.0), br = 0.34 * ph * step(0.35, n), q = length(f); float bub = smoothstep(br, br - 0.07, q) - smoothstep(br - 0.09, br - 0.15, q) * 0.7; c = mix(uD, uC, smoothstep(e - 0.18, e, d) * 0.8 + max(0.0, bub) * (1.0 - ph) * 1.2); al = in1 * 0.86; }
+          else { float r = abs(d - 0.78), k = smoothstep(0.05, 0.02, r) + smoothstep(0.07, 0.03, abs(sin(a * 4.0)) * d) * smoothstep(0.78, 0.7, d) * smoothstep(0.2, 0.4, d); al = min(1.0, k) * 0.95 + smoothstep(0.8, 0.2, d) * 0.3; c = mix(uD, uC * 1.3, min(1.0, k)); }
+          gl_FragColor = vec4(c, al * uA); }` });
+    const q = new THREE.Mesh(gFoot, m); q.renderOrder = 2; q.frustumCulled = false; q.userData.k = k; return q;
+  }
+
+  /* ---------- ก้อนน้ำแข็งหุ้มตัว ---------- */
+  let gIce = null, mIce = null;
+  function iceMesh() {
+    if (!gIce) {
+      gIce = new THREE.CylinderGeometry(0.78, 1, 2, 7, 3); const p = gIce.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)), r = Math.hypot(p.getX(i), p.getZ(i)), n = Math.sin(a * 3 + y * 2.1) * 0.09 + Math.sin(a * 5 - y * 3.3) * 0.06; p.setX(i, p.getX(i) * (1 + n)); p.setZ(i, p.getZ(i) * (1 + n)); if (y > 0.9) p.setY(i, y - r * 0.1 + Math.sin(a * 2) * 0.12); }
+      gIce = gIce.toNonIndexed(); gIce.computeVertexNormals();
+      mIce = new THREE.MeshStandardMaterial({ color: '#c9f0ff', roughness: 0.06, metalness: 0.05, transparent: true, opacity: 0.4, depthWrite: false, flatShading: true, emissive: '#5cc4ff', emissiveIntensity: 0.28, envMapIntensity: 1.7 });
+    }
+    const m = new THREE.Mesh(gIce, mIce); m.renderOrder = 6; m.rotation.y = Math.random() * 6; return m;
+  }
+  /* ---------- ดาวหมุนเหนือหัว (มึน) ---------- */
+  let gStar = null, mStar = null;
+  function stars() {
+    if (!gStar) { const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 + Math.PI / 2, r = i % 2 ? 0.06 : 0.135; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); } gStar = new THREE.ExtrudeGeometry(sh, { depth: 0.035, bevelEnabled: false }); gStar.center(); mStar = Mats.glow('#ffd34f', 2.2); }
+    const g = new THREE.Group(); for (let k = 0; k < 4; k++) g.add(new THREE.Mesh(gStar, mStar));
+    const sw = Vfx.swirl({ r: 0.62, inner: 0.5, color: '#ffc93a', dark: '#7a3d00', hot: '#fff6d0', spin: 2.6, twist: 1.6, alpha: 0.75 }); sw.mesh.rotation.x = -Math.PI / 2; g.add(sw.mesh); g.userData.sw = sw; return g;
+  }
+
+  const height = (e) => e.boss || e.unit ? e.hero.height || 1.5 : 1.55 * (e.scale || 1);
+  const mid = (e) => { const p = e.pos.clone(); p.y += height(e) * 0.55; return p; };
+  const frozen = (e) => { const T = e.sts; if (!T || !T.freeze) return 0; return e.boss ? (e.brain && e.brain.frozenT) || 0 : T.freeze.t; };
+
+  /* ---------- จังหวะที่เริ่มติด ---------- */
+  F.start = (e, k, dir) => {
+    if (!scene) return; const H = height(e), c = mid(e), g = e.pos.clone().setY(0.05), r = Math.max(0.6, (e.radius || 0.5) * 1.5);
+    if (k === 'air') { Phys.dust(g, { n: 8, size: 0.8, out: 2.2, spread: 0.3, up: 0.7 }); Vfx.ring(g, { color: '#8fdcff', radius: r * 2.2, dur: 0.4, k: 2 }); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283, p = V3().set(e.pos.x + Math.cos(a) * r, 0.1, e.pos.z + Math.sin(a) * r); Vfx.streak(p, p.clone().setY(1.6 + Math.random() * 1.2), { color: '#c9f1ff', dark: '#2a7fb8', width: 0.13, dur: 0.38 }); } }
+    else if (k === 'push' && dir) { const a = V3().copy(dir).setY(0).normalize(), s = V3().set(a.z, 0, -a.x); Phys.dust(g, { n: 5, size: 0.65, out: 1.6, spread: 0.3, up: 0.5 }); for (let i = 0; i < 5; i++) { const p = c.clone().addScaledVector(s, rnd(-0.5, 0.5) * r).setY(rnd(0.3, H)); Vfx.streak(p.clone().addScaledVector(a, -1.5), p.clone().addScaledVector(a, 0.7), { color: '#ffd9a8', dark: '#a34a10', width: 0.1, dur: 0.3 }); } }
+    else if (k === 'flinch') { const p = e.pos.clone(); p.y += H * 0.82; Vfx.glint(p, { color: '#ffe27a', size: 1.1 * Math.min(1.6, e.scale || 1), dur: 0.26 }); Vfx.burst(p, { n: 7, color: '#ffe27a', color2: '#ffffff', speed: 4, size: 0.18, mix: [1, 1, 2] }); }
+    else if (k === 'poison') { Vfx.burst(c, { n: 16, color: '#8ef03a', color2: '#d6ff9a', speed: 3.4, up: 1.2, size: 0.24, mix: [6, 6, 0] }); Phys.dust(c, { n: 4, size: 0.9, out: 0.9, spread: r, up: 0.5, color: '#6fbf2a', light: 0.3, alpha: 0.5 }); }
+    else if (k === 'slow') { Vfx.ring(g, { color: '#58b4ff', radius: r * 1.9, dur: 0.5, k: 2 }); Vfx.burst(c, { n: 10, color: '#58b4ff', color2: '#dff4ff', speed: 2.4, size: 0.2, mix: [3, 0] }); }
+    else if (k === 'stun') { const p = e.pos.clone(); p.y += H; Vfx.burst(p, { n: 12, color: '#ffd34f', color2: '#ffffff', speed: 3.6, size: 0.22, mix: [2, 2, 1] }); }
+    else if (k === 'freeze') { Vfx.burst(c, { n: 18, color: '#9fe8ff', color2: '#ffffff', speed: 4, size: 0.22, mix: [3, 3, 0] }); Phys.dust(c, { n: 5, size: 0.9, out: 1.1, spread: r, up: 0.2, color: '#dff6ff', light: 1 }); }
+  };
+
+  const drop = (x) => { ['foot', 'ice', 'st'].forEach(k => { const m = x[k]; if (!m) return; if (m.parent) m.parent.remove(m); if (k === 'foot') m.material.dispose(); if (m.userData.sw) m.userData.sw.dispose(); x[k] = null; }); };
+  F.clear = (e) => { if (e.sx) { drop(e.sx); if (e.hero && e.hero.mats) F.tint(e.hero, '', 0); if (e.hero && e.hero.body) Object.assign(e.hero.body, { hunch: 0, sag: 0, sway: 0, push: 0, air: 0 }); e.sx = null; } };
+
+  /* ---------- ทุกเฟรม ---------- */
+  F.tick = (e, dt, near) => {
+    const T = e.sts; if (!T && !e.sx) return; const live = e.alive && !e.disposed && e.hero;
+    if (!live) { if (e.unit && e.pos.y > 0) e.pos.y = Math.max(0, e.pos.y - dt * 6); if (e.launch && e.unit) e.launch = null; F.clear(e); if (e.disposed) e.sts = null; return; }
+    const x = e.sx || (e.sx = { t: Math.random() * 9, tk: 0, tc: '', fa: 0, bub: 0, foot: null, ice: null, st: null }), has = (k) => T && T[k] ? T[k].t : 0, h = e.hero, fz = frozen(e), H = height(e); x.t += dt;
+    /* สีบนตัว */
+    let col = '', amt = 0; if (fz > 0) { col = '#bfeaff'; amt = 0.8; } else if (has('poison')) { col = '#7be82a'; amt = 0.36 + 0.14 * Math.sin(x.t * 5); } else if (has('slow')) { col = '#4a9dff'; amt = 0.34 + 0.06 * Math.sin(x.t * 3); } else if (has('burn')) { col = '#ff7a24'; amt = 0.2 + 0.12 * Math.sin(x.t * 13); } else if (has('stun')) { col = '#ffd98a'; amt = 0.12; }
+    if (col) x.tc = col; x.tk += (amt - x.tk) * Math.min(1, dt * 11); F.tint(h, x.tc, x.tk < 0.01 ? 0 : Math.round(x.tk * 50) / 50);
+    /* วงที่เท้า */
+    const fk = has('root') ? 'root' : has('poison') ? 'poison' : has('slow') ? 'slow' : '';
+    if (x.foot && x.foot.userData.k !== fk) { x.fa -= dt * 5; if (x.fa <= 0) { x.foot.parent && x.foot.parent.remove(x.foot); x.foot.material.dispose(); x.foot = null; } }
+    else if (fk && near && !x.foot && scene) { x.foot = foot(fk); x.fa = 0; scene.add(x.foot); }
+    if (x.foot) { if (x.foot.userData.k === fk) x.fa = Math.min(1, x.fa + dt * 5); const r = Math.max(0.95 * Math.min(1.4, e.scale || 1), (e.radius || 0.5) * 1.7) * (0.8 + 0.2 * x.fa); x.foot.position.set(e.pos.x, 0.055, e.pos.z); x.foot.scale.set(r, 1, r); x.foot.material.uniforms.uA.value = x.fa * 0.9; }
+    /* พิษ: ฟองลอยขึ้นจากตัว + ไอเขียว */
+    if (near && has('poison')) { x.bub -= dt; if (x.bub <= 0) { x.bub = Engine.lite ? 0.22 : 0.1; const a = Math.random() * 6.283, r = (e.radius || 0.45) * rnd(0.5, 1.1); Vfx.spark(V3().set(e.pos.x + Math.cos(a) * r, e.pos.y + H * rnd(0.15, 0.95), e.pos.z + Math.sin(a) * r), { x: rnd(-0.2, 0.2), y: rnd(0.7, 1.3), z: rnd(-0.2, 0.2) }, Math.random() < 0.7 ? '#9cf53c' : '#d9ff8f', rnd(0.16, 0.3), 0.8, 0, 0.8, 6); if (Math.random() < 0.22) Phys.dust(V3().set(e.pos.x, e.pos.y + H * 0.45, e.pos.z), { n: 1, size: 0.7, out: 0.5, spread: e.radius || 0.4, up: 0.7, color: '#6fbf2a', light: 0.3, alpha: 0.4 }); } }
+    /* สโลว์: หยดเย็นไหลลงเท้า */
+    else if (near && has('slow') && !fz) { x.bub -= dt; if (x.bub <= 0) { x.bub = Engine.lite ? 0.24 : 0.12; const a = Math.random() * 6.283, r = (e.radius || 0.45) * 1.1; Vfx.spark(V3().set(e.pos.x + Math.cos(a) * r, e.pos.y + H * rnd(0.4, 0.9), e.pos.z + Math.sin(a) * r), { x: 0, y: -1.1, z: 0 }, '#8fd0ff', 0.16, 0.7, 0, 0.3, 1); } }
+    /* แช่แข็ง: ก้อนน้ำแข็งหุ้มตัว สั่นก่อนแตก */
+    if (fz > 0 && !x.ice && near && scene && !e.boss) { x.ice = iceMesh(); x.iceT = 0; scene.add(x.ice); }
+    if (x.ice) {
+      if (fz <= 0) { const p = mid(e); Phys.shards(p, { n: 16, color: '#cfefff', size: 0.13, speed: 5.5 }); Vfx.burst(p, { n: 16, color: '#bfeaff', color2: '#ffffff', speed: 5, size: 0.2, mix: [3, 3, 1] }); x.ice.parent && x.ice.parent.remove(x.ice); x.ice = null; if (near) Sfx.play('crystal', { at: e.pos, gap: 0.1 }); }
+      else { x.iceT += dt; const k = Math.min(1, x.iceT / 0.1), sk = fz < 0.45 ? 0.05 * (1 - fz / 0.45) : 0, w = Math.max(0.62 * (e.scale || 1), (e.radius || 0.45) * 1.25) * (0.7 + 0.3 * k); x.ice.scale.set(w, H * 0.56 * k, w); x.ice.position.set(e.pos.x + Math.sin(x.t * 70) * sk, e.pos.y + H * 0.54 * k, e.pos.z + Math.cos(x.t * 63) * sk); }
+    }
+    /* มึน: ดาวหมุน */
+    const sn = has('stun'); if (sn && !x.st && near && scene) { x.st = stars(); x.stT = 0; scene.add(x.st); }
+    if (x.st) { if (!sn) { x.st.userData.sw.dispose(); x.st.parent && x.st.parent.remove(x.st); x.st = null; } else { x.stT += dt; const q = clamp((e.scale || 1), 0.8, 2.2), o = Math.max(0.01, Math.min(1, x.stT * 8, sn * 5)); x.st.position.set(e.pos.x, e.pos.y + H + 0.18 * q, e.pos.z); x.st.scale.setScalar(q); x.st.userData.sw.set(o * 0.8); for (let i = 0; i < 4; i++) { const m = x.st.children[i], a = x.t * 5 + i * 1.571; m.position.set(Math.cos(a) * 0.42, Math.sin(x.t * 6 + i) * 0.05, Math.sin(a) * 0.42); m.rotation.set(0, -a, x.t * 6); m.scale.setScalar(o); } } }
+    /* ลอย: มอนสเตอร์ไม่ผ่าน updFighter จึงยกตัวที่นี่ */
+    if (e.unit && e.launch) { const L = e.launch; L.t += dt; const k = Math.min(1, L.t / L.L); e.pos.y = Math.sin(k * Math.PI) * L.h; if (k >= 1) { e.pos.y = 0; e.launch = null; Phys.dust(e.pos, { n: 5, size: 0.8, out: 1.8, spread: 0.4 }); h.flinch && h.flinch(-1); } }
+    /* ท่าของตัวที่โดน */
+    const ak = has('air') ? clamp(1 - T.air.t / T.air.L, 0, 1) : -1, air = ak < 0 ? 0 : 1.2 * Math.sin(Math.min(1, ak * 1.15) * Math.PI), pu = has('push') ? clamp(T.push.t / T.push.L * 1.5, 0, 1) : 0;
+    if (pu > 0.3 && near && Math.random() < dt * 26) Phys.dust(e.pos.clone().setY(0.05), { n: 1, size: 0.55 * Math.min(1.6, e.scale || 1), out: 0.8, spread: 0.2, up: 0.45 });
+    if (h.body) { const B = h.body, z = fz > 0; B.hunch = z ? 0 : has('poison') ? 0.38 : has('slow') ? 0.1 : has('weak') ? 0.1 : 0; B.sag = z ? 0 : has('slow') ? 0.28 : has('poison') ? 0.24 : 0; B.sway = sn && !z ? 1 : 0; B.push = pu; B.air = air * 0.3; } // ท่ากระเด็นนอนหงายอยู่แล้ว เอียงเพิ่มนิดเดียว ไม่ให้หัวทิ่ม
+    else if (h.lean) { const L = h.lean; L.xp = -(pu * 0.34 + air * 0.8) + (sn ? 0.1 * Math.cos(x.t * 2.3) : 0) + (has('poison') ? 0.05 * Math.sin(x.t * 9) : 0); L.xr = sn ? 0.17 * Math.sin(x.t * 3.3) : 0; }
+    if (!T || !Object.keys(T).length) { if (x.tk < 0.01 && !x.foot && !x.ice && !x.st) { F.clear(e); e.sts = null; } }
+  };
   return F;
 })();
 
@@ -8145,18 +8417,25 @@ const Battle = (() => {
   const STS = {
     burn: { th: 'ไฟไหม้', d: 'เสียพลังชีวิตทุกวินาที', ic: 'firewall', c: '#ff6a1f', c2: '#ffd27a', dot: 0.1, up: 1.4 },
     bleed: { th: 'เลือดไหล', d: 'เสียพลังชีวิตทุกวินาที', ic: 'flurry', c: '#ff2e4d', c2: '#ff9aa8', dot: 0.08, up: -0.6 },
-    poison: { th: 'พิษ', d: 'เสียพลังชีวิตทุกวินาที', ic: 'virus', c: '#7bd82e', c2: '#c13cff', dot: 0.07, up: 0.9 },
+    poison: { th: 'ติดพิษ', d: 'เสียพลังชีวิตทุกวินาที', ic: 'virus', c: '#7bd82e', c2: '#c13cff', dot: 0.07, up: 0.9 },
     brk: { th: 'เกราะแตก', d: 'รับความเสียหายเพิ่ม 18%', ic: 'bash', c: '#ffd34f', c2: '#ffffff', up: 0.3 },
     weak: { th: 'อ่อนแรง', d: 'พลังโจมตีลดลง 22%', ic: 'reap', c: '#a77bff', c2: '#d9c6ff', up: -0.4 },
-    slow: { th: 'เดินช้า', d: 'เดินช้าลง 30%', ic: 'leapshot', c: '#5ab8ff', c2: '#dff4ff', up: 0.2 },
+    slow: { th: 'สโลว์', d: 'เดินช้าลง 30%', ic: 'leapshot', c: '#5ab8ff', c2: '#dff4ff', up: 0.2 },
     root: { th: 'ตรึง', d: 'เดินและกลิ้งหลบไม่ได้ ยังโจมตีได้', ic: 'snare', c: '#b06bff', c2: '#e0b8ff', up: 0.2 },
     stun: { th: 'มึน', d: 'ขยับไม่ได้', ic: 'slam', c: '#ffd34f', c2: '#ffffff', up: 0.4 },
-    freeze: { th: 'แช่แข็ง', d: 'ขยับไม่ได้', ic: 'frost', c: '#9fe8ff', c2: '#ffffff', up: 0.2 }
+    freeze: { th: 'แช่แข็ง', d: 'ขยับไม่ได้', ic: 'frost', c: '#9fe8ff', c2: '#ffffff', up: 0.2 },
+    /* สถานะจากแรงปะทะ (ผู้ใช้สั่งให้เห็นชัด 24 ธ.ค. 69): ช่วงสั้นมาก ไม่มีไอคอนในแถบบัฟ แต่มีป้ายเหนือหัว */
+    push: { th: 'กระเด็น', d: 'ถูกผลักถอยหลังและเสียจังหวะ', c: '#ffa04a', c2: '#ffe3c2', up: 0.2 },
+    air: { th: 'ลอย', d: 'ถูกงัดขึ้นกลางอากาศ ขยับไม่ได้จนกว่าจะลงพื้น', c: '#8fdcff', c2: '#ffffff', up: 1.4 },
+    flinch: { th: 'สะอึก', d: 'ท่าที่กำลังออกถูกขัดจังหวะ', c: '#ffe27a', c2: '#ffffff', up: 0.4 }
   };
+  /* สกิลที่ผลักหรืองัดศัตรู (ตรงกับแรงจริงในท่า) ใช้แสดงในหน้าข้อมูลสกิล */
+  const SPX = { proto_wall: 'push', pierce: 'push', wave: 'push', nova: 'push', vector_lance: 'push', meteor_slam: 'push', blackhole: 'push', slam: 'air', fissure: 'air', ult_great: 'air' };
+  B.stList = (sk) => (sk && SPX[sk.id] ? [[SPX[sk.id], 0]] : []).concat(sk && sk.st || []);
   B.statuses = STS;
   const stUp = (lv) => 1 + (lv || 0) * 0.08; // ขั้นสกิลละ +8% ของระยะเวลา
   /* ข้อความสถานะของสกิลสำหรับหน้าข้อมูล (lv = ขั้นสกิล k = โบนัสระยะเวลาจากอุปกรณ์) */
-  B.stText = (sk, lv, k) => (sk && sk.st || []).map(x => STS[x[0]].th + ' ' + (Math.round(x[1] * stUp(lv) * (1 + (k || 0)) * 10) / 10) + ' วินาที').join(' · ');
+  B.stText = (sk, lv, k) => B.stList(sk).map(x => !x[1] ? STS[x[0]].th : STS[x[0]].th + ' ' + (Math.round(x[1] * stUp(lv) * (1 + (k || 0)) * 10) / 10) + ' วินาที').join(' · ');
   /* สถานะของท่าไม้ตายแต่ละสาย */
   const UST = { blade: [['brk', 7], ['stun', 1.2]], great: [['stun', 1.8], ['bleed', 7]], magic: [['slow', 6], ['brk', 6]], ranged: [['bleed', 7], ['slow', 4]], dual: [['bleed', 7], ['weak', 6]] };
   B.ultSt = (style) => ({ st: UST[style] || UST.blade });
@@ -8281,8 +8560,9 @@ const Battle = (() => {
     const dur = Models.clipDur(a.clip) / sp;
     f.state = 'atk'; f.st = 0; f.atkDef = a; f.atkL = Math.min(dur, a.max / f.spd / rapid); f.hitAt = Math.min(dur * a.hit, f.atkL * 0.7); f.recAt = f.atkL * (a.rec || 0); f.hitDone = false; f.queued = false;
     // สายยิง: เล่นท่ายิงเฉพาะครึ่งบน ขาเดินต่อได้ (walkShoot ใน updFighter) · อาวุธหนัก: ตีอยู่ไม่สะดุ้ง
-    if (f.cls.walk) f.hero.upper(a.clip, { speed: sp });
-    else f.hero.play(a.clip, { speed: sp, restart: true, fade: 0.06 });
+    if (f.cls.walk) f.hero.upper(a.clip, f.style === 'ranged' ? { speed: sp } : { speed: sp, hit: f.hitAt });
+    else f.hero.play(a.clip, { speed: sp, restart: true, fade: 0.06, hit: f.hitAt });
+    Motion.attack(f.hero, f.style, a, (f.combo - 1) % seq.length, f.hitAt, f.atkL);
     if (f.cls.atkArmor && a.heavy) f.armor = Math.max(f.armor, f.hitAt + 0.05); // ไม่สะดุ้งเฉพาะตอนง้างท่าหนัก
     if (a.lunge) { const t = target(f); const d = t ? t.pos.distanceTo(f.pos) : 9; if (d > f.range * 0.7) f.kb.addScaledVector(fwd(f), Math.min(a.lunge, (d - f.range * 0.6) * 4)); }
     f.trail && f.trail.set(1);
@@ -8357,7 +8637,7 @@ const Battle = (() => {
     f.yaw = Math.atan2(dir.x, dir.z);
     f.state = 'dodge'; f.st = 0; f.dodgeDir = dir; f.iframe = 0.38; f.cds.dodge = f.cls.dodgeCd || 0.85;
     if (f.cls.dodgeCd) f.buffs.counter = 1.3; // คู่มีด: หลบแล้วตีสวนแรงขึ้น
-    f.hero.play('Roll', { speed: 1.5, restart: true, fade: 0.05 });
+    if (f.hero.body) f.hero.body.stop(); f.hero.play('Roll', { speed: 1.5, restart: true, fade: 0.05 });
     f.trail && f.trail.set(0);
     Vfx.burst(f.pos.clone().setY(0.2), { n: 4, color: f.color, speed: 2, flat: true, grav: 0 }); Phys.dust(f.pos, { n: 4, size: 0.55, out: 1.6, spread: 0.3, up: 0.4 }); if (f.isPlayer) Sfx.play('dodge', { at: f.pos });
   }
@@ -8452,7 +8732,13 @@ const Battle = (() => {
       dst.kb.addScaledVector(tmp, (o.kb || (o.heavy ? 7 : 2.4)) * (dst.kbMul != null ? dst.kbMul : 1) * (o.proj && !o.heavy && dst.cls && dst.cls.projPoise ? 0.35 : 1));
       // สายประชิดไม่สะดุ้งจากลูกธนู/ลูกเวทธรรมดา (ลูกใหญ่ยังสะดุ้ง) จึงเดินฝ่ากระสุนเข้าไปได้
       const poise = o.proj && !o.heavy && dst.cls && dst.cls.projPoise;
-      if (dst.armor <= 0 && dst.state !== 'ult' && dst.state !== 'skill' && !o.noReact && !poise && !(dst.steadyT > 0 && !o.heavy)) hitReact(dst, o.heavy);
+      const cut = dst.unit ? dst.unit.st !== 'wind' && (o.heavy || crit) : o.heavy || crit || (dst.state === 'atk' && !dst.hitDone);
+      const rx = dst.armor <= 0 && dst.state !== 'ult' && dst.state !== 'skill' && !o.noReact && !poise && !(dst.steadyT > 0 && !o.heavy); if (rx) hitReact(dst, o.heavy);
+      if (!o.dot && dst.hp > 0) {
+        const far = (o.kb || (o.heavy ? 7 : 2.4)) * (dst.kbMul != null ? dst.kbMul : 1) >= 4.5 && !dst.boss && !(dst.unit && dst.unit.big);
+        if (far && !dst.launch) { if (rx && !dst.unit && !dst.ghost && src !== dst && !(dst.sts && dst.sts.freeze)) dst.yaw = yawTo(dst.pos, src.pos); mark(src, dst, 'push', 0.5, tmp.subVectors(dst.pos, src.pos).setY(0).normalize()); }
+        else if (rx && cut && !(dst.boss) && !(performance.now() < (dst.flN || 0))) { dst.flN = performance.now() + 1200; mark(src, dst, 'flinch', dst.unit ? 0.45 : Math.max(0.34, dst.hitL)); }
+      }
       dst.hero.setExpr(o.heavy ? 'Surprised' : 'Angry', 0.8); dst.exprT = 0.6;
     } else dst.kb.addScaledVector(tmp, (o.kb ? o.kb * 0.3 : 1.2) * (dst.kbMul != null ? dst.kbMul : 1));
     S.dealt[src.team] = (S.dealt[src.team] || 0) + dmg;
@@ -8489,33 +8775,52 @@ const Battle = (() => {
     if (e.onStatus && (!q || q.t < L * 0.7)) e.onStatus(k, L, src);
     if (q) { q.t = Math.max(q.t, L); q.L = Math.max(q.t, 0.1); if ((m || D.dot || 0) >= q.m) { q.m = m || D.dot || 0; q.src = src; } return true; }
     T[k] = { t: L, L, m: m || D.dot || 0, tick: 1, src };
-    if ((src.isPlayer || e.isPlayer) && k !== 'stun' && k !== 'freeze') Vfx.num(chest(e).add(UP), D.th, 'info');
+    StatusFx.start(e, k); if (src.isPlayer || e.isPlayer) stNum(e, k);
     return true;
+  }
+  /* ป้ายเด้งบอกสถานะ: สีตามชนิด ชนิดเดียวกันขึ้นห่างกัน 0.4 วินาที (ตีฝูงทีละหลายตัวจะได้ไม่ซ้อนเต็มจอ) */
+  function stNum(e, k) { const P = S.stP || (S.stP = {}), t = performance.now(), id = (e.isPlayer ? 'me' : '') + k; if (t - (P[id] || -1e9) < 400) return; P[id] = t; Vfx.num(chest(e), STS[k].th + '!', 'info st st-' + k); }
+  /* สถานะจากแรงปะทะ: เป็นภาพและป้าย ตัวแรงจริงอยู่ที่ kb / launch / hitReact */
+  function mark(src, e, k, L, dir) {
+    if (!e.alive || e.immortal || e.ghost || S.over) return; const T = e.sts || (e.sts = {}), old = T[k]; T[k] = { t: L, L, m: 0, tick: 1, src };
+    if (k === 'flinch') { if (e.hero.body) e.hero.body.jolt = 1; } if (!old) StatusFx.start(e, k, dir); if (src.isPlayer || e.isPlayer) stNum(e, k);
+  }
+  /* งัดลอย: ลอยขึ้นจนกว่าจะตกถึงพื้น ระหว่างนั้นทำอะไรไม่ได้ · บอสและเจ้าถิ่นตัวใหญ่ไม่ลอย */
+  function launch(src, e, L, h) {
+    if (!e.alive || e.boss || e.immortal || e.ghost || e.iframe > 0 || e.state === 'block' || e.state === 'ult' || (e.unit && e.unit.big)) return false;
+    e.launch = { t: 0, L, h }; e.launchHit = true; if (e.sts) delete e.sts.push;
+    if (e.unit) { if (e.onStun) e.onStun(L + 0.25); if (e.onStatus) e.onStatus('stun', L + 0.25, src); } else if (e.state === 'hit') e.hitL = Math.max(e.hitL, e.st + L + 0.22);
+    mark(src, e, 'air', L); return true;
   }
   function tickSts(dt) {
     const pp = S.player.pos;
     S.fighters.forEach(e => {
       if (e.ccI > 0) e.ccI -= dt;
       if (e.upd && e.buffs.slow > 0) e.buffs.slow -= dt; // บอสและมอนสเตอร์ไม่ผ่าน updFighter
-      const T = e.sts; if (!T) return; if (!e.alive || e.disposed) { e.sts = null; return; }
-      const near = e.pos.distanceToSquared(pp) < 400;
+      if (e.ghost) return; // ร่างเพื่อน: 63-party.js
+      const near = e.pos.distanceToSquared(pp) < 400, T = e.sts; if (!T || !e.alive || e.disposed) { StatusFx.tick(e, dt, near); return; }
       for (const k in T) {
         const q = T[k], D = STS[k]; q.t -= dt;
-        if (near && Math.random() < dt * (Engine.lite ? 5 : 11)) Vfx.spark(chest(e).add(V().set((Math.random() - 0.5) * 0.7 * e.scale, (Math.random() - 0.3) * 0.8 * e.scale, (Math.random() - 0.5) * 0.7 * e.scale)), { x: 0, y: D.up, z: 0 }, Math.random() < 0.6 ? D.c : D.c2, 0.2, 0.5, 0, 1);
-        if (D.dot) { q.tick -= dt; if (q.tick <= 0) { q.tick += 1; damage(q.src, e, q.m, { dot: true, noReact: true, kb: 0.01 }); if (near) Vfx.burst(chest(e), { n: 5, color: D.c, color2: D.c2, speed: 2.2, up: D.up, size: 0.17 }); if (!e.alive || !e.sts) return; } }
+        if (near && k !== 'push' && k !== 'poison' && k !== 'slow' && Math.random() < dt * (Engine.lite ? 5 : 11)) Vfx.spark(chest(e).add(V().set((Math.random() - 0.5) * 0.7 * e.scale, (Math.random() - 0.3) * 0.8 * e.scale, (Math.random() - 0.5) * 0.7 * e.scale)), { x: 0, y: D.up, z: 0 }, Math.random() < 0.6 ? D.c : D.c2, 0.2, 0.5, 0, 1);
+        if (D.dot) { q.tick -= dt; if (q.tick <= 0) { q.tick += 1; if (k === 'poison' && e.hero && e.hero.body && !(e.hero.body.jolt > 0.4)) e.hero.body.jolt = 0.5; damage(q.src, e, q.m, { dot: true, noReact: true, kb: 0.01 }); if (near) Vfx.burst(chest(e), { n: 5, color: D.c, color2: D.c2, speed: 2.2, up: D.up, size: 0.17 }); if (!e.alive || !e.sts) return; } }
         if (q.t <= 0) delete T[k];
       }
+      StatusFx.tick(e, dt, near);
     });
   }
   /* ไอคอนสถานะที่ติดอยู่ (ป้ายเหนือหัวศัตรูและแถบบัฟของเรา) */
-  B.stsIcons = (e) => e.sts ? Object.keys(e.sts).map(k => `<img src="assets/skill-icons/${STS[k].ic}.webp" alt="${STS[k].th}" title="${STS[k].th}">`).join('') : '';
+  B.stsIcons = (e) => StatusFx.chips(e, STS);
 
   function hitReact(f, heavy) {
+    /* มึนหรือแช่แข็งอยู่: โดนตีซ้ำไม่ทำให้หลุดก่อนเวลา (เดิมหลุดทันทีทั้งที่ป้ายยังขึ้นว่ามึน) */
+    const cc = f.sts && f.state === 'hit' ? Math.max(f.sts.stun ? f.sts.stun.t : 0, f.sts.freeze ? f.sts.freeze.t : 0) : 0; if (cc > 0.05) { f.st = 0; f.hitL = cc; if (f.freezeT > 0) return; if (f.hero.body) f.hero.body.jolt = Math.max(f.hero.body.jolt, 0.7); return; }
+    if (f.hero.body) f.hero.body.stop();
     f.state = 'hit'; f.st = 0; f.hitL = heavy ? 0.62 : 0.32; f.trail && f.trail.set(0); f.bubble.set(0);
     if (f.cls && f.cls.steady) f.steadyT = f.hitL + f.cls.steady;
     f.hero.play(heavy ? 'Hit_Knockback' : (Math.random() < 0.5 ? 'Hit_Chest' : 'Hit_Head'), { speed: heavy ? 1.3 : 1.6, restart: true, fade: 0.05 });
   }
   function guardBreak(f) {
+    if (f.hero.body) f.hero.body.stop();
     f.state = 'hit'; f.st = 0; f.hitL = 0.8; f.bubble.set(0);
     f.hero.play(f.shield ? 'Idle_Shield_Break' : 'Hit_Knockback', { speed: 1.2, restart: true });
     Vfx.num(chest(f), 'การ์ดแตก!', 'info');
@@ -8556,6 +8861,7 @@ const Battle = (() => {
   }
   function die(f, by) {
     if (f.petRev && !f.ghost && Pets.revive(f)) return;
+    if (f.hero.body) f.hero.body.stop();
     f.alive = false; f.state = 'dead'; f.st = 0; f.trail && f.trail.set(0); f.bubble.set(0);
     f.hero.play('Death01', { speed: 1, restart: true, fade: 0.08 }); if (!f.boss) Sfx.play('ko', { at: f.pos }); f.hero.setExpr('Sorrow', 0.9);
     Vfx.burst(chest(f), { n: 26, color: f.spec.glitch ? '#ff2e63' : by.color, color2: '#ffffff', speed: 7 });
@@ -8573,6 +8879,7 @@ const Battle = (() => {
     const fn = sk.kind ? SK[sk.kind] : CSK[sk.id]; if (!fn) return false;
     if (f.state === 'block') setBlock(f, false);
     f.bubble.set(0);
+    f.skId = sk.id;
     const rk = fxRank(f); f.fxSk = rk ? { sk, at: performance.now(), rk } : null; // ดอกปิดท่าขึ้นที่ดาเมจแรก (SkillFx.hitSk)
     if (fn(f, sk) === false) { f.fxSk = null; return false; }
     SkillFx.cast(f, sk, rk); return true;
@@ -8589,7 +8896,11 @@ const Battle = (() => {
     if (f.isPlayer) Vfx.num(chest(f).add(UP), sk.th, 'info'); Sfx.play('skill', { kind: sk.kind, at: f.pos, quiet: !f.isPlayer });
     return true;
   }
-  function lock(f, clip, L, o) { f.state = 'skill'; f.st = 0; f.lockL = L; f.armor = L; if (clip) f.hero.play(clip, Object.assign({ restart: true, fade: 0.06 }, o || {})); }
+  function lock(f, clip, L, o) {
+    f.state = 'skill'; f.st = 0; f.lockL = L; f.armor = L; const ht = Motion.hitOf(f.skId, clip);
+    if (clip) f.hero.play(clip, Object.assign({ restart: true, fade: 0.06 }, ht ? { hit: ht } : null, o || {}));
+    Motion.skill(f.hero, f.skId, L);
+  }
   const later = (t, fn) => S.timers.push({ t, fn });
   const SK = {
     dash3(f, sk) {
@@ -8600,6 +8911,7 @@ const Battle = (() => {
         const from = f.pos.clone().setY(0);
         f.pos.addScaledVector(dir, Math.max(0, d - 1.0)); f.pos.addScaledVector(V().set(dir.z, 0, -dir.x), (k - 1) * 0.6);
         // ร่องเท้าลากบนพื้น + ฝุ่นตรงจุดออกตัว + เศษหินตรงจุดหยุด
+        if (k) f.hero.play(k === 1 ? 'Sword_Regular_B' : 'Sword_Heavy', { speed: k === 1 ? 2.1 : 1.9, restart: true, fade: 0.04 });
         const mv = V().subVectors(f.pos, from).setY(0), ml = mv.length();
         if (ml > 0.4) Phys.decal(from, { kind: 2, len: ml, yaw: Math.atan2(mv.x, mv.z), w: 0.7, hot: 0.6, glow: f.color, life: 2.4 });
         Phys.dust(from, { n: 3, size: 0.55, out: 1.2, spread: 0.3 }); Phys.rocks(f.pos, { n: 4, dir: mv.normalize(), speed: 3, up: 4, size: 0.13 });
@@ -8610,9 +8922,9 @@ const Battle = (() => {
         if (t.pos.distanceTo(f.pos) < 2.2 + t.radius) damage(f, t, sk.power * 2, { sk, fromAtk: false });
       });
     },
-    reflect(f, sk) { lock(f, 'Shield_OneShot', 0.4, { speed: 1.5 }); f.buffs.reflect = sk.dur || 3; f.reflectPw = sk.power; f.reflectSk = sk; Vfx.ring(f.pos, { color: '#ffc93a', radius: 1.8, dur: 0.4, k: 2 }); Vfx.burst(chest(f), { n: 14, color: '#ffc93a', color2: '#fff3c4', speed: 4, up: 1.5, size: 0.2 }); shieldPlates(f); },
+    reflect(f, sk) { lock(f, 'Shield_Dash_RM', 0.45, { speed: 1.5 }); f.buffs.reflect = sk.dur || 3; f.reflectPw = sk.power; f.reflectSk = sk; Vfx.ring(f.pos, { color: '#ffc93a', radius: 1.8, dur: 0.4, k: 2 }); Vfx.burst(chest(f), { n: 14, color: '#ffc93a', color2: '#fff3c4', speed: 4, up: 1.5, size: 0.2 }); shieldPlates(f); },
     turret(f, sk) {
-      lock(f, 'Interact', 0.5, { speed: 1.6 });
+      lock(f, 'OverhandThrow', 0.5, { speed: 1.9 });
       // ป้อมปืนช่างตกจากฟ้าลงพื้น แล้วหันหัวเล็งยิงเอง ลำกล้องสลับซ้ายขวา มีแรงถีบ ปลอกกระสุนเด้งออกข้าง
       const T = Phys.turretModel(), g = T.g;
       const at = f.pos.clone().addScaledVector(V().set(Math.cos(f.yaw), 0, -Math.sin(f.yaw)), 1.3).setY(0);
@@ -8645,7 +8957,7 @@ const Battle = (() => {
       });
     },
     wall(f, sk) {
-      lock(f, 'Shield_OneShot', 0.45, { speed: 1.4 });
+      lock(f, 'OverhandThrow', 0.5, { speed: 2 });
       const t = faceTarget(f);
       // กำแพงบล็อกหิน 3×2 ก้อน ดันตัวขึ้นจากพื้นทีละก้อน · หมดเวลาแล้วพังร่วงลงพื้น
       const g = new THREE.Group();
@@ -8818,9 +9130,8 @@ const Battle = (() => {
   function freeze(e, L) {
     if (!e.alive || e.state === 'ult' || e.iframe > 0 || e.immortal) return false;
     if (e.onFreeze) return e.onFreeze(L); // บอสล่า: ตัวใหญ่ แช่แข็งได้สั้นกว่าและคิดแยก
-    e.state = 'hit'; e.st = 0; e.hitL = L; e.freezeT = L; e.trail && e.trail.set(0); e.bubble.set(0); e.leap = null; e.dash = null;
-    Phys.ice(e.pos, { n: 8, r: 0.55 * e.scale, h: 1.15 * e.scale, hold: L });
-    Vfx.num(chest(e).add(UP), 'แช่แข็ง!', 'info');
+    e.state = 'hit'; e.st = 0; e.hitL = L; e.freezeT = L; e.trail && e.trail.set(0); e.bubble.set(0); e.leap = null; e.dash = null; if (e.hero.body) e.hero.body.jolt = 0;
+    Phys.ice(e.pos, { n: 6, r: 0.8 * e.scale, h: 0.55 * e.scale, hold: L }); // แง่งเตี้ยรอบเท้า ก้อนที่หุ้มตัวอยู่ใน 47-statusfx.js
     return true;
   }
   const CSK = {
@@ -8946,7 +9257,7 @@ const Battle = (() => {
       const t = target(f);
       const away = t ? V().subVectors(f.pos, t.pos).setY(0).normalize() : fwd(f).negate();
       if (t) f.yaw = yawTo(f.pos, t.pos);
-      lock(f, 'Jump_Loop', 0.55, { speed: 1.2 }); f.iframe = 0.32; f.hero.upper('Pistol_Shoot', { speed: 1.85 });
+      lock(f, 'NinjaJump_Start', 0.55, { speed: 2.2 }); later(0.47, () => { if (f.alive && f.state === 'skill') f.hero.play('NinjaJump_Land', { speed: 1.7, restart: true, fade: 0.05 }); }); f.iframe = 0.32; f.hero.upper('Pistol_Shoot', { speed: 1.85 });
       Phys.dust(f.pos.clone(), { n: 4, size: 0.6, out: 1.4, spread: 0.3 });
       f.leap = { from: f.pos.clone(), to: f.pos.clone().addScaledVector(away, 5), t: 0, L: 0.48, h: 1.25 };
       if (f.isPlayer) S.camPull = 0.7; // กระโดดถอยเข้าหากล้อง: ถอยกล้องออกชั่วครู่
@@ -8963,7 +9274,7 @@ const Battle = (() => {
     /* จอมเวท: ไอเย็นแผ่รอบตัว พื้นเป็นเกล็ดน้ำแข็ง ศัตรูในวงถูกแท่งน้ำแข็งงอกขังไว้ */
     frost(f, sk) {
       const at = spot(f, 14), g0 = castPt(f);
-      lock(f, 'Spell_Simple_Shoot', 0.55, { speed: 1.2 }); Vfx.tele(at, { r: 3.6, dur: 0.38, hold: 0.15, color: '#4fb8ff', dark: '#1f7fd1' });
+      lock(f, 'OverhandThrow', 0.55, { speed: 1.7 }); Vfx.tele(at, { r: 3.6, dur: 0.38, hold: 0.15, color: '#4fb8ff', dark: '#1f7fd1' });
       later(0.12, () => Vfx.streak(g0, at.clone().setY(0.8), { color: '#9fe8ff', width: 0.26, dur: 0.32 }));
       later(0.42, () => {
         if (!f.alive || !S || S.over) return;
@@ -9047,7 +9358,7 @@ const Battle = (() => {
           const side = V().set(d.z, 0, -d.x);
           Phys.spike(p.clone().addScaledVector(side, k % 2 ? 0.35 : -0.35), { h: 0.9 + k * 0.04, r: 0.34, hold: 0.6, out: { x: d.x, z: d.z }, tilt: 0.3 });
           Phys.rocks(p, { n: 2, speed: 2.5, up: 5, size: 0.12 });
-          enemiesOf(f).forEach(e => { if (hit.has(e)) return; tmp.subVectors(e.pos, p).setY(0); if (tmp.length() < 1.2 + e.radius) { hit.add(e); damage(f, e, sk.power, { sk, heavy: true }); if (e.alive && !e.boss && e.state !== 'block' && e.iframe <= 0) e.launch = { t: 0, L: 0.7, h: 1.4 }; } });
+          enemiesOf(f).forEach(e => { if (hit.has(e)) return; tmp.subVectors(e.pos, p).setY(0); if (tmp.length() < 1.2 + e.radius) { hit.add(e); const wb = e.state === 'block'; damage(f, e, sk.power, { sk, heavy: true }); if (!wb) launch(f, e, 0.7, 1.4); } });
         });
       });
     },
@@ -9192,7 +9503,7 @@ const Battle = (() => {
       const away = t ? V().subVectors(f.pos, t.pos).setY(0).normalize() : fwd(f).negate();
       const from = f.pos.clone().setY(0), to = from.clone().addScaledVector(away, 6);
       const R = S.R - 1.5, r = Math.hypot(to.x, to.z); if (r > R) { to.x *= R / r; to.z *= R / r; }
-      lock(f, 'Spell_Simple_Exit', 0.45, { speed: 1.6 }); f.iframe = 0.35; if (f.isPlayer) S.camPull = 0.6;
+      lock(f, 'NinjaJump_Land', 0.45, { speed: 1.5 }); f.iframe = 0.35; if (f.isPlayer) S.camPull = 0.6;
       Vfx.pillar(from, { color: '#5ef2d6', h: 3, r: 0.7, dur: 0.4 }); Phys.shards(chest(f), { n: 10, color: '#a77bff', size: 0.07, speed: 4 });
       f.pos.copy(to); if (t) f.yaw = yawTo(f.pos, t.pos);
       Vfx.pillar(to, { color: '#5ef2d6', h: 3, r: 0.7, dur: 0.4 }); Vfx.ring(to, { color: '#5ef2d6', radius: 1.4, dur: 0.3, k: 2 });
@@ -9343,7 +9654,7 @@ const Battle = (() => {
           if (e.pos.distanceTo(c) > R + e.radius) return;
           const wasBlock = e.state === 'block';
           damage(f, e, sk.power, { sk, heavy: true, kb: 4 });
-          if (e.alive && !e.boss && !e.immortal && !wasBlock && e.iframe <= 0) e.launch = { t: 0, L: 0.55, h: 1.5 };
+          if (!wasBlock) launch(f, e, 0.6, 1.7);
         });
       });
     },
@@ -9423,32 +9734,12 @@ const Battle = (() => {
   };
 
   /* มึน: ขยับไม่ได้ช่วงสั้น ดาวหมุนเหนือหัว (บอสล่าไม่มึน ใช้การล้มจากดาเมจสะสมแทน) */
-  function stun(e, L, label) {
+  function stun(e, L) {
     if (!e.alive || e.state === 'ult' || e.iframe > 0 || e.immortal || e.boss) return false;
     if (e.onStun) { if (!e.onStun(L)) return false; }
-    else { e.state = 'hit'; e.st = 0; e.hitL = L; e.trail && e.trail.set(0); e.bubble.set(0); e.leap = null; e.dash = null; e.hero.play('Hit_Head', { speed: 0.7, restart: true, fade: 0.05 }); }
-    Vfx.num(chest(e).add(UP), label || 'มึน!', 'info');
-    const g = new THREE.Group(), mat = Mats.glow('#ffd34f', 2.2), stars = [];
-    for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(starGeo(), mat); g.add(m); stars.push(m); }
-    S.scene.add(g); let t = 0;
-    S.props.push({
-      update(dt) {
-        t += dt;
-        g.position.set(e.pos.x, e.pos.y + 1.75 * e.scale, e.pos.z);
-        stars.forEach((m, i) => { const a = t * 5 + i * 1.571; m.position.set(Math.cos(a) * 0.36, Math.sin(t * 6 + i) * 0.05, Math.sin(a) * 0.36); m.rotation.set(0, -a, t * 6); m.scale.setScalar(Math.max(0.01, Math.min(1, (L - t) * 4, t * 8))); });
-        if (t >= L || !e.alive || !S || S.over || e.disposed) { S && S.scene.remove(g); mat.dispose(); return false; }
-        return true;
-      }
-    });
+    else { e.state = 'hit'; e.st = 0; e.hitL = L; e.trail && e.trail.set(0); e.bubble.set(0); e.leap = null; e.dash = null; if (e.hero.body) e.hero.body.stop(); e.hero.play('Hit_Head', { speed: 1.1, restart: true, fade: 0.05 });
+      const s0 = S; later(0.42, () => { if (S === s0 && e.alive && e.state === 'hit' && e.sts && e.sts.stun && !(e.freezeT > 0) && !e.launch) e.hero.play('Idle_Loop', { loop: true, speed: 0.55, fade: 0.28 }); }); } // ยืนโงนเงน (31-motion.js) จนหมดเวลา
     return true;
-  }
-  let _star = null;
-  function starGeo() {
-    if (_star) return _star;
-    const sh = new THREE.Shape();
-    for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 + Math.PI / 2, r = i % 2 ? 0.045 : 0.1; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
-    _star = new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false }); _star.center();
-    return _star;
   }
   /* โดมรังผึ้งทองล้อมตัว (If Shield): ช่องหกเหลี่ยมประกอบจากล่างขึ้นบน สว่างวาบเมื่อสะท้อน หมดเวลาแล้วสลายเป็นเกล็ดทอง */
   function shieldPlates(f) {
@@ -9520,11 +9811,11 @@ const Battle = (() => {
     const end = (L) => later(L, () => { if (f.state === 'ult') { f.state = 'idle'; f.armor = 0; } });
     const uSt = { st: UST[f.style] || UST.blade, lvl: f.ultLv };
     const ultDmg = (e, m, heavy) => { if (S.mode.ultHit) S.mode.ultHit(f, e, m); else damage(f, e, m, { heavy, sk: uSt }); };
-    const style = f.style;
+    const style = f.style; Motion.skill(f.hero, 'ult_' + (UST[style] ? style : 'blade'), 1.3);
     if (style === 'blade') {
       f.hero.play('NinjaJump_Start', { speed: 1.2, restart: true });
       later(0.18, () => { f.hero.play('NinjaJump_Idle_Loop', { loop: true }); f.leap = { from: f.pos.clone(), to: t.pos.clone().addScaledVector(tmp.subVectors(f.pos, t.pos).setY(0).normalize(), 0.9 * t.scale), t: 0, L: 0.35, h: 3.2 }; Vfx.tele(f.leap.to, { r: 3.5, dur: 0.5, color: uc }); });
-      later(0.54, () => { f.hero.play('Sword_Heavy', { speed: 1.9, restart: true, fade: 0.05 }); });
+      later(0.54, () => { f.hero.play('Sword_Heavy', { speed: 1.9, restart: true, fade: 0.05, hit: 0.14 }); });
       later(0.68, () => {
         // ฟันลงพื้น: พื้นแตกร้าวเรือง หินกระเด็น หนามหินเล็กผุดรอบจุดกระแทก วงฝุ่น
         Vfx.ring(f.pos, { color: uc, radius: 5, k: 2.4 }); Vfx.pillar(f.pos, { color: uc, h: 5, r: 1.0 }); SkillFx.ultHit(f, f.pos, mainFx);
@@ -9534,7 +9825,7 @@ const Battle = (() => {
       });
       end(1.3);
     } else if (style === 'great') {
-      f.hero.play('Sword_Attack', { speed: 1.05, restart: true });
+      f.hero.play('Sword_Attack', { speed: 1.05, restart: true, hit: 0.43 });
       Vfx.tele(f.pos, { r: 7, dur: 0.42, color: uc });
       later(0.12, () => Vfx.pillar(f.pos, { color: uc, h: 4, r: 0.9 }));
       later(0.43, () => {
@@ -9543,7 +9834,7 @@ const Battle = (() => {
         for (let k = 0; k < 3; k++) later(k * 0.12, () => Vfx.ring(f.pos, { color: k === 1 ? '#ffffff' : uc, radius: 3 + k * 2, k: 2.4 }));
         Phys.impact(f.pos, { r: 7, rocks: 28, dust: 24, hot: 1, glow: '#ffab2e', speed: 10, up: 7, size: 0.21 });
         [[2.4, 7, 0], [4.0, 10, 0.1], [5.8, 13, 0.2]].forEach(([rad, n, dl]) => { for (let k = 0; k < n; k++) { const a = k / n * 6.283 + Math.random() * 0.3, d = V().set(Math.cos(a), 0, Math.sin(a)); Phys.spike(f.pos.clone().addScaledVector(d, rad + Math.random() * 0.4), { h: 1.2 + Math.random() * 0.7, r: 0.42, delay: dl + Math.random() * 0.06, hold: 1.0, out: d, tilt: 0.38 }); } });
-        enemiesOf(f).forEach(e => { if (e.pos.distanceTo(f.pos) < 7 + e.radius) { ultDmg(e, 3.8, true); e.launch = { t: 0, L: 0.8, h: 2.4 }; } });
+        enemiesOf(f).forEach(e => { if (e.pos.distanceTo(f.pos) < 7 + e.radius) { ultDmg(e, 3.8, true); launch(f, e, 0.8, 2.4); } });
       });
       end(1.0);
     } else if (style === 'magic') {
@@ -9827,7 +10118,7 @@ const Battle = (() => {
     S.walls.forEach(w => { if (w.team === f.team) return; tmp.copy(f.pos).applyMatrix4(w.inv); if (Math.abs(tmp.x) < 1.6 && Math.abs(tmp.z) < 0.55) { const s = tmp.z >= 0 ? 1 : -1; tmp.z = 0.56 * s; tmp.y = 0; f.pos.copy(tmp.applyMatrix4(w.mesh.matrixWorld)).setY(f.pos.y); } });
     /* หมุนฟันรอบตัว: หมุนเฉพาะภาพ ทิศที่หันจริงคงเดิม */
     let sp = 0; if (f.state === 'atk' && f.atkDef && f.atkDef.spin) { const k = clamp((f.st - f.hitAt * 0.55) / Math.max(0.1, f.atkL * 0.62), 0, 1); sp = k * k * (3 - 2 * k) * 6.283; } else if (f.spinT > 0) { f.spinT -= dt; const k = clamp(1 - f.spinT / f.spinL, 0, 1); sp = k * 6.283; }
-    h.root.rotation.y = f.yaw + sp;
+    h.root.rotation.y = f.yaw + sp; Motion.loco(f, dt);
     h.update(f.freezeT > 0 ? 0 : dt); // แช่แข็ง: ท่าค้าง
   }
   /* พลธนู/จอมเวทเดินขณะยิง: เดินไปทางไหนขาก้าวทางนั้น ตัวท่อนบนบิดหันเข้าเป้า
@@ -9861,7 +10152,7 @@ const Battle = (() => {
       if (d < m && d > 1e-4) { const ma = a.mass || 1, mb = b.mass || 1; tmp.multiplyScalar((m - d) / d); a.pos.addScaledVector(tmp, -mb / (ma + mb)); b.pos.addScaledVector(tmp, ma / (ma + mb)); }
     }
   }
-  function removeFighter(f) { f.disposed = true; S.scene.remove(f.hero.root); f.bubble.dispose(); f.hero.dispose(); S.fighters.splice(S.fighters.indexOf(f), 1); }
+  function removeFighter(f) { f.disposed = true; S.scene.remove(f.hero.root); StatusFx.clear(f); f.bubble.dispose(); f.hero.dispose(); S.fighters.splice(S.fighters.indexOf(f), 1); }
 
   /* ---------- คริสตัลคำถาม ---------- */
   function spawnCrystal(pos) {
@@ -10027,14 +10318,20 @@ const Battle = (() => {
     const T = $('.timer'), BF = $('.bf'); let bfKey = '';
     /* เลือดศัตรูอยู่ที่ตัวศัตรูเท่านั้น ไม่มีกรอบมุมขวาบน (ผู้ใช้สั่ง 22 ธ.ค. 69) · โลกกว้างและดวลกับเพื่อนมีป้ายเหนือหัวของโหมดเองอยู่แล้ว
        ตัวหลัก (บอส/คู่ดวล) แถบใหญ่มีเปอร์เซ็นต์ และอยู่ในจอเสมอแม้ตัวสูงเลยขอบ */
+    const mine = document.createElement('div'); mine.className = 'etag mine'; mine.innerHTML = '<span class="stx"></span>'; ET.appendChild(mine); let mineK = '', botY = 0, botT = 0;
+    function myTag() { // สถานะที่เราติดอยู่: ป้ายใต้เท้าฮีโร่ตัวเอง (ไม่ชนป้ายศัตรูที่อยู่เหนือหัว)
+      const f = S.player, x = f.alive ? B.stsIcons(f) : ''; if (x !== mineK) { mineK = x; mine.firstChild.innerHTML = x; } if (!x) { mine.style.display = 'none'; return; }
+      const rect = Engine.rect(); if (performance.now() - botT > 500) { botT = performance.now(); botY = Math.min(rect.bottom, ...['.pots', '.pset'].map(q => { const n = $(q), r = n && n.getBoundingClientRect(); return r && r.height ? r.top : 1e9; })) - 8; }
+      ev.copy(f.pos); ev.y -= 0.12; ev.project(S.cam); mine.style.display = ev.z < 1 ? '' : 'none'; mine.style.transform = `translate(${(rect.left + (ev.x + 1) / 2 * rect.width).toFixed(1)}px,${Math.min(rect.top + (1 - ev.y) / 2 * rect.height + 6, botY - (mine.offsetHeight || 22)).toFixed(1)}px) translate(-50%,0)`;
+    }
     const eMap = new Map(), ev = new THREE.Vector3(), OWN = S.mode.id === 'farm' || S.mode.id === 'pvp', GROUP = S.mode.id === 'team3' || S.mode.id === 'swarm';
-    let topY = 118, topT = 0; // แถบบอสอยู่ใต้กล่องเวลา/สถานะ/เป้าหมายเสมอ (วัดใหม่ทุก 0.4 วินาที)
+    let topY = 90, topT = 0; // แถบบอสอยู่ใต้กล่องเวลา/สถานะ/เป้าหมายเสมอ (วัดใหม่ทุก 0.4 วินาที)
     const setT = (n, t) => { if (n.textContent !== t) n.textContent = t; };
     function enemyTags(foe) {
       const rect = Engine.rect(), main = GROUP ? null : (S.mode.camTarget && S.mode.camTarget()) || S.mode.boss || S.foe, aim = S.player.alive ? target(S.player) : null, w = rect.width, h = rect.height;
       const list = S.fighters.filter(f => f.team === 1 && f.alive && f.hero); if (main && main.alive && main.hero && !list.includes(main)) list.push(main);
       eMap.forEach((t, f) => { if (!list.includes(f)) { t.el.remove(); eMap.delete(f); } });
-      if (main && performance.now() - topT > 400) { topT = performance.now(); const gl = $('.goal'), last = document.querySelector('#ui > .tut') || (gl && !gl.classList.contains('min') && gl.textContent ? gl : RS.textContent ? RS : T); topY = last.getBoundingClientRect().bottom - rect.top + (h < 560 ? 34 : 40); }
+      if (main && performance.now() - topT > 400) { topT = performance.now(); const gl = $('.goal'), last = document.querySelector('#ui > .tut') || (gl && !gl.classList.contains('min') && gl.textContent ? gl : RS.textContent ? RS : T); topY = last.getBoundingClientRect().bottom - rect.top + 7; eMap.forEach(t => { t.h = 0; }); }
       list.forEach(f => {
         const big = f === main; let t = eMap.get(f);
         if (!t) { const d = document.createElement('div'); d.className = 'etag'; d.innerHTML = '<span></span><i><s></s><u></u><em></em></i><span class="stx"></span><b class="say"></b>'; ET.appendChild(d); t = { el: d, st: d.querySelector('.stx'), y: d.querySelector('.say'), n: d.querySelector('span'), s: d.querySelector('s'), u: d.querySelector('u'), e: d.querySelector('em') }; eMap.set(f, t); }
@@ -10043,7 +10340,7 @@ const Battle = (() => {
         { const y = big && f.say && performance.now() - f.say.at < (f.say.c === 'crit' ? 2200 : 1500) ? f.say : null; if (t.k !== y) { t.k = y; t.y.className = 'say' + (y ? ' on ' + y.c : ''); if (y) t.y.textContent = y.t; } }
         ev.copy(f.pos); ev.y += Math.max((f.hero.height || 1.55) + 0.35, 2.0 * (f.scale || 1)); ev.project(S.cam);
         let x = (ev.x + 1) / 2 * w, y = (1 - ev.y) / 2 * h, vis = ev.z < 1 && Math.abs(ev.x) < 1.1 && Math.abs(ev.y) < 1.1;
-        if (big) { const m = h < 560 ? 84 : 118; if (ev.z >= 1) { x = ev.x > 0 ? 0 : w; y = h * 0.4; } vis = true; x = Math.max(m, Math.min(w - m, x)); y = Math.max(topY, Math.min(h * 0.62, y)); }
+        if (big) { const m = h < 560 ? 84 : 118; if (ev.z >= 1) { x = ev.x > 0 ? 0 : w; y = h * 0.4; } vis = true; x = Math.max(m, Math.min(w - m, x)); if (!t.h || t.hs !== t.sk || t.hk !== t.k) { t.h = t.el.offsetHeight; t.hs = t.sk; t.hk = t.k; } y = Math.max(topY + t.h, Math.min(h * 0.62, y)); }
         t.el.style.display = vis ? '' : 'none'; if (vis) t.el.style.transform = `translate(${(rect.left + x).toFixed(1)}px,${(rect.top + y).toFixed(1)}px) translate(-50%,-100%)`;
       });
     }
@@ -10167,7 +10464,7 @@ const Battle = (() => {
         if (MB) { MB.style.width = (me.mp / me.mpMax * 100) + '%'; const t = 'MP ' + Math.floor(me.mp); if (MN.textContent !== t) MN.textContent = t; const no = (s) => me.mp < mpCost(s); sBtns.forEach((b, i) => me.skills[i] && b.classList.toggle('nomp', no(me.skills[i]))); csB.classList.toggle('nomp', no(me.wsk)); }
         potEls.forEach(fn => fn());
         U.style.width = me.ult + '%'; UB.classList.toggle('full', me.ult >= 100);
-        if (!OWN) enemyTags(foe);
+        if (!OWN) enemyTags(foe); myTag();
         { const a = GROUP && foe ? foe.name : '', c = S.mode.hudSub ? S.mode.hudSub() : ''; setT(RS, a && c ? a + ' · ' + c : a || c); }
         T.textContent = S.mode.timerText ? S.mode.timerText() : Math.max(0, Math.ceil(S.time));
         sBtns.forEach((b, i) => { const s = me.skills[i]; if (s) cool(b, Math.max(0, me.cds[s.id] || 0), s.cd); });
@@ -10180,7 +10477,7 @@ const Battle = (() => {
         if (b.petAtk > 0) bf.push(['item-icons/ps_a_rage', 'โจมตี +' + Math.round(me.petAtkV * 100) + '%', sec(b.petAtk)]); if (b.petGd > 0) bf.push(['item-icons/ps_a_guard', 'รับดาเมจ -' + Math.round(me.petGdV * 100) + '%', sec(b.petGd)]); if (me.shd > 0) bf.push(['item-icons/ps_a_shield', 'โล่ ' + me.shd, sec(me.shdT)]);
         if (b.crit > 0) bf.push(['skill-icons/prime_crit', 'คริแน่นอน', '×' + b.crit]); if (b.reflect > 0) bf.push(['skill-icons/if_shield', 'สะท้อน', sec(b.reflect)]); if (b.rapid > 0) bf.push(['skill-icons/rapid', 'ยิงเร็ว', sec(b.rapid)]);
         if (b.counter > 0) bf.push(['skill-icons/dodge', 'สวนกลับ', 'พร้อม']); if (b.slow > 0 && !(me.sts && me.sts.slow)) bf.push(['skill-icons/leapshot', 'เดินช้า', sec(b.slow), 1]);
-        if (me.sts) Object.keys(me.sts).forEach(k => { if (STS[k]) bf.push(['skill-icons/' + STS[k].ic, STS[k].th, sec(me.sts[k].t), 1]); });
+        if (me.sts) Object.keys(me.sts).forEach(k => { if (STS[k] && STS[k].ic) bf.push(['skill-icons/' + STS[k].ic, STS[k].th, sec(me.sts[k].t), 1]); });
         const s = JSON.stringify(bf); if (s !== bfKey) { bfKey = s; BF.innerHTML = bf.map(x => Array.isArray(x[0]) ? `<span class="bc qb" title="${Object.keys(QBF).filter(k => me.qb.k[k]).map(k => QBF[k][1]).join(' · ')}"><b>${x[1]}</b><u>${x[0].map(k => `<img src="assets/item-icons/${k}.webp" alt="">`).join('')}</u><i>${x[2]}</i></span>` : `<span class="bc${x[3] ? ' bad' : ''}" title="${x[1]}"><img src="assets/${x[0]}.webp" alt=""><b>${x[1]}</b><i>${x[2]}</i></span>`).join(''); }
       }
     };
@@ -10348,7 +10645,7 @@ const Battle = (() => {
     S = { o, mode, world, scene: world.scene, cam, R: world.R, fighters: [], props: [], walls: [], timers: [], dealt: {}, input: { joy: { x: 0, y: 0 }, press: {} },
       time: mode.time || 99, shake: 0, camYaw: 0, camPit: 0, camZ: 1, camHold: 0, camDrag: 0, camFree: false, freeK: 0, look: V().set(0, 1, 0), crystal: null, nextCrystal: mode.firstCrystal || 9, onEnd: o.onEnd, t0: performance.now() };
     S.elapsed = () => (performance.now() - S.t0) / 1000;
-    Vfx.attach(world.scene, cam);
+    Vfx.attach(world.scene, cam); StatusFx.attach(world.scene);
     await Models.need([].concat(Models.lookIds(Models.normLook(o.me.look)), ...(o.foes || []).concat(o.allies || []).concat(o.bossLook ? [{ look: o.bossLook }] : []).map(s => Models.lookIds(Models.normLook(s.look)))));
     S.player = makeFighter(Object.assign({ isPlayer: true }, o.me), 0);
     S.player.pos.set(0, 0, 5.5); S.player.yaw = Math.PI;
@@ -10387,7 +10684,7 @@ const Battle = (() => {
     document.removeEventListener('fullscreenchange', clearInput); document.removeEventListener('webkitfullscreenchange', clearInput);
     S.hud && S.hud.dispose && S.hud.dispose();
     Object.keys(keys).forEach(k => keys[k] = false);
-    S.fighters.slice().forEach(f => { f.disposed = true; f.hero.dispose(); Pets.drop(f); });
+    S.fighters.slice().forEach(f => { f.disposed = true; StatusFx.clear(f); f.hero.dispose(); Pets.drop(f); });
     S.hud && S.hud.el.remove();
     Quiz.cancel(); document.querySelectorAll('.surge').forEach(e => e.remove());
     Vfx.clear(); Engine.slowmo(1);
@@ -10410,7 +10707,7 @@ const Battle = (() => {
   B.isAuto = () => !!(S && S.auto);
   B.dropCrystal = () => dropCrystal(); B.askQuiz = (f, tag, o) => askQuiz(f, tag, o);
   /* เครื่องมือสำหรับโหมดเสริมในไฟล์อื่น (62-hunt.js) */
-  B.kit = { damage, chest, fwd, yawTo, turn, later, heal, footRing, enemiesOf, target, setBlock, wrapA, clamp, V, makeFighter, status, useSkill, useClassSkill, useUlt, die, doHit, ATK, mates, giveHeal, pushOut, removeFighter: (f) => removeFighter(f), canAct };
+  B.kit = { damage, chest, fwd, yawTo, turn, later, heal, footRing, enemiesOf, target, setBlock, wrapA, clamp, V, makeFighter, status, mark, launch, useSkill, useClassSkill, useUlt, die, doHit, ATK, mates, giveHeal, pushOut, removeFighter: (f) => removeFighter(f), canAct };
   B.pots = () => S && S.pots;
 
   /* ---------- โหมด ---------- */
@@ -11671,7 +11968,7 @@ const Party = (() => {
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const esc = (s) => UI.esc(s);
   const pface = (g) => g.look && /^[\w-]+$/.test(g.look.base || '') ? `<i class="pp" style="background-image:url(assets/portraits/${Models.isRider(g.look) ? 'rider' : g.look.base}.webp)"></i>` : ''; // หน้าเพื่อนในแถบปาร์ตี้ (ชื่อไฟล์มาจากเครื่องเพื่อน จึงกรองก่อน)
-  const r2 = (v) => Math.round(v * 100) / 100;
+  const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
   const ICE = [{ urls: 'stun:stun.l.google.com:19302' }];
   const MAX = 20, CAP_DEF = 4, FIGHT_SECS = 480; // MAX = เพดานของระบบ · จำนวนที่รับจริงหัวหน้าห้องกำหนดเอง (n.cap) (18 ธ.ค. 69)
   const HP_T = [1, 1.8, 2.5, 3.2], STG_T = [1, 1.35, 1.7, 2.0];
@@ -12453,7 +12750,7 @@ const Party = (() => {
       ghosts.delete(id);
       const was = g.disposed; g.disposed = true; g.alive = false;
       const s = S(); if (s) { s.scene.remove(g.hero.root); const i = s.fighters.indexOf(g); if (i >= 0) s.fighters.splice(i, 1); }
-      g.bubble.dispose(); if (!was) g.hero.dispose(); if (g.tag) g.tag.remove();
+      StatusFx.clear(g); g.bubble.dispose(); if (!was) g.hero.dispose(); if (g.tag) g.tag.remove();
       if (o.onDrop) o.onDrop(g);
     }
     async function ghostSync() {
@@ -12478,10 +12775,10 @@ const Party = (() => {
       const al = !!s.al;
       if (!g.alive && al) Vfx.pillar(g.pos, { color: o.pvp ? '#ff4f7a' : '#5be3a0' });
       g.alive = al; g.q = !!s.q;
-      if (s.k !== g.nk) { g.nk = s.k; g.ns = s.s; netDo(g, () => g.hero.play(s.a, { loop: !!s.l, speed: s.s || 1, restart: true, fade: s.fd != null ? s.fd : 0.14 })); }
+      if (s.k !== g.nk) { g.nk = s.k; g.ns = s.s; netDo(g, () => g.hero.play(s.a, { loop: !!s.l, speed: s.s || 1, restart: true, hit: +s.h || 0, fade: s.fd != null ? s.fd : 0.14 })); }
       else if (s.s !== g.ns) { g.ns = s.s; netDo(g, () => g.hero.play(s.a, { loop: !!s.l, speed: s.s || 1 })); }
-      if (s.uk !== g.nuk) { g.nuk = s.uk; netDo(g, () => { if (s.u) g.hero.upper(s.u, { loop: !!s.ul, speed: s.us || 1 }); else g.hero.upperOff(0.12); }); }
-      g.hero.twist = s.w || 0;
+      if (s.uk !== g.nuk) { g.nuk = s.uk; netDo(g, () => { if (s.u) g.hero.upper(s.u, { loop: !!s.ul, speed: s.us || 1, hit: +s.uh || 0 }); else g.hero.upperOff(0.12); }); }
+      g.hero.twist = s.w || 0; stsIn(g, s.e);
     }
     function ghostTick(g, raw) {
       if (interp(g.buf, io)) { g.pos.set(io.x, io.y, io.z); g.yaw = io.r; }
@@ -12493,7 +12790,9 @@ const Party = (() => {
       g.kb.set(0, 0, 0); g.leap = g.dash = g.launch = null; // ตำแหน่งมาจากเครื่องเจ้าของเท่านั้น
       if (g.flash > 0) { g.flash = Math.max(0, g.flash - raw * 8); g.hero.setHit(g.flash * 0.32); }
       g.lagHp += (g.hp - g.lagHp) * Math.min(1, raw * 2.5);
-      g.hero.update(raw);
+      if (g.sts) Object.keys(g.sts).forEach(k => { if ((g.sts[k].t -= raw) <= 0) delete g.sts[k]; });
+      StatusFx.tick(g, raw, g.pos.distanceToSquared(S().player.pos) < 400);
+      g.hero.update(g.sts && g.sts.freeze ? 0 : raw);
     }
     /* เล่นท่าโจมตี/สกิล/ท่าไม้ตายของเพื่อนซ้ำบนจอเรา
        ล่าบอส: ร่างเงาทำดาเมจไม่ได้ ดาเมจจริงส่งมาจากเครื่องเพื่อน · ดวลกันเอง: ท่าที่โดนตัวเราบนจอเรา = โดนจริง (tg = เป้าที่เพื่อนเล็งอยู่) */
@@ -12520,18 +12819,24 @@ const Party = (() => {
         const r = play(nm, oo); oo = oo || {};
         if (r) {
           const sp = oo.speed || 1;
-          if (oo.restart || nm !== A.a) { A.k++; A.a = nm; A.l = oo.loop ? 1 : 0; A.s = sp; A.f = oo.fade != null ? oo.fade : 0.16; A.dirty = true; }
+          if (oo.restart || nm !== A.a) { A.k++; A.a = nm; A.l = oo.loop ? 1 : 0; A.s = sp; A.h = oo.hit || 0; A.f = oo.fade != null ? oo.fade : 0.16; A.dirty = true; }
           else if (oo.speed != null && Math.abs(sp - A.s) > 0.08) { A.s = sp; A.dirty = true; }
         }
         return r;
       };
-      h.upper = (nm, oo) => { up(nm, oo); oo = oo || {}; A.uk++; A.u = nm; A.us = oo.speed || 1; A.ul = oo.loop ? 1 : 0; A.dirty = true; };
+      h.upper = (nm, oo) => { up(nm, oo); oo = oo || {}; A.uk++; A.u = nm; A.uh = oo.hit || 0; A.us = oo.speed || 1; A.ul = oo.loop ? 1 : 0; A.dirty = true; };
       h.upperOff = (fd) => { off(fd); if (A.u) { A.u = ''; A.uk++; A.dirty = true; } };
+    }
+    /* สถานะที่ติดอยู่ เช่น "poison:3.2:6,slow:1:3" · ไม่มี = ไม่ส่ง */
+    const stsOut = (p) => { const T = p.alive && p.sts, K0 = T ? Object.keys(T) : []; return K0.length ? K0.map(k => k + ':' + r1(T[k].t) + ':' + r1(T[k].L)).join(',') : undefined; };
+    function stsIn(g, e) {
+      const T = {}, D = K().statuses; if (typeof e === 'string') e.slice(0, 220).split(',').forEach(x => { const [k, t, L] = x.split(':'); if (Object.prototype.hasOwnProperty.call(D, k) && +t > 0) T[k] = { t: Math.min(60, +t), L: Math.max(0.1, Math.min(60, +L || +t)), m: 0, tick: 9 }; });
+      const old = g.sts; Object.keys(T).forEach(k => { if (!old || !old[k]) { StatusFx.start(g, k); if (k === 'flinch' && g.hero.body) g.hero.body.jolt = 1; } }); g.sts = Object.keys(T).length || g.sx ? T : null;
     }
     function myState() {
       const s = S(), p = s.player;
       return { t: 'p', x: r2(p.pos.x), y: r2(p.pos.y), z: r2(p.pos.z), r: r2(p.yaw), a: A.a, k: A.k, l: A.l, s: r2(A.s), fd: A.f, u: A.u, uk: A.uk, us: r2(A.us), ul: A.ul,
-        w: r2(p.hero.twist || 0), hp: Math.round(p.hp), mh: p.maxHp, al: p.alive ? 1 : 0, q: s.quizLive ? 1 : 0 };
+        h: A.h ? r2(A.h) : undefined, uh: A.uh ? r2(A.uh) : undefined, e: stsOut(p), w: r2(p.hero.twist || 0), hp: Math.round(p.hp), mh: p.maxHp, al: p.alive ? 1 : 0, q: s.quizLive ? 1 : 0 };
     }
     function sendFx(k, i) {
       const m = { t: 'fx', k, i };
@@ -14884,14 +15189,14 @@ const UI = (() => {
     /* ----- สกิล ----- */
     function drawSkill() {
       const h = H(), lv = Gear.skillOf(h, style), left = Gear.skillPoints(h, me.lvl) - Gear.skillUsed(h, style), look = Models.normLook(me.hero.look), wid = (W(look.weapon) || {}).style === style ? look.weapon : (Catalog.weapons.find(w => w.style === style) || {}).id;
-      const kit = Battle.kits[style] || [], u = Catalog.ults[style] || {}, S5 = [kit[0], kit[1], kit[2], Battle.weaponSkill(wid) || (Battle.classes[style] || {}).sk, { id: 'ult_' + style, th: u.th || 'ท่าไม้ตาย', desc: u.desc || '', st: Battle.ultSt(style) }], gst = Gear.bonus(h, me.lvl, Object.assign({}, look, { weapon: wid }), Date.now()).st;
+      const kit = Battle.kits[style] || [], u = Catalog.ults[style] || {}, S5 = [kit[0], kit[1], kit[2], Battle.weaponSkill(wid) || (Battle.classes[style] || {}).sk, { id: 'ult_' + style, th: u.th || 'ท่าไม้ตาย', desc: u.desc || '', st: Battle.ultSt(style).st }], gst = Gear.bonus(h, me.lvl, Object.assign({}, look, { weapon: wid }), Date.now()).st;
       const i = sel != null && +sel >= 0 && +sel < 5 ? +sel : 0;
       list.innerHTML = styChips() + `<div class="g-pts"><b>${Math.max(0, left)}</b><span>แต้มสกิลที่เหลือ<small>ได้เลเวลละ 1 แต้ม และจากตำราสกิล (อ่านแล้ว ${Gear.bag(h).bk} เล่ม)</small></span></div>
         <div class="g-sks">${S5.map((s, k) => s ? `<button class="gk${k === i ? ' on' : ''}" data-k="${k}"><span class="si">${SKILL_ICONS.has(s.id) ? `<img src="assets/skill-icons/${s.id}.webp" alt="">` : KEYS[k]}</span><span><b><i class="kkey">${KEYS[k]}</i> ${esc(s.th)}</b><small>${k < 3 && me.lvl < s.lv ? 'ใช้ได้เมื่อ Lv.' + s.lv : k === 3 ? 'สกิลประจำอาวุธ' : k === 4 ? 'ท่าไม้ตาย' : 'สกิลประจำสาย'}</small><i class="dots">${[0, 1, 2, 3, 4].map(n => `<u class="${n < lv[k] ? 'f' : ''}"></u>`).join('')}</i></span></button>` : '').join('')}</div>`;
       bindSty(); list.querySelectorAll('.gk').forEach(b => b.onclick = () => { sel = b.dataset.k; draw(); openSide(); });
       const s = S5[i], L = lv[i], mx = L >= G.skillMax, c = Gear.skillCost(L); if (!s) return setSide('');
       setSide(`<div class="g-head" style="--tc:#7656f0">${SKILL_ICONS.has(s.id) ? `<img class="ii" src="assets/skill-icons/${s.id}.webp" alt="">` : ''}<div><em>ขั้น ${L} จาก ${G.skillMax}</em><h3>${esc(s.th)}</h3><p>${esc(s.desc)}</p></div></div>
-        ${s.st && s.st.length ? `<h4>สถานะที่ติดศัตรู</h4><div class="stl">${s.st.map(q => { const T = Battle.statuses[q[0]]; return `<span><img src="assets/skill-icons/${T.ic}.webp" alt=""><b>${esc(T.th)}</b><em>${Battle.stText({ st: [q] }, L, gst).replace(T.th + ' ', '')}</em><small>${esc(T.d)}</small></span>`; }).join('')}</div>` : ''}
+        ${Battle.stList(s).length ? `<h4>สถานะที่ติดศัตรู</h4><div class="stl">${Battle.stList(s).map(q => { const T = Battle.statuses[q[0]]; return `<span><i class="sti" style="--c:${T.c}">${StatusFx.icon(q[0])}</i><b>${esc(T.th)}</b><em>${q[1] ? Battle.stText({ st: [q] }, L, gst).replace(T.th + ' ', '') : 'ทันทีที่โดน'}</em><small>${esc(T.d)}</small></span>`; }).join('')}</div>` : ''}
         <div class="g-cmp"><div><small>ตอนนี้</small><b>แรง +${Math.round((Gear.skillPow(L) - 1) * 100)}%</b>${s.cd && i < 4 ? `<span>คูลดาวน์ ${(s.cd * Gear.skillCd(L)).toFixed(1)} วิ</span>` : ''}</div>${mx ? '' : `<i>›</i><div class="to"><small>ขั้นต่อไป</small><b>แรง +${Math.round((Gear.skillPow(L + 1) - 1) * 100)}%</b>${s.cd && i < 4 ? `<span>คูลดาวน์ ${(s.cd * Gear.skillCd(L + 1)).toFixed(1)} วิ</span>` : ''}</div>`}</div>
         ${mx ? '<p class="g-ok">สกิลนี้สูงสุดแล้ว</p>' : `<button class="btn pk mk" ${left >= c ? '' : 'disabled'}>${left >= c ? 'อัปสกิล ใช้ ' + c + ' แต้ม' : 'ต้องใช้ ' + c + ' แต้ม (มี ' + Math.max(0, left) + ')'}</button>${left < c ? '<button class="btn gh sm wh">หาแต้มสกิลจากไหน</button>' : ''}`}<button class="btn gh sm rs">คืนแต้มสกิลสายนี้ทั้งหมด (ฟรี)</button>`);
       const mk = side.querySelector('.mk'); if (mk) mk.onclick = async () => { const o = await act('skill', { style, slot: i }, 'กำลังอัปสกิล'); if (o) { Sfx.play('buy'); UI.toast(s.th + ' ขึ้นเป็นขั้น ' + o.lv); draw(); } };
@@ -16071,7 +16376,7 @@ const Board = (() => {
       $('.rb-hp i').style.width = (r.hp / r.hpMax * 100) + '%'; $('.rb-hp span').textContent = r.hp + ' / ' + r.hpMax;
       $('.rb-list').innerHTML = (r.top || []).map((x, i) => `<div class="fd">${i + 1}. ${UI.esc(x.heroName)} <b style="float:right">${x.dmg}</b></div>`).join('') || '<div class="h-sub">ยังไม่มีใครโจมตี</div>';
       const feed = (r.feed || []).filter(f => (Date.parse(f.at) || 0) > st.feedSeen).reverse();
-      feed.forEach(f => { st.feedSeen = Math.max(st.feedSeen, Date.parse(f.at) || 0); const d = document.createElement('div'); d.className = 'fd'; d.innerHTML = `⚔ <b>${UI.esc(f.heroName || f.n)}</b> ตอบถูก -${f.dmg || f.d}`; $('.rb-feed').prepend(d); while ($('.rb-feed').children.length > 9) $('.rb-feed').lastChild.remove(); });
+      feed.forEach(f => { st.feedSeen = Math.max(st.feedSeen, Date.parse(f.at) || 0); const d = document.createElement('div'); d.className = 'fd'; d.innerHTML = `<b>${UI.esc(f.heroName || f.n)}</b> ตอบถูก -${f.dmg || f.d}`; $('.rb-feed').prepend(d); while ($('.rb-feed').children.length > 9) $('.rb-feed').lastChild.remove(); });
       if (r.status !== 'live' && !st.ended) {
         st.ended = true;
         if (r.status === 'won') { st.boss.play('Death01', { restart: true }); Vfx.banner('ล้มบอสได้!', 'win'); Sfx.play('win'); Engine.flash('#ffd34f', 0.4); }
