@@ -1929,6 +1929,7 @@ const Models = (() => {
     let up = null, twistV = 0;
     hero.twist = 0;
     const body = Motion.attach(hero, bones, base); // ย่อเข่า บิดเอว โน้มตัว (31-motion.js)
+    const gait = Stance.attach(hero, bones, base); // ท่ายืนสง่า ก้าวขาตามความเร็วจริง (31-stance.js)
     hero.upper = (name, o) => {
       o = o || {}; const c = upperClip(name); if (!c) return;
       const a = upMixer.clipAction(c);
@@ -2018,19 +2019,18 @@ const Models = (() => {
       const ease = (v) => v * v * (3 - 2 * v);
       const rel0 = new V3(), qH0 = new Q(); let wT = 0, wR = 0, wL = 0, run = 0, wD = 0, wH = 0, hold = 0, snap = false; const hvP = new Q(), hvT = new Q(), hvR = new Q(); let hvOn = false, hvF = 0;
       const d1 = new V3(), d2 = new V3(), pR = new V3(), pL = new V3(), bk = new V3(), pl = new V3();
+      /* มือซ้ายจับด้ามด้วยเมื่อไร: ตั้งท่าสู้ = จับสองมือ · พาดบ่า ปักพื้น หรือวิ่ง = มือเดียว แขนซ้ายแกว่งตามจังหวะก้าว */
+      const two = () => { const k = G ? G.calm : 1, rn = G ? Math.min(1, G.run + G.walk) : run; return Math.max(0, 1 - 1.6 * Math.max(k, rn)); };
       function great(dt) {
         const nm = hero.curName || '', upn = hero.upperName();
-        const loco = /Jog|Walk|Sprint|Run/.test(nm), idle = /Idle/.test(nm);
+        const loco = /Jog|Walk|Sprint|Run/.test(nm), idle = nm === 'Idle_Loop'; clk += dt;
         const guard = (idle || loco) && !upn;
         const K = snap ? 1e6 : 1;
-        wR = sm(wR, guard ? 1 : 0, dt, (guard ? 6 : 8) * K); wL = sm(wL, guard || /^Sword_/.test(nm) ? 1 : 0, dt, 13 * K); run = sm(run, loco ? 1 : 0, dt, 9 * K);
+        wR = sm(wR, guard ? 1 : 0, dt, (guard ? 6 : 8) * K); wL = sm(wL, guard ? two() : /^Sword_/.test(nm) ? 1 : 0, dt, (guard ? 7 : 13) * K); run = sm(run, loco ? 1 : 0, dt, 9 * K);
         const sc = hero.root.scale.x;
         chest.getWorldPosition(ch);
         if (wR > 0.002) {
-          if (gp.pole) { loc(pR, -0.17 + 0.0 * run, -0.27 + 0.02 * run, 0.10 - 0.03 * run); loc(d1, 0.42, 0.62 - 0.12 * run, 0.62 + 0.1 * run); loc(bk, -0.85, -0.3, 0.3); }
-          else { loc(pR, 0.0 - 0.15 * run, -0.24 + 0.1 * run, 0.34 - 0.13 * run); loc(d1, 0.42 - 0.82 * run, 0.74 + 0.1 * run, 0.42 - 0.78 * run); loc(bk, -0.72 - 0.2 * run, 0, 0.72 - 0.35 * run); } // ดาบใหญ่: ยืนตั้งเฉียงหน้าตัว โกร่งกว้างพ้นลำตัว · วิ่งพาดบ่า
-          pR.multiplyScalar(sc).add(ch);
-          keep(0); place(R, pR, d1, bk, loc(pl, -0.5, -0.75, -0.35), sc); mix(0, wR);
+          bodyFrame(); pose(0, wR, dt);
         }
         /* แรงเฉื่อยของอาวุธหนัก (24 ธ.ค. 69): ใบอาวุธหมุนได้ไม่เกินเพดาน ช่วงฟัน 1,500 องศาต่อวินาที ช่วงยกกลับมาตั้งท่า 520 ใบจึงลากตามมือ ไม่สะบัดวาบ */
         hvR.copy(rootQ).invert(); R.h.getWorldQuaternion(hvT).premultiply(hvR); hvF = sm(hvF, guard ? 0 : 1, dt, 14);
@@ -2039,11 +2039,12 @@ const Models = (() => {
         setW(R.h, hvT.copy(rootQ).multiply(hvP));
         /* ตอนฟัน: ท่าเดิมเหวี่ยงมือเดียว มือซ้ายเอื้อมไม่ถึงด้าม › ดึงมือขวาเข้าหาตัวเท่าที่มือซ้ายจับถึง (มุมดาบและแนวฟันเท่าเดิม) */
         wT = sm(wT, !guard && /^Sword_/.test(upn || nm) ? 1 : 0, dt, 16 * K);
-        if (wT > 0.01) {
+        const wP = Math.max(wT, guard ? wL : 0); // ตอนตั้งท่าสู้ก็ใช้ด้วย: ร่างแขนสั้นมือซ้ายต้องถึงด้ามจริง
+        if (wP > 0.01) {
           R.s.getWorldPosition(pR); R.s.getWorldQuaternion(q); ax.set(0, 1, 0).applyQuaternion(q); L.u.getWorldPosition(a); L.l.getWorldPosition(b); L.h.getWorldPosition(c);
           const mx = (a.distanceTo(b) + b.distanceTo(c)) * 0.97; t.copy(pR).addScaledVector(ax, gp.lh * sc).sub(a); const far = t.length();
           if (far > mx) {
-            rel0.copy(t).multiplyScalar((mx / far - 1) * wT); if (rel0.length() > 0.42 * sc) rel0.setLength(0.42 * sc);
+            rel0.copy(t).multiplyScalar((mx / far - 1) * wP); if (rel0.length() > 0.42 * sc) rel0.setLength(0.42 * sc);
             R.u.getWorldPosition(a); R.l.getWorldPosition(b); R.h.getWorldPosition(c); pl.copy(b).sub(a).addScaledVector(t.copy(c).sub(a).normalize(), -t.dot(b.sub(a))); if (pl.lengthSq() < 4e-4) loc(pl, -0.6, -0.6, -0.4);
             R.h.getWorldQuaternion(qH0); ik(R, p0.copy(c).add(rel0), pl.normalize()); setW(R.h, qH0);
           }
@@ -2052,32 +2053,68 @@ const Models = (() => {
           R.s.getWorldPosition(pR); R.s.getWorldQuaternion(q); ax.set(0, 1, 0).applyQuaternion(q);
           pL.copy(pR).addScaledVector(ax, gp.lh * sc);
           L.u.getWorldPosition(a); L.l.getWorldPosition(b); L.h.getWorldPosition(c);
-          const reach = a.distanceTo(b) + b.distanceTo(c), dist = a.distanceTo(pL);
+          const reach = a.distanceTo(b) + b.distanceTo(c) + 0.05 * sc, dist = a.distanceTo(pL);
           const wr = Math.max(0, Math.min(1, (reach * 1.12 - dist) / (reach * 0.14)));
           if (gp.pole) loc(bk, 0.45, 0.75, 0.35); else loc(bk, 1, 0, 0.25 + 0.4 * wR);
-          keep(3); place(L, pL, ax, bk, loc(pl, 0.55, -0.75, -0.3), sc); mix(3, wL * wr); if (gL) gL.out.forEach(([b, r]) => b.quaternion.slerp(r, wL * wr));
+          keep(3); if (guard) holdHand(L, pL.clone(), ax.clone(), loc(pl, 0.55, -0.75, -0.3).clone(), null, sc); else place(L, pL, ax, bk, loc(pl, 0.55, -0.75, -0.3), sc); mix(3, wL * wr); if (gL) gL.out.forEach(([b, r]) => b.quaternion.slerp(r, wL * wr));
         }
       }
-      /* ท่าถือตอนยืน/วิ่ง (24 ธ.ค. 69) · ดาบมือเดียวและดาบคู่: แขนลดข้างตัว ปลายดาบชี้ออกข้างเฉียงลง หันหน้าใบมาข้างหน้า วิ่ง = ดาบลู่ไปด้านหลัง
-         คทา: ปักปลายล่างข้างตัว หัวคทาลอยข้างศีรษะ วิ่ง = เอนหัวคทาไปข้างหน้า · ตอนฟัน/ร่ายใช้ท่าเดิม */
-      const HOLD = twin ? [[R, -1, 0], [L, 1, 3]] : side1 ? [[R, -1, 0]] : [];
+      /* ===== ท่าถืออาวุธตอนยืน/เดิน/วิ่ง (ทำใหม่ 24 ธ.ค. 69) =====
+         แต่ละชนิดมี 3 ท่า: ready = มีศัตรูใกล้ · rest = ยืนพัก (หน้าโชว์ตัว เดินเล่น) · run = วิ่ง
+         p = ตำแหน่งฝ่ามือเทียบอก (+ซ้าย +ขึ้น +หน้า) · d = ทิศปลายอาวุธ · e = ทิศศอก · k = หลังมือหันไปทางไหน (ไม่ใส่ = ให้ข้อมือตรงตามแขนเอง)
+         มือและอาวุธขยับตามการบิดของลำตัวและจังหวะก้าว จึงไม่ดูลอยนิ่งอยู่กลางอากาศ · g = ฝ่ามืออยู่สูงจากพื้นเท่านี้ (อาวุธปักพื้น) */
+      const HP = {
+        blade: { R: { ready: { p: [-0.27, -0.33, 0.13], d: [-0.34, -0.34, 0.88], e: [-0.6, -0.35, -0.7] }, rest: { p: [-0.255, -0.43, 0.02], d: [-0.4, -0.66, 0.62], e: [-0.5, -0.2, -0.85] }, run: { p: [-0.28, -0.36, -0.06], d: [-0.36, -0.52, -0.78], e: [-0.55, -0.1, -0.85] } } },
+        dual: { R: { ready: { p: [-0.29, -0.35, 0.02], d: [-0.62, -0.34, 0.66], e: [-0.6, -0.2, -0.8] }, rest: { p: [-0.265, -0.42, 0.03], d: [-0.44, -0.68, 0.52], e: [-0.55, -0.15, -0.85] }, run: { p: [-0.3, -0.35, -0.08], d: [-0.42, -0.42, -0.8], e: [-0.6, -0.05, -0.85] } },
+          L: { ready: { p: [0.2, -0.2, 0.29], d: [0.2, 0.4, 0.86], e: [0.6, -0.7, -0.35] }, rest: { p: [0.265, -0.42, 0.03], d: [0.44, -0.68, 0.52], e: [0.55, -0.15, -0.85] }, run: { p: [0.3, -0.35, -0.08], d: [0.42, -0.42, -0.8], e: [0.6, -0.05, -0.85] } } },
+        shield: { L: { ready: { p: [0.06, -0.17, 0.3], d: [0.12, 1, 0.08], e: [1, -0.4, 0.05], f: 1 }, rest: { p: [0.13, -0.27, 0.24], d: [0.1, 1, 0], e: [1, -0.5, -0.1], f: 1 }, run: { p: [0.1, -0.2, 0.27], d: [0.1, 1, 0], e: [1, -0.4, -0.05], f: 1 } } },
+        orb: { L: { ready: { p: [0.2, -0.16, 0.3], d: [0.1, 0.98, 0.1], e: [0.5, -0.8, -0.3] }, rest: { p: [0.22, -0.2, 0.25], d: [0.08, 0.99, 0.08], e: [0.5, -0.8, -0.3] }, run: { p: [0.22, -0.2, 0.22], d: [0.1, 0.98, 0.1], e: [0.5, -0.8, -0.3] } } },
+        great: { R: { ready: { p: [0.06, -0.2, 0.27], d: [0.38, 0.8, 0.46], e: [-0.5, -0.75, -0.35], k: [-0.72, 0, 0.72] }, rest: { p: [-0.13, -0.2, 0.25], d: [-0.44, 0.66, -0.6], e: [-0.7, -0.7, 0.1], k: [-0.1, 0.62, 0.78] }, run: { p: [-0.13, -0.2, 0.24], d: [-0.4, 0.56, -0.74], e: [-0.7, -0.7, 0.1], k: [-0.1, 0.72, 0.68] } } },
+        pole: { R: { ready: { p: [-0.19, -0.3, 0.06], d: [0.34, 0.46, 0.82], e: [-0.6, -0.5, -0.6] }, rest: { p: [-0.31, -0.3, 0.13], d: [-0.03, 1, 0.02], e: [-0.4, -0.4, -0.85], k: [-0.86, 0, -0.5], g: 1 }, run: { p: [-0.27, -0.34, 0.0], d: [0.02, 0.5, 0.86], e: [-0.55, -0.1, -0.85] } } },
+        haft: { R: { ready: { p: [-0.17, -0.29, 0.1], d: [0.42, 0.62, 0.62], e: [-0.6, -0.55, -0.55] }, rest: { p: [-0.31, -0.3, 0.13], d: [-0.03, 1, 0.02], e: [-0.4, -0.4, -0.85], k: [-0.86, 0, -0.5], g: 1 }, run: { p: [-0.14, -0.19, 0.24], d: [-0.3, 0.5, -0.82], e: [-0.7, -0.7, 0.1], k: [-0.1, 0.8, 0.6] } } },
+        staff: { L: { ready: { p: [0.3, -0.2, 0.2], d: [0.08, 1, 0.06], e: [0.6, -0.65, -0.45], g: 1 }, rest: { p: [0.33, -0.2, 0.16], d: [0.05, 1, 0.02], e: [0.6, -0.65, -0.45], g: 1 }, run: { p: [0.28, -0.28, 0.14], d: [0.1, 0.9, 0.55], e: [0.6, -0.45, -0.65] } } },
+        bow: { L: { ready: { p: [0.23, -0.3, 0.16], d: [0.1, 0.8, 0.6], e: [0.55, -0.35, -0.75] }, rest: { p: [0.235, -0.36, 0.08], d: [0.07, 0.94, 0.34], e: [0.55, -0.3, -0.8] }, run: { p: [0.26, -0.33, 0.06], d: [0.1, 0.34, 0.94], e: [0.55, -0.1, -0.85] } } }
+      };
+      const ohK = oh.id === 'none' ? null : /^Shield/.test(oh.id) ? 'shield' : oh.id === 'Orb_Off' ? 'orb' : 'dual', SPEAR = /^(Spear|Trident|Lance)/.test(wp.id), G = hero.gait;
+      const kindOf = bow ? 'bow' : rod ? 'staff' : twin ? 'dual' : side1 ? 'blade' : gp.pole ? (SPEAR ? 'pole' : 'haft') : 'great'; hero.poleArm = !!(gp && gp.pole);
+      const main = hero.weaponMeshes[0] ? Weapons.extent(wm.obj, wp.id + hero.wpSide) : { lo: -0.2, hi: 1 }, FREE = ohK && side1 ? HP[ohK].L : null, fw = wm && wm.obj;
+      const HANDS = []; if (HP[kindOf].R) HANDS.push([R, HP[kindOf].R, 0, -1, main]); if (HP[kindOf].L) HANDS.push([L, HP[kindOf].L, 3, 1, main]); if (FREE) HANDS.push([L, FREE, 3, 1, ohK === 'dual' ? { lo: -0.15, hi: 0.6 } : null]);
+      const topB = spineB[spineB.length - 1], bindT = new Q(), dq = new Q(), bodyQ = new Q(), dirQ = new Q(), IQ = new Q(), nq = new Q(), kq = new Q(); hero.root.updateWorldMatrix(true, true); hero.root.getWorldQuaternion(nq); topB.getWorldQuaternion(bindT).premultiply(nq.invert());
+      const hs = HANDS.map(() => ({ p: new V3(), d: new V3(), on: false })), v3 = (o, r, i) => o.set(r[0], r[1], r[2]), va = new V3(), vb = new V3(), ve = new V3(), vk = new V3(), f1 = new V3();
+      let clk = Math.random() * 9; const armK = (R.l.position.length() + R.h.position.length()) / 0.433; // แขนยาว/สั้นกว่าตัวมาตรฐาน › ระยะมือยืดหดตาม
+      const bodyFrame = () => { topB.getWorldQuaternion(dq).multiply(kq.copy(bindT).invert()); nq.copy(rootQ).invert(); dq.premultiply(nq); if (dq.w < 0) dq.set(-dq.x, -dq.y, -dq.z, -dq.w); bodyQ.copy(IQ).slerp(dq, 0.75).premultiply(rootQ); dirQ.copy(IQ).slerp(dq, 0.45).premultiply(rootQ); };
+      /* ข้อมือตรงตามแขน: หมุนมือรอบด้ามให้สันหมัดชี้ไปทางเดียวกับแขนท่อนล่าง แล้วแบ่งการบิดครึ่งหนึ่งให้แขนท่อนล่าง ข้อมือจึงไม่หักหรือบิดเป็นเกลียว */
+      const FA = [R, L].map(A => A.h.position.clone().normalize()), RH = [R, L].map(A => A.h.quaternion.clone());
+      const wrist = (A) => { const i = A === R ? 0 : 1, ax0 = FA[i]; q.copy(RH[i]).invert().premultiply(A.h.quaternion); let an = 2 * Math.atan2(q.x * ax0.x + q.y * ax0.y + q.z * ax0.z, q.w); if (an > Math.PI) an -= 2 * Math.PI; if (an < -Math.PI) an += 2 * Math.PI; if (Math.abs(an) < 0.05) return; an *= 0.5; A.l.quaternion.multiply(q.setFromAxisAngle(ax0, an)); A.h.quaternion.premultiply(q.setFromAxisAngle(ax0, -an)); A.l.updateWorldMatrix(false, true); };
+      const holdHand = (A, pos, dir, pole, back, sc, wb, flat) => {
+        if (flat) for (let n = 0; n < 2; n++) { if (!n) ik(A, pos, pole); A.l.getWorldPosition(a); f1.copy(n ? A.h.getWorldPosition(b) : pos).sub(a).normalize(); dir.addScaledVector(f1, -f1.dot(dir)).normalize(); vk.crossVectors(f1.multiplyScalar(-1), dir); place(A, pos, dir, vk.clone(), pole, sc); if (n) return; } // โล่: ด้ามจับตั้งฉากกับแขน แขนท่อนล่างจึงสอดผ่านสายรัดพอดี
+        if (!back || wb < 0.999) { ik(A, pos, pole); A.l.getWorldPosition(a); f1.copy(pos).sub(a).normalize(); f1.addScaledVector(dir, -f1.dot(dir)); if (f1.lengthSq() < 0.03) f1.addScaledVector(loc(va, 0, 0, 1), 0.4).addScaledVector(dir, -f1.dot(dir)); f1.normalize(); if (A === L) f1.multiplyScalar(-1); vk.crossVectors(f1, dir).normalize(); if (back) vk.lerp(back, wb); back = vk.clone(); }
+        place(A, pos, dir, back, pole, sc); wrist(A);
+      };
+      /* ผสมท่าตามสถานะ แล้ววางมือ · คืนน้ำหนักที่ใช้ */
+      const pose = (i, w, dt) => {
+        const [A, P, i0, m, ext] = HANDS[i], H = hs[i], sc = hero.root.scale.x, k = G ? G.calm : 1, rn = G ? Math.min(1, G.run + G.walk * (kindOf === 'great' || kindOf === 'haft' ? 1 : 0.3)) : run, sw = G ? G.sw * m : 0, on = (f, o) => { v3(va, P.ready[f]); v3(vb, P.rest[f]); va.lerp(vb, k); v3(vb, P.run[f]); return o.copy(va.lerp(vb, rn)); };
+        const gr = ((P.ready.g || 0) * (1 - k) + (P.rest.g || 0) * k) * (1 - rn) * (1 - (G ? G.walk : 0)); // เดิน = ยกพ้นพื้นนิดเดียว
+        on('p', pR).multiplyScalar(armK); on('d', d1).normalize(); on('e', ve);
+        /* จังหวะก้าว: แขนแกว่งสวนขา · ลมหายใจตอนยืน */
+        const hv = kindOf === 'great' || kindOf === 'haft' ? 0.45 : kindOf === 'pole' || kindOf === 'staff' ? 0.6 : 1; pR.z -= sw * 0.075 * hv; pR.y += Math.abs(sw) * 0.014; d1.y += sw * 0.09 * hv * (ext ? 1 : 0.3); const br = Math.sin(clk * 1.7 + i) * (1 - rn); pR.y += br * 0.003; d1.y += br * 0.008; d1.normalize();
+        if (!H.on || snap || dt <= 0) { if (!H.on || snap) { H.p.copy(pR); H.d.copy(d1); } H.on = true; } else { H.p.lerp(pR, 1 - Math.exp(-dt * 15)); H.d.lerp(d1, 1 - Math.exp(-dt * (kindOf === 'great' || kindOf === 'haft' ? 8 : 12))).normalize(); }
+        pos.copy(H.p).multiplyScalar(sc).applyQuaternion(bodyQ).add(ch); dir.copy(H.d).applyQuaternion(dirQ);
+        hero.root.getWorldPosition(p0);
+        if (gr > 0.01) { const by = Math.max(0.7, Math.min(1.18, -ext.lo + 0.005)) * sc; pos.y += (p0.y + by - pos.y) * gr; dir.lerp(va.copy(H.d).applyQuaternion(rootQ), gr).normalize(); } // ปักปลายล่างลงพื้น
+        if (ext) { const hy = (pos.y - p0.y) / sc, lim = -(hy - 0.06) / ext.hi, lb = ext.lo < -0.35 ? (hy - 0.03) / -ext.lo : 9; if (dir.y < lim) { const r = Math.sqrt(Math.max(0, 1 - lim * lim) / Math.max(1e-6, 1 - dir.y * dir.y)); dir.set(dir.x * r, lim, dir.z * r).normalize(); } else if (dir.y > lb && gr < 0.5) { const r = Math.sqrt(Math.max(0, 1 - lb * lb) / Math.max(1e-6, 1 - dir.y * dir.y)); dir.set(dir.x * r, lb, dir.z * r).normalize(); } } // ปลายอาวุธไม่จมพื้น
+        let bkv = null, wb = 0; [[P.ready.k, (1 - k) * (1 - rn)], [P.rest.k, k * (1 - rn)], [P.run.k, rn]].forEach(([q3, w3]) => { if (q3 && w3 > 0) { wb += w3; bkv = (bkv || new V3()).addScaledVector(v3(va, q3).normalize(), w3); } }); if (bkv) bkv.applyQuaternion(dirQ).normalize();
+        keep(i0); holdHand(A, pos.clone(), dir.clone(), ve.applyQuaternion(rootQ).clone(), bkv, sc, wb, P.ready.f); mix(i0, w);
+      };
+      const pos = new V3(), dir = new V3();
       function carry(dt) {
-        const nm = hero.curName || '', loco = /Jog|Walk|Sprint|Run/.test(nm), guard = (/Idle/.test(nm) || loco) && !hero.upperName(), K = snap ? 1e6 : 1, sc = hero.root.scale.x;
-        wR = sm(wR, guard ? 1 : 0, dt, 12 * K); run = sm(run, loco ? 1 : 0, dt, 9 * K); hero.staffK = rod ? wR : 0; if (wR < 0.002) { hero.staffK = 0; return; }
-        chest.getWorldPosition(ch);
-        if (hero.present) HOLD.forEach(([A, m, i0]) => { loc(pR, m * 0.25, -0.27, 0.27).multiplyScalar(sc).add(ch); keep(i0); place(A, pR, loc(d1, m * 0.34, 0.92, 0.16), loc(bk, m * 0.72, 0, 0.72), loc(pl, m * 0.5, -0.75, -0.35), sc); mix(i0, wR); });
-        else HOLD.forEach(([A, m, i0]) => {
-          loc(pR, m * (0.31 - 0.01 * run), -0.36 + 0.03 * run, 0.12 - 0.17 * run).multiplyScalar(sc).add(ch);
-          keep(i0); place(A, pR, loc(d1, m * (0.66 - 0.1 * run), -0.5 + 0.16 * run, 0.34 - 1.08 * run), loc(bk, m * (0.3 - 1.05 * run), 0.22, -1 + 0.4 * run), loc(pl, m * 0.55, -0.2, -0.75), sc); mix(i0, wR * 0.88);
-        });
-        if (rod) {
-          hero.root.getWorldPosition(p0); loc(pL, 0.37, 0, 0.2).multiplyScalar(sc).add(ch); pL.y += (p0.y + 1.03 * sc - pL.y) * (1 - run) + (-0.13 * sc) * run;
-          keep(3); place(L, pL, loc(d1, 0.09 + 0.06 * run, 1, 0.03 + 0.62 * run), loc(bk, 1, 0, -0.35), loc(pl, 0.6, -0.7, -0.4), sc); mix(3, wR);
-        }
+        const nm = hero.curName || '', loco = /Jog|Walk|Sprint|Run/.test(nm), guard = (nm === 'Idle_Loop' || loco) && !hero.upperName(), K = snap ? 1e6 : 1; clk += dt;
+        wR = sm(wR, guard ? 1 : 0, dt, 12 * K); run = sm(run, loco ? 1 : 0, dt, 9 * K); hero.staffK = rod ? wR : 0; if (wR < 0.002) { hero.staffK = 0; hs.forEach(h => { h.on = false; }); return; }
+        chest.getWorldPosition(ch); bodyFrame(); HANDS.forEach((h, i) => pose(i, wR, dt));
       }
       /* ท่ายิงธนูแบบนักยิงธนูจริง (แก้ 22 ธ.ค. 69): ลำตัวตั้งตรงหันข้าง ไหล่ซ้ายนำ · หน้ามองเป้าตามแนวลูกธนู · แขนซ้ายเหยียดสุด
          มือขวาง้างสายมาชิดแก้ม ศอกอยู่แนวเดียวกับลูกธนู · ปล่อยแล้วมือถอยตามแรง ลดลงข้างตัว แล้วค่อยหยิบดอกใหม่ */
-      const headB = bones.J_Bip_C_Head, hipB = bones.J_Bip_C_Hips, topB = spineB[spineB.length - 1];
+      const headB = bones.J_Bip_C_Head, hipB = bones.J_Bip_C_Hips;
       const qI = new Q(), qW = new Q(), qD = new Q(), bindC = new Q(), bindH = new Q(), YAW = new V3(0, 1, 0);
       const local = (bn, out) => { hero.root.updateWorldMatrix(true, true); hero.root.getWorldQuaternion(qI); bn.getWorldQuaternion(out).premultiply(qI.invert()); };
       if (bow) { local(topB, bindC); local(headB, bindH); }
@@ -2091,9 +2128,9 @@ const Models = (() => {
       const want = new Q(), nock = new V3(), rel = new V3(), hand0 = new V3(), handV = new V3(), rest = new V3(), side = new V3();
       let wS = 0, lastShot = null, far = 0.32;
       function ranged(dt) {
-        const nm = hero.curName || '', upn = hero.upperName();
+        const nm = hero.curName || '', upn = hero.upperName(); clk += dt;
         const drawing = upn === 'Pistol_Shoot' || /^Pistol_(Shoot|Aim)/.test(nm);
-        const relax = /Idle|Jog|Walk|Sprint|Run/.test(nm);
+        const relax = /^Idle_Loop$|Jog|Walk|Sprint|Run/.test(nm);
         hold = drawing ? 0.5 : Math.max(0, hold - dt);
         const K = snap ? 1e6 : 1, dOn = drawing || (hold > 0 && relax);
         wD = sm(wD, dOn ? 1 : 0, dt, (dOn ? 24 : 7) * K); wH = sm(wH, relax || dOn ? 1 : 0, dt, 12 * K);
@@ -2105,8 +2142,7 @@ const Models = (() => {
         // ถือคันธนูข้างตัวแบบผ่อนคลาย
         if (wH > 0.002 && wD < 0.999) {
           chest.getWorldPosition(ch);
-          loc(pL, 0.2, -0.31, 0.13).multiplyScalar(sc).add(ch);
-          keep(3); place(L, pL, loc(d1, 0.12, 0.5, 0.85), loc(bk, 1, 0.1, 0), loc(pl, 0.5, -0.4, -0.75), sc); mix(3, wH);
+          bodyFrame(); pose(0, wH, dt);
         }
         if (wD > 0.002) {
           // ยืนยิง: สะโพกและเท้าหันข้างด้วย · ลำตัวตั้งตรงแม้ท่าวิ่งจะเอนไปข้างหน้า
@@ -2154,15 +2190,15 @@ const Models = (() => {
         } else { bow.set(0, false); handV.set(0, 0, 0); }
       }
       const step = (dt) => { hero.root.getWorldQuaternion(rootQ); if (bow) ranged(dt); else if (carried) carry(dt); else great(dt); snap = false; base.updateMatrixWorld(true); };
-      hero.rigSnap = () => { snap = true; };
+      hero.rigSnap = () => { snap = true; hero.stanceSnap && hero.stanceSnap(); };
       return step;
     })();
-    hero.rigSnap = hero.rigSnap || (() => {});
+    hero.rigSnap = hero.rigSnap || (() => { hero.stanceSnap && hero.stanceSnap(); });
     hero.update = (dt) => {
       if (hero.warp && hero.warp.a === hero.cur) hero.warp.tick(dt);
       hero.mixer.update(dt); reapply(hero.mixer);
       if (body) body.pre(dt);
-      ground();
+      ground(); if (gait) gait.tick(dt);
       applyUpper(dt); if (body) body.post(); holdFingers(); if (hero.wing) Armor.tick(hero, dt);
       hero.weaponMeshes.forEach(w => Weapons.tick(w, Engine.clock.t));
       base.updateMatrixWorld(true);
@@ -2191,7 +2227,7 @@ const Models = (() => {
 
   function dyeHex(id) { const d = Catalog.dyes.find(x => x.id === id); return d ? d.hex : ''; }
 
-  const IDLE = { blade: 'Sword_Idle', great: 'Sword_Idle', dual: 'Sword_Idle', magic: 'Spell_Simple_Idle_Loop', ranged: 'Idle_Loop', fist: 'Idle_Loop' };
+  const IDLE = {}; // ทุกสายยืนด้วย Idle_Loop แล้วจัดขา ลำตัว และมือตามอาวุธ (31-stance.js)
   function idleFor(style) { return IDLE[style] || 'Idle_Loop'; }
   Mo.idleFor = idleFor;
 
@@ -2667,6 +2703,94 @@ const Motion = (() => {
     const up = !!f.leap || !!f.launch; if (m.air && !up && f.alive) B.land(f.launchHit ? 1.3 : 1); m.air = up; if (!up) f.launchHit = false;
   };
   return M;
+})();
+
+/* ---- 31-stance.js ---- */
+/* ===== ท่ายืนและท่าก้าวขา (ผู้ใช้สั่ง 24 ธ.ค. 69: ท่ายืนต้องสง่างาม ท่าเดิน/วิ่งเหมาะกับอาวุธ) =====
+   เดิมสายดาบทุกสายใช้คลิป Sword_Idle ซึ่งกางขาย่อเข่า ดูไม่สวย · ตอนนี้ทุกสายใช้คลิป Idle_Loop แล้วจัดขาเองด้วย IK
+   1) ยืน: เท้าหน้าเปิดตรง เท้าหลังเปิดออก ทิ้งน้ำหนักขาหลัง ลำตัวหันเฉียง อกตั้ง หน้ามองตรง เท้าติดพื้นจริง
+   2) วิ่ง/เดิน: ความยาวก้าวคิดจากความเร็วจริงของตัวละคร เท้าจึงไม่ไถลพื้น และยืดตัวขึ้นตามก้าวที่สั้นลง
+   ใช้ก่อนท่าครึ่งบน (applyUpper) · ค่าที่ให้ท่าถืออาวุธใช้ต่อ: hero.gait = { idle, run, walk, calm, sw } */
+const Stance = (() => {
+  const S = {}, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  /* L/R = เท้า [ข้าง (+ซ้าย), หน้าหลัง, ปลายเท้าหันออก] เมตรของฮีโร่สูง 1.55 · yaw = ลำตัวหัน (+ซ้าย) · sh = ถ่ายน้ำหนัก · drop = ย่อ
+     roll = สะโพกเอียง · tw = อกหันเพิ่มจากสะโพก · lean = โน้มหน้า · chin = เชิดหน้า */
+  const T = {
+    blade: { ready: { L: [0.105, 0.15, 0.14], R: [-0.115, -0.13, -0.72], yaw: -0.4, sh: [-0.01, -0.01], drop: 0.03, roll: 0.02, tw: -0.02, lean: 0.03, chin: 0.02 }, rest: { L: [0.085, 0.085, 0.2], R: [-0.08, -0.06, -0.5], yaw: -0.22, sh: [-0.026, -0.02], drop: 0.006, roll: 0.055, tw: 0.04, lean: -0.035, chin: -0.02 } },
+    dual: { ready: { L: [0.12, 0.15, 0.2], R: [-0.13, -0.13, -0.7], yaw: -0.36, sh: [0, 0], drop: 0.045, roll: 0.02, tw: 0.04, lean: 0.06, chin: 0.03 }, rest: { L: [0.085, 0.07, 0.28], R: [-0.085, -0.05, -0.42], yaw: -0.12, sh: [-0.022, -0.012], drop: 0.006, roll: 0.05, tw: 0.02, lean: -0.04, chin: -0.02 } },
+    great: { ready: { L: [0.135, 0.18, 0.16], R: [-0.14, -0.15, -0.8], yaw: -0.42, sh: [-0.005, -0.01], drop: 0.05, roll: 0.02, tw: 0.08, lean: 0.05, chin: 0.02 }, rest: { L: [0.115, 0.085, 0.3], R: [-0.105, -0.06, -0.52], yaw: -0.2, sh: [-0.034, -0.015], drop: 0.01, roll: 0.065, tw: 0.02, lean: -0.05, chin: -0.03 } },
+    pole: { ready: { L: [0.12, 0.19, 0.16], R: [-0.13, -0.15, -0.82], yaw: -0.5, sh: [0, -0.01], drop: 0.045, roll: 0.02, tw: 0.04, lean: 0.05, chin: 0.02 }, rest: { L: [0.085, 0.075, 0.24], R: [-0.08, -0.05, -0.46], yaw: 0.12, sh: [0.022, -0.014], drop: 0.006, roll: -0.05, tw: -0.03, lean: -0.035, chin: -0.02 } },
+    magic: { ready: { L: [0.095, -0.08, 0.6], R: [-0.095, 0.12, -0.14], yaw: 0.26, sh: [0.01, -0.01], drop: 0.02, roll: -0.02, tw: 0, lean: 0.01, chin: 0 }, rest: { L: [0.08, -0.045, 0.46], R: [-0.08, 0.075, -0.2], yaw: 0.16, sh: [0.022, -0.014], drop: 0.005, roll: -0.05, tw: 0, lean: -0.035, chin: -0.02 } },
+    ranged: { ready: { L: [0.1, 0.14, 0.16], R: [-0.11, -0.12, -0.76], yaw: -0.42, sh: [-0.008, -0.01], drop: 0.025, roll: 0.025, tw: 0, lean: 0.01, chin: 0 }, rest: { L: [0.085, 0.08, 0.2], R: [-0.08, -0.055, -0.5], yaw: -0.24, sh: [-0.026, -0.016], drop: 0.005, roll: 0.055, tw: 0.02, lean: -0.035, chin: -0.02 } }
+  };
+  /* ลำตัวตอนวิ่ง: lean = โน้มเพิ่ม (+หน้า) จากท่าวิ่งเดิม · up = ยืดตัวขึ้น */
+  const RUN = { blade: -0.05, dual: 0.06, great: 0.03, pole: 0.0, magic: -0.1, ranged: -0.07 };
+  const NAT = { Walk_Loop: 0.89, Jog_Fwd_Loop: 5.15, Sprint_Loop: 7.18 }; // ความเร็วพื้นของคลิปที่ความเร็ว 1 (เมตร/วินาที วัดจากเท้าที่แตะพื้น)
+  S.NAT = NAT;
+  /* จังหวะก้าวตามความเร็ว: ช้า = ก้าวเนิบ เร็ว = ก้าวถี่ · ความยาวก้าวปรับเองให้เท้าไม่ไถล */
+  S.cadence = (v, style, walk) => (walk ? clamp(0.8 + v * 0.32, 0.8, 1.45) : clamp(0.86 + v * 0.062, 0.86, 1.3)) * (style === 'great' ? 0.94 : 1);
+
+  S.attach = (hero, bones, base) => {
+    const g = (n) => bones['J_Bip_' + n], hips = g('C_Hips'), spine = ['C_Spine', 'C_Chest', 'C_UpperChest'].map(g).filter(Boolean), head = [g('C_Neck'), g('C_Head')].filter(Boolean);
+    const legs = ['L', 'R'].map(s => ({ u: g(s + '_UpperLeg'), l: g(s + '_LowerLeg'), f: g(s + '_Foot'), t: g(s + '_ToeBase') }));
+    const G = hero.gait = { idle: 0, run: 0, walk: 0, calm: 1, sw: 0 }; if (!hips || spine.length < 2 || legs.some(l => !l.u || !l.l || !l.f)) return null;
+    const V3 = THREE.Vector3, Q = THREE.Quaternion, rq = new Q(), ri = new Q(), rp = new V3(), pq = new Q(), qa = new Q(), qb = new Q(), v = new V3(), X = new V3(), Y = new V3(), Z = new V3(), a = new V3(), b = new V3(), c = new V3(), t = new V3(), n = new V3(), e = new V3(), hp = new V3(), last = new V3();
+    let sc = 1, first = true, spd = 0, ks = 0.8, clock = Math.random() * 9, up = 0;
+    const frame = () => { hero.root.getWorldQuaternion(rq); ri.copy(rq).invert(); hero.root.getWorldPosition(rp); sc = hero.root.scale.x; };
+    const toR = (o) => o.sub(rp).applyQuaternion(ri).divideScalar(sc), toW = (o) => o.multiplyScalar(sc).applyQuaternion(rq).add(rp);
+    /* ค่าตอนยืนตรง (ท่าตั้งต้นของโมเดล) */
+    hero.root.updateWorldMatrix(true, true); frame();
+    legs.forEach(l => { l.y0 = toR(l.f.getWorldPosition(v)).y; l.q0 = new Q(); l.f.getWorldQuaternion(l.q0).premultiply(ri); l.t0 = l.t ? l.t.quaternion.clone() : null; l.A = new V3(); l.K = new V3(); l.FQ = new Q(); l.len = l.l.position.length() + l.f.position.length(); });
+    const H0 = toR(hips.getWorldPosition(new V3())).clone(), k = H0.y / 0.86; // k = สัดส่วนขาเทียบตัวมาตรฐาน
+    const rotW = (bn, qd) => { bn.parent.getWorldQuaternion(pq); bn.quaternion.premultiply(qb.copy(pq).invert().multiply(qd).multiply(pq)); bn.updateWorldMatrix(false, true); };
+    const rot = (bn, ax, an) => { if (Math.abs(an) > 0.001) rotW(bn, qa.setFromAxisAngle(ax, an)); };
+    const setW = (bn, qw) => { bn.parent.getWorldQuaternion(pq); bn.quaternion.copy(pq.invert().multiply(qw)); bn.updateWorldMatrix(false, true); };
+    const ik = (l, target, pole) => {
+      l.u.getWorldPosition(a); l.l.getWorldPosition(b); l.f.getWorldPosition(c); const l1 = a.distanceTo(b), l2 = b.distanceTo(c); t.copy(target).sub(a); let d = t.length(); t.normalize(); d = clamp(d, Math.abs(l1 - l2) + 0.01, (l1 + l2) * 0.9985);
+      const m = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - m * m)); n.copy(pole).addScaledVector(t, -pole.dot(t)); if (n.lengthSq() < 1e-6) n.copy(Z); n.normalize(); e.copy(a).addScaledVector(t, m).addScaledVector(n, h);
+      rotW(l.u, qa.setFromUnitVectors(X.copy(b).sub(a).normalize(), Y.copy(e).sub(a).normalize())); l.l.getWorldPosition(b); l.f.getWorldPosition(c); rotW(l.l, qa.setFromUnitVectors(X.copy(c).sub(b).normalize(), Y.copy(a).addScaledVector(t, d).sub(b).normalize()));
+    };
+    const mixN = (r, q, w) => r + (q - r) * w, sm = (x, to, dt, r) => x + (to - x) * Math.min(1, dt * r), P = {};
+    let snap = false; S_snap(hero, () => { snap = true; });
+    const kind = () => hero.style === 'great' ? (hero.poleArm ? 'pole' : 'great') : T[hero.style] ? hero.style : 'blade';
+    G.tick = (dt) => {
+      const nm = hero.curName || '', idle = nm === 'Idle_Loop', walk = nm === 'Walk_Loop', run = /Jog|Sprint/.test(nm), K = snap ? 1e6 : 1; frame();
+      /* ความเร็วจริงของตัวละคร › ความยาวก้าว */
+      if (first) { last.copy(rp); first = false; } if (dt > 1e-4) { const d = Math.hypot(rp.x - last.x, rp.z - last.z) / dt; last.copy(rp); if (d < 14) spd += (d - spd) * Math.min(1, dt * 10); }
+      const ts = Math.abs(hero.cur ? hero.cur.timeScale : 1) || 1, nat = (NAT[nm] || 5) * ts * sc, want = spd > 0.35 && (walk || run) ? clamp(spd / nat, walk ? 0.7 : 0.4, walk ? 1.7 : 1.02) : walk ? 1 : 0.8; ks = sm(ks, want, dt, 9 * K);
+      G.idle = sm(G.idle, idle ? 1 : 0, dt, (idle ? 9 : 14) * K); G.run = sm(G.run, run ? 1 : 0, dt, 9 * K); G.walk = sm(G.walk, walk ? 1 : 0, dt, 9 * K); G.calm = sm(G.calm, hero.calm === false ? 0 : 1, dt, 4 * K); snap = false;
+      const wI = G.idle, wM = Math.min(1, G.run + G.walk) * (1 - wI); clock += dt; if (wI < 0.004 && wM < 0.004) { G.sw *= 0.8; return; }
+      hero.root.updateWorldMatrix(false, true);
+      legs.forEach(l => { toR(l.f.getWorldPosition(l.A)); toR(l.l.getWorldPosition(l.K)); toR(l.u.getWorldPosition(v)); l.f.getWorldQuaternion(l.FQ).premultiply(ri); l.K.sub(v.add(l.A).multiplyScalar(0.5)); }); // K = ทิศเข่างอของคลิปเดิม
+      toR(hips.getWorldPosition(hp)); G.sw = clamp((legs[0].A.z - legs[1].A.z) / 0.55, -1, 1) * wM;
+      X.set(1, 0, 0).applyQuaternion(rq); Y.set(0, 1, 0).applyQuaternion(rq); Z.set(0, 0, 1).applyQuaternion(rq); const ax = X.clone(), ay = Y.clone(), az = Z.clone();
+      const kd = kind(), D = T[kd], q = G.calm, dip = hero.body ? Math.max(0, hero.body.out[3]) * 0.2 : 0;
+      const val = (f) => mixN(D.ready[f], D.rest[f], q), vec = (f, i) => mixN(D.ready[f][i], D.rest[f][i], q);
+      /* ---- ก้าวขา ---- */
+      if (wM > 0.004) {
+        const z2 = legs.map(l => l.A.z * l.A.z), lo = Math.min(legs[0].A.y, legs[1].A.y); let s = 0, ws = 0; legs.forEach((l, i) => { const w = Math.exp(-(l.A.y - lo) / 0.05); s += w * z2[i]; ws += w; });
+        up = sm(up, clamp(s / ws * (1 - ks * ks) / (2 * Math.max(0.5, hp.y - 0.08)), -0.05, 0.075), dt, 12 * K); hp.y += up * wM;
+        legs.forEach(l => { l.A.z = mixN(l.A.z, l.A.z * ks, wM); l.A.x = mixN(l.A.x, l.A.x * 0.8, wM); const lift = l.A.y - l.y0; if (lift > 0.06) l.A.y -= (lift - 0.06) * 0.35 * clamp(1 - ks, 0, 1) * wM; });
+        const ln = (RUN[kd] || 0) * G.run * (1 - wI); if (ln) spine.forEach(bn => rot(bn, ax, ln / spine.length)); if (ln) head.forEach(bn => rot(bn, ax, -ln * 0.7 / head.length));
+      } else up = sm(up, 0, dt, 12);
+      /* ---- ท่ายืน ---- */
+      if (wI > 0.004) {
+        const br = Math.sin(clock * 1.7), yaw = val('yaw');
+        hp.x = mixN(hp.x, vec('sh', 0) * k, wI); hp.z = mixN(hp.z, vec('sh', 1) * k + 0.004 * Math.sin(clock * 0.8), wI); hp.y = mixN(hp.y, H0.y - (val('drop') + dip) * k - 0.004 + 0.003 * br, wI);
+        rot(hips, ay, yaw * wI); rot(hips, az, -val('roll') * wI);
+        const m = spine.length, tw = val('tw'), ln = val('lean') - 0.012 * br; spine.forEach(bn => { rot(bn, ay, tw * wI / m); rot(bn, az, val('roll') * 1.35 * wI / m); rot(bn, ax, ln * wI / m); });
+        head.forEach(bn => { rot(bn, ay, -(yaw + tw) * 0.88 * wI / head.length); rot(bn, ax, (val('chin') - ln * 0.8) * wI / head.length); });
+        legs.forEach((l, i) => { const F = i ? 'R' : 'L', fy = vec(F, 2); l.A.x = mixN(l.A.x, vec(F, 0) * k, wI); l.A.z = mixN(l.A.z, vec(F, 1) * k, wI); l.A.y = mixN(l.A.y, l.y0, wI); l.K.lerp(v.set(Math.sin(fy) * 0.9, 0, Math.cos(fy)).multiplyScalar(0.2), wI); l.FQ.slerp(qa.setFromAxisAngle(v.set(0, 1, 0), fy).multiply(l.q0), wI); });
+      }
+      /* ---- วางสะโพกแล้วดึงขาไปหาเท้า ---- */
+      const w = Math.max(wI, wM); hips.parent.worldToLocal(toW(P.h = (P.h || new V3()).copy(hp))); hips.position.copy(P.h); hips.updateWorldMatrix(false, true);
+      legs.forEach(l => { l.K.z += 0.02; ik(l, toW(v.copy(l.A)).clone(), e.copy(l.K).applyQuaternion(rq).clone()); setW(l.f, qa.copy(rq).multiply(l.FQ).clone()); if (l.t0 && wI > 0.01) l.t.quaternion.slerp(l.t0, wI); });
+      base.updateMatrixWorld(true); return w;
+    };
+    return G;
+  };
+  function S_snap(hero, fn) { hero.stanceSnap = fn; }
+  return S;
 })();
 
 /* ---- 32-monsters.js ---- */
@@ -3984,12 +4108,26 @@ const Weapons = (() => {
       for (let i = 0; i + 2 < n; i += 3) { const t = []; for (let k = 0; k < 3; k++) { v.fromBufferAttribute(p, ix ? ix.getX(i + k) : i + k).applyMatrix4(m4); t.push(v.x, v.y, v.z); } if (Math.min(t[1], t[4], t[7]) < 0.12 && Math.max(t[1], t[4], t[7]) > -0.16) tris.push(t); }
     });
     obj.position.copy(save[0]); obj.quaternion.copy(save[1]);
-    const cut = (y) => { let a = 9, b = -9, c = 9, d = -9; tris.forEach(t => { for (let k = 0; k < 3; k++) { const i = k * 3, j = ((k + 1) % 3) * 3, y0 = t[i + 1], y1 = t[j + 1]; if ((y0 < y) === (y1 < y)) continue; const q = (y - y0) / (y1 - y0), x = t[i] + (t[j] - t[i]) * q, z = t[i + 2] + (t[j + 2] - t[i + 2]) * q; a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, z); d = Math.max(d, z); } }); return b < a ? null : { x: (a + b) / 2, z: (c + d) / 2, r: Math.max(b - a, d - c) / 2 }; };
+    /* ตัดขวางด้ามที่ระดับ y แล้วแยกเป็นชิ้น ๆ (ด้าม โกร่งครอบมือ กิ่งประดับ) เลือกเฉพาะชิ้นที่ล้อมแกนด้าม · เดิมเหมารวมทุกชิ้นจนจุดจับเลื่อนไปอยู่ในโกร่ง มือจึงลอย */
+    const cut = (y) => {
+      const sg = []; tris.forEach(t => { const h = []; for (let k = 0; k < 3; k++) { const i = k * 3, j = ((k + 1) % 3) * 3, y0 = t[i + 1], y1 = t[j + 1]; if ((y0 < y) === (y1 < y)) continue; const q = (y - y0) / (y1 - y0); h.push(t[i] + (t[j] - t[i]) * q, t[i + 2] + (t[j + 2] - t[i + 2]) * q); } if (h.length >= 4) sg.push(h); });
+      if (!sg.length) return null; const par = sg.map((_, i) => i), find = (i) => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; }, at = new Map(), key = (x, z) => Math.round(x * 2500) + '_' + Math.round(z * 2500);
+      sg.forEach((h, i) => [[h[0], h[1]], [h[2], h[3]]].forEach(([x, z]) => { const c = key(x, z), o = at.get(c); if (o == null) at.set(c, i); else par[find(i)] = find(o); }));
+      const C = new Map(); sg.forEach((h, i) => { const r = find(i), c = C.get(r) || [9, -9, 9, -9]; c[0] = Math.min(c[0], h[0], h[2]); c[1] = Math.max(c[1], h[0], h[2]); c[2] = Math.min(c[2], h[1], h[3]); c[3] = Math.max(c[3], h[1], h[3]); C.set(r, c); });
+      let best = null; C.forEach(c => { const x = (c[0] + c[1]) / 2, z = (c[2] + c[3]) / 2, r = Math.max(c[1] - c[0], c[3] - c[2]) / 2, inn = c[0] < 0.002 && c[1] > -0.002 && c[2] < 0.002 && c[3] > -0.002, sc = (inn ? 0 : 1) + Math.hypot(x, z) - (inn && r < 0.03 ? r : 0) + (r < 0.004 ? 0.5 : 0); if (!best || sc < best.sc) best = { x, z, r, sc }; }); return best;
+    };
     const S = [-0.03, -0.018, -0.006, 0.006, 0.018, 0.03].map(cut).filter(Boolean).sort((p, q) => p.r - q.r), mid = S[Math.floor((S.length - 1) / 2)] || { x: 0, z: 0, r: 0.013 };
     const r = Math.max(0.008, Math.min(0.026, mid.r)); let top = 0.12, bot = -0.16;
     for (let y = 0.004; y < 0.12; y += 0.004) { const c = cut(y); if (!c || c.r > r * 1.5) { top = y; break; } }
     for (let y = -0.004; y > -0.16; y -= 0.004) { const c = cut(y); if (!c || c.r > r * 1.5) { bot = y; break; } }
     return fits[key] = { r, x: mid.x, z: mid.z, top, bot };
+  };
+  /* ช่วงความยาวของอาวุธตามแนวด้าม นับจากมือ (lo = ปลายล่าง hi = ปลายบน) ใช้ปักพื้นและกันปลายจมดิน */
+  const exts = {};
+  W.extent = function (obj, key) {
+    if (exts[key]) return exts[key]; const m = new THREE.Matrix4(), bx = new THREE.Box3(), b1 = new THREE.Box3(); obj.updateWorldMatrix(true, true); const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert();
+    obj.traverse(o => { if (!o.isMesh || !o.castShadow || !o.geometry) return; for (let q = o; q && q !== obj; q = q.parent) if (q.userData.hg || q.userData.sp) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); bx.union(b1.copy(o.geometry.boundingBox).applyMatrix4(m.copy(inv).multiply(o.matrixWorld))); });
+    const p = obj.position.y; return exts[key] = bx.isEmpty() ? { lo: -0.2, hi: 1 } : { lo: Math.min(-0.05, bx.min.y + p), hi: Math.max(0.2, bx.max.y + p) };
   };
   W.arrowGeo = () => src.Arrow ? src.Arrow.meshes : null;
   return W;
@@ -8959,7 +9097,7 @@ const Api = (() => {
   const A = {};
   const URL_ = (ArenaCfg && ArenaCfg.url) || '';
   let token = null;
-  A.guest = false;
+  A.guest = false; A.bye = false;
   /* โหมดครูเล่นเกม (7 ธ.ค. 2569 ผู้ใช้: 'ทำให้userครู สามารถเล่นได้ด้วย เงินไม่จำกัด')
      ครูที่เข้าสู่ระบบแล้วกด "เล่นเกม" ในหน้าครู › ใช้ตัวจำลองในเครื่อง (ไม่ขึ้นอันดับนักเรียน) แต้ม TP ไม่จำกัด สกิลปลดล็อกครบ */
   A.teacherPlay = false; A.playLevel = null;
@@ -8970,7 +9108,8 @@ const Api = (() => {
     if (!URL_) throw new Error('ยังไม่ได้ตั้งค่าเซิร์ฟเวอร์ของเกม ลองเล่นแบบผู้เยี่ยมชมได้');
     let res;
     try {
-      res = await fetch(URL_, { method: 'POST', body: JSON.stringify({ fn, args: args || {}, token }), redirect: 'follow' });
+      const body = JSON.stringify({ fn, args: args || {}, token });
+      res = await fetch(URL_, { method: 'POST', body, redirect: 'follow', keepalive: A.bye && body.length < 15000 }); // กำลังปิดหน้าเกม: เบราว์เซอร์ส่งต่อให้จนถึงแม้หน้าปิดไปแล้ว
     } catch (e) {
       if ((tries || 0) < 2) { await new Promise(r => setTimeout(r, 700 * ((tries || 0) + 1))); return call(fn, args, (tries || 0) + 1); }
       throw new Error('ต่อเซิร์ฟเวอร์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่');
@@ -9019,7 +9158,7 @@ const Api = (() => {
   { const dress0 = Gear.dress; Gear.dress = (h) => { const l = dress0(h); if (l && h.rider && A.teacherPlay && !(Gear.bag(h).fa & 4)) { l.g = {}; ['top', 'bottom', 'glove', 'shoes'].forEach(s => { l.g[s] = 'rider'; }); l.c = 9; } return l; }; }
   /* ครูเล่นบอสห้องเรียน: ระหว่างโหมดครูเล่นเกมใช้ตัวจำลองในเครื่อง แต่ศึกบอสต้องคุยกับเซิร์ฟเวอร์จริงด้วยโทเค็นครู */
   A.teacherCall = async (fn, args) => {
-    const r = await fetch(URL_, { method: 'POST', body: JSON.stringify({ fn, args: args || {}, token }), redirect: 'follow' }), j = await r.json();
+    const body = JSON.stringify({ fn, args: args || {}, token }), r = await fetch(URL_, { method: 'POST', body, redirect: 'follow', keepalive: A.bye && body.length < 15000 }), j = await r.json();
     if (!j.ok) throw new Error(j.error || 'เกิดข้อผิดพลาด'); return j.data;
   };
   A.raidState = async (id) => {
@@ -9036,8 +9175,8 @@ const Api = (() => {
     const load = () => { try { return JSON.parse(localStorage.getItem(KEY())) || null; } catch (e) { return null; } };
     const save = (s) => { s.at = Date.now(); try { localStorage.setItem(KEY(), JSON.stringify(s)); } catch (e) { } if (A.teacherPlay) pushSoon(); };
     /* ฮีโร่ของครู: เก็บบนระบบด้วย (รอ 2.5 วินาทีหลังแก้ล่าสุดแล้วค่อยส่ง) เข้าเครื่องไหนก็ได้ตัวเดิม */
-    let pushT = 0; const pushSoon = () => { clearTimeout(pushT); pushT = setTimeout(() => L.push().catch(e => console.warn('teacher hero', e.message)), 2500); };
-    L.push = async () => { clearTimeout(pushT); const s = load(); if (s && token) await A.teacherCall('tHero', { json: JSON.stringify(s) }); };
+    let pushT = 0; L.dirty = false; const pushSoon = () => { clearTimeout(pushT); L.dirty = true; pushT = setTimeout(() => L.push().catch(e => console.warn('teacher hero', e.message)), 2500); };
+    L.push = async () => { clearTimeout(pushT); const s = load(); if (s && token) await A.teacherCall('tHero', { json: JSON.stringify(s) }); L.dirty = false; };
     L.pull = async () => { const r = await A.teacherCall('tHero', {}), a = r && r.hero, b = load(); if (a && a.owned && (!b || (a.at || 0) > (b.at || 0))) { try { localStorage.setItem(KEY(), JSON.stringify(a)); } catch (e) { } } };
     /* ของที่เลิกขาย (ผิวชุดโปร่งแสง): เอาออกจากของที่มี คืน TP เต็มราคาครั้งเดียว ชุดที่ใส่อยู่กลับเป็นผิวทึบ */
     function retire(s) {
@@ -9163,7 +9302,7 @@ const Api = (() => {
     return L;
   })();
   A.resetGuest = () => Local.reset();
-  A.teacherPull = () => Local.pull(); A.teacherPush = () => Local.push();
+  A.teacherPull = () => Local.pull(); A.teacherPush = () => Local.push(); A.teacherDirty = () => Local.dirty;
   return A;
 })();
 
@@ -11424,7 +11563,7 @@ const Battle = (() => {
           const m = Math.min(1, f.intent.length());
           f.pos.addScaledVector(tmp.copy(f.intent).normalize(), moveSpd * m * dt);
           const ty = Math.atan2(f.intent.x, f.intent.z); f.yaw = turn(f.yaw, ty, dt * 14);
-          if (f.state !== 'move') { f.state = 'move'; } h.play('Jog_Fwd_Loop', { loop: true, speed: (0.9 + m * 0.35) * moveSpd / 4.4, fade: f.style === 'great' ? 0.24 : 0.12 });
+          if (f.state !== 'move') { f.state = 'move'; } const v = moveSpd * m, wk = h.curName === 'Walk_Loop' ? v < 2 : v < 1.6; h.play(wk ? 'Walk_Loop' : 'Jog_Fwd_Loop', { loop: true, speed: Stance.cadence(v, f.style, wk), fade: f.style === 'great' ? 0.24 : 0.16 }); // ช้า = เดิน เร็ว = วิ่ง
         } else if (f.state !== 'idle' || (!S.over && h.curName !== Models.idleFor(f.style))) {
           // จบท่าใดก็ตาม (โจมตี สกิล โดนตี หลบ) กลับท่ายืนเสมอ ไม่ค้างเฟรมสุดท้ายของท่าก่อน
           f.state = 'idle'; h.play(Models.idleFor(f.style), { loop: true, fade: f.style === 'great' ? 0.42 : 0.22 });
@@ -11476,8 +11615,15 @@ const Battle = (() => {
     S.walls.forEach(w => { if (w.team === f.team) return; tmp.copy(f.pos).applyMatrix4(w.inv); if (Math.abs(tmp.x) < 1.6 && Math.abs(tmp.z) < 0.55) { const s = tmp.z >= 0 ? 1 : -1; tmp.z = 0.56 * s; tmp.y = 0; f.pos.copy(tmp.applyMatrix4(w.mesh.matrixWorld)).setY(f.pos.y); } });
     /* หมุนฟันรอบตัว: หมุนเฉพาะภาพ ทิศที่หันจริงคงเดิม */
     let sp = 0; if (f.state === 'atk' && f.atkDef && f.atkDef.spin) { const k = clamp((f.st - f.hitAt * 0.55) / Math.max(0.1, f.atkL * 0.62), 0, 1); sp = k * k * (3 - 2 * k) * 6.283; } else if (f.spinT > 0) { f.spinT -= dt; const k = clamp(1 - f.spinT / f.spinL, 0, 1); sp = k * 6.283; }
-    h.root.rotation.y = f.yaw + sp; Motion.loco(f, dt);
+    h.root.rotation.y = f.yaw + sp; Motion.loco(f, dt); war(f, dt);
     h.update(f.freezeT > 0 ? 0 : dt); // แช่แข็ง: ท่าค้าง
+  }
+  /* พร้อมสู้หรือพัก (24 ธ.ค. 69): มีศัตรูในระยะ 12 เมตร เพิ่งตี หรือเพิ่งโดนตี = ตั้งท่าพร้อมสู้ · ไม่มีอะไรเกิน 3 วินาที = ลดอาวุธ พาดบ่า หรือปักพื้น */
+  function war(f, dt) {
+    const h = f.hero; if (!h || !h.gait) return; f.warN = (f.warN || 0) - dt; if (f.warT > 0) f.warT -= dt;
+    if (f.state !== 'idle' && f.state !== 'move' || f.flash > 0) f.warT = 3;
+    else if (f.warN <= 0) { f.warN = 0.3 + Math.random() * 0.1; const R = f.warT > 0 ? 15 : 12; if (S.fighters.some(e => e !== f && e.alive && e.team !== f.team && Math.abs(e.pos.x - f.pos.x) < R && Math.abs(e.pos.z - f.pos.z) < R && e.pos.distanceToSquared(f.pos) < R * R)) f.warT = Math.max(f.warT || 0, 1.2); }
+    h.calm = !(f.warT > 0) || !!S.over;
   }
   /* พลธนู/จอมเวทเดินขณะยิง: เดินไปทางไหนขาก้าวทางนั้น ตัวท่อนบนบิดหันเข้าเป้า
      ถ้าเดินหนีเป้า (หันหลังเกิน 100°) ใช้ท่าเดินถอยหลังแทน หน้ายังมองเป้า */
@@ -12070,7 +12216,7 @@ const Battle = (() => {
   B.isAuto = () => !!(S && S.auto);
   B.dropCrystal = () => dropCrystal(); B.askQuiz = (f, tag, o) => askQuiz(f, tag, o);
   /* เครื่องมือสำหรับโหมดเสริมในไฟล์อื่น (62-hunt.js) */
-  B.kit = { damage, chest, fwd, yawTo, turn, later, heal, footRing, enemiesOf, target, setBlock, wrapA, clamp, V, makeFighter, status, mark, launch, useSkill, useClassSkill, useUlt, die, doHit, ATK, mates, giveHeal, pushOut, removeFighter: (f) => removeFighter(f), canAct };
+  B.kit = { war, damage, chest, fwd, yawTo, turn, later, heal, footRing, enemiesOf, target, setBlock, wrapA, clamp, V, makeFighter, status, mark, launch, useSkill, useClassSkill, useUlt, die, doHit, ATK, mates, giveHeal, pushOut, removeFighter: (f) => removeFighter(f), canAct };
   B.pots = () => S && S.pots;
 
   /* ---------- โหมด ---------- */
@@ -14155,7 +14301,7 @@ const Party = (() => {
       g.lagHp += (g.hp - g.lagHp) * Math.min(1, raw * 2.5);
       if (g.sts) Object.keys(g.sts).forEach(k => { if ((g.sts[k].t -= raw) <= 0) delete g.sts[k]; });
       StatusFx.tick(g, raw, g.pos.distanceToSquared(S().player.pos) < 400);
-      g.hero.update(g.sts && g.sts.freeze ? 0 : raw);
+      K().war(g, raw); g.hero.update(g.sts && g.sts.freeze ? 0 : raw);
     }
     /* เล่นท่าโจมตี/สกิล/ท่าไม้ตายของเพื่อนซ้ำบนจอเรา
        ล่าบอส: ร่างเงาทำดาเมจไม่ได้ ดาเมจจริงส่งมาจากเครื่องเพื่อน · ดวลกันเอง: ท่าที่โดนตัวเราบนจอเรา = โดนจริง (tg = เป้าที่เพื่อนเล็งอยู่) */
@@ -15445,7 +15591,7 @@ const Stage = (() => {
     ensure(th0);
     if (!loop) {
       loop = (dt, raw) => {
-        if (hero) { hero.present = St.zoom < 1; /* หน้าคลังมีแผงสองข้าง: ชูดาบขึ้นให้เห็นทั้งเล่ม */ hero.update(dt); if (!drag) { rotY += spin * raw; spin *= Math.exp(-raw * 3); } hero.root.rotation.y = rotY + Math.sin(Engine.clock.t * 0.35) * 0.12; hero.root.visible = !(solo && pet); }
+        if (hero) { hero.calm = true; hero.update(dt); if (!drag) { rotY += spin * raw; spin *= Math.exp(-raw * 3); } hero.root.rotation.y = rotY + Math.sin(Engine.clock.t * 0.35) * 0.12; hero.root.visible = !(solo && pet); }
         if (pet) { mid.yaw = rotY; pet.update(dt); }
         w.tick(Engine.clock.t);
         Vfx.update(dt, raw);
@@ -16942,11 +17088,12 @@ const UI = (() => {
         try {
           if (w.eq) { await Api.gear(me, 'equip', w.eq); redo(w.hand); }
           if (w.hand) { const r = await Api.call('saveHero', { look: Models.normLook(Object.assign({}, me.hero.look, w.hand)) }); Object.assign(me, r); redo(); }
-        } catch (e) { UI.toast('ยังบันทึกไม่ได้: ' + e.message + ' ระบบจะลองใหม่เมื่อเปลี่ยนอีกครั้ง', true); }
+        } catch (e) { want = Object.assign({}, w, want || {}); UI.toast('ยังบันทึกไม่ได้: ' + e.message + ' ระบบจะลองใหม่ตอนเปลี่ยนชุดหรือออกจากเกม', true); }
         sending = null;
       })();
       await sending;
     }
+    if (U.wearQ && U.wearQ.pending()) U.wearQ.flush(); U.wearQ = { flush, pending: () => !!(want || sending) }; // ให้ตอนออกจากเกมส่งชุดที่ยังค้างได้
     async function act(name, a, msg) { if (busy) return null; busy = true; try { await flush(); return await U.run(msg, () => Api.gear(me, name, a)); } catch (e) { return null; } finally { busy = false; } }
 
     /* ---------- ฮีโร่กลางจอ ---------- */
@@ -17446,7 +17593,37 @@ const App = (() => {
   /* กระเป๋าน้ำยาในสนาม: ตั้งค่าอัตโนมัติเก็บลงระบบ ซื้อเพิ่มระหว่างเล่นได้ ออกกลางคันหักน้ำยาที่ใช้ไปแล้ว */
   const bagOpt = () => ({ bag: A.me.hero.bag, onAp: (ap) => { A.me.hero.bag.ap = ap; UI.saveAll(A.me, true); }, onShop: (cb) => UI.potShop(A.me, cb), quizTp: (n) => A.me.tpInf ? 0 : Gear.quizNext(Api.gearHero(A.me), n) * (farmApi.buffs().tp || 1) });
   /* ออกกลางคันหรือโหมดที่ไม่มีรางวัลท้ายรอบ: หักน้ำยาที่ใช้ และส่งข้อที่ตอบถูกไปรับ TP */
-  function spend() { const p = Battle.pots(), used = Object.assign({}, p && p.used), right = Battle.takeRight(); if (right || Object.keys(used).length) return Api.gear(A.me, 'use', { used, right }).catch(() => { }); }
+  function spend() { const p = Battle.pots(), used = Object.assign({}, p && p.used), right = Battle.takeRight(); if (right || Object.keys(used).length) { if (p && p.used) Object.keys(p.used).forEach(k => delete p.used[k]); return Api.gear(A.me, 'use', { used, right }).catch(() => { }); } }
+
+  /* ===== บันทึกตัวละครขึ้นเซิร์ฟเวอร์ตอนออกเกม (ผู้ใช้สั่ง 24 ธ.ค. 69) =====
+     ปุ่มออก: รอจนเซิร์ฟเวอร์ตอบว่าเก็บแล้วจึงออก ถ้าเก็บไม่ได้ให้เลือกลองใหม่ · ปิดแท็บหรือสลับแอป: ส่งของที่ยังค้างทันที (keepalive) */
+  const progNew = (me) => { const a = UI.progress(), b = ((me.hero || {}).bag || {}).pr || {}, h = b.h || {}; return a.sw > (b.sw || 0) || a.t3 > (b.t3 || 0) || Object.keys(a.h || {}).some(id => { const n = a.h[id] || {}, o = h[id] || {}; return (n.wins | 0) > (o.wins | 0) || (n.best > 0 && !(o.best > 0 && o.best <= n.best)); }); }; // มีสถิติใหม่ที่ระบบยังไม่มี
+  async function saveOut() {
+    const me = A.me; if (!me || !me.hero || !me.hero.look) return true;
+    for (;;) {
+      const done = UI.busy(savingMsg(me)); let er = null;
+      try {
+        if (UI.wearQ && UI.wearQ.pending()) { await UI.wearQ.flush(); if (UI.wearQ.pending()) throw new Error('ชุดที่เพิ่งเปลี่ยนยังส่งไม่ถึงเซิร์ฟเวอร์'); }
+        await Api.gear(me, 'prog', { pr: UI.progress(), ap: (me.hero.bag || {}).ap });
+        if (me.teacherPlay) await Api.teacherPush();
+      } catch (e) { er = e; } finally { done(); }
+      if (!er) return 'saved';
+      if (er.relogin) return true;
+      if (!(await UI.confirm('ยังบันทึกตัวละครไม่ได้ ' + er.message + ' ถ้าออกตอนนี้ การเปลี่ยนแปลงล่าสุดอาจหาย', 'ลองบันทึกอีกครั้ง', 'ออกเลย'))) return true;
+    }
+  }
+  const savingMsg = (me) => me && me.guest && !me.teacherPlay ? 'กำลังบันทึกตัวละครไว้ในเครื่องนี้' : 'กำลังบันทึกตัวละครลงเซิร์ฟเวอร์';
+  const outMsg = (me) => me && me.guest && !me.teacherPlay ? 'บันทึกตัวละครไว้ในเครื่องนี้แล้ว' : 'บันทึกตัวละครลงเซิร์ฟเวอร์แล้ว';
+  function saveBye(e) {
+    const me = A.me; if (!me || (me.guest && !me.teacherPlay)) return; Api.bye = true;
+    try {
+      let fl = null; if (Farm.cur) fl = Farm.cur.flush(); else if (e && e.type === 'pagehide' && Battle.state()) spend();
+      if (UI.wearQ && UI.wearQ.pending()) UI.wearQ.flush();
+      if (me.teacherPlay) Promise.resolve(fl).then(() => { if (Api.teacherDirty()) return Api.teacherPush(); }).catch(() => { }); else if (progNew(me)) UI.saveAll(me, true);
+    } catch (x) { console.warn('saveBye', x); }
+    setTimeout(() => { Api.bye = false; }, 3000);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveBye(); }); addEventListener('pagehide', saveBye); A.saveBye = saveBye;
   const loot = (a) => Api.gear(A.me, 'loot', Object.assign({ right: Battle.takeRight() }, a));
   A.openGear = (tab, id) => UI.gear(A.me, () => Party.info() ? act('party') : hub(), tab, id, nav); // อยู่ในห้องกับเพื่อน: ปิดแล้วกลับห้อง
   function nav(t, id) { if (t === 'gear') return A.openGear(id || 'craft'); act(t, id); }
@@ -17493,7 +17670,7 @@ const App = (() => {
     if (r.mustChange) return UI.mustChange(f.args.password, rem, (m) => enter(m));
     enter(r.me);
   }
-  function logout() { Party.leave(); Api.logout(); sessionStorage.removeItem('arena_role'); sessionStorage.removeItem('arena_t'); sessionStorage.removeItem('arena_play'); A.me = null; A.teacher = null; A.toLogin(); }
+  function logout() { Party.leave(); Api.logout(); sessionStorage.removeItem('arena_role'); sessionStorage.removeItem('arena_t'); sessionStorage.removeItem('arena_play'); A.me = null; A.teacher = null; return A.toLogin(); }
 
   async function enter(me) {
     A.me = me; UI.pullProgress(me);
@@ -17537,7 +17714,7 @@ const App = (() => {
     if (a === 'shop') return UI.shop(me, () => Party.info() ? act('party') : hub(), x, nav);
     if (a === 'play') return farm(UI.bestMap(me));
     if (a === 'farm') return UI.farmPick(me, (th) => farm(th), () => hub());
-    if (a === 'logout') return me.teacherPlay ? teacherHome() : logout();
+    if (a === 'logout') { const r = await saveOut(); if (A.me !== me) return; if (me.teacherPlay) await teacherHome(); else await logout(); if (r === 'saved') UI.toast(outMsg(me)); return; }
     if (a === 'account') return UI.account(me, (msg) => { logout(); UI.toast(msg); });
     if (a === 'ward') return UI.ward(me, () => hub(), typeof x === 'string' ? x : undefined);
     if (a === 'arms') return act('wear', x || 'weapon');
@@ -17598,7 +17775,7 @@ const App = (() => {
       if (o.tutor) UI.tutor();
     } catch (e) { console.error(e); UI.toast('เข้าสนามไม่สำเร็จ: ' + e.message, true); hub(); } finally { done(); }
   }
-  function quitAsk(onYes, msg) { return async () => { if (await UI.confirm(msg || 'ออกจากการต่อสู้ไหม', 'ออก', 'สู้ต่อ')) { spend(); onYes(); } }; }
+  function quitAsk(onYes, msg) { return async () => { if (await UI.confirm(msg || 'ออกจากการต่อสู้ไหม', 'ออก', 'สู้ต่อ')) { const s = Battle.state(); if (s) s.frozen = true; const done = UI.busy(savingMsg(A.me)); try { await spend(); if (progNew(A.me)) await UI.saveAll(A.me, true); } finally { done(); } onYes(); } }; }
 
   /* กำลังของคู่ดวลจัดอันดับ (23 ธ.ค. 69): ใช้สเตตัส ตีบวก ขั้นสกิล ชุด (ครึ่งเดียว) และสัตว์เลี้ยงจริงของเจ้าของร่างเงา (opp.cb จากเซิร์ฟเวอร์)
      ร่างเงาที่ของน้อยกว่าผู้เล่นมากได้รับการเสริมให้สูสีตามเรตติ้ง · ฝีมือ sk สูงขึ้นตามเรตติ้งของคู่ต่อสู้ */
@@ -17759,7 +17936,7 @@ const App = (() => {
   /* ---------- ครู ---------- */
   function teacherHome() {
     // ออกจากโหมดเล่นเกมของครู (ถ้าอยู่) กลับไปใช้เซิร์ฟเวอร์ด้วยโทเค็นครูเดิม
-    if (Api.teacherPlay) Api.teacherPush().catch(() => { });
+    if (Api.teacherPlay && Api.teacherDirty()) Api.teacherPush().catch(() => { });
     Api.guest = false; Api.teacherPlay = false; A.me = null; sessionStorage.removeItem('arena_play');
     Battle.stop(); Board.stop(); Stage.show(null); Stage.pad = { r: 0, b: 0, l: 0, t: 0 };
     UI.teacher(A.teacher, A.cfg || {}, (a, x) => { if (a === 'logout') logout(); if (a === 'board') Board.start(x, () => teacherHome()); if (a === 'play') teacherPlay(); });
@@ -17870,7 +18047,7 @@ window.ArenaTest = async function (what) {
     document.querySelectorAll('#ui, #fsbtn').forEach(e => { e.style.display = 'none'; });
     window.__grip = async (q) => {
       o = q; const k = [q.wp, q.oh, q.base].join(); if (k !== key) { if (h) { w.scene.remove(h.root); h.dispose(); } key = k; const [bs, st] = (q.base || 'shibu').split('+'), look = { base: bs, weapon: q.wp, offhand: q.oh || 'none', g: st ? { top: st, glove: st, bottom: st, shoes: st } : {} }; await Models.need(Models.lookIds(look)); h = Models.buildHero(look, {}); w.scene.add(h.root); }
-      const v = new THREE.Vector3(), clip = q.clip || Models.idleFor(h.style); h.root.rotation.y = q.ry || 0; const a = h.play(clip, { loop: true, restart: true, fade: 0 }); if (!a) return 'ไม่มีท่า ' + clip; a.time = Models.clipDur(clip) * (q.at || 0); a.timeScale = 0; h.rigSnap(); for (let i = 0; i < 30; i++) h.update(0.016);
+      const v = new THREE.Vector3(), clip = q.clip || Models.idleFor(h.style); h.root.rotation.y = q.ry || 0; const a = h.play(clip, { loop: true, restart: true, fade: 0 }); if (!a) return 'ไม่มีท่า ' + clip; a.time = Models.clipDur(clip) * (q.at || 0); a.timeScale = 0; h.calm = !!q.present; h.rigSnap(); for (let i = 0; i < 30; i++) h.update(0.016);
       if (q.focus === 'body') v.set(0, q.cy || 0.85, 0); else h.sockets[q.focus].getWorldPosition(v); const z = q.z || (q.focus === 'body' ? 4.4 : 1.25); cam.position.set(v.x, v.y + z * (q.up == null ? 0.08 : q.up), v.z + z); cam.lookAt(v); return 'ok';
     };
     window.__gripH = () => h; Engine.loops.add((dt) => { if (h) h.update(0.0001); w.tick(Engine.clock.t); }); window.__L = 1;
