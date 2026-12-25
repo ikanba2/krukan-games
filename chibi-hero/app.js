@@ -943,6 +943,7 @@ const Sfx = (() => {
       case 'ult': smp('thunder', { sp, vol: 0.75, dur: 2.4 }) || noise(0.7, 0.3, 'lowpass', 600, 4000, { sp }); tone('sawtooth', 110, 440, 0.6, 0.12, { sp }); smp('swoosh', { sp, vol: 0.5, rate: 0.8 }); break;
       case 'boom': smp(['boom1', 'boom2'], { sp, vol: 0.9 * (o.vol || 1), dur: o.short ? 1.3 : 2.4 }) || noise(0.5, 0.6, 'lowpass', 1200, 80, { sp }); thump(0.5 * (o.vol || 1), { sp }, 80); break;
       case 'heal': [523, 659, 784].forEach((f, i) => tone('sine', f, 0, 0.3, 0.11, { sp, delay: i * 0.07 })); smp('gem1', { sp, rate: 1.3, vol: 0.35 }); break;
+      case 'ask': [[1174.7, 0], [1568, 0.13], [1174.7, 0.46], [1568, 0.59]].forEach(q => { tone('sine', q[0], 0, 0.42, 0.42, { delay: q[1] }); tone('triangle', q[0] * 2, 0, 0.22, 0.12, { delay: q[1] }); }); smp('ring', { vol: 0.35, rate: 1.1 }); break; // คำถามขึ้น: กริ่งติ๊งต่อง 2 รอบ ต่างจากเสียงต่อสู้
       case 'right': smp('gem2', { rate: 1.25, vol: 0.55 }); [660, 880, 1320].forEach((f, i) => tone('triangle', f, 0, 0.2, 0.15, { delay: i * 0.08 })); break;
       case 'wrong': tone('square', 220, 150, 0.3, 0.16); tone('square', 165, 120, 0.32, 0.12, { delay: 0.05 }); break;
       case 'crystal': smp(['gem1', 'gem2'], { sp, vol: 0.7 }); [1046, 1568, 2093].forEach((f, i) => tone('sine', f, 0, 0.35, 0.07, { sp, delay: i * 0.06 })); break;
@@ -5212,7 +5213,7 @@ const Vfx = (() => {
     if (el._n !== n) { el._n = n; el.querySelector('b').textContent = n; el.querySelector('small').textContent = 'หมดสติครั้งที่ ' + (nth || 1) + ' · ฟื้นใน'; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   };
   V.banner = function (text, cls) {
-    const el = document.createElement('div'); el.className = 'banner ' + (cls || ''); el.textContent = text;
+    const el = document.createElement('div'); el.className = 'banner ' + (cls || '') + (String(text).length > 12 ? ' long' : ''); el.textContent = text;
     document.body.appendChild(el); setTimeout(() => el.remove(), 1450);
   };
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
@@ -5664,7 +5665,7 @@ const Quiz = (() => {
         const k = it.opts.findIndex(x => x.ok); if (B[k]) B[k].classList.add('key');
         if (Q.auto && Q.auto()) setTimeout(() => { if (!done && Q.auto()) finish(k); }, 3000);
       }
-      o.onShow && o.onShow(el);
+      Sfx.play('ask'); o.onShow && o.onShow(el);
     });
   }
 
@@ -8274,7 +8275,7 @@ const Battle = (() => {
           g.add(disc, beam, gem); g.position.copy(pos); S.scene.add(g); zones.push({ g, pos, ok: !!x.ok, gem, i });
           Vfx.pillar(pos, { color: COL[i][1], h: 6, r: 0.7, dur: 0.8 });
         });
-        Sfx.play('crystal'); draw();
+        Sfx.play('ask'); draw();
         // กลิตช์กวน: มีได้ไม่เกิน 2 ตัว
         if (foeN < 2) { const sp = lk[round % lk.length], a = Math.random() * 6.283; const f = makeFighter({ name: 'กลิตช์', look: sp.look, lvl: Math.max(1, (o.me.lvl || 1) - 2), glitch: 1, hpMul: 0.22, atkMul: 0.3, ai: { skill: 0.25 }, noKit: true }, 1); f.pos.set(Math.cos(a) * 3, 0, Math.sin(a) * 3); foeN++; }
       }
