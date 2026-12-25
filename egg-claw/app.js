@@ -775,7 +775,7 @@ const Show = (() => {
   const say = (k, d) => UI.call(U.pick(LINES[k]), d);
   const LINES = {
     roam: ['ใครน้า', 'เล็งใครอยู่นะ', 'ใบไหนดี', 'ทางนี้หรือทางนั้น', 'ใจเต้นแล้วสิ'], stare: ['จ้องแล้วนะ', 'หรือจะเป็นใบนี้', 'นิ่ง ๆ ไว้', 'ใบนี้ใช่ไหม'], dip: ['หลอกเล่นน่า', 'ยังไม่คีบหรอก', 'ตกใจล่ะสิ', 'เปลี่ยนใจแล้ว'],
-    miss: ['เฉียดไปนิดเดียว', 'พลาด!', 'ลื่นจัง', 'รอดไปหนึ่งคน'], slip: ['หลุดมือ!', 'โอ๊ะ ร่วงแล้ว', 'เกือบแล้วเชียว', 'รอดตัวไปได้'], grab: ['คีบได้แล้ว!', 'จับแน่นเลย', 'ได้ตัวแล้ว!'], hold: ['อย่าหลุดนะ', 'จะหลุดไหมเนี่ย', 'ลุ้น ๆ'], final: ['ของจริงแล้วนะ', 'คราวนี้เอาจริง', 'เตรียมตัว!'], drop: ['ลงช่องแล้ว!']
+    miss: ['เฉียดไปนิดเดียว', 'พลาด!', 'ลื่นจัง', 'รอดไปหนึ่งคน'], slip: ['หลุดมือ!', 'โอ๊ะ ร่วงแล้ว', 'เกือบแล้วเชียว', 'รอดตัวไปได้'], grab: ['คีบได้แล้ว!', 'จับแน่นเลย', 'ได้ตัวแล้ว!'], hold: ['อย่าหลุดนะ', 'จะหลุดไหมเนี่ย', 'ลุ้น ๆ'], final: ['คราวนี้แหละ', 'เตรียมตัว!', 'ลงไปเลย!'], drop: ['ลงช่องแล้ว!']
   };
   const spot = far => { let x, z, n = 0; do { x = U.r(-5, 7.4); z = U.r(-.4, 1.9); n++; } while (Math.abs(x - c.x) < far && n < 20); return [x, z]; };
   const nearest = () => { let b = -1, bd = 1e9; for (let i = 0; i < Phys.n; i++) if (Phys.on[i] === 1) { const a = i * 3, d = Math.hypot(Phys.P[a] - c.x, (Phys.P[a + 1] - c.y + 1.2 * c.s) * .8, Phys.P[a + 2] - c.z); if (d < bd) { bd = d; b = i; } } return b; };
@@ -786,9 +786,11 @@ const Show = (() => {
     stare: { d: 1.5, async f(k) { Cam.to('near', 2); say('stare', 1.2 * k); for (let i = 0; i < 2; i++) { Snd.tick(i * .5); await fin(.25, .2 * k); await fin(.95, .25 * k); } await wait(.6 * k); } },
     spin: { d: 1.5, async f(k) { Cam.to('near', 2); Snd.whoosh(1.1 * k); const y0 = c.yaw; await tw(1.2 * k, t => { c.yaw = y0 + t * Math.PI * 4; }, U.io); c.yaw = y0; await wait(.3 * k); } },
     dip: { d: 2.3, async f(k) { const [x, z] = spot(2.5); Cam.to('follow'); await go(x, z, .7 * k); Cam.to('near', 2.4); const i = Phys.top(c.x, c.z), y = i < 0 ? 3.6 : eggY(i) + .55; await yto(y, .6 * k, U.in2); Snd.gasp(); say('dip', 1 * k); await fin(.2, .2 * k); await yto(M.REST, .6 * k); await fin(.95, .2 * k); } },
-    miss: { d: 5, async f(k) { const i = await aim(1.0 * k, 3); Cam.to('near', 2.4); if (i < 0) return; await yto(eggY(i), 1.05 * k, U.io); await pinch(.4 * k); Cam.to('lift'); await yto(c.y + 1.15, .75 * k); Snd.slip(); say('miss', 1.3 * k); await letGo(.35 * k); Cam.shake = .45; await yto(M.REST, .8 * k); await wait(.65 * k); } },
-    slip: { d: 6.6, async f(k) { const i = await aim(1.0 * k, 3); Cam.to('near', 2.4); if (i < 0) return; await yto(eggY(i), 1.05 * k, U.io); await pinch(.4 * k); say('grab', 1 * k); Cam.to('lift'); await yto(M.REST, 1.1 * k); UI.call(U.pick(LINES.hold), 1 * k); Cam.to('follow'); c.wob = 1.6; await go(U.r(-4.6, -2.6), 1.2, 1.35 * k); c.drop = -.12; Snd.rattle(); await wait(.45 * k); Snd.slip(); say('slip', 1.5 * k); await letGo(.35 * k); Cam.shake = .6; await wait(.9 * k); } }
+    miss: { d: 5, async f(k) { say('final', 1.2 * k); tense(1); const i = await aim(1.0 * k, 3); Cam.to('near', 2.4); if (i < 0) return tense(0); await yto(eggY(i), 1.05 * k, U.io); await pinch(.4 * k); Cam.to('lift'); await yto(c.y + 1.15, .75 * k); Snd.slip(); say('miss', 1.3 * k); await letGo(.35 * k); tense(0); Cam.shake = .45; await yto(M.REST, .8 * k); await wait(.65 * k); } },
+    slip: { d: 6.6, async f(k) { say('final', 1.2 * k); tense(1); const i = await aim(1.0 * k, 3); Cam.to('near', 2.4); if (i < 0) return tense(0); await yto(eggY(i), 1.05 * k, U.io); await pinch(.4 * k); say('grab', 1 * k); Cam.to('lift'); await yto(M.REST, 1.1 * k); UI.call(U.pick(LINES.hold), 1 * k); Cam.to('follow'); c.wob = 1.6; await go(U.r(-4.6, -2.6), 1.2, 1.35 * k); c.drop = -.12; Snd.rattle(); await wait(.45 * k); Snd.slip(); say('slip', 1.5 * k); await letGo(.35 * k); tense(0); Cam.shake = .6; await wait(.9 * k); } }
   };
+  /* ไฟกับเพลงลุ้นเปิดทุกครั้งที่ลงคีบ ทั้งรอบหลอกและรอบจริง ไม่ให้ใบ้ว่าครั้งไหนติด */
+  const tense = on => { if (S.state !== 'play' && S.state !== 'drop') return; M.bulbMode = on ? 'tense' : 'play'; Snd.music(on ? 'tense' : 'play'); };
   async function aim(d, far) { const [x, z] = spot(far), i = Phys.top(x, z); Cam.to('follow'); if (i < 0) { await go(x, z, d); return -1; } await go(Phys.P[i * 3], Phys.P[i * 3 + 2], d); return i; }
   async function pinch(d) { Snd.clamp(); Joy.push(); const i = nearest(); if (i >= 0) M.grab(i); await fin(shut(), d); return i; }
   async function letGo(d) { c.wob = 0; const i = M.release(); if (i >= 0) { Phys.V[i * 3] += U.r(-1.5, 1.5); } await fin(.95, d); }
@@ -806,7 +808,7 @@ const Show = (() => {
     const win = L[U.rand(L.length)];   // ตัดสินชื่อตรงนี้ด้วยตัวสุ่มที่ทุกคนมีโอกาสเท่ากัน การคีบเป็นการแสดง
     if (Eggs.n() < Math.min(20, L.length)) S.refill('now');
     S.win = win; S.mode = how || DB.set.mode; S.speed = 1; S.el = 0; S.total = DB.set.secs; S.landed = null; pending = win; Snd.press(); UI.mode('play'); M.bulbMode = 'play'; Snd.music('play'); c.open = .95; c.wob = 0;
-    if (S.mode === 'manual') { S.state = 'manual'; Cam.to('player', 3.2); UI.call('โยกแล้วกดคีบ!', 1.6); if (await new Promise(r => { S._drop = r; }) === 'x') return abort(); S.state = 'drop'; UI.mode('drop'); Joy.push(); await wait(.12); await final(1, true); }
+    if (S.mode === 'manual') { S.state = 'manual'; Cam.to('player', 3.2); UI.call('โยกแล้วกดคีบ! ถ้าช้าไป ตู้จะคีบให้เองนะ', 2.8); if (await new Promise(r => { S._drop = r; }) === 'x') return abort(); S.state = 'drop'; UI.mode('drop'); Joy.push(); await wait(.12); await final(1, true); }
     else { S.state = 'play'; const p = S.plan(S.total); S.last = p; for (const b of p.beats) { if (S.speed > 1) break; await BEAT[b].f(p.k); } await final(p.k, false); }
     return true;
   };
@@ -920,7 +922,8 @@ const UI = (() => {
   };
   S.mode = m => { H.dataset.mode = m; if (m !== 'play' && m !== 'drop') S.call('', 0); if (m === 'play') H.dataset.ctl = Show.mode; };
   const tipPos = S.tipPos = () => { if (Show.state !== 'idle' || !M.cam) return; const b = Joy.ball(), t = $('#tip'), r = $('#app').getBoundingClientRect(); t.style.left = b[0] - r.left + 'px'; t.style.top = b[1] - r.top + 'px'; };
-  let lastS = -1; S.time = function (t, T) { const n = Math.ceil(t); $('#ck').style.strokeDashoffset = 100 - t / T * 100; if (n !== lastS) { lastS = n; $('#clock b').textContent = n; $('#clock').classList.toggle('hot', n <= 5); if (n <= 5 && n > 0 && T > 6) Snd.tick(1 - n / 5); } };
+  /* ไม่แสดงเวลาที่เหลือระหว่างคีบ (ทั้งวงนาฬิกาและเสียงติ๊ก) เพราะคนดูจะเดาได้ว่ารอบไหนคีบไม่ติด 25 ธ.ค. 2569 */
+  S.time = function () { };
   S.call = function (t, d) { const e = $('#call'); clearTimeout(callT); if (!t) { e.className = ''; return; } e.innerHTML = '<span></span>'; e.firstChild.textContent = t; e.className = ''; void e.offsetWidth; e.className = 'on'; if (d) callT = setTimeout(() => { e.className = ''; }, Math.max(600, d * 1000 / Math.max(1, Show.speed))); };
   S.toast = t => { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(toT); toT = setTimeout(() => { e.className = ''; }, 2600); };
   S.noNames = () => S.names();
