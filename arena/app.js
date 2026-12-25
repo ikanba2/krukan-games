@@ -187,7 +187,8 @@ const GearCore = (C) => {
   G.skillOf = (h, style) => { const a = G.bag(h).sl[style], o = []; for (let i = 0; i < 5; i++) o.push(int(Array.isArray(a) ? a[i] : 0, 0, K.skillMax)); return o; };
   const skillCost = (lv) => { let n = 0; for (let i = 0; i < lv; i++) n += i + 1; return n; };
   G.skillCost = (lv) => lv + 1; /* อัปจากขั้น lv ไป lv+1 ใช้กี่แต้ม */
-  G.skillUsed = (h, style) => G.skillOf(h, style).reduce((a, v) => a + skillCost(v), 0);
+  G.skillSum = (list) => list.reduce((a, v) => a + skillCost(v), 0); /* ขั้นของทั้ง 5 สกิล › ใช้แต้มรวมเท่าไร */
+  G.skillUsed = (h, style) => G.skillSum(G.skillOf(h, style));
   G.statUsed = (h, style) => { const s = G.statOf(h, style); return STATS.reduce((a, k) => a + s[k], 0); };
   /* จัดแต้มให้ตามคำแนะนำของสาย */
   G.suggest = (style, pts) => {
@@ -359,6 +360,12 @@ const GearCore = (C) => {
       const i = int(a.slot, 0, 4), s = G.skillOf(h, a.style); if (s[i] >= K.skillMax) fail('สกิลนี้ถึงขั้นสูงสุดแล้ว');
       const left = G.skillPoints(h, ctx.lvl) - G.skillUsed(h, a.style), c = G.skillCost(s[i]); if (left < c) fail('แต้มสกิลไม่พอ ต้องใช้ ' + c + ' แต้ม เหลือ ' + Math.max(0, left) + ' แต้ม เลเวลขึ้นหรืออ่านตำราสกิลจะได้แต้มเพิ่ม');
       s[i]++; b.sl[a.style] = s; return { style: a.style, slot: i, lv: s[i] };
+    },
+    /* ตั้งขั้นทั้ง 5 สกิลของสายในครั้งเดียว (25 ธ.ค. 69: กดอัปในหน้าจอได้ต่อเนื่อง แล้วยืนยันครั้งเดียวแบบสเตตัส) */
+    skillSet(h, a, ctx, b) {
+      if (STY.indexOf(a.style) < 0) fail('เลือกสายอาวุธให้ถูกต้อง'); if (!Array.isArray(a.sl) || a.sl.length !== 5) fail('ข้อมูลขั้นสกิลไม่ครบ');
+      const o = a.sl.map(v => int(v, 0, K.skillMax)), all = G.skillPoints(h, ctx.lvl); if (G.skillSum(o) > all) fail('แต้มสกิลไม่พอ มีทั้งหมด ' + all + ' แต้ม เลเวลขึ้นหรืออ่านตำราสกิลจะได้แต้มเพิ่ม');
+      if (o.some(v => v > 0)) b.sl[a.style] = o; else delete b.sl[a.style]; return { style: a.style, sl: o };
     },
     book(h, a, ctx, b) { const n = int(a.n, 1, 50); take(b, { book: n }); b.bk = Math.min(200, b.bk + n); return { bk: b.bk }; },
     /* ร้านไอเทม: ซื้อน้ำยาและหินตีบวกด้วย TP */
@@ -17861,8 +17868,18 @@ const UI = (() => {
       <div class="g-tabs">${TABS.map(t => `<button data-t="${t[0]}">${U.em({ bag: 'bag', craft: 'forge', forge: 'upgrade', stat: 'stat', skill: 'skill', shop: 'shop' }[t[0]])}<b>${t[1]}</b><i></i></button>`).join('')}</div>
       <div class="g-next"></div><div class="g-main"><div class="g-list"></div><div class="g-side"></div></div></div></div>`);
     const $ = (s) => el.querySelector(s), list = $('.g-list'), side = $('.g-side'), narrow = () => innerWidth < 760 && !U.short();
-    const go = (to) => {
-      if (!to) return; const [t, id] = to;
+    /* แต้มสเตตัสหรือสกิลที่กดไว้แต่ยังไม่ยืนยัน: ออกจากหน้านี้เมื่อไรถามก่อน จะได้ไม่หาย · up = มีแต่เพิ่ม ไม่มีลด */
+    const pend = () => {
+      if (!draft || !el.isConnected) return null; const h = H();
+      if (tab === 'stat') { const c = Gear.statOf(h, style); return G.stats.some(s => draft[s.id] !== c[s.id]) ? { n: 'stat', a: { style, st: draft }, m: 'กำลังบันทึกสเตตัส', up: G.stats.every(s => draft[s.id] >= c[s.id]) } : null; }
+      if (tab === 'skill') { const c = Gear.skillOf(h, style); return draft.some((v, k) => v !== c[k]) ? { n: 'skillSet', a: { style, sl: draft }, m: 'กำลังบันทึกสกิล', up: draft.every((v, k) => v >= c[k]) } : null; }
+      return null;
+    };
+    const leave = async (fn) => { const p = pend(); if (p && await U.confirm('แต้มที่กดไว้ยังไม่ได้ยืนยัน บันทึกเลยไหม', 'บันทึก', 'ไม่บันทึก') && !(await act(p.n, p.a, p.m))) return; draft = null; fn(); };
+    U.gearQ = { pending: () => { const p = pend(); return !!(p && p.up && !busy); }, flush: () => { const p = pend(); if (p) return Api.gear(me, p.n, p.a).then(() => { if (el.isConnected) { draft = null; draw(); } }).catch(() => { }); } }; // ปิดเกมทั้งที่ยังไม่ยืนยัน (90-app.js saveBye)
+    const go = (to) => { if (to) leave(() => goNow(to)); };
+    const goNow = (to) => {
+      const [t, id] = to;
       if (t === 'hunt' || t === 'farm') { if (nav) nav(t, id); return; }
       if (t === 'arms' || t === 'wear' || t === 'pets' || t === 'shop') { if (nav) nav(t, id); return; }
       tab = t; sel = id || null; qty = 1; draft = null; if (t === 'craft' && id) flt = 'all'; if (t === 'forge' && id) style = W(id).style; draw(); list.scrollTop = 0; const on = list.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' }); if (sel) openSide();
@@ -17874,7 +17891,7 @@ const UI = (() => {
     async function readBook() { const n = bag().book || 0; if (!n) return; const r = await act('book', { n }, 'กำลังอ่านตำรา'); if (r) { Sfx.play('buy'); UI.toast('ได้แต้มสกิลเพิ่ม ' + n + ' แต้ม'); go(['skill']); } }
     const chips = (L, cur, attr) => `<div class="g-chips">${L.map(x => `<button data-${attr}="${x[0]}" class="${cur === x[0] ? 'on' : ''}">${esc(x[1])}</button>`).join('')}</div>`;
     const styChips = () => chips(STY.map(s => [s, cls(s)]), style, 's');
-    const bindSty = () => list.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { style = b.dataset.s; draft = null; sel = null; draw(); });
+    const bindSty = () => list.querySelectorAll('[data-s]').forEach(b => b.onclick = () => leave(() => { style = b.dataset.s; sel = null; draw(); }));
     const cell = (id, n, o) => { const x = I(id), t = tierOf(x); o = o || {}; return `<button class="gc${sel === id ? ' on' : ''}${o.dim ? ' dim' : ''}" data-id="${id}" style="--tc:${t[1]}">${ic(id)}${n != null ? `<span class="n">${n}</span>` : ''}<b>${esc(x.th)}</b>${o.sub ? `<small>${o.sub}</small>` : ''}</button>`; };
     const bindCells = () => list.querySelectorAll('.gc').forEach(b => b.onclick = () => { sel = b.dataset.id; qty = 1; draw(); openSide(); });
     const back = narrow() ? '<button class="btn sm gh bk">‹ กลับไปรายการ</button>' : '';
@@ -17962,31 +17979,37 @@ const UI = (() => {
 
     /* ----- สกิล ----- */
     function drawSkill() {
-      const h = H(), lv = Gear.skillOf(h, style), left = Gear.skillPoints(h, me.lvl) - Gear.skillUsed(h, style), look = Models.normLook(me.hero.look), wid = (W(look.weapon) || {}).style === style ? look.weapon : (Catalog.weapons.find(w => w.style === style) || {}).id;
+      const h = H(), cur = Gear.skillOf(h, style), lv = draft || (draft = cur.slice()), diff = lv.some((v, k) => v !== cur[k]), left = Gear.skillPoints(h, me.lvl) - Gear.skillSum(lv), look = Models.normLook(me.hero.look), wid = (W(look.weapon) || {}).style === style ? look.weapon : (Catalog.weapons.find(w => w.style === style) || {}).id;
       const kit = Battle.kits[style] || [], u = Catalog.ults[style] || {}, S5 = [kit[0], kit[1], kit[2], Battle.weaponSkill(wid) || (Battle.classes[style] || {}).sk, { id: 'ult_' + style, th: u.th || 'ท่าไม้ตาย', desc: u.desc || '', st: Battle.ultSt(style).st }], gst = Gear.bonus(h, me.lvl, Object.assign({}, look, { weapon: wid }), Date.now()).st;
-      const i = sel != null && +sel >= 0 && +sel < 5 ? +sel : 0;
-      list.innerHTML = styChips() + `<div class="g-pts"><b>${Math.max(0, left)}</b><span>แต้มสกิลที่เหลือ<small>ได้เลเวลละ 1 แต้ม และจากตำราสกิล (อ่านแล้ว ${Gear.bag(h).bk} เล่ม)</small></span></div>
-        <div class="g-sks">${S5.map((s, k) => s ? `<button class="gk${k === i ? ' on' : ''}" data-k="${k}"><span class="si">${SKILL_ICONS.has(s.id) ? `<img src="assets/skill-icons/${s.id}.webp" alt="">` : KEYS[k]}</span><span><b><i class="kkey">${KEYS[k]}</i> ${esc(s.th)}</b><small>${k < 3 && me.lvl < s.lv ? 'ใช้ได้เมื่อ Lv.' + s.lv : k === 3 ? 'สกิลประจำอาวุธ' : k === 4 ? 'ท่าไม้ตาย' : 'สกิลประจำสาย'}</small><i class="dots">${[0, 1, 2, 3, 4].map(n => `<u class="${n < lv[k] ? 'f' : ''}"></u>`).join('')}</i></span></button>` : '').join('')}</div>`;
-      bindSty(); list.querySelectorAll('.gk').forEach(b => b.onclick = () => { sel = b.dataset.k; draw(); openSide(); });
+      const i = sel != null && +sel >= 0 && +sel < 5 ? +sel : 0, lock = (k) => k < 3 && S5[k] && me.lvl < S5[k].lv, kind = (k) => k === 3 ? 'สกิลประจำอาวุธ' : k === 4 ? 'ท่าไม้ตาย' : 'สกิลประจำสาย', can = (k) => lv[k] < G.skillMax && left >= Gear.skillCost(lv[k]);
+      list.innerHTML = styChips() + `<div class="g-pts"><b>${Math.max(0, left)}</b><span>แต้มสกิลที่เหลือ<small>ได้เลเวลละ 1 แต้ม และจากตำราสกิล (อ่านแล้ว ${Gear.bag(h).bk} เล่ม)</small></span><span class="pb2">${diff && left >= 0 ? '<button class="btn yl sm ok2">ยืนยัน</button>' : ''}</span></div>
+        <div class="g-sks">${S5.map((s, k) => s ? `<div class="gk${k === i ? ' on' : ''}"><button class="gs1" data-k="${k}"><span class="si">${SKILL_ICONS.has(s.id) ? `<img src="assets/skill-icons/${s.id}.webp" alt="" decoding="sync">` : KEYS[k]}</span><span><b><i class="kkey">${KEYS[k]}</i> ${esc(s.th)}</b><small>${lock(k) ? 'ใช้ได้เมื่อ Lv.' + s.lv : kind(k)}</small><i class="dots">${[0, 1, 2, 3, 4].map(n => `<u class="${n < lv[k] ? n < cur[k] ? 'f' : 'f n' : ''}"></u>`).join('')}</i></span></button><div class="c"><button data-up="${k}" data-d="-1" title="ลดขั้น" ${lv[k] <= 0 ? 'disabled' : ''}>−</button><b>${lv[k]}</b><button class="ad" data-up="${k}" data-d="1" title="เพิ่มขั้น" ${can(k) ? '' : 'disabled'}>+<small>${lv[k] >= G.skillMax ? 'สูงสุด' : Gear.skillCost(lv[k]) + ' แต้ม'}</small></button></div></div>` : '').join('')}</div>`;
+      /* กดแล้วเปลี่ยนในหน้าจอทันที ยังไม่ส่งขึ้นระบบจนกว่าจะกดยืนยัน */
+      const redraw = () => { const op = side.classList.contains('open'), y = side.scrollTop; draw(); if (op) openSide(); side.scrollTop = y; };
+      const step = (k, n) => { if (n > 0 ? !can(k) : lv[k] <= 0) return; lv[k] += n; sel = String(k); Sfx.play('click'); redraw(); };
+      bindSty(); list.querySelectorAll('.gs1').forEach(b => b.onclick = () => { sel = b.dataset.k; draw(); openSide(); });
+      list.querySelectorAll('[data-up]').forEach(b => b.onclick = () => step(+b.dataset.up, +b.dataset.d));
+      const save = async () => { const o = await act('skillSet', { style, sl: lv }, 'กำลังบันทึกสกิล'); if (o) { draft = null; Sfx.play('buy'); UI.toast('บันทึกสกิลสาย' + cls(style) + 'แล้ว'); redraw(); } }, ok2 = list.querySelector('.ok2'); if (ok2) ok2.onclick = save;
       const s = S5[i], L = lv[i], mx = L >= G.skillMax, c = Gear.skillCost(L); if (!s) return setSide('');
-      setSide(`<div class="g-head" style="--tc:#7656f0">${SKILL_ICONS.has(s.id) ? `<img class="ii" src="assets/skill-icons/${s.id}.webp" alt="">` : ''}<div><em>ขั้น ${L} จาก ${G.skillMax}</em><h3>${esc(s.th)}</h3><p>${esc(s.desc)}</p></div></div>
+      setSide(`<div class="g-head" style="--tc:#7656f0">${SKILL_ICONS.has(s.id) ? `<img class="ii" src="assets/skill-icons/${s.id}.webp" alt="" decoding="sync">` : ''}<div><em>ขั้น ${L} จาก ${G.skillMax}</em><h3>${esc(s.th)}</h3><p>${esc(s.desc)}</p></div></div>
         ${Battle.stList(s).length ? `<h4>สถานะที่ติดศัตรู</h4><div class="stl">${Battle.stList(s).map(q => { const T = Battle.statuses[q[0]]; return `<span><i class="sti" style="--c:${T.c}">${StatusFx.icon(q[0])}</i><b>${esc(T.th)}</b><em>${q[1] ? Battle.stText({ st: [q] }, L, gst).replace(T.th + ' ', '') : 'ทันทีที่โดน'}</em><small>${esc(T.d)}</small></span>`; }).join('')}</div>` : ''}
-        <div class="g-cmp"><div><small>ตอนนี้</small><b>แรง +${Math.round((Gear.skillPow(L) - 1) * 100)}%</b>${s.cd && i < 4 ? `<span>คูลดาวน์ ${(s.cd * Gear.skillCd(L)).toFixed(1)} วิ</span>` : ''}</div>${mx ? '' : `<i>›</i><div class="to"><small>ขั้นต่อไป</small><b>แรง +${Math.round((Gear.skillPow(L + 1) - 1) * 100)}%</b>${s.cd && i < 4 ? `<span>คูลดาวน์ ${(s.cd * Gear.skillCd(L + 1)).toFixed(1)} วิ</span>` : ''}</div>`}</div>
-        ${mx ? '<p class="g-ok">สกิลนี้สูงสุดแล้ว</p>' : `<button class="btn pk mk" ${left >= c ? '' : 'disabled'}>${left >= c ? 'อัปสกิล ใช้ ' + c + ' แต้ม' : 'ต้องใช้ ' + c + ' แต้ม (มี ' + Math.max(0, left) + ')'}</button>${left < c ? '<button class="btn gh sm wh">หาแต้มสกิลจากไหน</button>' : ''}`}<button class="btn gh sm rs">คืนแต้มสกิลสายนี้ทั้งหมด (ฟรี)</button>`);
-      const mk = side.querySelector('.mk'); if (mk) mk.onclick = async () => { const o = await act('skill', { style, slot: i }, 'กำลังอัปสกิล'); if (o) { Sfx.play('buy'); UI.toast(s.th + ' ขึ้นเป็นขั้น ' + o.lv); draw(); } };
+        <div class="g-cmp"><div><small>${L !== cur[i] ? 'หลังยืนยัน' : 'ตอนนี้'}</small><b>แรง +${Math.round((Gear.skillPow(L) - 1) * 100)}%</b>${s.cd && i < 4 ? `<span>คูลดาวน์ ${(s.cd * Gear.skillCd(L)).toFixed(1)} วิ</span>` : ''}</div>${mx ? '' : `<i>›</i><div class="to"><small>ขั้นต่อไป</small><b>แรง +${Math.round((Gear.skillPow(L + 1) - 1) * 100)}%</b>${s.cd && i < 4 ? `<span>คูลดาวน์ ${(s.cd * Gear.skillCd(L + 1)).toFixed(1)} วิ</span>` : ''}</div>`}</div>
+        ${mx ? '<p class="g-ok">สกิลนี้สูงสุดแล้ว</p>' : `<button class="btn mk" ${left >= c ? '' : 'disabled'}>${left >= c ? 'เพิ่ม 1 ขั้น ใช้ ' + c + ' แต้ม' : 'ต้องใช้ ' + c + ' แต้ม (มี ' + Math.max(0, left) + ')'}</button>${left < c ? '<button class="btn gh sm wh">หาแต้มสกิลจากไหน</button>' : ''}`}
+        <div class="g-row"><button class="btn gh sm rs" ${lv.some(v => v > 0) ? '' : 'disabled'}>ล้างแต้ม</button><button class="btn pk ok" ${diff && left >= 0 ? '' : 'disabled'}>${left < 0 ? 'แต้มเกิน ' + -left : diff ? 'ยืนยันสกิล' : 'บันทึกแล้ว'}</button></div>`);
+      const mk = side.querySelector('.mk'); if (mk) mk.onclick = () => step(i, 1);
       const wh = side.querySelector('.wh'); if (wh) wh.onclick = () => go(['bag', 'book']);
-      side.querySelector('.rs').onclick = async () => { if (await U.confirm('คืนแต้มสกิลของสาย' + cls(style) + 'ทั้งหมด แล้วอัปใหม่ได้ ใช่ไหม', 'คืนแต้ม')) { if (await act('skill', { style, reset: true })) draw(); } };
+      side.querySelector('.ok').onclick = save; side.querySelector('.rs').onclick = () => { lv.fill(0); redraw(); };
     }
 
     function draw() {
       side.classList.remove('open', 'flow'); $('.g-res').innerHTML = `<span>Lv.<b>${me.lvl}</b></span><span class="tp"><b>${U.tpText(me)}</b> TP</span>`;
-      const h = H(), sp = Gear.statPoints(me.lvl) - Gear.statUsed(h, style), sk = Gear.skillPoints(h, me.lvl) - Gear.skillUsed(h, style), dot = { stat: sp > 0 ? sp : '', skill: sk > 0 && Gear.skillOf(h, style).some(v => v < G.skillMax && Gear.skillCost(v) <= sk) ? sk : '', craft: G.recipes.filter(r => r.kind !== 'item' && !Gear.owns(h, r.kind, r.id) && Gear.hasMats(h, r.mats)).length || '' };
+      const h = H(), slv = tab === 'skill' && draft || Gear.skillOf(h, style), sp = Gear.statPoints(me.lvl) - (tab === 'stat' && draft ? G.stats.reduce((a, s) => a + draft[s.id], 0) : Gear.statUsed(h, style)), sk = Gear.skillPoints(h, me.lvl) - Gear.skillSum(slv), dot = { stat: sp > 0 ? sp : '', skill: sk > 0 && slv.some(v => v < G.skillMax && Gear.skillCost(v) <= sk) ? sk : '', craft: G.recipes.filter(r => r.kind !== 'item' && !Gear.owns(h, r.kind, r.id) && Gear.hasMats(h, r.mats)).length || '' };
       el.querySelectorAll('.g-tabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === tab); const i = b.querySelector('i'); i.textContent = dot[b.dataset.t] || ''; i.hidden = !dot[b.dataset.t]; });
       const n = U.nextStep(me), nx = $('.g-next'); nx.hidden = !n || (U.short() && tab !== 'bag') || (n.go[0] === tab && (!n.go[1] || n.go[1] === sel)); if (n && !nx.hidden) { nx.innerHTML = `<span><b>ทำต่อ</b> ${esc(n.t)} <small>${esc(n.s)}</small></span><button class="btn sm">${esc(n.b)} ›</button>`; nx.querySelector('button').onclick = () => go(n.go); }
       const top = list.scrollTop; side.scrollTop = 0; ({ bag: drawBag, craft: drawCraft, forge: drawForge, stat: drawStat, skill: drawSkill })[tab](); list.scrollTop = top;
     }
     el.querySelectorAll('.g-tabs button').forEach(b => b.onclick = () => go([b.dataset.t]));
-    $('.x').onclick = onClose; $('.inv').onclick = () => go(['wear']); $('.sv').onclick = () => U.saveAll(me).catch(() => { }); draw(); if (focus) openSide();
+    $('.x').onclick = () => leave(onClose); $('.inv').onclick = () => go(['wear']); $('.sv').onclick = async () => { const p = pend(); if (p) { if (!(await act(p.n, p.a, p.m))) return; draft = null; draw(); } U.saveAll(me).catch(() => { }); }; draw(); if (focus) openSide();
   };
 
   /* ---------- ฉากเต็มจอที่แตะแล้วไปต่อทันที (ผู้ใช้แจ้ง 24 ธ.ค. 69: ฟักไข่เสร็จแล้วแตะไปต่อไม่ได้) ----------
@@ -18858,7 +18881,7 @@ const App = (() => {
     const me = A.me; if (!me || (me.guest && !me.teacherPlay)) return; Api.bye = true;
     try {
       let fl = null; if (Farm.cur) fl = Farm.cur.flush(); else if (e && e.type === 'pagehide' && Battle.state()) spend();
-      if (UI.wearQ && UI.wearQ.pending()) UI.wearQ.flush();
+      if (UI.wearQ && UI.wearQ.pending()) UI.wearQ.flush(); if (UI.gearQ && UI.gearQ.pending()) UI.gearQ.flush();
       if (me.teacherPlay) Promise.resolve(fl).then(() => { if (Api.teacherDirty()) return Api.teacherPush(); }).catch(() => { }); else if (progNew(me)) UI.saveAll(me, true);
     } catch (x) { console.warn('saveBye', x); }
     setTimeout(() => { Api.bye = false; }, 3000);
