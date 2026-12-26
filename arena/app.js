@@ -17348,7 +17348,7 @@ const UI = (() => {
       <div class="hubm v2">
         <div class="hf">${U.playBtn(me)}${ban('duel', 'c-duel', 'ban_duel', 'ดวลจัดอันดับ', 'สู้ 1 ต่อ 1 วันนี้ ' + (d.today || 0) + ' จาก ' + (d.perDay || Catalog.duel.perDay) + ' ครั้ง')}${ban('solo', 'c-solo', 'ban_solo', 'เล่นคนเดียว', 'ล่าบอส ทีม 3 ต่อ 3 กลิตช์บุก')}${ban('party', 'c-party', 'ban_party', 'เล่นกับเพื่อน', 'เปิดห้องเล่นด้วยกันได้ถึง 20 คน')}${ban('farm', 'c-world', 'ban_world', 'โลกกว้าง', '14 แผนที่ Lv.1 ถึง 100')}
           <div class="hf2"><button class="hb h2" data-a="raid">${U.em('raid')}<b>บอสห้องเรียน</b><small>ครูเปิดในคาบ</small><span class="live" hidden>LIVE</span></button><button class="hb h2" data-a="tutor">${U.em('tutor')}<b>สอนเล่น</b><small>ทบทวนปุ่ม</small></button></div></div>
-        <div class="hdock">${dock('wear', 'bag', 'คลัง', 'แตะใส่ได้เลย')}${dock('shop', 'shop', 'ร้านค้า', 'ซื้อของด้วย TP')}${dock('gear', 'upgrade', 'อัปเกรด', 'คราฟ สกิล', '<span class="dot" hidden></span>')}${dock('pets', '@paw', 'สัตว์เลี้ยง', 'คู่หูคอยบัฟ')}${dock('ward', 'ward', 'แต่งตัว', 'ชุด สี ออร่า')}${dock('char', 'char', 'ตัวละคร', 'เปลี่ยนฟรี')}${dock('ranks', 'ranks', 'อันดับ', 'สัปดาห์นี้')}</div>
+        <div class="hdock">${dock('wear', 'bag', 'คลัง', 'แตะใส่ได้เลย')}${dock('shop', 'shop', 'ร้านค้า', 'ซื้อของด้วย TP')}${dock('gear', 'upgrade', 'อัปเกรด', 'คราฟ สกิล', '<span class="dot" hidden></span>')}${dock('pets', '@paw', 'สัตว์เลี้ยง', 'คู่หูคอยบัฟ')}${dock('ward', 'ward', 'แต่งตัว', 'ตัวละคร ผม สี')}${dock('ranks', 'ranks', 'อันดับ', 'สัปดาห์นี้')}</div>
       </div>`);
     el.querySelectorAll('.hb').forEach(b => b.onclick = () => b.dataset.a === 'solo' ? U.modes(me, act) : act(b.dataset.a));
     { const n = U.nextStep(me), k = n && n.go[0]; if (n && k !== 'craft' || (n && /ครบแล้ว/.test(n.t))) { const b = el.querySelector(`.hdock [data-a=${k === 'shop' || k === 'wear' || k === 'pets' ? k : 'gear'}]`); if (!b.querySelector('.dot')) b.insertAdjacentHTML('beforeend', '<span class="dot"></span>'); b.querySelector('.dot').hidden = false; b.querySelector('small').textContent = { stat: 'มีแต้มสเตตัส', skill: 'มีแต้มสกิล', craft: 'คราฟได้แล้ว', forge: 'ตีบวกได้', bag: 'มีตำราสกิล', shop: 'น้ำยาใกล้หมด' }[k] || n.t; } }
@@ -19135,7 +19135,6 @@ const App = (() => {
     if (a === 'arms') return act('wear', x || 'weapon');
     if (a === 'wear') return UI.wear(me, () => Party.info() ? act('party') : hub(), x);
     if (a === 'pets') return UI.pets(me, () => Party.info() ? act('party') : hub(), x);
-    if (a === 'char') return UI.ward(me, () => hub(), 'base');
     if (a === 'ranks') return UI.ranks(() => hub());
     if (a === 'duel') {
       const r = await UI.run('กำลังหาคู่ดวล', () => Api.call('opponents'));
