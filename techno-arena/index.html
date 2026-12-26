@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TECHNO ARENA เกมฮีโร่ 3 มิติ เล่นฟรีในเบราว์เซอร์</title>
+<meta name="description" content="เกมฮีโร่ 3 มิติของ KruKan.in.th สู้มังกร ออกผจญภัย 14 แผนที่ เล่นกับเพื่อนในวง LAN และตอบคำถามเพื่อเพิ่มพลัง เล่นฟรี ไม่ต้องติดตั้ง">
+<meta name="theme-color" content="#17205A">
+<meta property="og:title" content="TECHNO ARENA เกมฮีโร่ 3 มิติ">
+<meta property="og:description" content="สู้มังกร ออกผจญภัย ตอบคำถามเพิ่มพลัง เล่นฟรีในเบราว์เซอร์">
+<meta property="og:image" content="https://ikanba2.github.io/krukan-games/techno-arena/art/og.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="art/icon.png">
+<link rel="preload" as="image" href="art/cover-wide.webp" media="(min-aspect-ratio: 9/10)" fetchpriority="high">
+<link rel="preload" as="image" href="art/cover-tall.webp" media="(max-aspect-ratio: 9/10)" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Sarabun:wght@400;600;700&display=swap">
+<style>
+@font-face{font-family:'Kanit';src:url(fonts/Kanit-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{--night:#17205A;--deep:#0E1540;--cloud:#F2F7FF;--sky:#2B7FE4;--gold:#FFC53D;--pink:#E3177E;--soft:#48558C;--disp:'Chakra Petch','Kanit',sans-serif;--body:'Sarabun','Kanit',sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--cloud);color:var(--night);font:400 19px/1.65 var(--body);overflow-x:hidden}
+img,video{display:block;max-width:100%}
+h2{font:700 clamp(30px,4.4vw,54px)/1.12 var(--disp);letter-spacing:-.01em;text-wrap:balance}
+h3{font:700 clamp(21px,2.3vw,30px)/1.2 var(--disp);text-wrap:balance}
+p{max-width:62ch}
+.wrap{width:min(1240px,100% - 40px);margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:4px}
+
+/* ปุ่มเริ่มเล่น: แผ่นทองตัดมุมแบบเดียวกับปุ่มในเกม */
+.play{--c:14px;display:inline-grid;place-items:center;text-decoration:none;color:#3A2300;background:linear-gradient(180deg,#FFF0B0 0,#FFD257 46%,#F2A91C 54%,#FFC845 100%);font:700 28px/1 var(--disp);padding:.62em 1.7em .68em;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));white-space:nowrap;transition:filter .15s}
+.playw{display:inline-block;filter:drop-shadow(0 6px 0 #9A5B00) drop-shadow(0 14px 22px rgba(14,21,64,.4));transition:transform .15s,filter .15s}
+.playw:hover{transform:translateY(-2px)}.playw:hover .play{filter:brightness(1.07)}
+.playw:active{transform:translateY(5px);filter:drop-shadow(0 1px 0 #9A5B00) drop-shadow(0 6px 10px rgba(14,21,64,.4))}
+.play:focus-visible{outline:none}.playw:focus-within{outline:3px solid #fff;outline-offset:5px;box-shadow:0 0 0 9px var(--pink)}
+
+/* หน้าปก: เห็นภาพเต็มใบเสมอ ปุ่มวางบนวงแสงที่พื้นลาน */
+.hero{position:relative;height:min(100vh,56.25vw);height:min(100svh,56.25vw);min-height:300px;background:var(--deep) url(art/blur-wide.webp) center/cover;overflow:hidden;isolation:isolate}
+.hero img{position:absolute;inset:0;margin:auto;height:100%;width:auto;max-width:none;aspect-ratio:16/9;object-fit:cover;-webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.hero .go{position:absolute;left:50%;bottom:4.2%;transform:translateX(-50%);z-index:2}
+.hero .play{font-size:clamp(20px,min(3.1vw,5.6vh),44px);padding:.52em 1.9em .58em}
+.ring{position:absolute;left:50%;bottom:1.5%;width:min(78vh,44vw);aspect-ratio:4/1;transform:translateX(-50%);border-radius:50%;z-index:1;background:radial-gradient(closest-side,rgba(255,225,130,.75),rgba(255,197,61,.28) 60%,transparent);animation:ring 3.4s ease-in-out infinite}
+@keyframes ring{0%,100%{opacity:.35;transform:translateX(-50%) scale(.86)}50%{opacity:1;transform:translateX(-50%) scale(1.12)}}
+@media (min-aspect-ratio:1777/1000){.hero img{width:auto}}
+@media (max-aspect-ratio:1777/1000){.hero img{width:100%;height:100%;-webkit-mask:none;mask:none}}
+@media (max-aspect-ratio:9/10){.hero{height:150vw;background-image:url(art/blur-tall.webp)}.hero img{aspect-ratio:2/3;width:100%;height:100%}.hero .go{bottom:5.5%}.hero .play{font-size:clamp(24px,7.4vw,46px)}.ring{width:84vw;bottom:2.5%}}
+
+.lead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 34px;padding:clamp(26px,3.6vw,46px) 0 clamp(30px,4.4vw,58px)}
+.lead h2{flex:1 1 520px}.lead p{flex:1 1 360px;color:var(--soft)}
+
+/* หน้ามังงะ: ช่องภาพเฉียงจากในเกมจริง */
+.manga{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(8px,1.1vw,16px) 0}
+.pan{position:relative;overflow:hidden;background:var(--deep);color:#fff}
+.pan>img,.pan>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pan::after{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(180deg,transparent,rgba(10,15,48,.86) 72%);pointer-events:none}
+.cap{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:0 clamp(20px,3vw,44px) clamp(18px,2.4vw,34px)}
+.cap p{font-size:clamp(17px,1.35vw,20px);line-height:1.5;margin-top:4px;max-width:46ch;color:#E4EBFF}
+.p1{grid-column:1/-1;aspect-ratio:16/8.4;clip-path:polygon(0 0,100% 0,100% 95%,0 100%)}
+.p1 .cap{padding-bottom:clamp(30px,4.6vw,66px);padding-right:210px}
+.p2,.p3,.p4,.p5{aspect-ratio:auto;height:clamp(300px,34vw,440px)}
+.p2{grid-column:1/8;clip-path:polygon(0 4%,100% 0,calc(100% - 56px) 100%,0 100%)}
+.p3{grid-column:8/-1;margin-left:-42px;clip-path:polygon(56px 0,100% 0,100% 96%,0 100%)}
+.p3 .cap{padding-left:60px}
+.p4{grid-column:1/6;clip-path:polygon(0 0,calc(100% - 56px) 0,100% 100%,0 96%)}
+.p4 .cap{padding-right:70px;padding-bottom:clamp(30px,3.4vw,48px)}
+.p5{grid-column:6/-1;margin-left:-42px;clip-path:polygon(0 0,100% 0,100% 100%,56px 100%);background:linear-gradient(115deg,#3B1C86,#B0176F 58%,#F08A1D)}
+.p5 .cap{padding-left:84px}
+.p5::after{inset:52% 0 0;background:linear-gradient(180deg,transparent,rgba(20,10,52,.94) 58%)}
+.suits{position:absolute;z-index:0;inset:0 0 0 24%;display:flex;align-items:flex-end;justify-content:center}
+.suits img{height:82%;width:auto;aspect-ratio:1;margin:0 -12%;filter:drop-shadow(0 8px 14px rgba(8,10,40,.55))}
+.suits img:nth-child(2){z-index:1;height:93%}
+.snd{position:absolute;z-index:3;right:clamp(16px,2.4vw,34px);bottom:clamp(34px,5vw,72px);min-height:46px;padding:0 20px;border:0;font:700 18px/1 var(--disp);color:var(--night);background:#fff;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);cursor:pointer}
+.snd:hover{background:var(--gold)}
+
+/* ลองตอบคำถาม: กรอบเดียวกับในเกม */
+.quiz{margin-top:clamp(56px,8vw,118px);background:linear-gradient(180deg,#5FB2F6,#BFE3FF 62%,var(--cloud));padding:clamp(48px,6vw,86px) 0 clamp(40px,6vw,84px);clip-path:polygon(0 46px,100% 0,100% 100%,0 100%)}
+.quiz .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:30px clamp(30px,6vw,90px);align-items:center}
+.quiz p{margin-top:14px}
+.sets{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.sets button{min-height:50px;padding:0 20px;border:0;font:700 19px/1 var(--disp);color:var(--night);background:rgba(255,255,255,.78);clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);padding-right:30px;cursor:pointer}
+.sets button:hover{background:#fff}.sets [aria-pressed=true]{background:var(--night);color:#fff}
+.box{background:linear-gradient(170deg,#1D2A66,#101742);color:#F2F6FF;padding:16px 18px 18px;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);min-height:356px;display:flex;flex-direction:column}
+.box .bar{display:flex;justify-content:space-between;padding:4px 12px 5px;background:rgba(255,197,61,.2);color:#FFDC8C;font:700 18px/1.3 var(--disp)}
+.q{display:flex;align-items:center;gap:14px;min-height:104px;font:700 25px/1.3 var(--body);padding:10px 2px}
+.q.calc{justify-content:center;font:700 54px/1 var(--disp)}.q img{width:92px;height:92px;object-fit:contain}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ops button{display:flex;align-items:center;gap:10px;min-height:56px;padding:4px 14px 4px 10px;border:0;text-align:left;font:700 22px/1.15 var(--body);color:#F2F6FF;background:rgba(255,255,255,.14);clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%);cursor:pointer}
+.ops button:not(:disabled):hover{background:rgba(255,255,255,.26)}.ops i{flex:none;width:27px;height:27px;display:grid;place-items:center;font:700 17px/1 var(--disp);color:#3A2300;background:linear-gradient(180deg,#FFEAA8,#E0A637)}
+.ops .ok{background:linear-gradient(100deg,#1FA765,#17855A)}.ops .no{background:linear-gradient(100deg,#D0405F,#9C2C4B)}.ops :disabled:not(.ok):not(.no){opacity:.45}
+.res{flex:1;display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:12px;font-size:18px;line-height:1.4;min-height:66px}
+.res b.g{color:#7DFFB5}.res b.r{color:#FFA3B4}.res button{flex:none;min-height:46px;border:0;padding:0 20px;font:700 18px/1 var(--disp);background:var(--gold);color:#3A2300;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);cursor:pointer}
+
+/* อาวุธ 5 สาย */
+.arms{padding:clamp(48px,6vw,90px) 0}
+.arms ul{list-style:none;padding:0;margin-top:clamp(20px,3vw,36px);display:grid;grid-template-columns:repeat(5,1fr);gap:24px 20px}
+.arms img{height:clamp(110px,11vw,150px);width:auto;margin-left:-8px;filter:drop-shadow(0 10px 12px rgba(23,32,90,.28))}
+.arms h3{margin-top:10px;font-size:clamp(20px,1.8vw,25px)}.arms li p{color:var(--soft);font-size:18px;line-height:1.5;margin-top:2px}
+
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.05fr);gap:34px clamp(26px,4vw,60px);padding-bottom:clamp(56px,7vw,100px)}
+.how h3{margin-bottom:12px}.how dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;align-items:center}.how dt{display:flex;gap:5px}.how dd{margin:0}
+kbd{font:700 17px/1 var(--disp);min-width:34px;height:34px;padding:0 9px;display:inline-grid;place-items:center;background:#fff;color:var(--night);box-shadow:0 3px 0 #B9C6E6;border-radius:4px}
+.how p+p{margin-top:12px}
+
+.end{position:relative;color:#fff;background:var(--deep) url(art/field.webp) center 62%/cover;clip-path:polygon(0 46px,100% 0,100% 100%,0 100%)}
+.end::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,21,64,.1),rgba(14,21,64,.78))}
+.end .wrap{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px;padding:clamp(170px,21vw,300px) 0 74px}
+.end h2{text-shadow:0 3px 18px rgba(14,21,64,.75)}.end a.yt{color:#fff;font-weight:600;text-underline-offset:5px}.end a.yt:hover{color:var(--gold)}
+.end small{font-size:16px;color:#D5DEFA}
+
+/* ปุ่มลอย: ขึ้นเมื่อเลื่อนพ้นหน้าปก */
+.dock{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,140%);z-index:9;transition:transform .28s cubic-bezier(.2,1.2,.4,1),visibility .28s;visibility:hidden}
+.dock.on{transform:translate(-50%,0);visibility:visible}.dock .play{font-size:23px;--c:10px}
+
+@media (max-width:900px){.quiz .wrap{grid-template-columns:1fr}.arms ul{grid-template-columns:repeat(3,1fr)}.how{grid-template-columns:1fr 1fr}}
+@media (max-width:700px){body{font-size:18px}.manga{gap:10px}.p1{aspect-ratio:auto;height:auto;clip-path:none;background:var(--night)}.p1>video{position:static;height:auto;aspect-ratio:16/9}.p1::after{display:none}.p1 .cap{position:static;padding:16px 18px 22px}.snd{bottom:auto;top:calc((100vw - 40px)*.5625 - 58px);right:10px}
+.p2,.p3,.p4,.p5{grid-column:1/-1;margin:0;height:66vw;min-height:250px}.p2{clip-path:polygon(0 0,100% 0,100% 94%,0 100%)}.p3{clip-path:polygon(0 6%,100% 0,100% 100%,0 95%)}.p4{clip-path:polygon(0 0,100% 5%,100% 95%,0 100%)}.p5{clip-path:polygon(0 5%,100% 0,100% 100%,0 100%)}.p2 .cap,.p3 .cap,.p4 .cap,.p5 .cap{padding:0 20px 26px}.p5{height:78vw}.suits{inset:0 0 12%}.suits img{height:78%;margin:0 -11% 6%}.suits img:nth-child(2){height:86%}
+.arms ul{grid-template-columns:1fr;gap:16px}.arms li{display:grid;grid-template-columns:96px 1fr;column-gap:14px;align-items:center}.arms img{grid-row:1/3;height:92px;margin:0}.arms h3{margin:0;align-self:end}.arms li p{align-self:start}.how{grid-template-columns:1fr}.q.calc{font-size:46px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ring{animation:none;opacity:.8}.dock,.playw{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <h1 class="sr">TECHNO ARENA เกมฮีโร่ 3 มิติ</h1>
+  <picture><source media="(max-aspect-ratio: 9/10)" srcset="art/cover-tall.webp"><img src="art/cover-wide.webp" alt="ไรเดอร์เทคโนกับฮีโร่อีก 4 คนสู้กับมังกรแดงพ่นไฟบนลานหินใต้ท้องฟ้าสดใส" fetchpriority="high"></picture>
+  <span class="ring" aria-hidden="true"></span>
+  <span class="go playw"><a class="play" href="https://ikanba2.github.io/krukan-games/arena/" target="_blank" rel="noopener">เริ่มเล่น</a></span>
+</header>
+
+<main>
+<section class="wrap lead"><h2>จับอาวุธ รวมเพื่อน แล้วไปล้มมังกร</h2><p>เล่นฟรีในเบราว์เซอร์ ไม่ต้องติดตั้ง ใช้ได้ทั้งคอมพิวเตอร์ แท็บเล็ต และมือถือ กดเริ่มเล่นแล้วเกมจะเปิดในแท็บใหม่</p></section>
+
+<section class="wrap manga" aria-label="ภาพจากในเกม">
+  <article class="pan p1"><video id="v" muted loop playsinline preload="none" poster="art/poster.webp" aria-label="คลิปปาร์ตี้ 4 คนสู้มังกรเปลวสุริยะจากในเกมจริง"><source src="art/gameplay.mp4" type="video/mp4"></video><button class="snd" type="button" id="snd">เปิดเสียง</button><div class="cap"><h3>ล่าบอสด้วยกันทั้งปาร์ตี้</h3><p>หลบวงแดง สวนกลับ แล้วปล่อยท่าไม้ตายพร้อมกัน คลิปนี้อัดจากในเกมจริง</p></div></article>
+  <article class="pan p2"><img src="art/world.webp" alt="ฮีโร่ปีกขาวใช้สกิลไฟสู้ฝูงมอนสเตอร์กลางทุ่งหญ้า" loading="lazy"><div class="cap"><h3>โลกกว้าง 14 แผนที่</h3><p>ตั้งแต่เลเวล 1 ถึง 100 เก็บของ อัปเกรดอาวุธ และเลี้ยงสัตว์คู่ใจ</p></div></article>
+  <article class="pan p3"><img src="art/duel.webp" alt="ฮีโร่ปีกผีเสื้อถือเคียวเผชิญหน้าอัศวินดำตัวใหญ่" loading="lazy"><div class="cap"><h3>ดวลจัดอันดับ</h3><p>ฝีมือล้วน ไม่มีคำถามคั่น ติด 5 อันดับแรกได้ใส่ชุดพิเศษทั้งสัปดาห์</p></div></article>
+  <article class="pan p4"><img src="art/party.webp" alt="ฮีโร่ปีกไฟฟันดาบคู่ใส่มังกรยักษ์" loading="lazy"><div class="cap"><h3>เล่นกับเพื่อนในวง LAN</h3><p>เปิดห้อง บอกรหัส แล้วลุยได้ถึง 20 คน ทุกเครื่องต้องใช้ Wi-Fi หรือ LAN เดียวกัน</p></div></article>
+  <article class="pan p5"><div class="suits" aria-hidden="true"><img src="art/s-rrabbit.webp" alt="" loading="lazy"><img src="art/s-rdragon.webp" alt="" loading="lazy"><img src="art/s-rtiger.webp" alt="" loading="lazy"></div><div class="cap"><h3>แปลงร่างเป็นไรเดอร์</h3><p>ชุดไรเดอร์และชุดแฟชั่น 25 ชุด สะสมแต้มจากการสู้แล้วแลกได้ในเกม</p></div></article>
+</section>
+
+<section class="quiz"><div class="wrap">
+  <div><h2>ตอบถูก ฮีโร่แรงขึ้นทันที</h2><p>ระหว่างสู้จะมีคำถามเล็ก ๆ ขึ้นมาโดยเกมไม่หยุด ตอบถูกได้แต้มกับพลังเสริม 2 นาที เลือกชุดคำถามเองได้ก่อนเล่น ลองตอบดูตรงนี้เลย</p>
+    <div class="sets" role="group" aria-label="เลือกชุดคำถาม"><button type="button" data-s="math" aria-pressed="true">คิดเลขเร็ว</button><button type="button" data-s="eng" aria-pressed="false">คำศัพท์ English</button><button type="button" data-s="less" aria-pressed="false">บทเรียน ป.1 ถึง ม.3</button></div>
+    <p>ครูหรือหัวหน้าห้องใส่คำถามของตัวเองได้ด้วย</p></div>
+  <div class="box" aria-live="polite"><div class="bar"><span id="qn">คิดเลขเร็ว</span><span id="qs"></span></div><div class="q" id="q"></div><div class="ops" id="ops"></div><div class="res" id="res"></div></div>
+</div></section>
+
+<section class="wrap arms"><h2>เลือกอาวุธที่เข้ากับมือ</h2>
+  <ul>
+    <li><img src="art/w-blade.webp" alt="" loading="lazy"><h3>ดาบกับโล่</h3><p>ทนที่สุด ยืนรับแทนเพื่อนได้</p></li>
+    <li><img src="art/w-dual.webp" alt="" loading="lazy"><h3>ดาบคู่</h3><p>ฟันไว พุ่งเข้าออกเร็ว</p></li>
+    <li><img src="art/w-great.webp" alt="" loading="lazy"><h3>อาวุธสองมือ</h3><p>ช้าแต่หนัก ฟาดทีเดียวโดนทั้งฝูง</p></li>
+    <li><img src="art/w-ranged.webp" alt="" loading="lazy"><h3>ธนู</h3><p>ยิงไกล เก็บเลเวลได้เร็ว</p></li>
+    <li><img src="art/w-magic.webp" alt="" loading="lazy"><h3>คทาเวท</h3><p>ร่ายเวทวงกว้างจากแนวหลัง</p></li>
+  </ul>
+</section>
+
+<section class="wrap how" aria-label="วิธีเล่น">
+  <div><h3>เล่นบนคอมพิวเตอร์</h3><dl><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>เดิน</dd><dt><kbd>J</kbd></dt><dd>โจมตี กดค้างฟันต่อเนื่อง</dd><dt><kbd>Space</kbd></dt><dd>กลิ้งหลบ</dd><dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></dt><dd>สกิล</dd><dt><kbd>F</kbd></dt><dd>ท่าไม้ตาย</dd></dl></div>
+  <div><h3>เล่นบนมือถือ</h3><p>หมุนเครื่องเป็นแนวนอน นิ้วซ้ายลากจอยเพื่อเดิน นิ้วขวากดโจมตีและสกิล</p><p>ถ้าไม่อยากกดเอง เปิดปุ่มออโต้ให้ฮีโร่สู้แทนได้</p></div>
+  <div><h3>เข้าเกมครั้งแรก</h3><p>กดทดลองเล่นได้ทันทีโดยไม่ต้องสมัคร</p><p>ถ้าอยากเก็บเลเวลไว้เล่นต่อเครื่องอื่น ให้สมัครสมาชิก หรือเข้าด้วยบัญชีนักเรียนที่ครูให้</p></div>
+</section>
+
+<section class="end"><div class="wrap"><h2>มังกรรออยู่ที่ลานประลอง</h2><span class="playw"><a class="play" href="https://ikanba2.github.io/krukan-games/arena/" target="_blank" rel="noopener">เริ่มเล่น</a></span><a class="yt" href="https://www.youtube.com/watch?v=WIa1FdmnIG4" target="_blank" rel="noopener">ดูคลิปเล่นจริง 12 นาทีบน YouTube</a><small>TECHNO ARENA โดย KruKan.in.th</small></div></section>
+</main>
+<div class="dock playw" id="dock"><a class="play" href="https://ikanba2.github.io/krukan-games/arena/" target="_blank" rel="noopener">เริ่มเล่น</a></div>
+
+<script>
+(() => {
+  const $ = (s) => document.getElementById(s), D = {"math":[{"q":"10 + 30 = ?","o":["30","41","50","40"],"a":3,"w":"10 + 30 = 40"},{"q":"7 + 6 = ?","o":["12","10","13","11"],"a":2,"w":"7 เติมอีก 3 เป็น 10 แล้วบวกที่เหลือ 3 ได้ 13"},{"q":"32 + 51 = ?","o":["85","84","83","82"],"a":2,"w":"หลักสิบ 30 + 50 = 80 หลักหน่วย 2 + 1 = 3 รวมเป็น 83"},{"q":"2 + 4 = ?","o":["7","9","8","6"],"a":3,"w":"2 + 4 = 6"},{"q":"82 + 8 = ?","o":["90","100","91","92"],"a":0,"w":"82 + 8 = 90"},{"q":"98 − 27 = ?","o":["61","71","69","72"],"a":1,"w":"หลักสิบ 90 − 20 = 70 หลักหน่วย 8 − 7 = 1 ได้ 71"},{"q":"77 − 25 = ?","o":["42","50","52","51"],"a":2,"w":"หลักสิบ 70 − 20 = 50 หลักหน่วย 7 − 5 = 2 ได้ 52"},{"q":"5 − 3 = ?","o":["5","2","3","4"],"a":1,"w":"5 − 3 = 2 เพราะ 2 + 3 = 5"},{"q":"17 − 7 = ?","o":["9","8","11","10"],"a":3,"w":"17 − 7 = 10 เพราะ 10 + 7 = 17"},{"q":"100 − 50 = ?","o":["40","50","49","48"],"a":1,"w":"100 − 50 = 50 เพราะ 50 + 50 = 100"},{"q":"90 × 5 = ?","o":["450","460","455","440"],"a":0,"w":"9 × 5 = 45 แล้วเติม 0 ได้ 450"},{"q":"5 × 4 = ?","o":["24","21","20","22"],"a":2,"w":"5 × 4 คือ 5 + 5 + 5 + 5 = 20"},{"q":"40 × 2 = ?","o":["90","70","80","78"],"a":2,"w":"4 × 2 = 8 แล้วเติม 0 ได้ 80"},{"q":"5 × 9 = ?","o":["45","40","36","55"],"a":0,"w":"5 × 8 = 40 บวกอีก 5 ได้ 45"},{"q":"9 × 8 = ?","o":["82","80","72","81"],"a":2,"w":"9 × 7 = 63 บวกอีก 9 ได้ 72"},{"q":"32 ÷ 4 = ?","o":["9","7","10","8"],"a":3,"w":"4 × 8 = 32 ดังนั้น 32 ÷ 4 = 8"},{"q":"200 ÷ 4 = ?","o":["60","50","52","51"],"a":1,"w":"4 × 50 = 200 ดังนั้น 200 ÷ 4 = 50"},{"q":"12 ÷ 3 = ?","o":["1","4","3","2"],"a":1,"w":"3 × 4 = 12 ดังนั้น 12 ÷ 3 = 4"},{"q":"100 ÷ 10 = ?","o":["8","12","11","10"],"a":3,"w":"10 × 10 = 100 ดังนั้น 100 ÷ 10 = 10"},{"q":"27 ÷ 3 = ?","o":["11","10","9","8"],"a":2,"w":"3 × 9 = 27 ดังนั้น 27 ÷ 3 = 9"}],"eng":[{"q":"สิงโต ภาษาอังกฤษคือคำใด","o":["cow","cat","lion","rabbit"],"a":2,"w":"lion แปลว่า สิงโต","p":"e-lion"},{"q":"หมู ภาษาอังกฤษคือคำใด","o":["cow","fish","pig","lion"],"a":2,"w":"pig แปลว่า หมู","p":"e-pig"},{"q":"แตงโม ภาษาอังกฤษคือคำใด","o":["banana","orange","mango","watermelon"],"a":3,"w":"watermelon แปลว่า แตงโม","p":"e-watermelon"},{"q":"ปู่ ตา ภาษาอังกฤษคือคำใด","o":["grandfather","grandmother","sister","mother"],"a":0,"w":"grandfather แปลว่า ปู่ ตา","p":"e-grandpa"},{"q":"ดินสอ ภาษาอังกฤษคือคำใด","o":["glue","pencil","chair","paper"],"a":1,"w":"pencil แปลว่า ดินสอ","p":"e-pencil"},{"q":"กระต่าย ภาษาอังกฤษคือคำใด","o":["snake","rabbit","goat","mouse"],"a":1,"w":"rabbit แปลว่า กระต่าย","p":"e-rabbit"},{"q":"ไก่ ภาษาอังกฤษคือคำใด","o":["chicken","tiger","goat","mouse"],"a":0,"w":"chicken แปลว่า ไก่","p":"e-chicken"},{"q":"ผม ภาษาอังกฤษคือคำใด","o":["mouth","hair","feet","eyes"],"a":1,"w":"hair แปลว่า ผม","p":"e-body_hair"},{"q":"พี่สาว น้องสาว ภาษาอังกฤษคือคำใด","o":["father","brother","sister","grandmother"],"a":2,"w":"sister แปลว่า พี่สาว น้องสาว","p":"e-sister"},{"q":"สีเขียว ภาษาอังกฤษคือคำใด","o":["green","purple","red","black"],"a":0,"w":"green แปลว่า สีเขียว","p":"e-green"},{"q":"เท้า ภาษาอังกฤษคือคำใด","o":["mouth","eyes","hands","feet"],"a":3,"w":"feet แปลว่า เท้า","p":"e-feet"},{"q":"กระดาษ ภาษาอังกฤษคือคำใด","o":["pen","crayon","book","paper"],"a":3,"w":"paper แปลว่า กระดาษ","p":"e-paper"},{"q":"กาว ภาษาอังกฤษคือคำใด","o":["paper","glue","chair","book"],"a":1,"w":"glue แปลว่า กาว","p":"e-glue"},{"q":"วัว ภาษาอังกฤษคือคำใด","o":["cow","fish","cat","lion"],"a":0,"w":"cow แปลว่า วัว","p":"e-cow"}],"less":[{"q":"ต้นอยากพักสายตาทุก 20 นาทีตอนใช้แท็บเล็ต แต่ชอบลืม ควรทำอย่างไร","o":["ตั้งนาฬิกาเตือน","พยายามจำเวลาเอง","เล่นไปจนกว่าจะง่วง"],"a":0,"w":"นาฬิกาเตือนช่วยให้ไม่ลืมพัก"},{"q":"เพื่อน 2 คนช่วยกันจัดห้อง คนหนึ่งกวาดพื้น อีกคนเช็ดกระดานพร้อมกัน ดีอย่างไร","o":["งานเสร็จเร็วขึ้น","ต้องทำงานซ้ำสองรอบ","งานมีขั้นตอนมากขึ้น"],"a":0,"w":"แบ่งงานที่ทำพร้อมกันได้ ช่วยประหยัดเวลา"},{"q":"กติกา: “ถ้ามีดาว 3 ดวง ประตูเปิด” ตอนนี้มีดาว 3 ดวงพอดี ประตูจะเป็นอย่างไร","o":["เปิด","บอกไม่ได้","ปิด"],"a":0,"w":"มีดาวครบ 3 ดวงตามกติกา ประตูจึงเปิด"},{"q":"เราจะเปิดเว็บไซต์เพื่ออ่านข้อมูล ต้องใช้โปรแกรมประเภทใด","o":["เว็บเบราว์เซอร์","โปรแกรมวาดภาพระบายสี","โปรแกรมเครื่องคิดเลข"],"a":0,"w":"เว็บเบราว์เซอร์คือโปรแกรมที่ใช้เปิดเว็บไซต์"},{"q":"เราค้นคำว่า “เสือ” แล้วเจอแต่ทีมฟุตบอล แต่อยากอ่านเรื่องสัตว์ ควรพิมพ์เพิ่มว่าอะไร","o":["สัตว์ป่า","เสื้อทีม","ตารางแข่งขัน"],"a":0,"w":"เพิ่มคำที่ตรงเรื่อง ผลค้นหาจึงตรงขึ้น"},{"q":"เราจะเลือกเส้นทางเดินไปโรงเรียนที่ปลอดภัยที่สุด ข้อมูลใดไม่จำเป็นต้องใช้","o":["สีของบ้านข้างทาง","รถพลุกพล่านหรือไม่","มีไฟส่องสว่าง"],"a":0,"w":"สีของบ้านข้างทางไม่ได้ทำให้เส้นทางปลอดภัยขึ้นหรือลดลง จึงเป็นข้อมูลที่ไม่จำเป็น"},{"q":"ในค่าย ทุกคนที่ใส่หมวกแดงเป็นลูกเสือ โป้งใส่หมวกแดง สรุปได้ว่าอย่างไร","o":["โป้งเป็นลูกเสือ","โป้งไม่ใช่ลูกเสือ","ยังสรุปอะไรไม่ได้"],"a":0,"w":"ทุกคนที่ใส่หมวกแดงเป็นลูกเสือ โป้งจึงเป็นด้วย"},{"q":"เราอ่านโฆษณาขายครีมทาผิว คำใดเป็นสัญญาณว่าโฆษณานี้อาจพูดเกินจริง","o":["แน่นอน 100%","ผลิตในประเทศไทย","ราคา 120 บาท"],"a":0,"w":"คำว่า “แน่นอน 100%” เป็นการยืนยันเกินจริงที่มักตรวจสอบไม่ได้ ใช้เพื่อชวนให้เชื่อ"},{"q":"เซล A1 ถึง A4 มีค่า 3, 7, 2 และ 8 สูตร =SUM(A1:A4) ใช้รวมค่าทุกเซล ได้ผลเท่าใด","o":["20","8","4"],"a":0,"w":"SUM รวมทุกค่าในช่วง: 3 + 7 + 2 + 8 = 20"},{"q":"โพสต์ที่เราเขียนเมื่อปีก่อน วันนี้คนอื่นยังค้นเจอ ร่องรอยแบบนี้เรียกว่าอะไร","o":["รอยเท้าดิจิทัล","ไวรัสคอมพิวเตอร์","บรรณานุกรม"],"a":0,"w":"รอยเท้าดิจิทัลคือสิ่งที่เราทิ้งไว้ในโลกออนไลน์"},{"q":"ไฟในบ้านเปิดปิดแต่ละดวงได้อิสระ เพราะต่อแบบใด","o":["อนุกรม","วงจรลัด","ขนาน","วงจรเปิด"],"a":2,"w":"ขนานแต่ละสายทำงานเป็นอิสระ"},{"q":"ข้อใดควรทำเป็นขั้นแรกก่อนตัดวัสดุ","o":["วัดขนาดและทำเครื่องหมาย","ทาสีให้สวยงาม","ยึดชิ้นส่วนเข้าด้วยกัน","ทดสอบรับน้ำหนัก"],"a":0,"w":"ต้องวัดและทำเครื่องหมายก่อนตัด"},{"q":"ส่วนลดเมื่อยอดอย่างน้อย 100 บาท ยอด 100 บาทควรได้ส่วนลดไหม และใช้เงื่อนไขใด","o":["ได้ · total < 100","ไม่ได้ · total > 100","ไม่ได้ · total == 0","ได้ · total >= 100"],"a":3,"w":"อย่างน้อย 100 รวม 100 ใช้ >="},{"q":"โปรแกรมคิดค่าขนม รับจำนวนชิ้นแล้วบอกราคารวม ข้อใดเป็นข้อมูลเข้า","o":["ใบเสร็จ","จำนวนชิ้น","ข้อความขอบคุณ","ราคารวม"],"a":1,"w":"จำนวนชิ้นต้องรู้ก่อนคำนวณ"},{"q":"ภาพที่เป็น All rights reserved ต้องการนำมาใช้ ควรทำอย่างไร","o":["ขออนุญาตเจ้าของก่อน","ใส่เครดิตแล้วใช้เลย","ตัดต่อให้ต่างจากเดิม","ใช้เฉพาะในโรงเรียน"],"a":0,"w":"เจ้าของสงวนสิทธิ์ทั้งหมด ต้องขออนุญาตก่อน"},{"q":"คอมพิวเตอร์ในห้องเรียนต่อกับเครื่องพิมพ์ผ่านไวไฟของห้อง เป็นเครือข่ายชนิดใด","o":["WAN","PAN","ไม่ใช่เครือข่าย","LAN"],"a":3,"w":"ภายในห้องหรืออาคารเดียวเป็นเครือข่ายเฉพาะที่หรือ LAN"},{"q":"เมื่อกดพิมพ์งานแล้วกระดาษออกจากเครื่องพิมพ์ ขั้นนี้คือขั้นใด","o":["รับข้อมูล","ประมวลผล","แสดงผล","เก็บข้อมูล"],"a":2,"w":"เครื่องพิมพ์นำผลลัพธ์ออกมาบนกระดาษ จึงเป็นขั้นแสดงผล"},{"q":"ข้อใดเป็นโทษของอินเทอร์เน็ต","o":["เรียนออนไลน์","ติดต่อญาติที่อยู่ไกล","ถูกหลอกให้กรอกรหัสผ่าน","ค้นข้อมูลทำรายงาน"],"a":2,"w":"การถูกหลอกเอารหัสผ่านเป็นโทษที่เกิดจากการใช้อินเทอร์เน็ตโดยไม่ระวัง"},{"q":"ทีมติดตารางเวรทำความสะอาดแล้วเริ่มทำตามตารางทุกวัน ทีมอยู่ในขั้นใดของการแก้ปัญหา","o":["ขั้นดำเนินการ","ขั้นวางแผน","ขั้นตรวจสอบผล","ขั้นวิเคราะห์ปัญหา"],"a":0,"w":"การลงมือทำตามแผนที่วางไว้คือขั้นดำเนินการ"},{"q":"เงื่อนไขมีประพจน์ 2 ข้อ ตารางค่าความจริงต้องมีกี่แถว","o":["2 แถว","3 แถว","4 แถว","6 แถว"],"a":2,"w":"จริงจริง จริงเท็จ เท็จจริง และเท็จเท็จ ได้ 4 กรณี"}]}, NAME = { math: 'คิดเลขเร็ว', eng: 'คำศัพท์ English', less: 'คำถามจากบทเรียน' };
+  const mix = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let set = 'math', bag = [], right = 0;
+  function ask() {
+    if (!bag.length) bag = mix(D[set]);
+    const it = bag.pop(), o = mix(it.o.map((t, i) => [t, i === it.a])), q = $('q'), ops = $('ops'), res = $('res');
+    $('qn').textContent = NAME[set]; $('qs').textContent = right ? 'ถูกแล้ว ' + right + ' ข้อ' : '';
+    q.className = 'q' + (set === 'math' ? ' calc' : ''); q.textContent = '';
+    if (it.p) { const im = new Image(); im.src = 'art/' + it.p + '.webp'; im.alt = ''; q.append(im); }
+    const s = document.createElement('span'); s.textContent = it.q; q.append(s); ops.textContent = ''; res.textContent = 'แตะคำตอบที่คิดว่าใช่';
+    o.forEach((x, i) => {
+      const b = document.createElement('button'), n = document.createElement('i'); b.type = 'button'; n.textContent = i + 1; b.append(n, x[0]); ops.append(b);
+      b.onclick = () => {
+        [...ops.children].forEach((e, k) => { e.disabled = true; if (o[k][1]) e.classList.add('ok'); }); if (!x[1]) b.classList.add('no'); else right++;
+        res.textContent = ''; const t = document.createElement('span'), h = document.createElement('b'), g = document.createElement('button');
+        h.className = x[1] ? 'g' : 'r'; h.textContent = x[1] ? 'ถูกต้อง โจมตีแรงขึ้น 25% ' : 'ยังไม่ถูก '; t.append(h, it.w); g.type = 'button'; g.textContent = 'ข้อต่อไป'; g.onclick = ask; res.append(t, g); $('qs').textContent = right ? 'ถูกแล้ว ' + right + ' ข้อ' : '';
+      };
+    });
+  }
+  document.querySelectorAll('.sets button').forEach(b => b.onclick = () => { set = b.dataset.s; bag = []; document.querySelectorAll('.sets button').forEach(x => x.setAttribute('aria-pressed', x === b)); ask(); });
+  ask();
+
+  /* วิดีโอ: โหลดและเล่นเมื่อเลื่อนมาถึง หยุดเมื่อพ้นจอ */
+  const v = $('v'), snd = $('snd'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let wants = !calm;
+  const lab = () => { snd.textContent = v.paused ? 'เล่นคลิป' : v.muted ? 'เปิดเสียง' : 'ปิดเสียง'; };
+  snd.onclick = () => { if (v.paused) { wants = true; v.play().catch(() => { }); } else v.muted = !v.muted; lab(); };
+  ['play', 'pause', 'volumechange'].forEach(e => v.addEventListener(e, lab)); lab();
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(e => { if (e[0].isIntersecting) { if (wants) v.play().catch(() => { }); } else if (!v.paused) v.pause(); }, { threshold: 0.25 }).observe(v);
+    let top = true, end = false; const dock = $('dock'), show = () => dock.classList.toggle('on', !top && !end);
+    new IntersectionObserver(e => { top = e[0].isIntersecting; show(); }).observe(document.querySelector('.hero .go'));
+    new IntersectionObserver(e => { end = e[0].isIntersecting; show(); }).observe(document.querySelector('.end .playw'));
+  }
+})();
+</script>
+</body>
+</html>

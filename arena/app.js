@@ -77,7 +77,7 @@ const GearCore = (C) => {
     const o = h.owned = obj(h.owned), b = o.bag = obj(o.bag);
     b.i = obj(b.i); b.st = obj(b.st); b.sl = obj(b.sl); b.pt = obj(b.pt); b.pr = obj(b.pr); b.bf = obj(b.bf); b.bk = int(b.bk, 0, 200);
     Object.keys(b.i).forEach(k => { const n = int(b.i[k], 0, MAXN); if (!own(ITEM, k) || !n) delete b.i[k]; else b.i[k] = n; });
-    b.eq = obj(b.eq); b.ge = obj(b.ge); b.fa = int(b.fa, 0, 15);
+    b.eq = obj(b.eq); b.ge = obj(b.ge); b.fa = int(b.fa, 0, 31);
     Object.keys(b.eq).forEach(s => { const x = G.item(b.eq[s]); if (!x || x.kind !== 'gear' || x.slot !== s || !b.i[x.id]) delete b.eq[s]; });
     Object.keys(b.ge).forEach(k => { const x = G.item(k), n = int(b.ge[k], 0, C.armor.max); if (!x || x.kind !== 'gear' || !b.i[k] || !n) delete b.ge[k]; else b.ge[k] = n; });
     b.so = (Array.isArray(b.so) ? b.so : []).filter((k, i, L) => G.suit(k) && L.indexOf(k) === i); if (!b.so.length) delete b.so; if (!b.so || b.so.indexOf(b.sw) < 0) delete b.sw;
@@ -131,11 +131,11 @@ const GearCore = (C) => {
   };
   /* สิ่งที่คนอื่นเห็น: ชุดเกราะ ปีก และสัตว์เลี้ยง เก็บไว้ใน look.g และ look.p */
   /* h.champ = อันดับ 1–5 ของสัปดาห์ที่แล้ว: สวมชุดพิเศษทั้งตัว (ไม่มีค่าพลัง) เว้นแต่เจ้าตัวเลือกเก็บไว้ (fa บิต 4)
-     b.sw = ชุดไรเดอร์ที่ซื้อแล้วและสวมอยู่ (c = 9 เต็มตัวรวมหมวก) มาก่อนชุดอันดับ เว้นแต่เลือกโชว์ชุดอันดับ (fa บิต 8) · ซ่อนชั่วคราวด้วย fa บิต 4 เหมือนกัน
+     b.sw = ชุดไรเดอร์ที่ซื้อแล้วและสวมอยู่ (c = 9 เต็มตัวรวมหมวก) มาก่อนชุดอันดับ เว้นแต่เลือกโชว์ชุดอันดับ (fa บิต 8) · ซ่อนชั่วคราวด้วย fa บิต 4 เหมือนกัน · แสดงปีกที่ใส่อยู่คู่กับชุดด้วย fa บิต 16 (26 ธ.ค. 69) ชุดอันดับมีปีกของตัวเองจึงไม่ใช้บิตนี้
      เซิร์ฟเวอร์ใส่ h.champ เฉพาะตอนส่งออกให้หน้าเกม ไม่เขียนลงชีต หมดสัปดาห์แล้วชุดจึงคืนเองทันที */
   G.dress = (h) => {
     const b = G.bag(h); if (!h.look || typeof h.look !== 'object') return h.look; const g = {}, cr = b.fa & 4 ? 0 : int(h.champ, 0, 5), su = b.fa & 4 || (cr && b.fa & 8) ? '' : b.sw || '', ch = su ? 0 : cr;
-    if (ch) { C.armor.slots.forEach(s => { g[s.id] = 'champ' + ch; }); h.look.c = ch; } else if (su) { ['top', 'bottom', 'glove', 'shoes'].forEach(s => { if (s !== 'glove' || !G.suit(su).fash) g[s] = su; }); h.look.c = 9; } else delete h.look.c;
+    if (ch) { C.armor.slots.forEach(s => { g[s.id] = 'champ' + ch; }); h.look.c = ch; } else if (su) { ['top', 'bottom', 'glove', 'shoes'].forEach(s => { if (s !== 'glove' || !G.suit(su).fash) g[s] = su; }); if (b.fa & 16 && b.eq.wing) g.wing = G.item(b.eq.wing).set; h.look.c = 9; } else delete h.look.c;
     if (!ch && !su) Object.keys(b.eq).forEach(s => { if (b.fa & (s === 'wing' ? 2 : 1)) return; g[s] = G.item(b.eq[s]).set; });
     if (Object.keys(g).length) h.look.g = g; else delete h.look.g;
     if (b.po >= 0) h.look.p = b.pe[b.po].k; else delete h.look.p;
@@ -375,12 +375,12 @@ const GearCore = (C) => {
       if (a.off) { delete b.eq[String(a.slot)]; G.dress(h); return { off: String(a.slot) }; }
       const list = (Array.isArray(a.ids) ? a.ids : a.id ? [a.id] : []).slice(0, 5).map(x => G.item(String(x))); // all = แทนที่ทั้งชุดตามรายการนี้
       list.forEach(x => { if (!x || x.kind !== 'gear') fail('ไอเทมนี้สวมใส่ไม่ได้'); if (!b.i[x.id]) fail('ยังไม่มี' + x.th); if (x.lv > ctx.lvl) fail(x.th + 'ใส่ได้ตั้งแต่ Lv.' + x.lv); });
-      if (a.all) b.eq = {}; if (a.fa != null) b.fa = int(a.fa, 0, 15); list.forEach(x => { b.eq[x.slot] = x.id; }); G.dress(h); return { on: list.map(x => x.id) };
+      if (a.all) b.eq = {}; if (a.fa != null) b.fa = int(a.fa, 0, 31); list.forEach(x => { b.eq[x.slot] = x.id; }); G.dress(h); return { on: list.map(x => x.id) };
     },
     /* ชุดไรเดอร์แฟชั่น: ซื้อแล้วสวมให้เลย · suitOn {id: ''} = ถอด */
-    suitBuy(h, a, ctx, b) { const x = G.suit(String(a.id)); if (!x) fail('ไม่พบชุดนี้ในร้าน'); if ((b.so || []).indexOf(x.id) >= 0) fail('มีชุดนี้แล้ว ซื้อซ้ำไม่ได้'); ctx.cost(x.price); b.so = (b.so || []).concat([x.id]); b.sw = x.id; b.fa &= 3; G.dress(h); return { suit: x.id }; },
-    suitOn(h, a, ctx, b) { const id = String(a.id || ''); if (id && (b.so || []).indexOf(id) < 0) fail('ยังไม่มีชุดนี้ ซื้อได้ที่ร้านค้า'); if (id) { b.sw = id; b.fa &= 3; } else delete b.sw; G.dress(h); return { suit: id }; },
-    fash(h, a, ctx, b) { b.fa = int(a.v, 0, 15); G.dress(h); return { fa: b.fa }; },
+    suitBuy(h, a, ctx, b) { const x = G.suit(String(a.id)); if (!x) fail('ไม่พบชุดนี้ในร้าน'); if ((b.so || []).indexOf(x.id) >= 0) fail('มีชุดนี้แล้ว ซื้อซ้ำไม่ได้'); ctx.cost(x.price); b.so = (b.so || []).concat([x.id]); b.sw = x.id; b.fa &= 19; G.dress(h); return { suit: x.id }; },
+    suitOn(h, a, ctx, b) { const id = String(a.id || ''); if (id && (b.so || []).indexOf(id) < 0) fail('ยังไม่มีชุดนี้ ซื้อได้ที่ร้านค้า'); if (id) { b.sw = id; b.fa &= 19; } else delete b.sw; G.dress(h); return { suit: id }; },
+    fash(h, a, ctx, b) { b.fa = int(a.v, 0, 31); G.dress(h); return { fa: b.fa }; },
     gearUp(h, a, ctx, b) {
       const x = G.item(String(a.id)), A = C.armor; if (!x || x.kind !== 'gear' || !b.i[x.id]) fail('ยังไม่มีชิ้นนี้'); const lv = int(b.ge[x.id], 0, A.max); if (lv >= A.max) fail('ชิ้นนี้ตีบวกถึงขั้นสูงสุดแล้ว');
       need(b, A.mats[lv]); ctx.cost(A.price[lv]); take(b, A.mats[lv]); b.ge[x.id] = lv + 1; return { id: x.id, to: lv + 1 };
@@ -1226,6 +1226,13 @@ const Sfx = (() => {
     return go(V.a, { rate: r * 0.97, vol: 0.7 * (o.vol || 1) });
   };
 
+  /* ---------- เสียงอ่านคำศัพท์ English (assets/en/*.m4a) โหลดเฉพาะคำที่ถูกถาม · load = โหลดรอไว้ก่อน ---------- */
+  S.word = function (w, load) {
+    if (!/^[a-z0-9_]+$/.test(w || '') || !init() || Engine.fast) return; const id = 'en_' + w, go = () => { if (!load && !muted && bufs[id]) { S.lastWord = w; smp(id, { vol: 1.5, vary: 0, wet: 0, must: true }); } };
+    if (bufs[id]) return go();
+    fetch('assets/en/' + w + '.m4a').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(decode).then(b => { bufs[id] = b; go(); }).catch(() => { });
+  };
+
   /* ---------- ตัวเลือกเสียงตามเหตุการณ์ ---------- */
   S.play = function (name, o) {
     if (muted || !init() || Engine.fast) return;
@@ -1853,12 +1860,12 @@ const Models = (() => {
     return l;
   }
   Mo.normLook = normLook;
-  /* ชุดไรเดอร์ (24 ธ.ค. 69): rider = เทคโนของครู · rtiger rrabbit rrat rdragon = ชุดแฟชั่นที่ซื้อได้ · เต็มตัวรวมหมวก ไม่มีปีก · ปรับเฉพาะตอนประกอบโมเดล หน้าตาฮีโร่ที่บันทึกไว้ไม่ถูกแตะ */
+  /* ชุดไรเดอร์ (24 ธ.ค. 69): rider = เทคโนของครู · rtiger rrabbit rrat rdragon = ชุดแฟชั่นที่ซื้อได้ · เต็มตัวรวมหมวก มีปีกได้ถ้าเจ้าของเลือกแสดง · ปรับเฉพาะตอนประกอบโมเดล หน้าตาฮีโร่ที่บันทึกไว้ไม่ถูกแตะ */
   Mo.suit = (l) => (l && l.g && l.c === 9 && Armor.full(l.g.top) ? l.g.top : ''); // รหัสชุดเต็มตัวที่สวมอยู่ (ว่าง = ไม่ได้สวม)
   Mo.isRider = (l) => !!Mo.suit(l);
   Mo.plain = (l) => { if (!Mo.isRider(l)) return l; l = Object.assign({}, l); delete l.g; delete l.c; return l; }; // ตู้แต่งตัว: ถอดชุดเต็มตัวให้เห็นหน้าตาที่กำลังแก้
   Mo.face = (l) => Mo.suit(l) || normLook(l).base; // ชื่อภาพหน้า (busts, portraits)
-  const bodyLook = (l) => { l = normLook(l); const st = Mo.suit(l); if (st) { l.g = { top: st, bottom: st, glove: st, shoes: st }; l.base = l.hair = l.top = l.bottom = l.shoes = Armor.fullBase(st, !!(Catalog.chars.find(c => c.id === l.base) || {}).male); l.acc = 'none'; l.dye = {}; l.finish = 'matte'; } return l; };
+  const bodyLook = (l) => { l = normLook(l); const st = Mo.suit(l); if (st) { l.g = Object.assign({ top: st, bottom: st, glove: st, shoes: st }, l.g.wing ? { wing: l.g.wing } : null); l.base = l.hair = l.top = l.bottom = l.shoes = Armor.fullBase(st, !!(Catalog.chars.find(c => c.id === l.base) || {}).male); l.acc = 'none'; l.dye = {}; l.finish = 'matte'; } return l; };
 
   /* look ตาม API.md (รุ่นอนิเมะ) · opts: {outline, glitch, forge, rim} · ต้องเรียก Models.need(Models.lookIds(look)) ก่อน */
   Mo.buildHero = function (look, opts) {
@@ -10294,7 +10301,7 @@ const Api = (() => {
     const league = (r) => Gear.leagueOf(r);
     function me() {
       const s = state(), x = xp(), B = bx(s), t = A.teacherPlay, lvl = t ? Math.max(1, Math.min(Catalog.level.max, s.tlv || 30)) : Gear.levelOf(x.total + B.bxp);
-      return { key: t ? 'teacher' : 'guest', name: t ? 'ครู' : 'ผู้เยี่ยมชม', level: (t && A.playLevel) || 'ม.1', room: t ? 'โหมดครู' : 'ทดลองเล่น', number: 0, year: '', xp: x, lvl, bxp: B.bxp, bxpUse: B.bxp, grind: { today: B.today, dayMax: dayMaxOf(s) }, all: !!(t && s.all),
+      return { wv: 1, key: t ? 'teacher' : 'guest', name: t ? 'ครู' : 'ผู้เยี่ยมชม', level: (t && A.playLevel) || 'ม.1', room: t ? 'โหมดครู' : 'ทดลองเล่น', number: 0, year: '', xp: x, lvl, bxp: B.bxp, bxpUse: B.bxp, grind: { today: B.today, dayMax: dayMaxOf(s) }, all: !!(t && s.all),
         tp: t ? TP_INF : x.total + s.bonus - s.spent, spent: s.spent, bonus: s.bonus, tpInf: t, teacherPlay: t,
         champ: t && s.champ ? { r: s.champ, w: '' } : null, // ครูลองสวมชุดอันดับ 1–5 ให้นักเรียนดูได้
         hero: { heroName: s.heroName, look: s.look, skills: s.skills, owned: fullOwned(s), forge: s.forge, starter: s.starter, bag: Gear.bag(gh(s)) }, unlocked: unlocked(x), power: 100 + lvl * 8,
@@ -10322,8 +10329,8 @@ const Api = (() => {
       if (a.lvl != null) s.tlv = Math.max(1, Math.min(Catalog.level.max, Math.round(+a.lvl) || 1));
       if (a.all != null) s.all = !!a.all;
       if (a.forge && Gear.weapon(a.forge.id)) s.forge[a.forge.id] = Math.max(0, Math.min(Catalog.forge.max, a.forge.lv | 0));
-      if (a.champ != null) { s.champ = Math.max(0, Math.min(5, a.champ | 0)); b.fa = (b.fa & 3) | (s.champ ? 8 : 0); Gear.dress(h); }
-      if (a.rider != null) { if (a.rider) { b.sw = Catalog.armor.staff[0].id; b.fa &= 3; s.champ = 0; } else b.fa |= 4; Gear.dress(h); }
+      if (a.champ != null) { s.champ = Math.max(0, Math.min(5, a.champ | 0)); b.fa = (b.fa & 19) | (s.champ ? 8 : 0); Gear.dress(h); }
+      if (a.rider != null) { if (a.rider) { b.sw = Catalog.armor.staff[0].id; b.fa &= 19; s.champ = 0; } else b.fa |= 4; Gear.dress(h); }
       if (a.bk != null) b.bk = Math.max(0, Math.min(200, a.bk | 0));
       if (a.card && Gear.card(a.card)) { if (b.bf[a.card] > Date.now()) delete b.bf[a.card]; else Gear.give(h, { cards: [a.card] }, Date.now()); }
       if (a.reset) { const keep = { heroName: s.heroName, look: null, starter: s.starter }; Object.assign(s, { owned: { part: s.owned.part.filter(p => p.split(':')[0] === s.starter) }, forge: {}, all: false, tlv: 1, spent: 0, bonus: 0, champ: 0 }, keep); s.look = Models.normLook({ base: s.starter }); }
@@ -10426,7 +10433,9 @@ const Quiz = (() => {
   const SCOPE_KEY = 'arena_qscope';
   Q.scope = () => { try { const s = JSON.parse(localStorage.getItem(SCOPE_KEY) || 'null'); return s && s.grade ? s : null; } catch (e) { return null; } };
   Q.setScope = (s) => { try { localStorage.setItem(SCOPE_KEY, JSON.stringify(s)); } catch (e) { } };
-  Q.scopeText = (s) => { if (!s && QCustom.active()) return QCustom.TITLE + ' ' + QCustom.active().length + ' ข้อ'; s = s || Q.scope(); if (!s || !index) return ''; const c = s.course && index.find(i => i.code === s.course), h = c && s.ch && (c.chs || []).find(x => x.ch === s.ch); return s.grade + ' · ' + (c ? c.title.replace(' ' + s.grade, '') : 'ทุกวิชา') + (h ? ' · บทที่ ' + h.ch + (h.title ? ' ' + h.title : '') : c ? ' · ทุกเรื่อง' : ''); };
+  /* ชุดฝึกที่ไม่ผูกกับบทเรียน (make_drills.py, 26 ธ.ค. 69): คิดเลขเร็ว และคำศัพท์ English · ใน index มี kind: 'drill' */
+  const ALL = Q.ALL = { MATH: 'รวมบวก ลบ คูณ หาร', EN: 'รวมทุกหมวด' };
+  Q.scopeText = (s) => { if (!s && QCustom.active()) return QCustom.TITLE + ' ' + QCustom.active().length + ' ข้อ'; s = s || Q.scope(); if (!s || !index) return ''; const c = s.course && index.find(i => i.code === s.course), h = c && s.ch && (c.chs || []).find(x => x.ch === s.ch); const d = index.find(i => i.grade === s.grade && i.kind === 'drill'); if (d) return s.grade + (c ? ' · ' + c.title : '') + (h ? ' · ' + h.title : c ? ' · ' + ALL[d.family] : ' · ทุกระดับ'); return s.grade + ' · ' + (c ? c.title.replace(' ' + s.grade, '') : 'ทุกวิชา') + (h ? ' · บทที่ ' + h.ch + (h.title ? ' ' + h.title : '') : c ? ' · ทุกเรื่อง' : ''); };
 
   Q.quick = (it) => it.src === 'kb' || !it.code && !(it.tbl && it.tbl.length) && (it.ctx || '').length <= 60 && (it.q || '').length + (it.ctx || '').length <= 120 && Math.max.apply(null, it.opts.map(x => String(x).length)) <= 40;
   /* เตรียมคลังตามผู้เล่น: ชั้นเดียวกัน · วิชาที่มีคะแนนได้น้ำหนักมากกว่า · course = เจาะจงวิชาเดียว (บอสห้อง) */
@@ -10441,7 +10450,7 @@ const Quiz = (() => {
       const mine = me && me.xp ? Object.keys(me.xp.byCourse || {}).filter(c => index.some(i => i.code === c)) : [];
       codes = index.filter(i => i.grade === grade).map(i => i.code);
       mine.forEach(c => { if (!codes.includes(c)) codes.push(c); });
-      if (!codes.length) codes = index.map(i => i.code);
+      if (!codes.length) codes = index.filter(i => i.kind !== 'drill').map(i => i.code);
     }
     if (!onlyCourse && QCustom.shared && QCustom.active()) codes = []; // อยู่ในห้องของเพื่อน: ใช้ชุดที่หัวหน้าห้องส่งมา ไม่ต้องโหลดคลัง
     const all = await Promise.all(codes.map(course));
@@ -10465,7 +10474,7 @@ const Quiz = (() => {
     if (!pool.length) return null;
     if (!bag.length) { bag = shuffle(pool.map((x, i) => i).filter(i => !seen.has(pool[i].id))); if (!bag.length) { seen.clear(); bag = shuffle(pool.map((x, i) => i)); } }
     const it = pool[bag.pop()]; seen.add(it.id);
-    const opts = shuffle(it.opts.map((t, i) => ({ t, ok: i === it.ans })));
+    const opts = shuffle(it.opts.map((t, i) => Object.assign({ t, ok: i === it.ans }, it.oi ? { p: it.oi[i] } : null)));
     return Object.assign({}, it, { opts });
   };
   Q.pool = () => pool.slice();
@@ -10478,6 +10487,7 @@ const Quiz = (() => {
     const ms = Object.entries(stats.miss || {}).sort((a, b) => b[1] - a[1])[0];
     if (ms && index) {
       const [code, ch] = ms[0].split('|'), c = index.find(i => i.code === code), h = c && (c.chs || []).find(x => x.ch === +ch);
+      if (c && c.kind === 'drill') return 'ลองฝึก ' + c.grade + ' เรื่อง' + (h ? h.title : c.title) + ' อีกรอบ (ตอบผิด ' + ms[1] + ' ข้อ)';
       if (c) return 'ควรกลับไปทบทวน ' + c.title + (h ? ' บทที่ ' + h.ch + (h.title ? ' ' + h.title : '') : '') + ' (ตอบผิด ' + ms[1] + ' ข้อ)';
     }
     const by = me && me.xp && me.xp.byCourse ? Object.values(me.xp.byCourse).filter(c => c && c.title) : [];
@@ -10493,20 +10503,22 @@ const Quiz = (() => {
   }
   Q.fmt = fmt;
 
+  const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>';
   const tblHtml = (it) => it.tbl && it.tbl.length ? '<table class="tbl qt">' + it.tbl.map((r, i) => '<tr>' + r.map(c => (i ? '<td>' : '<th>') + fmt(String(c), it.family) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table>' : '';
   function askLive(it, o) {
     Q.cancel();
     const ui = document.getElementById('ui'), el = document.createElement('div'), joy = document.querySelector('.joy'), touch = !!joy && joy.style.display !== 'none', n = it.opts.length;
-    el.className = 'panel surge live' + (touch ? ' touch' : '') + (it.opts.some(x => String(x.t).length > 26) ? ' long' : '');
+    el.className = 'panel surge live' + (touch ? ' touch' : '') + (it.opts.some(x => String(x.t).length > 26) ? ' long' : '') + (it.big ? ' calc' : '') + (it.opts[0].p ? ' pics' : '');
+    const im = (p) => /^\w+$/.test(p) ? `<img src="assets/en/${p}.webp" alt="">` : '', say = it.au ? `<button type="button" class="say" tabindex="-1" aria-label="ฟังเสียงอ่าน"${it.aq ? '' : ' hidden'}>${SPK}</button>` : '';
     el.innerHTML = `<div class="tag"><span>${Vfx.esc(o.tag || it.title || 'คำถามชาร์จพลัง')}</span><b class="qs"></b></div><div class="tbar"><i></i></div>
-      ${it.ctx ? `<div class="ctx">${fmt(it.ctx, it.family)}</div>` : ''}<div class="q">${fmt(it.q, it.family)}</div>${it.code ? `<pre>${Vfx.esc(it.code)}</pre>` : ''}${tblHtml(it)}
-      <div class="opts">${it.opts.map((x, i) => `<button type="button" tabindex="-1" data-i="${i}"><i>${i + 1}</i>${fmt(x.t, it.family)}</button>`).join('')}</div>
+      ${it.ctx ? `<div class="ctx">${fmt(it.ctx, it.family)}</div>` : ''}<div class="q${it.pic ? ' wp' : ''}">${it.pic ? im(it.pic) : ''}<span>${fmt(it.q, it.family)}</span>${say}</div>${it.code ? `<pre>${Vfx.esc(it.code)}</pre>` : ''}${tblHtml(it)}
+      <div class="opts">${it.opts.map((x, i) => `<button type="button" tabindex="-1" data-i="${i}"><i>${i + 1}</i>${x.p ? im(x.p) : ''}${fmt(x.t, it.family)}</button>`).join('')}</div>
       <div class="why">${touch ? '' : 'กดเลข 1 ถึง ' + n + ' เพื่อตอบ ระหว่างนี้สู้ต่อได้'}</div>`;
     ui.appendChild(el); ui.classList.add('qlive');
     /* ข้อยาวบนจอเตี้ย: ย่อตัวหนังสือทีละนิดจนเห็นครบทุกตัวเลือกโดยไม่ต้องเลื่อน (ต่ำสุด 72%) */
     const fit = () => { let z = 1; el.style.setProperty('--qz', 1); while (z > 0.73 && el.scrollHeight > el.clientHeight + 1) { z -= 0.04; el.style.setProperty('--qz', z.toFixed(2)); } };
     fit(); document.fonts && document.fonts.ready.then(() => el.isConnected && fit()); addEventListener('resize', fit);
-    const T = o.time || 30, t0 = performance.now(), bar = el.querySelector('.tbar i'), qs = el.querySelector('.qs'), why = el.querySelector('.why'), B = [...el.querySelectorAll('.opts button')];
+    const T = o.time || 30, t0 = performance.now(), bar = el.querySelector('.tbar i'), qs = el.querySelector('.qs'), why = el.querySelector('.why'), sb = el.querySelector('.say'), B = [...el.querySelectorAll('.opts button')];
     let done = false, shut = false, iv = 0, res;
     return new Promise(r => {
       res = r;
@@ -10521,7 +10533,7 @@ const Quiz = (() => {
         if (done) return; done = true; clearInterval(iv); stats.total++;
         const right = i >= 0 && !!it.opts[i].ok;
         if (right) stats.right++; else if (it.course) { const k = it.course + '|' + (it.ch || 0); stats.miss = stats.miss || {}; stats.miss[k] = (stats.miss[k] || 0) + 1; }
-        Sfx.play(right ? 'right' : 'wrong');
+        Sfx.play(right ? 'right' : 'wrong'); if (it.au) { sb.hidden = false; setTimeout(() => el.isConnected && Sfx.word(it.au), right ? 420 : 560); } // เฉลยแล้วอ่านคำให้ฟัง
         B.forEach((b, k) => { if (it.opts[k].ok) b.classList.add('ok'); else if (k === i) b.classList.add('no'); b.disabled = true; });
         el.classList.add('done'); qs.textContent = ''; why.innerHTML = (right ? '<b class="r">ถูกต้อง</b> ' : i < 0 ? '<b class="t">หมดเวลา</b> ' : '<b class="w">ยังไม่ถูก</b> ') + fmt(it.why || '', it.family);
         fit(); el.addEventListener('pointerdown', (e) => { e.preventDefault(); close(); }); // แตะกรอบเพื่อปิดเร็วขึ้น
@@ -10537,7 +10549,8 @@ const Quiz = (() => {
         const k = it.opts.findIndex(x => x.ok); if (B[k]) B[k].classList.add('key');
         if (Q.auto && Q.auto()) setTimeout(() => { if (!done && Q.auto()) finish(k); }, 3000);
       }
-      Sfx.play('ask'); o.onShow && o.onShow(el);
+      Sfx.play('ask'); if (it.au) { Sfx.word(it.au, true); if (it.aq) setTimeout(() => { if (!done) Sfx.word(it.au); }, 950); sb.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); Sfx.word(it.au); }; }
+      o.onShow && o.onShow(el);
     });
   }
 
@@ -10605,7 +10618,7 @@ const QCustom = (() => {
   const toGame = (it, i) => ({ id: 'cu' + i, q: it.q, opts: it.opts.slice(), ans: it.ans, why: it.why || '', title: TITLE, family: [it.q].concat(it.opts).some(frac) ? 'MATH' : '', custom: true });
   /* ชุดที่ต้องใช้ตอนนี้: อยู่ในห้องที่หัวหน้าห้องส่งชุดมา ใช้ชุดนั้น · ไม่อย่างนั้นใช้ชุดของเครื่องนี้เมื่อเปิดใช้ */
   C.active = () => {
-    if (C.shared && C.shared.length) return C.shared.map((it, i) => Object.assign(toGame(it, i), C.label ? { title: C.label } : {}, it.m ? { family: 'MATH' } : {}));
+    if (C.shared && C.shared.length) return C.shared.map((it, i) => Object.assign(toGame(it, i), C.label ? { title: C.label } : {}, it.m ? { family: 'MATH' } : {}, it.x || {}));
     return C.on() ? load().items.map(toGame) : null;
   };
   /* ส่งให้เพื่อนในห้อง: ตัดเป็นท่อนเล็ก ๆ (ช่องข้อมูลรับข้อความยาวมากไม่ได้) */
@@ -10615,13 +10628,16 @@ const QCustom = (() => {
   C.packItems = (list, max) => {
     const a = (list || []).filter(it => !it.code && !(it.tbl && it.tbl.length)), rows = [];
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-    for (let i = 0; i < a.length && rows.length < (max || 160); i++) { const c = clean({ q: (a[i].ctx ? a[i].ctx + ' ' : '') + a[i].q, opts: a[i].opts, ans: a[i].ans, why: a[i].why }); if (c) rows.push([c.q, c.opts, c.ans, c.why, a[i].family === 'MATH' ? 1 : 0]); }
+    for (let i = 0; i < a.length && rows.length < (max || 160); i++) { const c = clean({ q: (a[i].ctx ? a[i].ctx + ' ' : '') + a[i].q, opts: a[i].opts, ans: a[i].ans, why: a[i].why }); if (c) rows.push([c.q, c.opts, c.ans, c.why, a[i].family === 'MATH' ? 1 : 0].concat(a[i].big || a[i].au ? [{ g: a[i].big, a: a[i].au, q: a[i].aq, p: a[i].pic, o: a[i].oi }] : [])); }
     return { parts: rows.length ? cut(rows) : [], n: rows.length };
   };
+  /* ของเสริมจากชุดฝึก (ตัวใหญ่ ภาพ เสียงอ่าน): รับเฉพาะชื่อไฟล์ที่เป็นตัวอักษรล้วน */
+  const okName = (s) => typeof s === 'string' && /^\w{1,40}$/.test(s);
+  const extra = (x, n) => { const e = {}; if (!x || typeof x !== 'object') return e; if (x.g) e.big = 1; if (okName(x.a)) { e.au = x.a; if (x.q) e.aq = 1; } if (okName(x.p)) e.pic = x.p; if (Array.isArray(x.o) && x.o.length === n && x.o.every(okName)) e.oi = x.o.slice(); return e; };
   C.unpack = (parts) => {
     try {
       const a = JSON.parse(parts.join(''));
-      const items = (Array.isArray(a) ? a : []).slice(0, MAX_ITEMS).map(r => { const c = clean({ q: r[0], opts: r[1], ans: r[2], why: r[3] }); if (c && r[4]) c.m = 1; return c; }).filter(Boolean);
+      const items = (Array.isArray(a) ? a : []).slice(0, MAX_ITEMS).map(r => { const c = clean({ q: r[0], opts: r[1], ans: r[2], why: r[3] }); if (c && r[4]) c.m = 1; if (c && r[5]) c.x = extra(r[5], c.opts.length); return c; }).filter(Boolean);
       return items.length ? items : null;
     } catch (e) { return null; }
   };
@@ -16068,7 +16084,7 @@ const Party = (() => {
     function tqHostStart() { // หัวหน้าห้อง: เลือกข้อจากขอบเขตของตัวเองแล้วส่งให้ทุกคน
       if (!host || tq || endR) return;
       const it = Quiz.next(); if (!it) return;
-      const item = { id: it.id, q: it.q, opts: it.opts, why: it.why, ctx: it.ctx, code: it.code, tbl: it.tbl, title: it.title, family: it.family, course: it.course, ch: it.ch };
+      const item = { id: it.id, q: it.q, opts: it.opts, why: it.why, ctx: it.ctx, code: it.code, tbl: it.tbl, title: it.title, family: it.family, course: it.course, ch: it.ch, pic: it.pic, au: it.au, aq: it.aq, big: it.big };
       bcast({ t: 'cq', it: item }); tqStart(item);
     }
     function tqHostTick() {
@@ -17553,12 +17569,13 @@ const UI = (() => {
   U.scope = async function (me, goText, over) {
     const idx = await Quiz.index();
     if (!over) U.clear();
-    const grades = [...new Set(idx.map(i => i.grade))].sort();
+    const isDr = (g) => idx.some(i => i.grade === g && i.kind === 'drill'), grades = [...new Set(idx.filter(i => i.kind !== 'drill').map(i => i.grade))].sort(), drills = [...new Set(idx.filter(i => i.kind === 'drill').map(i => i.grade))], base = { grade: grades.includes(me.level) ? me.level : grades[0], course: '', ch: 0 };
     let s = Quiz.scope() || { grade: grades.includes(me.level) ? me.level : grades[0], course: '', ch: 0 };
-    if (!grades.includes(s.grade)) s = { grade: grades[0], course: '', ch: 0 };
+    if (!grades.includes(s.grade) && !drills.includes(s.grade)) s = Object.assign({}, base);
+    let lesson = isDr(s.grade) ? Object.assign({}, base) : s; // กลับมาที่บทเรียนแล้วได้ชั้น วิชา เรื่องเดิม
     return new Promise(res => {
       const el = U.mount(`<div class="scr dim"${over ? ' style="z-index:45"' : ''}><div class="panel res scp"><button class="close-x">✕</button><div class="h-title">เลือกขอบเขตคำถาม</div>
-        <p class="h-sub">คำถามชาร์จพลังระหว่างเล่นจะมาจากเนื้อหาที่เลือก เลือกเรื่องที่กำลังเรียนในคาบเพื่อทบทวนไปด้วย</p>
+        <p class="h-sub">คำถามระหว่างเล่นจะมาจากชุดที่เลือก จะทบทวนเรื่องที่กำลังเรียน ฝึกคิดเลขเร็ว หรือท่องศัพท์ก็ได้</p>
         <div class="scb"></div>
         <div class="scf"><span class="cnt2"></span><span class="bt"><button class="btn gh back">กลับ</button><button class="btn pk go">${goText || 'เริ่มเล่น ›'}</button></span></div></div></div>`);
       const body = el.querySelector('.scb'), cnt = el.querySelector('.cnt2');
@@ -17570,22 +17587,25 @@ const UI = (() => {
         const chs = c ? (c.chs || []) : [];
         if (s.ch && !chs.some(x => x.ch === s.ch)) s.ch = 0;
         const total = cs.reduce((n, i) => n + i.count, 0), one = c && s.ch ? chs.find(x => x.ch === s.ch) : null;
-        const cu = QCustom.on(), qn = QCustom.count();
-        const qrow = `<div class="sc-r"><h5>ชุดคำถาม</h5><div class="sc-l">${chip(!cu, 'data-q="0"', 'คำถามจากบทเรียน')}${chip(cu, 'data-q="1"', 'คำถามที่กำหนดเอง', qn ? qn + ' ข้อ' : 'ยังไม่มีคำถาม')}${chip(false, 'data-q="e"', 'จัดการชุดคำถาม', 'เพิ่ม วาง ลบ')}</div></div>`;
-        const qbind = () => body.querySelectorAll('[data-q]').forEach(b => b.onclick = async () => {
+        const cu = QCustom.on(), qn = QCustom.count(), dr = !cu && isDr(s.grade), DS = { MATH: 'บวก ลบ คูณ หาร', EN: 'อนุบาล 1 ถึง ป.3' };
+        const qrow = `<div class="sc-r"><h5>ชุดคำถาม</h5><div class="sc-l">${chip(!cu && !dr, 'data-q="0"', 'คำถามจากบทเรียน', 'ป.1 ถึง ม.3')}${drills.map(g => chip(dr && s.grade === g, `data-d="${esc(g)}"`, g, DS[(idx.find(i => i.grade === g) || {}).family])).join('')}${chip(cu, 'data-q="1"', 'คำถามที่กำหนดเอง', qn ? qn + ' ข้อ' : 'ยังไม่มีคำถาม')}${chip(false, 'data-q="e"', 'จัดการชุดคำถาม', 'เพิ่ม วาง ลบ')}</div></div>`;
+        const qbind = () => { body.querySelectorAll('[data-q]').forEach(b => b.onclick = async () => {
           const v = b.dataset.q;
           if (v === 'e' || (v === '1' && !QCustom.count())) { await QCustom.editor(); if (v === '1' && QCustom.count()) QCustom.setOn(true); }
-          else QCustom.setOn(v === '1');
+          else { QCustom.setOn(v === '1'); if (v === '0' && isDr(s.grade)) s = lesson; }
           draw();
         });
+          body.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { QCustom.setOn(false); if (s.grade === b.dataset.d) return draw(); if (!isDr(s.grade)) lesson = s; const f = idx.find(i => i.grade === b.dataset.d); s = { grade: b.dataset.d, course: f.code, ch: 0 }; draw(); }); };
         if (cu) { // โหมดกำหนดคำถามเอง: ไม่ต้องเลือกชั้น วิชา เรื่อง
           body.innerHTML = qrow + '<div class="sc-r"><p class="h-sub" style="margin:0">คำถามระหว่างเล่นจะมาจากชุดที่กำหนดเองในเครื่องนี้ ถ้าเป็นหัวหน้าห้องเล่นกับเพื่อน ทุกเครื่องในห้องจะได้คำถามชุดนี้ด้วย</p></div>';
           cnt.textContent = 'คำถามที่กำหนดเอง ' + qn + ' ข้อ';
           qbind(); return;
         }
-        body.innerHTML = qrow + `<div class="sc-r"><h5>1 ชั้นเรียน</h5><div class="sc-l">${grades.map(g => chip(g === s.grade, `data-g="${esc(g)}"`, g)).join('')}</div></div>
+        body.innerHTML = qrow + (dr ? `<div class="sc-r"><h5>1 ระดับ</h5><div class="sc-l">${cs.map(i => chip(i.code === s.course, `data-c="${esc(i.code)}"`, i.title, i.count + ' ข้อ')).join('')}${chip(!c, 'data-c=""', 'รวมทุกระดับ', total + ' ข้อ')}</div></div>
+          <div class="sc-r"><h5>2 ${cs[0].family === 'MATH' ? 'เครื่องหมาย' : 'หมวดคำศัพท์'}</h5><div class="sc-l">${c ? chip(!s.ch, 'data-h="0"', Quiz.ALL[c.family], c.count + ' ข้อ') + chs.map(x => chip(x.ch === s.ch, `data-h="${x.ch}"`, x.title, x.count + ' ข้อ')).join('') : '<p class="h-sub" style="margin:0">รวมทุกระดับแล้ว ถ้าอยากเลือกย่อยให้เลือกระดับก่อน</p>'}</div></div>
+          <p class="h-sub sc-n">${cs[0].family === 'MATH' ? 'ตัวเลขคิดในใจได้ ไม่ต้องใช้กระดาษทด' : 'มีภาพประกอบและเสียงอ่านคำศัพท์'}</p>` : `<div class="sc-r"><h5>1 ชั้นเรียน</h5><div class="sc-l">${grades.map(g => chip(g === s.grade, `data-g="${esc(g)}"`, g)).join('')}</div></div>
           <div class="sc-r"><h5>2 วิชา</h5><div class="sc-l">${cs.length > 1 ? chip(!c, 'data-c=""', 'ทุกวิชาของ ' + s.grade, total + ' ข้อ') : ''}${cs.map(i => chip(i.code === s.course, `data-c="${esc(i.code)}"`, i.title.replace(/\s*[มป]\.\d$/, ''), i.count + ' ข้อ')).join('')}</div></div>
-          <div class="sc-r"><h5>3 เรื่อง</h5><div class="sc-l">${c ? chip(!s.ch, 'data-h="0"', 'ทุกเรื่องในวิชานี้', c.count + ' ข้อ') + chs.map(x => chip(x.ch === s.ch, `data-h="${x.ch}"`, 'บทที่ ' + x.ch + (x.title ? ' ' + x.title : ''), x.count + ' ข้อ')).join('') : '<p class="h-sub" style="margin:0">เลือกวิชาก่อน จึงเลือกเรื่องได้</p>'}</div></div>`;
+          <div class="sc-r"><h5>3 เรื่อง</h5><div class="sc-l">${c ? chip(!s.ch, 'data-h="0"', 'ทุกเรื่องในวิชานี้', c.count + ' ข้อ') + chs.map(x => chip(x.ch === s.ch, `data-h="${x.ch}"`, 'บทที่ ' + x.ch + (x.title ? ' ' + x.title : ''), x.count + ' ข้อ')).join('') : '<p class="h-sub" style="margin:0">เลือกวิชาก่อน จึงเลือกเรื่องได้</p>'}</div></div>`);
         const n = one ? one.count : c ? c.count : total;
         cnt.textContent = 'คำถามในขอบเขตนี้ ' + n + ' ข้อ' + (one && n < 4 ? ' (น้อยกว่า 4 ข้อ เกมจะใช้ทั้งวิชาแทน)' : '');
         body.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { s = { grade: b.dataset.g, course: '', ch: 0 }; draw(); });
@@ -18520,9 +18540,9 @@ const UI = (() => {
       const l = JSON.parse(JSON.stringify(me.hero.look || {})), g = Object.assign({}, l.g || {}); let tip = '';
       const ch = chOf(trySet), on = champOn(), rd = suOf(suitOn()), full = suOf(trySet), own = () => { const e = B().eq, q = {}; Object.keys(e).forEach(s => { q[s] = I(e[s]).set; }); return q; };
       if (plain) tip = '';
-      else if (full) { Object.keys(g).forEach(k => delete g[k]); ['top', 'bottom', 'glove', 'shoes'].forEach(s => { if (s !== 'glove' || !full.fash) g[s] = full.id; }); l.c = 9; tip = (rd === full ? 'กำลังสวมชุด' : 'กำลังลองดูชุด') + full.th; }
+      else if (full) { Object.keys(g).forEach(k => delete g[k]); ['top', 'bottom', 'glove', 'shoes'].forEach(s => { if (s !== 'glove' || !full.fash) g[s] = full.id; }); if (B().fa & 16 && own().wing) g.wing = own().wing; l.c = 9; tip = (rd === full ? 'กำลังสวมชุด' : 'กำลังลองดูชุด') + full.th; }
       else if (trySet) { SLOTS.forEach(s => { g[s.id] = trySet; }); if (ch) l.c = ch.r; else delete l.c; tip = ch && ch.r === on ? 'กำลังสวมชุดพิเศษอันดับ ' + on : 'กำลังลองดูทั้งชุด ' + (ch || Gear.set(trySet)).th; }
-      else if (sel && I(sel) && B().eq[I(sel).slot] !== sel) { if (rd) { Object.keys(g).forEach(k => delete g[k]); Object.assign(g, own()); delete l.c; } g[I(sel).slot] = I(sel).set; tip = 'กำลังลองใส่ ' + I(sel).th; }
+      else if (sel && I(sel) && B().eq[I(sel).slot] !== sel) { if (rd && !(I(sel).slot === 'wing' && B().fa & 16)) { Object.keys(g).forEach(k => delete g[k]); Object.assign(g, own()); delete l.c; } g[I(sel).slot] = I(sel).set; tip = 'กำลังลองใส่ ' + I(sel).th; }
       else if (rd) tip = 'สวมชุด' + rd.th + 'ทับอยู่ ได้ค่าพลังทั้งชุดนี้และชุดเกราะ';
       else if (on) tip = 'สวมชุดพิเศษอันดับ ' + on + ' ทับอยู่ ค่าพลังจากชุดที่ใส่ยังได้ครบ';
       if (!plain && !trySet && sel && tab === 'weapon' && W(sel) && sel !== l.weapon) { l.weapon = sel; if (W(sel).style !== 'blade') l.offhand = 'none'; tip = 'กำลังลองถือ ' + W(sel).th; pose = pose || POSE[W(sel).style]; }
@@ -18537,7 +18557,7 @@ const UI = (() => {
       $('.wr-slots').querySelectorAll('.ws').forEach(q => q.onclick = () => pickTab(q.dataset.s));
       const g = Gear.gearFx(H(), me.lvl), sw = suOf(b.sw), sets = (sw ? `<span class="ss" style="--tc:${sw.c}">ชุด${esc(sw.th)}</span>` : '') + Object.keys(g.cnt).filter(k => g.cnt[k] >= 3).map(k => { const S = Gear.set(k); return `<span class="ss" style="--tc:${TIER[S.tier][1]}">${esc(S.th)} ครบ ${g.cnt[k] >= 5 ? 5 : 3} ชิ้น</span>`; }).join('');
       $('.wr-sum').innerHTML = Object.keys(g.fx).length ? `<h5>ผลรวมจากชุดที่ใส่</h5><div>${sets}${U.fxChips(g.fx)}</div>` : '';
-      const v = b.fa, on = champOn() || suitOn(), sp = special(); el.querySelectorAll('.wr-seg button').forEach(q => { const k = +q.dataset.v; q.classList.toggle('on', on ? k === 4 : k === (v & 1)); if (k === 4) { q.hidden = !sp; q.parentNode.classList.toggle('c3', !!sp); q.innerHTML = b.sw && !champOn() ? ((suOf(b.sw) || {}).fash ? 'ชุดพิเศษ' : 'ไรเดอร์') : `ชุดอันดับ<span class="cr">${me.champ ? ' ' + me.champ.r : ''}</span>`; } }); $('.wr-wing').hidden = !!on; $('.wr-wing input').checked = !(v & 2);
+      const v = b.fa, on = champOn() || suitOn(), sp = special(); el.querySelectorAll('.wr-seg button').forEach(q => { const k = +q.dataset.v; q.classList.toggle('on', on ? k === 4 : k === (v & 1)); if (k === 4) { q.hidden = !sp; q.parentNode.classList.toggle('c3', !!sp); q.innerHTML = b.sw && !champOn() ? ((suOf(b.sw) || {}).fash ? 'ชุดพิเศษ' : 'ไรเดอร์') : `ชุดอันดับ<span class="cr">${me.champ ? ' ' + me.champ.r : ''}</span>`; } }); $('.wr-wing').hidden = !!champOn() || (!!suitOn() && !me.wv); $('.wr-wing input').checked = suitOn() ? !!(v & 16 && b.eq.wing) : !(v & 2);
       $('.t-tp').textContent = U.tpText(me);
     }
 
@@ -18649,7 +18669,7 @@ const UI = (() => {
         <p class="chp">${mine && !me.teacherPlay ? 'สัปดาห์ที่แล้วคุณได้อันดับ ' + c.r + ' สวมชุดนี้ได้ถึงคืนวันอาทิตย์ ถ้าสัปดาห์นี้ติดอันดับอีก จะได้ชุดของอันดับใหม่' : `ดวลจัดอันดับให้ได้อันดับ ${c.r} ของทุกคนเมื่อจบวันอาทิตย์ และมีอย่างน้อย ${D.champMin} แต้ม จะได้สวมชุดนี้ตลอดสัปดาห์ถัดไป`}</p><p class="chp dim">ชุดอันดับไม่มีค่าพลังของตัวเอง ค่าพลังจากชุดเกราะและชุดแฟชั่นที่สวมไว้ยังได้ครบ</p></div>
         <div class="wd-b">${mine || me.teacherPlay ? `<button class="btn ${on ? 'gh' : 'pk'} chw">${on ? 'เก็บชุดนี้ไว้ก่อน' : me.teacherPlay ? 'ครูลองสวมชุดนี้' : 'สวมชุดพิเศษ'}</button>` : ''}<button class="btn sm chr">${me.guest ? 'ดูอันดับ' : 'ดูอันดับสัปดาห์นี้'} ›</button></div>`;
       const w = det.querySelector('.chw'); if (w) w.onclick = async () => {
-        if (me.teacherPlay) { if (!(await act('teach', { champ: on ? 0 : c.r }, 'กำลังเปลี่ยนชุด'))) return; } else if (!commit(eqIds(), on ? (B().sw ? B().fa & 3 : B().fa | 4) : (B().fa & 3) | (B().sw ? 8 : 0))) return; // มีชุดแฟชั่นอยู่: สลับกันแสดง ค่าพลังของชุดแฟชั่นยังนับ
+        if (me.teacherPlay) { if (!(await act('teach', { champ: on ? 0 : c.r }, 'กำลังเปลี่ยนชุด'))) return; } else if (!commit(eqIds(), on ? (B().sw ? B().fa & 19 : B().fa | 4) : (B().fa & 19) | (B().sw ? 8 : 0))) return; // มีชุดแฟชั่นอยู่: สลับกันแสดง ค่าพลังของชุดแฟชั่นยังนับ
         Sfx.play('buy'); if (on) trySet = null; else trySet = c.id; draw(); preview(on ? '' : 'Yes');
       };
       det.querySelector('.chr').onclick = () => leave(() => App.act('ranks'));
@@ -18671,8 +18691,9 @@ const UI = (() => {
 
     el.querySelectorAll('.wr-tabs button').forEach(q => q.onclick = () => pickTab(q.dataset.t));
     el.querySelectorAll('.wr-nav [data-n]').forEach(q => q.onclick = () => q.dataset.n === 'bag' ? leave(() => App.openGear('bag')) : toShop());
-    el.querySelectorAll('.wr-seg button').forEach(q => q.onclick = () => { const k = +q.dataset.v; if (commit(eqIds(), k === 4 ? B().fa & 11 : (B().fa & 10) | k | (special() ? 4 : 0))) { trySet = null; if (sel && I(sel) && B().eq[I(sel).slot]) sel = B().eq[I(sel).slot]; draw(); preview(); } });
-    $('.wr-wing input').onchange = (e) => { if (commit(eqIds(), (B().fa & 13) | (e.target.checked ? 0 : 2))) { draw(); preview(); } };
+    el.querySelectorAll('.wr-seg button').forEach(q => q.onclick = () => { const k = +q.dataset.v; if (commit(eqIds(), k === 4 ? B().fa & 27 : (B().fa & 26) | k | (special() ? 4 : 0))) { trySet = null; if (sel && I(sel) && B().eq[I(sel).slot]) sel = B().eq[I(sel).slot]; draw(); preview(); } });
+    $('.wr-wing input').onchange = (e) => { const on = e.target.checked, su = suitOn(); if (on && !B().eq.wing) { e.target.checked = false; UI.toast('ยังไม่ได้ใส่ปีก เลือกปีกที่แท็บปีกก่อน แล้วค่อยกดแสดง', true); if (!su) commit(eqIds(), B().fa & 29); pickTab('wing'); return; }
+      if (commit(eqIds(), su ? (B().fa & 15) | (on ? 16 : 0) : (B().fa & 29) | (on ? 0 : 2))) { draw(); preview(); } }; // ใส่ชุดแฟชั่นหรือไรเดอร์อยู่: ปุ่มเดียวกันสั่งปีกที่แสดงคู่กับชุด (fa บิต 16)
     $('.best').onclick = () => { const L = Gear.bestGear(H(), me.lvl); if (!L.length) return UI.toast('ยังไม่มีชุดที่ใส่ได้ ซื้อชุดนักสำรวจหรือชุดนักเรียนเวทที่ร้านค้าได้เลย', true); trySet = null; if (commit(L)) { last = null; if (B().eq[tab]) sel = B().eq[tab]; Sfx.play('buy'); UI.toast('ใส่ชุดที่ให้ค่าพลังรวมดีที่สุดแล้ว'); draw(); preview('Yes'); } };
     $('.x').onclick = () => leave(onClose);
     if (!sel && tab !== 'set') sel = tab === 'weapon' ? cur() : tab === 'offhand' ? LK().offhand : B().eq[tab] || null; draw(true);

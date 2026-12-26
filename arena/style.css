@@ -2038,3 +2038,20 @@ body:has(.rarefx:not(.out)) #fsbtn { visibility: hidden; }
 @media (max-height: 560px) and (max-width: 760px) and (orientation: landscape) { .wr-hd .chk span { font-size: 0; } .wr-hd .chk span::after { content: 'ยังไม่มี'; font-size: 11.5px; } }
 @media (max-width: 760px) and (max-height: 560px) { .rz .lgb > i { min-width: 22px; } .rz .lgb { gap: 5px; } .rz .lgb small { font-size: 11px; } }
 @media (min-width: 1181px) and (max-width: 1500px) and (min-height: 561px) { .ws .wn { width: 122px; padding: 4px 10px 5px 19px; } .ws .wn b { font-size: 13px; } .ws .wn small { font-size: 11.5px; } }
+
+/* ---- ชุดฝึก 26 ธ.ค. 69: คิดเลขเร็ว (เลขตัวใหญ่กลางกรอบ) และคำศัพท์ English (ภาพ + ปุ่มฟังเสียง) ---- */
+.sc-n { margin: 0; text-align: left; }
+.surge .q .say { flex: none; }
+.surge .say { display: inline-grid; place-items: center; width: calc(36px * var(--qz, 1)); height: calc(36px * var(--qz, 1)); padding: 0; margin-left: 8px; vertical-align: middle; color: #3a2400; background: linear-gradient(180deg, #ffeaa8, #e0a637); border-radius: 50%; touch-action: manipulation; }
+.surge .say[hidden] { display: none; } .surge .say svg { width: 62%; height: 62%; }
+.surge .q.wp { display: flex; align-items: center; gap: 10px; }
+.surge .q.wp > img { flex: none; width: calc(78px * var(--qz, 1)); height: calc(78px * var(--qz, 1)); object-fit: contain; }
+.surge.pics .opts button { display: flex; align-items: center; gap: 7px; } .surge.pics .opts img { flex: none; width: calc(46px * var(--qz, 1)); height: calc(46px * var(--qz, 1)); object-fit: contain; }
+.in-battle #ui .surge.live.calc .q { text-align: center; font-size: calc(46px * var(--qz, 1)); line-height: 1; margin: 4px 0 9px; letter-spacing: .02em; }
+.in-battle #ui .surge.live.calc .opts button { font-size: calc(29px * var(--qz, 1)); }
+@media (max-height: 520px) { .in-battle #ui .surge.live.calc .q { font-size: calc(34px * var(--qz, 1)); margin: 1px 0 5px; } .in-battle #ui .surge.live.calc .opts button { font-size: calc(24px * var(--qz, 1)); } .surge .q.wp > img { width: calc(54px * var(--qz, 1)); height: calc(54px * var(--qz, 1)); } .surge.pics .opts img { width: calc(34px * var(--qz, 1)); height: calc(34px * var(--qz, 1)); } .surge .say { width: 30px; height: 30px; } }
+
+/* 26 ธ.ค. 69: การ์ดเซ็ตเกราะในคลัง ช่องแคบแล้วภาพ 5 ชิ้นตกลงบรรทัดล่างแทนการล้นขอบ · หน้าเลือกชุดคำถามบนมือถือเล็กพอดีจอ */
+.stc { display: flex; flex-wrap: wrap; gap: 4px 10px; } .stc .t { flex: 1 1 120px; } .stc .p { min-width: 0; max-width: 100%; } .stc .p i { flex: 0 1 auto; min-width: 0; }
+@media (max-height: 560px) and (max-width: 720px) { .wearp .wr-det .wd-b > .btn.sm.gosrc { font-size: 11.5px; padding: 0 2px; letter-spacing: -.01em; } }
+@media (max-height: 380px) and (max-width: 720px) { .scb { gap: 4px; margin: 2px 0 4px; } .sc-r h5 { margin-bottom: 1px; } }
