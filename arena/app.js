@@ -670,9 +670,57 @@ const Engine = (() => {
   }
   E.step = (n) => { for (let i = 0; i < (n || 1); i++) advance(1 / 60); render(); }; // สำหรับทดสอบ: เดินเกมทีละเฟรมตอนหยุด (E.paused)
   E.draw = () => render();
+  /* ---------- สลับไปหน้าต่างหรือแอปอื่นแล้วเกมเล่นต่อ (ผู้ใช้สั่ง 26 ธ.ค. 69) ----------
+     เบราว์เซอร์หยุดวงรอบวาดภาพเมื่อมองไม่เห็นหน้าเกม และหน่วงตัวจับเวลาของหน้าเหลือวินาทีละครั้งหรือช้ากว่า
+     ระหว่างซ่อน: Worker ส่งจังหวะมาทุก 100 มิลลิวินาที (ตัวจับเวลาใน Worker ไม่ถูกหน่วง) แล้วเดินเกมตามเวลาจริงโดยไม่วาดภาพ จึงกินเครื่องน้อย
+     ถือ Web Lock ไว้ด้วย เบราว์เซอร์จะไม่แช่แข็งแท็บที่กำลังเล่น · มือถือที่ระบบหยุดทั้งแอป: กลับมาแล้วบอกช่วงที่หายไป (gap) ให้โหมดนั้นไล่เวลาเอง
+     E.keep() โหมดที่ต้องเล่นต่อ · E.onAway(ไป/กลับ, วินาทีที่ซ่อน, วินาทีที่หายไป) · E.awayText() ข้อความบนชื่อแท็บ
+     E.away = ผู้เล่นไม่ได้มองจออยู่ (ไม่ถามคำถาม) · E.fast = กำลังไล่เวลา (ไม่มีเสียง ไม่มีตัวเลขลอย) */
+  E.keep = null; E.onAway = null; E.awayText = null; E.away = false; E.fast = false;
+  let beat = null, beatIv = 0, unlock = null, wall = 0, hidAt = 0, title0 = '', titleT = 0, fastLeft = 0, fastStop = null, fastDone = null, stalled = false, nFrame = 0, seenN = -1, lastF = 0, good = 0;
+  E.bgSteps = 0; // จำนวนจังหวะที่เดินตอนซ่อน (ใช้ทดสอบ)
+  function bgTick() {
+    const now = performance.now(), el = (now - clock.last) / 1000; if (!(document.hidden || stalled) || el < 0.04) return;
+    clock.last = now; wall = Date.now(); if (E.paused || !E.keep || !E.keep()) return;
+    for (let left = Math.min(2, el); left > 0.001; left -= 0.05) { clock.hitstop = 0; advance(Math.min(0.05, left)); E.bgSteps++; }
+    if (now - titleT > 2000 && E.awayText) { titleT = now; const t = E.awayText(); if (t && document.title !== t) document.title = t; }
+  }
+  function goAway() {
+    if (E.away && beat) return; endFast(); E.away = true; hidAt = wall = Date.now(); title0 = title0 || document.title; titleT = 0;
+    if (E.keep && E.keep()) { try { E.onAway && E.onAway(true, 0, 0); } catch (e) { console.error(e); } }
+    try { const u = URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)'], { type: 'text/javascript' })); beat = new Worker(u); beat.onmessage = bgTick; URL.revokeObjectURL(u); } catch (e) { beat = null; }
+    clearInterval(beatIv); beatIv = setInterval(bgTick, 1000); // สำรองเมื่อสร้าง Worker ไม่ได้
+    if (navigator.locks && !unlock) { try { navigator.locks.request('arena-play', { mode: 'shared' }, () => new Promise(ok => { if (E.away) unlock = ok; else ok(); })).catch(() => { }); } catch (e) { } }
+    if (typeof Sfx !== 'undefined') Sfx.duck(0.25);
+  }
+  function comeBack() {
+    if (!E.away || E.fast) return; E.away = false; if (beat) { beat.terminate(); beat = null; } clearInterval(beatIv); if (unlock) { unlock(); unlock = null; }
+    if (title0) document.title = title0; if (typeof Sfx !== 'undefined') Sfx.duck(1);
+    const t = Date.now(), gap = (t - wall) / 1000; clock.last = performance.now();
+    if (E.keep && E.keep()) { try { E.onAway && E.onAway(false, (t - hidAt) / 1000, gap > 3 ? gap : 0); } catch (e) { console.error(e); } }
+  }
+  document.addEventListener('visibilitychange', () => { stalled = false; seenN = -1; document.hidden ? goAway() : comeBack(); });
+  addEventListener('pageshow', () => { if (!document.hidden && !stalled) comeBack(); });
+  /* หน้าต่างถูกบังมิด หรือกรอบเกมในหน้าเว็บเลื่อนพ้นจอ: เบราว์เซอร์เลิกวาดภาพแต่ไม่บอกว่าซ่อน (เจอจริงตอนทดสอบ 26 ธ.ค. 69)
+     ตรวจสองครั้งติดกันแล้วไม่มีเฟรมใหม่เลย = ไม่ได้ถูกวาด ให้เดินเกมแบบซ่อน · ภาพกลับมาต่อเนื่อง 3 เฟรม = กลับมาแล้ว */
+  setInterval(() => {
+    if (document.hidden || E.away || E.paused || !E.keep || !E.keep()) { seenN = -1; return; }
+    if (seenN === nFrame) { stalled = true; good = 0; goAway(); seenN = -1; } else seenN = nFrame;
+  }, 600);
+  /* ไล่เวลา sec วินาทีให้ทัน: ใช้เวลาเฟรมละไม่เกิน 26 มิลลิวินาที จอจึงยังตอบสนอง · stop() คืนจริง = เลิกไล่ทันที */
+  E.catchUp = (sec, stop, done) => { fastLeft = sec; fastStop = stop; fastDone = done; E.fast = E.away = true; };
+  E.fastLeft = () => fastLeft;
+  function endFast() { if (!E.fast) return; E.fast = E.away = false; fastLeft = 0; const d = fastDone; fastDone = fastStop = null; if (d) d(); }
+
   function frame() {
-    const now = performance.now();
+    const now = performance.now(); nFrame++;
+    if (stalled) { good = now - lastF < 250 ? good + 1 : 0; lastF = now; if (good < 3) { if (!E.veil) render(); return; } stalled = false; comeBack(); }
     if (E.paused) { clock.last = now; return; }
+    if (E.fast) {
+      do { clock.hitstop = 0; advance(0.05); fastLeft -= 0.05; } while (fastLeft > 0 && performance.now() - now < 26);
+      if (fastLeft <= 0 || !E.keep || !E.keep() || (fastStop && fastStop())) endFast();
+      clock.last = performance.now(); if (!E.veil) render(); return;
+    }
     let raw = Math.min(0.05, (now - clock.last) / 1000); clock.last = now;
     advance(raw); if (!E.veil) render();
     /* ความละเอียดอัตโนมัติ: วัดทุก 2 วินาที ช้า › ลดความละเอียดทีละ 15% (สุดแล้วจึงลดเงา/แสง) เร็วต่อเนื่อง › เพิ่มกลับทีละ 10% */
@@ -944,7 +992,7 @@ const Install = (() => {
 const Sfx = (() => {
   const S = {};
   S.base = 'assets/sfx/';
-  let ctx = null, out = null, bus = null, revIn = null, noiseBuf = null, muted = false, voices = 0;
+  let ctx = null, out = null, bus = null, revIn = null, noiseBuf = null, muted = false, voices = 0, duck = 1;
   try { muted = localStorage.getItem('arena_mute') === '1'; } catch (e) { }
   const bufs = {};
   const IDS = ['v3', 'v2', 'v1', 'vfight', 'vhunt', 'swish1', 'swish2', 'swish3', 'swish4', 'heavyswing', 'swoosh', 'slash1', 'slash2', 'pierce', 'clash1', 'clash2', 'clash3', 'ring', 'shieldhit',
@@ -983,7 +1031,7 @@ const Sfx = (() => {
     if (ctx) return true;
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
     try { ctx = new AC(); } catch (e) { return false; }
-    out = ctx.createGain(); out.gain.value = muted ? 0 : 1;
+    out = ctx.createGain(); out.gain.value = muted ? 0 : duck;
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.2;
     bus = ctx.createGain(); bus.gain.value = 0.8;
@@ -993,7 +1041,7 @@ const Sfx = (() => {
     revIn = ctx.createGain(); revIn.gain.value = 1; revIn.connect(rev); const rg = ctx.createGain(); rg.gain.value = 0.32; rev.connect(rg); rg.connect(comp);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    loadAll(); voWant.forEach(voLoad);
+    loadAll(); voWant.forEach(voLoad); moWant.forEach(moLoad);
     if (ambWant) ambStart();
     return true;
   }
@@ -1002,8 +1050,10 @@ const Sfx = (() => {
   addEventListener('keydown', wake, { capture: true });
   S.mute = (m) => {
     muted = m; try { localStorage.setItem('arena_mute', m ? '1' : '0'); } catch (e) { }
-    if (out) out.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.05);
+    if (out) out.gain.setTargetAtTime(m ? 0 : duck, ctx.currentTime, 0.05);
   };
+  /* สลับไปหน้าต่างอื่นแล้วเกมเล่นต่อเบื้องหลัง: หรี่เสียงลง กลับมาแล้วดังเท่าเดิม */
+  S.duck = (k) => { duck = k; if (out && !muted) out.gain.setTargetAtTime(k, ctx.currentTime, 0.15); };
 
   /* ---------- ตำแหน่งเสียงเทียบกับกล้อง ---------- */
   const camP = { x: 0, y: 0, z: 0 }, camR = { x: 1, y: 0, z: 0 };
@@ -1097,7 +1147,12 @@ const Sfx = (() => {
     orc: { growl: [['growl1', 'growl2'], 0.85, 0.85], roar: [['roar3', 'roar5'], 0.88, 1], bite: [['growl2'], 0.85, 0.75], hurt: [['hurt1', 'hurt3'], 0.85, 0.85], die: [['die'], 0.9, 1] },
     skel: { growl: [['mgrowl1', 'mgrowl2'], 1.25, 0.6], roar: [['roar5'], 1.15, 0.85], bite: [['growl3'], 1.3, 0.6], hurt: [['hurt3'], 1.25, 0.7], die: [['die'], 1.2, 0.9] },
     leela: { growl: [['zap'], 0.7, 0.45], roar: [['zap', 'spell2'], 0.55, 0.8], bite: [['zap'], 0.9, 0.5], hurt: [['ring'], 0.75, 0.5], die: [['thunder'], 1.2, 0.8] },
-    titan: { growl: [['zap'], 0.5, 0.5], roar: [['zap', 'spell2'], 0.42, 0.9], bite: [['zap'], 0.7, 0.55], hurt: [['ring'], 0.55, 0.55], die: [['thunder'], 0.9, 0.9] }
+    titan: { growl: [['zap'], 0.5, 0.5], roar: [['zap', 'spell2'], 0.42, 0.9], bite: [['zap'], 0.7, 0.55], hurt: [['ring'], 0.55, 0.55], die: [['thunder'], 0.9, 0.9] },
+    // เจ้าถิ่นในโลกกว้างที่เป็นเครื่องจักรและยักษ์น้ำแข็ง
+    elarge: { growl: [['zap'], 0.58, 0.5], roar: [['zap', 'spell2'], 0.5, 0.9], bite: [['zap'], 0.8, 0.55], hurt: [['ring'], 0.62, 0.55], die: [['thunder'], 1, 0.9] },
+    stan: { growl: [['zap'], 0.64, 0.5], roar: [['zap', 'spell2'], 0.55, 0.9], bite: [['zap'], 0.86, 0.55], hurt: [['ring'], 0.7, 0.55], die: [['thunder'], 1.1, 0.9] },
+    george: { growl: [['zap'], 0.54, 0.5], roar: [['zap', 'spell2'], 0.47, 0.9], bite: [['zap'], 0.75, 0.55], hurt: [['ring'], 0.58, 0.55], die: [['thunder'], 0.95, 0.9] },
+    golem2: { growl: [['growl1', 'growl2'], 0.58, 0.85], roar: [['roar3', 'roar5'], 0.62, 1], bite: [['growl2'], 0.6, 0.8], hurt: [['hurt1', 'hurt3'], 0.58, 0.85], die: [['die'], 0.64, 1] }
   };
   function mvoice(o) {
     const v = (MV[o.mon] || MV.ogre)[o.kind] || MV.ogre.growl;
@@ -1108,6 +1163,38 @@ const Sfx = (() => {
     if (!ok) { tone('sawtooth', 95, 62, o.kind === 'roar' ? 1.0 : 0.45, 0.16, { sp }); noise(o.kind === 'roar' ? 1.0 : 0.45, 0.25, 'bandpass', 520, 260, { sp, q: 2 }); }
     if (o.kind === 'roar') thump(0.35, { sp }, 70);
   }
+
+  /* ---------- เสียงมอนสเตอร์ตัวเล็กในโลกกว้าง (ผู้ใช้สั่ง 26 ธ.ค. 69) · ไฟล์จาก make_monvoice.py ----------
+     MF กลุ่มเสียง: c ร้องตอนเดินเล่น · a ตี · h เจ็บ · d ล้ม (ตัวเลข = จำนวนไฟล์) · MO ตัวไหนใช้กลุ่มไหน อัตราเร็วเท่าไร (ต่ำ = ตัวใหญ่)
+     ตัวที่มีใน MV (เจ้าถิ่น) ใช้เสียงบอส · โหลดเฉพาะตัวที่อยู่ในแผนที่นั้น · จำกัดจำนวนและเว้นจังหวะ ฝูงใหญ่จึงไม่ดังรก */
+  const MF = { blob: 'c3a2h2d2', cute: 'c3a2h2d2', imp: 'c3a2h2d2', beast: 'c2a2h2d2', ghost: 'c3a2h2d1', bone: 'c2a2h2d2', bot: 'c3a2h2d2', alien: 'c3a2h2d1', drake: 'c2a2h2d2', wiz: 'c2a1h1d1' }, moSet = {}, moGot = {}, moWant = new Set();
+  Object.keys(MF).forEach(g => { moSet[g] = {}; MF[g].replace(/([a-z])(\d)/g, (_, k, n) => { moSet[g][k] = Array.from({ length: +n }, (x, i) => 'mo_' + g + '_' + k + (i + 1)); }); });
+  const MO = {
+    slime: ['blob', 1.1], gblob: ['blob', 0.92], spiky: ['blob', 1.25], glub: ['cute', 1.2], mushnub: ['cute', 1.1], mushnub2: ['cute', 0.92], mushk: ['cute', 0.78], cactoro: ['cute', 0.7],
+    yeti: ['beast', 1.1], wizard: ['wiz', 1], oni: ['imp', 0.95], orcm: ['imp', 0.85], orc2: ['imp', 1.2], tribal: ['imp', 1.05], golem: ['imp', 1.3], demon: ['drake', 0.9], drake: ['drake', 1.1], glub2: ['drake', 1.3],
+    gskull: ['ghost', 0.8], ghost: ['ghost', 1.05], hywirl: ['ghost', 1.3], skmin: ['bone', 1.12], skrogue: ['bone', 1.22], skmage: ['bone', 1], skwar: ['bone', 0.86],
+    edrone: ['bot', 1.3], ewalk: ['bot', 1.05], mike: ['bot', 0.95], scout: ['bot', 1.15], squidle: ['alien', 0.9], alien: ['alien', 1.1]
+  };
+  function moLoad(g) {
+    moWant.add(g); if (!ctx || moGot[g]) return; moGot[g] = 1;
+    Object.values(moSet[g]).forEach(L => L.forEach(id => fetch(S.base + 'mo/' + id.slice(3) + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(decode).then(b => { bufs[id] = b; }).catch(() => { })));
+  }
+  S.monNeed = (ids) => ids.forEach(id => { if (MO[id]) moLoad(MO[id][0]); });
+  S.monOf = (id) => MO[id] || (MV[id] ? ['boss', 1] : null);
+  const moT = {}, MG = { c: [900, 0.34], a: [140, 0.44], h: [170, 0.4], d: [80, 0.52] }, MK = { c: 'growl', a: 'bite', h: 'hurt', d: 'die' }; let moN = 0;
+  S.monStat = { c: 0, a: 0, h: 0, d: 0, skip: 0 }; // ใช้ทดสอบ
+  /* kind: c a h d · o: {mon, at, vol} › true ถ้ามีเสียงออก */
+  S.mon = function (kind, o) {
+    if (muted || !ctx || ctx.state !== 'running' || (typeof Engine !== 'undefined' && Engine.fast)) return false;
+    const now = performance.now(), sp = space(o.at), big = MV[o.mon], v = MO[o.mon], wait = Math.max(0, (moT[kind] || 0) - now), no = () => { S.monStat.skip++; return false; };
+    if (sp.g < 0.32 || (!big && !v)) return no();                       // ไกลเกินราว 28 เมตรไม่ต้องร้อง
+    if (kind === 'd' ? wait > 240 : wait > 0) return no();               // ล้มพร้อมกันหลายตัว: ไล่จังหวะทีละตัว ไม่ดังทับกัน
+    if (moN >= (Engine.lite ? 4 : 6) && !big && kind !== 'd') return no();
+    const g = MG[kind], on = (n, life) => { moN++; setTimeout(() => { moN--; }, life * 1000); };
+    const ok = big ? smp(big[MK[kind]][0], { sp, rate: big[MK[kind]][1], vol: big[MK[kind]][2] * 0.62 * (o.vol || 1), vary: 0.05, delay: wait / 1000, on })
+      : smp(moSet[v[0]][kind], { sp, rate: v[1], vol: g[1] * (o.vol || 1), vary: 0.08, wet: sp.send * 0.8, delay: wait / 1000, on });
+    if (!ok) return no(); moT[kind] = now + wait + g[0]; S.monStat[kind]++; return true;
+  };
 
   /* ---------- เสียงออกแรงของตัวละคร (ไม่ใช่คำพูด) · ไฟล์จาก make_voice.py ----------
      ชุด: f1 สดใส f2 กลาง f3 ผู้ใหญ่ (หญิง) · m1 หนุ่ม m2 ดุดัน m3 ทุ้ม (ชาย)
@@ -1130,7 +1217,7 @@ const Sfx = (() => {
   S.hush = (g) => { if (ctx && g) { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setTargetAtTime(0, ctx.currentTime, 0.03); } };
   /* คืน true ถ้ามีเสียงออก · o.on(gain, วินาทีจนจบ, id) */
   S.voice = function (kind, o) {
-    if (muted || !init()) return false;
+    if (muted || !init() || Engine.fast) return false;
     const [s, r] = S.voiceOf(o.base), V = voSet[s], sp = space(o.at); voLoad(s);
     const go = (ids, x) => smp(ids, Object.assign({ sp, rate: r, vary: 0.03, vol: 0.62 * (o.vol || 1), wet: sp.send * 0.8, must: !!o.me, delay: o.delay || 0, on: o.on }, x));
     if (V[kind]) return go(V[kind]);
@@ -1141,7 +1228,7 @@ const Sfx = (() => {
 
   /* ---------- ตัวเลือกเสียงตามเหตุการณ์ ---------- */
   S.play = function (name, o) {
-    if (muted || !init()) return;
+    if (muted || !init() || Engine.fast) return;
     o = o || {};
     const key = name + (o.kind || o.style || o.mon || '');
     const now = performance.now(); if (last['t' + key] && now - last['t' + key] < (o.gap || 45)) return; last['t' + key] = now;
@@ -9723,7 +9810,7 @@ const Vfx = (() => {
   /* ตัวเลขดาเมจ: เด้งพุ่งออกคนละทางแล้วตกโค้ง ไม่ทับกันเป็นกอง · ข้อความ (ชื่อสกิล บัฟ) ลอยขึ้นช้า ๆ เรียงเป็นชั้น */
   const LANE = [0, -52, 50, -26, 78, 26, -80]; let nLane = 0; const infoT = [];
   V.num = function (pos, text, cls) {
-    if (!camera) return;
+    if (!camera || Engine.fast) return;
     const L = layer(); if (L.childElementCount > 46) return; // กันรกจอและกันหน่วงตอนตีหมู่ใหญ่
     const el = document.createElement('div'); el.className = 'dmg ' + (cls || ''); el.textContent = text; L.appendChild(el);
     const base = pos.clone(), isN = /^\d/.test(text), crit = /crit/.test(cls || ''), k = innerHeight < 560 ? 0.7 : 1, isS = /\bst\b/.test(cls || ''), tb = isS ? V.stT || (V.stT = []) : infoT; // ชื่อสถานะขึ้นข้างตัว ไม่ทับป้ายชื่อเหนือหัว
@@ -10384,6 +10471,7 @@ const Quiz = (() => {
   Q.pool = () => pool.slice();
   Q.key = false; Q.auto = null; // ตั้งจากหน้าหลักเมื่อผู้เล่นเป็นครู
   Q.stats = () => stats;
+  Q.clear = () => { bag = []; stats = { right: 0, total: 0, miss: {}, buffs: 0 }; }; // โหมดที่ไม่มีคำถาม (ดวลจัดอันดับ): ล้างผลของรอบก่อน
   Q.teamBuff = () => { stats.buffs = (stats.buffs || 0) + 1; };
   /* คำแนะนำหลังจบ: เรื่องที่ตอบผิดมากที่สุดในรอบนี้ · ไม่มีข้อผิด ดูวิชาที่ XP น้อยที่สุดของผู้เล่น */
   Q.advice = function (me) {
@@ -12923,7 +13011,7 @@ const Battle = (() => {
     if (!S) return;
     if (!S.over && !S.frozen) {
       S.time -= dt;
-      S.nextCrystal -= dt; if (S.mode.crystals !== false && S.nextCrystal <= 0 && !S.crystal && !S.quizLive) spawnCrystal();
+      S.nextCrystal -= dt; if (S.mode.crystals !== false && S.nextCrystal <= 0 && !S.crystal && !S.quizLive && !Engine.away) spawnCrystal(); // สลับจออยู่ไม่มีคนตอบ ยังไม่ปล่อยคริสตัล
     }
     playerInput(dt);
     if (S.cmbT > 0) { S.cmbT -= dt; if (S.cmbT <= 0) { S.cmbN = 0; Vfx.combo(0); } }
@@ -12938,7 +13026,7 @@ const Battle = (() => {
     camUpdate(dt, raw);
     S.pots && S.pots.tick(dt);
     S.mode.tick && S.mode.tick(dt);
-    S.hud.update();
+    if (!Engine.fast || Math.random() < 0.1) S.hud.update();
     if (!S.over) { const r = S.mode.check(); if (r) finish(r); }
   }
 
@@ -12983,6 +13071,10 @@ const Battle = (() => {
     // โฟกัสค้างบนปุ่มที่เพิ่งกด (เช่น ปุ่มเต็มจอ) จะทำให้ Space/Enter ไปกดปุ่มนั้นซ้ำระหว่างเล่น
     try { const ae = document.activeElement; if (ae && ae !== document.body && ae.blur && !/INPUT|TEXTAREA|SELECT/.test(ae.tagName)) ae.blur(); } catch (e) { }
     B._loop = loop; Engine.loops.add(loop);
+    /* สลับจอไปทำอย่างอื่น: การต่อสู้เดินต่อทุกโหมด (10-engine.js) · คริสตัลที่ค้างอยู่เก็บออกก่อน จะได้ไม่มีคำถามที่ไม่มีคนตอบ */
+    Engine.keep = () => !!S && !S.over;
+    Engine.onAway = (go, secs, gap) => { if (!S) return; if (go && S.crystal && !S.quizLive && (!S.mode.online || S.mode.id === 'farm')) dropCrystal(); if (S.mode.onAway) S.mode.onAway(go, secs, gap); };
+    Engine.awayText = () => S ? (S.mode.awayText ? S.mode.awayText() : 'กำลังสู้ต่อ · TECHNO ARENA') : '';
     /* นับถอยหลัง 3 2 1 ก่อนเริ่มสู้ (9 ธ.ค. 69): ทุกคนขยับไม่ได้ กล้องกวาดเข้าหาตัว มีเสียงพากและแสงตามจังหวะ
        โหมดที่มีจังหวะเริ่มของตัวเอง (count: false) ใช้ป้ายเปิดฉากแบบเดิม */
     const mine = S;
@@ -13000,7 +13092,7 @@ const Battle = (() => {
   };
   B.stop = function () {
     if (!S) return;
-    Engine.loops.delete(B._loop);
+    Engine.loops.delete(B._loop); Engine.keep = Engine.onAway = null;
     removeEventListener('keydown', onKey); removeEventListener('keyup', onKey);
     removeEventListener('blur', clearInput); document.removeEventListener('visibilitychange', onLostFocus);
     document.removeEventListener('fullscreenchange', clearInput); document.removeEventListener('webkitfullscreenchange', clearInput);
@@ -13038,7 +13130,7 @@ const Battle = (() => {
     /* ดวล 1:1 (นับอันดับกับร่างเงาเพื่อน หรือซ้อมกับบอท) */
     duel(o) {
       return {
-        id: o.mode, vs: true, time: 99, intro: o.ranked ? 'RANKED DUEL' : 'TRAINING',
+        id: o.mode, vs: true, time: 99, intro: o.ranked ? 'RANKED DUEL' : 'TRAINING', crystals: !o.ranked, // ดวลจัดอันดับสู้กันล้วน ๆ ไม่มีคริสตัลคำถาม (ผู้ใช้สั่ง 26 ธ.ค. 69)
         setup(S) {
           const sp = o.foes[0];
           const f = makeFighter(Object.assign({ ai: { skill: sp.aiSkill != null ? sp.aiSkill : 0.55, pro: !!o.ranked }, atkMul: o.ranked ? 1 : 0.85 }, sp), 1);
@@ -13132,7 +13224,7 @@ const Battle = (() => {
         onDeath(f) { if (f.team === 1) { kills++; alive--; S.player.ult = Math.min(100, S.player.ult + 6); } },
         tick(dt) {
           if (S.over) return;
-          if (alive <= 0 && clearT <= 0) { clearT = 2.2; if (!S.quizLive && !o.bench) spawnCrystal(V().set(0, 0, 0)); } // ข้อเดิมยังค้าง = ไประลอกถัดไปเลย ไม่รอ
+          if (alive <= 0 && clearT <= 0) { clearT = 2.2; if (!S.quizLive && !o.bench && !Engine.away) spawnCrystal(V().set(0, 0, 0)); } // ข้อเดิมยังค้าง = ไประลอกถัดไปเลย ไม่รอ
           if (clearT > 0 && !S.crystal && !S.quizOpen) { clearT -= dt; if (clearT <= 0) spawnWave(); }
         },
         onQuiz(right) { if (right) { kills += 2; } },
@@ -15470,7 +15562,7 @@ const Party = (() => {
     const sub = 'เก็บเลเวลด้วยกัน' + (r.lost ? ' · ' + r.lost : '') + (b.err ? ' · บันทึก EXP ไม่สำเร็จ: ' + b.err : cut ? (b.dayMax && b.today >= b.dayMax ? ' · ครบเพดานของวันนี้แล้ว พรุ่งนี้มาเก็บต่อ' : ' · ครบเพดานต่อรอบแล้ว')
       : b.lvl0 && b.lvl > b.lvl0 ? ' · เลเวลขึ้นแล้ว!' : run.stages ? ' · เก่งมาก ยิ่งไปได้ไกลยิ่งได้ EXP มาก' : ' · ดูวงแดงบนพื้นแล้วหลบให้ทัน ลองใหม่อีกรอบ');
     const got = b.gain || 0;
-    UI.result({ loot: got_, win: got > 0 || run.stages > 0, title: got ? 'เก็บได้ ' + got + ' EXP' : r.lost ? 'การเก็บเลเวลหยุดลง' : run.stages ? 'จบรอบเก็บเลเวล' : 'ยังไม่ผ่านด่านแรก', sub, againLabel: 'กลับห้อง' }, rows, again, home);
+    UI.result({ im: 'ban_party', loot: got_, win: got > 0 || run.stages > 0, title: got ? 'เก็บได้ ' + got + ' EXP' : r.lost ? 'การเก็บเลเวลหยุดลง' : run.stages ? 'จบรอบเก็บเลเวล' : 'ยังไม่ผ่านด่านแรก', sub, againLabel: 'กลับห้อง' }, rows, again, home);
   }
   async function afterFight(r, ctx) {
     Battle.stop();
@@ -15487,7 +15579,7 @@ const Party = (() => {
       if (r.place) rows.push(['อันดับของฉัน', r.place + ' จาก ' + c]);
       if (!r.lost) rows.push(['ล้มคู่แข่งได้', (r.myKo || 0) + ' คน'], ['ดาเมจที่ทำได้', String(r.myDmg || 0)]);
       if (!r.win && rank[0]) rows.push(['ผู้ชนะ', esc(rank[0].n)]);
-      UI.result({ win: r.win, title: r.win ? 'ชนะการดวล!' : r.lost ? 'การดวลหยุดลง' : r.place ? 'อันดับ ' + r.place : 'จบการดวล',
+      UI.result({ im: 'ban_party', win: r.win, title: r.win ? 'ชนะการดวล!' : r.lost ? 'การดวลหยุดลง' : r.place ? 'อันดับ ' + r.place : 'จบการดวล',
         sub: 'ดวลกันเอง' + (r.lost ? ' · ' + r.lost : r.win ? ' · เก่งที่สุดในห้อง' : ' · หลบให้ทันแล้วตีสวน ลองใหม่อีกรอบ'), againLabel: 'กลับห้อง' }, rows, again, home);
       return;
     }
@@ -15501,7 +15593,7 @@ const Party = (() => {
     rows.push(['ดาเมจของฉัน', String(Math.round(r.myDmg || 0))]);
     rows.push(['หมดสติรวมทั้งทีม', (r.faints || 0) + ' ครั้ง']);
     if (r.quiz) rows.push(['ตอบคำถามถูก', r.quiz.right + ' จาก ' + r.quiz.total + ' ข้อ']);
-    UI.result({ loot: got, names: ctx.order.map(x => x[1]), win: r.win, title: r.win ? 'ล่าสำเร็จ!' : r.lost ? 'การล่าหยุดลง' : 'ล่าไม่สำเร็จ', sub: def.th + (r.lost ? ' · ' + r.lost : r.win ? ' · เก่งมากทั้งทีม' : ' · ช่วยกันดูวงแดงบนพื้น แล้วผลัดกันบุก'), againLabel: 'กลับห้อง' },
+    UI.result({ im: 'ban_party', loot: got, names: ctx.order.map(x => x[1]), win: r.win, title: r.win ? 'ล่าสำเร็จ!' : r.lost ? 'การล่าหยุดลง' : 'ล่าไม่สำเร็จ', sub: def.th + (r.lost ? ' · ' + r.lost : r.win ? ' · เก่งมากทั้งทีม' : ' · ช่วยกันดูวงแดงบนพื้น แล้วผลัดกันบุก'), againLabel: 'กลับห้อง' },
       rows, again, home);
   }
 
@@ -16437,7 +16529,7 @@ const Farm = (() => {
     const thId = F.mapOf(o.theme), map = F.MAPS[thId];
     const V = () => new THREE.Vector3(), tv = new THREE.Vector3();
     const units = new Map(), strikes = [], dead = [], slots = [], drops = [], acks = {}, pend = [];
-    const killPos = new THREE.Vector3(); let prog = o.farm.prog(), killAt = -1e9, uid = 0, crysT = 22, snapT = 0, hudT = 0, regT = 0, faint = 0, endR = null, netMsg = '', lastHitU = null, lastFight = -1e9, seq = 0, el = null, feed = null, mini = null, tagBox = null, C = null, t0 = 0;
+    const killPos = new THREE.Vector3(); let prog = o.farm.prog(), killAt = -1e9, uid = 0, crysT = 22, snapT = 0, hudT = 0, regT = 0, faint = 0, endR = null, netMsg = '', lastHitU = null, lastFight = -1e9, seq = 0, away0 = null, el = null, feed = null, mini = null, tagBox = null, C = null, t0 = 0;
     /* บัญชีของรอบนี้ */
     const Q = { seed: null, k: 0, kills: [], sentUsed: {}, at: 0, busy: null, err: 0, full: false };
     const run = { kills: 0, big: 0, xp: 0, gain: 0, got: {}, quiz: 0, lvl0: o.me.lvl || 1, lvl: o.me.lvl || 1, faints: 0, tp: 0 };
@@ -16501,7 +16593,7 @@ const Farm = (() => {
       f.onStun = (L) => { u.stn = Math.max(u.stn, Math.min(4, L)); halt(u); return true; };
       f.onStatus = (k, L) => { if (!host && (k === 'stun' || k === 'freeze' || k === 'root' || k === 'slow')) net.toHost({ t: 'fz', i: id, k, l: r2(L) }); };
       f.onDamaged = (d, oo, src) => {
-        hero.flinch(oo.heavy ? 1.2 : 0.7); f.hitAt = performance.now();
+        hero.flinch(oo.heavy ? 1.2 : 0.7); f.hitAt = performance.now(); ouch(u, 0.4);
         if (src === s.player) { u.mine = lastFight = performance.now(); lastHitU = u; }
         if (!host) { const m = { t: 'fh', i: id, d: Math.round(d), s: ++seq }; f.hp = Math.max(1, f.hp); pend.push(m); if (pend.length > 80) pend.shift(); net.toHost(m); return; }
         u.tg = src && src.pos ? src : null;
@@ -16511,6 +16603,13 @@ const Farm = (() => {
       };
       units.set(id, u); Vfx.pillar(pos, { color: big ? '#ffb02e' : '#c8a0ff', h: big ? 8 : 3, r: big ? 1.4 : 0.5, dur: 0.8 });
       return u;
+    }
+    /* เสียงมอนสเตอร์ (26 ธ.ค. 69): ร้องตอนเดินเล่น เห็นเรา ตี เจ็บ ล้ม */
+    let voT = 2.5; const say = (k, u, vol) => Sfx.mon(k, { mon: u.mon, at: u.f.pos, vol });
+    function ouch(u, p) { const t = performance.now(); if (u.f.hp > 0 && t - (u.vh || -1e9) > 900 && Math.random() < p && say('h', u)) u.vh = t; }
+    function chatter(dt) {
+      voT -= dt; if (voT > 0) return; voT = rnd(2.6, 6); const p = S().player.pos, L = [...units.values()].filter(u => u.f.alive && !u.tg && u.f.pos.distanceTo(p) < 15);
+      if (L.length) say('c', L[Math.floor(Math.random() * L.length)]);
     }
     /* โดนมึนหรือแช่แข็งระหว่างง้าง: ท่านั้นถูกยกเลิก */
     function halt(u) { for (let i = strikes.length - 1; i >= 0; i--) if (strikes[i].u === u) { strikes[i].T.kill(); strikes.splice(i, 1); } if (host && u.st === 'wind') { u.st = 'rest'; u.t = 0.3; if (ctx) net.bcast({ t: 'fc', i: u.id }); } }
@@ -16554,7 +16653,7 @@ const Farm = (() => {
       const f = u.f, T = HK().makeTele(S(), m.sh ? 'circle' : 'cone', { r: m.r, a: 0.85, color: '#ff3d2e' });
       T.place(V().set(f.pos.x + Math.sin(m.y) * m.d, 0, f.pos.z + Math.cos(m.y) * m.d), m.y);
       f.yaw = m.y; play(u, u.atkClip, { restart: true, speed: Math.max(0.5, f.hero.clipDur(u.atkClip) * 0.55 / m.w), fade: 0.08 });
-      strikes.push({ u, T, t: 0, w: m.w });
+      strikes.push({ u, T, t: 0, w: m.w }); say('a', u);
     }
     function tickStrikes(dt) {
       const s = S(), p = s.player;
@@ -16574,7 +16673,7 @@ const Farm = (() => {
       u.cd -= dt; if (u.hurt > 0) { u.hurt -= dt; return; }
       const far = Math.hypot(f.pos.x - u.home.x, f.pos.z - u.home.z);
       if (u.tg && (!okT(u.tg) || u.tg.pos.distanceTo(f.pos) > 18)) u.tg = null;
-      if (!u.tg && u.st !== 'back') { let bd = u.big ? 9 : u.zone ? 6.5 : 5; people().forEach(q => { if (!okT(q)) return; const d = q.pos.distanceTo(f.pos); if (d < bd) { bd = d; u.tg = q; } }); }
+      if (!u.tg && u.st !== 'back') { let bd = u.big ? 9 : u.zone ? 6.5 : 5; people().forEach(q => { if (!okT(q)) return; const d = q.pos.distanceTo(f.pos); if (d < bd) { bd = d; u.tg = q; } }); if (u.tg) say('c', u, 1.25); } // เห็นเราแล้วร้องเตือนฝูง
       if (u.st === 'wind') { u.t -= dt; if (u.t <= 0) { u.st = 'rest'; u.t = u.big ? 0.9 : 0.55; } return; }
       if (u.st === 'rest') { u.t -= dt; if (u.t <= 0) { u.st = 'idle'; u.t = 1; } loop(u, 'idle', 1); return; }
       let to = null, sp = 0;
@@ -16662,7 +16761,7 @@ const Farm = (() => {
     function killed(u) { // หัวหน้าห้องหรือเล่นคนเดียว
       if (u.slot) { u.slot.u = null; u.slot.t = u.big ? rnd(70, 95) : rnd(2.5, 4.5); }
       if (ctx) net.bcast({ t: 'fk', i: u.id });
-      gone(u); if (mineOk(u)) credit(u.mon, u.f.pos.clone());
+      say('d', u); gone(u); if (mineOk(u)) credit(u.mon, u.f.pos.clone());
     }
     function tickDead(raw) {
       for (let i = dead.length - 1; i >= 0; i--) {
@@ -16683,7 +16782,7 @@ const Farm = (() => {
       if (!el) return;
       const s = S(), p = s.player, g = mini, w = 132, h = w / 2, k = (h - 6) / R;
       const bon = Math.round((Gear.partyMul(crew()) - 1) * 100), pr = Math.min(1, prog.p + (run.xp - run.gain) / Math.max(1, prog.need));
-      el.querySelector('.fst').innerHTML = `<div class="flv"><b>Lv.${run.lvl}</b><i><u style="width:${(prog.max ? 100 : pr * 100).toFixed(1)}%"></u></i></div><div class="fsm"><span>ล้ม <b>${run.kills}</b></span><span><b>${run.xp}</b> EXP</span><span class="tp"><b>${run.tpNow || 0}</b> TP</span></div>${bon ? `<div class="fbn">ปาร์ตี้ ${crew()} คน EXP +${bon}% ไม่หาร</div>` : ''}${prog.capped ? '<div class="fbn w">EXP ต่อสู้เต็มเพดานแล้ว เรียนเพิ่มเพื่อขยายเพดาน</div>' : ''}`;
+      el.querySelector('.fst').innerHTML = `<div class="flv"><b>Lv.${run.lvl}</b><i><u style="width:${(prog.max ? 100 : pr * 100).toFixed(1)}%"></u></i></div><div class="fsm"><span>ล้ม <b>${run.kills}</b></span><span><b>${run.xp}</b> EXP</span><span class="tp"><b>${run.tpNow || 0}</b> TP</span></div>${bon ? `<div class="fbn">ปาร์ตี้ ${crew()} คน EXP +${bon}% ไม่หาร</div>` : ''}${Engine.fast ? `<div class="fbn">กำลังไล่เวลาที่สลับจอ อีก ${UI.mmss(Math.ceil(Engine.fastLeft()))}</div>` : ''}${prog.capped ? '<div class="fbn w">EXP ต่อสู้เต็มเพดานแล้ว เรียนเพิ่มเพื่อขยายเพดาน</div>' : ''}`;
       const dot = (x, z, r, col) => { g.beginPath(); g.arc(h + x * k, h + z * k, r, 0, 7); g.fillStyle = col; g.fill(); };
       g.clearRect(0, 0, w, w); g.save(); g.beginPath(); g.arc(h, h, h - 2, 0, 7); g.fillStyle = 'rgba(255,255,255,.8)'; g.fill(); g.clip();
       dot(0, 0, R * k, 'rgba(255,79,122,.14)'); dot(0, 0, ZN[1][1] * k, 'rgba(255,190,60,.22)'); dot(0, 0, ZN[0][1] * k, 'rgba(56,200,140,.26)'); dot(0, 0, s.world.camp * k, '#3ddc84');
@@ -16718,7 +16817,7 @@ const Farm = (() => {
       id: 'farm', adv: true, online: !!ctx, calmKo: true, crystals: false, firstCrystal: 9999, time: 36000, count: false, intro: 'โลกกว้าง', R, world: { open: true }, camDist: 7.2, camH: 3.9, lookMix: 0.28, camFollow: true, quizTime: 30, quizHeal: 0.45,
       goal: 'ตีมอนสเตอร์เก็บ EXP และของ · ตอบคำถามถูกได้ EXP และ TP x2 นาน 2 นาที · เลือดน้อยให้กลับมาที่แคมป์นี้',
       async setup(s) {
-        HK().clearTeles(); await Promise.all(F.mons(thId).map(x => Monsters.load(x)));
+        HK().clearTeles(); Sfx.monNeed(F.mons(thId)); await Promise.all(F.mons(thId).map(x => Monsters.load(x)));
         const list = ctx ? ctx.members || [] : [], a = Math.max(0, list.findIndex(x => x.id === me_)) * 0.6;
         s.player.pos.set(Math.sin(a) * 4, 0, Math.cos(a) * 4); s.player.yaw = Math.PI; t0 = performance.now();
         if (ctx) { C = net.crew(ctx, {}); C.recAnim(s.player.hero); list.forEach(x => C.addGhost(x)); C.mountTags(); }
@@ -16737,6 +16836,15 @@ const Farm = (() => {
       },
       allies() { return C ? [...C.ghosts.values()].filter(g => g.alive && g.seen) : []; },
       healAlly(g, amt) { const q = { t: 'hl', to: g.pid, a: Math.round(amt) }; if (host) net.bcast(q); else net.toHost(q); },
+      /* สลับจอ (26 ธ.ค. 69): ชื่อแท็บบอกความคืบหน้า กลับมาแล้วบอกว่าได้อะไรบ้าง
+         มือถือที่ระบบหยุดทั้งแอป: เปิดออโต้ไว้และเล่นคนเดียว › ไล่เวลาที่หายไปให้ สูงสุด 3 นาที แตะเดินเองเมื่อไรเลิกไล่ทันที */
+      awayText: () => 'Lv.' + run.lvl + ' ล้ม ' + run.kills + ' ตัว · TECHNO ARENA',
+      onAway(go, secs, gap) {
+        const s = S(); if (go) { away0 = { k: run.kills, x: run.xp }; return; } if (!away0) return; crysT = Math.min(crysT, 8);
+        const a = away0, tell = (n) => { const k = run.kills - a.k; if (k > 0) UI.toast('เล่นต่อให้ ' + UI.mmss(Math.round(n)) + ' นาที ล้มได้ ' + k + ' ตัว +' + (run.xp - a.x) + ' EXP'); }; away0 = null;
+        if (gap > 5 && !ctx && Battle.isAuto() && !s.quizLive) { const n = Math.min(180, gap); Engine.catchUp(n, () => s.input.manT > 0 || !Battle.isAuto(), () => tell(secs - gap + n)); }
+        else if (secs > 15) tell(secs);
+      },
       onDeath(f) {
         if (f === S().player) { faint = 4; run.faints++; Vfx.banner('หมดสติ กลับแคมป์ใน 4 วินาที', 'lose'); }
         else if (f.unit && host) killed(f.unit);
@@ -16750,9 +16858,9 @@ const Farm = (() => {
         if (s.world.follow) s.world.follow(p.pos);
         if (p.state === 'ult') p.iframe = Math.max(p.iframe, 0.3);
         if (live > 0 && !s.over) {
-          units.forEach(u => (host ? brain : follow)(u, live)); tickStrikes(live); HK().tickTeles(live); tickDrops(live);
+          units.forEach(u => (host ? brain : follow)(u, live)); tickStrikes(live); HK().tickTeles(live); tickDrops(live); chatter(live);
           if (host) slots.forEach(sl => { if (!sl.u) { sl.t -= live; if (sl.t <= 0) spawnSlot(sl); } });
-          if (!s.crystal && !s.quizLive && p.alive) { crysT -= live; if (crysT <= 0) { crysT = 38; placeCrystal(); } }
+          if (!s.crystal && !s.quizLive && p.alive && !Engine.away) { crysT -= live; if (crysT <= 0) { crysT = 38; placeCrystal(); } }
           if (p.alive && Math.hypot(p.pos.x, p.pos.z) < s.world.camp) { p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.06 * live); if (p.mp != null) p.mp = Math.min(p.mpMax, p.mp + p.mpMax * 0.08 * live); }
           if (!p.alive) {
             faint -= live;
@@ -16765,7 +16873,7 @@ const Farm = (() => {
           if (host && t - snapT > (c > 6 ? 160 : 100)) { snapT = t; net.bcast({ t: 'fs', u: [...units.values()].map(u => [u.id, u.mon, u.zone, r2(u.f.pos.x), r2(u.f.pos.z), r2(u.f.yaw), Math.ceil(u.f.hp / u.f.maxHp * 1000), u.clip === 'run' ? 2 : u.clip === 'walk' ? 1 : 0]) }, true); }
         }
         if (t - hudT > 180) { hudT = t; drawHud(); }
-        tags();
+        if (!Engine.fast) tags();
         if (!regT) regT = t; else if (t - regT > (Q.err ? 12000 : 25000)) { regT = t; flush(); }
       },
       hudFoe() { const u = m.camU; return u ? { name: u.f.name + ' Lv.' + u.f.lvl, hp: u.f.hp, maxHp: u.f.maxHp, lagHp: u.f.lagHp, ult: 0, pic: 'assets/portraits/mob_' + u.mon + '.webp' } : { name: 'เดินหามอนสเตอร์', hp: 0, maxHp: 1, lagHp: 0, ult: 0 }; },
@@ -16797,7 +16905,7 @@ const Farm = (() => {
           case 'fx': if (g) C.replay(g, msg.k, msg.i); msg.f = mem.id; net.bcast(msg, false, mem.id); break;
           case 'fh': {
             const sq = msg.s | 0; if (sq <= (acks[mem.id] || 0)) return; acks[mem.id] = sq;
-            const u = units.get(msg.i | 0), d = Math.max(0, Math.min(Math.round(+msg.d || 0), 150000)); // กันค่าผิดปกติเท่านั้น if (!u || !u.f.alive || !d) return;
+            const u = units.get(msg.i | 0), d = Math.max(0, Math.min(Math.round(+msg.d || 0), 150000)); /* กันค่าผิดปกติเท่านั้น */ if (!u || !u.f.alive || !d) return;
             u.f.hp = Math.max(0, u.f.hp - d); u.f.flash = 1; Vfx.num(K().chest(u.f), String(d), ''); u.f.onDamaged(d, {}, g || { pid: mem.id });
             if (u.f.hp <= 0) K().die(u.f, g || { color: '#5be3a0' });
             break;
@@ -16825,8 +16933,8 @@ const Farm = (() => {
           }
           case 'fa': if (u && u.f.alive) attack(u, { y: +msg.y || 0, sh: msg.sh ? 1 : 0, r: Math.min(6, +msg.r || 2), d: +msg.d || 0, w: Math.max(0.3, Math.min(2, +msg.w || 0.6)) }); break;
           case 'fc': if (u) halt(u); break;
-          case 'fd': if (u && msg.f !== me_) { u.f.flash = 1; u.f.hitAt = performance.now(); Vfx.num(K().chest(u.f), String(msg.d | 0), ''); } break;
-          case 'fk': if (u) { const ok = mineOk(u); u.f.hp = 0; K().die(u.f, { color: '#5be3a0' }); gone(u); if (ok) credit(u.mon, u.f.pos.clone()); } break;
+          case 'fd': if (u && msg.f !== me_) { u.f.flash = 1; u.f.hitAt = performance.now(); Vfx.num(K().chest(u.f), String(msg.d | 0), ''); ouch(u, 0.25); } break;
+          case 'fk': if (u) { const ok = mineOk(u); say('d', u); u.f.hp = 0; K().die(u.f, { color: '#5be3a0' }); gone(u); if (ok) credit(u.mon, u.f.pos.clone()); } break;
           case 'fe': Vfx.banner('เจ้าถิ่นโผล่แล้ว! ' + esc(String(msg.n || '').slice(0, 30)), 'go'); break;
           case 'hl': heal(msg); break;
           case 'lv': left(msg.f); break;
@@ -17238,7 +17346,7 @@ const UI = (() => {
         <h4>${U.em('skill')}สกิลสาย${esc((Battle.classes[kCls] || {}).th || '')}</h4><div class="skhs">${skills}</div>
         <h4>${U.em('quest')}${me.member ? 'XP เริ่มต้นของสมาชิก' : 'XP จากการเรียน'} <em>รวม ${me.xp.total}</em></h4>${me.member ? '<p class="h-sub" style="margin:0 0 8px">สมาชิกทุกคนเริ่มที่ XP เท่ากัน ล่ามอนสเตอร์ ล้มบอส และดวล เพื่อรับ EXP กับแต้ม TP</p>' : ''}${subj || '<p class="h-sub">ยังไม่มีคะแนนจากบทเรียน เรียนและทำแบบฝึกในบทเรียนแต่ละวิชาเพื่อเพิ่ม XP ทุกวิชานับรวมกันเป็นพลังของฮีโร่ตัวเดียว</p>'}</div>
       <div class="hubm v2">
-        <div class="hf">${U.playBtn(me)}${ban('solo', 'c-solo', 'ban_solo', 'เล่นคนเดียว', 'ล่าบอส ดวล ทีม 3 ต่อ 3 กลิตช์บุก')}${ban('party', 'c-party', 'ban_party', 'เล่นกับเพื่อน', 'เปิดห้องเล่นด้วยกันได้ถึง 20 คน')}${ban('farm', 'c-world', 'ban_world', 'โลกกว้าง', '14 แผนที่ Lv.1 ถึง 100')}
+        <div class="hf">${U.playBtn(me)}${ban('duel', 'c-duel', 'ban_duel', 'ดวลจัดอันดับ', 'สู้ 1 ต่อ 1 วันนี้ ' + (d.today || 0) + ' จาก ' + (d.perDay || Catalog.duel.perDay) + ' ครั้ง')}${ban('solo', 'c-solo', 'ban_solo', 'เล่นคนเดียว', 'ล่าบอส ทีม 3 ต่อ 3 กลิตช์บุก')}${ban('party', 'c-party', 'ban_party', 'เล่นกับเพื่อน', 'เปิดห้องเล่นด้วยกันได้ถึง 20 คน')}${ban('farm', 'c-world', 'ban_world', 'โลกกว้าง', '14 แผนที่ Lv.1 ถึง 100')}
           <div class="hf2"><button class="hb h2" data-a="raid">${U.em('raid')}<b>บอสห้องเรียน</b><small>ครูเปิดในคาบ</small><span class="live" hidden>LIVE</span></button><button class="hb h2" data-a="tutor">${U.em('tutor')}<b>สอนเล่น</b><small>ทบทวนปุ่ม</small></button></div></div>
         <div class="hdock">${dock('wear', 'bag', 'คลัง', 'แตะใส่ได้เลย')}${dock('shop', 'shop', 'ร้านค้า', 'ซื้อของด้วย TP')}${dock('gear', 'upgrade', 'อัปเกรด', 'คราฟ สกิล', '<span class="dot" hidden></span>')}${dock('pets', '@paw', 'สัตว์เลี้ยง', 'คู่หูคอยบัฟ')}${dock('ward', 'ward', 'แต่งตัว', 'ชุด สี ออร่า')}${dock('char', 'char', 'ตัวละคร', 'เปลี่ยนฟรี')}${dock('ranks', 'ranks', 'อันดับ', 'สัปดาห์นี้')}</div>
       </div>`);
@@ -17301,7 +17409,8 @@ const UI = (() => {
   };
   /* แผงขวา (ตู้แต่งตัว/คลังอาวุธ): จอแคบแนวตั้ง = แผงล่าง · จอกว้างหรือมือถือแนวนอน = แผงขวา (ขนาดต้องตรงกับ .ward ใน style.css)
      เป็นฟังก์ชันให้ Stage คำนวณใหม่ทุกเฟรม ฮีโร่จึงย้ายตามเมื่อหมุนจอ */
-  const sidePad = U.sidePad = () => !U.sideLayout() ? { r: 0, b: innerHeight * 0.64, l: 0, t: 10 } : { r: U.short() ? Math.min(600, innerWidth * 0.64) : Math.min(520, innerWidth), b: 0, l: 0, t: 0 };
+  const sidePad = U.sidePad = () => !U.sideLayout() ? { r: 0, b: innerHeight * 0.64, l: 0, t: 10 } : { r: U.short() ? Math.min(600, innerWidth * 0.64) : innerWidth >= 1100 ? Math.max(520, Math.min(780, innerWidth * 0.5)) : Math.min(520, innerWidth), // ตรงกับ --sw ใน style.css
+      b: 0, l: 0, t: 0 };
 
   /* ---------- ตู้แต่งตัว (หน้าตาอย่างเดียว) ---------- */
   U.ward = function (me, onClose, startTab) {
@@ -17399,13 +17508,13 @@ const UI = (() => {
     const d = me.duel, full = d.today >= d.perDay, n = d.streak || 0;
     /* หัวกลุ่ม: คนที่แต้มใกล้เราก่อน แล้วคนที่แต้มห่าง แล้วร่างเงาฝึกซ้อม */
     const grp = (o) => o.bot && !me.guest ? 2 : Math.abs(o.rating - d.rating) <= 100 ? 0 : 1, GT = ['แต้มใกล้เคียงกับเรา', 'แต้มห่างจากเรา', 'ร่างเงาฝึกซ้อม'], head = (o, i) => i && grp(list[i - 1]) === grp(o) ? '' : `<h5 class="opg">${GT[grp(o)]}</h5>`, gap = (o) => { const g = o.rating - d.rating; return g ? 'ห่างกัน ' + Math.abs(g) + ' แต้ม' : 'แต้มเท่ากัน'; };
-    const el = U.mount(`<div class="panel list side-l"><button class="close-x">✕</button><div class="h-title">ดวลจัดอันดับ${U.qChip(me)}</div>
-      <p class="h-sub tip2"><b>${full ? 'วันนี้ครบ ' + d.perDay + ' ครั้งแล้ว ดวลต่อได้แต่ไม่นับแต้ม' : 'วันนี้ดวลแล้ว ' + d.today + ' จาก ' + d.perDay + ' ครั้ง'}</b><span> · เจอกันได้ทุกคนทุกชั้น สู้กับร่างเงาที่ AI ควบคุม ชนะได้แต้ม แพ้เสียแต้ม</span></p>
+    const el = U.mount(`<div class="panel list side-l"><button class="close-x">✕</button><div class="h-title">ดวลจัดอันดับ</div>
+      <p class="h-sub tip2"><b>${full ? 'วันนี้ครบ ' + d.perDay + ' ครั้งแล้ว ดวลต่อได้แต่ไม่นับแต้ม' : 'วันนี้ดวลแล้ว ' + d.today + ' จาก ' + d.perDay + ' ครั้ง'}</b><span> · สู้กันล้วน ๆ ไม่มีคำถาม เจอได้ทุกคนทุกชั้น คู่ต่อสู้เป็นร่างเงาที่ AI ควบคุม ชนะได้แต้ม แพ้เสียแต้ม</span></p>
       <div class="dqs">${U.lgBar(d.rating)}<span class="stk${n > 1 ? ' on' : ''}">${n > 0 ? 'ชนะติดกัน ' + n + ' ครั้ง' : 'ชนะติดกันได้โบนัส'}</span>${onMore ? '<button class="btn sm gh more">สุ่มคู่ใหม่</button>' : ''}</div>
       <div class="body">${list.map((o, i) => `${head(o, i)}<button class="opp" data-i="${i}"><span class="oi">${U.portrait(Models.suit(o.look) || o.look && o.look.base)}<b>${esc(o.heroName)}</b><small>${U.leagueChip(o.league)} ${o.rating} · ${esc(o.room)}</small><small class="gp">Lv.${o.lvl} · ${gap(o)}</small></span>${full ? '' : `<span class="dpt"><b>ชนะ ${sgn(Gear.duelPts(d.rating, o.rating, true, n + 1))}</b><em>แพ้ ${sgn(Gear.duelPts(d.rating, o.rating, false, 0))}</em></span>`}<span class="btn sm pk">ท้าดวล</span></button>`).join('') || '<p class="h-sub">ยังไม่มีผู้เล่นคนอื่นสร้างฮีโร่ ลองซ้อมกับบอทก่อน</p>'}</div></div>`);
     el.querySelector('.close-x').onclick = onBack; if (onMore) el.querySelector('.more').onclick = onMore;
     el.querySelectorAll('.opp').forEach(b => { b.onclick = () => onPick(list[+b.dataset.i]); b.onmouseenter = () => Stage.setLook(list[+b.dataset.i].look); });
-    if (list[0]) Stage.setLook(list[0].look); U.qBind(el, me);
+    if (list[0]) Stage.setLook(list[0].look);
   };
   /* สรุปแต้มหลังดวล: แต้มก้อนใหญ่ ที่มาของแต้ม แถบยศ และอันดับที่ขยับ */
   U.duelTop = function (r) {
@@ -17494,10 +17603,9 @@ const UI = (() => {
   /* ---------- เล่นคนเดียว: เลือกโหมด พร้อมคำอธิบายสั้นว่าเล่นอย่างไรและได้อะไร (9 ธ.ค. 69) ---------- */
   U.tutDone = () => { try { return !!localStorage.getItem('arena_tut'); } catch (e) { return true; } };
   U.modes = function (me, act) {
-    const d = me.duel || {}, hw = Hunt.LIST.filter(m => (Hunt.records()[m.id] || {}).wins).length;
+    const hw = Hunt.LIST.filter(m => (Hunt.records()[m.id] || {}).wins).length;
     const L = [
       ['hunt', 'raid', 'ล่าบอส', 'สู้บอสตัวใหญ่ หลบวงแดงแล้วสวนกลับ', 'ล้มแล้ว ' + hw + ' จาก ' + Hunt.LIST.length + ' ตัว'],
-      ['duel', 'solo', 'ดวลจัดอันดับ', 'สู้ 1 ต่อ 1 เจอได้ทุกคนทุกชั้น', 'ชนะได้แต้ม แพ้เสียแต้ม · วันนี้ ' + (d.today || 0) + ' จาก ' + (d.perDay || Catalog.duel.perDay) + ' ครั้ง'],
       ['team3', 'party', 'ทีม 3 ต่อ 3', 'เรากับร่างเงาเพื่อน 2 คน สู้อีกทีม', 'ไม่นับเรตติ้ง เล่นได้ไม่จำกัด'],
       ['train', 'tutor', 'ซ้อมกับบอท', 'ฝึกมือกับบอท เลือกระดับได้', 'ไม่เสียแต้ม'],
       ['swarm', 'energy', 'กลิตช์บุก', 'เอาตัวรอดจากฝูงกลิตช์ทีละระลอก', 'ทำคะแนนให้สูงที่สุด']
@@ -17572,7 +17680,7 @@ const UI = (() => {
         const rk = m.rank || 1, st = Math.max(1, Math.min(5, m.star || 1));
         // หัวข้อแบ่งขั้นความยาก (ขั้นต้น / ขั้นยาก / ขั้นโหด) ก่อนตัวแรกของแต่ละขั้น
         const head = (!prev || (prev.rank || 1) !== rk) ? `<div class="hrank r${rk}"><b>${esc(Hunt.RANKS[rk].th)}</b><small>${rk === 1 ? 'เริ่มที่นี่ ท่าช้า วงเตือนนาน' : rk === 2 ? 'ง้างเร็วขึ้น ลูกขว้างมากขึ้น บอสกระโดดถอยเมื่อโดนรุมใกล้ แนะนำเลเวล 20 ขึ้นไป' : 'มังกรบินขึ้นฟ้าแล้วพุ่งลงมา ตอนบินตีไม่โดน แนะนำเลเวล 40 ขึ้นไป'}</small></div>` : '';
-        return head + `<button class="hcard ${lock ? 'lock' : ''}${nx === m ? ' nx' : ''}" data-id="${m.id}" ${lock ? 'disabled' : ''} style="--mc:${m.color}"><img src="assets/portraits/mon_${m.id}.webp" alt="" loading="lazy"><span class="t"><b>${esc(m.th)}${nx === m ? '<em class="nxt">ตัวต่อไป</em>' : ''}</b><span class="st">${'★'.repeat(st)}<i>${'★'.repeat(5 - st)}</i><em class="rk r${rk}">${esc(Hunt.RANKS[rk].th)}</em></span><small>${esc(m.desc)}</small><small class="rc">${lock ? 'ล่า' + esc(Hunt.needs(m.id).th) + 'สำเร็จก่อนจึงปลดล็อก' : r.wins ? 'ล่าสำเร็จ ' + r.wins + ' ครั้ง · เร็วที่สุด ' + mmss(r.best) : 'ยังไม่เคยล่า'}</small></span><span class="btn sm ${lock ? 'gh' : 'pk'}">${lock ? 'ล็อก' : 'ออกล่า'}</span></button>`;
+        return head + `<button class="hcard r${rk} ${lock ? 'lock' : ''}${nx === m ? ' nx' : ''}" data-id="${m.id}" ${lock ? 'disabled' : ''} style="--mc:${m.color}"><img src="assets/portraits/mon_${m.id}.webp" alt="" loading="lazy"><span class="t"><b>${esc(m.th)}${nx === m ? '<em class="nxt">ตัวต่อไป</em>' : ''}</b><span class="st">${'★'.repeat(st)}<i>${'★'.repeat(5 - st)}</i><em class="rk r${rk}">${esc(Hunt.RANKS[rk].th)}</em></span><small>${esc(m.desc)}</small><small class="rc">${lock ? 'ล่า' + esc(Hunt.needs(m.id).th) + 'สำเร็จก่อนจึงปลดล็อก' : r.wins ? 'ล่าสำเร็จ ' + r.wins + ' ครั้ง · เร็วที่สุด ' + mmss(r.best) : 'ยังไม่เคยล่า'}</small></span><span class="btn sm ${lock ? 'gh' : 'pk'}">${lock ? 'ล็อก' : 'ออกล่า'}</span></button>`;
       }).join('')}</div></div></div>`);
     el.querySelector('.close-x').onclick = onBack;
     el.querySelectorAll('.hcard:not(.lock)').forEach(b => b.onclick = () => onPick(b.dataset.id));
@@ -17591,8 +17699,9 @@ const UI = (() => {
     if (qs.buffs > 0) extra.push(['ได้บัฟทีม', qs.buffs + ' ครั้ง']);
     const adv = r.noAdvice ? '' : Quiz.advice(App.me);
     const rows = extra.map(x => `<div><span>${esc(x[0])}</span><b>${x[1]}</b></div>`).join('') + (adv ? `<p class="adv">${esc(adv)}</p>` : '');
-    const el = U.mount(`<div class="scr dim"><div class="panel res rs ${r.win ? 'win' : 'lose'}${r.top ? ' wide' : ''}"><div class="rs-h">${U.em(r.win ? 'ranks' : 'solo')}</div><div class="big">${esc(r.title || (r.win ? 'ชนะ!' : 'แพ้'))}</div>
-      <div class="h-sub">${esc(r.sub || '')}</div>${r.top || ''}<div class="rows">${rows}</div>
+    /* หน้าสรุปแนวนอน พอดีจอ 16:9 ไม่ต้องเลื่อน (ผู้ใช้สั่ง 26 ธ.ค. 69): หัวเป็นแถบภาพ ซ้าย = ผลและตัวเลข ขวา = ของที่ได้ (72-gear.js เติม) ปุ่มอยู่ล่างเสมอ */
+    const el = U.mount(`<div class="scr dim"><div class="panel res rs rz ${r.win ? 'win' : 'lose'}"><div class="rs-h" style="--im:url(assets/ui/${r.im || (r.top ? 'ban_duel' : 'ban_solo')}.webp)">${U.em(r.win ? 'ranks' : 'solo')}<div class="big">${esc(r.title || (r.win ? 'ชนะ!' : 'แพ้'))}</div><div class="h-sub">${esc(r.sub || '')}</div></div>
+      <div class="rz-l">${r.top || ''}<div class="rows">${rows}</div></div>
       <div class="resf">${onAgain ? '<button class="btn pk again">' + esc(r.againLabel || 'เล่นอีกครั้ง') + '</button>' : ''}<button class="btn gh back">กลับหน้าหลัก</button></div></div></div>`);
     if (onAgain) el.querySelector('.again').onclick = onAgain;
     el.querySelector('.back').onclick = onBack;
@@ -17903,7 +18012,7 @@ const UI = (() => {
   U.gear = function (me, onClose, tab, focus, nav) {
     if (tab === 'shop') return U.shop(me, onClose, focus, nav);
     U.clear(); Stage.pad = { r: 0, b: 0, l: 0, t: 0 };
-    tab = tab || 'bag'; let sel = focus || null, flt = 'all', only = false, style = (W(Models.normLook(me.hero.look).weapon) || Catalog.weapons[0]).style, draft = null, qty = 1, busy = false;
+    tab = tab || 'bag'; let sel = focus || null, flt = 'all', only = false, style = (W(Models.normLook(me.hero.look).weapon) || Catalog.weapons[0]).style, draft = null, qty = 1, busy = false, need = null;
     const H = () => Api.gearHero(me), bag = () => Gear.bag(H()).i;
     const el = U.mount(`<div class="scr dim gearw"><div class="panel gear"><div class="g-top"><div class="h-title">ไอเทมและอัปเกรด</div><span class="g-res"></span><button class="btn sm gh inv">${U.em('arms')}คลังของฉัน</button><button class="btn sm sv">บันทึก</button><button class="icon-btn x" title="กลับหน้าหลัก">✕</button></div>
       <div class="g-tabs">${TABS.map(t => `<button data-t="${t[0]}">${U.em({ bag: 'bag', craft: 'forge', forge: 'upgrade', stat: 'stat', skill: 'skill', shop: 'shop' }[t[0]])}<b>${t[1]}</b><i></i></button>`).join('')}</div>
@@ -17920,13 +18029,13 @@ const UI = (() => {
     U.gearQ = { pending: () => { const p = pend(); return !!(p && p.up && !busy); }, flush: () => { const p = pend(); if (p) return Api.gear(me, p.n, p.a).then(() => { if (el.isConnected) { draft = null; draw(); } }).catch(() => { }); } }; // ปิดเกมทั้งที่ยังไม่ยืนยัน (90-app.js saveBye)
     const go = (to) => { if (to) leave(() => goNow(to)); };
     const goNow = (to) => {
-      const [t, id] = to;
+      const [t, id, mt] = to;
       if (t === 'hunt' || t === 'farm') { if (nav) nav(t, id); return; }
       if (t === 'arms' || t === 'wear' || t === 'pets' || t === 'shop') { if (nav) nav(t, id); return; }
-      tab = t; sel = id || null; qty = 1; draft = null; if (t === 'craft' && id) flt = 'all'; if (t === 'forge' && id) style = W(id).style; draw(); list.scrollTop = 0; const on = list.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' }); if (sel) openSide();
+      tab = t; sel = id || null; qty = 1; draft = null; need = mt || null; if (t === 'craft' && (id || mt)) flt = mt ? 'use' : 'all'; if (t === 'forge' && id) style = W(id).style; draw(); list.scrollTop = 0; const on = list.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' }); if (sel) openSide();
     };
     const openSide = () => { if (narrow()) side.classList.add('open'); };
-    const links = (L, none) => L.length ? `<div class="g-links">${L.map((x, i) => `<button class="gl" data-i="${i}" ${x.go || x.act ? '' : 'disabled'}><span class="gi">${x.img || ''}</span><span><b>${esc(x.t)}</b><small>${esc(x.n || '')}</small></span>${x.go || x.act ? '<em>ไป ›</em>' : ''}</button>`).join('')}</div>` : `<p class="h-sub">${none}</p>`;
+    const cap = () => innerHeight < 740 ? 4 : 6, links = (L, none, more) => L.length ? `<div class="g-links${L.length > 2 ? ' two' : ''}">${L.slice(0, more ? cap() : 99).map((x, i) => `<button class="gl" data-i="${i}" ${x.go || x.act ? '' : 'disabled'}><span class="gi">${x.img || ''}</span><span><b>${esc(x.t)}</b><small>${esc(x.n || '')}</small></span>${x.go || x.act ? '<em>ไป ›</em>' : ''}</button>`).join('')}${more && L.length > cap() ? `<button class="gmore">${more.replace('#', L.length - cap())}</button>` : ''}</div>` : `<p class="h-sub">${none}</p>`;
     const bindLinks = (box, L) => box.querySelectorAll('.gl').forEach(b => b.onclick = () => { const x = L[+b.dataset.i]; if (x.act === 'book') return readBook(); go(x.go); });
     async function act(name, a, msg) { if (busy) return null; busy = true; try { return await U.run(msg || 'กำลังทำรายการ', () => Api.gear(me, name, a)); } catch (e) { return null; } finally { busy = false; } }
     async function readBook() { const n = bag().book || 0; if (!n) return; const r = await act('book', { n }, 'กำลังอ่านตำรา'); if (r) { Sfx.play('buy'); UI.toast('ได้แต้มสกิลเพิ่ม ' + n + ' แต้ม'); go(['skill']); } }
@@ -17952,8 +18061,9 @@ const UI = (() => {
     function drawItem() {
       const x = sel && I(sel); if (!x) return setSide('<p class="h-sub">แตะไอเทมเพื่อดูว่าใช้ทำอะไรและหาได้จากไหน</p>');
       const t = tierOf(x), n = bag()[x.id] || 0, uses = U.usesOf(x.id), src = U.srcOf(x.id);
-      setSide(`<div class="g-head" style="--tc:${t[1]}">${ic(x.id)}<div><em>${t[0]}</em><h3>${esc(x.th)}</h3><p>${esc(x.desc)}</p><small>มีอยู่ ${n} ชิ้น</small></div></div>${x.kind === 'book' && n ? `<button class="btn pk rd">อ่านทั้งหมด ${n} เล่ม</button>` : ''}${x.kind === 'gear' && n ? eqBtn(x) : ''}
-        <h4>ใช้ทำอะไร</h4><div class="u1">${links(uses, 'ยังไม่มีสูตรที่ใช้')}</div><h4>หาได้จากไหน</h4><div class="u2">${links(src, '')}</div>`);
+      setSide(`<div class="g-head" style="--tc:${t[1]}">${ic(x.id)}<div><em>${t[0]}</em><h3>${esc(x.th)}</h3><p>${esc(x.desc)}</p><small class="own1">มีอยู่ ${n} ชิ้น</small></div></div>${x.kind === 'book' && n ? `<button class="btn pk rd">อ่านทั้งหมด ${n} เล่ม</button>` : ''}${x.kind === 'gear' && n ? eqBtn(x) : ''}
+        <h4>ใช้ทำอะไร</h4><div class="u1">${links(uses, 'ยังไม่มีสูตรที่ใช้', 'ดูอีก # อย่าง ›')}</div><h4>หาได้จากไหน</h4><div class="u2">${links(src, '', 'ดูอีก # ที่ ›')}</div>`);
+      { const m1 = side.querySelector('.u1 .gmore'), m2 = side.querySelector('.u2 .gmore'); if (m1) m1.onclick = () => go(['craft', '', x.id]); if (m2) m2.onclick = () => { side.querySelector('.u2').innerHTML = links(src, ''); bindLinks(side.querySelector('.u2'), src); }; }
       bindLinks(side.querySelector('.u1'), uses); bindLinks(side.querySelector('.u2'), src); const r = side.querySelector('.rd'); if (r) r.onclick = readBook; bindEq(x);
     }
     /* ชุดเกราะที่มีแล้ว: แสดงค่า แล้วกดใส่จากตรงนี้ได้ทันที */
@@ -17965,8 +18075,8 @@ const UI = (() => {
     const bindGo = (x) => { const e = side.querySelector('.gox'); if (e) e.onclick = () => go(bagKind(x) === 'gear' ? ['wear', x.id] : ['pets', x.kind === 'egg' ? 'hatch' : 'mine']); };
     /* ----- คราฟ ----- */
     function drawCraft() {
-      const h = H(), F = [['all', 'ทั้งหมด']].concat(STY.map(s => [s, cls(s)])).concat([['gear', 'ชุดเกราะ'], ['pet', 'สัตว์เลี้ยง'], ['pot', 'น้ำยา'], ['mat', 'วัตถุดิบ']]), f = F.some(x => x[0] === flt) ? flt : 'all'; const lvOf = (r) => ((r.kind === 'item' ? I(r.id) : W(r.id)).lv) || 0, kindOf = (r) => { if (r.kind !== 'item') return W(r.id).style; const k = bagKind(I(r.id)); return k === 'boss' ? 'mat' : k; };
-      let L = G.recipes.filter(r => (f === 'all' || kindOf(r) === f) && (!only || (Gear.hasMats(h, r.mats) && (r.kind === 'item' || !Gear.owns(h, r.kind, r.id)))));
+      const h = H(), F = (need ? [['use', 'ใช้' + I(need).th]] : []).concat([['all', 'ทั้งหมด']]).concat(STY.map(s => [s, cls(s)])).concat([['gear', 'ชุดเกราะ'], ['pet', 'สัตว์เลี้ยง'], ['pot', 'น้ำยา'], ['mat', 'วัตถุดิบ']]), f = F.some(x => x[0] === flt) ? flt : 'all'; const lvOf = (r) => ((r.kind === 'item' ? I(r.id) : W(r.id)).lv) || 0, kindOf = (r) => { if (r.kind !== 'item') return W(r.id).style; const k = bagKind(I(r.id)); return k === 'boss' ? 'mat' : k; };
+      let L = G.recipes.filter(r => (f === 'all' || (f === 'use' ? r.mats[need] : kindOf(r) === f)) && (!only || (Gear.hasMats(h, r.mats) && (r.kind === 'item' || !Gear.owns(h, r.kind, r.id)))));
       L = L.slice().sort((a, b) => (b.kind !== 'item') - (a.kind !== 'item') || (W(a.id) || I(a.id)).tier - (W(b.id) || I(b.id)).tier || lvOf(a) - lvOf(b));
       if (!sel && L.length && !narrow()) sel = L[0].id;
       list.innerHTML = chips(F, f, 'f') + `<label class="chk g-only"><input type="checkbox" ${only ? 'checked' : ''}><span>แสดงเฉพาะที่ของครบ ทำได้เลย</span></label>` + (L.length ? `<div class="g-grid">${L.map(r => { const x = r.kind === 'item' ? I(r.id) : W(r.id), t = tierOf(x), own = r.kind !== 'item' && Gear.owns(h, r.kind, r.id), ok = Gear.hasMats(h, r.mats), k = Object.keys(r.mats), p = k.filter(m => (h.owned.bag.i[m] || 0) >= r.mats[m]).length;
@@ -17976,8 +18086,8 @@ const UI = (() => {
       const x = r.kind === 'item' ? I(r.id) : W(r.id), t = tierOf(x), own = r.kind !== 'item' && Gear.owns(h, r.kind, r.id), ok = Gear.hasMats(h, r.kind === 'item' ? Object.keys(r.mats).reduce((a, m) => { a[m] = r.mats[m] * qty; return a; }, {}) : r.mats);
       const wk = r.kind !== 'item' && Battle.weaponSkill(r.id);
       setSide(`<div class="g-head" style="--tc:${t[1]}">${r.kind === 'item' ? ic(r.id) : wic(r.id)}<div><em>${t[0]}</em><h3>${esc(x.th)}</h3>${r.kind === 'item' ? `<p>${esc(x.desc)}</p><small>ทำ 1 ครั้งได้ ${r.out || 1} ชิ้น · มีอยู่ ${bag()[x.id] || 0}</small>${goBtn(x)}` : `<p class="lvr${me.lvl < x.lv ? ' no' : ''}">ใช้ได้ตั้งแต่ Lv.${x.lv}${me.lvl < x.lv ? ' (ตอนนี้ Lv.' + me.lvl + ')' : ''} · ${esc(x.role || '')}</p><p>สาย${esc(cls(x.style))} · แรง ${Math.round(x.atk * 100)} เร็ว ${Math.round(x.spd * 100)} ระยะ ${x.range} ม.</p><small>${wk ? 'สกิล E: ' + esc(wk.th) + ' · ' : ''}${fxText(x)}</small>`}</div></div>
-        <h4>ของที่ต้องใช้</h4><div class="g-mats">${mats(r.mats, qty)}</div>${r.kind === 'item' ? `<div class="g-foot"><div class="g-qty"><span>จำนวนครั้ง</span>${[1, 5, 10].map(q => `<button data-q="${q}" class="${qty === q ? 'on' : ''}">${q}</button>`).join('')}</div>` : ''}
-        ${own ? '<p class="g-ok">มีอาวุธนี้แล้ว อยู่ในคลัง</p>' + (Models.normLook(me.hero.look).weapon === r.id ? '<p class="h-sub" style="text-align:center">ถืออยู่ตอนนี้</p>' : `<button class="btn pk go2" ${me.lvl < x.lv && !me.teacherPlay ? 'disabled' : ''}>${me.lvl < x.lv && !me.teacherPlay ? 'ถือได้เมื่อ Lv.' + x.lv : 'ถือเลย'}</button>`) : `<button class="btn pk mk" ${ok ? '' : 'disabled'}>${ok ? 'คราฟเลย' : 'ของยังไม่ครบ'}</button>`}${r.kind === 'item' ? '</div>' : ''}`);
+        <h4>ของที่ต้องใช้</h4><div class="g-mats">${mats(r.mats, qty)}</div><div class="g-foot">${r.kind === 'item' ? `<div class="g-qty"><span>จำนวนครั้ง</span>${[1, 5, 10].map(q => `<button data-q="${q}" class="${qty === q ? 'on' : ''}">${q}</button>`).join('')}</div>` : ''}
+        ${own ? '<p class="g-ok">มีอาวุธนี้แล้ว อยู่ในคลัง</p>' + (Models.normLook(me.hero.look).weapon === r.id ? '<p class="h-sub" style="text-align:center">ถืออยู่ตอนนี้</p>' : `<button class="btn pk go2" ${me.lvl < x.lv && !me.teacherPlay ? 'disabled' : ''}>${me.lvl < x.lv && !me.teacherPlay ? 'ถือได้เมื่อ Lv.' + x.lv : 'ถือเลย'}</button>`) : `<button class="btn pk mk" ${ok ? '' : 'disabled'}>${ok ? 'คราฟเลย' : 'ของยังไม่ครบ'}</button>`}</div>`);
       bindMats(); bindGo(x); side.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { qty = +b.dataset.q; draw(); }); const g2 = side.querySelector('.go2'); if (g2) g2.onclick = async () => { if (await U.hold(me, r.id)) draw(); };
       const mk = side.querySelector('.mk'); if (mk) mk.onclick = async () => { const o = await act('craft', { id: r.id, n: qty }, 'กำลังคราฟ'); if (!o) return; draw(); if (r.kind === 'item') { Sfx.play('buy'); UI.toast('ได้ ' + x.th + ' ' + o.n + ' ชิ้น'); } else U.rare([{ img: wic(r.id), th: x.th, tier: x.tier, sub: 'คราฟอาวุธสำเร็จ' }]); };
     }
@@ -18006,12 +18116,12 @@ const UI = (() => {
     function drawStat() {
       const h = H(), pts = Gear.statPoints(me.lvl), cur = Gear.statOf(h, style), d = draft || (draft = Object.assign({}, cur)), used = G.stats.reduce((a, s) => a + d[s.id], 0), left = pts - used, adv = G.advice[style], diff = G.stats.some(s => d[s.id] !== cur[s.id]);
       list.innerHTML = styChips() + `<div class="g-pts"><b>${left}</b><span>แต้มที่เหลือ<small>ได้เลเวลละ ${G.statPerLvl} แต้ม · Lv.${me.lvl} มีทั้งหมด ${pts} แต้ม แต่ละสายใช้แต้มแยกกัน</small></span><span class="pb2">${diff ? '<button class="btn yl sm ok2">ยืนยัน</button>' : ''}<button class="btn sm au ${diff || left <= 0 ? 'gh' : 'yl'}">จัดให้ตามสาย</button></span></div>
-        <div class="g-stats">${G.stats.map(s => { const w = adv.w[s.id] || 0, star = w >= 35 ? 'แนะนำมาก' : w >= 15 ? 'แนะนำ' : ''; return `<div class="gs"><div class="h"><b>${esc(s.th)}</b> <small>${s.en}</small>${star ? `<em class="${w >= 35 ? 'hot' : ''}">${star}</em>` : ''}<p>${esc(s.desc)} <span>แต้มละ ${fxLine(s.fx).join(' ')}</span></p></div><div class="c"><button data-k="${s.id}" data-d="-1" ${d[s.id] <= 0 ? 'disabled' : ''}>−</button><b>${d[s.id]}</b><button data-k="${s.id}" data-d="1" ${left <= 0 || d[s.id] >= G.statCap ? 'disabled' : ''}>+</button><button class="p5" data-k="${s.id}" data-d="5" ${left <= 0 || d[s.id] >= G.statCap ? 'disabled' : ''}>+5</button></div><i class="b"><u style="width:${d[s.id] / G.statCap * 100}%"></u></i></div>`; }).join('')}</div>`;
+        <div class="g-stats">${G.stats.map(s => { const w = adv.w[s.id] || 0, star = w >= 35 ? 'แนะนำมาก' : w >= 15 ? 'แนะนำ' : ''; return `<div class="gs"><div class="h"><b>${esc(s.th)}</b> <small>${s.en}</small>${star ? `<em class="${w >= 35 ? 'hot' : ''}">${star}</em>` : ''}<p><u class="ds">${esc(s.desc)} </u><span>แต้มละ ${fxLine(s.fx).join(' ')}</span></p></div><div class="c"><button data-k="${s.id}" data-d="-1" ${d[s.id] <= 0 ? 'disabled' : ''}>−</button><b>${d[s.id]}</b><button data-k="${s.id}" data-d="1" ${left <= 0 || d[s.id] >= G.statCap ? 'disabled' : ''}>+</button><button class="p5" data-k="${s.id}" data-d="5" ${left <= 0 || d[s.id] >= G.statCap ? 'disabled' : ''}>+5</button></div><i class="b"><u style="width:${d[s.id] / G.statCap * 100}%"></u></i></div>`; }).join('')}</div>`;
       bindSty(); list.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, n = +b.dataset.d; d[k] = Math.max(0, Math.min(G.statCap, d[k] + (n > 0 ? Math.min(n, left) : n))); draw(); });
       const look = Models.normLook(me.hero.look), lw = (W(look.weapon) || {}).style === style ? look.weapon : (Catalog.weapons.find(w => w.style === style) || {}).id, h2 = { owned: { bag: Object.assign({}, h.owned.bag, { st: Object.assign({}, h.owned.bag.st, { [style]: d }) }) }, forge: h.forge }, gx = Gear.bonus(h2, me.lvl, { base: look.base, weapon: lw }), sum = fxLine(Object.keys(gx).reduce((a, k) => { if (!/^(hpN|atkN|defN|mp)$/.test(k)) a[k] = gx[k]; return a; }, {})), ch = Catalog.chars.find(c => c.id === look.base);
       setSide(`<h4 style="margin-top:0">ค่าหลักของฮีโร่ Lv.${me.lvl}</h4>${U.sheetHtml(me, gx, style)}<div class="g-adv"><em>คำแนะนำสาย${esc(cls(style))}</em><p>${esc(adv.th)}</p><div class="wt">${G.stats.filter(s => adv.w[s.id]).sort((a, b) => adv.w[b.id] - adv.w[a.id]).map(s => `<span style="flex:${adv.w[s.id]}"><b>${s.en}</b>${adv.w[s.id]}%</span>`).join('')}</div></div>
         <h4>โบนัสอื่นที่ได้ตอนสู้</h4><div class="g-sum">${sum.map(x => `<span>${esc(x)}</span>`).join('') || '<p class="h-sub">ยังไม่ได้ลงแต้ม</p>'}</div>${ch && ch.talent ? `<p class="h-sub">พรสวรรค์ของ${esc(ch.th)}: <b>${esc(ch.talent.th)}</b> ${esc(ch.talent.desc)} (ได้เต็มเมื่อใช้สาย${esc(cls(ch.talent.cls))} สายอื่นได้ครึ่งเดียว)</p>` : ''}
-        <div class="g-row"><button class="btn gh sm rs">ล้างแต้ม</button><button class="btn pk ok" ${diff ? '' : 'disabled'}>${diff ? 'ยืนยันสเตตัส' : 'บันทึกแล้ว'}</button></div>`);
+        <div class="g-foot two"><button class="btn gh sm rs">ล้างแต้ม</button><button class="btn pk ok" ${diff ? '' : 'disabled'}>${diff ? 'ยืนยันสเตตัส' : 'บันทึกแล้ว'}</button></div>`);
       list.querySelector('.au').onclick = () => { draft = Gear.suggest(style, pts); draw(); if (G.stats.every(s => draft[s.id] === cur[s.id])) UI.toast('แต้มจัดตามคำแนะนำของสายอยู่แล้ว'); }; side.querySelector('.rs').onclick = () => { G.stats.forEach(s => { d[s.id] = 0; }); draw(); };
       const okB = side.querySelector('.ok'), ok2 = list.querySelector('.ok2'); if (ok2) ok2.onclick = () => okB.onclick();
       okB.onclick = async () => { const o = await act('stat', { style, st: d }, 'กำลังบันทึกสเตตัส'); if (o) { draft = null; Sfx.play('buy'); UI.toast('บันทึกสเตตัสสาย' + cls(style) + 'แล้ว'); draw(); } };
@@ -18035,8 +18145,8 @@ const UI = (() => {
       setSide(`<div class="g-head" style="--tc:#7656f0">${SKILL_ICONS.has(s.id) ? `<img class="ii" src="assets/skill-icons/${s.id}.webp" alt="" decoding="sync">` : ''}<div><em>ขั้น ${L} จาก ${G.skillMax}</em><h3>${esc(s.th)}</h3><p>${esc(s.desc)}</p></div></div>
         ${Battle.stList(s).length ? `<h4>สถานะที่ติดศัตรู</h4><div class="stl">${Battle.stList(s).map(q => { const T = Battle.statuses[q[0]]; return `<span><i class="sti" style="--c:${T.c}">${StatusFx.icon(q[0])}</i><b>${esc(T.th)}</b><em>${q[1] ? Battle.stText({ st: [q] }, L, gst).replace(T.th + ' ', '') : 'ทันทีที่โดน'}</em><small>${esc(T.d)}</small></span>`; }).join('')}</div>` : ''}
         <div class="g-cmp"><div><small>${L !== cur[i] ? 'หลังยืนยัน' : 'ตอนนี้'}</small><b>แรง +${Math.round((Gear.skillPow(L) - 1) * 100)}%</b>${s.cd && i < 4 ? `<span>คูลดาวน์ ${(s.cd * Gear.skillCd(L)).toFixed(1)} วิ</span>` : ''}</div>${mx ? '' : `<i>›</i><div class="to"><small>ขั้นต่อไป</small><b>แรง +${Math.round((Gear.skillPow(L + 1) - 1) * 100)}%</b>${s.cd && i < 4 ? `<span>คูลดาวน์ ${(s.cd * Gear.skillCd(L + 1)).toFixed(1)} วิ</span>` : ''}</div>`}</div>
-        ${mx ? '<p class="g-ok">สกิลนี้สูงสุดแล้ว</p>' : `<button class="btn mk" ${left >= c ? '' : 'disabled'}>${left >= c ? 'เพิ่ม 1 ขั้น ใช้ ' + c + ' แต้ม' : 'ต้องใช้ ' + c + ' แต้ม (มี ' + Math.max(0, left) + ')'}</button>${left < c ? '<button class="btn gh sm wh">หาแต้มสกิลจากไหน</button>' : ''}`}
-        <div class="g-row"><button class="btn gh sm rs" ${lv.some(v => v > 0) ? '' : 'disabled'}>ล้างแต้ม</button><button class="btn pk ok" ${diff && left >= 0 ? '' : 'disabled'}>${left < 0 ? 'แต้มเกิน ' + -left : diff ? 'ยืนยันสกิล' : 'บันทึกแล้ว'}</button></div>`);
+        <div class="g-foot two">${mx ? '<p class="g-ok">สกิลนี้สูงสุดแล้ว</p>' : `<button class="btn mk" ${left >= c ? '' : 'disabled'}>${left >= c ? 'เพิ่ม 1 ขั้น ใช้ ' + c + ' แต้ม' : 'ต้องใช้ ' + c + ' แต้ม (มี ' + Math.max(0, left) + ')'}</button>${left < c ? '<button class="btn gh sm wh">หาแต้มสกิลจากไหน</button>' : ''}`}
+        <button class="btn gh sm rs" ${lv.some(v => v > 0) ? '' : 'disabled'}>ล้างแต้ม</button><button class="btn pk ok" ${diff && left >= 0 ? '' : 'disabled'}>${left < 0 ? 'แต้มเกิน ' + -left : diff ? 'ยืนยันสกิล' : 'บันทึกแล้ว'}</button></div>`);
       const mk = side.querySelector('.mk'); if (mk) mk.onclick = () => step(i, 1);
       const wh = side.querySelector('.wh'); if (wh) wh.onclick = () => go(['bag', 'book']);
       side.querySelector('.ok').onclick = save; side.querySelector('.rs').onclick = () => { lv.fill(0); redraw(); };
@@ -18046,7 +18156,7 @@ const UI = (() => {
       side.classList.remove('open', 'flow'); $('.g-res').innerHTML = `<span>Lv.<b>${me.lvl}</b></span><span class="tp"><b>${U.tpText(me)}</b> TP</span>`;
       const h = H(), slv = tab === 'skill' && draft || Gear.skillOf(h, style), sp = Gear.statPoints(me.lvl) - (tab === 'stat' && draft ? G.stats.reduce((a, s) => a + draft[s.id], 0) : Gear.statUsed(h, style)), sk = Gear.skillPoints(h, me.lvl) - Gear.skillSum(slv), dot = { stat: sp > 0 ? sp : '', skill: sk > 0 && slv.some(v => v < G.skillMax && Gear.skillCost(v) <= sk) ? sk : '', craft: G.recipes.filter(r => r.kind !== 'item' && !Gear.owns(h, r.kind, r.id) && Gear.hasMats(h, r.mats)).length || '' };
       el.querySelectorAll('.g-tabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === tab); const i = b.querySelector('i'); i.textContent = dot[b.dataset.t] || ''; i.hidden = !dot[b.dataset.t]; });
-      const n = U.nextStep(me), nx = $('.g-next'); nx.hidden = !n || (U.short() && tab !== 'bag') || (n.go[0] === tab && (!n.go[1] || n.go[1] === sel)); if (n && !nx.hidden) { nx.innerHTML = `<span><b>ทำต่อ</b> ${esc(n.t)} <small>${esc(n.s)}</small></span><button class="btn sm">${esc(n.b)} ›</button>`; nx.querySelector('button').onclick = () => go(n.go); }
+      const n = U.nextStep(me), nx = $('.g-next'); nx.hidden = !n || U.short() || (n.go[0] === tab && (!n.go[1] || n.go[1] === sel)); if (n && !nx.hidden) { nx.innerHTML = `<span><b>ทำต่อ</b> ${esc(n.t)} <small>${esc(n.s)}</small></span><button class="btn sm">${esc(n.b)} ›</button>`; nx.querySelector('button').onclick = () => go(n.go); }
       const top = list.scrollTop; side.scrollTop = 0; ({ bag: drawBag, craft: drawCraft, forge: drawForge, stat: drawStat, skill: drawSkill })[tab](); list.scrollTop = top;
     }
     el.querySelectorAll('.g-tabs button').forEach(b => b.onclick = () => go([b.dataset.t]));
@@ -18170,9 +18280,9 @@ const UI = (() => {
   const result0 = U.result;
   U.result = function (r, extra, onAgain, onBack) {
     const lv0 = App.me ? App.me.lvl : 0; result0(r, extra, onAgain, onBack); if (!r.loot) return;
-    const rows = document.querySelector('#ui .res .rows'); if (!rows) return; const box = document.createElement('div'); box.className = 'loot-slot'; box.innerHTML = '<div class="lootb wait"><i class="spin sm"></i><span>กำลังเก็บของรางวัล</span></div>'; rows.before(box); rows.closest('.res').classList.add('wide');
+    const left = document.querySelector('#ui .rz .rz-l'); if (!left) return; const box = document.createElement('div'); box.className = 'loot-slot rz-r'; box.innerHTML = '<div class="lootb wait"><i class="spin sm"></i><span>กำลังเก็บของรางวัล</span></div>'; left.after(box); left.closest('.res').classList.add('two');
     r.loot.then(async o => {
-      if (!box.isConnected) return; if (!o) { box.innerHTML = ''; return; } const rare = U.rareOf(o); if (rare.length) await U.rare(rare); if (!box.isConnected) return;
+      if (!box.isConnected) return; if (!o) { box.closest('.res').classList.remove('two'); box.remove(); return; } const rare = U.rareOf(o); if (rare.length) await U.rare(rare); if (!box.isConnected) return;
       const L1 = App.me ? App.me.lvl : 0, kp = L1 && (Battle.classes[U.styleOf(App.me)] || {}).hp, gxx = L1 > lv0 && lv0 ? Gear.bonus(Api.gearHero(App.me), L1, App.me.hero.look, Date.now()) : null;
       box.innerHTML = (gxx ? `<div class="lvin"><h4>เลเวลอัป Lv.${lv0} › Lv.${L1}</h4>${U.lvRows(Gear.sheet(gxx, lv0, kp), Gear.sheet(gxx, L1, kp))}<p>${U.lvPts(L1 - lv0)}</p></div>` : '') + U.lootHtml(o, r.names); const open = (id) => App.openGear('bag', id); box.querySelectorAll('.lt').forEach(b => b.onclick = () => { if (b.dataset.id) open(b.dataset.id); else if (b.dataset.w) App.act('wear', b.dataset.w); else App.act('ward'); });
       const n = App.me && U.nextStep(App.me); if (n) { const d = document.createElement('div'); d.className = 'g-next'; d.innerHTML = `<span><b>ทำต่อ</b> ${esc(n.t)} <small>${esc(n.s)}</small></span><button class="btn sm">${esc(n.b)} ›</button>`; d.querySelector('button').onclick = () => App.openGear(n.go[0], n.go[1]); box.appendChild(d); }
@@ -18641,14 +18751,14 @@ const UI = (() => {
         const own = have(x), cur = W(l.weapon), on = l[cat] === x.id, same = cat === 'weapon' && cur.style === x.style && cur.id !== x.id, can = cat === 'weapon' || (cur.style === 'blade' && cur.hand !== 'both');
         setSide(head(x, wic(x.id), lvl(x) + (cat === 'weapon' ? `<small>สาย${esc(clsTh(x.style))} · ${esc(x.role || '')}</small>` : '<small>ใช้กับอาวุธสายดาบโล่</small>'))
           + `<h4>ค่าพลัง${same ? ` <small>เทียบกับ${esc(cur.th)}ที่ถืออยู่</small>` : ''}</h4><div class="wd-f">${cat === 'weapon' ? U.weaponChips(x, same ? cur : null) : `<span class="fxc"><em>${esc(U.offNote(x))}</em></span>${U.fxChips(x.fx || {})}`}</div>${cat === 'weapon' ? U.weaponSkillHtml(x.id, Gear.skillOf(H(), x.style)[3]) : ''}`
-          + (own ? `<p class="g-ok">มีแล้ว อยู่ในคลัง</p>${on ? '<p class="h-sub" style="text-align:center">ถืออยู่ตอนนี้</p>' : `<button class="btn pk hold" ${can && !low(x) ? '' : 'disabled'}>${can ? 'ถือเลย' : 'ต้องถืออาวุธสายดาบโล่ก่อน'}</button>`}` : low(x) ? `<button class="btn yl mk" disabled>ซื้อได้เมื่อถึง Lv.${x.lv} (${x.price} TP)</button>` : price(x, 1)));
+          + '<div class="g-foot">' + (own ? `<p class="g-ok">มีแล้ว อยู่ในคลัง</p>${on ? '<p class="h-sub" style="text-align:center">ถืออยู่ตอนนี้</p>' : `<button class="btn pk hold" ${can && !low(x) ? '' : 'disabled'}>${can ? 'ถือเลย' : 'ต้องถืออาวุธสายดาบโล่ก่อน'}</button>`}` : low(x) ? `<button class="btn yl mk" disabled>ซื้อได้เมื่อถึง Lv.${x.lv} (${x.price} TP)</button>` : price(x, 1)) + '</div>');
         bind('.mk', async () => { if (await U.buy(me, cat, x.id, null, x.th, x.price).catch(() => false)) draw(true); });
         bind('.hold', async () => { if (await U.hold(me, cat === 'weapon' ? x.id : null, cat === 'offhand' ? x.id : null)) draw(true); }); return;
       }
       if (cat === 'gear') {
         const b = bag(), S = Gear.set(x.set), eq = b.eq[x.slot], on = eq === x.id, own = !!b.i[x.id], old = eq && !on ? Gear.pieceFx(eq, b.ge[eq], b.go[eq]) : on ? null : {};
         setSide(head(x, ic(x.id), lvl(x) + `<small>เซ็ต${esc(S.th)}${own ? ' · มี ' + b.i[x.id] + ' ชิ้น' : ''}</small>`) + `<h4>ค่าที่ได้${eq && !on ? ` <small>เทียบกับ${esc(I(eq).th)}ที่ใส่อยู่</small>` : ''}</h4><div class="wd-f">${U.fxChips(Gear.pieceFx(x.id, 0), old)}</div><h4>โบนัสเซ็ต</h4><div class="g-sum"><span>ครบ 3 ชิ้น ${esc(U.fxLine(S.b3).join(' '))}</span><span>ครบ 5 ชิ้น ${esc(U.fxLine(S.b5).join(' '))}</span></div>`
-          + (own ? on ? '<p class="g-ok">ใส่อยู่ตอนนี้</p>' : `<button class="btn pk hold" ${low(x) ? 'disabled' : ''}>${low(x) ? 'ใส่ได้เมื่อ Lv.' + x.lv : 'ใส่เลย'}</button>` : '') + price(x, 1));
+          + '<div class="g-foot two">' + (own ? on ? '<p class="g-ok">ใส่อยู่ตอนนี้</p>' : `<button class="btn pk hold" ${low(x) ? 'disabled' : ''}>${low(x) ? 'ใส่ได้เมื่อ Lv.' + x.lv : 'ใส่เลย'}</button>` : '') + price(x, 1) + '</div>');
         bind('.mk', async () => { if (own && !(await UI.confirm('มี ' + x.th + ' อยู่แล้ว ซื้อเพิ่มอีกชิ้นใช่ไหม', 'ซื้อเพิ่ม'))) return; if (!own && !me.tpInf && !(await UI.confirm('ซื้อ ' + x.th + ' ราคา ' + x.price + ' TP ใช่ไหม', 'ซื้อเลย'))) return; if (await run('กำลังซื้อ', () => Api.gear(me, 'buyItem', { id: x.id, n: 1 }))) { Sfx.play('buy'); UI.toast('ได้ ' + x.th + ' แล้ว กดใส่เลยได้'); draw(true); } });
         bind('.hold', async () => { if (await run('กำลังใส่', () => Api.gear(me, 'equip', { id: x.id }))) { Sfx.play('buy'); UI.toast('ใส่ ' + x.th + ' แล้ว'); draw(true); } }); return;
       }
@@ -18656,7 +18766,7 @@ const UI = (() => {
       setSide(head(x, ic(x.id), `<p>${esc(x.desc)}</p><small>${x.pot ? 'ใช้ซ้ำได้ทุก ' + x.pot.cd + ' วินาที · ' : ''}มีอยู่ ${bag().i[x.id] || 0} ชิ้น</small>`)
         + (x.pot && x.pot.g === 'hp' && (x.pot.hp || x.pot.hot) ? `<p class="h-sub">HP เต็มของเราตอนนี้ ${U.num(Gear.sheet(Gear.bonus(H(), me.lvl, me.hero.look, Date.now()), me.lvl, (Battle.classes[U.styleOf(me)] || {}).hp).hp)} หน่วย</p>` : '')
         + (uses.length ? `<h4>ใช้ทำอะไร</h4><div class="g-sum">${uses.map(u => `<span>${esc(u.t)}</span>`).join('')}</div>` : '')
-        + `<div class="g-qty"><span>จำนวน</span>${[1, 5, 10, 20].map(q => `<button data-q="${q}" class="${qty === q ? 'on' : ''}">${q}</button>`).join('')}</div>${price(x, qty)}${x.pot ? '<button class="btn gh sm ap">ตั้งค่าออโต้และน้ำยา</button>' : ''}${x.kind === 'egg' && bag().i[x.id] ? '<button class="btn pk sm ht">ไปฟักไข่ ›</button>' : ''}`);
+        + `<div class="g-foot two"><div class="g-qty"><span>จำนวน</span>${[1, 5, 10, 20].map(q => `<button data-q="${q}" class="${qty === q ? 'on' : ''}">${q}</button>`).join('')}</div>${price(x, qty)}${x.pot ? '<button class="btn gh sm ap">ตั้งค่าออโต้และน้ำยา</button>' : ''}${x.kind === 'egg' && bag().i[x.id] ? '<button class="btn pk sm ht">ไปฟักไข่ ›</button>' : ''}</div>`);
       side.querySelectorAll('[data-q]').forEach(q => q.onclick = () => { qty = +q.dataset.q; detail(); });
       bind('.mk', async () => { const o = await run('กำลังซื้อ', () => Api.gear(me, 'buyItem', { id: x.id, n: qty })); if (o) { Sfx.play('buy'); UI.toast('ได้ ' + x.th + ' ' + o.n + ' ชิ้น'); draw(true); } });
       bind('.ht', () => nav('pets', 'hatch')); bind('.ap', async () => { const a = await U.autoSet((me.hero.bag || {}).ap, { tab: 'pot' }); if (a) { me.hero.bag.ap = a; await U.saveAll(me, true); UI.toast('บันทึกค่าออโต้แล้ว'); } });
@@ -19073,11 +19183,11 @@ const App = (() => {
   async function fight(o) {
     Party.leave(); // เล่นโหมดอื่น = ออกจากห้องของเพื่อน
     // ก่อนเข้าสนามทุกโหมดที่มีคำถาม: เลือกขอบเขตเนื้อหา (บอสห้องเรียนใช้วิชาที่ครูเปิดศึก ไม่ต้องเลือก)
-    if (!o.course && o.mode !== 'raid' && !o.noScope && !UI.scopeKnown(A.me)) { const sc = await UI.scope(A.me); if (!sc) return hub(); }
+    if (!o.course && !o.ranked && o.mode !== 'raid' && !o.noScope && !UI.scopeKnown(A.me)) { const sc = await UI.scope(A.me); if (!sc) return hub(); }
     UI.clear(); Stage.hide();
     const done = UI.busy('กำลังเตรียมสนาม');
     try {
-      await Quiz.prepare(A.me, o.course || null);
+      if (o.ranked) Quiz.clear(); else await Quiz.prepare(A.me, o.course || null);
       await Battle.start(Object.assign({ me: mySpec(o.mode), theme: topFamily(A.me) }, o.tutor ? {} : bagOpt(), o));
       if (o.tutor) UI.tutor();
     } catch (e) { console.error(e); UI.toast('เข้าสนามไม่สำเร็จ: ' + e.message, true); hub(); } finally { done(); }
@@ -19100,8 +19210,7 @@ const App = (() => {
     let reported = false;
     const report = async (win, r) => {
       if (reported) return null; reported = true;
-      const q = Quiz.stats();
-      try { return await Api.call('duel', { opp: opp.id, win: !!win, quizRight: q.right, quizTotal: q.total, secs: r ? r.secs : 0 }); } catch (e) { UI.toast(e.message, true); return null; }
+      try { return await Api.call('duel', { opp: opp.id, win: !!win, quizRight: 0, quizTotal: 0, secs: r ? r.secs : 0 }); } catch (e) { UI.toast(e.message, true); return null; }
     };
     fight({
       mode: 'duel', ranked: true, foes: [Object.assign({ id: opp.id, name: opp.heroName, look: opp.look, skills: opp.skills || [], aiSkill: sk }, foe)],
@@ -19113,8 +19222,7 @@ const App = (() => {
         Stage.pad = { r: 0, b: 0, l: 0, t: 0 };
         const rows = [];
         if (res && res.counted) { rows.push(['แต้มสัปดาห์นี้', res.weekPts]); rows.push(['แต้ม TP', '+' + res.tpGain]); }
-        rows.push(['ตอบคำถามถูก', r.quiz.right + ' จาก ' + r.quiz.total + ' ข้อ']);
-        UI.result({ win: r.win, title: r.win ? 'ชนะ!' : 'แพ้', sub: 'คู่ต่อสู้: ' + opp.heroName + (r.timeout ? ' · ตัดสินจากพลังชีวิตที่เหลือ' : ''), loot: got, top: UI.duelTop(res), againLabel: 'ดวลคนต่อไป' }, rows, () => act('duel'), () => hub());
+        UI.result({ noAdvice: true, win: r.win, title: r.win ? 'ชนะ!' : 'แพ้', sub: 'คู่ต่อสู้: ' + opp.heroName + (r.timeout ? ' · ตัดสินจากพลังชีวิตที่เหลือ' : ''), loot: got, top: UI.duelTop(res), againLabel: 'ดวลคนต่อไป' }, rows, () => act('duel'), () => hub());
       }
     });
   }
@@ -19134,7 +19242,7 @@ const App = (() => {
         if (r.win) { st.w++; st.streak++; st.best = Math.max(st.best, st.streak); } else { st.l++; st.streak = 0; }
         try { localStorage.setItem('arena_team3', JSON.stringify(st)); } catch (e) { }
         await Stage.show(null); Stage.setLook(A.me.hero.look, { forge: forgeOf(A.me), pose: r.win ? 'Dance_Loop' : 'Idle_No_Loop' }); Stage.pad = { r: 0, b: 0, l: 0, t: 0 };
-        UI.result({ win: r.win, title: r.win ? 'ทีมเราชนะ!' : 'ทีมเราแพ้', sub: 'ดวลทีม 3 ต่อ 3 · ไม่นับเรตติ้ง' + (r.timeout ? ' · ตัดสินจากพลังชีวิตรวมของทีม' : ''), againLabel: 'จัดทีมใหม่' },
+        UI.result({ im: 'ban_party', win: r.win, title: r.win ? 'ทีมเราชนะ!' : 'ทีมเราแพ้', sub: 'ดวลทีม 3 ต่อ 3 · ไม่นับเรตติ้ง' + (r.timeout ? ' · ตัดสินจากพลังชีวิตรวมของทีม' : ''), againLabel: 'จัดทีมใหม่' },
           [['ทีมเราเหลือ', r.left + ' จาก 3 คน'], ['คู่แข่งที่ล้ม', r.foeDown + ' จาก 3 คน'], ['ฉันล้มคู่แข่งเอง', r.myKo + ' คน'], ['ชนะติดต่อกัน', st.streak + ' ครั้ง (มากสุด ' + st.best + ')'], ['ตอบคำถามถูก', r.quiz.right + ' จาก ' + r.quiz.total + ' ข้อ'], ['เวลา', r.secs + ' วินาที']], () => act('team3'), () => hub());
       }
     });
@@ -19226,7 +19334,7 @@ const App = (() => {
     await Stage.show(null); Stage.setLook(A.me.hero.look, { forge: forgeOf(A.me), pose: 'Dance_Loop' }); Stage.pad = { r: 0, b: 0, l: 0, t: 0 };
     const rows = [['ล้มมอนสเตอร์', s.kills + ' ตัว' + (s.big ? ' (เจ้าถิ่น ' + s.big + ')' : '')], ['EXP ที่ได้', '+' + s.gain + (s.gain < s.xp * 0.9 && !s.unsaved ? ' (ครบเพดานของวันนี้)' : '')], ['แต้ม TP ที่ได้', '+' + s.tp], ['เลเวล', s.lvl > s.lvl0 ? 'Lv.' + s.lvl0 + ' › Lv.' + s.lvl : 'Lv.' + s.lvl], ['เวลาที่เล่น', UI.mmss(s.secs)]];
     if (s.faints) rows.push(['หมดสติ', s.faints + ' ครั้ง']); if (s.unsaved) rows.push(['ยังไม่ได้บันทึก', s.unsaved + ' ตัว (อินเทอร์เน็ตมีปัญหา)']);
-    UI.result(Object.assign({ win: true, title: s.lvl > s.lvl0 ? 'เลเวลอัป!' : 'กลับถึงเมืองแล้ว', sub: 'โลกกว้าง' + (s.full ? ' · วันนี้ของดรอปครบแล้ว พรุ่งนี้เก็บต่อได้' : ''), loot: Promise.resolve({ mine: s.got }), againLabel: 'ออกไปอีกครั้ง' }, extra || {}), rows, again, back);
+    UI.result(Object.assign({ win: true, title: s.lvl > s.lvl0 ? 'เลเวลอัป!' : 'กลับถึงเมืองแล้ว', im: 'ban_world', sub: 'โลกกว้าง' + (s.full ? ' · วันนี้ของดรอปครบแล้ว พรุ่งนี้เก็บต่อได้' : ''), loot: Promise.resolve({ mine: s.got }), againLabel: 'ออกไปอีกครั้ง' }, extra || {}), rows, again, back);
   };
 
   function raid(rd, rcall) {
