@@ -17609,7 +17609,7 @@ const Versus = (() => {
     mix: { th: '', tip: '', roll: 0.45, block: 0.3, meet: 0.6, go: 0.52, wait: 0.22, poke: 0.26 }
   };
   const KEYS = ['rush', 'guard', 'counter'];
-  W.perOf = (id) => { let h = 7; String(id || '').split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return KEYS[(h ^ (h >>> 9)) % 3]; }; // คู่ต่อสู้คนเดิมนิสัยเดิมเสมอ
+  W.perOf = (id) => { let h = 7; String(id || '').split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return KEYS[((h ^ (h >>> 9)) >>> 0) % 3]; }; // คู่ต่อสู้คนเดิมนิสัยเดิมเสมอ
   const per = (f) => W.PER[f.spec.per] || W.PER.mix;
   /* ท่าที่ตัวเองพุ่งไปหาเป้า และท่าที่ตีรอบตัวเอง */
   const MOVE = { charge: 1, meteor_slam: 1, flash: 1, crossdash: 1, loop_strike: 1, shadow: 1, rebound: 1, bash: 1 }, SELF = { slam: 5, whirl: 4.2, reap: 5.6, warcry: 6.4, firewall: 3, frost: 4.4 };
