@@ -1375,6 +1375,23 @@ const Sfx = (() => {
     if (ambSrc) { ambF.frequency.setTargetAtTime(ambDusk ? 1500 : 12000, ctx.currentTime, 0.5); ambG.gain.setTargetAtTime(ambDusk ? 0.32 : 0.6, ctx.currentTime, 0.8); return; }
     ambStart();
   };
+
+  /* ---------- เพลงต่อสู้ (27 ธ.ค. 69) ----------
+     S.music(ชื่อไฟล์ใน assets/music, {lv ความดัง 0-1, open 0-1 เปิดเสียงแหลม, rate ความเร็ว}) · เรียกซ้ำได้เรื่อย ๆ เปลี่ยนเพลงแล้วเฟดสลับกันเอง · null = หยุด
+     โหลดเฉพาะเพลงที่ใช้ตอนเริ่มเล่น · ปิดเสียงอยู่ไม่โหลดเลย */
+  let mus = null; const musB = {}, musL = {}, MUS_VOL = 0.34;
+  function musStop() { const m = mus; mus = null; if (!m || !ctx) return; m.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.45); setTimeout(() => { try { m.s.stop(); m.f.disconnect(); m.g.disconnect(); } catch (e) { } }, 2400); }
+  S.music = function (id, o) {
+    if (!id) { musStop(); return; } o = o || {}; if (!ctx || muted || ctx.state !== 'running') return;
+    if (!mus || mus.id !== id) {
+      if (!musB[id]) { if (!musL[id]) { musL[id] = 1; fetch('assets/music/' + id + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(decode).then(b => { musB[id] = loopable(b); }).catch(() => { }); } return; } // ยังโหลดไม่เสร็จ: เพลงเดิมเล่นต่อไปก่อน
+      musStop(); const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = musB[id]; s.loop = true; f.type = 'lowpass'; f.frequency.value = 700; f.Q.value = 0.4; g.gain.value = 0.0001;
+      s.connect(f); f.connect(g); g.connect(out); s.start(); mus = { id, s, f, g };
+    }
+    const t = ctx.currentTime, k = o.open == null ? 1 : o.open; mus.lv = o.lv == null ? 1 : o.lv; mus.rate = o.rate || 1;
+    mus.g.gain.setTargetAtTime(Math.max(0.0001, MUS_VOL * mus.lv), t, 0.5); mus.f.frequency.setTargetAtTime(700 + 17000 * k * k, t, 0.5); mus.s.playbackRate.setTargetAtTime(mus.rate, t, 0.8);
+  };
+  S.musicNow = () => mus && { id: mus.id, lv: mus.lv, rate: mus.rate, vol: mus.g.gain.value };
   return S;
 })();
 
@@ -3332,7 +3349,8 @@ const Credits = (() => {
       <p class="h-sub">โมเดลชุดนี้มาจาก Sketchfab ใช้ตามสัญญาอนุญาต <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> เกมปรับขนาด สี ลดรายละเอียด และเลือกหรือเพิ่มท่าทางให้เข้ากับเกม</p>
       <div class="cre-h">บอส</div><div class="cre-g">${L.boss.map(row).join('')}</div>
       <div class="cre-h">สัตว์เลี้ยง</div><div class="cre-g">${L.pet.map(row).join('')}</div>
-      <div class="cre-h">โมเดลอื่นที่ใช้ได้อิสระ (CC0)</div><p class="h-sub">Quaternius · KayKit · VRoid Studio (pixiv) · Poly Haven</p></div>`;
+      <div class="cre-h">โมเดลอื่นที่ใช้ได้อิสระ (CC0)</div><p class="h-sub">Quaternius · KayKit · VRoid Studio (pixiv) · Poly Haven</p>
+      <div class="cre-h">เพลงต่อสู้</div><p class="h-sub">Mixkit (Mixkit Stock Music Free License): Epic Games · Games Music · Space Game · Epical Drums 01 · Epical Drums 04</p></div>`;
     el.querySelector('.close-x').onclick = () => el.remove(); el.onclick = (e) => { if (e.target === el) el.remove(); };
     document.body.appendChild(el); return el;
   }
@@ -9949,11 +9967,11 @@ const Vfx = (() => {
     for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283, r = Math.random() * 0.6; V.spark(cv.set(pos.x + Math.cos(a) * r, 0.3 + Math.random(), pos.z + Math.sin(a) * r), { x: Math.cos(a) * 0.5, y: 1.6 + Math.random() * 2, z: Math.sin(a) * 0.5 }, i % 3 ? color : '#ffffff', 0.17, 0.8 + Math.random() * 0.6, -0.5, 0.7, i % 2 ? 5 : 2); }
   };
   /* ตัวนับคอมโบของผู้เล่น (ตีโดนต่อเนื่อง) โผล่กลางขวาจอ ครบ 10 20 30 มีป้ายชม */
-  V.combo = function (n) {
+  V.combo = function (n, pc) { // pc = ตีไวขึ้นกี่เปอร์เซ็นต์จากคอมโบ
     let el = document.getElementById('combo');
     if (!(n >= 3)) { if (el) el.classList.remove('on'); return; }
     if (!el) { el = document.createElement('div'); el.id = 'combo'; el.className = 'combo'; el.innerHTML = '<b></b><small>COMBO</small><u></u>'; (document.getElementById('ui') || document.body).appendChild(el); }
-    el.querySelector('b').textContent = n; el.classList.toggle('hot', n >= 10); el.classList.add('on'); { const u = el.querySelector('u'); u.replaceWith(u.cloneNode()); } el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    el.querySelector('b').textContent = n; el.querySelector('small').textContent = pc ? 'ตีไว +' + pc + '%' : 'COMBO'; el.classList.toggle('fast', !!pc); el.classList.toggle('hot', n >= 10); el.classList.add('on'); { const u = el.querySelector('u'); u.replaceWith(u.cloneNode()); } el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
   };
   V.esc = esc;
 
@@ -10165,7 +10183,7 @@ const StatusFx = (() => {
   /* ---------- ทุกเฟรม ---------- */
   F.tick = (e, dt, near) => {
     const T = e.sts; if (!T && !e.sx) return; const live = e.alive && !e.disposed && e.hero;
-    if (!live) { if (e.unit && e.pos.y > 0) e.pos.y = Math.max(0, e.pos.y - dt * 6); if (e.launch && e.unit) e.launch = null; F.clear(e); if (e.disposed) e.sts = null; return; }
+    if (!live) { if (e.unit && e.pos.y > 0 && !e.fly) e.pos.y = Math.max(0, e.pos.y - dt * 6); if (e.launch && e.unit) e.launch = null; F.clear(e); if (e.disposed) e.sts = null; return; }
     const x = e.sx || (e.sx = { t: Math.random() * 9, tk: 0, tc: '', fa: 0, bub: 0, foot: null, ice: null, st: null }), has = (k) => T && T[k] ? T[k].t : 0, h = e.hero, fz = frozen(e), H = height(e); x.t += dt;
     /* สีบนตัว */
     let col = '', amt = 0; if (fz > 0) { col = '#bfeaff'; amt = 0.8; } else if (has('poison')) { col = '#7be82a'; amt = 0.36 + 0.14 * Math.sin(x.t * 5); } else if (has('slow')) { col = '#4a9dff'; amt = 0.34 + 0.06 * Math.sin(x.t * 3); } else if (has('burn')) { col = '#ff7a24'; amt = 0.2 + 0.12 * Math.sin(x.t * 13); } else if (has('stun')) { col = '#ffd98a'; amt = 0.12; }
@@ -11180,21 +11198,22 @@ const Battle = (() => {
   /* อาวุธหนักที่ช้าอยู่แล้ว (ค้อนไททัน กระบองยักษ์) ยืดเวลาน้อยกว่าดาบใหญ่ที่เบากว่า · แรงต่อครั้งปรับตามเวลา ดาเมจต่อวินาทีเท่าเดิม */
   const heavyK = (f) => f.style === 'great' ? 1.42 / clamp(1.17 + (f.spd - 0.54) * 0.75, 1.1, 1.5) : 1;
   function startAttack(f) {
+    if (f.isPlayer && f.state === 'dodge' && f.alive && !S.mode.vs) { f.dgQ = true; return; } // กดตีระหว่างกลิ้ง: จำไว้ ลุกแล้วออกท่าพิเศษทันที (64-feel.js)
     if (!canAct(f) && !(f.state === 'atk' && f.hitDone && f.st > Math.max(f.hitAt + 0.08, f.recAt || 0))) { if (f.state === 'atk') f.queued = true; return; }
     const seq = ATK[f.style] || ATK.blade;
     if (f.comboT <= 0) f.combo = 0;
-    const a = seq[f.combo % seq.length];
-    f.combo++; f.comboT = 1.0;
+    const dz = Feel.dash(f), a = dz || seq[f.combo % seq.length], ci = dz ? seq.length - 1 : f.combo % seq.length; // dz = ท่าพิเศษหลังกลิ้ง (64-feel.js)
+    if (!dz) f.combo++; f.comboT = 1.0;
     faceTarget(f, a.proj ? 30 : 7);
     const rapid = f.buffs.rapid > 0 && a.proj === 'arrow' ? 1.3 : 1; // เร่งสายธนู: ยิงเร็วขึ้น 30%
-    const hk = heavyK(f), sp = a.speed * f.spd * rapid * hk;
+    const hk = heavyK(f), cs = Feel.rush(f), sp = a.speed * f.spd * rapid * hk * cs; // cs = คอมโบต่อเนื่อง ตีไวขึ้น
     const dur = Models.clipDur(a.clip) / sp;
-    f.state = 'atk'; f.st = 0; f.atkDef = a; f.atkL = Math.min(dur, a.max / f.spd / rapid / hk); f.hitAt = Math.min(dur * a.hit, f.atkL * 0.7); f.recAt = f.atkL * (a.rec || 0); f.hitDone = false; f.queued = false;
+    f.state = 'atk'; f.st = 0; f.atkDef = a; f.atkL = Math.min(dur, a.max / f.spd / rapid / hk / cs); f.hitAt = Math.min(dur * a.hit, f.atkL * 0.7); f.recAt = f.atkL * (a.rec || 0); f.hitDone = false; f.queued = false;
     f.comboT = Math.max(1, f.atkL + 0.35); // ท่าหนักยาวกว่า 1 วินาที คอมโบต้องไม่ขาดกลางท่า
     // สายยิง: เล่นท่ายิงเฉพาะครึ่งบน ขาเดินต่อได้ (walkShoot ใน updFighter) · อาวุธหนัก: ตีอยู่ไม่สะดุ้ง
     if (f.cls.walk) f.hero.upper(a.clip, f.style === 'ranged' ? { speed: sp } : { speed: sp, hit: f.hitAt });
     else f.hero.play(a.clip, { speed: sp, restart: true, fade: f.style === 'great' ? 0.14 : 0.06, hit: f.hitAt });
-    Motion.attack(f.hero, f.style, a, (f.combo - 1) % seq.length, f.hitAt, f.atkL);
+    Motion.attack(f.hero, f.style, a, ci, f.hitAt, f.atkL); if (dz) Feel.dashGo(f, a);
     if (f.cls.atkArmor && a.heavy) f.armor = Math.max(f.armor, f.hitAt + 0.05); // ไม่สะดุ้งเฉพาะตอนง้างท่าหนัก
     if (a.lunge) { const t = target(f); const d = t ? t.pos.distanceTo(f.pos) : 9; if (d > f.range * 0.7) f.kb.addScaledVector(fwd(f), Math.min(a.lunge, (d - f.range * 0.6) * 4)); }
     f.trail && f.trail.set(1);
@@ -11222,7 +11241,8 @@ const Battle = (() => {
     return f.pos.clone().addScaledVector(V().subVectors(t.pos, f.pos).setY(0).normalize(), Math.min(d, R)).setY(0);
   }
   function doHit(f, a) {
-    const t = target(f);
+    const t = target(f); a = Feel.counter(f, a); // สวนกลับหลังหลบ/กันได้พอดี
+    if (a.fan) return Feel.fan(f, a, t);
     if (a.proj) {
       const from = muzzle(f, a.proj);
       // ธนูวิ่งตรงไปจุดที่เล็ง (เผื่อทางเดินของเป้าไว้ครึ่งหนึ่ง) ไม่ไล่ตาม เป้าที่เดินเลี่ยงหลบได้ · ลูกเวทเลี้ยวตามได้เล็กน้อย
@@ -11260,7 +11280,7 @@ const Battle = (() => {
       tmp.subVectors(e.pos, f.pos); tmp.y = 0; const d = tmp.length();
       if (d > f.range + e.radius + 0.35) return;
       if (d > 1.1 * f.scale && tmp.normalize().dot(fw) < (a.cone != null ? a.cone : 0.25)) return;
-      damage(f, e, a.mult / heavyK(f), { heavy: a.heavy, fromAtk: true });
+      damage(f, e, a.mult / heavyK(f), { heavy: a.heavy, fromAtk: true, kb: a.kb }); if (a.up) launch(f, e, 0.62, 1.5);
     });
   }
 
@@ -11270,7 +11290,7 @@ const Battle = (() => {
     if (f.sts && f.sts.root) { if (f.isPlayer && !f.ai) Vfx.num(chest(f).add(UP), 'ถูกตรึงอยู่', 'miss'); return; }
     const dir = f.intent.lengthSq() > 0.01 ? f.intent.clone().normalize() : fwd(f).negate();
     f.yaw = Math.atan2(dir.x, dir.z);
-    f.state = 'dodge'; f.st = 0; f.dodgeDir = dir; f.iframe = 0.38; f.cds.dodge = f.cls.dodgeCd || 0.85;
+    f.state = 'dodge'; f.st = 0; f.dodgeDir = dir; f.dgQ = false; (f.dgFrom = f.dgFrom || V()).copy(f.pos); f.iframe = 0.38; f.cds.dodge = f.cls.dodgeCd || 0.85;
     if (f.cls.dodgeCd) f.buffs.counter = 1.3; // คู่มีด: หลบแล้วตีสวนแรงขึ้น
     if (f.hero.body) f.hero.body.stop(); f.hero.play('Roll', { speed: 1.5, restart: true, fade: 0.05 });
     f.trail && f.trail.set(0);
@@ -11280,7 +11300,7 @@ const Battle = (() => {
   function setBlock(f, on) {
     if (on) {
       if (!canAct(f) || f.state === 'block') return;
-      f.state = 'block'; f.st = 0;
+      f.state = 'block'; f.st = 0; { const n = performance.now(); f.pfB = n - (f.blkN || -1e9) > 650; f.blkN = n; } // กดกันรัว ๆ ไม่นับว่ากันพอดี
       // ถือโล่: ยกโล่เฉพาะครึ่งบน ขาเดินหน้า/ถอยได้ (เดินฝ่ากระสุนเข้าหาพลธนู)
       if (f.shield) f.hero.upper('Idle_Shield_Loop', { loop: true, speed: 1.4, fade: 0.08 });
       else f.hero.play('Sword_Block', { speed: 1.4, fade: 0.08 });
@@ -11297,7 +11317,7 @@ const Battle = (() => {
     if (!dst.alive || S.over) return 0;
     const at = o.at || chest(dst);
     if (dst.sky) { if (src.isPlayer && !o.dot && performance.now() - (dst.skyMsg || 0) > 800) { dst.skyMsg = performance.now(); Vfx.num(at, 'บินอยู่ ตีไม่โดน', 'miss'); } return 0; } // มังกรอยู่บนฟ้า (62-hunt.js)
-    if (dst.iframe > 0 && !o.dot) { if (dst.isPlayer || src.isPlayer) Vfx.num(at, 'หลบได้!', 'info'); return 0; }
+    if (dst.iframe > 0 && !o.dot) { if (Feel.dodged(dst, src)) return 0; if (dst.isPlayer || src.isPlayer) Vfx.num(at, 'หลบได้!', 'info'); return 0; }
     // คู่มีด: เบี่ยงตัวหลบเองตามโอกาส (ไม่หลบตอนโดนมึน/แช่แข็ง)
     if (dst.cls && dst.cls.evade && !o.reflected && !o.dot && dst.state !== 'hit' && Math.random() < dst.cls.evade) {
       if (dst.isPlayer || src.isPlayer ) { Vfx.num(at, 'MISS', 'miss'); Sfx.play('dodge', { at }); }
@@ -11333,6 +11353,7 @@ const Battle = (() => {
     if (dst.state === 'block' && !o.dot) {
       tmp.subVectors(src.pos, dst.pos).setY(0).normalize();
       if (tmp.dot(fwd(dst, tmp2)) > -0.2) {
+        if (Feel.parried(dst, src, at)) return 0;
         if (o.heavy && !dst.shield) { dmg *= 0.55; guardBreak(dst); }
         else { dmg *= dst.shield ? (o.proj ? 0.3 : 0.15) : 0.3; blocked = true; }
       }
@@ -11352,13 +11373,14 @@ const Battle = (() => {
     if (gw === 1 || src.state !== 'ult') src.ult = Math.min(100, src.ult + dmg / dst.maxHp * 70 * gw);
     dst.ult = Math.min(100, dst.ult + dmg / dst.maxHp * 45);
     dst.flash = 1; dst.shkT = 0.18;
+    const icy = !S.mode.vs && o.heavy && !o.dot && !o.slam && src !== dst && dst.sts && dst.sts.freeze && dst.sts.freeze.t > 0.05; // แช่แข็งอยู่แล้วโดนตีหนัก › น้ำแข็งแตกใส่ตัวข้าง ๆ
     const cls = crit ? 'crit' : (dst.isPlayer ? 'me' : '');
     Vfx.num(at, String(dmg).replace(/\B(?=(\d{3})+$)/g, ','), cls + (blocked ? ' gd' : '') + (o.dot ? ' dot' : ''));
     if (auto && (dst.isPlayer || src.isPlayer)) { Vfx.num(chest(dst).add(UP), 'BLOCK', 'blk'); if (dst.state === 'idle' || dst.state === 'move') { dst.hero.upper('Idle_Shield_Loop', { loop: true, speed: 1.4, fade: 0.05 }); later(0.38, () => { if (dst.alive && dst.state !== 'block') dst.hero.upperOff(0.15); }); } }
     /* เอฟเฟกต์ตอนโดนแยกตามสายอาวุธ (เฉพาะจังหวะที่ผู้เล่นเกี่ยวข้อง นอกนั้นใช้ประกายแบบเบา) + ตัวนับคอมโบของผู้เล่น */
     if (blocked || o.dot || !(src.isPlayer || dst.isPlayer)) Vfx.burst(at, { n: crit ? 30 : 16, color: blocked ? '#ffd34f' : src.color, color2: '#ffffff', speed: crit ? 7 : 5, size: 0.24 });
     else Vfx.hitFx(at, { style: src.style, color: src.color, dir: tmp.subVectors(dst.pos, src.pos), crit, heavy: o.heavy });
-    if (src.isPlayer && !o.dot) { S.cmbN = (S.cmbT > 0 ? S.cmbN || 0 : 0) + 1; S.cmbT = 2.4; Vfx.combo(S.cmbN); if (S.cmbN % 10 === 0) Vfx.num(chest(src).add(UP), S.cmbN >= 30 ? 'สุดยอด!' : S.cmbN >= 20 ? 'เยี่ยมมาก!' : 'เก่งมาก!', 'info'); }
+    if (src.isPlayer && !o.dot) { S.cmbN = (S.cmbT > 0 ? S.cmbN || 0 : 0) + 1; S.cmbT = 2.4; Vfx.combo(S.cmbN, Feel.rushPc(src)); if (S.cmbN % 10 === 0) Vfx.num(chest(src).add(UP), S.cmbN >= 30 ? 'สุดยอด!' : S.cmbN >= 20 ? 'เยี่ยมมาก!' : 'เก่งมาก!', 'info'); }
     else if (dst.isPlayer && !blocked && !o.dot && S.cmbN) { S.cmbN = 0; S.cmbT = 0; Vfx.combo(0); }
     if (src.isPlayer || dst.isPlayer) { Sfx.play(blocked ? 'block' : 'hit', { at, crit, heavy: o.heavy, style: src.style, proj: o.proj, big: !!dst.boss, shield: dst.shield }); if (src.state !== 'ult') Engine.hitstop(crit || o.heavy ? 0.09 : 0.045); S.shake = Math.max(S.shake, crit || o.heavy ? 0.22 : 0.1); if (crit) Engine.kick(0.012); }
     if (dst.isPlayer && dmg > dst.maxHp * 0.06) Engine.flash('#ff2e63', 0.18);
@@ -11381,7 +11403,8 @@ const Battle = (() => {
     if (src.gx && src.alive && !src.ghost) onHitFx(src, dmg, src.buffs.vamp > 0 ? Object.assign({ fxAt: at }, o) : o);
     if (!blocked && !wasBlk && !o.dot && dst.alive && dst.hp > 0) hitSts(src, dst, o);
     dst.onDamaged && dst.onDamaged(dmg, o, src);
-    if (dst.hp <= 0) die(dst, src);
+    if (icy) Feel.shatter(src, dst, dmg);
+    if (dst.hp <= 0 && dst.alive) die(dst, src);
     return dmg;
   }
   /* ---------- สถานะผิดปกติ ----------
@@ -11412,6 +11435,7 @@ const Battle = (() => {
     if (q) { q.t = Math.max(q.t, L); q.L = Math.max(q.t, 0.1); if ((m || D.dot || 0) >= q.m) { q.m = m || D.dot || 0; q.src = src; } return true; }
     T[k] = { t: L, L, m: m || D.dot || 0, tick: 1, src };
     StatusFx.start(e, k); if (src.isPlayer || e.isPlayer) stNum(e, k);
+    if (!vs && ((k === 'burn' && T.poison) || (k === 'poison' && T.burn))) Feel.boom(src, e); // พิษเจอไฟ › ระเบิด
     return true;
   }
   /* ป้ายเด้งบอกสถานะ: สีตามชนิด ชนิดเดียวกันขึ้นห่างกัน 0.4 วินาที (ตีฝูงทีละหลายตัวจะได้ไม่ซ้อนเต็มจอ) */
@@ -12492,7 +12516,7 @@ const Battle = (() => {
     if (dt > 0) { tmp.subVectors(f.pos, f.lastPos).setY(0).divideScalar(dt); if (tmp.length() > 12) tmp.setLength(12); f.vel.lerp(tmp, Math.min(1, dt * 10)); f.lastPos.copy(f.pos); }
     if (f.upd) { f.upd(f, dt); return; } // บอสล่า: สมองและการเคลื่อนที่ของตัวเอง (62-hunt.js)
     const h = f.hero;
-    f.st += dt; f.comboT -= dt; f.iframe -= dt; f.armor -= dt; f.freezeT -= dt; if (f.steadyT > 0) f.steadyT -= dt;
+    f.st += dt; f.comboT -= dt; f.iframe -= dt; f.armor -= dt; f.freezeT -= dt; if (f.steadyT > 0) f.steadyT -= dt; if (f.dgT > 0) f.dgT -= dt;
     // เสียงฝีเท้าบนลานหิน (ผู้เล่นและคนที่อยู่ใกล้กล้อง) ตามระยะทางที่เดินจริง
     if (f.alive && (f.state === 'move' || f.state === 'atk') && !S.frozen) { const v = f.vel.length(); if (v > 1.2) { f.stepD = (f.stepD || 0) + v * dt; if (f.stepD > 1.15 * f.scale) { f.stepD = 0; Sfx.play('step', { at: f.pos, vol: f.isPlayer ? 1 : 0.6, gap: 0 }); } } }
     if (f.qb && f.qb.t > 0 && !S.frozen) { f.qb.t -= dt; if (f.alive && qh(f, 'reg')) f.hp = Math.min(f.maxHp, f.hp + f.maxHp * (S.mode.vs ? 0.004 : 0.008) * dt); } // บัฟคำถาม: ฟื้น HP ต่อเนื่อง (ดวลได้ครึ่งเดียว)
@@ -12500,7 +12524,7 @@ const Battle = (() => {
     if (f.mp != null && f.alive && !S.frozen) f.mp = Math.min(f.mpMax, f.mp + dt * (2.6 + f.mpMax * 0.012) * (qh(f, 'mp') ? 2 : 1));
     if (f.hots) f.hots = f.hots.filter(h => { if (!f.alive) return false; const d = Math.min(dt, h.t); h.t -= dt; if (h.hp) f.hp = Math.min(f.maxHp, f.hp + h.hp * d); if (h.mp && f.mp != null) f.mp = Math.min(f.mpMax, f.mp + h.mp * d); return h.t > 0; });
     if (f.leeQ < 0.12) f.leeQ = Math.min(0.12, f.leeQ + 0.06 * dt); if (f.vampT > 0) f.vampT -= dt; if (f.buffs.vamp > 0 && f.alive && Math.random() < dt * 7) Vfx.burst(f.pos.clone().setY(f.pos.y + 0.3 + Math.random() * 1.1), { n: 1, color: '#ff2e4d', color2: '#ff9aa8', speed: 0.9, size: 0.16, grav: -2 });
-    ['reflect', 'atkUp', 'team', 'counter', 'guard', 'slow', 'rapid', 'petAtk', 'petGd', 'vamp'].forEach(k => { if (f.buffs[k] > 0) { f.buffs[k] -= dt; if (k === 'reflect' && f.buffs[k] <= 0 && f.state !== 'block') f.bubble.set(0); } });
+    ['reflect', 'atkUp', 'team', 'counter', 'pf', 'guard', 'slow', 'rapid', 'petAtk', 'petGd', 'vamp'].forEach(k => { if (f.buffs[k] > 0) { f.buffs[k] -= dt; if (k === 'reflect' && f.buffs[k] <= 0 && f.state !== 'block') f.bubble.set(0); } });
     if (f.petA && f.alive && !f.ghost && !S.frozen && !S.over) Pets.tick(f, dt, S);
     // ท่าครึ่งบนใช้ได้เฉพาะตอนยิง ยกโล่ หรือใช้สกิล นอกนั้นปิด และคลายการบิดเอว
     if (f.state !== 'atk' && f.state !== 'block' && f.state !== 'skill' && h.upperName()) h.upperOff(0.1);
@@ -12531,7 +12555,7 @@ const Battle = (() => {
         break;
       case 'dodge': {
         const k = f.st / 0.5; f.pos.addScaledVector(f.dodgeDir, (1 - k) * 13 * dt);
-        if (f.st > 0.5) { f.state = 'idle'; }
+        if (f.st > 0.5) { f.state = 'idle'; if (f.isPlayer) { f.dgT = 0.42; if (f.dgQ) { f.dgQ = false; startAttack(f); } } }
         break;
       }
       case 'block': {
@@ -12675,6 +12699,7 @@ const Battle = (() => {
     if (!(f.qb && f.qb.t > 0)) f.qb = { t: 0, k: {} };
     const k = f.qb.k, add = Object.keys(QBF).slice(2).filter(x => !k[x]).sort(() => Math.random() - 0.5).slice(0, 2), got = ['atk', 'reg'].concat(add);
     f.qb.t = QBUFF; got.forEach(x => { k[x] = 1; }); if (pays()) { k.x2 = 1; S.x2run = true; } if (f.alive) heal(f, f.maxHp * (S.mode.vs ? 0.08 : S.mode.quizHeal || 0.15));
+    Feel.shock(f); // คลื่นกระแทกกวาดฝูงรอบตัวทันที (หลังติดบัฟแล้ว ตัวที่ล้มจึงได้ x2)
     return got;
   }
   /* แต้ม TP จากคำถาม: นับข้อที่ถูกไว้ แล้วส่งไปกับรางวัลหรือน้ำยาที่ใช้ (เซิร์ฟเวอร์คิดเงินและเพดานต่อวันเอง) · o.quizTp(ข้อที่รอส่ง) = TP ที่จะได้ */
@@ -13001,7 +13026,7 @@ const Battle = (() => {
        (22 ธ.ค. 69 ผู้ใช้สั่ง "บังคับง่ายขึ้น") ลากจอยเมื่อไรกลับมาคุมทางเดินเองทันที */
     const hold = !!(keys.KeyJ || I.atkTouch); I.holdT = hold ? (I.holdT || 0) + dt : 0;
     let swing = !!I.press.atk || I.holdT > 0.22;
-    if (!auto && hold && m < 0.12 && f.style !== 'ranged' && f.style !== 'magic') {
+    if (!auto && hold && m < 0.12 && !(f.state === 'dodge' || f.dgT > 0) && f.style !== 'ranged' && f.style !== 'magic') {
       const tg = target(f);
       if (tg) { tmp.subVectors(tg.pos, f.pos).setY(0); const d = tmp.length(); if (d > f.range * 0.9 + tg.radius && d < 16) { swing = false; if (f.state === 'idle' || f.state === 'move') f.intent.copy(tmp.normalize()); } }
     }
@@ -13078,7 +13103,7 @@ const Battle = (() => {
     Vfx.update(dt, raw);
     camUpdate(dt, raw);
     S.pots && S.pots.tick(dt);
-    S.mode.tick && S.mode.tick(dt);
+    S.mode.tick && S.mode.tick(dt); Feel.tick(dt, raw);
     if (!Engine.fast || Math.random() < 0.1) S.hud.update();
     if (!S.over) { const r = S.mode.check(); if (r) finish(r); }
   }
@@ -13156,7 +13181,7 @@ const Battle = (() => {
     Quiz.cancel(); document.querySelectorAll('.surge').forEach(e => e.remove());
     Vfx.clear(); Engine.slowmo(1);
     S.mode.dispose && S.mode.dispose();
-    Sfx.ambient(true); // กลับเสียงป่ากลางวัน
+    Sfx.music(null); Sfx.ambient(true); // กลับเสียงป่ากลางวัน
     S = null;
   };
   /* จังหวะนับถอยหลัง 1 ครั้ง: ตัวเลขใหญ่กลางจอ + เสียง + พื้นสนามกะพริบ · n = 0 คือสัญญาณเริ่ม (เสาแสงขึ้นที่นักสู้ทุกคน) */
@@ -13175,7 +13200,7 @@ const Battle = (() => {
   B.dropCrystal = () => dropCrystal(); B.askQuiz = (f, tag, o) => askQuiz(f, tag, o);
   /* เครื่องมือสำหรับโหมดเสริมในไฟล์อื่น (62-hunt.js) */
   B.mk = { CSK, lock, later, spot, status, castPt, faceTarget, pathHit, inArena, fwd, chest, damage, enemiesOf, launch, target, yawTo, V, muzzle, wallBlocks, wallChip }; // ให้ 61-mage.js กับ 61-ranger.js เขียนท่าจอมเวทต่อ
-  B.kit = { war, damage, chest, fwd, yawTo, turn, later, heal, footRing, enemiesOf, target, setBlock, wrapA, clamp, V, makeFighter, status, mark, launch, useSkill, useClassSkill, useUlt, die, doHit, ATK, mates, giveHeal, pushOut, removeFighter: (f) => removeFighter(f), canAct };
+  B.kit = { war, damage, chest, fwd, yawTo, turn, later, heal, footRing, enemiesOf, target, setBlock, wrapA, clamp, V, makeFighter, status, mark, launch, useSkill, useClassSkill, useUlt, die, doHit, ATK, mates, giveHeal, pushOut, lock, startAttack, dodge, removeFighter: (f) => removeFighter(f), canAct };
   B.pots = () => S && S.pots;
 
   /* ---------- โหมด ---------- */
@@ -13577,7 +13602,7 @@ const Battle = (() => {
         if (!c) return true; tick -= dt; hole.scale.setScalar(Math.min(1, t / 0.25) * (1 + Math.sin(t * 12) * 0.04)); disc.set(Math.min(1, t / 0.3)); pull.set(Math.min(1, t / 0.4) * Math.min(1, (L - t) / 0.2 + 0.3));
         c.set((o) => { const q = (t * 0.75 + o.a0) % 1, r = o.r0 * (1 - q * q) + 0.5; o.p.set(at.x + Math.cos(o.a0 + t * (2 + q * 5)) * r, 0.1 + (o.y0 + 0.2) * (1 - q) + core.y * q, at.z + Math.sin(o.a0 + t * (2 + q * 5)) * r); return Math.min(1, t / 0.3) * (1 - q * 0.7); });
         if (!Engine.lite) { const a = Math.random() * TAU, p = on(at, a, rnd(2.4, 4.4), rnd(0.3, 2)); Vfx.spark(p, V().subVectors(core, p).multiplyScalar(2.2), Math.random() < 0.5 ? '#a77bff' : '#ff6bd5', 0.26, 0.45, 0, 1); }
-        enemiesOf(f).forEach(e => { const d = V().subVectors(at, e.pos).setY(0), l = d.length(); if (l < R + e.radius && l > 0.3) e.pos.addScaledVector(d.normalize(), Math.min(l, (e.unit ? 3.8 : 2.1) * dt) * (e.boss ? 0.12 : 1)); });
+        enemiesOf(f).forEach(e => { const d = V().subVectors(at, e.pos).setY(0), l = d.length(); if (l < R + e.radius && l > 0.3) e.pos.addScaledVector(d.normalize(), Math.min(l, (e.unit ? 3.8 : 2.1) * dt) * (e.boss ? 0.12 : 1)); if (l < R + e.radius && e.onPull) e.onPull(); });
         if (tick <= 0) { tick = 0.5; blast(f, at, 2.6, sk.power * 0.12, sk, { noReact: true, kb: 0.01 }); }
         if (t < L) return true;
         Vfx.ring(at, { color: '#a77bff', radius: 4.4, k: 2.6 }); Vfx.pillar(at, { color: C, dark: D, h: 9, r: 0.8, dur: 0.6 }); SkillFx.boom(at, 3.7, C, { dark: D, tex: 'volt', y: 1.2, sc: '#8a6fd0', sd: '#22103f' });
@@ -13592,11 +13617,15 @@ const Battle = (() => {
 
   /* ฝนอุกกาบาตเพลิง: ท้องฟ้าเปิดวงไฟ อุกกาบาต 5 ลูก ลูกสุดท้ายใหญ่สุด พื้นติดไฟ */
   CSK.inferno = function (f, sk) {
-    const at = aim(f, 15, 4.8, 0.85), g0 = castPt(f), C = '#ff7a2a', D = '#8a1f00', R = 4.8;
+    const at = aim(f, 15, 4.8, 0.85), a0 = at.clone(), g0 = castPt(f), C = '#ff7a2a', D = '#8a1f00', R = 4.8;
     lock(f, 'Spell_Simple_Shoot', 0.65, { speed: 1.1 }); Vfx.tele(at, { r: R, dur: 0.75, hold: 0.35, color: C, dark: D, cir: 'magic' });
     later(0.12, () => { const sky = at.clone().add(V().set(-2, 9, -2)); Vfx.streak(g0, sky, { color: C, dark: D, width: 0.34, dur: 0.35 }); Vfx.card(sky, { tex: 'cir_magic', color: C, dark: D, face: V().set(0.22, -1, 0.22), size: 5, size2: 7, spin: 0.9, dur: 1.5, inn: 0.06, hold: 0.7, k: 2, cov: 0.6, reveal: 0.25 }); });
     for (let k = 0; k < 5; k++) later(0.34 + k * 0.15, () => {
-      if (!live()) return; const last = k === 4, p = last ? at.clone() : on(at, k * 2.4 + 0.5, 1.7); p.y = 0.05;
+      if (!live()) return; const last = k === 4;
+      if (Feel.on()) { // สู้มอนสเตอร์: ฝูงกระโจนหนีจากวงได้ อุกกาบาตจึงเล็งตามฝูง (ไม่เกิน 4.5 เมตรจากจุดเดิม) · ดวลตกที่เดิมเสมอ
+        const es = enemiesOf(f).filter(e => flat(e.pos, a0) < 7.5); if (es.length) { const c = V(); es.forEach(e => c.add(e.pos)); c.multiplyScalar(1 / es.length).setY(0).sub(a0); if (c.length() > 4.5) c.setLength(4.5); at.copy(a0).add(c); }
+      }
+      const p = last ? at.clone() : on(at, k * 2.4 + 0.5, 1.7); p.y = 0.05;
       Vfx.shoot({ from: p.clone().add(V().set(-3.4, 11, -3.4)), to: p, speed: last ? 24 : 28, color: '#ff8a3a', size: last ? 1.0 : 0.5, kind: 'meteor', ground: true, hitR: 0.6, maxT: 1.6, trail: C, trailW: last ? 0.95 : 0.5, trailN: 12,
         onHit: (q) => {
           if (!live()) return; q.setY(0.1); Sfx.play('boom', { at: q }); SkillFx.boom(q, last ? 4 : 2.1, C, { dark: D, tex: 'fire', n: many(last ? 30 : 10), smokeN: last ? 6 : 2, sc: '#d8c0a8', sd: '#4a3428', mix: [1, 1, 3, 3] }); SkillFx.crack(q, last ? 4.4 : 2.2, C, D);
@@ -14152,7 +14181,7 @@ const Hunt = (() => {
     S.mode.onStrike && S.mode.onStrike(b, m, T);
     const c = T.center().clone();
     const dmg = m.kind === 'spin' ? (m.tickDmg || m.dmg / (m.ticks || 3)) : m.dmg;
-    if (p.alive && T.hit(p.pos, p.radius)) kit.damage(f, p, dmg * (b.rage ? 1.2 : 1) * (b.rk.dmg || 1), { heavy: m.heavy, kb: m.kb, proj: m.kind === 'proj', at: kit.chest(p) });
+    if (p.alive && !T.hit(p.pos, p.radius)) Feel.rolledOut(p, T, f); else if (p.alive) kit.damage(f, p, dmg * (b.rage ? 1.2 : 1) * (b.rk.dmg || 1), { heavy: m.heavy, kb: m.kb, proj: m.kind === 'proj', at: kit.chest(p) });
     S.shake = Math.max(S.shake, m.heavy ? 0.32 : 0.16);
     // ของจริงกระเด็นตามชนิดท่า
     const fw = kit.fwd(f);
@@ -15749,7 +15778,7 @@ const Party = (() => {
         if (k === 'sk') K().useSkill(g, i | 0);
         else if (k === 'cs') K().useClassSkill(g);
         else if (k === 'ul') { g.ult = 100; K().useUlt(g); }
-        else if (k === 'at') { const a = (K().ATK[g.style] || K().ATK.blade)[i | 0]; if (a) K().doHit(g, a); }
+        else if (k === 'at') { const a = (i | 0) === 9 ? Feel.DASH[g.style] : (K().ATK[g.style] || K().ATK.blade)[i | 0]; if (a) K().doHit(g, a); }
       } catch (e) { console.warn('party replay', e); }
       s.frozen = fz;
     }
@@ -15789,7 +15818,7 @@ const Party = (() => {
     function detectFx() {
       const p = S().player;
       const hitNow = p.state === 'atk' && !!p.hitDone;
-      if (hitNow && !Lx.hit) { const sq = K().ATK[p.style] || K().ATK.blade, i = sq.indexOf(p.atkDef); if (i >= 0) sendFx('at', i); }
+      if (hitNow && !Lx.hit) { const sq = K().ATK[p.style] || K().ATK.blade, i = p.atkDef && p.atkDef.dz ? 9 : sq.indexOf(p.atkDef); if (i >= 0) sendFx('at', i); } // 9 = ท่าพิเศษหลังกลิ้ง
       Lx.hit = hitNow;
       p.skills.forEach((sk, i) => { if (!sk) return; const c = p.cds[sk.id] || 0; if (c > (Lx.cds[sk.id] || 0) + 0.05) sendFx('sk', i); Lx.cds[sk.id] = c; });
       const cc = p.cds.cls || 0; if (cc > Lx.cls + 0.05) sendFx('cs', 0); Lx.cls = cc;
@@ -16565,7 +16594,7 @@ const Farm = (() => {
   /* แผนที่ (24 ธ.ค. 69 ผู้ใช้สั่งให้ระดับต่างกันชัดเจน): เลเวลมอนสเตอร์กำหนดตายตัวตามแผนที่ ไม่ขึ้นกับเลเวลผู้เล่น
      ตารางมาจาก make_items.py › Catalog.gear.maps {รหัส: {lo, hi, x, y ตำแหน่งบนภาพแผนที่โลก, mon: [ใกล้แคมป์, กลาง, ไกล, เจ้าถิ่น]}} · เลเวลรายตัวอยู่ใน gear.minis[..].lv */
   F.MAPS = {}; Object.keys(Catalog.gear.maps).forEach(k => { F.MAPS[k] = Catalog.gear.maps[k].mon; });
-/* ฝูง: แต่ละฝูงเป็นชนิดเดียวกัน อยู่จุดเดิม ล้มแล้วเกิดใหม่ที่ฝูงเดิมใน 2.5 ถึง 4.5 วินาที ยืนฟาร์มจุดเดียวได้ (ครูสั่ง 22 ธ.ค. 69)
+/* ฝูง (27 ธ.ค. 69 ผสมชนิดตามที่ผู้ใช้สั่ง: ชนิดหลักของวงนั้น + เพื่อนต่างนิสัย 1 ถึง 2 ตัว ตัวการ์ดอยู่หน้า ตัวยิงอยู่หลัง) อยู่จุดเดิม ล้มแล้วเกิดใหม่ที่ฝูงเดิมใน 2.5 ถึง 4.5 วินาที ยืนฟาร์มจุดเดียวได้ (ครูสั่ง 22 ธ.ค. 69)
      NEST[คุณภาพ] = [จำนวนฝูงในวงใกล้ กลาง ไกล, ตัวต่อฝูง] */
   const NEST = { hi: [[2, 2, 2], [6, 6, 5]], lo: [[1, 2, 1], [5, 5, 5]] };
   F.mapOf = (id) => F.MAPS[id] ? id : 'CS';
@@ -16575,6 +16604,8 @@ const Farm = (() => {
   const ZK = [0.92, 1, 1.12]; // ความแกร่งตามระยะจากแคมป์ (นอกเหนือจากเลเวลที่ต่างกัน)
   const LV = (mon) => (MINI()[mon] || {}).lv || 1; F.lvOf = LV;
   const tex = {};
+  /* ตัวที่ k ของฝูงในวง z เป็นชนิดไหน: วงใกล้มีตัวจากวงกลาง 1 ตัว (เลเวลห่างกันไม่เกิน 4) วงกลางมีตัววงใกล้ 2 ตัว วงไกลปนทั้งหมด */
+  const MIX = [[0, 0, 1, 0, 0, 0, 0, 0], [1, 0, 1, 1, 0, 1, 1, 1], [2, 1, 2, 0, 2, 2, 1, 2]];
   const icon = (id) => tex[id] || (tex[id] = new THREE.TextureLoader().load('assets/item-icons/' + id + '.webp', t => { t.encoding = THREE.sRGBEncoding; }));
 
   F.mode = function (o) {
@@ -16582,7 +16613,7 @@ const Farm = (() => {
     const thId = F.mapOf(o.theme), map = F.MAPS[thId];
     const V = () => new THREE.Vector3(), tv = new THREE.Vector3();
     const units = new Map(), strikes = [], dead = [], slots = [], drops = [], acks = {}, pend = [];
-    const killPos = new THREE.Vector3(); let prog = o.farm.prog(), killAt = -1e9, uid = 0, crysT = 22, snapT = 0, hudT = 0, regT = 0, faint = 0, endR = null, netMsg = '', lastHitU = null, lastFight = -1e9, seq = 0, away0 = null, el = null, feed = null, mini = null, tagBox = null, C = null, t0 = 0;
+    const killPos = new THREE.Vector3(); let prog = o.farm.prog(), killAt = -1e9, uid = 0, crysT = 22, snapT = 0, hudT = 0, regT = 0, faint = 0, endR = null, netMsg = '', lastHitU = null, lastFight = -1e9, seq = 0, away0 = null, hzT = 0, hzL = null, slSay = 0, el = null, feed = null, mini = null, tagBox = null, C = null, t0 = 0;
     /* บัญชีของรอบนี้ */
     const Q = { seed: null, k: 0, kills: [], sentUsed: {}, at: 0, busy: null, err: 0, full: false };
     const run = { kills: 0, big: 0, xp: 0, gain: 0, got: {}, quiz: 0, lvl0: o.me.lvl || 1, lvl: o.me.lvl || 1, faints: 0, tp: 0 };
@@ -16631,27 +16662,29 @@ const Farm = (() => {
     function make(id, mon, zone, pos) {
       const s = S(), hero = Monsters.build(mon), big = BIG(mon), kS = HT(mon) / hero.height, rad = big ? 1.15 : 0.42 + HT(mon) * 0.06, two = XPT(mon) > 1;
       hero.root.scale.setScalar(kS); hero.height = HT(mon); s.scene.add(hero.root);
-      const ul = LV(mon), hp = Math.round(Gear.grow('atk', ul) * (big ? 46 * (1 + 0.55 * (c - 1)) : (two ? 6.2 : 3.6) * (1 + 0.16 * (c - 1))) * ZK[zone] * Gear.tough(ul));
+      const ul = LV(mon), hp = Math.round(Gear.grow('atk', ul) * (big ? 46 * (1 + 0.55 * (c - 1)) : (two ? 6.2 : 3.6) * 0.86 * (1 + 0.16 * (c - 1))) * ZK[zone] * Gear.tough(ul));
       const f = { id: 'm' + id, mon, hero, team: 1, name: MINI()[mon].th, look: null, lvl: ul, maxHp: hp, hp, lagHp: hp, atk: Gear.grow('hp', ul) * (big ? 0.1 : two ? 0.05 : 0.036) * ZK[zone] * Gear.soft(ul) * Gear.hit(ul), def: 0, shield: false,
         spd: 1, range: big ? 2.8 : 1.6, style: 'boss', pos: hero.root.position, yaw: rnd(0, 6.28), kb: V(), intent: V(), state: 'idle', st: 0, combo: 0, comboT: 0, iframe: 0, armor: 1e9, cds: {}, ult: 0, buffs: {}, alive: true, flash: 0, skills: [],
         isPlayer: false, ai: null, radius: rad, scale: HT(mon) / 1.55, chestH: HT(mon) * 0.5, hitR: rad, spec: {}, immortal: false, cls: { move: 0, sk: null, th: MINI()[mon].th }, vel: V(), lastPos: V(), freezeT: 0, bubble: { set() { }, dispose() { } },
         kbMul: big ? 0.05 : 0.7, mass: big ? 8 : 1.4, noCrit: true, color: big ? '#ffb02e' : '#ff8a5a', upd() { } };
-      hero.root.add(K().footRing(big ? '#ffb02e' : '#ff4f7a', rad * 1.25 / kS));
+      const ring = K().footRing(big ? '#ffb02e' : '#ff4f7a', rad * 1.25 / kS); hero.root.add(ring);
       f.pos.copy(pos); hero.root.rotation.y = f.yaw; s.fighters.push(f);
-      const u = { id, f, mon, zone, big, home: pos.clone(), st: 'idle', t: rnd(0.5, 2.5), goal: null, cd: rnd(0.4, 1.2), frz: 0, stn: 0, hurt: 0, slot: null, clip: '', nx: pos.x, nz: pos.z, nr: f.yaw, nst: 0, mine: 0,
+      const u = { id, f, mon, zone, big, home: pos.clone(), st: 'idle', t: rnd(0.5, 2.5), goal: null, cd: rnd(0.4, 1.2), frz: 0, stn: 0, hurt: 0, slot: null, clip: '', nx: pos.x, nz: pos.z, nr: f.yaw, nst: 0, mine: 0, sty: big ? '' : Feel.STY[mon] || '', gd: 0, gT: 0, rg: 0, fl: 0, fly: 0, last: null, kS, ring,
         atkClip: ['bite', 'claw', 'attack', 'slash', 'slice', 'punch', 'butt', 'swing'].find(x => hero.has(x)) || 'idle' };
-      f.unit = u;
+      f.unit = u; if (u.sty === 'guard') { u.gd = 3; u.plate = Feel.plate(f, '#62c4ff'); f.takeMul = (oo, src) => guardMul(u, oo, src); }
       /* สถานะผิดปกติ (60-combat.js status): มึน แช่แข็ง ตรึง เดินช้า มีผลจริงกับสมองของมอนสเตอร์ · เครื่องลูกทีมส่งให้หัวหน้าห้องคิด */
       f.onFreeze = (L) => { u.frz = Math.max(u.frz, Math.min(4, L)); halt(u); return true; };
+      f.onPull = () => { if (!host) return; u.hold = 0.4; if (u.st === 'wind' && strikes.some(x => x.u === u && !x.j && !x.go && (x.k === 'l' || x.k === 'c'))) halt(u); }; // ถูกหลุมดำดูดอยู่: กระโจนหรือพุ่งหนีออกมาไม่ได้
       f.onStun = (L) => { u.stn = Math.max(u.stn, Math.min(4, L)); halt(u); return true; };
       f.onStatus = (k, L) => { if (!host && (k === 'stun' || k === 'freeze' || k === 'root' || k === 'slow')) net.toHost({ t: 'fz', i: id, k, l: r2(L) }); };
       f.onDamaged = (d, oo, src) => {
-        hero.flinch(oo.heavy ? 1.2 : 0.7); f.hitAt = performance.now(); ouch(u, 0.4);
+        hero.flinch(oo.heavy ? 1.2 : 0.7); f.hitAt = performance.now(); ouch(u, 0.4); if (!oo.dot) u.last = { src, heavy: !!oo.heavy, d };
+        if (host && oo.heavy && !big && !oo.dot && src && src.pos) { if (src.style === 'great' || oo.kb >= 6) f.kb.multiplyScalar(1.5); if (f.kb.length() > 13) f.kb.setLength(13); u.fly = 0.4; } // โดนตีหนัก: กระเด็นไกลขึ้น ไปชนอะไรเข้าก็มึน (knock)
         if (src === s.player) { u.mine = lastFight = performance.now(); lastHitU = u; }
-        if (!host) { const m = { t: 'fh', i: id, d: Math.round(d), s: ++seq }; f.hp = Math.max(1, f.hp); pend.push(m); if (pend.length > 80) pend.shift(); net.toHost(m); return; }
+        if (!host) { const m = { t: 'fh', i: id, d: Math.round(d), s: ++seq, h: oo.heavy ? 1 : undefined }; f.hp = Math.max(1, f.hp); pend.push(m); if (pend.length > 80) pend.shift(); net.toHost(m); return; }
         u.tg = src && src.pos ? src : null;
         if (u.tg && u.slot && u.slot.nest) units.forEach(x => { if (x !== u && !x.tg && x.st !== 'back' && x.slot && x.slot.nest === u.slot.nest && x.f.pos.distanceTo(f.pos) < 10) x.tg = u.tg; }); // ทั้งฝูงเข้ามาหาคนตี ไม่ต้องเดินไล่
-        if (!big && u.st !== 'wind') { u.hurt = oo.heavy ? 0.45 : 0.22; if (hero.has('hit')) play(u, 'hit', { restart: true, speed: 1.4, fade: 0.05 }); }
+        if (!big && u.st !== 'wind' && !oo.dot) { u.hurt = oo.heavy ? 0.45 : 0.22; if (hero.has('hit')) play(u, 'hit', { restart: true, speed: 1.4, fade: 0.05 }); }
         if (ctx) net.bcast({ t: 'fd', i: id, d: Math.round(d), f: src === s.player ? me_ : (src && src.pid) || '' }, true);
       };
       units.set(id, u); Vfx.pillar(pos, { color: big ? '#ffb02e' : '#c8a0ff', h: big ? 8 : 3, r: big ? 1.4 : 0.5, dur: 0.8 });
@@ -16665,7 +16698,43 @@ const Farm = (() => {
       if (L.length) say('c', L[Math.floor(Math.random() * L.length)]);
     }
     /* โดนมึนหรือแช่แข็งระหว่างง้าง: ท่านั้นถูกยกเลิก */
-    function halt(u) { for (let i = strikes.length - 1; i >= 0; i--) if (strikes[i].u === u) { strikes[i].T.kill(); strikes.splice(i, 1); } if (host && u.st === 'wind') { u.st = 'rest'; u.t = 0.3; if (ctx) net.bcast({ t: 'fc', i: u.id }); } }
+    function halt(u) { for (let i = strikes.length - 1; i >= 0; i--) if (strikes[i].u === u && !strikes[i].ball) { strikes[i].T.kill(); if (strikes[i].k === 'l' && !u.f.launch) u.f.pos.y = 0; if (strikes[i].k === 'b') u.f.hero.root.scale.setScalar(u.kS); strikes.splice(i, 1); } if (host && u.st === 'wind') { u.st = 'rest'; u.t = 0.3; if (ctx) net.bcast({ t: 'fc', i: u.id }); } }
+    /* ---------- การ์ดด้านหน้า ----------
+       ตีเบาจากด้านหน้าเข้าแค่ครึ่งเดียว · ตีหนัก สกิล หรือตีเบาครบ 3 ครั้ง = การ์ดแตกและมึน · อ้อมไปตีข้างหรือหลังแรงขึ้น 25% */
+    function guardMul(u, oo, src) {
+      if (oo.dot || oo.slam || !(u.gd > 0) || u.stn > 0 || u.frz > 0 || !src || !src.pos) return 1;
+      if (Math.abs(K().wrapA(K().yawTo(u.f.pos, src.pos) - u.f.yaw)) > 1.05) return 1.25;
+      if (oo.heavy || oo.sk) { breakG(u, src); return 1.15; }
+      u.gd--; if (u.plate) u.plate.hit(); if (src.isPlayer) Sfx.play('block', { at: u.f.pos, shield: true }); if (u.gd <= 0) breakG(u, src); else { const t = performance.now(); if (src.isPlayer && t - (u.gN || -1e9) > 1200) { u.gN = t; Vfx.num(K().chest(u.f).setY(u.f.hero.height + 0.5), 'ตั้งการ์ด ตีหนักหรืออ้อมหลัง', 'miss'); } }
+      return 0.5;
+    }
+    function breakG(u, src, quiet) {
+      u.gd = 0; u.gT = 6; const p = K().chest(u.f); if (u.plate) u.plate.hit(); Phys.shards(p, { n: 16, color: '#8fd8ff', size: 0.14, speed: 6 }); Sfx.play('skill', { kind: 'reflect', at: u.f.pos }); if (quiet) return;
+      if (src && src.isPlayer) Vfx.num(p.setY(u.f.hero.height + 0.5), 'การ์ดแตก!', 'info'); if (src && !src.ghost) K().status(src, u.f, 'stun', 1); if (!host) net.toHost({ t: 'fg', i: u.id });
+    }
+    /* ---------- คนที่มอนสเตอร์ตัวนี้สู้อยู่ ใช้เป็นเจ้าของดาเมจจากพื้นที่พิเศษและการชน ----------
+       เพื่อนในห้อง: ร่างเงาทำดาเมจตรง ๆ ไม่ได้ จึงใช้ตัวแทนที่มีพลังโจมตีตามเลเวล */
+    function srcOf(u) { const q = u.tg; if (!q || !q.alive) return null; if (q === S().player) return q; return q.px || (q.px = { pid: q.pid, pos: q.pos, team: 0, isPlayer: false, noCrit: true, atk: Gear.grow('atk', q.lvl || u.f.lvl) * 1.1, lvl: q.lvl || u.f.lvl, color: q.color || '#5be3a0', style: q.style, state: 'idle', alive: true, ult: 0, buffs: {}, cls: { crit: 0 }, yaw: 0, scale: 1 }); }
+    /* ชนกัน: มึนทั้งคู่และเจ็บเพิ่มครึ่งหนึ่งของแรงที่ส่งมา */
+    function slam(u, src, d) {
+      const t = performance.now(); if (!u.f.alive || !src || t - (u.slN || -1e9) < 700) return false; u.slN = t; const at = K().chest(u.f);
+      Vfx.burst(at, { n: 16, color: '#ffe2a0', color2: '#ffffff', speed: 6, size: 0.24 }); Vfx.card(at, { tex: 'flash', color: '#ffd34f', size: 0.8, size2: 2.6, dur: 0.22, inn: 0, hold: 0.15, k: 2, cov: 0.5 }); Phys.dust(u.f.pos, { n: 4, size: 0.7, out: 1.6, spread: 0.4 }); Sfx.play('mimpact', { at: u.f.pos }); if (src.isPlayer) { if (t - slSay > 600) { slSay = t; Vfx.num(at.setY(u.f.hero.height + 0.4), 'ชนกัน!', 'info'); } Feel.nSl = (Feel.nSl || 0) + 1; }
+      K().status(src, u.f, 'stun', 1); if (u.f.alive) K().damage(src, u.f, Math.max(0.2, Math.min(3, d / Math.max(1, src.atk))), { slam: true, noReact: true, kb: 0.01 }); return true;
+    }
+    function knock(u, dt) { // กำลังกระเด็นจากท่าหนัก: ชนต้นไม้ หิน หรือมอนสเตอร์ตัวอื่น
+      const f = u.f, v = f.kb.length(); u.fly -= dt; if (v < 2.6 || !u.last) return; const src = u.last.src === S().player ? u.last.src : srcOf(u); if (!src) return; const nx = f.kb.x / v, nz = f.kb.z / v, d = u.last.d * 0.5;
+      const o = (S().world.solids || []).find(q => { const dx = q.x - f.pos.x, dz = q.z - f.pos.z; return dx * nx + dz * nz > 0 && Math.hypot(dx, dz) < q.r + f.radius * 0.8 + 0.16; });
+      if (o) { u.fly = 0; f.kb.multiplyScalar(-0.25); Phys.rocks(V().set(o.x, 0.7, o.z), { n: 5, speed: 3, up: 3, size: 0.1 }); slam(u, src, d); return; }
+      for (const x of units.values()) { if (x === u || !x.f.alive) continue; const dx = x.f.pos.x - f.pos.x, dz = x.f.pos.z - f.pos.z, L = Math.hypot(dx, dz); if (L < f.radius + x.f.radius + 0.26 && dx * nx + dz * nz > L * 0.35) { u.fly = 0; x.f.kb.addScaledVector(f.kb, x.big ? 0.03 : 0.45); f.kb.multiplyScalar(0.3); slam(u, src, d); slam(x, src, d); return; } }
+    }
+    /* ---------- ตัวสุดท้ายของฝูง ----------
+       เพื่อนในฝูงล้มไปเกือบหมด ตัวที่ยังสู้อยู่เปลี่ยนอาการ: โกรธ (ไวขึ้น ตีถี่ขึ้น) หรือหนีไปตั้งหลักแล้วค่อยกลับมา */
+    function mood(nt) {
+      nt.n = (nt.n || 0) + 1; const L = [...units.values()].filter(x => x.f.alive && x.slot && x.slot.nest === nt), size = slots.filter(x => x.nest === nt).length; if (nt.n < size - 1 && L.length > 1) return;
+      const u = L.filter(x => x.tg && !(x.rg > 0) && !(x.fl > 0)).sort((a, b) => a.f.hp / a.f.maxHp - b.f.hp / b.f.maxHp)[0]; if (!u) return; nt.n = 0;
+      if (u.sty === 'bomb' || u.sty === 'guard' || Math.random() < 0.55) { u.rg = 14; u.cd = Math.min(u.cd, 0.3); } else u.fl = 4; moodFx(u);
+    }
+    function moodFx(u) { const p = V().set(u.f.pos.x, u.f.hero.height + 0.5, u.f.pos.z), r = u.rg > 0; Vfx.num(p, r ? 'โกรธจัด!' : 'หนีไปตั้งหลัก!', r ? 'miss' : 'info'); Vfx.burst(p, { n: 12, color: r ? '#ff3a20' : '#9fd8ff', speed: 4, up: 2 }); say(r ? 'a' : 'h', u, 1.2); Feel.nMd = (Feel.nMd || 0) + 1; }
     const people = () => { const L = [S().player]; if (C) C.ghosts.forEach(g => { if (g.seen) L.push(g); }); return L; };
     const okT = (f) => f && f.alive && !f.disposed && Math.hypot(f.pos.x, f.pos.z) > S().world.camp + 0.4;
     function freeSpot(a, b) {
@@ -16686,7 +16755,7 @@ const Farm = (() => {
           const near = L.reduce((m, q) => Math.min(m, Math.hypot(q.x - x, q.z - y)), 99), sc = sol.reduce((m, q) => m + (Math.hypot(q.x - x, q.z - y) < 6 ? 1 : 0), 0) + (near < 15 ? 15 - near : 0);
           if (sc < bs) { bs = sc; best = { x, z: y }; }
         }
-        L.push(best); const nt = { x: best.x, z: best.z, zone: z }, m = size[z] + Math.min(2, c - 1); for (let k = 0; k < m; k++) slots.push({ zone: z, nest: nt, k: k / m * 6.283, t: 0 });
+        L.push(best); const nt = { x: best.x, z: best.z, zone: z }, m = size[z] + Math.min(2, c - 1); for (let k = 0; k < m; k++) slots.push({ zone: z, nest: nt, k: k / m * 6.283, t: 0, mon: map[MIX[z][k % 8]] });
       } });
     }
     function nestSpot(sl) { // เกิดในวงฝูง ไม่ทับคนที่ยืนอยู่
@@ -16698,32 +16767,80 @@ const Farm = (() => {
       return p;
     }
     function spawnSlot(sl) {
-      const z = sl.zone, u = make(++uid, sl.big ? map[3] : map[z], z, sl.big ? freeSpot(ZN[z][0], ZN[z][1]) : nestSpot(sl)); u.slot = sl; sl.u = u;
+      const z = sl.zone, u = make(++uid, sl.big ? map[3] : sl.mon || map[z], z, sl.big ? freeSpot(ZN[z][0], ZN[z][1]) : nestSpot(sl)); u.slot = sl; sl.u = u;
       if (sl.big) { Vfx.banner('เจ้าถิ่นโผล่แล้ว! ' + u.f.name, 'go'); Sfx.play('mvoice', { mon: u.mon, kind: 'roar', at: u.f.pos }); if (ctx) net.bcast({ t: 'fe', n: u.f.name }); }
     }
-    /* ออกท่า: วงเตือนบนพื้นขึ้นก่อนเสมอ ออกจากวงทันก็ไม่โดน */
+    /* ออกท่า: วงเตือนบนพื้นขึ้นก่อนเสมอ ออกจากวงทันก็ไม่โดน
+       m.k = '' ตีด้านหน้า · 'c' พุ่งชนเป็นแนวยาว m.r · 's' ยิงลงจุด x,z · 'l' กระโดดทุบจุด x,z · 'b' ระเบิดตัวเอง */
+    const FLY = 0.55, RUSH = 0.34, JUMP = 0.55;
     function attack(u, m) {
-      const f = u.f, T = HK().makeTele(S(), m.sh ? 'circle' : 'cone', { r: m.r, a: 0.85, color: '#ff3d2e' });
-      T.place(V().set(f.pos.x + Math.sin(m.y) * m.d, 0, f.pos.z + Math.cos(m.y) * m.d), m.y);
-      f.yaw = m.y; play(u, u.atkClip, { restart: true, speed: Math.max(0.5, f.hero.clipDur(u.atkClip) * 0.55 / m.w), fade: 0.08 });
-      strikes.push({ u, T, t: 0, w: m.w }); say('a', u);
+      const f = u.f, k = m.k || '', T = HK().makeTele(S(), k === 'c' ? 'rect' : k || m.sh ? 'circle' : 'cone', { r: m.r, a: 0.85, len: m.r, w2: f.radius * 2 + 0.7, color: k === 'b' ? '#ff7a1a' : '#ff3d2e' });
+      if (k === 's' || k === 'l') T.place(V().set(m.x, 0, m.z), 0); else T.place(V().set(f.pos.x + Math.sin(m.y) * m.d, 0, f.pos.z + Math.cos(m.y) * m.d), m.y);
+      f.yaw = m.y; const act = f.hero.clipDur(u.atkClip) * 0.55;
+      if (k === 'c' || k === 'b') play(u, 'idle', { loop: true, speed: 2.6, fade: 0.08 }); else if (k === 'l') play(u, 'idle', { loop: true, speed: 1.8, fade: 0.08 }); else play(u, u.atkClip, { restart: true, speed: Math.max(0.5, act / (k === 's' ? Math.max(0.2, m.w - FLY) : m.w)), fade: 0.08 });
+      if (k === 'c') { Phys.dust(f.pos, { n: 5, size: 0.6, out: 1.2, spread: 0.4 }); Sfx.play('charge', { at: f.pos }); } if (k === 'b') Sfx.play('firecast', { at: f.pos });
+      strikes.push({ u, T, t: 0, w: m.w, k, m, from: f.pos.clone().setY(0) }); say('a', u);
     }
+    /* ลูกยิง: ลอยโค้งไปลงกลางวงเตือนพอดีเวลา */
+    function shot(u, to) {
+      const s = S(), col = Feel.SHOT[u.mon] || '#ff8a5a', pj = Phys.proj('orb', col, 0.3), g = new THREE.Group(), from = K().chest(u.f).addScaledVector(K().fwd(u.f), u.f.radius + 0.2), prev = from.clone(), vel = V(); g.add(pj.obj); g.position.copy(from); s.scene.add(g); let t = 0; Sfx.play('cast', { at: from });
+      s.props.push({ update(dt) { t += dt; const k = Math.min(1, t / FLY); prev.copy(g.position); g.position.lerpVectors(from, to, k); g.position.y = from.y * (1 - k) + 0.15 + Math.sin(k * Math.PI) * 1.3; vel.subVectors(g.position, prev); if (vel.lengthSq() > 1e-6) g.lookAt(prev.copy(g.position).add(vel)); pj.tick && pj.tick(g, vel, dt); Vfx.spark(g.position, { x: rnd(-0.5, 0.5), y: rnd(-0.3, 0.6), z: rnd(-0.5, 0.5) }, col, 0.2, 0.3, 0, 2); if (k >= 1 || Battle.state() !== s) { s.scene.remove(g); return false; } return true; } });
+      return g;
+    }
+    /* ระเบิดตัวเอง: โดนเราแรง แต่โดนพวกเดียวกันด้วย · ล้มมันก่อนครบเวลา = ระเบิดใส่พวกมันอย่างเดียว */
+    function blast(u, r, early) {
+      const s = S(), g = u.f.pos.clone().setY(0), L = [...units.values()].filter(x => x !== u && x.f.alive && x.f.pos.distanceTo(g) < r + x.f.radius), src = srcOf(u) || (u.last && u.last.src === s.player ? s.player : null);
+      SkillFx.boom(g, r, '#ff9a3a', { dark: '#a02a08' }); Phys.impact(g, { r: r * 0.8, rocks: 12, dust: 10, hot: 1, glow: '#ff8a3a', size: 0.16 }); Sfx.play('boom', { at: g, short: true }); s.shake = Math.max(s.shake, 0.24);
+      if (early && src && src.isPlayer) Vfx.num(g.clone().setY(1.8), 'ระเบิดใส่พวกเดียวกัน!', 'info');
+      if (host && src) L.forEach(x => { const dir = V().subVectors(x.f.pos, g).setY(0).normalize(); K().damage(src, x.f, x.f.maxHp * (x.big ? 0.04 : 0.38) / Math.max(1, src.atk), { slam: true, noReact: true, kb: 0.01 }); if (x.f.alive && !x.big) { x.f.kb.addScaledVector(dir, 6); K().status(src, x.f, 'stun', 0.8); } });
+    }
+    const HITK = { '': [1, 1.6], c: [1.1, 5], s: [0.9, 2], l: [1.1, 4], b: [1.7, 9] }; // แรงและแรงผลักของแต่ละท่า
+    function land(x) { // ครบเวลาเตือน: คิดว่าโดนเราไหม
+      const s = S(), p = s.player, u = x.u, h = HITK[x.k] || HITK['']; if (!p.alive) return;
+      if (x.T.hit(p.pos, p.radius)) K().damage(u.f, p, h[0], { heavy: u.big || x.k === 'b', kb: u.big ? 6 : h[1], proj: x.k === 's' }); else Feel.rolledOut(p, x.T, u.f);
+    }
+    const rm = (x) => { const i = strikes.indexOf(x); if (i >= 0) strikes.splice(i, 1); }; // ลบตามตัว ไม่ใช่ตามเลข: ดาเมจระหว่างทางอาจลบท่าอื่นไปก่อน
     function tickStrikes(dt) {
       const s = S(), p = s.player;
-      for (let i = strikes.length - 1; i >= 0; i--) {
-        const x = strikes[i]; x.t += dt; x.T.set(Math.min(1, x.t / x.w));
-        if (!x.u.f.alive) { x.T.kill(); strikes.splice(i, 1); continue; }
+      for (const x of strikes.slice()) {
+        if (strikes.indexOf(x) < 0) continue; const u = x.u, f = u.f, k = x.k; x.t += dt; x.T.set(Math.min(1, x.t / x.w));
+        if (!f.alive && !x.ball) { x.T.kill(); rm(x); continue; }
+        if (k === 's' && !x.ball && x.t >= x.w - FLY) x.ball = shot(u, x.T.center().clone().setY(0));
+        if (k === 'l' && x.t > x.w - JUMP) { const q = Math.min(1, (x.t - x.w + JUMP) / JUMP), c = x.T.center(); if (!x.j) { x.j = 1; play(u, f.hero.has('jump') ? 'jump' : u.atkClip, { restart: true, speed: Math.max(0.6, f.hero.clipDur(f.hero.has('jump') ? 'jump' : u.atkClip) / JUMP), fade: 0.06 }); Phys.dust(f.pos, { n: 3, size: 0.5, out: 1, spread: 0.3 }); } f.kb.set(0, 0, 0); f.pos.set(x.from.x + (c.x - x.from.x) * q, Math.sin(q * Math.PI) * 1.9, x.from.z + (c.z - x.from.z) * q); }
+        if (k === 'b') { const q = x.t / x.w, w = 1 + 0.3 * q * q + 0.05 * Math.sin(x.t * (14 + q * 26)); f.hero.root.scale.setScalar(u.kS * w); if (Math.sin(x.t * (14 + q * 26)) > 0.6) f.flash = Math.max(f.flash, 0.7); }
         if (x.t < x.w) continue;
-        if (p.alive && x.T.hit(p.pos, p.radius)) K().damage(x.u.f, p, 1, { heavy: x.u.big, kb: x.u.big ? 6 : 1.6 });
-        if (x.u.big) { Phys.dust(x.T.center(), { n: 8, size: 1, out: 2.4, spread: 1 }); s.shake = Math.max(s.shake, 0.15); }
-        x.T.kill(); strikes.splice(i, 1);
+        if (k === 'c') { // พุ่งตามแนวเตือน โดนตัวเราระหว่างทาง
+          if (!x.go) { x.go = 1; x.from.copy(f.pos).setY(0); x.T.kill(); play(u, u.atkClip, { restart: true, speed: Math.max(0.7, f.hero.clipDur(u.atkClip) / 0.5), fade: 0.05 }); Sfx.play('skill', { kind: 'dash3', at: f.pos }); }
+          const q = Math.min(1, (x.t - x.w) / RUSH), e = 1 - (1 - q) * (1 - q), L = x.m.r - f.radius; f.kb.set(0, 0, 0); f.pos.set(x.from.x + Math.sin(x.m.y) * L * e, 0, x.from.z + Math.cos(x.m.y) * L * e); if (s.world.solids) K().pushOut(f.pos, f.radius); { const r = Math.hypot(f.pos.x, f.pos.z), hi = R - 1.5; if (r > hi) { f.pos.x *= hi / r; f.pos.z *= hi / r; } } if (Math.random() < 0.6) Phys.dust(f.pos, { n: 1, size: 0.6, out: 0.8, spread: 0.3 });
+          if (!x.hit && p.alive && Math.hypot(p.pos.x - f.pos.x, p.pos.z - f.pos.z) < f.radius + p.radius + 0.5) { x.hit = 1; K().damage(f, p, HITK.c[0], { kb: HITK.c[1] }); }
+          if (q < 1) continue; if (!x.hit) Feel.rolledOut(p, x.T, f); rm(x); continue;
+        }
+        rm(x); x.T.kill(); land(x);
+        if (k === 's') { const c = x.T.center(), col = Feel.SHOT[u.mon] || '#ff8a5a'; Vfx.burst(V().set(c.x, 0.3, c.z), { n: 14, color: col, color2: '#ffffff', speed: 5, up: 2 }); Vfx.ring(V().set(c.x, 0, c.z), { color: col, radius: x.m.r * 1.1, dur: 0.3, k: 2 }); }
+        else if (k === 'l') { f.pos.y = 0; Phys.dustRing(f.pos, 0.3, { n: 7, out: x.m.r, size: 0.7 }); Sfx.play('mimpact', { at: f.pos }); s.shake = Math.max(s.shake, 0.08); f.hero.flinch(0.8); }
+        else if (k === 'b') { f.hero.root.scale.setScalar(u.kS); u.boomed = true; blast(u, x.m.r); if (host && f.alive) { f.hp = 0; K().die(f, { color: '#ff9a3a' }); } }
+        else if (u.big) { Phys.dust(x.T.center(), { n: 8, size: 1, out: 2.4, spread: 1 }); s.shake = Math.max(s.shake, 0.15); }
+      }
+    }
+    /* เลือกท่าตามนิสัย · คืนคำสั่งท่า หรือ null = ยังไม่อยู่ในระยะ · q = โกรธอยู่ง้างไวขึ้น */
+    function pick(u, d, reach) {
+      const f = u.f, tg = u.tg, y = r2(K().yawTo(f.pos, tg.pos)), q = u.rg > 0 ? 0.8 : 1, M = (o) => Object.assign({ t: 'fa', i: u.id, y, sh: 0, d: 0 }, o, { w: r2(o.w * q) });
+      if (u.big) { if (d >= reach) return null; const sh = Math.random() < 0.5 ? 1 : 0; return M({ sh, r: sh ? 3.4 : 4.2, d: sh ? 1.2 : 0, w: 0.95 }); }
+      if (f.sts && f.sts.root && u.sty !== 'shoot') return d < reach ? M({ r: r2(reach + 0.55), w: 0.6 }) : null;
+      switch (u.sty) {
+        case 'charge': return d < 7.5 && !(u.hold > 0) ? M({ k: 'c', r: r2(Math.max(3.8, Math.min(8.5, d + 1.8))), w: 0.75 }) : null;
+        case 'shoot': return d < 9 ? M({ k: 's', x: r2(tg.pos.x + (tg.vel ? tg.vel.x * 0.3 : 0)), z: r2(tg.pos.z + (tg.vel ? tg.vel.z * 0.3 : 0)), r: 1.3, w: 1.1 }) : null;
+        case 'leap': { if (d > 5 || u.hold > 0) return null; const k = Math.max(0, d - 0.7) / Math.max(0.1, d); return M({ k: 'l', x: r2(f.pos.x + (tg.pos.x - f.pos.x) * k), z: r2(f.pos.z + (tg.pos.z - f.pos.z) * k), r: 1.7, w: 1 }); }
+        case 'bomb': return d < 2.6 ? M({ k: 'b', r: 2.7, w: 1.4 }) : null;
+        default: return d < reach ? M({ r: r2(reach + 0.55), w: u.sty === 'guard' ? 0.7 : 0.6 }) : null;
       }
     }
     function brain(u, dt) {
       const f = u.f, s = S(); if (!f.alive) return;
+      if (f.kb.lengthSq() > 0.01) { f.pos.addScaledVector(f.kb, dt); if (u.fly > 0) knock(u, dt); f.kb.multiplyScalar(Math.exp(-7 * dt)); if (s.world.solids) K().pushOut(f.pos, f.radius); if (!f.alive) return; } // แรงกระเด็นทำงานแม้กำลังมึนหรือแข็ง
       if (u.frz > 0) { u.frz -= dt; loop(u, 'idle', 0.05); return; } if (u.stn > 0) { u.stn -= dt; loop(u, 'idle', 0.35); return; }
-      if (f.kb.lengthSq() > 0.01) { f.pos.addScaledVector(f.kb, dt); f.kb.multiplyScalar(Math.exp(-7 * dt)); }
-      u.cd -= dt; if (u.hurt > 0) { u.hurt -= dt; return; }
+      u.cd -= dt * (u.rg > 0 ? 1.7 : 1); if (u.rg > 0) u.rg -= dt; if (u.gT > 0) { u.gT -= dt; if (u.gT <= 0 && u.sty === 'guard') u.gd = 3; }
+      if (u.hold > 0) u.hold -= dt; if (u.hurt > 0) { u.hurt -= dt; return; }
       const far = Math.hypot(f.pos.x - u.home.x, f.pos.z - u.home.z);
       if (u.tg && (!okT(u.tg) || u.tg.pos.distanceTo(f.pos) > 18)) u.tg = null;
       if (!u.tg && u.st !== 'back') { let bd = u.big ? 9 : u.zone ? 6.5 : 5; people().forEach(q => { if (!okT(q)) return; const d = q.pos.distanceTo(f.pos); if (d < bd) { bd = d; u.tg = q; } }); if (u.tg) say('c', u, 1.25); } // เห็นเราแล้วร้องเตือนฝูง
@@ -16733,15 +16850,21 @@ const Farm = (() => {
       if (far > (u.big ? 20 : 15)) { u.st = 'back'; u.tg = null; }
       if (u.st === 'back') { to = u.home; sp = RUN(u.mon); f.hp = Math.min(f.maxHp, f.hp + f.maxHp * dt * 0.25); if (far < 1.2) { u.st = 'idle'; u.t = 1; } }
       else if (u.tg) {
-        const d = u.tg.pos.distanceTo(f.pos), reach = f.range + f.radius;
-        if (d < reach && u.cd <= 0) {
-          let n = 0; units.forEach(x => { if (x !== u && x.st === 'wind' && x.tg === u.tg) n++; }); // รุมพร้อมกันไม่เกิน 2 ตัว
-          if (n < 2 || u.big) {
-            const sh = u.big && Math.random() < 0.5 ? 1 : 0, w = u.big ? 0.95 : 0.6, m = { t: 'fa', i: u.id, y: r2(K().yawTo(f.pos, u.tg.pos)), sh, r: u.big ? (sh ? 3.4 : 4.2) : r2(reach + 0.55), d: sh ? 1.2 : 0, w };
-            u.st = 'wind'; u.t = w; u.cd = (u.big ? 2.2 : 1.7) + Math.random() * 0.9; attack(u, m); if (ctx) net.bcast(m); return;
+        const d = u.tg.pos.distanceTo(f.pos), reach = f.range + f.radius, sty = u.sty;
+        if (u.fl > 0) { // ตัวสุดท้ายหนีไปตั้งหลัก แล้วค่อยกลับมาสู้
+          u.fl -= dt; const k = 1 / Math.max(0.1, d); tv.set((f.pos.x - u.tg.pos.x) * k, 0, (f.pos.z - u.tg.pos.z) * k); if (far > 9) tv.set((u.home.x - f.pos.x) / far + tv.z * 0.9, 0, (u.home.z - f.pos.z) / far - tv.x * 0.9);
+          if (d < 9) { to = V().copy(f.pos).addScaledVector(tv.normalize(), 3); sp = RUN(u.mon) * 1.1; } else loop(u, 'idle', 1);
+        } else {
+          if (u.cd <= 0) {
+            let n = 0; units.forEach(x => { if (x !== u && x.st === 'wind' && x.tg === u.tg) n++; }); // รุมพร้อมกันไม่เกิน 2 ตัว
+            const m = n < 2 || u.big ? pick(u, d, reach) : null;
+            if (m) { u.st = 'wind'; u.t = m.w + (m.k === 'c' ? RUSH : 0); u.cd = (u.big ? 2.2 : sty === 'shoot' ? 2.1 : 1.7) + Math.random() * 0.9; attack(u, m); if (ctx) net.bcast(m); return; }
           }
+          const run = RUN(u.mon) * (u.rg > 0 ? 1.3 : sty === 'bomb' ? 1.12 : 1);
+          if (sty === 'shoot' && d < 2.6 && far < 7) { const k = 1 / Math.max(0.1, d); to = V().set(f.pos.x + (f.pos.x - u.tg.pos.x) * k * 3, 0, f.pos.z + (f.pos.z - u.tg.pos.z) * k * 3); sp = run * 0.72; } // สายยิงถอยรักษาระยะ
+          else if (d > (sty === 'shoot' ? 5.2 : reach * 0.8)) { to = u.tg.pos; sp = run; }
+          else { f.yaw = K().turn(f.yaw, K().yawTo(f.pos, u.tg.pos), dt * (sty === 'guard' ? 1.7 : 6)); loop(u, 'idle', 1); } // ตัวการ์ดหันช้า อ้อมหลังทัน
         }
-        if (d > reach * 0.8) { to = u.tg.pos; sp = RUN(u.mon); } else { f.yaw = K().turn(f.yaw, K().yawTo(f.pos, u.tg.pos), dt * 6); loop(u, 'idle', 1); }
       } else {
         u.t -= dt;
         if (!u.goal && u.t <= 0) { const a = Math.random() * 6.283, d = rnd(0.6, 2); u.goal = V().set(u.home.x + Math.cos(a) * d, 0, u.home.z + Math.sin(a) * d); u.t = 5; }
@@ -16750,7 +16873,7 @@ const Farm = (() => {
       }
       if (to && f.sts && f.sts.root) { to = null; if (u.clip !== u.atkClip) loop(u, 'idle', 1); } if (f.buffs.slow > 0) sp *= 0.6;
       if (to) {
-        f.yaw = K().turn(f.yaw, K().yawTo(f.pos, to), dt * 5); f.pos.x += Math.sin(f.yaw) * sp * dt; f.pos.z += Math.cos(f.yaw) * sp * dt;
+        f.yaw = K().turn(f.yaw, K().yawTo(f.pos, to), dt * (u.sty === 'guard' && u.tg && u.tg.pos.distanceTo(f.pos) < 4 ? 1.9 : 5)); f.pos.x += Math.sin(f.yaw) * sp * dt; f.pos.z += Math.cos(f.yaw) * sp * dt;
         if (s.world.solids) K().pushOut(f.pos, f.radius);
         loop(u, sp > 2 ? 'run' : 'walk', sp > 2 ? 1.15 : 1);
       }
@@ -16760,14 +16883,15 @@ const Farm = (() => {
     function follow(u, dt) { // เครื่องเพื่อน: เกลี่ยตามตำแหน่งจากหัวหน้าห้อง
       if (u.frz > 0) u.frz -= dt; if (u.stn > 0) u.stn -= dt;
       const f = u.f, k = Math.min(1, dt * 9); if (!f.alive) return;
+      if (strikes.some(x => x.u === u && !x.ball)) { f.kb.set(0, 0, 0); return; } // ท่าพุ่งและกระโดดเดินตามคำสั่งท่าเอง
       f.pos.x += (u.nx - f.pos.x) * k; f.pos.z += (u.nz - f.pos.z) * k; f.kb.set(0, 0, 0);
-      if (strikes.some(x => x.u === u)) return;
       f.yaw = K().turn(f.yaw, u.nr, dt * 9); loop(u, u.nst === 2 ? 'run' : u.nst === 1 ? 'walk' : 'idle', 1.1);
     }
     function dress(u, raw) { // ภาพ: ตัวไกลอัปเดตท่าห่างขึ้น ไกลมากไม่วาด เครื่องจะได้ลื่น
       const f = u.f, d = f.pos.distanceTo(S().player.pos); f.hero.root.rotation.y = f.yaw; f.hero.root.visible = d < (Engine.lite ? 27 : 40);
       if (f.flash > 0) { f.flash = Math.max(0, f.flash - raw * 8); f.hero.setHit(f.flash * 0.32); }
-      f.lagHp += (f.hp - f.lagHp) * Math.min(1, raw * 3);
+      f.lagHp += (f.hp - f.lagHp) * Math.min(1, raw * 3); if (u.plate) u.plate.tick(raw, u.gd > 0 && u.st !== 'back', f.yaw);
+      if (u.rg > 0 && d < 20 && Math.random() < raw * (Engine.lite ? 7 : 16)) Vfx.spark(V().set(f.pos.x + rnd(-0.5, 0.5) * f.radius * 2, f.pos.y + rnd(0.2, 1) * f.hero.height, f.pos.z + rnd(-0.5, 0.5) * f.radius * 2), { x: 0, y: rnd(1, 2), z: 0 }, Math.random() < 0.6 ? '#ff3a20' : '#ffb03a', 0.22, 0.5, 0, 0.8);
       u.fr = (u.fr || 0) + raw; if (d < (Engine.lite ? 9 : 24) || u.fr > (d > 24 ? 0.12 : 0.06)) { f.hero.update(u.fr); u.fr = 0; }
     }
 
@@ -16810,15 +16934,31 @@ const Farm = (() => {
     }
     /* ได้ส่วนแบ่ง: ตีตัวนี้เอง หรืออยู่ใกล้และเพิ่งสู้ในช่วง 20 วินาที (กันยืนเฉย ๆ รับของ) */
     const mineOk = (u) => !!u.mine || (performance.now() - lastFight < 20000 && S().player.pos.distanceTo(u.f.pos) < 26);
-    function gone(u) { units.delete(u.id); dead.push({ u, t: 0 }); if (lastHitU === u) lastHitU = null; }
+    /* v = ความเร็วที่ปลิว [x, y, z] · own = เราเป็นคนล้ม (ร่างที่ปลิวไปชนตัวอื่น เราเป็นเจ้าของดาเมจ) */
+    function gone(u, v, own) { units.delete(u.id); if (u.plate) { u.plate.end(); u.plate = null; } u.ring.visible = false; const d = { u, t: 0, hs: new Set() }; if (v) { d.v = V().set(v[0], v[1], v[2]); d.own = own; d.p = u.f.pos.clone(); d.a = 0; u.f.fly = true; u.f.launch = null; d.y0 = Math.atan2(-v[0], -v[2]); } dead.push(d); if (lastHitU === u) lastHitU = null; }
+    /* ล้มแล้วปลิวตามทิศที่โดน: อาวุธหนักปลิวไกลสุด ลูกธนูและลูกเวทเบาลงมา · เจ้าถิ่นตัวใหญ่ไม่ปลิว */
+    function flyV(u) {
+      const L = u.last, q = L && L.src; if (u.big || u.boomed || !q || !q.pos) return null; const d = V().subVectors(u.f.pos, q.pos).setY(0); if (d.lengthSq() < 0.01) d.set(Math.sin(q.yaw || 0), 0, Math.cos(q.yaw || 0)); d.normalize();
+      const h = q.style === 'great' ? 1.35 : q.style === 'ranged' || q.style === 'magic' ? 0.85 : 1, sp = (L.heavy ? 8.2 : 5.4) * h * rnd(0.85, 1.15), a = rnd(-0.22, 0.22); return [r2((d.x * Math.cos(a) + d.z * Math.sin(a)) * sp), r2((L.heavy ? 5.5 : 3.9) * Math.min(1.25, h) * rnd(0.9, 1.1)), r2((d.z * Math.cos(a) - d.x * Math.sin(a)) * sp)];
+    }
     function killed(u) { // หัวหน้าห้องหรือเล่นคนเดียว
       if (u.slot) { u.slot.u = null; u.slot.t = u.big ? rnd(70, 95) : rnd(2.5, 4.5); }
-      if (ctx) net.bcast({ t: 'fk', i: u.id });
-      say('d', u); gone(u); if (mineOk(u)) credit(u.mon, u.f.pos.clone());
+      const fuse = strikes.find(x => x.u === u && x.k === 'b' && x.t < x.w), v = flyV(u), by = u.last && u.last.src, mine = by === S().player, r0 = fuse ? fuse.m.r : 0; if (fuse) u.f.hero.root.scale.setScalar(u.kS);
+      if (ctx) net.bcast({ t: 'fk', i: u.id, v: v || undefined, b: by ? (mine ? me_ : by.pid) : undefined, x: u.boomed ? 1 : undefined, e: r0 || undefined });
+      say('d', u); gone(u, v, mine); if (r0) blast(u, r0, true); if (u.slot && u.slot.nest) mood(u.slot.nest); if (u.boomed ? !!u.mine : mineOk(u)) credit(u.mon, u.f.pos.clone()); // ระเบิดตัวเองโดยที่เราไม่เคยตีเลย ไม่ได้รางวัล
     }
     function tickDead(raw) {
       for (let i = dead.length - 1; i >= 0; i--) {
-        const d = dead[i]; d.t += raw; d.u.f.hero.update(raw); if (d.u.tag) { d.u.tag.remove(); d.u.tag = null; }
+        const d = dead[i]; d.t += raw; d.u.f.hero.update(raw);
+        if (d.v) { // ปลิว: ตีลังกากลางอากาศ เด้งพื้น 1 ครั้ง ชนต้นไม้เด้งกลับ ชนมอนสเตอร์ตัวอื่นทำให้มันมึนและเจ็บ
+          const f = d.u.f, p = d.p, v = d.v, H = f.hero.height, air = p.y > 0.02 || v.y > 0; v.y -= 21 * raw; p.addScaledVector(v, raw);
+          (S().world.solids || []).forEach(o => { const dx = p.x - o.x, dz = p.z - o.z, L = Math.hypot(dx, dz) || 1, m = o.r + 0.35; if (L < m && p.y < 2.4) { p.x = o.x + dx / L * m; p.z = o.z + dz / L * m; if (v.x * dx + v.z * dz < 0) { v.x *= -0.35; v.z *= -0.35; if (!d.wl) { d.wl = 1; Phys.rocks(V().set(p.x, p.y + 0.5, p.z), { n: 5, speed: 3, up: 3, size: 0.1 }); Phys.dust(p, { n: 4, size: 0.6, out: 1.2, spread: 0.3 }); Sfx.play('mimpact', { at: p }); } } } });
+          if (d.own && Math.hypot(v.x, v.z) > 2.6 && p.y < 1.8) units.forEach(x => { if (d.hs.size < 4 && x.f.alive && !d.hs.has(x) && Math.hypot(x.f.pos.x - p.x, x.f.pos.z - p.z) < x.f.radius + f.radius + 0.15) { d.hs.add(x); v.x *= 0.72; v.z *= 0.72; if (!x.big && host) x.f.kb.add(V().set(v.x * 0.5, 0, v.z * 0.5)); slam(x, S().player, (d.u.last ? d.u.last.d : 0) * 0.5); } });
+          if (p.y <= 0) { p.y = 0; if (v.y < -3.2) { v.y *= -0.32; Phys.dust(p, { n: 4, size: 0.7, out: 1.6, spread: 0.4 }); } else v.y = 0; v.x *= 0.55; v.z *= 0.55; if (Math.hypot(v.x, v.z) < 0.3) { v.x = v.z = 0; } }
+          { const r = Math.hypot(p.x, p.z); if (r > R - 1) { p.x *= (R - 1) / r; p.z *= (R - 1) / r; } }
+          d.a = air ? Math.min(6.283, d.a + raw * 10.5) : d.a > 0 && d.a < 6.283 ? Math.min(6.283, d.a + raw * 18) : d.a; const a = d.a % 6.283, c = Math.cos(a), sn = Math.sin(a), h2 = H * 0.5; // หมุนรอบกลางตัว ไม่ใช่รอบเท้า
+          f.hero.root.rotation.set(-a, d.y0, 0, 'YXZ'); f.pos.set(p.x + Math.sin(d.y0) * sn * h2, p.y + h2 * (1 - c), p.z + Math.cos(d.y0) * sn * h2);
+        } if (d.u.tag) { d.u.tag.remove(); d.u.tag = null; }
         if (d.t > 1.2) d.u.f.hero.setFade(Math.max(0, 1 - (d.t - 1.2) / 0.6));
         if (d.t > 1.8) { K().removeFighter(d.u.f); dead.splice(i, 1); }
       }
@@ -16868,7 +17008,7 @@ const Farm = (() => {
 
     const m = {
       id: 'farm', adv: true, online: !!ctx, calmKo: true, crystals: false, firstCrystal: 9999, time: 36000, count: false, intro: 'โลกกว้าง', R, world: { open: true }, camDist: 7.2, camH: 3.9, lookMix: 0.28, camFollow: true, quizTime: 30, quizHeal: 0.45,
-      goal: 'ตีมอนสเตอร์เก็บ EXP และของ · ตอบคำถามถูกได้ EXP และ TP x2 นาน 2 นาที · เลือดน้อยให้กลับมาที่แคมป์นี้',
+      goal: 'ตีมอนสเตอร์เก็บ EXP · หลบพอดีตีสวน x2 · ตอบถูก EXP x2 · เลือดน้อยกลับแคมป์',
       async setup(s) {
         HK().clearTeles(); Sfx.monNeed(F.mons(thId)); await Promise.all(F.mons(thId).map(x => Monsters.load(x)));
         const list = ctx ? ctx.members || [] : [], a = Math.max(0, list.findIndex(x => x.id === me_)) * 0.6;
@@ -16876,13 +17016,19 @@ const Farm = (() => {
         if (ctx) { C = net.crew(ctx, {}); C.recAnim(s.player.hero); list.forEach(x => C.addGhost(x)); C.mountTags(); }
         buildHud();
         if (host) {
-          layNests(); slots.forEach(spawnSlot);
+          Terrain.theme(thId); layNests(); { const nl = [...new Set(slots.map(q => q.nest))]; hzL = Terrain.lay(nl, s.world.solids || [], R, s.world.camp); Terrain.build(s, hzL); } slots.forEach(spawnSlot);
           slots.push({ zone: 2, big: true, t: 40 });
         }
+        else Terrain.theme(thId);
         if (ctx) { net.setF(ctl); C.ghostSync(); }
         F.cur = api; begin().catch(e => { netMsg = 'ยังบันทึกไม่ได้ จะลองใหม่เอง'; console.warn('farm start', e); });
       },
       /* ออโต้: ฝูงนี้หมดแล้วรออยู่ที่เดิมจนเกิดใหม่ ไม่วิ่งไปฝูงอื่น */
+      aiDanger(f) { // ออโต้: เดินออกจากท่าอันตราย (พุ่งชน ยิง กระโดดทุบ ระเบิด และเจ้าถิ่น) · วงตีธรรมดาเล็ก ๆ ยืนสู้ต่อเหมือนเดิม
+        let b = null; for (const x of strikes) { if (!x.k && !x.u.big) continue; const left = x.go ? 0.05 : x.w - x.t; if (left > 0.6 || !x.T.hit(f.pos, f.radius + 0.3)) continue; const q = x.dz || (x.dz = { rolled: Math.random() > 0.45 }); q.t = left; q.out = x.T.out(f.pos); if (!b || left < b.t) b = q; }
+        if (!b) { const o = Terrain.danger(f); if (o) { const t = K().target(f); if (!t || t.pos.distanceTo(f.pos) > 5) b = { t: 9, out: o }; } }
+        return b;
+      },
       aiHold(f, t) {
         if (performance.now() - killAt > 6500 || t.pos.distanceTo(killPos) < 11) return false;
         const d = Math.hypot(killPos.x - f.pos.x, killPos.z - f.pos.z); if (d > 2.5) f.intent.set((killPos.x - f.pos.x) / d, 0, (killPos.z - f.pos.z) / d); return true;
@@ -16911,7 +17057,7 @@ const Farm = (() => {
         if (s.world.follow) s.world.follow(p.pos);
         if (p.state === 'ult') p.iframe = Math.max(p.iframe, 0.3);
         if (live > 0 && !s.over) {
-          units.forEach(u => (host ? brain : follow)(u, live)); tickStrikes(live); HK().tickTeles(live); tickDrops(live); chatter(live);
+          units.forEach(u => (host ? brain : follow)(u, live)); tickStrikes(live); Terrain.tick(live, units, { host, srcOf }); HK().tickTeles(live); tickDrops(live); chatter(live);
           if (host) slots.forEach(sl => { if (!sl.u) { sl.t -= live; if (sl.t <= 0) spawnSlot(sl); } });
           if (!s.crystal && !s.quizLive && p.alive && !Engine.away) { crysT -= live; if (crysT <= 0) { crysT = 38; placeCrystal(); } }
           if (p.alive && Math.hypot(p.pos.x, p.pos.z) < s.world.camp) { p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.06 * live); if (p.mp != null) p.mp = Math.min(p.mpMax, p.mp + p.mpMax * 0.08 * live); }
@@ -16923,7 +17069,7 @@ const Farm = (() => {
         units.forEach(u => dress(u, raw)); tickDead(raw);
         if (C) {
           C.ghosts.forEach(g => C.ghostTick(g, raw)); if (!s.over) C.detectFx(); C.pump(t); C.placeTags();
-          if (host && t - snapT > (c > 6 ? 160 : 100)) { snapT = t; net.bcast({ t: 'fs', u: [...units.values()].map(u => [u.id, u.mon, u.zone, r2(u.f.pos.x), r2(u.f.pos.z), r2(u.f.yaw), Math.ceil(u.f.hp / u.f.maxHp * 1000), u.clip === 'run' ? 2 : u.clip === 'walk' ? 1 : 0]) }, true); }
+          if (host && t - snapT > (c > 6 ? 160 : 100)) { snapT = t; net.bcast({ t: 'fs', u: [...units.values()].map(u => [u.id, u.mon, u.zone, r2(u.f.pos.x), r2(u.f.pos.z), r2(u.f.yaw), Math.ceil(u.f.hp / u.f.maxHp * 1000), u.clip === 'run' ? 2 : u.clip === 'walk' ? 1 : 0, (u.gd > 0 ? 1 : 0) | (u.rg > 0 ? 2 : 0) | (u.fl > 0 ? 4 : 0)]), h: t - hzT > 2500 ? (hzT = t, hzL) : undefined, hc: r2(Terrain.clock()) }, true); }
         }
         if (t - hudT > 180) { hudT = t; drawHud(); }
         if (!Engine.fast) tags();
@@ -16938,9 +17084,9 @@ const Farm = (() => {
         m.camU = b; return b ? b.f : null;
       },
       check() { return endR; },
-      dbg: () => ({ units: [...units.values()].map(u => ({ id: u.id, mon: u.mon, st: u.st, hp: Math.round(u.f.hp), x: r2(u.f.pos.x), z: r2(u.f.pos.z) })), run, q: { seed: Q.seed, k: Q.k, n: Q.kills.length, err: Q.err }, ghosts: C ? C.ghosts.size : 0, netMsg }),
+      dbg: () => ({ strikes, unitMap: units, slots, dead, attack, mood, units: [...units.values()].map(u => ({ sty: u.sty, id: u.id, mon: u.mon, st: u.st, hp: Math.round(u.f.hp), x: r2(u.f.pos.x), z: r2(u.f.pos.z) })), run, q: { seed: Q.seed, k: Q.k, n: Q.kills.length, err: Q.err }, ghosts: C ? C.ghosts.size : 0, netMsg }),
       dispose() {
-        HK().clearTeles(); strikes.length = 0; if (C) C.dispose(); if (el) el.remove(); if (tagBox) tagBox.remove(); el = feed = null;
+        HK().clearTeles(); strikes.length = 0; Terrain.dispose(); units.forEach(u => { if (u.plate) u.plate.end(); }); if (C) C.dispose(); if (el) el.remove(); if (tagBox) tagBox.remove(); el = feed = null;
         document.getElementById('ui').classList.remove('farm-on'); if (ctx && net.getF() === ctl) net.setF(null); if (F.cur === api) F.cur = null;
       }
     };
@@ -16959,11 +17105,12 @@ const Farm = (() => {
           case 'fh': {
             const sq = msg.s | 0; if (sq <= (acks[mem.id] || 0)) return; acks[mem.id] = sq;
             const u = units.get(msg.i | 0), d = Math.max(0, Math.min(Math.round(+msg.d || 0), 150000)); /* กันค่าผิดปกติเท่านั้น */ if (!u || !u.f.alive || !d) return;
-            u.f.hp = Math.max(0, u.f.hp - d); u.f.flash = 1; Vfx.num(K().chest(u.f), String(d), ''); u.f.onDamaged(d, {}, g || { pid: mem.id });
+            u.f.hp = Math.max(0, u.f.hp - d); u.f.flash = 1; Vfx.num(K().chest(u.f), String(d), ''); if (msg.h && g && !u.big) u.f.kb.add(V().subVectors(u.f.pos, g.pos).setY(0).normalize().multiplyScalar(4.9)); u.f.onDamaged(d, { heavy: !!msg.h }, g || { pid: mem.id });
             if (u.f.hp <= 0) K().die(u.f, g || { color: '#5be3a0' });
             break;
           }
           case 'fz': { const u = units.get(msg.i | 0), L = Math.max(0, Math.min(6, +msg.l || 0)), k = msg.k; if (u && u.f.alive && L && g && ['stun', 'freeze', 'root', 'slow'].indexOf(k) >= 0) K().status(Object.assign(Object.create(g), { ghost: false, gx: null }), u.f, k, u.big && k !== 'slow' ? L * 2 : L); break; }
+          case 'fg': { const u = units.get(msg.i | 0); if (u && u.f.alive && u.gd > 0) breakG(u, null, true); break; }
           case 'hl': if (msg.to === me_) heal(msg); else net.bcast(msg, false, mem.id); break;
           case 'lv': left(mem.id); net.bcast({ t: 'lv', f: mem.id }, false, mem.id); break;
         }
@@ -16975,19 +17122,20 @@ const Farm = (() => {
           case 'p': { const g = C.ghosts.get(msg.f); if (g) C.ghostState(g, msg); break; }
           case 'fx': C.replay(C.ghosts.get(msg.f), msg.k, msg.i); break;
           case 'fs': {
-            const seen = {}, ok = F.mons(thId);
+            const seen = {}, ok = F.mons(thId); if (Array.isArray(msg.h) && !Terrain.on()) Terrain.build(s, msg.h); if (msg.hc != null) Terrain.sync(+msg.hc || 0);
             (msg.u || []).slice(0, 60).forEach(a => {
               const id = a[0] | 0; seen[id] = 1; if (ok.indexOf(a[1]) < 0) return;
               let x = units.get(id); if (!x) { if (dead.some(d => d.u.id === id)) return; x = make(id, a[1], Math.max(0, Math.min(2, a[2] | 0)), V().set(+a[3] || 0, 0, +a[4] || 0)); }
               x.nx = +a[3] || 0; x.nz = +a[4] || 0; x.nr = +a[5] || 0; x.f.hp = Math.max(1, x.f.maxHp * (+a[6] || 0) / 1000); x.nst = a[7] | 0;
+              { const fl = a[8] | 0, r0 = x.rg > 0, l0 = x.fl > 0; if (x.sty === 'guard') { if (!(fl & 1)) x.gd = 0; else if (x.gd <= 0 && (x.gOn = (x.gOn || 0) + 1) > 8) { x.gd = 3; x.gOn = 0; } } x.rg = fl & 2 ? 1 : 0; x.fl = fl & 4 ? 1 : 0; if ((x.rg && !r0) || (x.fl && !l0)) moodFx(x); }
             });
             units.forEach(x => { x.miss = seen[x.id] ? 0 : (x.miss || 0) + 1; if (x.miss > 5) { x.f.alive = false; gone(x); } });
             break;
           }
-          case 'fa': if (u && u.f.alive) attack(u, { y: +msg.y || 0, sh: msg.sh ? 1 : 0, r: Math.min(6, +msg.r || 2), d: +msg.d || 0, w: Math.max(0.3, Math.min(2, +msg.w || 0.6)) }); break;
+          case 'fa': if (u && u.f.alive) attack(u, { y: +msg.y || 0, sh: msg.sh ? 1 : 0, r: Math.min(9, +msg.r || 2), d: +msg.d || 0, w: Math.max(0.3, Math.min(2, +msg.w || 0.6)), k: ['c', 's', 'l', 'b'].indexOf(msg.k) >= 0 ? msg.k : '', x: +msg.x || 0, z: +msg.z || 0 }); break;
           case 'fc': if (u) halt(u); break;
           case 'fd': if (u && msg.f !== me_) { u.f.flash = 1; u.f.hitAt = performance.now(); Vfx.num(K().chest(u.f), String(msg.d | 0), ''); ouch(u, 0.25); } break;
-          case 'fk': if (u) { const ok = mineOk(u); say('d', u); u.f.hp = 0; K().die(u.f, { color: '#5be3a0' }); gone(u); if (ok) credit(u.mon, u.f.pos.clone()); } break;
+          case 'fk': if (u) { const ok = msg.x ? !!u.mine : mineOk(u), v = Array.isArray(msg.v) ? msg.v.slice(0, 3).map(q => Math.max(-20, Math.min(20, +q || 0))) : null; if (msg.x) { u.boomed = true; const q = strikes.find(z => z.u === u && z.k === 'b'); if (q) { rm(q); q.T.kill(); land(q); blast(u, q.m.r); } } say('d', u); u.f.hp = 0; u.f.hero.root.scale.setScalar(u.kS); K().die(u.f, { color: '#5be3a0' }); gone(u, v, msg.b === me_); if (msg.e) blast(u, Math.min(4, +msg.e || 2.7), true); if (ok) credit(u.mon, u.f.pos.clone()); } break;
           case 'fe': Vfx.banner('เจ้าถิ่นโผล่แล้ว! ' + esc(String(msg.n || '').slice(0, 30)), 'go'); break;
           case 'hl': heal(msg); break;
           case 'lv': left(msg.f); break;
@@ -16998,6 +17146,8 @@ const Farm = (() => {
     /* ให้หน้าจอหลักเรียก: บันทึกให้หมดก่อนออก แล้วคืนสรุปของรอบ */
     const api = {
       run, flush,
+      /* ความเดือดของการต่อสู้ตอนนี้ ใช้เลือกเพลง (64-feel.js) */
+      heat: () => { const p = S().player, t = performance.now(); let n = 0, big = false; units.forEach(u => { const d = u.f.pos.distanceTo(p.pos); if (u.big) { if (d < 15 && (u.tg === p || t - (u.f.hitAt || -1e9) < 5000)) big = true; } else if (d < 13 && (host ? u.tg === p : t - lastFight < 4000)) n++; }); return { n, big }; },
       async finish() {
         for (let i = 0; i < 4; i++) { await flush(); if (!Q.kills.length && !usedDelta() && !Q.err) break; await new Promise(r => setTimeout(r, Q.err ? 1500 : 3000)); }
         return Object.assign({}, run, { secs: Math.round((performance.now() - t0) / 1000), unsaved: Q.kills.length, full: Q.full });
@@ -17008,6 +17158,272 @@ const Farm = (() => {
   return F;
 })();
 Battle.modes.farm = (o) => Farm.mode(o);
+
+/* ---- 64-feel.js ---- */
+/* ===== Feel: จังหวะการต่อสู้ (27 ธ.ค. 69 ผู้ใช้สั่ง "ทำทุกข้อเลย") ใช้ทุกโหมดยกเว้นดวลกันเอง (mode.vs) เพื่อไม่กระทบสมดุลอาวุธ
+   - หลบพอดี / กันพอดี › สวนกลับ x2 เป็นตีหมู่ + เกจท่าไม้ตาย (ไม่มีภาพช้า ผู้ใช้ห้าม)
+   - คอมโบต่อเนื่อง › ตีไวขึ้นทีละนิด โดนตีแล้วหายไป
+   - กดตีทันทีหลังกลิ้ง › ท่าพิเศษของแต่ละสาย (ปุ่มเดิม)
+   - สถานะผสม: แช่แข็ง + ตีหนัก › น้ำแข็งแตกใส่ตัวข้าง ๆ · พิษ + ไฟ › ระเบิด
+   - ตอบคำถามถูก › คลื่นกระแทกกวาดฝูงรอบตัว
+   - นิสัยมอนสเตอร์ (STY) และเพลงต่อสู้ · ส่วนที่เป็นสมองมอนสเตอร์อยู่ใน 64-farm.js พื้นที่พิเศษอยู่ใน 64-terrain.js ===== */
+const Feel = (() => {
+  const F = {}, S = () => Battle.state(), K = () => Battle.kit, V = () => new THREE.Vector3(), UP = new THREE.Vector3(0, 0.55, 0);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const on = () => { const s = S(); return !!s && !s.mode.vs; };
+  const top = (f) => K().chest(f).add(UP);
+  F.on = on;
+
+  /* ---------- นิสัยมอนสเตอร์ในโลกกว้าง ----------
+     charge พุ่งชนเป็นแนว · shoot ยืนห่างแล้วยิง · leap กระโดดทุบ · guard ตั้งการ์ดด้านหน้า ต้องตีหนักหรืออ้อม · bomb วิ่งเข้ามาระเบิดตัวเอง
+     แต่ละแผนที่มีนิสัยต่างกันอย่างน้อย 2 แบบ ฝูงจึงมีตัวหน้าและตัวหลัง */
+  F.STY = {
+    slime: 'leap', oni: 'charge', gblob: 'bomb', glub: 'shoot', mushnub: 'leap', mushnub2: 'bomb', mushk: 'guard', orcm: 'guard', golem: 'shoot', ghost: 'shoot', skwar: 'charge',
+    spiky: 'charge', mike: 'guard', edrone: 'shoot', ewalk: 'leap', squidle: 'shoot', scout: 'guard', orc2: 'leap', tribal: 'charge', cactoro: 'bomb', hywirl: 'charge', yeti: 'leap', wizard: 'shoot',
+    skmin: 'guard', skrogue: 'charge', skmage: 'shoot', alien: 'leap', drake: 'shoot', demon: 'charge', gskull: 'bomb', glub2: 'shoot'
+  };
+  F.SHOT = { glub: '#ff8ad0', golem: '#ffb03a', ghost: '#bfe8ff', edrone: '#5ad8ff', squidle: '#8a6aff', wizard: '#9fe8ff', skmage: '#ff7ad0', drake: '#7ad8ff', glub2: '#ff7a2a' };
+
+  /* ---------- ท่าพิเศษหลังกลิ้ง (dz) ----------
+     แรงต่อครั้งตั้งให้กลิ้งแล้วตีวนไปเรื่อย ๆ ได้ดาเมจเท่ากับยืนตีปกติ จุดเด่นคือเข้าถึงตัวและตีหมู่ · ปุ่มเดิม ไม่มีคูลดาวน์เพิ่ม */
+  F.DASH = {
+    blade: { dz: 1, th: 'แทงพุ่ง!', clip: 'Sword_Dash_RM', hit: 0.34, mult: 2.1, speed: 1.7, max: 0.6, rec: 0.92, heavy: true, cone: 0.35, arc: 1.3, go: 4.4, kb: 8 },
+    dual: { dz: 1, th: 'หมุนฟัน!', clip: 'Sword_Regular_B', hit: 0.36, mult: 1.35, speed: 1.35, max: 0.46, rec: 0.86, heavy: true, spin: 1, cone: -1, arc: 6.2, go: 3, kb: 4 },
+    great: { dz: 1, th: 'เสยฟ้า!', clip: 'Sword_Heavy', hit: 0.31, mult: 3.3, speed: 0.5, max: 1.15, rec: 0.9, heavy: true, cone: -0.3, arc: 4.4, go: 2.6, kb: 7, up: 1, ring: 3 },
+    ranged: { dz: 1, th: 'ยิงกระจาย!', clip: 'Pistol_Shoot', hit: 0.5, mult: 0.6, speed: 1.3, max: 0.46, rec: 0.85, proj: 'arrow', fan: 5 },
+    magic: { dz: 1, th: 'ลูกเวทสามทาง!', clip: 'Spell_Simple_Shoot', hit: 0.3, mult: 0.8, speed: 0.66, max: 0.7, rec: 0.92, proj: 'orb', fan: 3 }
+  };
+  F.dash = (f) => { if (!f.isPlayer || !(f.dgT > 0) || !on()) return null; f.dgT = 0; return F.DASH[f.style] || F.DASH.blade; };
+  F.dashGo = function (f, a) {
+    const s = S(), t = K().target(f), d = t ? t.pos.distanceTo(f.pos) : 99; Vfx.num(top(f), a.th, 'info');
+    if (!a.go) return;
+    const go = d < a.go + f.range + 2 ? clamp(d - f.range * 0.6 - t.radius, 0, a.go) : a.go * 0.7; if (go < 0.3) return;
+    const to = f.pos.clone().addScaledVector(K().fwd(f), go).setY(0), r = Math.hypot(to.x, to.z), R = s.R - 1; if (r > R) to.multiplyScalar(R / r); if (s.world.solids) K().pushOut(to, f.radius);
+    f.dash = { from: f.pos.clone().setY(0), to, t: 0, L: Math.max(0.1, f.hitAt * 0.95) }; f.kb.set(0, 0, 0);
+    Phys.dust(f.pos, { n: 4, size: 0.55, out: 1.4, spread: 0.3 }); Vfx.streak(K().chest(f), K().chest(f).addScaledVector(K().fwd(f), go + 0.8), { color: f.color, width: 0.34, dur: 0.24 }); Sfx.play('skill', { kind: 'dash3', at: f.pos });
+  };
+  /* ยิงกระจายระยะประชิด: แต่ละดอกหาเป้าของตัวเองในกรวยด้านหน้า มีตัวเดียวก็ลงตัวเดียวทุกดอก */
+  F.fan = function (f, a, t) {
+    const k = K(), mk = Battle.mk, from = mk.muzzle(f, a.proj), n = a.fan, arrow = a.proj === 'arrow', y0 = t ? k.yawTo(f.pos, t.pos) : f.yaw, reach = arrow ? 11 : 13;
+    const es = k.enemiesOf(f).filter(e => { const d = e.pos.distanceTo(f.pos); return d < reach && (d < 2 || Math.abs(k.wrapA(k.yawTo(f.pos, e.pos) - y0)) < 0.9); }).sort((x, y) => x.pos.distanceToSquared(f.pos) - y.pos.distanceToSquared(f.pos)).slice(0, n);
+    for (let i = 0; i < n; i++) {
+      const e = es.length ? es[i % es.length] : null, off = (i - (n - 1) / 2) * 0.17, fr = from.clone().add(V().set(Math.cos(y0), 0, -Math.sin(y0)).multiplyScalar((i - (n - 1) / 2) * 0.14));
+      const fly = fr.clone().add(V().set(Math.sin(y0 + off), 0, Math.cos(y0 + off)).multiplyScalar(reach)).setY(1);
+      Vfx.shoot({ from: fr, to: e ? (arrow ? k.chest(e) : () => k.chest(e)) : fly, hitTo: e ? () => k.chest(e) : null, speed: arrow ? 27 : 17, color: f.color, size: a.big ? 0.24 : 0.17, kind: a.proj, homing: arrow ? 0 : 2.4, hitR: e ? (e.hitR || 0.7 * e.scale) : 0.7, maxT: arrow ? 0.55 : 1, trail: arrow ? '#ffe2a0' : null,
+        onHit: (p) => { const s = S(); if (!e || !s || s.over) return; if (mk.wallBlocks(from, p, f.team)) { mk.wallChip(p); return; } k.damage(f, e, a.mult, { fromAtk: true, at: p, proj: a.proj, heavy: !!a.big, noReact: i > 0, kb: 3 }); } });
+    }
+    Vfx.burst(from, { n: 12, color: f.color, speed: 4, grav: 0 }); if (!arrow) Vfx.ring(f.pos, { color: f.color, radius: 2.2, dur: 0.35, k: 2 }); Sfx.play(arrow ? 'bow' : 'cast', { at: from, big: true });
+  };
+
+  /* ---------- หลบพอดี / กันพอดี ---------- */
+  function perfect(p, text) {
+    const n = performance.now(); if (n - (p.pfAt || -1e9) < 700) return; p.pfAt = n;
+    p.buffs.pf = 2.2; p.ult = Math.min(100, p.ult + 12); p.cds.dodge = Math.min(p.cds.dodge || 0, 0.2); F.nPf = (F.nPf || 0) + 1;
+    Vfx.num(top(p), text, 'info'); Vfx.ring(p.pos, { color: '#8fe8ff', radius: 2.4, dur: 0.34, k: 2 }); Vfx.glint(K().chest(p), { color: '#dffaff', dark: '#1f7fd1', size2: 2.6, dur: 0.3 });
+    Vfx.burst(K().chest(p), { n: 14, color: '#8fe8ff', color2: '#ffffff', speed: 5, size: 0.2 }); Sfx.play('skill', { kind: 'crit3', at: p.pos });
+  }
+  F.dodged = (p) => { if (!p.isPlayer || p.state !== 'dodge' || !on()) return false; perfect(p, 'หลบได้พอดี! สวนกลับ x2'); return true; };
+  /* กลิ้งออกจากวงเตือนทันก่อนโดนพอดี ก็นับ */
+  F.rolledOut = (p, T) => { if (p.isPlayer && p.alive && p.state === 'dodge' && p.st < 0.42 && p.dgFrom && on() && T.hit(p.dgFrom, p.radius)) perfect(p, 'หลบได้พอดี! สวนกลับ x2'); };
+  F.parried = function (p, src, at) {
+    if (!p.isPlayer || !(p.st < 0.28) || !p.pfB || !on()) return false;
+    perfect(p, 'กันได้พอดี! สวนกลับ x2'); Sfx.play('block', { at, shield: true, gap: 0 }); Vfx.burst(at, { n: 18, color: '#ffd34f', color2: '#ffffff', speed: 7, size: 0.22 }); const s = S(); s.shake = Math.max(s.shake, 0.14);
+    if (src && src.alive && src.pos && !src.immortal) { const d = V().subVectors(src.pos, p.pos).setY(0); if (d.lengthSq() < 1e-4) d.set(0, 0, 1); src.kb && src.kb.addScaledVector(d.normalize(), 5 * (src.kbMul != null ? src.kbMul : 1)); K().status(p, src, 'stun', 1.2); }
+    return true;
+  };
+  F.counter = function (f, a) {
+    if (!(f.buffs.pf > 0)) return a; f.buffs.pf = 0; f.buffs.counter = 0; Vfx.num(top(f), 'สวนกลับ!', 'info');
+    if (!a.proj) { const c = f.pos.clone().addScaledVector(K().fwd(f), 1.2); Vfx.card(c.setY(1), { tex: 'flash', color: '#8fe8ff', size: 1, size2: 3.6, dur: 0.24, inn: 0, hold: 0.15, k: 2, cov: 0.5 }); }
+    return Object.assign({}, a, { mult: a.mult * 2, heavy: true, big: true, kb: Math.max(a.kb || 0, 8), ring: a.proj ? 0 : Math.max(a.ring || 0, 2.4) });
+  };
+
+  /* ---------- คอมโบต่อเนื่อง ---------- */
+  F.rush = function (f) { const s = S(); if (!f.isPlayer || !s || s.mode.vs) return 1; const n = s.cmbT > 0 ? s.cmbN || 0 : 0; return n < 5 ? 1 : 1 + Math.min(f.style === 'ranged' || f.style === 'magic' ? 0.12 : 0.24, n * 0.008); };
+  F.rushPc = (f) => Math.round((F.rush(f) - 1) * 100);
+
+  /* ---------- สถานะผสม ---------- */
+  const around = (src, p, r, n, not) => K().enemiesOf(src).filter(e => e !== not && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < r + (e.radius || 0.5)).slice(0, n);
+  F.shatter = function (src, e, dmg) {
+    if (e.sts) delete e.sts.freeze; if (e.unit) e.unit.frz = 0; if (e.freezeT > 0) { e.freezeT = 0; e.hitL = Math.min(e.hitL || 0, (e.st || 0) + 0.25); }
+    const at = K().chest(e), g = e.pos.clone().setY(0), m = clamp(dmg / Math.max(1, src.atk) * 0.6, 0.5, 2.2); F.nSh = (F.nSh || 0) + 1;
+    Phys.shards(at, { n: 26, color: '#cfefff', size: 0.17, speed: 8 }); Vfx.ring(g, { color: '#9fe8ff', radius: 3.6, dur: 0.4, k: 2.2 }); Vfx.card(at, { tex: 'frost', color: '#9fe8ff', dark: '#1f7fd1', size: 1.2, size2: 4.6, dur: 0.34, inn: 0, hold: 0.2, k: 2, cov: 0.5 });
+    Vfx.num(top(e), 'น้ำแข็งแตกใส่ฝูง!', 'info'); Sfx.play('skill', { kind: 'frost', at: g });
+    around(src, g, 3.6, 6, e).forEach(x => { K().damage(src, x, m, { slam: true, noReact: true, kb: 3 }); if (x.alive) K().status(src, x, 'slow', 2.2); });
+  };
+  F.boom = function (src, e) {
+    const T = e.sts || {}, left = (q) => q ? Math.max(0, q.t) * (q.m || 0) : 0, m = clamp((left(T.burn) + left(T.poison)) * 1.2, 1, 3.2); delete T.burn; delete T.poison; if (!src || !src.atk) return; F.nBm = (F.nBm || 0) + 1;
+    const g = e.pos.clone().setY(0), at = K().chest(e);
+    SkillFx.boom(g, 3.4, '#a8e82a', { dark: '#3a7a10' }); Vfx.ring(g, { color: '#ff8a3a', radius: 3.8, dur: 0.42, k: 2.3 }); Vfx.burst(at, { n: 24, color: '#ff8a3a', color2: '#b8ff4a', speed: 8, size: 0.26 }); Phys.dustRing(g, 0.5, { n: 7, out: 3.4, size: 0.9 });
+    Vfx.num(top(e), 'พิษระเบิด!', 'info'); Sfx.play('boom', { at: g, short: true }); const s = S(); s.shake = Math.max(s.shake, 0.2);
+    [e].concat(around(src, g, 3.6, 6, e)).forEach((x, i) => { if (x.alive) K().damage(src, x, m * (i ? 0.7 : 1), { slam: true, noReact: true, heavy: true, kb: 6 }); });
+  };
+
+  /* ---------- ตอบคำถามถูก: คลื่นกระแทก ---------- */
+  F.shock = function (p) {
+    const s = S(); if (!p.isPlayer || !p.alive || !on()) return; const R = 7, g = p.pos.clone().setY(0); F.nSk = (F.nSk || 0) + 1;
+    Vfx.ring(g, { color: '#5ef2d6', radius: R * 0.55, dur: 0.3, k: 2.4 }); K().later(0.08, () => Vfx.ring(g, { color: '#ffd34f', radius: R, dur: 0.5, k: 2.4 })); Phys.impact(g, { r: 3.6, rocks: 10, dust: 14, hot: 0.6, glow: '#5ef2d6', size: 0.16 }); Phys.dustRing(g, 1, { n: 10, out: R, size: 1.1 });
+    Sfx.play('boom', { at: g, short: true, gap: 0 }); s.shake = Math.max(s.shake, 0.32); Engine.flash('#5ef2d6', 0.16);
+    K().enemiesOf(p).filter(e => e.pos.distanceTo(p.pos) < R + (e.radius || 0.5)).slice(0, 14).forEach(e => { K().damage(p, e, 2.4, { slam: true, heavy: true, kb: 9 }); if (e.alive && e.hp > 0 && !e.boss) { K().status(p, e, 'stun', 1.1); K().launch(p, e, 0.6, 1.3); } });
+  };
+
+  /* ---------- แผ่นการ์ดด้านหน้ามอนสเตอร์ ---------- */
+  let plateGeo = null;
+  F.plate = function (f, color) {
+    if (!plateGeo) plateGeo = new THREE.CylinderGeometry(1, 1.06, 1, 20, 1, true, -0.92, 1.84);
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uC: { value: new THREE.Color(color || '#ffd36a') }, uA: { value: 0 }, uHit: { value: 0 }, uTime: Mats.time },
+      vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform vec3 uC; uniform float uA, uHit, uTime; varying vec2 vU;
+        float hx(vec2 p){ p = abs(p); return max(p.x * 0.866 + p.y * 0.5, p.y); }
+        void main(){ vec2 e = smoothstep(vec2(0.0), vec2(0.2, 0.16), vU) * smoothstep(vec2(0.0), vec2(0.2, 0.16), 1.0 - vU); float ed = e.x * e.y;
+          vec2 g = vU * vec2(9.0, 6.0), r = vec2(1.0, 1.732), h = r * 0.5, a = mod(g, r) - h, b = mod(g - h, r) - h, c = dot(a, a) < dot(b, b) ? a : b; float cell = smoothstep(0.28, 0.5, hx(c.yx));
+          float sw = smoothstep(0.12, 0.0, abs(fract(vU.y - uTime * 0.45) - 0.5)) * 0.35; float al = ed * (0.3 + cell * 0.38 + sw + uHit * 0.7) * uA;
+          gl_FragColor = vec4(uC * (0.9 + cell * 0.5 + uHit) + uHit * 0.5, clamp(al, 0.0, 0.92)); }` });
+    const mesh = new THREE.Mesh(plateGeo, m), r = f.radius + 0.42, H = f.hero.height * 0.86; mesh.scale.set(r, H, r); mesh.renderOrder = 5; S().scene.add(mesh);
+    return { hit() { m.uniforms.uHit.value = 1; }, tick(dt, up, yaw) { const u = m.uniforms; u.uA.value += ((up ? 1 : 0) - u.uA.value) * Math.min(1, dt * 9); u.uHit.value = Math.max(0, u.uHit.value - dt * 5); mesh.visible = u.uA.value > 0.02 && f.hero.root.visible; mesh.position.set(f.pos.x, f.pos.y + H * 0.56, f.pos.z); mesh.rotation.y = yaw; }, end() { mesh.parent && mesh.parent.remove(mesh); m.dispose(); } };
+  };
+
+  /* ---------- เพลงต่อสู้ ----------
+     โลกกว้าง: เดินเฉย ๆ เพลงเบาและทุ้ม เจอฝูงแล้วดังขึ้น เปิดเสียงแหลม และเร่งจังหวะตามจำนวนตัวที่รุมเรา · เจ้าถิ่นและบอสใช้เพลงของตัวเอง
+     ไฟล์อยู่ใน assets/music (ที่มาใน README) เปิดปิดด้วยปุ่มเสียงเดิม · ระหว่างมีคำถามหรี่ลง จะได้ฟังเสียงอ่านคำศัพท์ชัด */
+  const FIELD = ['field1', 'field2', 'field3'], BOSS = ['boss1', 'boss2'];
+  let hot = 0, acc = 0;
+  F.track = (th, big) => { const L = big ? BOSS : FIELD, k = Object.keys(World.THEMES).indexOf(th); return L[Math.max(0, k) % L.length]; };
+  F.tick = function (dt, raw) {
+    acc += raw || dt; if (acc < 0.2) return; const d = acc; acc = 0; const s = S(); if (!s) return;
+    const th = s.o.theme || 'CS', id = s.mode.id; let big = false, n = 0, lv = 0.9;
+    if (id === 'farm') {
+      const h = Farm.cur && Farm.cur.heat ? Farm.cur.heat() : { n: 0, big: false }; big = h.big; n = h.n; hot = n || big ? Math.min(1, hot + d * 0.9) : Math.max(0, hot - d * 0.16); lv = 0.26 + 0.74 * hot;
+    } else { hot = 0; big = id === 'hunt' || id === 'party' || id === 'raid'; n = s.fighters.filter(f => f.team && f.alive).length; const foe = s.foe; if (big && foe && foe.maxHp && foe.hp / foe.maxHp < 0.35) n = 5; }
+    if (s.over) lv = 0; else if (s.quizLive) lv *= 0.4;
+    Sfx.music(F.track(th, big), { lv, open: id === 'farm' && !big ? hot : 1, rate: 1 + Math.min(0.08, n * 0.016) * (id === 'farm' && !big ? hot : 1) });
+  };
+  return F;
+})();
+
+/* ---- 64-terrain.js ---- */
+/* ===== Terrain: พื้นที่พิเศษในโลกกว้าง (27 ธ.ค. 69) ข้างฝูงละ 1 จุด ล่อมอนสเตอร์เข้าไปได้
+   fire บ่อลาวา/กองถ่าน = ไฟไหม้ · bog แอ่งพิษ = ติดพิษ (เจอไฟแล้วระเบิด) · ice ลานน้ำแข็ง = แช่แข็ง (ตีหนักแล้วแตก) · volt แผ่นไฟฟ้า = ช็อตเป็นจังหวะ
+   bounce เห็ดเด้ง = ใครเหยียบก็กระเด้ง เรากระโดดไปทุบได้ · geyser น้ำพุ/ลมหมุน = พุ่งงัดขึ้นเป็นจังหวะ
+   มอนสเตอร์โดนเฉพาะตอนสู้กับเราอยู่ (ไม่ตายเอง) เครื่องหัวหน้าห้องเป็นคนคิด · ผู้เล่นโดนเบามากและไม่ทำให้หมดสติ คิดบนเครื่องตัวเอง ===== */
+const Terrain = (() => {
+  const T = {}, V = () => new THREE.Vector3(), rnd = (a, b) => a + Math.random() * (b - a), K = () => Battle.kit;
+  const TYPE = { CS: 'bounce', CANDY: 'bounce', SHROOM: 'bounce', DT: 'fire', LAVA: 'fire', BAMBOO: 'bog', RAID: 'bog', SNOW: 'ice', CRYSTAL: 'ice', IT: 'volt', MATH: 'geyser', GEN: 'geyser', BEACH: 'geyser', SAND: 'geyser' };
+  const RAD = { fire: 2.4, bog: 2.5, ice: 2.5, volt: 2.4, bounce: 1.35, geyser: 1.8 }, MODE = { fire: 0, bog: 1, ice: 2, volt: 3, geyser: 4, bounce: 5 }, PERIOD = { volt: 4.4, geyser: 4.8 };
+  /* สี: [เข้ม, หลัก, สว่าง] */
+  const COL = { fire: ['#3a0c04', '#ff6414', '#ffd45a'], bog: ['#24104a', '#6fae1e', '#c8ff5a'], ice: ['#4f9fd8', '#a8e4ff', '#ffffff'], volt: ['#0c1f4a', '#1f8fe8', '#a8f4ff'] };
+  const GEY = { BEACH: ['#0f5f9a', '#38b8f0', '#e8fbff'], SAND: ['#8a5a20', '#e0b060', '#fff0c8'], MATH: ['#b04a86', '#ff9ac8', '#fff0f8'], GEN: ['#3f8a5a', '#9fe08a', '#fbffe8'] };
+  const CAP = { CS: '#ff6a8a', CANDY: '#ff8ad0', SHROOM: '#4f8fff' };
+  let list = [], type = '', clock = 0, th = 'CS', scene = null;
+  T.typeOf = (id) => TYPE[id] || 'bounce';
+  T.list = () => list.map(h => [Math.round(h.x * 100) / 100, Math.round(h.z * 100) / 100]); T.clock = () => clock; T.sync = (c) => { if (Math.abs(c - clock) > 0.4) clock = c; };
+  T.on = () => list.length > 0;
+
+  /* จุดวาง: ห่างกลางฝูง 6 ถึง 8 เมตร ไม่ทับต้นไม้ หิน แคมป์ หรือฝูงอื่น */
+  T.lay = function (nests, solids, R, camp) {
+    const L = [], r = RAD[TYPE[th] || 'bounce'];
+    nests.forEach(n => {
+      let best = null, bs = 1e9;
+      for (let i = 0; i < 40; i++) {
+        const a = Math.random() * 6.283, d = rnd(6, 8), x = n.x + Math.cos(a) * d, z = n.z + Math.sin(a) * d, c = Math.hypot(x, z); if (c < camp + 4 || c > R - 4) continue;
+        let sc = solids.reduce((m, q) => m + Math.max(0, q.r + r + 0.9 - Math.hypot(q.x - x, q.z - z)) * 4, 0); nests.forEach(q => { if (q !== n) sc += Math.max(0, 7 - Math.hypot(q.x - x, q.z - z)); }); L.forEach(q => { sc += Math.max(0, 6 - Math.hypot(q[0] - x, q[1] - z)); });
+        if (sc < bs) { bs = sc; best = [x, z]; } if (sc <= 0) break;
+      }
+      if (best) L.push(best);
+    });
+    return L;
+  };
+
+  const gDisc = new THREE.PlaneGeometry(2, 2); gDisc.rotateX(-Math.PI / 2);
+  function disc(mode, C) {
+    return new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, uniforms: { uM: { value: mode }, uD: { value: new THREE.Color(C[0]) }, uC: { value: new THREE.Color(C[1]) }, uL: { value: new THREE.Color(C[2]) }, uK: { value: 0 }, uS: { value: Math.random() * 30 }, uTime: Mats.time },
+      vertexShader: 'varying vec2 vU; void main(){ vU = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform float uM, uK, uS, uTime; uniform vec3 uD, uC, uL; varying vec2 vU;
+        float h2(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+        float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+        float fb(vec2 p){ return ns(p) * 0.55 + ns(p * 2.1 + 7.0) * 0.3 + ns(p * 4.3 + 3.0) * 0.15; }
+        float vo(vec2 p){ vec2 i = floor(p), f = fract(p); float a = 9.0, b = 9.0; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++){ vec2 g = vec2(float(x), float(y)); vec2 o = vec2(h2(i + g), h2(i + g + 31.0)); float d = length(g + o - f); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return b - a; }
+        void main(){ float d = length(vU), an = atan(vU.y, vU.x), ed = 0.84 + 0.08 * (fb(vec2(cos(an), sin(an)) * 2.2 + uS) - 0.5) * 2.0; float al = smoothstep(ed, ed - 0.2, d); vec3 c; vec2 p = vU * 2.6 + uS;
+          if (uM < 0.5) { float n = vo(p * 1.15 + vec2(uTime * 0.05, 0.0)), hot = smoothstep(0.3, 0.02, n) * (0.75 + 0.25 * sin(uTime * 2.0 + p.x * 3.0)); float core = smoothstep(0.62, 0.1, d + 0.28 * fb(p * 1.4 - uTime * 0.18)); c = mix(uD, uC, clamp(hot + core * 0.75, 0.0, 1.0)); c = mix(c, uL * 1.35, clamp(hot * core * 1.2 + smoothstep(0.55, 0.9, core) * 0.5, 0.0, 1.0)); al *= 0.96; }
+          else if (uM < 1.5) { float n = fb(p * 1.2 + vec2(uTime * 0.08, -uTime * 0.05)); c = mix(uD, uC, smoothstep(0.25, 0.75, n)); vec2 g = p * 2.2, i = floor(g), f = fract(g) - 0.5; float ph = fract(uTime * (0.35 + h2(i) * 0.4) + h2(i + 9.0)), r = 0.34 * ph; float b = step(0.55, h2(i + 3.0)) * smoothstep(r + 0.05, r, length(f)) * smoothstep(r - 0.14, r, length(f)) * (1.0 - ph); c = mix(c, uL, b * 0.9 + smoothstep(0.7, 0.95, n) * 0.4); al *= 0.88; }
+          else if (uM < 2.5) { float n = vo(p * 0.9), cr = smoothstep(0.09, 0.0, n); c = mix(uC, uD, fb(p * 0.8) * 0.75); c = mix(c, uL, cr * 0.85 + smoothstep(0.985, 1.0, h2(floor(p * 9.0) + floor(uTime * 1.5))) * 0.9); al *= 0.8; }
+          else if (uM < 3.5) { vec2 g = vU * 3.0; vec2 f = abs(fract(g) - 0.5); float gr = smoothstep(0.44, 0.5, max(f.x, f.y)); float w = abs(fb(vec2(an * 1.6 + uTime * 1.3, d * 3.0 - uTime * 0.8)) - 0.5); float arc = smoothstep(0.045, 0.0, w) * (0.35 + uK); c = mix(uD, uC, gr * 0.6 + uK * 0.5 * (1.0 - d)); c = mix(c, uL * 1.2, clamp(arc + uK * uK * 0.6 * smoothstep(0.8, 0.0, d), 0.0, 1.0)); al = smoothstep(0.92, 0.84, d) * (0.8 + uK * 0.15); }
+          else if (uM < 4.5) { float sw = fract(d * 2.4 - uTime * (0.35 + uK * 1.4) + an * 0.159 * 2.0); float st = smoothstep(0.0, 0.45, sw) * smoothstep(1.0, 0.55, sw); c = mix(uD, uC, 0.35 + 0.65 * st); c = mix(c, uL, smoothstep(0.5 + 0.2 * uK, 0.0, d) * (0.35 + 0.65 * uK) + st * uK * 0.35); al *= 0.55 + 0.4 * uK + 0.2 * st; }
+          else { c = mix(uC, uL, smoothstep(0.7, 0.0, d)); al = smoothstep(1.0, 0.1, d) * (0.3 + 0.5 * uK); }
+          gl_FragColor = vec4(c, clamp(al, 0.0, 1.0)); }` });
+  }
+  let mg = null;
+  function shroom(col) {
+    if (!mg) { const st = new THREE.CylinderGeometry(0.34, 0.5, 0.62, 14); st.translate(0, 0.31, 0); const cap = new THREE.SphereGeometry(1.12, 26, 12, 0, Math.PI * 2, 0, Math.PI / 2); cap.scale(1, 0.56, 1); cap.translate(0, 0.5, 0); const un = new THREE.CircleGeometry(1.1, 26); un.rotateX(Math.PI / 2); un.translate(0, 0.5, 0); const dt = new THREE.SphereGeometry(0.17, 10, 6); dt.scale(1, 0.45, 1); mg = { st, cap, un, dt }; }
+    const g = new THREE.Group(), M = (c, e) => new THREE.MeshToonMaterial({ color: c, gradientMap: Mats.gradient(), emissive: e || '#000000', emissiveIntensity: 0.22 }), a = new THREE.Mesh(mg.st, M('#f6ead6')), b = new THREE.Mesh(mg.cap, M(col, col)), u = new THREE.Mesh(mg.un, M('#e8d6bc')), dots = M('#fff8ee');
+    a.castShadow = b.castShadow = true; g.add(a, b, u); for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(mg.dt, dots), q = i ? i * 1.257 : 0, r = i ? 0.72 : 0, y = 0.5 + 0.627 * Math.sqrt(Math.max(0, 1 - (r / 1.12) * (r / 1.12))); m.position.set(Math.cos(q) * r, y, Math.sin(q) * r); m.rotation.set(Math.sin(q) * r * 0.55, 0, -Math.cos(q) * r * 0.55); g.add(m); }
+    return g;
+  }
+  T.theme = (id) => { th = id; type = T.typeOf(id); };
+  T.build = function (s, L) {
+    T.dispose(); scene = s.scene; clock = rnd(0, 2);
+    (L || []).slice(0, 12).forEach(q => {
+      const x = +q[0], z = +q[1]; if (!isFinite(x) || !isFinite(z) || Math.hypot(x, z) > 60) return; const r = RAD[type], C = type === 'geyser' ? GEY[th] || GEY.BEACH : type === 'bounce' ? [CAP[th] || '#ff6a8a', CAP[th] || '#ff6a8a', '#ffffff'] : COL[type];
+      const m = disc(MODE[type], C), mesh = new THREE.Mesh(gDisc, m), k = type === 'bounce' ? r * 1.5 : r; mesh.position.set(x, 0.035, z); mesh.scale.set(k, 1, k); mesh.renderOrder = 1; scene.add(mesh);
+      const h = { x, z, r, m, mesh, C, prop: null, sq: 0, in: new Map(), pIn: false, pt: 0, sp: 0 };
+      if (type === 'bounce') { h.prop = shroom(C[1]); h.prop.position.set(x, 0, z); h.prop.rotation.y = rnd(0, 6.28); scene.add(h.prop); }
+      list.push(h);
+    });
+  };
+  T.dispose = function () { list.forEach(h => { h.mesh.parent && h.mesh.parent.remove(h.mesh); h.m.dispose(); if (h.prop) { h.prop.parent && h.prop.parent.remove(h.prop); h.prop.traverse(o => { if (o.material) o.material.dispose(); }); } }); list = []; };
+  /* ออโต้: ยืนพักอยู่ในจุดอันตรายให้เดินออก (กำลังตีอยู่ไม่ต้องหนี) */
+  T.danger = function (f) { if (type === 'bounce' || type === 'ice') return null; const h = list.find(q => Math.hypot(q.x - f.pos.x, q.z - f.pos.z) < q.r + 0.3); if (!h) return null; const o = V().set(f.pos.x - h.x, 0, f.pos.z - h.z); if (o.lengthSq() < 0.01) o.set(1, 0, 0); return o.normalize(); };
+
+  function sting(p, pc, col, txt) { // ผู้เล่นโดนเบา ๆ ไม่ทำให้หมดสติ
+    if (!p.alive || p.iframe > 0) return; const n = Math.max(1, Math.round(p.maxHp * pc)); p.hp = Math.max(1, p.hp - n); p.flash = 1; Vfx.num(K().chest(p), String(n), 'me'); if (txt) Vfx.num(K().chest(p).setY(p.pos.y + 2), txt, 'miss'); Vfx.burst(K().chest(p), { n: 6, color: col, speed: 3 });
+  }
+  function bounceP(p, h) { // เห็ดเด้ง: กระโดดไปทางที่เดิน ลงพื้นแล้วทุบเป็นวง
+    const s = Battle.state(), d = p.intent.lengthSq() > 0.01 ? p.intent.clone().normalize() : V().set(Math.sin(p.yaw), 0, Math.cos(p.yaw)), to = p.pos.clone().addScaledVector(d, 6).setY(0), q = Math.hypot(to.x, to.z), R = s.R - 1.2; if (q > R) to.multiplyScalar(R / q); K().pushOut(to, p.radius);
+    p.yaw = Math.atan2(d.x, d.z); p.trail && p.trail.set(0); if (p.cls.walk) p.hero.upperOff(0.08); K().lock(p, 'NinjaJump_Start', 0.82, { speed: 1.6 }); p.leap = { from: p.pos.clone().setY(0), to, t: 0, L: 0.72, h: 2.7 }; p.iframe = 0.74; h.sq = 1;
+    K().later(0.7, () => { if (!p.alive || Battle.state() !== s) return; const g = p.pos.clone().setY(0); if (p.state === 'skill') p.hero.play('NinjaJump_Land', { speed: 1.7, restart: true, fade: 0.05 });
+      Phys.impact(g, { r: 2.4, rocks: 8, dust: 9, hot: 0.5, glow: h.C[1], size: 0.14 }); Vfx.ring(g, { color: h.C[1], radius: 3.2, dur: 0.4, k: 2.2 }); Sfx.play('boom', { at: g, short: true, vol: 0.7 }); s.shake = Math.max(s.shake, 0.2);
+      K().enemiesOf(p).filter(e => e.pos.distanceTo(g) < 3.2 + e.radius).slice(0, 8).forEach(e => { K().damage(p, e, 1.6, { slam: true, heavy: true, kb: 7 }); }); });
+    Vfx.num(K().chest(p).setY(p.pos.y + 2.1), 'กระโดดทุบ!', 'info'); Sfx.play('spore', { at: h.mesh.position }); Vfx.burst(V().set(h.x, 0.9, h.z), { n: 14, color: h.C[1], color2: '#ffffff', speed: 5, up: 3 });
+  }
+  /* units = มอนสเตอร์ในแผนที่ · H = {host, srcOf(u) คนที่มันกำลังสู้ด้วย, free(u) ใช้ได้ไหม} */
+  T.tick = function (dt, units, H) {
+    if (!list.length) return; clock += dt; const s = Battle.state(), p = s.player, per = PERIOD[type], ph = per ? clock % per : 0, warn = per ? Math.max(0, 1 - (per - ph) / 1.1) : 0, fire = per && ph < dt;
+    for (const h of list) {
+      const near = Math.hypot(h.x - p.pos.x, h.z - p.pos.z) < 22; h.m.uniforms.uK.value = per ? warn : Math.max(0, h.sq); h.pt -= dt;
+      if (h.prop) { h.sq = Math.max(0, h.sq - dt * 1.7); const w = h.sq > 0 ? Math.sin(h.sq * 14) * h.sq * 0.3 : Math.sin(clock * 1.6 + h.x) * 0.02; h.prop.scale.set(1 + w * 0.6, 1 - w, 1 + w * 0.6); }
+      if (near) { // ละอองประจำพื้นที่
+        h.sp -= dt; if (h.sp <= 0) { h.sp = (Engine.lite ? 0.34 : 0.14) * (warn > 0 ? 0.35 : 1); const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * h.r * 0.85, up = type === 'fire' ? rnd(1.2, 2.4) : type === 'geyser' ? rnd(1.5, 3) + warn * 4 : rnd(0.4, 1.1); if (type !== 'bounce') Vfx.spark(V().set(h.x + Math.cos(a) * r, 0.1, h.z + Math.sin(a) * r), { x: rnd(-0.3, 0.3), y: up, z: rnd(-0.3, 0.3) }, Math.random() < 0.6 ? h.C[1] : h.C[2], type === 'bog' ? 0.2 : 0.15, 0.9, 0, 0.6); }
+        if (fire) {
+          const g = V().set(h.x, 0, h.z);
+          if (type === 'volt') { Vfx.pillar(g, { color: '#5ad8ff', h: 4, r: h.r * 0.5, dur: 0.4 }); Vfx.ring(g, { color: '#5ad8ff', radius: h.r * 1.05, dur: 0.3, k: 2 }); for (let i = 0; i < (Engine.lite ? 2 : 4); i++) { const a = Math.random() * 6.283; Vfx.streak(V().set(h.x, 2.4, h.z), V().set(h.x + Math.cos(a) * h.r * 0.8, 0.1, h.z + Math.sin(a) * h.r * 0.8), { color: '#a8f4ff', width: 0.16, dur: 0.2 }); } Sfx.play('skill', { kind: 'beam', at: g, quiet: true }); }
+          else { Vfx.pillar(g, { color: h.C[1], dark: h.C[0], h: 6, r: h.r * 0.55, dur: 0.75 }); Vfx.burst(g.clone().setY(0.3), { n: 26, color: h.C[1], color2: h.C[2], speed: 4, up: 9, size: 0.24, grav: 9 }); Phys.dustRing(g, 0.4, { n: 7, out: h.r * 1.3, size: 0.9, color: h.C[2], light: 0.8 }); Sfx.play(th === 'BEACH' ? 'spore' : 'firecast', { at: g }); }
+        }
+      }
+      /* ผู้เล่นของเครื่องนี้ */
+      if (p.alive) {
+        const inn = Math.hypot(h.x - p.pos.x, h.z - p.pos.z) < h.r * (type === 'bounce' ? 0.92 : 0.9) + p.radius * 0.3 && p.pos.y < 0.4;
+        if (type === 'bounce') { if (inn && !h.pIn && (p.state === 'idle' || p.state === 'move' || p.state === 'dodge') && p.intent.lengthSq() > 0.01) bounceP(p, h); }
+        else if (inn && type === 'fire') { if (h.pt <= 0) { h.pt = 1; sting(p, 0.02, '#ff8a3a', h.pIn ? '' : 'ร้อน! ล่อมอนสเตอร์มาตรงนี้ได้'); } }
+        else if (inn && type === 'bog') { if (h.pt <= 0) { h.pt = 1.2; sting(p, 0.015, '#b8ff4a', h.pIn ? '' : 'แอ่งพิษ! ล่อมอนสเตอร์มาตรงนี้ได้'); } }
+        else if (inn && fire) { if (type === 'volt') sting(p, 0.05, '#5ad8ff', 'ไฟฟ้าช็อต!'); else if (p.state === 'idle' || p.state === 'move') { p.leap = { from: p.pos.clone().setY(0), to: p.pos.clone().setY(0), t: 0, L: 0.6, h: 1.4 }; p.iframe = Math.max(p.iframe, 0.4); } }
+        h.pIn = inn;
+      }
+      if (!H.host) continue;
+      units.forEach(u => {
+        const f = u.f; if (!f.alive || u.big && type === 'bounce') return; const d = Math.hypot(h.x - f.pos.x, h.z - f.pos.z); if (d > h.r * 0.95 + f.radius * 0.4) return;
+        const src = H.srcOf(u); if (!src || f.pos.y > 0.5) return; const nx = h.in.get(u.id) || 0; // nx = เวลาที่โดนได้อีกครั้ง
+        const st = (k, L, m) => K().status(src, f, k, L, m), hurt = (m, kb) => K().damage(src, f, m, { slam: true, noReact: true, kb: kb || 0.01 });
+        if (type === 'fire') { if (clock > nx) { h.in.set(u.id, clock + 0.8); st('burn', 3, 0.45); } }
+        else if (type === 'bog') { if (clock > nx) { h.in.set(u.id, clock + 0.8); st('poison', 4, 0.36); } }
+        else if (type === 'ice') { if (clock > nx) { const ok = st('freeze', 1.8) !== false; h.in.set(u.id, clock + (ok ? 6 : 0.4)); if (ok && near) Vfx.ring(f.pos, { color: '#9fe8ff', radius: 1.5, dur: 0.35, k: 2 }); } }
+        else if (type === 'bounce') { if (clock > nx) { h.in.set(u.id, clock + 4); h.sq = 1; const a = Math.atan2(f.pos.x - h.x, f.pos.z - h.z); f.kb.set(Math.sin(a) * 9, 0, Math.cos(a) * 9); K().launch(src, f, 0.8, 2.2); hurt(0.5); if (near) { Sfx.play('spore', { at: h.mesh.position }); } } }
+        else if (fire) { if (type === 'volt') { hurt(0.9); if (f.alive) st('stun', 1.3); } else { hurt(0.9); if (f.alive) K().launch(src, f, 0.85, 2.4); } }
+      });
+    }
+  };
+  return T;
+})();
 
 /* ---- 65-stage.js ---- */
 /* ===== Stage: ห้องโชว์ฮีโร่ (หน้าหลัก/ตู้แต่งตัว/สร้างฮีโร่) แท่นหมุน ลากหมุนตัวได้
