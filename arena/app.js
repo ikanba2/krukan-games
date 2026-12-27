@@ -2726,7 +2726,7 @@ const Armor = (() => {
     if (!Object.keys(all).length) return;
     const base = hero.base, bones = hero.bones, ch = bones.J_Bip_C_UpperChest || bones.J_Bip_C_Chest; base.updateMatrixWorld(true);
     if (wing) {
-      ['L', 'R'].forEach(s => { let par = ch, prev = B.bp[ch.name]; ArmorSets.wingRoot(B).forEach((q, i) => { const b = new THREE.Bone(), w = new V3((s === 'L' ? -1 : 1) * q[0], q[1], q[2]); b.name = 'Wing_' + s + i; b.position.copy(w).sub(prev); par.add(b); bones[b.name] = b; par = b; prev = w; }); });
+      ['L', 'R'].forEach(s => { let par = ch, prev = B.bp[ch.name]; ArmorSets.wingJoints(B, (ArmorSets.WING[wing] || {}).k).forEach((q, i) => { const b = new THREE.Bone(), w = new V3((s === 'L' ? -1 : 1) * q[0], q[1], q[2]); b.name = 'Wing_' + s + i; b.position.copy(w).sub(prev); par.add(b); bones[b.name] = b; par = b; prev = w; }); });
       base.updateMatrixWorld(true); hero.wing = { s: ArmorSets.WING[wing] || {}, t: Math.random() * 6, f: 0.4, a: 0.2 };
     }
     const rider = A.full(S.top); if (rider) { if (ArmorTechno.has(S.top)) ArmorRider.rig(hero, B); else ArmorRiders.rig(hero, B, S.top); base.updateMatrixWorld(true); }
@@ -4631,42 +4631,57 @@ const ArmorSets = (() => {
 
   /* ---------- ปีก ---------- พิกัดปีก: u ออกข้าง v ขึ้น w ไปข้างหลัง (เมตร จากโคนปีก) · ข้อต่อ 3 ข้อ ---------- */
   const JT = [[0, 0, 0], [0.19, 0.13, 0.05], [0.43, 0.25, 0.07]];
-  S.WING = { scout: { stiff: 0.55 }, cadet: { stiff: 0.6, sp: 0.8 }, knight: { stiff: 0.35, sp: 0.85 }, ranger: {}, frost: { stiff: 0.5, sp: 0.8 }, cyber: { stiff: 0.8, sp: 0.8 }, samurai: { sp: 1.1 }, storm: { stiff: 0.4 }, dragon: { sp: 0.85 }, angel: { sp: 0.8 }, abyss: { sp: 0.9 }, galaxy: { sp: 0.9 } };
-  S.wingRoot = (B) => { if (B.wr) return B.wr; const y = B.bp.J_Bip_C_UpperChest ? B.bp.J_Bip_C_UpperChest.y + 0.05 : B.nk.y - 0.09; let z = 0; B.rep.forEach((p, i) => { if (Math.abs(p.x) < 0.07 && Math.abs(p.y - y) < 0.03) z = Math.max(z, B.V[i].z); }); return (B.wr = JT.map(j => [0.035 + j[0], y + j[1], z + 0.008 + j[2]])); };
+  S.WING = { scout: { stiff: 0.55 }, cadet: { stiff: 0.25, sp: 0.85 }, knight: { stiff: 0.35, sp: 0.85 }, ranger: {}, frost: { stiff: 0.5, sp: 0.8 }, cyber: { stiff: 0.8, sp: 0.8 }, samurai: { sp: 1.1 }, storm: { stiff: 0.4 }, dragon: { sp: 0.85 }, angel: { sp: 0.8 }, abyss: { sp: 0.9 }, galaxy: { sp: 0.9 } };
+  /* ความโค้งของปีก (27 ธ.ค. 69 ผู้ใช้: ใหญ่ขึ้น ไม่โล้น มีความหนา): ปีกลู่ไปข้างหลัง ปลายงุ้มกลับ ขนล่างบานออกหลัง · คืน [ระยะ z, ความชันตาม u, ความชันตาม v] */
+  const armV = (u) => u < 0.19 ? [u * 0.684, 0.684] : [0.13 + (u - 0.19) * 0.5, 0.5];
+  const bend = (u, v) => { u = Math.max(0, u); const [a, da] = armV(u), d = a - v, c = Math.max(0, u - 0.3); let f = 0.16 * u - 0.2 * c * c, fu = 0.16 - 0.4 * c, fv = 0; if (d > 0) { f += 0.14 * d + 0.22 * d * d; const g = 0.14 + 0.44 * d; fu += g * da; fv -= g; } else { f += 0.16 * d * d; fu += 0.32 * d * da; fv -= 0.32 * d; } return [f, fu, fv]; };
+  S.wingRoot = (B) => { if (B.wr) return B.wr; const y = B.bp.J_Bip_C_UpperChest ? B.bp.J_Bip_C_UpperChest.y + 0.05 : B.nk.y - 0.09; let z = 0; B.rep.forEach((p, i) => { if (Math.abs(p.x) < 0.07 && Math.abs(p.y - y) < 0.03) z = Math.max(z, B.V[i].z); }); B.wr = JT.map(j => [0.035 + j[0], y + j[1], z + 0.008 + j[2]]); return B.wr; };
+  /* ข้อต่อปีกตามขนาดจริงของปีกนั้น (k จาก wings) และตามความโค้ง */
+  S.wingJoints = (B, k) => { const r = S.wingRoot(B)[0], q = k || 1; return JT.map(j => [r[0] + j[0] * q, r[1] + j[1] * q, r[2] + (j[2] + bend(j[0], j[1])[0]) * q]); };
   const arm = (s) => { const k = Math.max(0, Math.min(2.6, s * 3)), i = Math.min(1, Math.floor(k)), f = k - i, a = JT[i], b = JT[i + 1]; return [0, 1, 2].map(q => a[q] + (b[q] - a[q]) * f); }; // s 0..1 (เลย .67 = ต่อจากข้อมือ)
   const blend = (sd, s) => { const k = s * 3, sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, a = sm((k - 0.65) / 0.7), b = sm((k - 1.6) / 0.8); return [['Wing_' + sd + '0', 1 - a], ['Wing_' + sd + '1', a * (1 - b)], ['Wing_' + sd + '2', a * b]]; };
   /* วาดปีกข้างขวาแล้วสะท้อน · P(s, fn) = ชิ้นแข็งที่ตำแหน่งแขน s · W(fn) = ผืนที่น้ำหนักกระดูกไล่ตามระยะออกข้าง */
-  function wings(C, k, draw) {
-    const o = S.wingRoot(C.B)[0];
+  const WK = 1.17;
+  function wings(C, k0, draw) {
+    const o = S.wingRoot(C.B)[0], k = k0 * WK; (S.WING[S._set] = S.WING[S._set] || {}).k = k;
+    /* ดัดทุกจุดตาม bend แล้วแก้ทิศผิวตามความชัน */
+    const cv = (fn) => (K) => { fn(K); Object.keys(K.G).forEach(m => K.G[m].forEach(g => { const P = g.attributes.position, N = g.attributes.normal; for (let i = 0; i < P.count; i++) { const [f, fu, fv] = bend(P.getX(i), P.getY(i)); P.setZ(i, P.getZ(i) + f); if (N) { const z = N.getZ(i), x = N.getX(i) - fu * z, y = N.getY(i) - fv * z, l = Math.hypot(x, y, z) || 1; N.setXYZ(i, x / l, y / l, z / l); } } })); };
     LR(sd => {
       const g = sd === 'L' ? -1 : 1, X = new V3(g * k, 0, 0), Y = new V3(0, k, 0), Z = new V3(0, 0, k), O = new V3(g * o[0], o[1], o[2]);
-      draw((s, fn) => { const w = blend(sd, s); put(C.kit('Wing_' + sd + '0', () => w), O, X, Y, Z, fn); }, (fn) => put(C.kit('Wing_' + sd + '0', (x) => blend(sd, (Math.abs(x) - o[0]) / k / 0.62)), O, X, Y, Z, fn));
+      draw((s, fn) => { const w = blend(sd, s); put(C.kit('Wing_' + sd + '0', () => w), O, X, Y, Z, cv(fn)); }, (fn) => put(C.kit('Wing_' + sd + '0', (x) => blend(sd, (Math.abs(x) - o[0]) / k / 0.62)), O, X, Y, Z, cv(fn)));
     });
   }
-  const bone = (W, m, c, c2, r) => W(K => K.tube(m, [[0, 0, 0], [0.09, 0.09, 0.035], [0.19, 0.13, 0.05], [0.31, 0.21, 0.065], [0.45, 0.25, 0.07]], r || [0.02, 0.022, 0.017, 0.014, 0.008], c, { c2, seg: 12, sides: 7 }));
+  const bone = (W, m, c, c2, r) => W(K => K.tube(m, [[0, 0, 0], [0.09, 0.09, 0.035], [0.19, 0.13, 0.05], [0.31, 0.21, 0.065], [0.45, 0.25, 0.07]], (r || [0.02, 0.022, 0.017, 0.014, 0.008]).map(x => x * 1.35), c, { c2, seg: 12, sides: 7 }));
   /* แถวขนปีก: mk(K, ยาว, i/n) วาดชี้ขึ้น +y แล้วหมุนกางเป็นพัด */
   const row = (P, o) => {
     const n = lowQ() ? Math.max(3, Math.round(o.n * 0.6)) : o.n;
     for (let i = 0; i < n; i++) {
       const f = n > 1 ? i / (n - 1) : 0, s = o.s[0] + (o.s[1] - o.s[0]) * f, p = arm(s), rot = o.r[0] + (o.r[1] - o.r[0]) * f, len = Forge.samp(o.len, f);
-      P(s, K => { const T = Forge.Kit(); o.mk(T, len, f, i); const m = new THREE.Matrix4().makeRotationZ(-rot).setPosition(p[0], p[1], p[2] + (o.z || 0) + (i % 2) * 0.004); Object.keys(T.G).forEach(k => T.G[k].forEach(g => { g.applyMatrix4(m); (K.G[k] = K.G[k] || []).push(g); })); });
+      P(s, K => { const T = Forge.Kit(); o.mk(T, len, f, i); const m = new THREE.Matrix4().makeRotationZ(-rot).setPosition(p[0], p[1] + (o.up || 0), p[2] + (o.z || 0) + (i % 2) * 0.006); Object.keys(T.G).forEach(k => T.G[k].forEach(g => { g.applyMatrix4(m); (K.G[k] = K.G[k] || []).push(g); })); });
     }
   };
-  const fe = (w, c0, c1, m) => (K, len, f) => K.blade({ y: 0, len, n: lowQ() ? 4 : 7, w: [w * 0.4, w * 0.95, w * 1.05, w * 0.92, w * 0.62, 0], t: [0.007, 0.007, 0.005, 0.003, 0.001], cv: [0, w * 0.12, 0, -w * 0.55], prof: 'plume', c: [c1, mixC(c0, c1, 0.5), mixC(c0, c1, f * 0.25)], m: m || 'd', shade: (s) => 0.72 + 0.34 * s });
+  const fe = (w, c0, c1, m) => (K, len, f) => K.blade({ y: 0, len, n: lowQ() ? 4 : len < 0.17 ? 4 : 7, w: [w * 0.4, w * 0.95, w * 1.05, w * 0.92, w * 0.62, 0], t: [0.012, 0.013, 0.01, 0.006, 0.0015], cv: [0, w * 0.12, 0, -w * 0.55], prof: 'plume', c: [c1, mixC(c0, c1, 0.5), mixC(c0, c1, f * 0.25)], m: m || 'd', shade: (s) => 0.72 + 0.34 * s });
   /* ปีกขนนก 3 ชั้น: ขนยาวอยู่กลาง ขนรองและขนคลุมโคนอยู่ด้านหลัง (ด้านที่ผู้เล่นเห็น) และมีขนคลุมด้านหน้าอีกชั้น */
-  const plumes = (P, w, L, c, m) => {
-    row(P, { n: 12, s: [0.16, 1], r: [3.02, 0.62], len: L[0], z: 0, mk: c[0](w) });
-    row(P, { n: 10, s: [0.05, 0.94], r: [3, 0.95], len: L[1], z: 0.012, mk: c[1](w * 0.92) });
-    row(P, { n: 9, s: [0.03, 0.92], r: [2.85, 1], len: L[2], z: 0.023, mk: c[2](w * 0.8) });
-    row(P, { n: 7, s: [0.05, 0.9], r: [2.9, 1], len: L[1].map(x => x * 0.8), z: -0.014, mk: c[1](w * 0.95) });
+  const ramp = (L, r) => L.map((x, i) => x * Forge.samp(r, L.length > 1 ? i / (L.length - 1) : 0)), FULL = [1.42, 1.24, 1.1, 1.04, 1.04], MID = [1.35, 1.2, 1.12, 1.1];
+  const plumes = (P, w, L, c) => {
+    const A = ramp(L[0], FULL), M = ramp(L[1], MID), S1 = ramp(L[2], MID);
+    row(P, { n: 15, s: [0.08, 1], r: [3.06, 0.54], len: A, z: 0, mk: c[0](w * 1.06) });
+    row(P, { n: 13, s: [0.04, 0.97], r: [3.02, 0.82], len: M, z: 0.022, mk: c[1](w) });
+    row(P, { n: 12, s: [0.02, 0.95], r: [2.9, 0.9], len: S1, z: 0.041, mk: c[2](w * 0.86) });
+    row(P, { n: 11, s: [0.02, 0.97], r: [2.5, 0.72], len: S1.map(x => x * 0.62), z: 0.052, up: 0.012, mk: c[2](w * 0.62) }); // ขนคลุมก้านปีก ด้านหลัง
+    row(P, { n: 12, s: [0.04, 0.95], r: [2.98, 0.85], len: M.map(x => x * 0.92), z: -0.024, mk: c[1](w) });
+    row(P, { n: 11, s: [0.02, 0.96], r: [2.75, 0.8], len: S1.map(x => x * 0.86), z: -0.041, up: 0.006, mk: c[2](w * 0.76) }); // ขนคลุมก้านปีก ด้านหน้า
   };
+  /* แผ่นคลุมก้านปีกสองด้านของปีกหนัง/ปีกแผ่น: mk(กว้าง) แบบเดียวกับขน */
+  const cover = (P, mk, L, w, n, e) => { const S2 = [0.02, e || 0.97], q = e ? 1.35 : 0.75; row(P, { n: n || 11, s: S2, r: [2.85, q], len: L, z: 0.036, mk: mk(w) }); row(P, { n: n || 11, s: S2, r: [2.5, q - 0.1], len: L.map(x => x * 0.62), z: 0.05, up: 0.012, mk: mk(w * 0.8) }); row(P, { n: n || 11, s: S2, r: [2.8, q], len: L.map(x => x * 0.85), z: -0.034, up: 0.004, mk: mk(w * 0.94) }); };
   /* ผืนปีก (หนังปีกมังกร ผ้าใบ ปีกผีเสื้อ): ขอบเว้าระหว่างนิ้วปีก ปั้นสองด้าน */
-  function membrane(K, m, org, tips, scal, cIn, cOut, belly) {
-    const nr = lowQ() ? 4 : 7, nb = lowQ() ? 4 : 6, c0 = C3(cIn), c1 = C3(cOut), W1 = nb + 1;
+  function membrane(K, m, org, tips, scal, cIn, cOut, belly, hem, lite) {
+    const nr = lite ? 3 : lowQ() ? 4 : 7, nb = lite ? 1 : lowQ() ? 4 : 6, c0 = C3(cIn), c1 = C3(cOut), W1 = nb + 1;
     for (let q = 0; q + 1 < tips.length; q++) {
       const A = tips[q], B = tips[q + 1], P = [], Kc = [], I = [], a0 = org[q] || org[0], b0 = org[q + 1] || a0, base = [];
       for (let i = 0; i <= nr; i++) for (let j = 0; j <= nb; j++) { const r = i / nr, b = j / nb, e = r * (1 - scal * Math.sin(Math.PI * b) * r), x = [0, 1, 2].map(z => { const p0 = a0[z] + (b0[z] - a0[z]) * b, p1 = A[z] + (B[z] - A[z]) * b; return p0 + (p1 - p0) * e; }); x[2] += belly * Math.sin(Math.PI * b) * Math.sin(Math.PI * Math.min(1, r * 0.9)); base.push(x); }
-      [0.0016, -0.0016].forEach((dz, side) => {
+      if (hem) { const E = []; for (let j = 0; j <= nb; j++) E.push(base[nr * W1 + j]); K.tube(hem[0], E, hem[2] || 0.0075, hem[1], { seg: nb * 2, sides: 5 }); }
+      [0.0045, -0.0045].forEach((dz, side) => {
         const at = P.length / 3; base.forEach((x, k) => { P.push(x[0], x[1], x[2] + dz); const r = Math.floor(k / W1) / nr, c = c0.clone().lerp(c1, r * r).multiplyScalar(0.84 + 0.2 * Math.sin(Math.PI * (k % W1) / nb)); Kc.push(c.r, c.g, c.b); });
         for (let i = 0; i < nr; i++) for (let j = 0; j < nb; j++) { const a = at + i * W1 + j, b = a + 1, c = a + W1, d = c + 1; side ? I.push(a, b, c, b, d, c) : I.push(a, c, b, b, c, d); }
       });
@@ -4676,17 +4691,22 @@ const ArmorSets = (() => {
   const rib = (K, m, a, b, r, c, c2, bow) => K.tube(m, [a, [(a[0] + b[0]) / 2 + (bow || 0) * 0.5, (a[1] + b[1]) / 2 + (bow || 0), (a[2] + b[2]) / 2 + 0.008], b], [r, r * 0.75, r * 0.3], c, { c2, seg: 9, sides: 6 });
   const WR = [0.44, 0.255, 0.07], FO = [[0, -0.02, 0], [0.12, 0.08, 0.036], [0.3, 0.19, 0.062], WR, WR];
   /* อัญมณีข้อปีก สองด้านชิดก้านปีก (K.gem สะท้อนด้านหลังรอบ z = 0 แต่ก้านปีกอยู่ที่ z = 0.07 ชิ้นหลังจึงเคยลอยห่างจากปีก) */
-  const wgem = (P, r, c, b) => P(0.67, K => [1, -1].forEach(q => { const p = [WR[0], WR[1], WR[2] + q * 0.026]; K.lathe('x', [[0.0005, 0.62 * r], [0.52 * r, 0.6 * r], [r, 0.12 * r], [r * 0.9, -0.2 * r]], c, { sides: 8, p, r: [q * Math.PI / 2, 0, 0] }); K.torus('g', r * 1.08, r * 0.2, b || '#f0c14a', { p, n: 18 }); }));
+  const wgem = (P, r, c, b) => P(0.67, K => [1, -1].forEach(q => { const p = [WR[0], WR[1], WR[2] + (q > 0 ? 0.07 : -0.054)]; K.lathe('x', [[0.0005, 0.62 * r], [0.52 * r, 0.6 * r], [r, 0.12 * r], [r * 0.9, -0.2 * r]], c, { sides: 8, p, r: [q * Math.PI / 2, 0, 0] }); K.torus('g', r * 1.08, r * 0.2, b || '#f0c14a', { p, n: 18 }); }));
   const W = {
     scout(C) { wings(C, 0.92, (P, W) => {
-      bone(W, 'd', '#8a5a34', '#6a4326', [0.013, 0.013, 0.011, 0.009, 0.006]);
-      const o = [[0, -0.02, 0], [0.12, 0.09, 0.04], [0.26, 0.17, 0.058], [0.45, 0.25, 0.07]], t = [[0.02, -0.34, 0.03], [0.2, -0.3, 0.05], [0.4, -0.17, 0.06], [0.62, 0.08, 0.07]];
-      W(K => { membrane(K, 'd', o, t, 0.12, '#f0d9a4', '#c98a4a', 0.035); t.forEach((x, i) => rib(K, 'd', o[i], x, 0.0075, '#8a5a34', '#5a3a20')); });
-      [0.03, 0.34, 0.68].forEach(s => P(s, K => K.ball('g', 0.016, '#e0b84c', { p: arm(s) })));
+      bone(W, 'd', '#8a5a34', '#6a4326', [0.015, 0.015, 0.012, 0.01, 0.007]);
+      const o = [[0, -0.02, 0], [0.12, 0.09, 0.04], [0.26, 0.17, 0.058], [0.45, 0.25, 0.07]], t = [[0.03, -0.44, 0.03], [0.24, -0.4, 0.05], [0.48, -0.24, 0.06], [0.78, 0.2, 0.07]];
+      W(K => { membrane(K, 'd', o, t, 0.12, '#f0d9a4', '#c98a4a', 0.05, ['d', '#8a5a34', 0.009]); t.forEach((x, i) => rib(K, 'd', o[i], x, 0.011, '#8a5a34', '#5a3a20')); });
+      cover(P, (w) => fe(w, '#8a4f2a', '#d9a466'), [0.14, 0.17, 0.18, 0.15], 0.046, 9, 0.66);
+      [0.03, 0.34, 0.68].forEach(s => P(s, K => { const q = arm(s); [0.062, -0.05].forEach(z => K.ball('g', 0.015, '#e0b84c', { p: [q[0], q[1], q[2] + z] })); }));
     }); },
-    cadet(C) { wings(C, 0.95, (P) => {
-      row(P, { n: 7, s: [0.08, 0.85], r: [2.75, 0.8], len: [0.2, 0.3, 0.38, 0.42], z: 0.01, mk: (K, len, f) => { K.blade({ y: 0.07, len, n: 6, w: [0.014, 0.042, 0.034, 0], t: [0.006, 0.009, 0.006, 0.001], prof: 'diamond', c: ['#cfe6ff', mixC('#4f86ff', '#8fc4ff', f), '#6fa6ff'], m: 'x' }); K.blade({ y: 0.045, len: 0.05, n: 3, w: [0.006, 0.014, 0], t: 0.006, prof: 'diamond', c: ['#fff0b8', '#f0c14a', '#d99a2a'], m: 'g' }); K.box('l', 0.003, len * 0.6, 0.013, '#a9d4ff', { p: [0, 0.07 + len * 0.42, 0] }); } });
-      P(0.02, K => { K.torus('g', 0.03, 0.005, '#f0c14a', { n: 20 }); K.cut(0, 0, 0.014, 0.024, '#5aa8ff'); });
+    /* 27 ธ.ค. 2569 ผู้ใช้: ใบมีดฟ้าแยกชิ้นเดิม "ดูไม่สวยลอยๆ" › ปีกนกฮูกสถาบันเวท ขนน้ำเงินรอยัลซ้อน 3 ชั้น ก้านทองติดหลัง ดาวตราที่ข้อปีก */
+    cadet(C) { wings(C, 0.98, (P, W) => {
+      bone(W, 'g', '#f0c14a', '#d99a2a', [0.019, 0.019, 0.015, 0.012, 0.006]);
+      plumes(P, 0.05, [[0.27, 0.36, 0.43, 0.46, 0.42], [0.17, 0.23, 0.27, 0.27], [0.1, 0.13, 0.14]], [(w) => fe(w, '#1a37b0', '#79aaff'), (w) => fe(w, '#4f83ec', '#cfe2ff'), (w) => fe(w, '#c4dbff', '#ffffff')]);
+      row(P, { n: 10, s: [0.05, 0.9], r: [2.4, 0.75], len: [0.06, 0.075, 0.08], z: 0.063, up: 0.014, mk: fe(0.022, '#e0a02c', '#fff0b8', 'g') });
+      P(0.03, K => K.ball('g', 0.03, '#f0c14a', { p: arm(0.03) })); wgem(P, 0.02, '#5aa8ff');
+      [[0.67, 0.085, 0.078], [0.4, 0.046, 0.074], [0.2, 0.038, 0.074]].forEach(([q, r, z]) => P(q, K => { const T = Forge.Kit(), o = q > 0.6 ? WR : arm(q); star(r, '#f0c14a')(T); const m = new THREE.Matrix4().makeTranslation(o[0], o[1], o[2] + z); Object.keys(T.G).forEach(k => T.G[k].forEach(g => { g.applyMatrix4(m); (K.G[k] = K.G[k] || []).push(g); })); }));
     }); },
     knight(C) { wings(C, 1.0, (P, W) => {
       bone(W, 'g', '#e0b84c', '#c89432');
@@ -4694,72 +4714,80 @@ const ArmorSets = (() => {
     }); },
     ranger(C) { wings(C, 1.0, (P, W) => {
       bone(W, 'd', '#8a5a34', '#5a3a20', [0.017, 0.016, 0.013, 0.01, 0.005]);
-      const leaf = (a, b) => (w) => (K, len, f) => { K.blade({ y: 0, len, n: 7, w: [0.003, w * 0.85, w, w * 0.6, 0], t: [0.004, 0.006, 0.005, 0.003, 0.001], cv: [0, 0.004, 0, -0.018], prof: 'plume', c: [b, mixC(a, b, 0.55), mixC(a, b, f * 0.4)], m: 'd', shade: (q) => 0.78 + 0.3 * q }); if (!lowQ()) K.tube('d', [[0, 0, 0.007], [0, len * 0.5, 0.008], [-0.01, len * 0.9, 0.003]], [0.0026, 0.002, 0.0006], '#3a6b26', { seg: 5, sides: 4 }); };
+      const leaf = (a, b) => (w) => (K, len, f) => { K.blade({ y: 0, len, n: 7, w: [0.003, w * 0.85, w, w * 0.6, 0], t: [0.008, 0.012, 0.01, 0.006, 0.0015], cv: [0, 0.004, 0, -0.018], prof: 'plume', c: [b, mixC(a, b, 0.55), mixC(a, b, f * 0.4)], m: 'd', shade: (q) => 0.78 + 0.3 * q }); if (!lowQ() && len > 0.17) K.tube('d', [[0, 0, 0.012], [0, len * 0.5, 0.013], [-0.01, len * 0.9, 0.006]], [0.0026, 0.002, 0.0006], '#3a6b26', { seg: 5, sides: 4 }); };
       plumes(P, 0.052, [[0.28, 0.36, 0.42, 0.44, 0.42], [0.17, 0.22, 0.24], [0.1, 0.12, 0.13]], [leaf('#3f8a30', '#8fd658'), leaf('#5fae40', '#b8ea7a'), leaf('#8fd05e', '#e2fab0')]);
-      [0.2, 0.5, 0.8].forEach(s => P(s, K => { const p = arm(s); K.ball('x', 0.013, '#ffd24a', { p: [p[0], p[1], p[2] + 0.034] }); }));
+      [0.2, 0.5, 0.8].forEach(s => P(s, K => { const p = arm(s); K.ball('x', 0.015, '#ffd24a', { p: [p[0], p[1] + 0.01, p[2] + 0.068] }); }));
     }); },
     frost(C) { wings(C, 1.0, (P, W) => {
       bone(W, 'x', '#dff5ff', '#8fd8ff', [0.014, 0.018, 0.014, 0.011, 0.004]);
-      const ice = (a, b) => (w) => (K, len) => K.blade({ y: 0, len, n: 4, w: [w * 0.5, w, w * 0.8, 0], t: [0.01, 0.013, 0.009, 0.001], prof: 'crystal', c: ['#ffffff', a, b, mixC(a, '#ffffff', 0.4)], m: 'x', shade: (s) => 0.75 + 0.35 * s });
-      plumes(P, 0.034, [[0.24, 0.38, 0.5, 0.53, 0.42], [0.16, 0.23, 0.25], [0.09, 0.12, 0.13]], [ice('#7fd0ff', '#4aa4ea'), ice('#bfeeff', '#7fc6f4'), ice('#eafaff', '#a9e0ff')]);
-      row(P, { n: 5, s: [0.1, 0.8], r: [1.5, 0.1], len: [0.08, 0.12, 0.1], z: 0.01, mk: ice('#eafaff', '#a9e0ff')(0.014) });
+      const ice = (a, b) => (w) => (K, len) => K.blade({ y: 0, len, n: 4, w: [w * 0.5, w, w * 0.8, 0], t: [0.013, 0.018, 0.013, 0.0015], prof: 'crystal', c: ['#ffffff', a, b, mixC(a, '#ffffff', 0.4)], m: 'x', shade: (s) => 0.75 + 0.35 * s });
+      plumes(P, 0.042, [[0.27, 0.4, 0.5, 0.53, 0.45], [0.17, 0.24, 0.27], [0.1, 0.13, 0.15]], [ice('#7fd0ff', '#4aa4ea'), ice('#bfeeff', '#7fc6f4'), ice('#eafaff', '#a9e0ff')]);
+      row(P, { n: 7, s: [0.1, 0.85], r: [1.4, 0.1], len: [0.1, 0.14, 0.12], z: 0.012, mk: ice('#eafaff', '#a9e0ff')(0.014) });
     }); },
     cyber(C) { wings(C, 1.0, (P, W) => {
-      W(K => K.tube('m', JT, [0.022, 0.018, 0.012], '#59626f', { seg: 4, sides: 6, flat: 1 }));
-      [0.04, 0.34, 0.67].forEach(s => P(s, K => { const p = arm(s); K.lathe('m', [[0.004, -0.02], [0.028, -0.018], [0.03, 0.012], [0.02, 0.02]], '#3c434e', { sides: 8, r: [Math.PI / 2, 0, 0], p }); K.torus('l', 0.02, 0.0035, '#35f0ff', { n: 18, p: [p[0], p[1], p[2] + 0.02] }); }));
-      row(P, { n: 7, s: [0.1, 0.98], r: [2.95, 0.85], len: [0.28, 0.4, 0.52, 0.6, 0.56], mk: (K, len) => {
-        K.slab('m', (u, v) => { const w = 0.047 * (v < 0.12 ? 0.5 + v * 4 : 1 - Math.max(0, v - 0.7) * 2.6); return [(u - 0.5) * 2 * w - (v > 0.7 ? (v - 0.7) * 0.05 : 0), 0.03 + v * len]; }, (u) => 0.007 * (1 - Math.abs(u - 0.5) * 1.2), (u, v) => (v > 0.66 ? '#59626f' : '#343a45'), { nu: 4, nv: 5 });
-        K.box('l', 0.004, len * 0.62, 0.02, '#35f0ff', { p: [0.012, 0.05 + len * 0.36, 0] }); K.box('m', 0.02, len * 0.3, 0.022, '#6b7480', { p: [-0.012, 0.05 + len * 0.2, 0] });
-      } });
-      row(P, { n: 3, s: [0.2, 0.7], r: [2.5, 1.4], len: [0.16, 0.2, 0.22], z: -0.022, mk: (K, len) => K.blade({ y: 0.01, len, n: 3, w: [0.016, 0.022, 0], t: [0.006, 0.006, 0.001], prof: 'diamond', c: ['#aef8ff', '#59626f', '#3c434e'], m: 'm' }) });
+      W(K => K.tube('m', JT, [0.032, 0.027, 0.018], '#59626f', { seg: 4, sides: 6, flat: 1 }));
+      [0.04, 0.34, 0.67].forEach(s => P(s, K => { const p = arm(s); K.lathe('m', [[0.004, -0.052], [0.04, -0.046], [0.044, 0.046], [0.03, 0.058]], '#3c434e', { sides: 8, r: [Math.PI / 2, 0, 0], p }); [0.06, -0.054].forEach(z => K.torus('l', 0.027, 0.0045, '#35f0ff', { n: 18, p: [p[0], p[1], p[2] + z] })); }));
+      const pan = (W0, c0, c1) => (K, len) => {
+        K.slab('m', (u, v) => { const w = W0 * (v < 0.12 ? 0.5 + v * 4 : 1 - Math.max(0, v - 0.7) * 2.6); return [(u - 0.5) * 2 * w - (v > 0.7 ? (v - 0.7) * 0.05 : 0), 0.03 + v * len]; }, (u) => 0.014 * (1 - Math.abs(u - 0.5) * 1.2), (u, v) => (v > 0.66 ? c1 : c0), { nu: 4, nv: 5 });
+        K.box('l', 0.005, len * 0.62, 0.031, '#35f0ff', { p: [0.012, 0.05 + len * 0.36, 0] }); K.box('m', 0.02, len * 0.3, 0.033, '#6b7480', { p: [-0.012, 0.05 + len * 0.2, 0] });
+      };
+      row(P, { n: 10, s: [0.06, 1], r: [3.04, 0.6], len: [0.38, 0.47, 0.56, 0.62, 0.58], mk: pan(0.052, '#343a45', '#59626f') });
+      row(P, { n: 9, s: [0.04, 0.95], r: [2.95, 0.85], len: [0.22, 0.28, 0.33, 0.33], z: 0.034, mk: pan(0.04, '#59626f', '#8a94a2') });
+      row(P, { n: 8, s: [0.04, 0.95], r: [2.9, 0.85], len: [0.2, 0.26, 0.3, 0.3], z: -0.034, mk: pan(0.04, '#4a525e', '#7a8492') });
+      row(P, { n: 9, s: [0.08, 0.92], r: [2.3, 0.7], len: [0.09, 0.11, 0.12], z: 0.056, up: 0.012, mk: (K, len) => K.blade({ y: 0.01, len, n: 3, w: [0.02, 0.028, 0], t: [0.009, 0.009, 0.001], prof: 'diamond', c: ['#aef8ff', '#59626f', '#3c434e'], m: 'm' }) });
     }); },
     samurai(C) { wings(C, 1.05, (P, W) => {
       bone(W, 'g', '#f0b43c', '#c02a34');
-      const fl = (a, b, c) => (w) => (K, len) => K.blade({ y: 0, len, n: lowQ() ? 5 : 9, w: [w * 0.4, w, w * 1.1, w * 0.75, 0], t: [0.007, 0.006, 0.004, 0.003, 0.001], cv: [0, w * 0.45, -w * 0.15, -w * 1, -w * 0.3], prof: 'plume', c: [c, mixC(a, c, 0.4), a], m: 'd', shade: (s) => 0.7 + 0.66 * s });
+      const fl = (a, b, c) => (w) => (K, len) => K.blade({ y: 0, len, n: lowQ() ? 5 : 9, w: [w * 0.4, w, w * 1.1, w * 0.75, 0], t: [0.012, 0.012, 0.009, 0.006, 0.0015], cv: [0, w * 0.45, -w * 0.15, -w * 1, -w * 0.3], prof: 'plume', c: [c, mixC(a, c, 0.4), a], m: 'd', shade: (s) => 0.7 + 0.66 * s });
       plumes(P, 0.045, [[0.32, 0.45, 0.55, 0.58, 0.48], [0.2, 0.27, 0.31], [0.11, 0.14, 0.16]], [fl('#cf2f28', '#a01a26', '#ff9a34'), fl('#f0702a', '#d8482a', '#ffd65a'), fl('#ffc23a', '#ff9a2e', '#fff2b0')]);
-      row(P, { n: 5, s: [0.4, 1], r: [2.3, 0.6], len: [0.32, 0.42, 0.44], z: 0.03, mk: (K, len) => K.tube('l', [[0, 0, 0], [0.012, len * 0.5, 0], [-0.012, len, 0]], [0.003, 0.003, 0.0006], '#ffae3a', { seg: 6, sides: 4 }) });
+      row(P, { n: 6, s: [0.3, 1], r: [2.4, 0.56], len: [0.4, 0.46, 0.46], z: 0.024, mk: (K, len) => K.tube('l', [[0, 0, 0], [0.012, len * 0.5, 0], [-0.012, len, 0]], [0.003, 0.003, 0.0006], '#ffae3a', { seg: 6, sides: 4 }) });
     }); },
     storm(C) { wings(C, 1.02, (P, W) => {
       bone(W, 'm', '#8a5ad8', '#5a34a0');
       const bolt = (w) => (K, len, f, i) => {
-        K.blade({ y: 0, len, n: 9, lin: 1, w: [w * 0.45, w, w * 0.7, w, w * 0.55, w * 0.6, 0], t: [0.007, 0.007, 0.005, 0.004, 0.001], cv: [0, 0.012, -0.012, 0.012, -0.012, 0], prof: 'plume', c: ['#d8b8ff', '#9a6ae6', '#6a3fb8'], m: 'm' });
-        if (i % 2) return; const L = [[0, 0.03], [0.012, len * 0.22], [-0.01, len * 0.4], [0.012, len * 0.58], [-0.008, len * 0.76], [0, len * 0.94]]; for (let k = 0; k + 1 < L.length; k++) { const a = L[k], b = L[k + 1], dx = b[0] - a[0], dy = b[1] - a[1]; K.box('l', 0.0052, Math.hypot(dx, dy) * 1.08, 0.017, '#ffe04a', { p: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0], r: [0, 0, -Math.atan2(dx, dy)] }); }
+        K.blade({ y: 0, len, n: 9, lin: 1, w: [w * 0.45, w, w * 0.7, w, w * 0.55, w * 0.6, 0], t: [0.012, 0.012, 0.009, 0.006, 0.0015], cv: [0, 0.012, -0.012, 0.012, -0.012, 0], prof: 'plume', c: ['#d8b8ff', '#9a6ae6', '#6a3fb8'], m: 'm' });
+        if (i % 2) return; const L = [[0, 0.03], [0.012, len * 0.22], [-0.01, len * 0.4], [0.012, len * 0.58], [-0.008, len * 0.76], [0, len * 0.94]]; for (let k = 0; k + 1 < L.length; k++) { const a = L[k], b = L[k + 1], dx = b[0] - a[0], dy = b[1] - a[1]; K.box('l', 0.006, Math.hypot(dx, dy) * 1.08, 0.027, '#ffe04a', { p: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0], r: [0, 0, -Math.atan2(dx, dy)] }); }
       };
       plumes(P, 0.044, [[0.3, 0.42, 0.5, 0.54, 0.5], [0.17, 0.23, 0.26], [0.09, 0.12, 0.13]], [bolt, (w) => fe(w, '#5a34a0', '#c9a8ff', 'm'), (w) => fe(w, '#ffd83a', '#fff6b0', 'g')]); wgem(P, 0.02, '#ffe04a');
     }); },
     dragon(C) { wings(C, 1.12, (P, W) => {
-      bone(W, 'm', '#c9302a', '#8f1a18', [0.026, 0.026, 0.02, 0.018, 0.012]); const t = [[0.05, -0.36, 0.05], [0.24, -0.42, 0.075], [0.47, -0.3, 0.09], [0.68, -0.04, 0.09], [0.76, 0.34, 0.08]];
-      W(K => { membrane(K, 'd', FO, t, 0.2, '#e8502a', '#7a1414', 0.045); t.forEach((x, i) => { rib(K, 'g', FO[i], x, 0.0115, '#ffc53a', '#e0902a', i > 2 ? 0.03 : 0.012); const d = new V3(x[0] - FO[i][0], x[1] - FO[i][1], 0).normalize(); K.tube('d', [x, [x[0] + d.x * 0.03, x[1] + d.y * 0.03, x[2]], [x[0] + d.x * 0.055 - d.y * 0.012, x[1] + d.y * 0.055 + d.x * 0.012, x[2]]], [0.008, 0.006, 0.0005], BONE, { seg: 5, sides: 6 }); }); });
-      P(0.68, K => K.tube('d', [WR, [WR[0] + 0.02, WR[1] + 0.06, WR[2] - 0.01], [WR[0] - 0.012, WR[1] + 0.12, WR[2] - 0.02]], [0.017, 0.011, 0.0006], BONE, { c2: '#e0902a', seg: 8, sides: 7 })); wgem(P, 0.02, '#ff8a1e');
-      [0.08, 0.2, 0.32, 0.45, 0.56].forEach(s => P(s, K => { const p = arm(s); K.tube('d', [[p[0], p[1] + 0.012, p[2]], [p[0] - 0.006, p[1] + 0.036, p[2]], [p[0] - 0.02, p[1] + 0.055, p[2]]], [0.01, 0.007, 0.0005], '#ffc53a', { seg: 5, sides: 6 }); }));
+      bone(W, 'm', '#c9302a', '#8f1a18', [0.026, 0.026, 0.02, 0.018, 0.012]); const t = [[0.05, -0.46, 0.05], [0.27, -0.52, 0.075], [0.54, -0.36, 0.09], [0.77, -0.05, 0.09], [0.84, 0.36, 0.08]];
+      W(K => { membrane(K, 'd', FO, t, 0.2, '#e8502a', '#7a1414', 0.07, ['d', '#5e0f10', 0.0085]); t.forEach((x, i) => { rib(K, 'g', FO[i], x, 0.0165, '#ffc53a', '#e0902a', i > 2 ? 0.03 : 0.012); const d = new V3(x[0] - FO[i][0], x[1] - FO[i][1], 0).normalize(); K.tube('d', [x, [x[0] + d.x * 0.03, x[1] + d.y * 0.03, x[2]], [x[0] + d.x * 0.055 - d.y * 0.012, x[1] + d.y * 0.055 + d.x * 0.012, x[2]]], [0.008, 0.006, 0.0005], BONE, { seg: 5, sides: 6 }); }); });
+      const sc = (w) => (K, len) => K.blade({ y: 0, len, n: 4, w: [w * 0.7, w, w * 0.75, 0], t: [0.012, 0.014, 0.009, 0.0015], prof: 'diamond', c: ['#ffb03a', '#e0402a', '#a01c1a'], m: 'm' }); cover(P, sc, [0.14, 0.17, 0.18, 0.14], 0.038, 10, 0.7);
+      P(0.68, K => K.tube('d', [WR, [WR[0] + 0.02, WR[1] + 0.07, WR[2] - 0.01], [WR[0] - 0.012, WR[1] + 0.15, WR[2] - 0.02]], [0.024, 0.016, 0.0006], BONE, { c2: '#e0902a', seg: 8, sides: 7 })); wgem(P, 0.024, '#ff8a1e');
+      [0.08, 0.2, 0.32, 0.45, 0.56].forEach(s => P(s, K => { const p = arm(s); K.tube('d', [[p[0], p[1] + 0.014, p[2]], [p[0] - 0.006, p[1] + 0.05, p[2]], [p[0] - 0.024, p[1] + 0.08, p[2]]], [0.016, 0.011, 0.0005], '#ffc53a', { seg: 5, sides: 6 }); }));
     }); },
     angel(C) { wings(C, 1.12, (P, W) => {
       bone(W, 'g', '#f2c452', '#d9a030', [0.015, 0.016, 0.013, 0.011, 0.006]);
       plumes(P, 0.046, [[0.32, 0.45, 0.56, 0.6, 0.54], [0.2, 0.28, 0.33, 0.33], [0.12, 0.16, 0.18]], [(w) => fe(w, '#e9edf8', '#ffffff'), (w) => fe(w, '#fbf3dc', '#ffffff'), (w) => fe(w, '#ffe9b0', '#ffffff')]);
-      row(P, { n: 7, s: [0.05, 0.85], r: [2.5, 0.8], len: [0.07, 0.085, 0.09], z: 0.034, mk: fe(0.022, '#e8b440', '#fff0b8', 'g') });
-      [[3.0, 0.24], [2.8, 0.29], [2.6, 0.33], [2.4, 0.35], [2.2, 0.34], [2.0, 0.3]].forEach(([r, l], i) => P(0.02, K => { const T = Forge.Kit(); fe(0.04, '#f3ead0', '#ffffff')(T, l, 0); const m = new THREE.Matrix4().makeRotationZ(-r).setPosition(0.01 + i * 0.006, -0.06, 0.02 + i * 0.004); T.G.d.forEach(g => { g.applyMatrix4(m); (K.G.d = K.G.d || []).push(g); }); })); // ปีกคู่ล่าง
+      row(P, { n: 10, s: [0.05, 0.9], r: [2.4, 0.75], len: [0.07, 0.085, 0.09], z: 0.063, up: 0.014, mk: fe(0.022, '#e8b440', '#fff0b8', 'g') });
+      [[3.05, 0.42], [2.88, 0.46], [2.7, 0.48], [2.52, 0.47], [2.34, 0.44], [2.16, 0.38]].forEach(([r, l], i) => P(0.02, K => { const T = Forge.Kit(); fe(0.05, '#f3ead0', '#ffffff')(T, l, 0); const m = new THREE.Matrix4().makeRotationZ(-r).setPosition(0.01 + i * 0.006, -0.06, 0.02 + i * 0.004); T.G.d.forEach(g => { g.applyMatrix4(m); (K.G.d = K.G.d || []).push(g); }); })); // ปีกคู่ล่าง
       wgem(P, 0.018, '#ffb52a');
     }); },
     abyss(C) { wings(C, 1.12, (P, W) => {
-      bone(W, 'm', '#4a4260', '#2a2338', [0.025, 0.025, 0.02, 0.017, 0.01]); const t = [[0.03, -0.3, 0.04], [0.2, -0.46, 0.07], [0.45, -0.36, 0.085], [0.7, -0.1, 0.09], [0.82, 0.38, 0.08]], HC = ['#b9aede', '#6d6480', '#4a4260'];
-      W(K => { membrane(K, 'd', FO, t, 0.34, '#4a1f6a', '#120d1c', 0.04); t.forEach((x, i) => {
-        const a = FO[i]; rib(K, 'm', a, x, 0.011, '#6d6480', '#2a2338', i > 2 ? 0.035 : 0.012); rib(K, 'l', [a[0], a[1], a[2] + 0.011], [x[0] * 0.9 + a[0] * 0.1, x[1] * 0.9 + a[1] * 0.1, x[2] + 0.009], 0.0036, '#d03aff', '#7a1fb0', i > 2 ? 0.032 : 0.011);
-        K.blade({ y: 0, len: 0.07, n: 4, w: [0.008, 0.01, 0], t: [0.005, 0.004, 0.001], prof: 'diamond', c: HC, p: x, r: [0, 0, -Math.atan2(x[0] - a[0], x[1] - a[1])] });
+      bone(W, 'm', '#4a4260', '#2a2338', [0.025, 0.025, 0.02, 0.017, 0.01]); const t = [[0.03, -0.42, 0.04], [0.24, -0.56, 0.07], [0.52, -0.42, 0.085], [0.79, -0.11, 0.09], [0.9, 0.4, 0.08]], HC = ['#b9aede', '#6d6480', '#4a4260'];
+      W(K => { membrane(K, 'd', FO, t, 0.3, '#5a2682', '#1a1228', 0.065, ['m', '#6d6480', 0.008]); t.forEach((x, i) => {
+        const a = FO[i]; rib(K, 'm', a, x, 0.016, '#6d6480', '#2a2338', i > 2 ? 0.035 : 0.012); rib(K, 'l', [a[0], a[1], a[2] + 0.016], [x[0] * 0.9 + a[0] * 0.1, x[1] * 0.9 + a[1] * 0.1, x[2] + 0.013], 0.0046, '#d03aff', '#7a1fb0', i > 2 ? 0.032 : 0.011);
+        K.blade({ y: 0, len: 0.09, n: 4, w: [0.012, 0.015, 0], t: [0.01, 0.008, 0.001], prof: 'diamond', c: HC, p: x, r: [0, 0, -Math.atan2(x[0] - a[0], x[1] - a[1])] });
       }); });
-      P(0.68, K => [[-0.1, 0.16], [0.35, 0.1]].forEach(([r, l]) => K.blade({ y: 0, len: l, n: 6, w: [0.012, 0.014, 0.008, 0], t: [0.007, 0.006, 0.004, 0.001], cv: [0, 0.004, 0, -0.02], prof: 'diamond', c: HC, p: WR, r: [0, 0, r] }))); wgem(P, 0.021, '#d03aff', '#8a80a4');
-      [0.1, 0.24, 0.38, 0.52].forEach(s => P(s, K => K.blade({ y: 0.008, len: 0.055, n: 4, w: [0.008, 0.009, 0], t: 0.004, prof: 'diamond', c: HC, p: arm(s), r: [0, 0, 0.3] })));
+      P(0.68, K => [[-0.1, 0.16], [0.35, 0.1]].forEach(([r, l]) => K.blade({ y: 0, len: l, n: 6, w: [0.012, 0.014, 0.008, 0], t: [0.007, 0.006, 0.004, 0.001], cv: [0, 0.004, 0, -0.02], prof: 'diamond', c: HC, p: WR, r: [0, 0, r] }))); wgem(P, 0.025, '#d03aff', '#8a80a4');
+      const pl = (w) => (K, len) => K.blade({ y: 0, len, n: 4, w: [w * 0.6, w, w * 0.7, 0], t: [0.012, 0.014, 0.009, 0.0015], prof: 'diamond', c: ['#a79bd0', '#5a5070', '#332b46'], m: 'm' }); cover(P, pl, [0.15, 0.18, 0.2, 0.15], 0.036, 10, 0.7);
+      [0.1, 0.24, 0.38, 0.52].forEach(s => P(s, K => K.blade({ y: 0.012, len: 0.085, n: 4, w: [0.013, 0.014, 0], t: 0.01, prof: 'diamond', c: HC, p: arm(s), r: [0, 0, 0.3] })));
     }); },
     galaxy(C) { wings(C, 1.1, (P, W) => {
-      const lobe = (K, cy, dir, R, wd, c0, c1, nS) => {
+      const lobe = (K, cy, dir, R, wd, c0, c1, nS, lite) => {
         const n = 14, o = [0.02, cy, 0.03], L = []; for (let i = 0; i <= n; i++) { const a = i / n, th = dir + (a - 0.5) * wd, r = R * (0.42 + 0.58 * Math.pow(Math.sin(Math.PI * (0.12 + 0.76 * a)), 0.7)) * (1 + 0.05 * Math.sin(a * 22)); L.push([o[0] + Math.sin(th) * r, o[1] + Math.cos(th) * r, 0.045 + 0.05 * r]); }
-        membrane(K, 'v', [o], L, 0.02, c0, c1, 0.012); K.tube('g', [o, ...L, o], 0.0048, '#f2c452', { seg: 44, sides: 5 }); [2, 5, 7, 9, 12].forEach(i => rib(K, 'g', o, L[i].map((q, k) => o[k] + (q - o[k]) * 0.93), 0.0034, '#f2c452', '#fff0b8', 0.004));
-        for (let i = 0; i < nS; i++) { const l = L[(i * 5 + 2) % n], q = 0.4 + 0.5 * ((i * 0.618) % 1), x = o.map((z, k) => z + (l[k] - z) * q), D4 = [[0.0005, -0.011], [0.0032, 0], [0.0005, 0.011]], p = [x[0], x[1], x[2] + 0.008]; K.lathe('l', D4, i % 3 ? '#ffffff' : '#9fe6ff', { sides: 4, p }); K.lathe('l', D4, '#fff6d8', { sides: 4, r: [0, 0, Math.PI / 2], p }); }
+        membrane(K, 'v', [o], L, 0.02, c0, c1, 0.02, null, lite || lowQ()); K.tube('g', [o, ...L, o], 0.0095, '#f2c452', { seg: lite ? 26 : 40, sides: 5 }); (lite ? [4, 7, 10] : [2, 5, 7, 9, 12]).forEach(i => rib(K, 'g', o, L[i].map((q, k) => o[k] + (q - o[k]) * 0.93), 0.0062, '#f2c452', '#fff0b8', 0.004));
+        for (let i = 0; i < nS; i++) { const l = L[(i * 5 + 2) % n], q = 0.4 + 0.5 * ((i * 0.618) % 1), x = o.map((z, k) => z + (l[k] - z) * q), D4 = [[0.0005, -0.011], [0.0032, 0], [0.0005, 0.011]], p = [x[0], x[1], x[2] + 0.02]; K.lathe('l', D4, i % 3 ? '#ffffff' : '#9fe6ff', { sides: 4, p }); K.lathe('l', D4, '#fff6d8', { sides: 4, r: [0, 0, Math.PI / 2], p }); }
       };
-      W(K => { lobe(K, 0.02, 0.92, 0.72, 1.25, '#7a4cff', '#1c2a8a', 9); lobe(K, -0.02, 2.3, 0.5, 1.15, '#ff6ad8', '#3a2390', 6); }); P(0.02, K => K.gem(0, 0, 0.02, '#8a6bff', { z: 0.03 }));
+      W(K => { lobe(K, 0.02, 0.92, 0.74, 1.32, '#7a4cff', '#1c2a8a', 9); lobe(K, -0.02, 2.36, 0.6, 1.25, '#ff6ad8', '#3a2390', 7); });
+      /* ชั้นในซ้อนบนปีกใหญ่ทั้งสองด้าน ให้เห็นความหนา */
+      (lowQ() ? [0.03] : [0.03, -0.03]).forEach(z => W(K => { const T = Forge.Kit(); lobe(T, 0.02, 0.92, 0.44, 1.1, '#e0c8ff', '#7a4cff', 0, 1); lobe(T, -0.02, 2.36, 0.34, 1.05, '#ffd0f2', '#d84ac0', 0, 1); Object.keys(T.G).forEach(m => T.G[m].forEach(g => { g.translate(0, 0, z); (K.G[m] = K.G[m] || []).push(g); })); }));
+      P(0.02, K => K.gem(0, 0, 0.03, '#8a6bff', { z: 0.06 }));
     }); }
   };
-  S.build = (set, slot, C) => { if (slot === 'wing') W[set](C); else if (D[set] && D[set][slot]) D[set][slot](C); return { em: (D[set] || {}).em }; };
-  S.kit = { D, W, WING: S.WING, h: { put, plate, spot, loop, point, gem, horn, star, spike, LR, belt, chest, pauldron, cuff, knee, tasset, greave, wings, bone, row, fe, plumes, membrane, rib, arm, wgem, lowQ, WR, FO, JT } }; // ให้ 37-armor-champ.js ปั้นต่อ
+  S.build = (set, slot, C) => { if (slot === 'wing') { S._set = set; W[set](C); } else if (D[set] && D[set][slot]) D[set][slot](C); return { em: (D[set] || {}).em }; };
+  S.kit = { D, W, WING: S.WING, h: { put, plate, spot, loop, point, gem, horn, star, spike, LR, belt, chest, pauldron, cuff, knee, tasset, greave, wings, bone, row, fe, plumes, membrane, rib, arm, wgem, lowQ, WR, FO, JT, cover } }; // ให้ 37-armor-champ.js ปั้นต่อ
   return S;
 })();
 
@@ -4767,7 +4795,7 @@ const ArmorSets = (() => {
 /* ===== ArmorChamp: ชุดพิเศษของอันดับ 1–5 ประจำสัปดาห์ (ผู้ใช้สั่ง 23 ธ.ค. 69) · ไม่มีค่าพลัง ใส่ได้เฉพาะคนที่ติดอันดับ
    ใช้เครื่องมือปั้นเดียวกับ ArmorSets · ทุกชุดมีปีกใหญ่ ของลอยหลังไหล่ และมงกุฎลอยเหนือศีรษะ ให้เห็นแต่ไกล ===== */
 (() => {
-  const V3 = THREE.Vector3, { D, W, WING, h } = ArmorSets.kit, { put, plate, spot, loop, point, gem, star, spike, LR, belt, chest, pauldron, cuff, knee, tasset, greave, wings, bone, row, fe, plumes, membrane, rib, arm, wgem, lowQ, WR, FO, JT } = h;
+  const V3 = THREE.Vector3, { D, W, WING, h } = ArmorSets.kit, { put, plate, spot, loop, point, gem, star, spike, LR, belt, chest, pauldron, cuff, knee, tasset, greave, wings, bone, row, fe, plumes, membrane, rib, arm, wgem, lowQ, WR, FO, JT, cover } = h;
   const X = new V3(1, 0, 0), Y = new V3(0, 1, 0), Z = new V3(0, 0, 1), TAU = Math.PI * 2;
   /* ของลอยหลังไหล่ (วงเดียวตรงกลาง ติดกับลำตัว) */
   const back = (C, dy, dz, fn) => { const o = ArmorSets.wingRoot(C.B)[0]; put(C.kit('J_Bip_C_UpperChest'), new V3(0, o[1] + dy, o[2] + dz), X, Y, Z, fn); };
@@ -4799,8 +4827,8 @@ const ArmorSets = (() => {
     wings(C, 1.24, (P, WW) => {
       bone(WW, 'g', '#ffd35a', '#e09a24', [0.019, 0.02, 0.016, 0.013, 0.007]);
       plumes(P, 0.05, [[0.34, 0.5, 0.64, 0.7, 0.62], [0.21, 0.3, 0.36, 0.37], [0.12, 0.17, 0.19]], [(w) => fe(w, '#f59a14', '#ffe49a', 'l'), (w) => fe(w, '#ffcf52', '#fff6d8', 'g'), (w) => fe(w, '#fff0b8', '#ffffff')]);
-      row(P, { n: 6, s: [0.3, 1], r: [2.4, 0.6], len: [0.4, 0.54, 0.58], z: 0.034, mk: (K, len) => K.tube('l', [[0, 0, 0], [0.014, len * 0.5, 0], [-0.012, len, 0]], [0.0062, 0.005, 0.0008], '#ffe08a', { seg: 6, sides: 4 }) });
-      [[3.02, 0.3], [2.82, 0.36], [2.62, 0.4], [2.42, 0.42], [2.22, 0.4], [2.02, 0.35]].forEach(([r, l], i) => P(0.02, K => { const T = Forge.Kit(); fe(0.044, '#ff9a24', '#fff6d8')(T, l, 0); const m = new THREE.Matrix4().makeRotationZ(-r).setPosition(0.01 + i * 0.007, -0.07, 0.02 + i * 0.004); T.G.d.forEach(g => { g.applyMatrix4(m); (K.G.d = K.G.d || []).push(g); }); }));
+      row(P, { n: 7, s: [0.25, 1], r: [2.5, 0.56], len: [0.46, 0.58, 0.6], z: 0.03, mk: (K, len) => K.tube('l', [[0, 0, 0], [0.014, len * 0.5, 0], [-0.012, len, 0]], [0.0062, 0.005, 0.0008], '#ffe08a', { seg: 6, sides: 4 }) });
+      [[3.05, 0.46], [2.88, 0.5], [2.7, 0.52], [2.52, 0.5], [2.34, 0.47], [2.16, 0.4]].forEach(([r, l], i) => P(0.02, K => { const T = Forge.Kit(); fe(0.052, '#ff9a24', '#fff6d8')(T, l, 0); const m = new THREE.Matrix4().makeRotationZ(-r).setPosition(0.01 + i * 0.007, -0.07, 0.02 + i * 0.004); T.G.d.forEach(g => { g.applyMatrix4(m); (K.G.d = K.G.d || []).push(g); }); }));
       wgem(P, 0.023, '#ffb02a', '#fff6d8');
     });
     back(C, 0.06, 0.1, K => { K.torus('g', 0.235, 0.0085, '#ffd35a', { n: 48 }); K.torus('l', 0.205, 0.0032, '#ffe6a8', { n: 40 }); around(16, (a, c, s, i) => K.blade({ y: 0.243, len: i % 2 ? 0.05 : 0.1, n: 4, w: [0.013, 0.016, 0.008, 0], t: 0.005, prof: 'diamond', c: G1, m: 'g', r: [0, 0, a] })); });
@@ -4828,12 +4856,15 @@ const ArmorSets = (() => {
   W.champ2 = (C) => {
     wings(C, 1.2, (P, WW) => {
       bone(WW, 'm', '#ffffff', '#a9badd', [0.018, 0.019, 0.015, 0.012, 0.006]);
-      const sw = (w, hot) => (K, len) => { K.blade({ y: 0, len, n: lowQ() ? 5 : 8, w: [w * 0.45, w, w * 0.92, w * 0.78, w * 0.5, 0], t: [0.009, 0.009, 0.007, 0.005, 0.001], cv: [0, w * 0.3, 0, -w * 1.1], prof: 'diamond', c: G2, m: 'm' }); if (hot) edge(K, len * 0.86, '#a9e4ff', 0.0042); };
-      row(P, { n: 10, s: [0.14, 1], r: [3.0, 0.56], len: [0.34, 0.5, 0.64, 0.7, 0.62], z: 0, mk: sw(0.034, 1) });
-      row(P, { n: 9, s: [0.05, 0.94], r: [2.95, 0.9], len: [0.2, 0.3, 0.36, 0.36], z: 0.018, mk: sw(0.028) });
-      row(P, { n: 8, s: [0.03, 0.92], r: [2.8, 0.95], len: [0.11, 0.16, 0.18], z: 0.032, mk: (K, len) => K.blade({ y: 0, len, n: 5, w: [0.008, 0.02, 0.014, 0], t: 0.006, prof: 'diamond', c: ['#eaf6ff', '#8fc9ff', '#4f7fd8'], m: 'm' }) });
-      row(P, { n: 5, s: [0.1, 0.9], r: [2.8, 1], len: [0.16, 0.22, 0.24], z: -0.016, mk: sw(0.026) });
-      wgem(P, 0.021, '#7fd0ff', '#ffffff');
+      const sw = (w, hot) => (K, len) => { K.blade({ y: 0, len, n: lowQ() ? 5 : len < 0.17 ? 4 : 8, w: [w * 0.5, w, w * 0.95, w * 0.82, w * 0.5, 0], t: [0.013, 0.014, 0.011, 0.007, 0.0015], cv: [0, w * 0.3, 0, -w * 0.9], prof: 'diamond', c: G2, m: 'm' }); if (hot) edge(K, len * 0.86, '#a9e4ff', 0.005); };
+      const ic = (w) => (K, len) => K.blade({ y: 0, len, n: 5, w: [w * 0.4, w, w * 0.7, 0], t: 0.011, prof: 'diamond', c: ['#eaf6ff', '#8fc9ff', '#4f7fd8'], m: 'm' });
+      row(P, { n: 14, s: [0.08, 1], r: [3.04, 0.52], len: [0.5, 0.6, 0.68, 0.72, 0.65], z: 0, mk: sw(0.046, 1) });
+      row(P, { n: 13, s: [0.04, 0.96], r: [2.98, 0.82], len: [0.3, 0.37, 0.41, 0.4], z: 0.024, mk: sw(0.04) });
+      row(P, { n: 12, s: [0.02, 0.95], r: [2.85, 0.88], len: [0.16, 0.2, 0.22], z: 0.044, mk: ic(0.032) });
+      row(P, { n: 11, s: [0.02, 0.96], r: [2.45, 0.72], len: [0.1, 0.12, 0.13], z: 0.055, up: 0.012, mk: sw(0.024) });
+      row(P, { n: 12, s: [0.04, 0.95], r: [2.95, 0.85], len: [0.28, 0.34, 0.37], z: -0.026, mk: sw(0.04) });
+      row(P, { n: 11, s: [0.02, 0.96], r: [2.7, 0.8], len: [0.14, 0.17, 0.19], z: -0.042, up: 0.006, mk: ic(0.03) });
+      wgem(P, 0.026, '#7fd0ff', '#ffffff');
     });
     back(C, 0.08, 0.1, K => {
       const M = [], R = []; for (let i = 0; i <= 20; i++) { const a = 0.62 + i / 20 * (TAU - 1.24); M.push([Math.sin(a) * 0.235, Math.cos(a) * 0.235 - 0.02, 0]); R.push(0.0012 + 0.019 * Math.sin(Math.PI * i / 20)); }
@@ -4862,14 +4893,17 @@ const ArmorSets = (() => {
   };
   W.champ3 = (C) => {
     wings(C, 1.24, (P, WW) => {
-      WW(K => K.tube('m', [[0, 0, 0], [0.09, 0.1, 0.035], [0.19, 0.13, 0.05], [0.31, 0.23, 0.065], [0.45, 0.25, 0.07]], [0.026, 0.026, 0.02, 0.018, 0.01], '#47404c', { c2: '#1c181f', seg: 10, sides: 5, flat: 1 }));
+      WW(K => K.tube('m', [[0, 0, 0], [0.09, 0.1, 0.035], [0.19, 0.13, 0.05], [0.31, 0.23, 0.065], [0.45, 0.25, 0.07]], [0.036, 0.036, 0.029, 0.025, 0.015], '#47404c', { c2: '#1c181f', seg: 10, sides: 5, flat: 1 }));
       const saber = (K, len) => {
-        K.blade({ y: 0, len, n: 6, lin: 1, w: [0.018, 0.036, 0.03, 0.024, 0], t: [0.012, 0.011, 0.007, 0.001], cv: [0, 0.008, 0, -0.03], prof: 'diamond', c: ['#6b6470', '#2a252e', '#151217'], m: 'm' });
-        K.blade({ y: len * 0.08, len: len * 0.96, n: 6, w: [0.006, 0.0085, 0.0075, 0.006, 0], t: [0.021, 0.019, 0.013, 0.002], cv: [0, 0.008, 0, -0.03], prof: 'diamond', c: ['#ffd8cc', '#ff4a3a', '#ff2438'], m: 'l' });
+        K.blade({ y: 0, len, n: 6, lin: 1, w: [0.024, 0.05, 0.044, 0.034, 0], t: [0.017, 0.016, 0.011, 0.0015], cv: [0, 0.008, 0, -0.03], prof: 'diamond', c: ['#8a8292', '#3a343f', '#1e1a21'], m: 'm' });
+        K.blade({ y: len * 0.08, len: len * 0.96, n: 6, w: [0.007, 0.0105, 0.009, 0.007, 0], t: [0.028, 0.026, 0.018, 0.002], cv: [0, 0.008, 0, -0.03], prof: 'diamond', c: ['#ffd8cc', '#ff4a3a', '#ff2438'], m: 'l' });
       };
-      row(P, { n: 8, s: [0.12, 1], r: [2.98, 0.5], len: [0.36, 0.52, 0.66, 0.74, 0.7], z: 0, mk: saber });
-      row(P, { n: 7, s: [0.06, 0.92], r: [2.9, 0.9], len: [0.2, 0.3, 0.34, 0.34], z: 0.024, mk: (K, len) => K.blade({ y: 0, len, n: 5, w: [0.01, 0.026, 0.018, 0], t: [0.009, 0.008, 0.001], cv: [0, 0.004, -0.018], prof: 'diamond', c: G3, m: 'm' }) });
-      row(P, { n: 6, s: [0.12, 0.78], r: [0.9, -0.2], len: [0.08, 0.11, 0.09], z: 0.01, mk: (K, len) => K.blade({ y: 0, len, n: 4, w: [0.011, 0.012, 0], t: 0.007, prof: 'diamond', c: G3, m: 'm' }) });
+      const sh = (w) => (K, len) => K.blade({ y: 0, len, n: 5, w: [w * 0.45, w, w * 0.7, 0], t: [0.013, 0.012, 0.0015], cv: [0, 0.004, -0.018], prof: 'diamond', c: G3, m: 'm' });
+      row(P, { n: 12, s: [0.08, 1], r: [3.04, 0.48], len: [0.5, 0.61, 0.7, 0.75, 0.7], z: 0, mk: saber });
+      row(P, { n: 12, s: [0.04, 0.95], r: [2.96, 0.82], len: [0.3, 0.36, 0.4, 0.39], z: 0.032, mk: sh(0.038) });
+      row(P, { n: 12, s: [0.04, 0.95], r: [2.92, 0.82], len: [0.28, 0.33, 0.36, 0.35], z: -0.032, mk: sh(0.038) });
+      cover(P, sh, [0.15, 0.18, 0.2, 0.19], 0.03, 11);
+      row(P, { n: 7, s: [0.12, 0.82], r: [0.9, -0.2], len: [0.1, 0.14, 0.12], z: 0.01, mk: (K, len) => K.blade({ y: 0, len, n: 4, w: [0.015, 0.017, 0], t: 0.012, prof: 'diamond', c: G3, m: 'm' }) });
       P(0.68, K => [[-0.05, 0.22], [0.45, 0.14]].forEach(([r, l]) => K.blade({ y: 0, len: l, n: 6, w: [0.014, 0.018, 0.01, 0], t: [0.009, 0.007, 0.001], cv: [0, 0.004, 0, -0.03], prof: 'diamond', c: G3, p: WR, r: [0, 0, r] }))); wgem(P, 0.024, '#ff2438', '#6b6470');
     });
     back(C, 0.07, 0.1, K => {
@@ -4902,13 +4936,16 @@ const ArmorSets = (() => {
   };
   W.champ4 = (C) => {
     wings(C, 1.22, (P, WW) => {
-      /* ผลึกลอยเรียงเป็นปีก ไม่ต่อกับโครง มีเส้นเวทเชื่อม */
-      const cry = (w, a, b) => (K, len) => { K.lathe('x', [[0.0005, 0.06], [w, 0.06 + len * 0.22], [w * 0.8, 0.06 + len * 0.62], [0.0005, 0.06 + len]], a, { sides: 6, s: [1, 1, 0.45] }); K.lathe('l', [[0.0005, 0.06 + len * 0.18], [w * 0.2, 0.06 + len * 0.4], [0.0005, 0.06 + len * 0.86]], b, { sides: 4, s: [1, 1, 1.9] }); };
-      row(P, { n: 8, s: [0.12, 1], r: [2.92, 0.5], len: [0.28, 0.42, 0.54, 0.6, 0.56], z: 0, mk: cry(0.036, '#8a3ae0', '#f0d8ff') });
-      row(P, { n: 7, s: [0.08, 0.9], r: [2.85, 0.9], len: [0.14, 0.2, 0.24, 0.24], z: 0.03, mk: cry(0.022, '#d88aff', '#ffffff') });
-      row(P, { n: 5, s: [0.2, 0.8], r: [0.7, 0], len: [0.07, 0.1, 0.08], z: 0.01, mk: cry(0.012, '#ff7ae8', '#ffffff') });
-      WW(K => { K.tube('m', JT, [0.012, 0.012, 0.006], '#e8d8ff', { seg: 10, sides: 6 }); K.tube('l', JT.map(p => [p[0], p[1], p[2] + 0.016]), 0.0036, '#d06aff', { seg: 10, sides: 4 }); });
-      [0.05, 0.34, 0.67].forEach((s, i) => P(s, K => { const p = arm(s); K.torus('m', 0.034 + i * 0.006, 0.0032, '#e8d8ff', { n: 24, p: [p[0], p[1], p[2] + 0.02] }); K.lathe('x', [[0.0005, -0.02], [0.012, 0], [0.0005, 0.02]], '#d06aff', { sides: 6, p: [p[0], p[1], p[2] + 0.024] }); }));
+      /* ผลึกซ้อน 5 ชั้นบนโครงเงิน (27 ธ.ค. 69 เดิมลอยห่างจากโครง ผู้ใช้: ไม่โล้น มีความหนา) */
+      const cry = (w, a, b) => (K, len) => { K.lathe('x', [[0.0005, 0], [w, len * 0.24], [w * 0.8, len * 0.62], [0.0005, len]], a, { sides: 6, s: [1, 1, 0.62] }); K.lathe('l', [[0.0005, len * 0.18], [w * 0.2, len * 0.4], [0.0005, len * 0.86]], b, { sides: 4, s: [1, 1, 1.9] }); };
+      row(P, { n: 12, s: [0.06, 1], r: [3.04, 0.5], len: [0.4, 0.5, 0.57, 0.6, 0.56], z: 0, mk: cry(0.042, '#8a3ae0', '#f0d8ff') });
+      row(P, { n: 12, s: [0.04, 0.96], r: [2.95, 0.84], len: [0.22, 0.27, 0.3, 0.3], z: 0.036, mk: cry(0.032, '#c06af4', '#ffffff') });
+      row(P, { n: 11, s: [0.04, 0.95], r: [2.92, 0.84], len: [0.2, 0.25, 0.28, 0.28], z: -0.036, mk: cry(0.032, '#a04ae8', '#f0d8ff') });
+      row(P, { n: 11, s: [0.02, 0.96], r: [2.6, 0.76], len: [0.07, 0.09, 0.1], z: 0.055, mk: cry(0.022, '#e8b0ff', '#ffffff') });
+      row(P, { n: 10, s: [0.02, 0.96], r: [2.6, 0.76], len: [0.07, 0.09, 0.1], z: -0.052, mk: cry(0.022, '#d88aff', '#ffffff') });
+      row(P, { n: 7, s: [0.15, 0.85], r: [0.7, 0], len: [0.08, 0.12, 0.1], z: 0.01, mk: cry(0.016, '#ff7ae8', '#ffffff') });
+      WW(K => { K.tube('m', JT, [0.026, 0.023, 0.014], '#e8d8ff', { seg: 10, sides: 6 }); K.tube('l', JT.map(p => [p[0], p[1] + 0.012, p[2] + 0.028]), 0.005, '#d06aff', { seg: 10, sides: 4 }); });
+      [0.05, 0.34, 0.67].forEach((s, i) => P(s, K => { const p = arm(s); K.torus('m', 0.036 + i * 0.006, 0.0055, '#e8d8ff', { n: 24, p: [p[0], p[1], p[2] + 0.078] }); K.lathe('x', [[0.0005, -0.02], [0.012, 0], [0.0005, 0.02]], '#d06aff', { sides: 6, p: [p[0], p[1], p[2] + 0.082] }); }));
     });
     back(C, 0.08, 0.1, K => {
       K.torus('m', 0.24, 0.0055, '#e8d8ff', { n: 48 }); K.torus('l', 0.205, 0.0028, '#d06aff', { n: 42 }); K.torus('m', 0.15, 0.0035, '#c9a8ff', { n: 36 });
@@ -4937,15 +4974,15 @@ const ArmorSets = (() => {
   };
   W.champ5 = (C) => {
     wings(C, 1.2, (P, WW) => {
-      bone(WW, 'g', BZ, BZ2, [0.026, 0.026, 0.02, 0.018, 0.012]); const t = [[0.05, -0.38, 0.05], [0.24, -0.45, 0.075], [0.48, -0.32, 0.09], [0.7, -0.05, 0.09], [0.8, 0.36, 0.08]];
+      bone(WW, 'g', BZ, BZ2, [0.026, 0.026, 0.02, 0.018, 0.012]); const t = [[0.05, -0.48, 0.05], [0.27, -0.55, 0.075], [0.54, -0.38, 0.09], [0.78, -0.06, 0.09], [0.87, 0.38, 0.08]];
       WW(K => {
-        membrane(K, 'v', FO, t, 0.24, '#8dffc4', '#0f8a5a', 0.045);
+        membrane(K, 'v', FO, t, 0.22, '#7af0b4', '#0c7a4e', 0.07, ['g', BZ2, 0.0085]);
         t.forEach((x, i) => {
-          rib(K, 'g', FO[i], x, 0.0115, BZ, BZ2, i > 2 ? 0.03 : 0.012); rib(K, 'l', [FO[i][0], FO[i][1], FO[i][2] + 0.011], [x[0] * 0.92 + FO[i][0] * 0.08, x[1] * 0.92 + FO[i][1] * 0.08, x[2] + 0.009], 0.003, '#7dffc0', '#1fae70', i > 2 ? 0.028 : 0.011);
+          rib(K, 'g', FO[i], x, 0.0165, BZ, BZ2, i > 2 ? 0.03 : 0.012); rib(K, 'l', [FO[i][0], FO[i][1], FO[i][2] + 0.016], [x[0] * 0.92 + FO[i][0] * 0.08, x[1] * 0.92 + FO[i][1] * 0.08, x[2] + 0.013], 0.004, '#7dffc0', '#1fae70', i > 2 ? 0.028 : 0.011);
           const d = new V3(x[0] - FO[i][0], x[1] - FO[i][1], 0).normalize(); K.tube('d', [x, [x[0] + d.x * 0.03, x[1] + d.y * 0.03, x[2]], [x[0] + d.x * 0.062 - d.y * 0.014, x[1] + d.y * 0.062 + d.x * 0.014, x[2]]], [0.0085, 0.0065, 0.0005], IV, { seg: 5, sides: 6 });
         });
       });
-      row(P, { n: 8, s: [0.05, 0.95], r: [2.6, 0.7], len: [0.11, 0.15, 0.16], z: 0.026, mk: (K, len) => K.blade({ y: 0, len, n: 5, w: [0.01, 0.026, 0.018, 0], t: 0.006, prof: 'plume', c: G5, m: 'm' }) });
+      cover(P, (w) => (K, len) => K.blade({ y: 0, len, n: 5, w: [w * 0.45, w, w * 0.7, 0], t: [0.012, 0.013, 0.0015], prof: 'plume', c: G5, m: 'm' }), [0.16, 0.19, 0.2, 0.15], 0.042, 10, 0.7);
       P(0.68, K => K.tube('d', [WR, [WR[0] + 0.022, WR[1] + 0.07, WR[2] - 0.01], [WR[0] - 0.014, WR[1] + 0.145, WR[2] - 0.02]], [0.018, 0.012, 0.0006], IV, { c2: BZ, seg: 8, sides: 7 })); wgem(P, 0.022, '#36ffa0', BZ);
     });
     back(C, 0.07, 0.1, K => {
