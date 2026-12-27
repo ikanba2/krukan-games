@@ -19901,7 +19901,13 @@ const App = (() => {
   }, 60000);
   async function refreshMe() { try { A.me = await Api.call('me'); } catch (e) { if (e.relogin) return A.toLogin(); } }
 
+  /* หน้าไหนพังกลางทางจนจอว่าง: กลับหน้าหลักพร้อมบอก ไม่ปล่อยค้าง (27 ธ.ค. 69 หน้าดวลจัดอันดับเคยค้างไม่มีเมนู) */
   async function act(a, x) {
+    const me = A.me; try { return await act0(a, x); } catch (e) {
+      const u = document.getElementById('ui'); if (u && !u.childElementCount && me && A.me === me && !Battle.state() && a !== 'hub') { UI.toast('หน้านี้ขัดข้อง กลับหน้าหลักให้แล้ว', true); await hub(); } throw e;
+    }
+  }
+  async function act0(a, x) {
     const me = A.me;
     if (a === 'hub') return hub();
     if (a === 'gear') { const n = x ? null : UI.nextStep(me), t = n && /^(bag|craft|forge|stat|skill)$/.test(n.go[0]) ? n.go : null; return t ? A.openGear(t[0], t[1]) : A.openGear(x || 'craft'); }
