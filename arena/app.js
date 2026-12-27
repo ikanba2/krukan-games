@@ -11051,7 +11051,7 @@ const Battle = (() => {
   const KIT = {
     /* อัศวินมังกร (27 ธ.ค. 69 ผู้ใช้สั่งรื้อใหม่ทั้งสาย) ตัวท่าอยู่ใน 62-dragoon.js · ท่าพุ่งเข้าหาเป้ามีท่าเดียวคือโล่มังกรพุ่งชน */
     blade: [
-      { id: 'dragon_bash', snd: 'charge', th: 'โล่มังกรพุ่งชน', desc: 'พุ่งชนเป้าในระยะ 9 เมตร ทุกตัวในวง 3 เมตรกระเด็น ชนโดนได้เกล็ดมังกร 40 วินาที โจมตี +10% ตีไว +20% คริ +5% รับดาเมจ -25% ฟื้น HP 2% ต่อวินาที (ดวล: 7 วินาที โจมตี +20% รับดาเมจ -25%)', cd: 8, power: 1.5, dur: 40, st: [['stun', 0.8], ['weak', 5]], ai: [0, 9] },
+      { id: 'dragon_bash', snd: 'charge', th: 'โล่มังกรพุ่งชน', desc: 'พุ่งชนเป้าในระยะ 9 เมตร ทุกตัวในวง 3 เมตรกระเด็น ชนโดนได้เกล็ดมังกร 40 วินาที โจมตี +10% ตีไว +20% คริ +5% รับดาเมจ -25% ฟื้น HP 2% ต่อวินาที (ดวล: 7 วินาที โจมตี +20% รับดาเมจ -25%)', cd: 50, cdVs: 8, mp: 10, power: 1.5, dur: 40, st: [['stun', 0.8], ['weak', 5]], ai: [0, 9] },
       { id: 'dragon_claw', snd: 'dwind', th: 'กรงเล็บมังกรฟ้า', desc: 'ฟัน 3 ครั้งติดกัน กลายเป็นรอยเล็บมังกรยักษ์ฉีกด้านหน้ากว้าง 5 เมตร โดนทุกตัว ครั้งสุดท้ายแรงและผลักถอย', cd: 7, power: 0.62, st: [['bleed', 6]], ai: [0, 5] },
       { id: 'dragon_breath', snd: 'dwind', th: 'ลมหายใจมังกรฟ้า', desc: 'เรียกวิญญาณมังกรมาลอยเหนือหัว พ่นไฟสีฟ้าเป็นกรวยกว้างไกล 9.5 เมตร โดนทุกตัว 6 ครั้ง ระหว่างที่มังกรพ่นไฟ เราเดินและโจมตีต่อได้', cd: 13, power: 0.5, n: 6, st: [['burn', 5]], ai: [0, 8.5] }
     ],
@@ -11144,7 +11144,7 @@ const Battle = (() => {
   B.ultSt = (style) => ({ st: UST[style] || UST.blade });
   const wskOf = (id) => { const w = Catalog.weapons.find(x => x.id === id); return WSK[(w && w.wsk) || id] || null; };
   /* MP ที่สกิลใช้ (เฉพาะโหมดผจญภัย: ล่าบอส ปาร์ตี้ เก็บเลเวล โอเพนเวิลด์ กลิตช์บุก) */
-  const mpCost = (sk) => sk ? Math.max(4, Math.round((sk.cd0 || sk.cd) * 1.3)) : 0;
+  const mpCost = (sk) => sk ? sk.mp || Math.max(4, Math.round((sk.cd0 || sk.cd) * 1.3)) : 0;
   B.mpCost = mpCost;
   B.duelHp = (lvl) => 1.45 + Math.min(80, lvl || 1) * 0.026;
   // สกิลสำรองของสาย (กรณีอาวุธไม่มีในตาราง) = สกิลของอาวุธเริ่มต้นสายนั้น
@@ -11172,7 +11172,7 @@ const Battle = (() => {
     /* gx = โบนัสจากสเตตัส อาวุธ และพรสวรรค์ (Gear.bonus) · sl = ขั้นสกิล [U, I, O, E, ไม้ตาย] · ไม่มี = ค่าพื้นฐาน */
     const gx = Object.assign({ atk: 0, hp: 0, def: 0, crit: 0, critd: 0, move: 0, skill: 0, cd: 0, mp: 0, leech: 0, heal: 0, ult: 0, hpN: 0, atkN: 0, defN: 0, st: 0 }, spec.gx || {}), sl = spec.sl || [];
     const cls0 = CLASS[hero.style] || CLASS.blade, cls = spec.gx ? Object.assign({}, cls0, { crit: Math.min(0.75, (cls0.crit != null ? cls0.crit : 0.08) + gx.crit), move: cls0.move * (1 + Math.min(0.3, gx.move)) }) : cls0;
-    const up = (sk, i) => { if (!sk || (!spec.gx && !sl[i])) return sk; const lv = sl[i] | 0; return Object.assign({}, sk, { lvl: lv, cd0: sk.cd, cd: cdMin(sk.cd, Gear.skillCd(lv) * (1 - gx.cd)), power: sk.power * Gear.skillPow(lv) * (1 + gx.skill), heal: sk.heal ? sk.heal * Gear.skillPow(lv) : sk.heal }); };
+    const up = (sk, i) => { if (sk && sk.cdVs && S.mode && S.mode.vs) sk = Object.assign({}, sk, { cd: sk.cdVs }); if (!sk || (!spec.gx && !sl[i])) return sk; const lv = sl[i] | 0; return Object.assign({}, sk, { lvl: lv, cd0: sk.cd, cd: cdMin(sk.cd, Gear.skillCd(lv) * (1 - gx.cd)), power: sk.power * Gear.skillPow(lv) * (1 + gx.skill), heal: sk.heal ? sk.heal * Gear.skillPow(lv) : sk.heal }); };
     const base = Gear.sheet(gx, lvl, cls.hp), maxHp = Math.round(base.hp * (spec.hpMul || 1)); // สูตรเดียวกับหน้าสเตตัส (loot-core.js)
     const atk = base.atk * (S.mode && S.mode.vs ? wp.atk / Math.sqrt(wp.pw || 1) * (B.vsK[wp.id] || 1) : wp.atk) * (1 + forge * Catalog.forge.atk) * (1 + (oh.atk || 0)) * (spec.atkMul || 1) * (hero.style === 'blade' && oh.id === 'none' ? (cls.freeHand || 1.12) : 1) * (cls.heft || 1); // heft = ชดเชยท่าที่ช้าลงของอาวุธหนัก (วัดด้วย gearsim/duelsim) · ดาบมือรองว่าง ตีแรงขึ้น · โหมดสู้ผู้เล่นด้วยกันนับพลังอาวุธส่วนที่เกินแค่บางส่วน ฝีมือจึงสำคัญกว่าของ
     const f = {
@@ -13976,7 +13976,7 @@ const Dragoon = (() => {
           float I = (edge * (0.55 + 0.9 * sweep) + ridge + (1.0 - ins) * (0.2 + 0.5 * tw + 0.35 * sweep)) * smoothstep(0.0, 0.12, vUv.y) * smoothstep(1.0, 0.78, vUv.y); I *= max(face, 0.42 * sweep) * born; I += (1.0 - smoothstep(0.0, 0.9, born)) * born * edge;
           vec3 c = mix(uD, uC, smoothstep(0.04, 0.4, I)); c = mix(c, uH, smoothstep(0.55, 1.15, I)); float a = min(1.0, I * 1.5) * uA; gl_FragColor = vec4(c * a, a * 0.72); }` });
   }
-  /* ค่าของเกล็ดมังกร (27 ธ.ค. 69 ผู้ใช้สั่งให้อึดขึ้นและอยู่ได้เกือบตลอด แล้วกำหนดตัวเลขชุดนี้เอง): ชนโดนครั้งเดียวอยู่ 40 วินาที สกิลคูลดาวน์ 8 วินาที จึงต่อได้เรื่อย ๆ
+  /* ค่าของเกล็ดมังกร (27 ธ.ค. 69 ผู้ใช้สั่งให้อึดขึ้นและอยู่ได้เกือบตลอด แล้วกำหนดตัวเลขชุดนี้เอง): ชนโดนครั้งเดียวอยู่ 40 วินาที สกิลคูลดาวน์ 50 วินาที (ผู้ใช้กำหนด) ชนพลาดรอแค่ 8 วินาที
      ดวลกันเองใช้ค่าเดิม เพราะสมดุลดวลปรับไว้ใกล้ 50% แล้ว (B.vsK) */
   const SC0 = { atk: 1, take: 1, spd: 1, crit: 0, reg: 0, dur: 0 }, SC_VS = { atk: 1.2, take: 0.75, spd: 1, crit: 0, reg: 0, dur: 7 }, SC = { atk: 1.1, take: 0.75, spd: 1.2, crit: 0.05, reg: 0.02, dur: 40 };
   const scNow = () => { const s = G(); return s && s.mode && s.mode.vs ? SC_VS : SC; };
@@ -14012,6 +14012,7 @@ const Dragoon = (() => {
       for (let i = -2; i <= 2; i++) { const a = dirOf(f.yaw + i * 0.36); Vfx.streak(p.clone().setY(0.4), p.clone().addScaledVector(a, 4.2).setY(0.4), { color: i % 2 ? '#ffe6a0' : AU, dark: AD, width: 0.26, dur: 0.32 }); }
       shake(0.34); Sfx.play('skill', { kind: 'dbash', at: p, quiet: !f.isPlayer }); const near = enemiesOf(f).filter(e => flat(e.pos, p) < R + e.radius).length; blast(f, p, R, sk.power, sk, { heavy: true, kb: 6 });
       if (near) { DR.scales(f, sk.dur || 7); if (f.isPlayer) Vfx.num(chest(f).add(V().set(0, 0.55, 0)), 'ได้เกล็ดมังกร!', 'info'); card(f.pos.clone().setY(0), { tex: 'scales', color: AU, dark: AD, hot: '#fff3c4', face: 'ground', size: 1.4, size2: 3.6, spin: 1.6, dur: 0.7, inn: 0.04, hold: 0.45, k: 1.9, cov: 0.7 }); Vfx.pillar(f.pos, { color: AU, dark: AD, h: 3.6, r: 0.8, dur: 0.5 }); }
+      else if (sk.cdVs && f.cds[sk.id] > sk.cdVs) f.cds[sk.id] = sk.cdVs; // ชนไม่โดนใคร ไม่ได้บัฟ: ไม่ต้องรอเต็ม 50 วินาที
     });
   };
 
