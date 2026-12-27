@@ -8402,6 +8402,14 @@ const World = (() => {
     return { solids, camp: CAMP, follow: (p) => { if (gm) gm.userData.center.set(p.x, 0, p.z); } };
   }
 
+  /* หินในสนามดวลกับเพื่อน (64-versus.js เป็นคนกำหนดตำแหน่ง) · คืนรายการที่เดินทะลุไม่ได้ */
+  Wd.rocks = function (scene, themeId, items) {
+    const id = Wd.THEMES[themeId] ? themeId : 'CS', q = Engine.quality;
+    if (Nature.get(id)) Nature.rocks(id, items.map(o => Object.assign({ y: -0.06 }, o)), { cast: q >= 1 }).forEach(m => scene.add(m));
+    else { const m = scatter(rockGeo(Wd.THEMES[id]), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true, envMapIntensity: 0.4 }), items.map(o => Object.assign({ y: o.s * 0.16 }, o))); m.castShadow = q >= 1; m.receiveShadow = true; scene.add(m); }
+    return items.map(o => ({ x: o.x, z: o.z, r: 0.86 * o.s }));
+  };
+
   /* สร้างสนามประลอง · R = รัศมีสนาม · mw = {open: true} โลกกว้าง */
   Wd.arena = function (themeId, R, mw) {
     R = R || 15;
@@ -9916,6 +9924,7 @@ const Vfx = (() => {
     document.body.appendChild(el); setTimeout(() => el.remove(), n ? 780 : 1300);
   };
   V.banner = function (text, cls) {
+    document.querySelectorAll('.banner').forEach(e => e.remove()); // ป้ายใหม่แทนป้ายเก่า ไม่ซ้อนกัน
     const el = document.createElement('div'); el.className = 'banner ' + (cls || '') + (String(text).length > 12 ? ' long' : ''); el.textContent = text;
     document.body.appendChild(el); setTimeout(() => el.remove(), 1450);
   };
@@ -11076,8 +11085,8 @@ const Battle = (() => {
   // สกิลสำรองของสาย (กรณีอาวุธไม่มีในตาราง) = สกิลของอาวุธเริ่มต้นสายนั้น
   CLASS.blade.sk = WSK.Dagger; CLASS.dual.sk = WSK.Twin_Blade; CLASS.great.sk = WSK.Claymore; CLASS.ranged.sk = WSK.Bow_Wooden; CLASS.magic.sk = WSK.Orb_Data;
   B.weaponSkill = wskOf;
-  /* ดวลกับคน/คู่ฝึก: ตัวคูณแรงตีรายอาวุธ ให้ทุกอาวุธมีโอกาสชนะใกล้กัน (วัดด้วย tune_vs.py) · ล่าบอสและโลกกว้างไม่ใช้ค่านี้ */
-  B.vsK = {Dagger: 1.03, Bow_Wooden: 1.11, Orb_Data: 1.13, Twin_Blade: 1.13, Axe_Small: 1.01, Dagger_2: 1.04, Hammer_Small: 0.96, Twin_Fang: 1.28, Axe: 0.94, Bow_Wooden2: 0.91, Staff_Crystal: 0.98, Claymore: 0.79, Bow_Golden: 0.81, Axe_Double: 0.87, Hammer_Double: 0.71, Twin_Shade: 0.85, Staff_Nova: 1.08, Bow_Evil: 0.98, Scythe: 0.76, Katana: 0.92, Sword_Crystal: 0.77, Sword_Leaf: 0.71, Axe_Rune: 0.82, Hammer_Core: 0.68, Sword_Sun: 0.74, Sword_Fang: 1.07, Sword_Bone: 0.95, Saber_Beam: 0.83, Twin_Katana: 1.05, Twin_Frost: 0.8, Twin_Petal: 0.94, Twin_Beam: 0.84, Twin_Phoenix: 0.81, Twin_Venom: 0.87, Twin_Claw: 0.96, Spear_Storm: 0.65, Trident_Sea: 0.57, Great_Holy: 0.62, Scythe_Night: 0.77, Great_Galaxy: 0.51, Great_Bull: 0.7, Club_Ogre: 0.72, Great_Dragon: 0.51, Axe_Orc: 0.79, Lance_Horn: 0.56, Hammer_Titan: 0.53, Bow_Frost: 0.88, Bow_Flame: 0.92, Bow_Leaf: 0.81, Bow_Star: 0.61, Bow_Snake: 0.75, Bow_Thorn: 0.68, Bow_Rex: 0.71, Staff_Heal: 1.01, Staff_Fire: 0.95, Staff_Ice: 1.21, Staff_Storm: 1.01, Staff_Angel: 0.79, Staff_Galaxy: 0.79, Staff_Mush: 0.96};
+  /* ดวลกับคน/คู่ฝึก: ตัวคูณแรงตีรายอาวุธ ให้ทุกอาวุธมีโอกาสชนะใกล้กัน (วัดด้วย tune_duel.py สมองดวลตัวจริง 27 ธ.ค. 69) · ล่าบอสและโลกกว้างไม่ใช้ค่านี้ */
+  B.vsK = {Dagger: 1.06, Bow_Wooden: 1.46, Orb_Data: 1.22, Twin_Blade: 1.01, Axe_Small: 0.95, Dagger_2: 0.9, Hammer_Small: 0.89, Twin_Fang: 1.12, Axe: 0.8, Bow_Wooden2: 1.12, Staff_Crystal: 1.02, Claymore: 0.8, Bow_Golden: 0.97, Axe_Double: 0.81, Hammer_Double: 0.62, Twin_Shade: 0.75, Staff_Nova: 1.05, Bow_Evil: 1.08, Scythe: 0.79, Katana: 0.85, Sword_Crystal: 0.63, Sword_Leaf: 0.76, Axe_Rune: 0.71, Hammer_Core: 0.71, Sword_Sun: 0.64, Sword_Fang: 0.9, Sword_Bone: 0.82, Saber_Beam: 0.68, Twin_Katana: 0.89, Twin_Frost: 0.74, Twin_Petal: 0.95, Twin_Beam: 0.72, Twin_Phoenix: 0.67, Twin_Venom: 0.75, Twin_Claw: 0.77, Spear_Storm: 0.71, Trident_Sea: 0.57, Great_Holy: 0.62, Scythe_Night: 0.82, Great_Galaxy: 0.41, Great_Bull: 0.71, Club_Ogre: 0.6, Great_Dragon: 0.52, Axe_Orc: 0.78, Lance_Horn: 0.51, Hammer_Titan: 0.49, Bow_Frost: 1.16, Bow_Flame: 1.05, Bow_Leaf: 1.07, Bow_Star: 0.67, Bow_Snake: 0.84, Bow_Thorn: 0.86, Bow_Rex: 0.77, Staff_Heal: 1.09, Staff_Fire: 0.97, Staff_Ice: 1.2, Staff_Storm: 0.96, Staff_Angel: 0.87, Staff_Galaxy: 0.86, Staff_Mush: 1.08};
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const wrapA = (a) => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
   const KEYMAP = { KeyJ: 'atk', KeyK: 'dodge', Space: 'dodge', ShiftLeft: 'dodge', KeyU: 's0', KeyI: 's1', KeyO: 's2', Digit1: 's0', Digit2: 's1', Digit3: 's2', KeyE: 'cls', Digit4: 'cls', KeyH: 'cls', KeyF: 'ult', Semicolon: 'ult' };
@@ -11290,7 +11299,7 @@ const Battle = (() => {
     if (f.sts && f.sts.root) { if (f.isPlayer && !f.ai) Vfx.num(chest(f).add(UP), 'ถูกตรึงอยู่', 'miss'); return; }
     const dir = f.intent.lengthSq() > 0.01 ? f.intent.clone().normalize() : fwd(f).negate();
     f.yaw = Math.atan2(dir.x, dir.z);
-    f.state = 'dodge'; f.st = 0; f.dodgeDir = dir; f.dgQ = false; (f.dgFrom = f.dgFrom || V()).copy(f.pos); f.iframe = 0.38; f.cds.dodge = f.cls.dodgeCd || 0.85;
+    f.state = 'dodge'; f.st = 0; f.dodgeDir = dir; f.dgQ = false; (f.dgFrom = f.dgFrom || V()).copy(f.pos); f.iframe = 0.38; f.cds.dodge = f.cls.dodgeCd || 0.85; Versus.rolled(f);
     if (f.cls.dodgeCd) f.buffs.counter = 1.3; // คู่มีด: หลบแล้วตีสวนแรงขึ้น
     if (f.hero.body) f.hero.body.stop(); f.hero.play('Roll', { speed: 1.5, restart: true, fade: 0.05 });
     f.trail && f.trail.set(0);
@@ -11300,7 +11309,7 @@ const Battle = (() => {
   function setBlock(f, on) {
     if (on) {
       if (!canAct(f) || f.state === 'block') return;
-      f.state = 'block'; f.st = 0; { const n = performance.now(); f.pfB = n - (f.blkN || -1e9) > 650; f.blkN = n; } // กดกันรัว ๆ ไม่นับว่ากันพอดี
+      f.state = 'block'; f.st = 0; { const n = performance.now(); f.pfB = n - (f.blkN || -1e9) > 650; f.blkN = n; if (f.ai && f !== S.player) f.pfB = false; } // กดกันรัว ๆ ไม่นับว่ากันพอดี
       // ถือโล่: ยกโล่เฉพาะครึ่งบน ขาเดินหน้า/ถอยได้ (เดินฝ่ากระสุนเข้าหาพลธนู)
       if (f.shield) f.hero.upper('Idle_Shield_Loop', { loop: true, speed: 1.4, fade: 0.08 });
       else f.hero.play('Sword_Block', { speed: 1.4, fade: 0.08 });
@@ -11317,9 +11326,9 @@ const Battle = (() => {
     if (!dst.alive || S.over) return 0;
     const at = o.at || chest(dst);
     if (dst.sky) { if (src.isPlayer && !o.dot && performance.now() - (dst.skyMsg || 0) > 800) { dst.skyMsg = performance.now(); Vfx.num(at, 'บินอยู่ ตีไม่โดน', 'miss'); } return 0; } // มังกรอยู่บนฟ้า (62-hunt.js)
-    if (dst.iframe > 0 && !o.dot) { if (Feel.dodged(dst, src)) return 0; if (dst.isPlayer || src.isPlayer) Vfx.num(at, 'หลบได้!', 'info'); return 0; }
+    if (dst.iframe > 0 && !o.dot) { if (Feel.dodged(dst, src) || Versus.dodged(dst, src)) return 0; if (dst.isPlayer || src.isPlayer) Vfx.num(at, 'หลบได้!', 'info'); return 0; }
     // คู่มีด: เบี่ยงตัวหลบเองตามโอกาส (ไม่หลบตอนโดนมึน/แช่แข็ง)
-    if (dst.cls && dst.cls.evade && !o.reflected && !o.dot && dst.state !== 'hit' && Math.random() < dst.cls.evade) {
+    if (dst.cls && dst.cls.evade && !o.reflected && !o.dot && dst.state !== 'hit' && Math.random() < dst.cls.evade * (src.style === 'great' && Versus.on() ? 0.5 : 1)) { // ดวลกันเอง: อาวุธสองมือกวาดกว้าง เบี่ยงตัวหลบยากขึ้นครึ่งหนึ่ง
       if (dst.isPlayer || src.isPlayer ) { Vfx.num(at, 'MISS', 'miss'); Sfx.play('dodge', { at }); }
       if (dst.cls.dodgeCd) dst.buffs.counter = Math.max(dst.buffs.counter || 0, 1.3); // หลบเองก็ได้ตีสวน
       tmp.subVectors(dst.pos, src.pos).setY(0); dst.kb.add(V().set(tmp.z, 0, -tmp.x).normalize().multiplyScalar(Math.random() < 0.5 ? 3 : -3));
@@ -11335,7 +11344,7 @@ const Battle = (() => {
     if (src.fxSk && !o.dot) { const x = src.fxSk; src.fxSk = null; if (performance.now() - x.at < 1600) SkillFx.hitSk(x.sk, src.style, at, dst.scale, x.rk > 1); }
     let crit = false;
     if (o.fromAtk && src.buffs.crit > 0) { crit = true; src.buffs.crit--; if (!o.sk) o.sk = src.critSk; } else if (!src.noCrit && !o.dot && Math.random() < (src.cls && src.cls.crit != null ? src.cls.crit : 0.08) + (qh(src, 'crit') ? 0.15 : 0)) crit = true; // ดาบคู่ 25% ธนู 22% สายอื่น 8%
-    let dmg = src.atk * mult * (0.9 + Math.random() * 0.2) * (crit ? 1.8 + ((src.gx && src.gx.critd) || 0) : 1) * (src.state === 'ult' && src.ultMul ? src.ultMul : 1) * (1 - dst.def) * (1 - Gear.defCut(dst.defN || 0, src.lvl)) * (src.sts && src.sts.weak ? 0.78 : 1) * (dst.sts && dst.sts.brk ? 1.18 : 1) * (src.buffs.atkUp > 0 ? 1.25 : 1) * (src.buffs.team > 0 ? 1.4 : 1) * (src.buffs.petAtk > 0 ? 1 + src.petAtkV : 1);
+    let dmg = src.atk * mult * (0.9 + Math.random() * 0.2) * (crit ? 1.8 + ((src.gx && src.gx.critd) || 0) : 1) * (src.state === 'ult' && src.ultMul ? src.ultMul : 1) * (1 - dst.def) * (1 - Gear.defCut(dst.defN || 0, src.lvl)) * (src.sts && src.sts.weak ? 0.78 : 1) * (dst.sts && dst.sts.brk ? 1.18 : 1) * (src.buffs.atkUp > 0 ? 1.25 : 1) * (src.buffs.team > 0 ? 1.4 : 1) * (src.buffs.petAtk > 0 ? 1 + src.petAtkV : 1); if (S.mode.vs) { if (!o.dot) Versus.note(dst, src); dmg *= Versus.pow(src, dst); } // ช่วงเดือดท้ายเกมและลูกพลัง (64-versus.js)
     /* โลกกว้าง: เลเวลห่างกันเกิน 4 มีผลชัดเจน มอนสเตอร์เลเวลสูงกว่าเราตีแรงขึ้นและโดนเราตีเบาลง (ผู้ใช้สั่ง 24 ธ.ค. 69) */
     if (dst.unit || src.unit) { const g = (dst.unit ? dst.lvl - src.lvl : src.lvl - dst.lvl) - 4; if (g > 0) dmg *= dst.unit ? Math.max(0.2, 1 - 0.035 * g) : Math.min(3.5, 1 + 0.08 * g); }
     if (o.proj && dst.cls && dst.cls.projDef) dmg *= 1 - dst.cls.projDef;     // สายประชิดทนกระสุนกว่า
@@ -11353,9 +11362,10 @@ const Battle = (() => {
     if (dst.state === 'block' && !o.dot) {
       tmp.subVectors(src.pos, dst.pos).setY(0).normalize();
       if (tmp.dot(fwd(dst, tmp2)) > -0.2) {
-        if (Feel.parried(dst, src, at)) return 0;
+        if (Feel.parried(dst, src, at) || Versus.parried(dst, src, at, o)) return 0;
         if (o.heavy && !dst.shield) { dmg *= 0.55; guardBreak(dst); }
-        else { dmg *= dst.shield ? (o.proj ? 0.3 : 0.15) : 0.3; blocked = true; }
+        else if (Versus.breaks(dst, o)) { dmg *= 0.4; guardBreak(dst, 0.55); } // ดวลกันเอง: ตีหนักทำให้โล่แตกด้วย
+        else { dmg *= dst.shield ? (o.proj ? 0.3 : 0.15) : 0.3; blocked = true; Versus.blocked(dst, src, o); }
       }
     }
     dmg = Math.max(1, Math.round(dmg));
@@ -11390,6 +11400,7 @@ const Battle = (() => {
       // สายประชิดไม่สะดุ้งจากลูกธนู/ลูกเวทธรรมดา (ลูกใหญ่ยังสะดุ้ง) จึงเดินฝ่ากระสุนเข้าไปได้
       const poise = o.proj && !o.heavy && dst.cls && dst.cls.projPoise;
       const cut = dst.unit ? dst.unit.st !== 'wind' && (o.heavy || crit) : o.heavy || crit || (dst.state === 'atk' && !dst.hitDone);
+      if (Versus.cut(dst, src, o)) { dst.armor = 0; dst.steadyT = 0; } // ตีเบาขัดท่าหนักที่เพิ่งง้าง
       const rx = dst.armor <= 0 && dst.state !== 'ult' && dst.state !== 'skill' && !o.noReact && !poise && !(dst.steadyT > 0 && !o.heavy); if (rx) hitReact(dst, o.heavy);
       if (!o.dot && dst.hp > 0 && src !== dst) { if ((rx && (o.heavy || crit)) || dmg > dst.maxHp * 0.12) vox(dst, 'H'); else if (rx) vox(dst, 'h'); }
       if (!o.dot && dst.hp > 0) {
@@ -11479,9 +11490,10 @@ const Battle = (() => {
     if (f.cls && f.cls.steady) f.steadyT = f.hitL + f.cls.steady;
     f.hero.play(heavy ? 'Hit_Knockback' : (Math.random() < 0.5 ? 'Hit_Chest' : 'Hit_Head'), { speed: heavy ? 1.3 : 1.6, restart: true, fade: 0.05 });
   }
-  function guardBreak(f) {
+  function guardBreak(f, L) {
+    Versus.n.guard++;
     if (f.hero.body) f.hero.body.stop();
-    f.state = 'hit'; f.st = 0; f.hitL = 0.8; f.bubble.set(0);
+    f.state = 'hit'; f.st = 0; f.hitL = L || 0.8; f.bubble.set(0);
     f.hero.play(f.shield ? 'Idle_Shield_Break' : 'Hit_Knockback', { speed: 1.2, restart: true });
     Vfx.num(chest(f), 'การ์ดแตก!', 'info');
   }
@@ -12425,10 +12437,11 @@ const Battle = (() => {
       return;
     }
     const d = t.pos.distanceTo(f.pos);
-    const ranged = f.style === 'magic' || f.style === 'ranged';
+    const ranged = f.style === 'magic' || f.style === 'ranged', duel = Versus.on(); // duel = ใช้สมองดวลใน 64-versus.js
     const want = ai.want || (ranged ? (O ? Math.min(O.ds, Math.max(4, f.range)) : ai.pro ? 9 : 7) : f.range * 0.8 + t.radius); // ออโต้สายยิงยืนห่างตามที่ตั้งไว้ (เริ่มต้น 9 เมตร)
     // ตอบสนองการโจมตีของคู่ต่อสู้
-    if (t.state === 'atk' && !t.hitDone && d < t.range + 1.2 && !ai.reacted) {
+    if (duel) { if (f.state !== 'block' && Versus.react(f, t, d, dt, ranged, O)) return; }
+    else if (t.state === 'atk' && !t.hitDone && d < t.range + 1.2 && !ai.reacted) {
       ai.reacted = true;
       const r = Math.random();
       const tRanged = t.style === 'magic' || t.style === 'ranged';
@@ -12437,7 +12450,7 @@ const Battle = (() => {
       else if (r < ai.skill * 0.75 && !ranged) { setBlock(f, true); ai.blockT = 0.5 + Math.random() * 0.4; }
     }
     /* คู่ดวลจัดอันดับ: อีกฝ่ายใช้สกิลหรือท่าไม้ตายใกล้ตัว กลิ้งหลบตามฝีมือ (ครั้งเดียวต่อท่า) */
-    if (ai.pro && (t.state === 'skill' || t.state === 'ult')) { if (!ai.reactS) { ai.reactS = true; if (d < 6 && Math.random() < ai.skill * 0.55) dodge(f); } } else ai.reactS = false;
+    if (duel) { } else if (ai.pro && (t.state === 'skill' || t.state === 'ult')) { if (!ai.reactS) { ai.reactS = true; if (d < 6 && Math.random() < ai.skill * 0.55) dodge(f); } } else ai.reactS = false;
     if (t.state !== 'atk') ai.reacted = false;
     if (f.state === 'block') {
       ai.blockT -= dt; if (ai.blockT <= 0) setBlock(f, false);
@@ -12451,8 +12464,9 @@ const Battle = (() => {
     const pro = !!ai.pro, eager = !!ai.auto || pro; // pro = คู่ดวลจัดอันดับ (23 ธ.ค. 69 ผู้ใช้แจ้งว่าไม่ค่อยออกสกิลและไม่เก่ง) ใช้สกิลแบบออโต้ แต่คิดเร็วช้าตามฝีมือ · ออโต้ทุกสาย: ใช้สกิลโจมตีทุกครั้งที่พร้อม บัฟไว้ท้ายสุด (ผู้ใช้สั่ง 22 ธ.ค. 69 เริ่มจากมีดคู่ แล้วขยายทุกสาย)
     ai.t = pro ? 0.1 + (1 - ai.skill) * 0.35 + Math.random() * 0.1 : eager ? 0.08 + Math.random() * 0.08 : 0.25 + (1 - ai.skill) * 0.4 + Math.random() * 0.2;
     ai.move = null;
+    if (duel && f.state !== 'atk' && Versus.wait(f, t, d, ranged)) return;
     /* กำลังตีธรรมดาอยู่แล้วมีสกิลพร้อม: หยุดต่อคอมโบ รอจบท่าแล้วใช้สกิล (เดิมต่อคอมโบไปเรื่อย ๆ สายเวทจึงแทบไม่ได้ใช้สกิล) */
-    if (eager && f.state === 'atk' && atkReady(f)) { f.queued = false; ai.chain = 0; ai.t = 0; return; }
+    if (eager && f.state === 'atk' && atkReady(f) && Versus.skillNow(f)) { f.queued = false; ai.chain = 0; ai.t = 0; return; }
     /* ออโต้ตอนฟาร์มมอนสเตอร์ตัวเล็ก: เก็บท่าไม้ตายไว้ใช้ตอนมีอย่างน้อย 2 ตัวอยู่ใกล้กัน · บอส ตัวใหญ่ และผู้เล่นใช้ได้ทันที */
     const small = eager && t.unit && !t.unit.big;
     const ulOk = !O || (O.ul === 1 || (O.ul === 2 && (isBig(t) || (!t.unit && !t.spec.glitch)))); // ท่าไม้ตาย: 0 กดเอง 1 เมื่อคุ้ม 2 เฉพาะบอส ตัวใหญ่ และคู่ดวล
@@ -12476,8 +12490,9 @@ const Battle = (() => {
       const opts = [];
       if (f.wsk && !(f.cds.cls > 0) && skOn(-1)) opts.push(-1);
       f.skills.forEach((sk, i) => { if (sk && !(f.cds[sk.id] > 0) && skOn(i)) opts.push(i); });
+      if (duel) { const L = Versus.order(f, t, d, opts); opts.length = 0; opts.push(...L); } // ดวล: ลำดับสุ่มถ่วงน้ำหนัก เปิดเกมไม่ซ้ำ
       while (opts.length) {
-        const atkI = eager ? opts.findIndex(x => x < 0 || !['crit3', 'reflect', 'heal'].includes(f.skills[x].kind)) : -1;
+        const atkI = duel ? 0 : eager ? opts.findIndex(x => x < 0 || !['crit3', 'reflect', 'heal'].includes(f.skills[x].kind)) : -1;
         const i = opts.splice(atkI >= 0 ? atkI : Math.floor(Math.random() * opts.length), 1)[0], sk = i < 0 ? f.wsk : f.skills[i], r = eager && sk.id === 'shadow' ? [0, 10] : sk.ai || [0, 3.3];
         if (eager && sk.kind === 'crit3' && !(d < 3.4 && (t.boss || t.hp > f.atk * 4))) continue;
         if (d <= r[0] || d >= r[1] + t.radius) continue;
@@ -12485,7 +12500,7 @@ const Battle = (() => {
         if (sk.kind === 'reflect' && !(t.unit ? d < 3.2 : t.state === 'atk' || t.state === 'skill')) continue;  // โล่สะท้อนตอนอีกฝ่ายกำลังตี
         if ((sk.kind === 'crit3' || sk.id === 'rapid') && (f.buffs.crit > 0 || f.buffs.rapid > 0)) continue;
         if (sk.vamp && f.buffs.vamp > 3) continue; // บัฟดูดเลือดยังอยู่ ไม่กดซ้ำ
-        if (i < 0 ? useClassSkill(f) : useSkill(f, i)) return;
+        if (i < 0 ? useClassSkill(f) : useSkill(f, i)) { Versus.used(f, sk); return; }
       }
     }
     if (S.crystal && (!O || O.cr) && !(f.isPlayer && S.quizLive) && Math.random() < 0.25 + ai.skill * 0.25) { ai.goCrystal = true; return; }
@@ -12493,7 +12508,7 @@ const Battle = (() => {
     // เดินเข้าหา: ถ้าอีกฝ่ายยิงไกล เดินซิกแซกหลบลูกธนู
     if (d > want + 0.4) { ai.move = tmp.subVectors(t.pos, f.pos).setY(0).normalize().clone(); const zz = tRanged && !ranged ? 0.55 + ai.skill * 0.3 : 0.3; if (Math.random() < zz) ai.move.add(V().set(ai.move.z, 0, -ai.move.x).multiplyScalar((Math.random() < 0.5 ? 1 : -1) * (tRanged ? 0.85 : 0.6))).normalize(); }
     else if (ranged && d < (O ? Math.min(4.5, want * 0.5) : ai.pro ? 4.5 : want - 2.5)) { ai.move = tmp.subVectors(f.pos, t.pos).setY(0).normalize().clone(); if (Math.random() < 0.55) { ai.move.add(V().set(ai.move.z, 0, -ai.move.x).multiplyScalar(Math.random() < 0.5 ? 0.5 : -0.5)).normalize(); ai.chain = aiMore(f); startAttack(f); } }
-    else if (ai.atkCd <= 0 && (eager && !pro || Math.random() < 0.35 + ai.skill * 0.35)) {
+    else if (ai.atkCd <= 0 && (!duel || Versus.lightOk(f, t)) && (eager && !pro || Math.random() < 0.35 + ai.skill * 0.35)) {
       startAttack(f); ai.chain = (Math.random() < ai.skill * 0.6 ? 1 + (Math.random() < ai.skill ? 1 : 0) : 0) + aiMore(f); ai.atkCd = pro ? 0.25 + (1 - ai.skill) * 0.5 : eager ? 0.25 : 0.9 - ai.skill * 0.45 + Math.random() * 0.4;
       if (ranged && f.cls.walk) ai.move = V().set(Math.cos(f.yaw), 0, -Math.sin(f.yaw)).multiplyScalar(Math.random() < 0.5 ? 1 : -1); // เดินด้านข้างไปยิงไป
     }
@@ -12523,8 +12538,9 @@ const Battle = (() => {
     const cdk = qh(f, 'cd') ? dt * 1.25 : dt; Object.keys(f.cds).forEach(k => f.cds[k] -= cdk);
     if (f.mp != null && f.alive && !S.frozen) f.mp = Math.min(f.mpMax, f.mp + dt * (2.6 + f.mpMax * 0.012) * (qh(f, 'mp') ? 2 : 1));
     if (f.hots) f.hots = f.hots.filter(h => { if (!f.alive) return false; const d = Math.min(dt, h.t); h.t -= dt; if (h.hp) f.hp = Math.min(f.maxHp, f.hp + h.hp * d); if (h.mp && f.mp != null) f.mp = Math.min(f.mpMax, f.mp + h.mp * d); return h.t > 0; });
+    Versus.tick(f, dt);
     if (f.leeQ < 0.12) f.leeQ = Math.min(0.12, f.leeQ + 0.06 * dt); if (f.vampT > 0) f.vampT -= dt; if (f.buffs.vamp > 0 && f.alive && Math.random() < dt * 7) Vfx.burst(f.pos.clone().setY(f.pos.y + 0.3 + Math.random() * 1.1), { n: 1, color: '#ff2e4d', color2: '#ff9aa8', speed: 0.9, size: 0.16, grav: -2 });
-    ['reflect', 'atkUp', 'team', 'counter', 'pf', 'guard', 'slow', 'rapid', 'petAtk', 'petGd', 'vamp'].forEach(k => { if (f.buffs[k] > 0) { f.buffs[k] -= dt; if (k === 'reflect' && f.buffs[k] <= 0 && f.state !== 'block') f.bubble.set(0); } });
+    ['reflect', 'atkUp', 'team', 'counter', 'pf', 'guard', 'slow', 'rapid', 'petAtk', 'petGd', 'vamp', 'orb'].forEach(k => { if (f.buffs[k] > 0) { f.buffs[k] -= dt; if (k === 'reflect' && f.buffs[k] <= 0 && f.state !== 'block') f.bubble.set(0); } });
     if (f.petA && f.alive && !f.ghost && !S.frozen && !S.over) Pets.tick(f, dt, S);
     // ท่าครึ่งบนใช้ได้เฉพาะตอนยิง ยกโล่ หรือใช้สกิล นอกนั้นปิด และคลายการบิดเอว
     if (f.state !== 'atk' && f.state !== 'block' && f.state !== 'skill' && h.upperName()) h.upperOff(0.1);
@@ -12586,9 +12602,9 @@ const Battle = (() => {
     if (f.kb.lengthSq() > 1e-4) { f.pos.addScaledVector(f.kb, dt); f.kb.multiplyScalar(Math.exp(-dt * 8)); }
     // ขอบสนาม
     const R = S.R - 1.0, r = Math.hypot(f.pos.x, f.pos.z);
-    if (r > R) { f.pos.x *= R / r; f.pos.z *= R / r; }
+    if (r > R) { f.pos.x *= R / r; f.pos.z *= R / r; if (f.kb.x * f.pos.x + f.kb.z * f.pos.z > 0) Versus.slam(f, 'กระแทกขอบสนาม!'); }
     // ต้นไม้และหินในโลกกว้าง: เดินทะลุไม่ได้
-    if (S.world.solids) pushOut(f.pos, f.radius);
+    if (S.world.solids) { const px = f.pos.x, pz = f.pos.z; pushOut(f.pos, f.radius); if (S.mode.vs && (px - f.pos.x) * f.kb.x + (pz - f.pos.z) * f.kb.z > 1e-4) Versus.slam(f, 'กระแทกหิน!'); }
     // กำแพงดันคู่ต่อสู้
     S.walls.forEach(w => { if (w.team === f.team) return; tmp.copy(f.pos).applyMatrix4(w.inv); if (Math.abs(tmp.x) < 1.6 && Math.abs(tmp.z) < 0.55) { const s = tmp.z >= 0 ? 1 : -1; tmp.z = 0.56 * s; tmp.y = 0; f.pos.copy(tmp.applyMatrix4(w.mesh.matrixWorld)).setY(f.pos.y); } });
     /* หมุนฟันรอบตัว: หมุนเฉพาะภาพ ทิศที่หันจริงคงเดิม */
@@ -12790,7 +12806,7 @@ const Battle = (() => {
       <div class="joy"><i></i></div>
       ${S.pots ? `<div class="pots">${[['hp', 'HP', '5'], ['mp', 'MP', '6'], ['buff', 'บัฟ', '7']].map(([g, t, k]) => `<div class="pot" data-g="${g}" data-t="${t}"><button class="pu" title="${t}"><img alt=""><span class="pn">0</span><span class="cd"></span>${kb(k)}</button><button class="pc" title="เปลี่ยนขวด">${t} ⟳</button></div>`).join('')}<button class="pset"><b>ตั้งค่า</b><span>ออโต้</span></button>${o.onShop ? '<button class="pbuy" title="ซื้อน้ำยา">ซื้อ</button>' : ''}</div>` : canAuto ? '<div class="pots one"><button class="pset"><b>ตั้งค่า</b><span>ออโต้</span></button></div>' : ''}
       <div class="ctl">
-        <button class="atk" data-ic="attack" title="โจมตี"><i class="im"></i><span class="lb">โจมตี</span>${kb('J')}</button><button class="dg" data-ic="dodge" title="หลบ"><i class="im"></i><span class="lb">หลบ</span>${kb('K')}</button><button class="bl" data-ic="block" title="ป้องกัน"><i class="im"></i><span class="lb">ป้องกัน</span>${kb('L')}</button>
+        <button class="atk" data-ic="attack" title="โจมตี"><i class="im"></i><span class="lb">โจมตี</span>${kb('J')}</button><button class="dg" data-ic="dodge" title="หลบ"><i class="im"></i><span class="lb">หลบ</span>${Versus.on() ? `<span class="cd"></span><em class="cdn"></em><i class="rp">${'<u></u>'.repeat(Versus.rolls(me))}</i>` : ''}${kb('K')}</button><button class="bl" data-ic="block" title="ป้องกัน"><i class="im"></i><span class="lb">ป้องกัน</span>${kb('L')}</button>
         ${[0, 1, 2].map(i => { const s = sk[i], k = (me.kit || [])[i]; return `<button class="s${i + 1}${s ? '' : ' lk'}" ${s ? `data-ic="${s.id}" title="${Vfx.esc(s.th + ' · ' + s.desc)}"` : k ? `disabled data-ic="locked" title="${Vfx.esc(k.th + ' · ปลดล็อกที่ Lv.' + k.lv)}"` : 'disabled'}><i class="im"></i><span class="lb">${s ? Vfx.esc(s.th) : k ? 'Lv.' + k.lv : '–'}</span><span class="cd"></span><em class="cdn"></em>${s ? kb(kcap[i]) : k ? `<b class="lkv">Lv.${k.lv}</b>` : ''}</button>`; }).join('')}
         <button class="cs" data-ic="${me.wsk.id}" title="${Vfx.esc(me.wsk.th + ' · ' + me.wsk.desc)}"><i class="im"></i><span class="lb">${Vfx.esc(me.wsk.th)}</span><span class="cd"></span><em class="cdn"></em>${kb('E')}</button>
         <button class="ul" data-ic="ult_${me.style}" title="ท่าไม้ตาย"><i class="im"></i><span class="lb">ท่าไม้ตาย</span><span class="cd"></span><em class="cdn"></em>${kb('F')}</button>
@@ -12805,11 +12821,11 @@ const Battle = (() => {
     const T = $('.timer'), BF = $('.bf'); let bfKey = '';
     /* เลือดศัตรูอยู่ที่ตัวศัตรูเท่านั้น ไม่มีกรอบมุมขวาบน (ผู้ใช้สั่ง 22 ธ.ค. 69) · โลกกว้างและดวลกับเพื่อนมีป้ายเหนือหัวของโหมดเองอยู่แล้ว
        ตัวหลัก (บอส/คู่ดวล) แถบใหญ่มีเปอร์เซ็นต์ และอยู่ในจอเสมอแม้ตัวสูงเลยขอบ */
-    const mine = document.createElement('div'); mine.className = 'etag mine'; mine.innerHTML = '<span class="stx"></span>'; ET.appendChild(mine); let mineK = '', botY = 0, botT = 0;
+    const mine = document.createElement('div'); mine.className = 'etag mine'; mine.innerHTML = '<span class="stx"></span>'; ET.appendChild(mine); let mineK = '', mineH = 0, botY = 0, botT = 0;
     function myTag() { // สถานะที่เราติดอยู่: ป้ายใต้เท้าฮีโร่ตัวเอง (ไม่ชนป้ายศัตรูที่อยู่เหนือหัว)
-      const f = S.player, x = f.alive ? B.stsIcons(f) : ''; if (x !== mineK) { mineK = x; mine.firstChild.innerHTML = x; } if (!x) { mine.style.display = 'none'; return; }
-      const rect = Engine.rect(); if (performance.now() - botT > 500) { botT = performance.now(); botY = Math.min(rect.bottom, ...['.pots', '.pset'].map(q => { const n = $(q), r = n && n.getBoundingClientRect(); return r && r.height ? r.top : 1e9; })) - 8; }
-      ev.copy(f.pos); ev.y -= 0.12; ev.project(S.cam); mine.style.display = ev.z < 1 ? '' : 'none'; mine.style.transform = `translate(${(rect.left + (ev.x + 1) / 2 * rect.width).toFixed(1)}px,${Math.min(rect.top + (1 - ev.y) / 2 * rect.height + 6, botY - (mine.offsetHeight || 22)).toFixed(1)}px) translate(-50%,0)`;
+      const f = S.player, x = f.alive ? B.stsIcons(f) : ''; if (x !== mineK) { mineK = x; mineH = 0; mine.firstChild.innerHTML = x; } if (!x) { mine.style.display = 'none'; return; }
+      const rect = Engine.rect(); if (performance.now() - botT > 500) { botT = performance.now(); mineH = 0; botY = Math.min(rect.bottom, ...['.pots', '.pset'].map(q => { const n = $(q), r = n && n.getBoundingClientRect(); return r && r.height ? r.top : 1e9; })) - 8; }
+      ev.copy(f.pos); ev.y -= 0.12; ev.project(S.cam); mine.style.display = ev.z < 1 ? '' : 'none'; if (!mineH) mineH = mine.offsetHeight || 22; /* วัดความสูงเฉพาะตอนข้อความเปลี่ยนหรือทุกครึ่งวินาที (เดิมวัดทุกเฟรม กินแรงเครื่อง) */ mine.style.transform = `translate(${(rect.left + (ev.x + 1) / 2 * rect.width).toFixed(1)}px,${Math.min(rect.top + (1 - ev.y) / 2 * rect.height + 6, botY - mineH).toFixed(1)}px) translate(-50%,0)`;
     }
     const eMap = new Map(), ev = new THREE.Vector3(), OWN = S.mode.id === 'farm' || S.mode.id === 'pvp', GROUP = S.mode.id === 'team3' || S.mode.id === 'swarm';
     let topY = 90, topT = 0; // แถบบอสอยู่ใต้กล่องเวลา/สถานะ/เป้าหมายเสมอ (วัดใหม่ทุก 0.4 วินาที)
@@ -12854,7 +12870,7 @@ const Battle = (() => {
     }
     { // เป้าหมายของโหมด: บอกชัดว่าต้องทำอะไร โชว์เต็ม 10 วินาทีแรกแล้วย่อเป็นบรรทัดเล็ก
       const GOALS = { duel: 'ลดพลังคู่ต่อสู้ให้หมดก่อนหมดเวลา · เก็บคริสตัลแล้วตอบถูกเพื่อชาร์จพลัง', team3: 'ล้มทีมตรงข้ามให้ครบ 3 คน · เก็บคริสตัลแล้วตอบถูกเพื่อชาร์จพลัง', hunt: 'ล้มบอสก่อนหมดเวลา · เห็นวงแดงบนพื้นให้รีบหลบ แล้วสวนตอนบอสเหนื่อย',
-        swarm: 'กำจัดกลิตช์ให้หมดทีละระลอก · จบระลอกเก็บคริสตัลตอบคำถาม', raid: 'ตอบถูกเพื่อโจมตีบอส ช่วยกันล้มให้ได้ · ' + UI.raidPay(), pvp: 'อยู่รอดเป็นคนสุดท้าย · อย่าออกนอกวงสนาม' };
+        swarm: 'กำจัดกลิตช์ให้หมดทีละระลอก · จบระลอกเก็บคริสตัลตอบคำถาม', raid: 'ตอบถูกเพื่อโจมตีบอส ช่วยกันล้มให้ได้ · ' + UI.raidPay(), pvp: 'ล้มคนใส่มงกุฎได้ 2 แต้ม' };
       const g = $('.goal'), txt = S.mode.goal || GOALS[S.mode.id] || '';
       if (txt) { g.innerHTML = '<b>เป้าหมาย</b>' + Vfx.esc(txt); setTimeout(() => g.classList.add('min'), 10000); } else g.remove();
     }
@@ -12933,7 +12949,8 @@ const Battle = (() => {
     addEventListener('touchend', allUp, { passive: true }); addEventListener('touchcancel', allUp, { passive: true });
     if (!matchMedia('(hover: none)').matches && !('ontouchstart' in window)) { joy.style.display = 'none'; zone.style.display = 'none'; }
     /* คูลดาวน์: วงมืดหมุนลด + เลขวินาที · พร้อมใช้แล้วมีแสงวาบหนึ่งครั้ง */
-    sBtns.concat(csB, ulB).forEach(b => { b._cd = b.querySelector('.cd'); b._cn = b.querySelector('.cdn'); });
+    const dgB = Versus.on() ? $('.dg') : null, dgP = dgB ? [...dgB.querySelectorAll('.rp u')] : []; let dgN = -1;
+    sBtns.concat(csB, ulB, dgB || []).forEach(b => { b._cd = b.querySelector('.cd'); b._cn = b.querySelector('.cdn'); });
     const flashBtn = (b) => { b.classList.remove('rdy'); void b.offsetWidth; b.classList.add('rdy'); };
     const cool = (b, left, cd) => {
       b._cd.style.setProperty('--p', gcdP(S.player, left, cd) + '%');
@@ -12956,6 +12973,7 @@ const Battle = (() => {
         T.textContent = S.mode.timerText ? S.mode.timerText() : Math.max(0, Math.ceil(S.time));
         sBtns.forEach((b, i) => { const s = me.skills[i]; if (s) cool(b, Math.max(0, me.cds[s.id] || 0), s.cd); });
         cool(csB, Math.max(0, me.cds.cls || 0), me.wsk.cd);
+        if (dgB) { const n = me.rlN == null ? dgP.length : me.rlN, c = n ? 0 : Math.max(0, me.cds.dodge || 0); dgB._cd.style.setProperty('--p', (c / 2 * 100) + '%'); const t = c > 0.05 ? (c < 1 ? c.toFixed(1) : String(Math.ceil(c))) : ''; if (dgB._cn.textContent !== t) { if (!t) flashBtn(dgB); dgB._cn.textContent = t; } if (n !== dgN) { dgN = n; dgP.forEach((u, i) => u.classList.toggle('on', i < n)); } }
         ulB._cd.style.setProperty('--p', (100 - me.ult) + '%'); { const t = me.ult >= 100 ? '' : Math.floor(me.ult) + '%'; if (ulB._cn.textContent !== t) ulB._cn.textContent = t; } if (me.ult >= 100 && !ulB.classList.contains('ready')) flashBtn(ulB); ulB.classList.toggle('ready', me.ult >= 100);
         /* บัฟเป็นชิป: ไอคอน + ผลสั้น ๆ + เวลาที่เหลือ */
         const b = me.buffs, sec = (x) => x < 60 ? Math.ceil(x) + ' วิ' : x < 600 ? Math.floor(Math.ceil(x) / 60) + ':' + String(Math.ceil(x) % 60).padStart(2, '0') : '', bf = [], qb = me.qb && me.qb.t > 0 ? me.qb : null;
@@ -12964,6 +12982,7 @@ const Battle = (() => {
         if (b.team > 0) bf.push(['skill-icons/crystal', 'โจมตี +40%', sec(b.team)]); if (b.atkUp > (qb ? qb.t + 1 : 0)) bf.push(['item-icons/atkup', 'โจมตี +25%', sec(b.atkUp)]); if (b.guard > 0) bf.push(['skill-icons/block', 'รับดาเมจ -40%', sec(b.guard)]); if (b.vamp > 0) bf.push(['skill-icons/warcry', 'ดูดเลือด ' + Math.round(me.vampV * 100) + '%', sec(b.vamp)]);
         if (b.petAtk > 0) bf.push(['item-icons/ps_a_rage', 'โจมตี +' + Math.round(me.petAtkV * 100) + '%', sec(b.petAtk)]); if (b.petGd > 0) bf.push(['item-icons/ps_a_guard', 'รับดาเมจ -' + Math.round(me.petGdV * 100) + '%', sec(b.petGd)]); if (me.shd > 0) bf.push(['item-icons/ps_a_shield', 'โล่ ' + me.shd, sec(me.shdT)]);
         if (b.crit > 0) bf.push(['skill-icons/prime_crit', 'คริแน่นอน', '×' + b.crit]); if (b.reflect > 0) bf.push(['skill-icons/if_shield', 'สะท้อน', sec(b.reflect)]); if (b.rapid > 0) bf.push(['skill-icons/rapid', 'ยิงเร็ว', sec(b.rapid)]);
+        if (b.orb > 0) bf.push(['item-icons/atkup', 'ลูกพลัง +35%', sec(b.orb)]); if (Versus.on() && b.pf > 0) bf.push(['skill-icons/dodge', 'ตีสวน x1.4', 'พร้อม']); if (Versus.isHot() && Versus.on()) bf.push(['item-icons/atkup', 'ช่วงเดือด +35%', '']);
         if (b.counter > 0) bf.push(['skill-icons/dodge', 'สวนกลับ', 'พร้อม']); if (b.slow > 0 && !(me.sts && me.sts.slow)) bf.push(['skill-icons/leapshot', 'เดินช้า', sec(b.slow), 1]);
         if (me.sts) Object.keys(me.sts).forEach(k => { if (STS[k] && STS[k].ic) bf.push(['skill-icons/' + STS[k].ic, STS[k].th, sec(me.sts[k].t), 1]); });
         const s = JSON.stringify(bf); if (s !== bfKey) { bfKey = s; BF.innerHTML = bf.map(x => x[0] === 0 ? `<span class="bc x2" title="ตอบถูกได้ EXP และ TP คูณ 2 ซ้อนกับบัตร VIP ได้"><img src="assets/item-icons/exp.webp" alt=""><b><span>EXP TP </span>${x[1]}</b><i>${x[2]}</i></span>` : Array.isArray(x[0]) ? `<span class="bc qb" title="${Object.keys(QBF).filter(k => me.qb.k[k]).map(k => QBF[k][1]).join(' · ')}"><b>${x[1]}</b><u>${x[0].map(k => `<img src="assets/item-icons/${k}.webp" alt="">`).join('')}</u><i>${x[2]}</i></span>` : `<span class="bc${x[3] ? ' bad' : ''}" title="${x[1]}"><img src="assets/${x[0]}.webp" alt=""><b>${x[1]}</b><i>${x[2]}</i></span>`).join(''); }
@@ -13103,7 +13122,7 @@ const Battle = (() => {
     Vfx.update(dt, raw);
     camUpdate(dt, raw);
     S.pots && S.pots.tick(dt);
-    S.mode.tick && S.mode.tick(dt); Feel.tick(dt, raw);
+    S.mode.tick && S.mode.tick(dt); Feel.tick(dt, raw); Versus.loop(dt);
     if (!Engine.fast || Math.random() < 0.1) S.hud.update();
     if (!S.over) { const r = S.mode.check(); if (r) finish(r); }
   }
@@ -13208,10 +13227,10 @@ const Battle = (() => {
     /* ดวล 1:1 (นับอันดับกับร่างเงาเพื่อน หรือซ้อมกับบอท) */
     duel(o) {
       return {
-        id: o.mode, vs: true, time: 99, intro: o.ranked ? 'RANKED DUEL' : 'TRAINING', crystals: !o.ranked, // ดวลจัดอันดับสู้กันล้วน ๆ ไม่มีคริสตัลคำถาม (ผู้ใช้สั่ง 26 ธ.ค. 69)
+        id: o.mode, vs: true, time: 99, intro: o.ranked ? 'RANKED DUEL' : 'TRAINING', goal: o.ranked ? 'การ์ดชนะตีเบา ตีหนักชนะการ์ด' : '', hudSub: () => { const q = o.ranked && S && S.foe && Versus.PER[S.foe.spec.per]; return q && q.th ? q.th + ' · ' + q.tip : ''; }, crystals: !o.ranked, // ดวลจัดอันดับสู้กันล้วน ๆ ไม่มีคริสตัลคำถาม (ผู้ใช้สั่ง 26 ธ.ค. 69)
         setup(S) {
           const sp = o.foes[0];
-          const f = makeFighter(Object.assign({ ai: { skill: sp.aiSkill != null ? sp.aiSkill : 0.55, pro: !!o.ranked }, atkMul: o.ranked ? 1 : 0.85 }, sp), 1);
+          const f = makeFighter(Object.assign({ ai: { skill: sp.aiSkill != null ? sp.aiSkill : 0.55, pro: !!o.ranked }, per: o.ranked ? Versus.perOf(sp.id || sp.name) : '', atkMul: o.ranked ? 1 : 0.85 }, sp), 1);
           f.pos.set(0, 0, -5.5); f.yaw = 0;
           /* ดวลจบเร็วไป (Lv.40 ราว 7 วินาที): เพิ่มพลังชีวิตสองฝ่ายเท่ากันตามเลเวล ให้มีเวลาหลบ ใช้สกิล และเก็บคริสตัล · ด่านฝึกมือใหม่คงเดิม */
           if (!o.tutor) { const k = B.duelHp(S.player.lvl); [S.player, f].forEach(x => { x.maxHp = Math.round(x.maxHp * k); x.hp = x.lagHp = x.maxHp; }); }
@@ -15051,6 +15070,7 @@ const Party = (() => {
 .pty-hud .kf { max-width: 230px; padding: 2px 10px; font-size: 12.5px; font-weight: 800; color: #fff; background: linear-gradient(90deg, rgba(29, 40, 64, .78), rgba(29, 40, 64, .35)); clip-path: var(--cut-s); }
 .pty-hud .kf.me { background: linear-gradient(90deg, rgba(227, 64, 92, .9), rgba(255, 154, 92, .55)); }
 .pty-tag.en { background: linear-gradient(90deg, rgba(227, 64, 92, .9), rgba(180, 77, 255, .85)); }
+.pty-hud .pm.ld { box-shadow: inset 3px 0 0 #ffc93a; } .pty-hud .pm.ld small { color: #ffd34f; }
 .pty-tag.en.tg { background: linear-gradient(90deg, rgba(255, 138, 40, .95), rgba(255, 79, 122, .95)); box-shadow: 0 0 14px rgba(255, 120, 60, .6); }
 @media (max-height: 560px) and (orientation: landscape) {
   .pty-code b { font-size: 32px; } .pty-code { padding: 0; } .pty-mon { padding: 5px 4px; font-size: 12.5px; } .pty-mon img { width: 44px; height: 44px; } .pty-mons { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
@@ -15289,7 +15309,7 @@ const Party = (() => {
     const lv = Math.round(list.reduce((a, m) => a + (m.lv || 1), 0) / c);
     if (n.md === 'farm') { n.startMsg = { t: 'start', md: 'farm', th: Farm.mapOf(n.th), lv, c, m: list }; bcast(n.startMsg); return startFight(n.startMsg); } // โลกกว้าง: คนเดียวก็เริ่มได้ เพื่อนตามเข้าได้ตลอด
     if (c < 2) { UI.toast('รอเพื่อนเข้าห้องอย่างน้อย 1 คนก่อน', true); return; }
-    n.startMsg = n.md === 'pvp' ? { t: 'start', md: 'pvp', th: n.th, lv, c, m: list } // ดวลกันเอง: ทุกคนใช้เลเวลเฉลี่ยของห้อง
+    n.startMsg = n.md === 'pvp' ? { t: 'start', md: 'pvp', th: n.th, lv, c, m: list, sd: 1 + Math.floor(Math.random() * 2147483646) } // ดวลกันเอง: ทุกคนใช้เลเวลเฉลี่ยของห้อง
       : { t: 'start', mon: n.mon, hm: hpMul(c), sm: stgMul(c), lv, c, fm: c + 2, m: list, sd: Math.floor(Math.random() * 2147483647), od: list.map(m => [m.id, m.n]) }; // sd = เมล็ดสุ่มของรางวัลกองกลาง · od = ลำดับคนที่หาร
     bcast(n.startMsg);
     startFight(n.startMsg);
@@ -15489,9 +15509,10 @@ const Party = (() => {
       </div>`;
     const pvpCard = `<div class="pty-pvp">
         <b>ทุกคนในห้องเป็นศัตรูกัน</b>
-        <p>ไม่มีบอส ตีโดนเพื่อนได้ทุกคน หมดสติแล้วตกรอบ ไม่ฟื้น เหลือคนสุดท้ายชนะ</p>
-        <p>ทุกคนใช้เลเวลเท่ากันที่ Lv.${lv} (เฉลี่ยของห้อง) อาวุธ สกิล และท่าไม้ตายใช้ตามที่แต่งไว้</p>
-        <p>เวลา 3 นาที ช่วงท้ายวงสนามจะหดเข้ามา ถ้าหมดเวลา คนที่พลังชีวิตเหลือมากที่สุดชนะ</p>
+        <p>ล้มเพื่อนได้ 1 แต้ม ล้มคนใส่มงกุฎได้ 2 แต้ม ครบ 3 นาทีแต้มมากที่สุดชนะ</p>
+        <p>ล้มแล้วเกิดใหม่ใน 5 วินาที เก็บลูกพลังกลางสนามแล้วตีแรงขึ้น</p>
+        <p>ทุกคนใช้เลเวลเท่ากันที่ Lv.${lv} (เฉลี่ยของห้อง)</p>
+        <p>การ์ดชนะตีเบา ตีหนักทำให้การ์ดแตก ตีเบาขัดตีหนักที่กำลังง้าง</p>
       </div>
       <div class="pty-sec">สนามดวล</div>
       <div class="pty-ars">${n.host ? Object.keys(World.THEMES).map(arena).join('') : arena(n.th)}</div>`;
@@ -15503,7 +15524,7 @@ const Party = (() => {
       ${UI.mapCard(Farm.mapOf(n.th), n.host)}`;
     const goTxt = fm ? 'เล่นคนเดียวก็เริ่มได้ เพื่อนตามเข้ามาได้ตลอด' : lvm ? 'เริ่มที่ด่าน 1 · เวลา ' + mins + ' นาที · หมดสติรวมกันได้ ' + (list.length + 1) + ' ครั้ง'
       : list.length < 2 ? 'รอเพื่อนเข้าห้องอย่างน้อย 1 คน'
-      : pvp ? 'ดวลกัน ' + list.length + ' คน · ทุกคน Lv.' + lv + ' · เหลือคนสุดท้ายชนะ'
+      : pvp ? 'ดวลกัน ' + list.length + ' คน · ทุกคน Lv.' + lv + ' · แต้มมากที่สุดใน 3 นาทีชนะ'
         : 'บอสพลังชีวิตมากขึ้น ' + hpMul(list.length) + ' เท่า · หมดสติรวมกันได้ ' + (list.length + 1) + ' ครั้ง';
     body.innerHTML = `<div class="pty-cols"><div class="pty-col">
       <div class="pty-code"><span>รหัสห้อง</span><b>${esc(n.code)}</b></div>
@@ -15566,7 +15587,7 @@ const Party = (() => {
             if (n.host) { n.stage = 'lobby'; bcast({ t: 'end' }); } else toHost({ t: 'lv' });
             return afterFarm(null, ctx, token);
           }
-          const q = pvp ? (n.host ? 'ถ้าหัวหน้าห้องออก การดวลของทุกคนจะจบลง ออกจากการดวลไหม' : 'ออกจากการดวลแล้วกลับหน้าหลักไหม จะนับว่าตกรอบ')
+          const q = pvp ? (n.host ? 'ถ้าหัวหน้าห้องออก การดวลของทุกคนจะจบลง ออกจากการดวลไหม' : 'ออกจากการดวลแล้วกลับหน้าหลักไหม แต้มรอบนี้จะไม่นับ')
             : grind ? (n.host ? 'ถ้าหัวหน้าห้องออก การเก็บเลเวลของทุกคนจะจบลง EXP ที่เก็บได้แล้วยังได้ครบ ออกไหม' : 'ออกจากการเก็บเลเวลแล้วกลับหน้าหลักไหม EXP ที่เก็บได้แล้วยังได้ครบ')
             : n.host ? 'ถ้าหัวหน้าห้องออก เกมของทุกคนจะจบลง ออกจากการล่าไหม' : 'ออกจากการล่าแล้วกลับหน้าหลักไหม';
           if (!await UI.confirm(q, 'ออก', 'สู้ต่อ')) return;
@@ -15659,8 +15680,8 @@ const Party = (() => {
       const c = r.c || ctx.count, rank = Array.isArray(r.rank) ? r.rank : [];
       const rows = [['ดวลกัน', c + ' คน']];
       if (r.place) rows.push(['อันดับของฉัน', r.place + ' จาก ' + c]);
-      if (!r.lost) rows.push(['ล้มคู่แข่งได้', (r.myKo || 0) + ' คน'], ['ดาเมจที่ทำได้', String(r.myDmg || 0)]);
-      if (!r.win && rank[0]) rows.push(['ผู้ชนะ', esc(rank[0].n)]);
+      if (!r.lost) rows.push(['แต้มของฉัน', (r.myPt || 0) + ' แต้ม'], ['ล้มเพื่อนได้', (r.myKo || 0) + ' ครั้ง'], ['ฉันล้ม', (r.myOut || 0) + ' ครั้ง'], ['ดาเมจที่ทำได้', String(r.myDmg || 0)]);
+      if (!r.win && rank[0]) rows.push(['ผู้ชนะ', esc(rank[0].n) + ' · ' + (rank[0].p || 0) + ' แต้ม']);
       UI.result({ im: 'ban_party', win: r.win, title: r.win ? 'ชนะการดวล!' : r.lost ? 'การดวลหยุดลง' : r.place ? 'อันดับ ' + r.place : 'จบการดวล',
         sub: 'ดวลกันเอง' + (r.lost ? ' · ' + r.lost : r.win ? ' · เก่งที่สุดในห้อง' : ' · หลบให้ทันแล้วตีสวน ลองใหม่อีกรอบ'), againLabel: 'กลับห้อง' }, rows, again, home);
       return;
@@ -15757,7 +15778,7 @@ const Party = (() => {
       g.hero.root.rotation.y = g.yaw;
       g.st += raw;
       if (g.state === 'skill' && g.st > (g.lockL || 0.5)) g.state = 'idle';
-      ['reflect', 'atkUp', 'counter', 'guard', 'slow', 'rapid', 'vamp'].forEach(k => { if (g.buffs[k] > 0) g.buffs[k] -= raw; });
+      ['reflect', 'atkUp', 'counter', 'guard', 'slow', 'rapid', 'vamp', 'orb'].forEach(k => { if (g.buffs[k] > 0) g.buffs[k] -= raw; });
       if (g.forceT && (now() > g.forceTt || !g.forceT.alive)) g.forceT = null;
       g.kb.set(0, 0, 0); g.leap = g.dash = g.launch = null; // ตำแหน่งมาจากเครื่องเจ้าของเท่านั้น
       if (g.flash > 0) { g.flash = Math.max(0, g.flash - raw * 8); g.hero.setHit(g.flash * 0.32); }
@@ -15768,9 +15789,11 @@ const Party = (() => {
     }
     /* เล่นท่าโจมตี/สกิล/ท่าไม้ตายของเพื่อนซ้ำบนจอเรา
        ล่าบอส: ร่างเงาทำดาเมจไม่ได้ ดาเมจจริงส่งมาจากเครื่องเพื่อน · ดวลกันเอง: ท่าที่โดนตัวเราบนจอเรา = โดนจริง (tg = เป้าที่เพื่อนเล็งอยู่) */
-    function replay(g, k, i, tg) {
+    function replay(g, k, i, tg, pf) {
       const s = S(); if (!s || s.over || !g || !g.alive) return;
       if (k === 'dg') { if (g.cls.dodgeCd) g.buffs.counter = 1.3; return; } // คู่มีดหลบแล้วพร้อมตีสวน
+      if (k === 'bn') { if (o.onBounce) o.onBounce(g); return; } // กระโดดจากเห็ดลงมาทุบ
+      g.buffs.pf = pf ? 1 : 0;
       if (o.pvp) { g.forceT = tg === myId_ ? s.player : (tg && ghosts.get(tg)) || null; g.forceTt = now() + 2500; }
       const fz = s.frozen; s.frozen = false;
       g.state = 'idle'; g.cds = {}; g.st = 0;
@@ -15813,6 +15836,7 @@ const Party = (() => {
     function sendFx(k, i) {
       const m = { t: 'fx', k, i };
       if (o.tg) { const t = o.tg(); if (t) m.tg = t; }
+      if (k === 'at' && S().player.pfUse) { m.pf = 1; } S().player.pfUse = 0; // ตีสวนหลังหลบพอดี (ดวลกันเอง)
       if (host) { m.f = myId_; bcast(m); } else toHost(m);
     }
     function detectFx() {
@@ -15838,15 +15862,21 @@ const Party = (() => {
 
     /* ----- ป้ายชื่อบนหัว ----- */
     function mountTags() { tagsEl = document.createElement('div'); tagsEl.className = 'pty-tags'; document.getElementById('ui').appendChild(tagsEl); }
+    let box = null, boxT = 0;
     function placeTags() {
       const s = S(), cam = s.cam, rect = Engine.rect();
+      if (now() - boxT > 300) { boxT = now(); const e = document.querySelector('.pty-hud'), r = e && e.childElementCount ? e.getBoundingClientRect() : null; const hb = document.querySelector('.hpbox'), q = hb && hb.getBoundingClientRect(); box = r && r.height > 4 ? { r: r.right, b: r.bottom, t: r.top, q: q ? q.right : 0 } : null; ghosts.forEach(g => { g.tagS = null; }); } // กรอบรายชื่อมุมซ้าย: ป้ายชื่อห้ามทับ
       ghosts.forEach(g => {
         if (!g.tag) { g.tag = document.createElement('div'); g.tag.className = 'pty-tag' + (o.pvp ? ' en' : ''); g.tag.innerHTML = '<span></span><i class="hb"><u></u></i>'; g.tag.firstChild.textContent = g.name; g.tagBar = g.tag.querySelector('u'); tagsEl.appendChild(g.tag); }
         { const k = Math.max(0, Math.min(1, g.hp / (g.maxHp || 1))), w = (k * 100).toFixed(0) + '%'; if (g.tagW !== w) { g.tagW = w; g.tagBar.style.width = w; g.tagBar.className = k < 0.3 ? 'lo' : k < 0.6 ? 'mid' : ''; } } // หลอดพลังเหนือหัวเพื่อน
         tv.copy(g.pos); tv.y += 2.05 * g.scale; tv.project(cam);
         const vis = g.seen && tv.z < 1 && Math.abs(tv.x) < 1.15 && Math.abs(tv.y) < 1.15;
         g.tag.style.display = vis ? '' : 'none';
-        if (vis) g.tag.style.transform = `translate(${(rect.left + (tv.x + 1) / 2 * rect.width).toFixed(1)}px, ${(rect.top + (1 - tv.y) / 2 * rect.height).toFixed(1)}px) translate(-50%, -100%)`;
+        if (vis) {
+          let x = rect.left + (tv.x + 1) / 2 * rect.width; const y = rect.top + (1 - tv.y) / 2 * rect.height;
+          if (box && x < Math.max(box.r, box.q) + 90) { if (!g.tagS) g.tagS = [g.tag.offsetWidth || 80, g.tag.offsetHeight || 24]; if (y - g.tagS[1] < box.b + 3) x = Math.max(x, (y - g.tagS[1] < box.t ? Math.max(box.r, box.q) : box.r) + g.tagS[0] / 2 + 6); }
+          g.tag.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+        }
         g.tag.classList.toggle('ko', !g.alive);
         g.tag.classList.toggle('tg', !!(o.tagTg && o.tagTg(g)));
       });
@@ -16335,12 +16365,13 @@ const Party = (() => {
     return m;
   };
 
-  /* ---------- ดวลกันเอง (PvP): ไม่มีบอส ทุกคนในห้องเป็นศัตรูกัน เหลือคนสุดท้ายชนะ ----------
+  /* ---------- ดวลกันเอง (PvP): ไม่มีบอส ทุกคนในห้องเป็นศัตรูกัน ล้มเพื่อนได้มากที่สุดใน 3 นาทีชนะ (27 ธ.ค. 69 เดิมล้มครั้งเดียวตกรอบ) ----------
      - ทุกคนใช้เลเวลเดียวกัน (ค่าเฉลี่ยของห้อง) อาวุธ สกิล ตีบวก ใช้สมดุลเดียวกับโหมดดวล
      - ดาเมจคิดบนเครื่องคนที่โดน: ท่าของเพื่อนเล่นซ้ำบนจอเรา ถ้าโดนตัวเราบนจอเรา = โดนจริง (หลบทันบนจอตัวเอง = หลบได้)
        เราตีร่างเพื่อนบนจอเรา = ประกายไฟอย่างเดียว ตัวเลขดาเมจจริงส่งกลับมาจากเครื่องเพื่อน
-     - หมดสติแล้วตกรอบ ไม่ฟื้น · หัวหน้าห้องนับคนตกรอบ ตัดสินผล ส่งเวลาให้ทุกเครื่อง · ช่วงท้ายวงสนามหดเข้ามา บังคับให้เข้าปะทะ */
-  const PVP_SECS = 180, RING_AT = 80, RING_END = 20, RING_MIN = 6.5, GRACE = 2.6;
+     - ล้มแล้วเกิดใหม่ใน 5 วินาที · ล้มได้ 1 แต้ม ล้มคนใส่มงกุฎ (แต้มนำ) ได้ 2 · หัวหน้าห้องเป็นคนนับแต้มและส่งให้ทุกเครื่อง
+     - ในสนามมีหินกับพื้นที่พิเศษตามธีม (ผังเดียวกันทุกเครื่องจาก ctx.seed) · ลูกพลังโผล่กลางสนามทุก 30 วินาที · ช่วงท้ายวงสนามหดเข้ามา */
+  const PVP_SECS = 180, RING_AT = 60, RING_END = 15, GRACE = 2.6, RESPAWN = 5, ORB_GAP = 30;
   P.pvp = function (o) {
     const ctx = o.party, host = !!ctx.host, myId_ = N ? N.id : '';
     const S = () => Battle.state();
@@ -16348,10 +16379,18 @@ const Party = (() => {
     const nameOf = (id) => { const x = (ctx.members || []).find(m => m.id === id); return x ? x.n : 'เพื่อน'; };
     let tl = PVP_SECS, t0 = now(), endR = null, netMsg = '', lastPv = 0, lastHud = 0, hudEl = null, hudKey = '';
     let ring = null, R0 = 15, ringOn = false, graceT = GRACE, graceN = 0, tgId = '';
-    const out = [], kills = {}, dealt = {}, leftAt = {}, feed = [];
-    const cnt = { pd: 0, rf: 0, hitG: 0 }; // ให้สคริปต์ทดสอบอ่าน
-    const C = crew(ctx, { pvp: true, lv: ctx.lv, allow: (id) => roster.includes(id), tg: () => tgId, tagTg: (g) => g.pid === tgId, onDrop: (g) => { leftAt[g.pid] = now(); } });
+    let respT = 0, lay = { zones: [], rocks: [] }, lead = '', crown = null, orb = null, orbN = 0, orbAt = ORB_GAP, orbSay = 0;
+    const out = [], kills = {}, pts = {}, deaths = {}, dealt = {}, leftAt = {}, feed = []; // out = คนที่ออกจากห้องไปแล้ว
+    const dead = new Map(); // หัวหน้าห้อง: ใครล้มอยู่ (กันนับแต้มซ้ำ)
+    const cnt = { pd: 0, rf: 0, hitG: 0, bk: 0, bn: 0 }; // ให้สคริปต์ทดสอบอ่าน
+    const C = crew(ctx, { pvp: true, lv: ctx.lv, allow: (id) => roster.includes(id), tg: () => tgId, tagTg: (g) => g.pid === tgId, onDrop: (g) => { leftAt[g.pid] = now(); }, onBounce: bounceHit });
     const { ghosts } = C;
+    const say = (txt, me) => { feed.push({ t: now(), txt, me: !!me }); if (feed.length > 4) feed.shift(); hudKey = ''; };
+    /* เพื่อนกระโดดจากเห็ดลงมาทุบ: โดนเราบนจอเรา = โดนจริง */
+    function bounceHit(g) {
+      const p = S().player; cnt.bn++; const at = g.pos.clone().setY(0); Phys.impact(at, { r: 2.4, rocks: 8, dust: 9, hot: 0.5, glow: '#ff8ad0', size: 0.14 }); Vfx.ring(at, { color: '#ff8ad0', radius: 3.2, dur: 0.4, k: 2.2 });
+      if (p.alive && p.pos.distanceTo(at) < 3.2 + p.radius) K().damage(g, p, 1.6, { slam: true, heavy: true, kb: 7 });
+    }
 
     /* ----- ดาเมจ ----- */
     // เราโดนท่าของเพื่อน (คิดบนเครื่องเรา): บอกทุกเครื่องว่าใครตีเราเท่าไร
@@ -16368,6 +16407,7 @@ const Party = (() => {
       if (g) { Vfx.num(K().chest(g), String(d), m.a === myId_ ? 'crit' : ''); g.flash = 1; }
       if (m.a === myId_) { const p = S().player; p.ult = Math.min(100, p.ult + d / ((g && g.maxHp) || p.maxHp) * 70); }
     }
+    function gotBk(m) { const s = S(); if (!s || s.over) return; cnt.bk++; Versus.stagger(s.player, Math.max(0.2, Math.min(0.8, +m.L || 0.4)), String(m.tx || '').slice(0, 20)); }
     // เพื่อนสะท้อนท่าของเรากลับมา: คิดดาเมจที่เราโดนบนเครื่องเรา
     function gotRf(m) {
       const s = S(); if (!s || s.over || m.to !== myId_) return;
@@ -16375,23 +16415,52 @@ const Party = (() => {
       cnt.rf++;
       K().damage(g, p, Math.max(0.1, Math.min(+m.m || 1, 8)), { reflected: true, heavy: true });
     }
-    /* ----- ตกรอบ ----- */
+    /* ----- ล้ม นับแต้ม เกิดใหม่ ----- */
     function gotKo(m) { // หัวหน้าห้องเท่านั้น
-      if (!roster.includes(m.v) || out.includes(m.v)) return;
-      const kf = { t: 'kf', v: m.v, by: m.by && m.by !== m.v && roster.includes(m.by) ? m.by : '', left: m.left ? 1 : 0 };
-      bcast(kf); onKf(kf);
+      if (!roster.includes(m.v) || out.includes(m.v) || (!m.left && dead.has(m.v))) return;
+      const by = m.by && m.by !== m.v && roster.includes(m.by) ? m.by : '';
+      if (!m.left) dead.set(m.v, { t: now(), down: false });
+      const kf = { t: 'kf', v: m.v, by, p: by ? (m.v === lead ? 2 : 1) : 0, left: m.left ? 1 : 0 };
+      onKf(kf); kf.ld = lead; bcast(kf);
     }
     function onKf(kf) {
-      if (!out.includes(kf.v)) out.push(kf.v);
-      if (kf.by) kills[kf.by] = (kills[kf.by] || 0) + 1;
-      const txt = kf.left ? nameOf(kf.v) + ' ออกจากการดวล' : kf.by ? nameOf(kf.by) + ' ล้ม ' + nameOf(kf.v) + ' แล้ว' : nameOf(kf.v) + ' ตกรอบ';
-      feed.push({ t: now(), txt: kf.by === myId_ ? 'คุณล้ม ' + nameOf(kf.v) + ' แล้ว' : kf.v === myId_ ? 'คุณตกรอบ' + (kf.by ? ' (โดย ' + nameOf(kf.by) + ')' : '') : txt, me: kf.by === myId_ || kf.v === myId_ });
-      if (feed.length > 4) feed.shift();
-      const g = ghosts.get(kf.v); if (g && !kf.left) Vfx.num(K().chest(g), 'ตกรอบ!', 'info');
-      if (kf.by === myId_) Vfx.banner('ล้มคู่แข่งได้!', 'win');
+      const lv0 = lead === kf.v;
+      if (kf.left) { if (!out.includes(kf.v)) out.push(kf.v); say(nameOf(kf.v) + ' ออกจากการดวล'); }
+      else {
+        deaths[kf.v] = (deaths[kf.v] || 0) + 1; if (kf.by) { kills[kf.by] = (kills[kf.by] || 0) + 1; pts[kf.by] = (pts[kf.by] || 0) + (+kf.p || 1); }
+        const add = kf.p > 1 ? ' +' + kf.p : ''; // ล้มคนนำ
+        say(kf.by === myId_ ? 'คุณล้ม ' + nameOf(kf.v) + add : kf.v === myId_ ? (kf.by ? nameOf(kf.by) + ' ล้มคุณ' + add : 'คุณล้มเอง') : kf.by ? nameOf(kf.by) + ' ล้ม ' + nameOf(kf.v) + add : nameOf(kf.v) + ' ล้มเอง', kf.by === myId_ || kf.v === myId_);
+        const g = ghosts.get(kf.v); if (g) Vfx.num(K().chest(g), 'ล้ม!', 'info');
+      }
+      const was = lead; if (host) relead(); else if (kf.ld != null) setLead(kf.ld);
+      if (!kf.left && kf.by === myId_) Vfx.banner((lv0 ? 'ล้มคนนำได้ 2 แต้ม!' : 'ล้มได้ 1 แต้ม!') + (lead === myId_ && was !== myId_ ? ' คุณนำอยู่' : ''), 'win');
       hudKey = '';
     }
-    const aliveIds = () => roster.filter(id => !out.includes(id));
+    /* คนนำ = แต้มสูงสุดคนเดียว · แต้มเท่ากันให้คนเดิมถือมงกุฎต่อ */
+    function relead() {
+      let v = 0, L = []; roster.forEach(id => { if (out.includes(id)) return; const n = pts[id] || 0; if (n > v) { v = n; L = [id]; } else if (n === v && v) L.push(id); });
+      setLead(L.length === 1 ? L[0] : L.includes(lead) ? lead : '');
+    }
+    function setLead(id) {
+      if (id === lead) return; lead = id; const s = S(); if (!s || s.over || !id) return;
+      if (id === myId_) say('คุณนำอยู่ ใครล้มคุณได้ 2 แต้ม', true); else say(nameOf(id) + ' นำอยู่ ล้มได้ 2 แต้ม');
+    }
+    const place = () => { const L = roster.filter(id => !out.includes(id)).sort(order); return L.indexOf(myId_) + 1; };
+    const order = (a, b) => (pts[b] || 0) - (pts[a] || 0) || (deaths[a] || 0) - (deaths[b] || 0) || (dealt[b] || 0) - (dealt[a] || 0);
+    function reborn(p) {
+      const s = S(), q = Versus.spawnAt(lay, s.R - 1, [...ghosts.values()].filter(g => g.alive && g.seen));
+      p.revUsed = false; p.shd = 0; p.sts = null; Object.keys(p.buffs).forEach(k => { p.buffs[k] = 0; }); p.bubble.set(0); p.alive = true; p.hp = p.lagHp = p.maxHp; p.state = 'idle'; p.st = 0; p.iframe = 2; p.kb.set(0, 0, 0); p.leap = p.dash = p.launch = null; p.byF = null; p.cds.dodge = 0; p.rlN = null;
+      p.pos.set(q[0], 0, q[1]); p.yaw = q[2] + Math.PI; p.hero.setExpr(null); Vfx.pillar(p.pos, { color: '#38e8ff' }); Vfx.num(K().chest(p), 'กลับมาสู้!', 'heal'); Sfx.play('heal', { at: p.pos });
+    }
+
+    /* ----- ลูกพลังกลางสนาม: หัวหน้าห้องปล่อยและตัดสินว่าใครเก็บได้ ----- */
+    function orbOn(n) { const s = S(); if (!s || s.over || (orb && orb.n === n)) return; if (orb) orb.end(); orbN = n; orb = Versus.orb(s.scene, 0, 0); orb.n = n; orb.ask = 0; say('ลูกพลังโผล่กลางสนามแล้ว!'); }
+    function orbAsk(id, n) { if (!host || !orb || orb.n !== n || out.includes(id)) return; const m = { t: 'ot', n, id }; bcast(m); onOt(m); }
+    function onOt(m) {
+      if (orb && orb.n === m.n) { orb.end(); orb = null; } orbN = Math.max(orbN, m.n); const s = S(); if (!s) return; const f = m.id === myId_ ? s.player : ghosts.get(m.id); if (!f) return;
+      f.buffs.orb = 10; Vfx.pillar(f.pos, { color: '#ffb03a', h: 5, r: 0.8, dur: 0.7 }); Vfx.ring(f.pos, { color: '#ffb03a', radius: 2.6, dur: 0.4, k: 2 }); Sfx.play('skill', { kind: 'crit3', at: f.pos });
+      if (m.id === myId_) Vfx.banner('ได้ลูกพลัง ตีแรงขึ้น 10 วินาที', 'go'); else say(nameOf(m.id) + ' ได้ลูกพลัง ระวัง!');
+    }
 
     /* ----- วงสนามหดช่วงท้าย ----- */
     function makeRing(s) {
@@ -16411,7 +16480,7 @@ const Party = (() => {
     }
     function tickRing(s) {
       const k0 = Math.max(0, Math.min(1, (RING_AT - tl) / (RING_AT - RING_END))), k = k0 * k0 * (3 - 2 * k0);
-      const R = R0 + (RING_MIN - R0) * k;
+      const R = R0 + (Math.max(8.5, R0 * 0.55) - R0) * k;
       s.R = R; // ขอบสนามที่ทุกคนเดินออกไปไม่ได้ (updFighter ดันกลับเข้าวง)
       if (k0 > 0 && !ringOn && !s.over) { ringOn = true; Vfx.banner('วงสนามกำลังหด!', 'go'); }
       if (ring) { ring.visible = k0 > 0; ring.scale.set(R - 0.55, 1, R - 0.55); ring.material.uniforms.uT.value = Engine.clock.t; }
@@ -16420,11 +16489,10 @@ const Party = (() => {
     /* ----- กล่องคู่แข่ง + ข่าวการล้ม ----- */
     function renderHud() {
       const t = now();
-      const all = [...ghosts.values()], few = all.length <= 6 ? all : hudPick(all.filter(g => !out.includes(g.pid)), (g) => tgId === g.pid);
-      const html = (all.length > 6 ? `<div class="ph">เหลือ ${aliveIds().length} จาก ${roster.length} คน</div>` : '') + few.map(g => {
-        const pct = Math.max(0, Math.min(100, g.hp / (g.maxHp || 1) * 100)), isOut = out.includes(g.pid);
-        const stx = isOut ? 'ตกรอบแล้ว' : !g.seen || t - g.seen > 3000 ? 'สัญญาณขาด' : 'สู้อยู่';
-        return `<div class="pm en ${isOut ? 'ko' : ''}">${pface(g)}${esc(g.name)} <small>ล้ม ${kills[g.pid] || 0}</small>${tgId === g.pid ? '<em>เป้า</em>' : ''}<div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><span class="s">${stx}</span></div>`;
+      const all = [...ghosts.values()].filter(g => !out.includes(g.pid)).sort((a, b) => order(a.pid, b.pid)), few = all.length <= 6 ? all : all.slice(0, 5).concat(all.slice(5).find(g => g.pid === tgId) || all[5]);
+      const html = (all.length > 6 ? `<div class="ph">ผู้เล่น ${all.length + 1} คน</div>` : '') + few.map(g => {
+        const pct = Math.max(0, Math.min(100, g.hp / (g.maxHp || 1) * 100)), lost = !g.seen || t - g.seen > 3000;
+        return `<div class="pm en ${g.alive ? '' : 'ko'}${g.pid === lead ? ' ld' : ''}">${pface(g)}${esc(g.name)} <small>${pts[g.pid] || 0} แต้ม</small>${tgId === g.pid ? '<em>เป้า</em>' : ''}<div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><span class="s">${lost ? 'สัญญาณขาด' : !g.alive ? 'กำลังเกิดใหม่' : g.pid === lead ? 'นำอยู่ ล้มได้ 2 แต้ม' : ''}</span></div>`;
       }).join('') + feed.filter(f => t - f.t < 6000).map(f => `<div class="kf ${f.me ? 'me' : ''}">${esc(f.txt)}</div>`).join('');
       if (html !== hudKey) { hudKey = html; hudEl.innerHTML = html; }
     }
@@ -16436,8 +16504,10 @@ const Party = (() => {
       async setup(s) {
         R0 = s.R;
         const p = s.player, idx = Math.max(0, roster.indexOf(myId_)), c = Math.max(2, roster.length);
-        const a = idx / c * Math.PI * 2, rr = Math.min(R0 * 0.72, Math.max(Math.min(8, R0 * 0.55), c * 0.45)); // คนมาก วงยืนกว้างขึ้น ไม่ยืนซ้อนกัน
-        p.pos.set(Math.sin(a) * rr, 0, Math.cos(a) * rr); p.yaw = a + Math.PI; // ยืนรอบวง หันเข้ากลางสนาม
+        lay = Versus.layout(ctx.seed, R0, c); s.world.solids = World.rocks(s.scene, o.theme, lay.rocks); lay.rocks.forEach((q, i) => { q.s = s.world.solids[i].r; });
+        Terrain.theme(o.theme || 'CS'); Terrain.build(s, lay.zones); crown = Versus.crown(s.scene);
+        const q = Versus.spawnAt(lay, R0, [], idx / c * Math.PI * 2); p.pos.set(q[0], 0, q[1]); p.yaw = q[2] + Math.PI; // ยืนรอบวง หันเข้ากลางสนาม ไม่ทับหินหรือพื้นที่พิเศษ
+        { const k = 1 + (Battle.duelHp(p.lvl) - 1) * 0.55; p.maxHp = Math.round(p.maxHp * k); p.hp = p.lagHp = p.maxHp; } // เลือดหนาขึ้น มีเวลาหลบและสวน ไม่ล้มในไม่กี่วินาที
         p.onDamaged = onHurt;
         C.recAnim(p.hero);
         (ctx.members || []).forEach(x => C.addGhost(x));
@@ -16466,12 +16536,19 @@ const Party = (() => {
         const s = S(); if (f !== s.player) return;
         const msg = { t: 'ko', by: by && by.ghost ? by.pid : '' };
         if (host) { msg.v = myId_; gotKo(msg); } else toHost(msg);
-        Vfx.banner('ตกรอบ! ดูเพื่อนสู้ต่อ', 'lose');
+        respT = RESPAWN; Vfx.banner('ล้มแล้ว เกิดใหม่ใน ' + RESPAWN + ' วินาที', 'lose');
       },
       tick(dt) {
         const s = S(), p = s.player, raw = Engine.clock.raw || dt, t = now();
         if (host) { if (!s.over) tl = PVP_SECS - (t - t0) / 1000; }
         else if (!s.over) tl -= raw;
+        if (!p.alive && !s.over && !endR && (respT -= raw) <= 0) { reborn(p); if (host) dead.delete(myId_); }
+        { const g = lead === myId_ ? p : ghosts.get(lead) || null; if (crown) { crown.set(g); crown.tick(raw); } }
+        Terrain.tick(dt, [], { host: false, vs: s.frozen || s.over ? () => { } : Versus.zone });
+        const el = PVP_SECS - tl;
+        if (!s.over && orbSay < orbAt && el > orbAt - 4 && el < orbAt) { orbSay = orbAt; say('อีก 4 วินาที ลูกพลังโผล่'); }
+        if (el >= orbAt) { orbAt += ORB_GAP; if (host && !s.over && tl > 6 && !orb) { const n = orbN + 1; bcast({ t: 'ob', n }); orbOn(n); } }
+        if (orb) { orb.tick(raw); if (!s.over && p.alive && Math.hypot(p.pos.x - orb.x, p.pos.z - orb.z) < 1.35 && t - orb.ask > 700) { orb.ask = t; if (host) orbAsk(myId_, orb.n); else toHost({ t: 'og', n: orb.n }); } }
         // เริ่มเกม: ยืนนิ่งพร้อมกันครู่หนึ่ง (เครื่องที่โหลดช้ากว่าไม่เสียเปรียบ)
         if (graceT > 0) { const gc = Math.ceil(graceT); if (gc !== graceN && gc >= 1 && gc <= 3) { graceN = gc; Battle.countFx(gc); } graceT -= raw; s.frozen = true; p.iframe = Math.max(p.iframe, 0.6); if (graceT <= 0) { s.frozen = false; Battle.countFx(0, 'สู้!'); } }
         ghosts.forEach(g => C.ghostTick(g, raw));
@@ -16482,8 +16559,13 @@ const Party = (() => {
         C.pump(t);
         if (host) {
           // สถานะตายที่ส่งมากับตำแหน่ง (เผื่อข้อความตกรอบหาย)
-          ghosts.forEach(g => { if (g.seen && !g.alive && !out.includes(g.pid)) { g.deadT = g.deadT || t; if (t - g.deadT > 2000) gotKo({ v: g.pid, by: '' }); } else g.deadT = 0; });
-          if (t - lastPv > 500) { lastPv = t; bcast({ t: 'pv', tl: Math.round(tl * 10) / 10, o: out }); }
+          ghosts.forEach(g => {
+            const D = dead.get(g.pid);
+            if (g.seen && !g.alive) { if (D) D.down = true; g.deadT = g.deadT || t; if (!D && t - g.deadT > 2000) gotKo({ v: g.pid, by: '' }); }
+            else { g.deadT = 0; if (D && g.alive && (D.down || t - D.t > 9000)) dead.delete(g.pid); if (g.alive && g.seen && out.includes(g.pid) && N && N.members.has(g.pid)) { out.splice(out.indexOf(g.pid), 1); relead(); } } // กลับเข้ามาใหม่หลังหลุด
+          });
+          roster.forEach(id => { if (id !== myId_ && !out.includes(id) && leftAt[id] && N && !N.members.has(id) && t - leftAt[id] > 15000) gotKo({ v: id, by: '', left: 1 }); }); // หลุดนานเกิน 15 วินาที
+          if (t - lastPv > 500) { lastPv = t; bcast({ t: 'pv', tl: Math.round(tl * 10) / 10, o: out, sc: roster.map(id => [id, pts[id] || 0, kills[id] || 0, deaths[id] || 0]), ld: lead, ob: orb ? orb.n : 0, zc: r2(Terrain.clock()) }); }
         }
         if (t - lastHud > 150) { lastHud = t; renderHud(); }
         C.placeTags();
@@ -16494,14 +16576,16 @@ const Party = (() => {
       },
       hudSub() {
         const s = S();
-        return 'เหลือ ' + aliveIds().length + ' จาก ' + roster.length + ' คน · ล้มได้ ' + (kills[myId_] || 0) + ' คน'
-          + (graceT > 0 ? ' · เริ่มใน ' + Math.ceil(graceT) : !s.player.alive ? ' · ตกรอบแล้ว ดูเพื่อนสู้ต่อ' : ringOn ? ' · วงสนามกำลังหด' : '') + (netMsg ? ' · ' + netMsg : '');
+        return (graceT > 0 ? 'เริ่มใน ' + Math.ceil(graceT) : !s.player.alive ? 'เกิดใหม่ใน ' + Math.max(1, Math.ceil(respT)) + ' วินาที' : (pts[myId_] || 0) + ' แต้ม · อันดับ ' + place() + ' จาก ' + (roster.length - out.length) + (ringOn ? ' · วงสนามกำลังหด' : '')) + (netMsg ? ' · ' + netMsg : '');
       },
       timerText() { const t = Math.max(0, Math.ceil(tl)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); },
+      left: () => tl,
+      netStagger(pid, L, tx) { const x = { t: 'bk', to: pid, L: r2(L), tx: tx || '' }; if (host) bcast(x); else toHost(x); }, // คนตีโดนปัด: เครื่องของเขาเป็นคนเซเอง
+      netBounce() { C.sendFx('bn', 0); },
       /* สำหรับสคริปต์ทดสอบ: ดูสถานะอย่างเดียว */
       dbg() {
         const s = S(), p = s ? s.player : null;
-        return { host, me: myId_, pvp: true, tl: Math.round(tl), R: s ? r2(s.R) : 0, out: out.slice(), kills: Object.assign({}, kills), dealt: Object.assign({}, dealt), tg: tgId, end: endR ? endR.banner : '', net: cnt,
+        return { host, me: myId_, pvp: true, pts: Object.assign({}, pts), deaths: Object.assign({}, deaths), lead, crown: crown && crown.who ? crown.who.name : '', orb: orb ? orb.n : 0, orbB: p ? r2(p.buffs.orb || 0) : 0, respT: r2(respT), lay, solids: s && s.world.solids ? s.world.solids.length : 0, zones: Terrain.list(), tl: Math.round(tl), R: s ? r2(s.R) : 0, out: out.slice(), kills: Object.assign({}, kills), dealt: Object.assign({}, dealt), tg: tgId, end: endR ? endR.banner : '', net: cnt,
           hp: p ? Math.round(p.hp) : 0, mh: p ? p.maxHp : 0, lv: p ? p.lvl : 0, alive: p ? p.alive : false, x: p ? r2(p.pos.x) : 0, z: p ? r2(p.pos.z) : 0, frozen: s ? !!s.frozen : false,
           ghosts: [...ghosts.values()].map(g => ({ id: g.pid, name: g.name, x: r2(g.pos.x), z: r2(g.pos.z), alive: g.alive, hp: Math.round(g.hp), mh: g.maxHp, lv: g.lvl, team: g.team, anim: g.hero.curName, seen: !!g.seen, inF: s ? s.fighters.includes(g) : false })) };
       },
@@ -16510,15 +16594,10 @@ const Party = (() => {
         if (endR) return endR;
         if (!host) return null;
         const s = S(), t = now();
-        const alive = roster.filter(id => !out.includes(id) && (id === myId_ || (N && N.members.has(id)) || t - (leftAt[id] || 0) < 15000)); // หลุดไม่เกิน 15 วินาทียังรอได้
-        let why = '';
-        if (alive.length <= 1) why = alive.length ? 'last' : 'none';
-        else if (tl <= 0) why = 'time';
-        if (!why) return null;
-        // อันดับ: คนที่ยังอยู่เรียงตามพลังชีวิตที่เหลือ แล้วต่อด้วยคนที่ตกรอบทีหลังก่อน
-        const hpOf = (id) => { if (id === myId_) return s.player.hp / s.player.maxHp; const g = ghosts.get(id); return g ? g.hp / (g.maxHp || 1) : 0; };
-        const rank = alive.slice().sort((a, b) => hpOf(b) - hpOf(a)).concat(out.slice().reverse(), roster.filter(id => !alive.includes(id) && !out.includes(id)));
-        const r = { pvp: 1, why, c: roster.length, rank: rank.map(id => ({ id, n: nameOf(id), k: kills[id] || 0, d: Math.round(dealt[id] || 0) })) };
+        const here = roster.filter(id => !out.includes(id) && (id === myId_ || (N && N.members.has(id)) || t - (leftAt[id] || 0) < 15000)); // หลุดไม่เกิน 15 วินาทียังรอได้
+        const why = tl <= 0 ? 'time' : here.length <= 1 ? 'last' : ''; if (!why) return null;
+        const rank = here.slice().sort(order).concat(roster.filter(id => !here.includes(id)).sort(order)); // แต้มมากก่อน แต้มเท่ากันดูคนที่ล้มน้อยกว่า แล้วดาเมจ
+        const r = { pvp: 1, why, c: roster.length, rank: rank.map(id => ({ id, n: nameOf(id), p: pts[id] || 0, k: kills[id] || 0, x: deaths[id] || 0, d: Math.round(dealt[id] || 0) })) };
         bcast({ t: 'end', r });
         endR = mkEnd(r);
         if (N) N.stage = 'lobby';
@@ -16528,14 +16607,15 @@ const Party = (() => {
         C.dispose();
         if (hudEl) hudEl.remove();
         if (ring) { if (ring.parent) ring.parent.remove(ring); ring.geometry.dispose(); ring.material.dispose(); ring = null; }
+        Terrain.dispose(); if (crown) { crown.end(); crown = null; } if (orb) { orb.end(); orb = null; }
         if (F === ctl) F = null;
       }
     };
     function mkEnd(r) {
       const rank = Array.isArray(r.rank) ? r.rank : [], i = rank.findIndex(x => x.id === myId_), me = rank[i] || {};
       const win = i === 0;
-      const banner = win ? (r.why === 'time' ? 'หมดเวลา! คุณชนะ' : 'ผู้รอดคนสุดท้าย!') : r.why === 'time' ? 'หมดเวลา' : 'จบการดวล';
-      return Object.assign({}, r, { win, banner, place: i + 1, myKo: me.k || 0, myDmg: me.d || 0, tok: ctx.tok });
+      const banner = win ? (r.why === 'time' ? 'หมดเวลา! คุณชนะ' : 'เหลือคุณคนเดียว!') : r.why === 'time' ? 'หมดเวลา' : 'จบการดวล';
+      return Object.assign({}, r, { win, banner, place: i + 1, myPt: me.p || 0, myOut: me.x || 0, myKo: me.k || 0, myDmg: me.d || 0, tok: ctx.tok });
     }
     /* ข้อความในสนาม */
     const ctl = {
@@ -16544,27 +16624,33 @@ const Party = (() => {
       netMsg(t) { netMsg = t; },
       lost(msg) { if (!endR) endR = { pvp: 1, win: false, banner: 'การดวลหยุดลง', lost: msg, rank: [], c: roster.length, tok: ctx.tok }; },
       resend() { },
-      canJoin: (pid) => roster.includes(pid) && !out.includes(pid), // ดวลกันเอง: เข้ากลางคันได้เฉพาะคนในรอบนี้ที่หลุดแล้วต่อใหม่
+      canJoin: (pid) => roster.includes(pid), // ดวลกันเอง: เข้ากลางคันได้เฉพาะคนในรอบนี้ที่หลุดแล้วต่อใหม่
       bye(pid) { if (host) gotKo({ v: pid, by: '', left: 1 }); },
       hostRecv(mem, msg) {
         const g = ghosts.get(mem.id);
         switch (msg.t) {
           case 'p': if (g) C.ghostState(g, msg); msg.f = mem.id; bcast(msg, true, mem.id); break;
-          case 'fx': if (g) C.replay(g, msg.k, msg.i, msg.tg); msg.f = mem.id; bcast(msg, false, mem.id); break;
+          case 'fx': if (g) C.replay(g, msg.k, msg.i, msg.tg, msg.pf); msg.f = mem.id; bcast(msg, false, mem.id); break;
           case 'pd': msg.v = mem.id; gotPd(msg); bcast(msg, false, mem.id); break;
           case 'rf': msg.f = mem.id; if (msg.to === myId_) gotRf(msg); else bcast(msg, false, mem.id); break;
           case 'ko': gotKo({ v: mem.id, by: msg.by }); break;
+          case 'og': orbAsk(mem.id, msg.n); break;
+          case 'bk': if (msg.to === myId_) gotBk(msg); else bcast(msg, false, mem.id); break;
         }
       },
       clientRecv(msg) {
         const s = S(); if (!s) return;
         switch (msg.t) {
           case 'p': { const g = ghosts.get(msg.f); if (g) C.ghostState(g, msg); break; }
-          case 'fx': C.replay(ghosts.get(msg.f), msg.k, msg.i, msg.tg); break;
+          case 'fx': C.replay(ghosts.get(msg.f), msg.k, msg.i, msg.tg, msg.pf); break;
           case 'pd': gotPd(msg); break;
           case 'rf': gotRf(msg); break;
           case 'kf': onKf(msg); break;
-          case 'pv': tl = +msg.tl || 0; (msg.o || []).forEach(id => { if (!out.includes(id)) out.push(id); }); break;
+          case 'pv': tl = +msg.tl || 0; out.length = 0; (msg.o || []).forEach(id => out.push(id)); (Array.isArray(msg.sc) ? msg.sc : []).forEach(x => { pts[x[0]] = +x[1] || 0; kills[x[0]] = +x[2] || 0; deaths[x[0]] = +x[3] || 0; });
+            setLead(typeof msg.ld === 'string' ? msg.ld : ''); if (msg.ob && !orb && +msg.ob > orbN) orbOn(+msg.ob); if (msg.zc != null) Terrain.sync(+msg.zc || 0); break;
+          case 'ob': orbOn(+msg.n || 1); break;
+          case 'ot': onOt(msg); break;
+          case 'bk': if (msg.to === myId_) gotBk(msg); break;
           case 'end': if (!endR) { endR = mkEnd(msg.r || {}); if (N) N.stage = 'lobby'; } break;
         }
       }
@@ -17232,7 +17318,7 @@ const Feel = (() => {
     return true;
   };
   F.counter = function (f, a) {
-    if (!(f.buffs.pf > 0)) return a; f.buffs.pf = 0; f.buffs.counter = 0; Vfx.num(top(f), 'สวนกลับ!', 'info');
+    if (!on()) return Versus.counter(f, a); if (!(f.buffs.pf > 0)) return a; f.buffs.pf = 0; f.buffs.counter = 0; Vfx.num(top(f), 'สวนกลับ!', 'info');
     if (!a.proj) { const c = f.pos.clone().addScaledVector(K().fwd(f), 1.2); Vfx.card(c.setY(1), { tex: 'flash', color: '#8fe8ff', size: 1, size2: 3.6, dur: 0.24, inn: 0, hold: 0.15, k: 2, cov: 0.5 }); }
     return Object.assign({}, a, { mult: a.mult * 2, heavy: true, big: true, kb: Math.max(a.kb || 0, 8), ring: a.proj ? 0 : Math.max(a.ring || 0, 2.4) });
   };
@@ -17360,7 +17446,7 @@ const Terrain = (() => {
     a.castShadow = b.castShadow = true; g.add(a, b, u); for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(mg.dt, dots), q = i ? i * 1.257 : 0, r = i ? 0.72 : 0, y = 0.5 + 0.627 * Math.sqrt(Math.max(0, 1 - (r / 1.12) * (r / 1.12))); m.position.set(Math.cos(q) * r, y, Math.sin(q) * r); m.rotation.set(Math.sin(q) * r * 0.55, 0, -Math.cos(q) * r * 0.55); g.add(m); }
     return g;
   }
-  T.theme = (id) => { th = id; type = T.typeOf(id); };
+  T.RAD = RAD; T.theme = (id) => { th = id; type = T.typeOf(id); };
   T.build = function (s, L) {
     T.dispose(); scene = s.scene; clock = rnd(0, 2);
     (L || []).slice(0, 12).forEach(q => {
@@ -17403,7 +17489,8 @@ const Terrain = (() => {
       /* ผู้เล่นของเครื่องนี้ */
       if (p.alive) {
         const inn = Math.hypot(h.x - p.pos.x, h.z - p.pos.z) < h.r * (type === 'bounce' ? 0.92 : 0.9) + p.radius * 0.3 && p.pos.y < 0.4;
-        if (type === 'bounce') { if (inn && !h.pIn && (p.state === 'idle' || p.state === 'move' || p.state === 'dodge') && p.intent.lengthSq() > 0.01) bounceP(p, h); }
+        if (H.vs) H.vs(p, h, inn, fire, type, bounceP); // ดวลกับเพื่อน: แรงกว่าและล้มได้จริง (64-versus.js)
+        else if (type === 'bounce') { if (inn && !h.pIn && (p.state === 'idle' || p.state === 'move' || p.state === 'dodge') && p.intent.lengthSq() > 0.01) bounceP(p, h); }
         else if (inn && type === 'fire') { if (h.pt <= 0) { h.pt = 1; sting(p, 0.02, '#ff8a3a', h.pIn ? '' : 'ร้อน! ล่อมอนสเตอร์มาตรงนี้ได้'); } }
         else if (inn && type === 'bog') { if (h.pt <= 0) { h.pt = 1.2; sting(p, 0.015, '#b8ff4a', h.pIn ? '' : 'แอ่งพิษ! ล่อมอนสเตอร์มาตรงนี้ได้'); } }
         else if (inn && fire) { if (type === 'volt') sting(p, 0.05, '#5ad8ff', 'ไฟฟ้าช็อต!'); else if (p.state === 'idle' || p.state === 'move') { p.leap = { from: p.pos.clone().setY(0), to: p.pos.clone().setY(0), t: 0, L: 0.6, h: 1.4 }; p.iframe = Math.max(p.iframe, 0.4); } }
@@ -17423,6 +17510,224 @@ const Terrain = (() => {
     }
   };
   return T;
+})();
+
+/* ---- 64-versus.js ---- */
+/* ===== Versus: กติกาดวลที่ทำให้คนสู้คนสนุก (27 ธ.ค. 69 ผู้ใช้สั่ง "แก้ทุกอย่างตามที่เสนอ เพื่อความสนุก") ใช้เฉพาะโหมดที่สู้กันเอง (mode.vs) ยกเว้นด่านสอนเล่น
+   1 สามท่าแก้กัน: การ์ดปัดตีเบา (คนตีเซ) · ตีหนักทำให้การ์ดแตก · ตีเบาขัดตีหนักที่เพิ่งง้าง
+   2 กลิ้งติดกันได้ 2 ครั้ง (ดาบคู่ 3) แล้วพัก 2 วินาที
+   3 หลบหรือกันพอดี › ตีสวนแรงขึ้น 1.4 เท่า
+   4 20 วินาทีสุดท้าย ทุกคนตีแรงขึ้น · โดนซัดไปชนหินหรือขอบสนามแล้วมึนสั้น ๆ
+   5 สมองคู่ดวล: นิสัย 3 แบบ เปิดเกมไม่ซ้ำ ไม่พุ่งใส่คนที่กำลังพุ่ง (แก้อาการดาบใหญ่กับมีดคู่พุ่งสวนกันทุกครั้ง)
+   6 ห้องดวลกับเพื่อน: พื้นที่พิเศษ หิน ลูกพลังกลางสนาม มงกุฎคนนำ (ตัวโหมดอยู่ใน 63-party.js) ===== */
+const Versus = (() => {
+  const W = {}, S = () => Battle.state(), K = () => Battle.kit, V = () => new THREE.Vector3(), UP = new THREE.Vector3(0, 0.55, 0);
+  const on = () => { const s = S(); return !!s && !!s.mode.vs && !s.o.tutor; };
+  const top = (f) => K().chest(f).add(UP), mine = (a, b) => a.isPlayer || (b && b.isPlayer), now = () => performance.now(), R0 = Math.random;
+  const say = (f, t, cls) => Vfx.num(top(f), t, cls || 'info');
+  W.on = on; W.n = { deflect: 0, guard: 0, cut: 0, perfect: 0, slam: 0, rest: 0 }; // ให้สคริปต์ทดสอบอ่าน
+
+  /* ---------- กลิ้งติดกันได้จำกัด ---------- */
+  const REST = 2;
+  W.rolls = (f) => f.cls.dodgeCd ? 3 : 2;
+  W.rolled = function (f) {
+    if (!on() || f.ghost) return; const m = W.rolls(f); if (f.rlN == null) f.rlN = m; f.rlN--; f.rlT = 1.5;
+    if (f.rlN <= 0) { f.rlN = 0; f.rlT = REST; f.cds.dodge = REST; W.n.rest++; if (f.isPlayer && !f.ai) say(f, 'กลิ้งหมดแล้ว รอ 2 วินาที', 'miss'); }
+  };
+  W.tick = function (f, dt) { // เรียกจาก updFighter ทุกเฟรม
+    if (f.rlT > 0) { f.rlT -= dt; if (f.rlT <= 0) f.rlN = W.rolls(f); }
+    if (f.slT > 0) f.slT -= dt; if (f.cutT > 0) f.cutT -= dt; if (f.dfT > 0) f.dfT -= dt;
+  };
+
+  /* ---------- หลบพอดี / กันพอดี › สวนกลับ 1.4 เท่า ---------- */
+  function perfect(f, text) {
+    f.buffs.pf = 2; f.ult = Math.min(100, f.ult + 6); W.n.perfect++;
+    if (f.rlN != null && !f.ghost) { f.rlN = Math.min(W.rolls(f), f.rlN + 1); if (f.cds.dodge > 0.4) f.cds.dodge = 0.4; f.rlT = 1.5; } // หลบสวยได้กลิ้งคืน 1 ครั้ง
+    if (f.isPlayer) { say(f, text); Sfx.play('skill', { kind: 'crit3', at: f.pos }); }
+    Vfx.ring(f.pos, { color: '#8fe8ff', radius: 1.9, dur: 0.3, k: 2 }); Vfx.burst(K().chest(f), { n: 10, color: '#8fe8ff', color2: '#ffffff', speed: 4.5, size: 0.18 });
+  }
+  W.dodged = function (f, src) {
+    if (!on() || f.state !== 'dodge' || src === f || now() - (f.pfAt || -1e9) < 700) return false; f.pfAt = now();
+    if (f.ai && R0() > 0.25 + (f.ai.skill || 0.5) * 0.35) return false; // บอทหลบพอดีได้เป็นบางครั้ง
+    perfect(f, 'หลบได้พอดี! ตีสวนแรงขึ้น'); return true;
+  };
+  W.parried = function (f, src, at, o) {
+    if (!on() || !(f.st < 0.28) || !f.pfB || now() - (f.pfAt || -1e9) < 500) return false; f.pfAt = now(); perfect(f, 'กันได้พอดี! ตีสวนแรงขึ้น');
+    Sfx.play('block', { at, shield: true, gap: 0 }); Vfx.burst(at, { n: 16, color: '#ffd34f', color2: '#ffffff', speed: 6.5, size: 0.22 });
+    if (!o.proj && src.pos) W.stagger(src, 0.6, 'เสียหลัก!'); return true;
+  };
+  W.counter = function (f, a) {
+    if (!on() || !(f.buffs.pf > 0)) return a; f.buffs.pf = 0; f.pfUse = 1; if (mine(f)) say(f, 'สวนกลับ!');
+    return Object.assign({}, a, { mult: a.mult * (f.buffs.counter > 0 ? 1.07 : 1.4) }); // ดาบคู่มีสวนกลับ 1.5 เท่าหลังกลิ้งอยู่แล้ว รวมกันไม่เกิน 1.6
+  };
+
+  /* ---------- สามท่าแก้กัน ---------- */
+  /* คนตีเซถอย (โดนปัดหรือโดนกันพอดี) · ร่างของเพื่อน: ส่งไปให้เครื่องเจ้าของทำเอง */
+  W.stagger = function (f, L, text) {
+    const s = S(); if (!s || !f.alive) return; if (f.ghost) { if (s.mode.netStagger) s.mode.netStagger(f.pid, L, text); return; }
+    if (f.state === 'ult' || f.state === 'skill' || f.state === 'dodge' || f.dfT > 0) return; f.dfT = 1.3; f.armor = 0;
+    if (f.hero.body) f.hero.body.stop(); f.state = 'hit'; f.st = 0; f.hitL = L; f.queued = false; f.combo = 0; f.trail && f.trail.set(0); if (f.cls.walk) f.hero.upperOff(0.08);
+    f.hero.play('Hit_Chest', { speed: 1.2 / Math.max(0.5, L * 1.6), restart: true, fade: 0.05 }); f.kb.addScaledVector(K().fwd(f), -2.6); if (text) say(f, text, 'miss');
+  };
+  /* การ์ดรับตีเบาไว้ได้ */
+  W.blocked = function (f, src, o) {
+    if (!on() || !o.fromAtk || o.heavy || o.proj || src.dfT > 0) return; W.n.deflect++; W.stagger(src, 0.42, 'โดนปัด!');
+    if (f.ai) { f.ai.blockT = 0; f.ai.t = 0; f.ai.pl = 'go'; f.ai.pT = 1.6; }
+  };
+  /* ตีหนักใส่การ์ด: โล่ก็แตก (ลูกธนูและลูกเวทลูกใหญ่ไม่ทำให้โล่แตก) */
+  W.breaks = (f, o) => on() && f.shield && o.heavy && !o.proj && !o.dot;
+  /* ตีเบาโดนคนที่เพิ่งเริ่มง้างท่าหนัก = ท่าหนักหลุด */
+  W.cut = function (f, src, o) {
+    if (!on() || !o.fromAtk || o.heavy || o.proj || f.state !== 'atk' || f.hitDone || !f.atkDef || !f.atkDef.heavy || f.atkDef.proj || f.cutT > 0 || f.st > f.hitAt * 0.8) return false;
+    f.cutT = 3; W.n.cut++; if (mine(f, src)) say(f, 'ขัดจังหวะ!'); return true;
+  };
+
+  /* ---------- ช่วงเดือดท้ายเกม + ลูกพลัง ---------- */
+  const HOT = 20; let hotOn = false;
+  W.left = () => { const s = S(); return s.mode.left ? s.mode.left() : s.time; };
+  /* คู่สายที่แพ้ทางกันมากเกินไป ชดเชยเล็กน้อย (วัดด้วย tune_duel.py: ก่อนชดเชย เวทชนะธนู 75% ดาบโล่ชนะเวท 74%) */
+  const MU = { magic: { ranged: 0.9, blade: 1.06 }, ranged: { magic: 1.1 }, blade: { magic: 0.94, great: 0.97, dual: 1.03 }, great: { blade: 1.03, dual: 1.03 }, dual: { great: 0.97, blade: 0.97 } };
+  W.pow = (f, t) => (hotOn ? 1.35 : 1) * (f.buffs.orb > 0 ? 1.35 : 1) * (t && MU[f.style] && MU[f.style][t.style] || 1);
+  W.isHot = () => hotOn;
+
+  /* ---------- โดนซัดไปชนหินหรือขอบสนาม ---------- */
+  W.slam = function (f, what) {
+    if (!on() || f.ghost || f.slT > 0 || !f.alive || f.iframe > 0 || !(f.state === 'hit' || f.state === 'idle' || f.state === 'move' || f.launch) || f.kb.length() < 3.2) return;
+    const n = Math.max(1, Math.round(f.maxHp * 0.03)), by = W.credit(f); f.slT = 5; if (!K().status(by, f, 'stun', 0.95)) return;
+    f.hp = Math.max(1, f.hp - n); f.flash = 1; f.kb.multiplyScalar(-0.35); W.n.slam++; const s = S(), g = f.pos.clone().setY(0);
+    Vfx.num(K().chest(f), String(n), f.isPlayer ? 'me' : ''); say(f, what, 'info'); Phys.dust(g, { n: 8, size: 0.8, out: 2, spread: 0.5 }); Vfx.ring(g, { color: '#ffd34f', radius: 1.7, dur: 0.3, k: 2 }); Sfx.play('boom', { at: g, short: true, vol: 0.7 }); if (mine(f, by)) s.shake = Math.max(s.shake, 0.2);
+  };
+  W.note = (f, src) => { if (src !== f) { f.byF = src; f.byT = now(); } };
+  W.credit = (f) => f.byF && f.byF !== f && !f.byF.disposed && now() - f.byT < 6000 ? f.byF : f; // ใครซัดเราไปโดน คนนั้นได้แต้ม
+
+  /* ---------- นิสัยคู่ดวล ----------
+     roll/block = โอกาสกลิ้งหรือยกการ์ดเมื่อโดนบุก (คูณฝีมือ) · meet = ใช้ท่าตีรอบตัวรับคนที่พุ่งเข้ามา · go/wait/poke = น้ำหนักของแผน */
+  W.PER = {
+    rush: { th: 'สายบุก', tip: 'บุกไม่หยุด กันหรือหลบให้พอดีแล้วสวน', roll: 0.34, block: 0.16, meet: 0.5, go: 0.76, wait: 0.08, poke: 0.16 },
+    guard: { th: 'สายตั้งรับ', tip: 'ชอบยกการ์ด ใช้ตีหนักให้การ์ดแตก', roll: 0.24, block: 0.62, meet: 0.8, go: 0.4, wait: 0.34, poke: 0.26 },
+    counter: { th: 'สายรอสวน', tip: 'รอจังหวะพลาด อย่ารีบใช้ท่าใหญ่', roll: 0.68, block: 0.12, meet: 0.45, go: 0.36, wait: 0.44, poke: 0.2 },
+    mix: { th: '', tip: '', roll: 0.45, block: 0.3, meet: 0.6, go: 0.52, wait: 0.22, poke: 0.26 }
+  };
+  const KEYS = ['rush', 'guard', 'counter'];
+  W.perOf = (id) => { let h = 7; String(id || '').split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return KEYS[(h ^ (h >>> 9)) % 3]; }; // คู่ต่อสู้คนเดิมนิสัยเดิมเสมอ
+  const per = (f) => W.PER[f.spec.per] || W.PER.mix;
+  /* ท่าที่ตัวเองพุ่งไปหาเป้า และท่าที่ตีรอบตัวเอง */
+  const MOVE = { charge: 1, meteor_slam: 1, flash: 1, crossdash: 1, loop_strike: 1, shadow: 1, rebound: 1, bash: 1 }, SELF = { slam: 5, whirl: 4.2, reap: 5.6, warcry: 6.4, firewall: 3, frost: 4.4 };
+  const flying = (t) => t.iframe > 0.06 || !!t.dash || !!t.leap, LAST = {}; // LAST = ท่าเปิดและแผนแรกของรอบก่อน แยกตามสายอาวุธ
+  W.last = LAST;
+  const pick = (P) => { let r = R0() * (P.go + P.wait + P.poke); return (r -= P.go) < 0 ? 'go' : (r -= P.wait) < 0 ? 'wait' : 'poke'; };
+  function plan(f, ai, first) {
+    const P = per(f); let k = pick(P); if (first && LAST[f.style + 'P'] === k && R0() < 0.6) k = pick(P); if (first) LAST[f.style + 'P'] = k;
+    ai.pl = k; ai.pT = k === 'go' ? 2.4 + R0() * 2.8 : k === 'wait' ? 0.7 + R0() * 1.3 : 1.1 + R0() * 1.3; ai.sd = R0() < 0.5 ? 1 : -1;
+  }
+  const ready = (f, i) => { const sk = i < 0 ? f.wsk : f.skills[i]; return sk && !((i < 0 ? f.cds.cls : f.cds[sk.id]) > 0) && !(f.cds.gcd > 0) && !(f.mp != null && f.mp < (sk.mp || 0)) ? sk : null; };
+  /* ตอบสนองต่อท่าของอีกฝ่าย ครั้งเดียวต่อหนึ่งท่า */
+  W.react = function (f, t, d, dt, ranged, O) {
+    const ai = f.ai, P = per(f), sk = ai.skill, dg = !O || O.dg; if (ai.t0 == null) { ai.t0 = 1; ai.t = R0() * 0.75; ai.move = V().subVectors(t.pos, f.pos).setY(0).normalize(); if (R0() < 0.5) ai.move.add(V().set(ai.move.z, 0, -ai.move.x).multiplyScalar(R0() < 0.5 ? 0.8 : -0.8)).normalize(); plan(f, ai, true); }
+    ai.pT -= dt; if (ai.pT <= 0) plan(f, ai);
+    if (ai.mt > 0) { ai.mt -= dt; if (ai.mt <= 0 && d < 6.5) { const ids = [-1, 0, 1, 2].filter(i => { const q = ready(f, i); return q && SELF[q.id] && d < SELF[q.id] + t.radius + 0.4 && (!O || (O.sk >> (i + 1)) & 1); }); if (ids.length && f.state !== 'atk') { const i = ids[0], q = i < 0 ? f.wsk : f.skills[i]; if (i < 0 ? K().useClassSkill(f) : K().useSkill(f, i)) { W.used(f, q); return true; } } } }
+    const wind = t.state === 'atk' && !t.hitDone && d < t.range + 1.2, act = wind ? 'a' + t.combo : (t.state === 'skill' || t.state === 'ult') && d < 7.5 ? 's' + t.skId + t.state : '';
+    if (!act) { ai.rk = ''; return false; } if (ai.rk === act) return false; ai.rk = act; const r = R0();
+    if (!wind) {
+      if (!ranged && r < sk * P.meet && MOVE[t.skId] && [-1, 0, 1, 2].some(i => { const q = ready(f, i); return q && SELF[q.id]; })) { ai.mt = 0.16 + R0() * 0.12; return false; }
+      if (d < 6.2 && R0() < sk * P.roll) { if (dg) K().dodge(f); } else if (!ranged && d < 5 && R0() < sk * P.block) { K().setBlock(f, true); f.pfB = R0() < 0.3; ai.blockT = 0.4 + R0() * 0.35; } return false;
+    }
+    const heavy = !!(t.atkDef && t.atkDef.heavy), shoot = t.style === 'magic' || t.style === 'ranged';
+    if (heavy && !ranged && f.style !== 'great' && d < f.range + t.radius && r < sk * 0.4 && K().canAct(f)) { f.combo = 0; K().startAttack(f); return false; } // ตีเบาขัดท่าหนัก
+    if (f.shield && shoot && r < 0.3 + sk * 0.6) { K().setBlock(f, true); f.pfB = R0() < 0.25; ai.blockT = 1 + R0() * 0.8; }
+    else if (r < sk * P.roll * (heavy ? 1.25 : 1)) { if (dg) K().dodge(f); }
+    else if (!ranged && !heavy && r < sk * (P.roll + P.block)) { K().setBlock(f, true); f.pfB = R0() < 0.3; ai.blockT = 0.45 + R0() * 0.4; }
+    return false;
+  };
+  /* แผน "รอ": เดินวนคุมระยะ รอให้อีกฝ่ายออกท่าก่อนแล้วเข้าไปลงโทษ · คืน true = จัดการเฟรมนี้แล้ว */
+  W.wait = function (f, t, d, ranged) {
+    const ai = f.ai; if (ranged || ai.pl !== 'wait') return false;
+    if ((t.state === 'skill' && t.st > 0.3) || t.state === 'hit' || (t.state === 'atk' && t.hitDone) || (t.state === 'idle' && t.rlN === 0) || d < 2.3 || f.ult >= 100) { ai.pl = 'go'; ai.pT = 1.6 + R0(); return false; } // จังหวะพลาดของอีกฝ่าย: บุกทันที
+    const dir = V().subVectors(t.pos, f.pos).setY(0).normalize(), sd = V().set(dir.z, 0, -dir.x).multiplyScalar(ai.sd || 1), r = Math.hypot(f.pos.x, f.pos.z) / S().R;
+    if (r > 0.72 && sd.x * f.pos.x + sd.z * f.pos.z > 0) { ai.sd = -(ai.sd || 1); sd.negate(); }
+    ai.move = sd.multiplyScalar(0.8).addScaledVector(dir, d > 6 ? 0.8 : d < 4.2 ? -0.6 : 0.1); if (ai.move.lengthSq() > 1) ai.move.normalize(); ai.t = 0.14 + R0() * 0.1; f.intent.copy(ai.move); return true;
+  };
+  /* เรียงลำดับสกิลแบบสุ่มถ่วงน้ำหนัก: ไม่ใช้ท่าเดิมซ้ำ ไม่เปิดเกมเหมือนรอบก่อน ไม่พุ่งใส่คนที่กำลังพุ่งหรือโดนตีไม่ได้ */
+  W.order = function (f, t, d, opts) {
+    const ai = f.ai, fly = flying(t), open = LAST[f.style], great = f.style === 'great', stuck = t.state === 'hit' || t.state === 'block' || (t.state === 'atk' && t.st > 0.1) || (t.state === 'skill' && t.st > 0.3), run = t.vel && t.vel.length() > 3;
+    if (ai.pl === 'poke' && !stuck) return [];
+    return opts.map(i => {
+      const sk = i < 0 ? f.wsk : f.skills[i]; let w = 1; if (sk.id === ai.lsk) w *= 0.25; if (!ai.nsk && sk.id === open) w *= 0.12;
+      if (fly) w *= SELF[sk.id] ? (d < 4 ? 1.5 : 0.2) : MOVE[sk.id] ? (great ? 0 : 0.2) : 0.5;
+      if (great && MOVE[sk.id]) w *= stuck ? 2.4 : run ? 0.45 : 1; if (great && SELF[sk.id] && d > SELF[sk.id] - 0.6) w *= 0.25;
+      return w > 0 ? [i, Math.pow(R0(), 1 / w)] : null;
+    }).filter(Boolean).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  };
+  W.used = function (f, sk) { const ai = f.ai; if (!ai || !on()) return; ai.lsk = sk.id; if (!ai.nsk) LAST[f.style] = sk.id; ai.nsk = (ai.nsk || 0) + 1; };
+  /* กำลังตีต่อเนื่องแล้วมีสกิลพร้อม: หยุดคอมโบไปใช้สกิลเป็นบางครั้ง ไม่ใช่ทุกครั้ง · ตีใส่คนที่ยกการ์ดอยู่ ถ้าหมัดต่อไปไม่ใช่ตีหนักให้หยุดคิดก่อน */
+  W.skillNow = (f) => !on() || f.ai.pl === 'go' && R0() < 0.3;
+  W.lightOk = function (f, t) { if (!on() || t.state !== 'block') return true; const q = K().ATK[f.style] || K().ATK.blade, a = q[(f.comboT > 0 ? f.combo : 0) % q.length]; return !!a.heavy || !!a.proj || R0() < 0.35; };
+
+  /* ---------- ฉากของห้องดวลกับเพื่อน: หินกับพื้นที่พิเศษ (ทุกเครื่องได้ผังเดียวกันจากเมล็ดสุ่มที่หัวหน้าห้องส่งมา) ---------- */
+  W.layout = function (seed, R, n) {
+    let a = (seed || 1) >>> 0; const r = () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const k = n > 10 ? 5 : n > 5 ? 4 : 3, a0 = r() * 6.283, zones = [], rocks = [];
+    for (let i = 0; i < k; i++) {
+      const q = a0 + i / k * 6.283 + (r() - 0.5) * 0.25, d = R * (0.5 + r() * 0.1); zones.push([Math.round(Math.sin(q) * d * 100) / 100, Math.round(Math.cos(q) * d * 100) / 100]);
+      const p = a0 + (i + 0.5) / k * 6.283 + (r() - 0.5) * 0.2, e = R * (0.4 + r() * 0.14), s = 1.05 + r() * 0.4; rocks.push({ x: Math.sin(p) * e, z: Math.cos(p) * e, s, yaw: r() * 6.283, tilt: (r() - 0.5) * 0.16, k: 0.92 + r() * 0.2 });
+    }
+    return { zones, rocks };
+  };
+  /* จุดเกิด: ห่างศัตรูที่ยังยืนอยู่มากที่สุด ไม่ทับหินหรือพื้นที่พิเศษ */
+  W.spawnAt = function (L, R, foes, want) {
+    let best = null, bs = -1e9;
+    for (let i = 0; i < 40; i++) { const a = want != null && i < 9 ? want + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.12 : R0() * 6.283, d = R * (want != null ? 0.7 : 0.45 + R0() * 0.33), x = Math.sin(a) * d, z = Math.cos(a) * d; let sc = want != null ? -i * 0.6 : Math.min(9, ...foes.map(e => Math.hypot(e.pos.x - x, e.pos.z - z)));
+      L.zones.forEach(q => { if (Math.hypot(q[0] - x, q[1] - z) < 3.2) sc -= 20; }); L.rocks.forEach(q => { if (Math.hypot(q.x - x, q.z - z) < q.s + 0.9) sc -= 20; }); if (sc > bs) { bs = sc; best = [x, z, a]; } }
+    return best;
+  };
+  /* พื้นที่พิเศษกับผู้เล่นของเครื่องนี้: แรงกว่าในโลกกว้าง และล้มได้จริง คนที่ซัดเราลงไปได้แต้ม */
+  function burnt(p, pc, col, txt) {
+    if (!p.alive || p.iframe > 0) return; const n = Math.max(1, Math.round(p.maxHp * pc)); p.hp = Math.max(0, p.hp - n); p.flash = 1; Vfx.num(K().chest(p), String(n), 'me'); if (txt) say(p, txt, 'miss'); Vfx.burst(K().chest(p), { n: 8, color: col, speed: 3.5 });
+    if (p.hp <= 0) K().die(p, W.credit(p));
+  }
+  W.zone = function (p, h, inn, fire, type, bounce) {
+    if (type === 'bounce') { if (inn && !h.pIn && p.intent.lengthSq() > 0.01 && (p.state === 'idle' || p.state === 'move' || p.state === 'dodge')) { bounce(p, h); K().later(0.7, () => { const s = S(); if (s && s.mode.netBounce && p.alive) s.mode.netBounce(); }); } return; }
+    if (!inn) return;
+    if (type === 'fire') { if (h.pt <= 0) { h.pt = 0.8; burnt(p, 0.035, '#ff8a3a', h.pIn ? '' : 'ร้อน! รีบออกมา'); } }
+    else if (type === 'bog') { if (h.pt <= 0) { h.pt = 0.9; burnt(p, 0.028, '#b8ff4a', h.pIn ? '' : 'แอ่งพิษ! เดินช้าลง'); if (p.alive) K().status(p, p, 'slow', 1.2); } }
+    else if (type === 'ice') { if (h.pt <= 0 && p.pos.y < 0.4) { h.pt = K().status(W.credit(p), p, 'freeze', 1.1) ? 5 : 0.4; } }
+    else if (fire) { burnt(p, type === 'volt' ? 0.08 : 0.06, type === 'volt' ? '#5ad8ff' : h.C[1], type === 'volt' ? 'ไฟฟ้าช็อต!' : ''); if (!p.alive) return; if (type === 'volt') K().status(W.credit(p), p, 'stun', 0.8); else if (p.state !== 'skill' && p.state !== 'ult' && !p.leap) p.leap = { from: p.pos.clone().setY(0), to: p.pos.clone().setY(0).addScaledVector(V().set(p.pos.x - h.x, 0, p.pos.z - h.z).normalize(), 2.4), t: 0, L: 0.65, h: 2 }; }
+  };
+
+  /* ---------- ของในฉาก: มงกุฎคนนำ และลูกพลัง ---------- */
+  const glow = (c, k) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k || 1), toneMapped: true });
+  W.crown = function (scene) {
+    const g = new THREE.Group(), gold = new THREE.MeshToonMaterial({ color: '#ffc93a', gradientMap: Mats.gradient(), emissive: '#ff9a1f', emissiveIntensity: 0.4, side: THREE.DoubleSide }), N = 5, Q = 60, pos = [], idx = [];
+    /* แถบมงกุฎ 5 แฉก ม้วนเป็นวง บานออกด้านบนเล็กน้อย */
+    for (let i = 0; i <= Q; i++) { const u = i / Q, a = u * 6.283, w = Math.abs(((u * N) % 1) * 2 - 1), h = 0.36 - 0.19 * w; [0, h].forEach(y => { const r = 0.27 + y * 0.16; pos.push(Math.cos(a) * r, y, Math.sin(a) * r); }); if (i < Q) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); } }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals(); g.add(new THREE.Mesh(geo, gold)); const rim = new THREE.Mesh(new THREE.TorusGeometry(0.275, 0.026, 8, 40), gold); rim.rotation.x = Math.PI / 2; rim.position.y = 0.02; g.add(rim);
+    for (let i = 0; i < N; i++) { const a = (i + 0.5) / N * 6.283, b = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), glow(i % 2 ? '#ff5a8a' : '#5ad8ff', 1.3)); b.position.set(Math.cos(a) * 0.328, 0.385, Math.sin(a) * 0.328); g.add(b); }
+    const bm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uT: Mats.time }, vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform float uT; varying vec2 vU; void main(){ float y = clamp(vU.y, 0.0, 1.0); float a = pow(max(1.0 - y, 0.0), 1.6) * (0.36 + 0.12 * sin(vU.x * 25.0 + uT * 2.0)); gl_FragColor = vec4(vec3(1.0, 0.74, 0.22) * a, a); }' });
+    const bg = new THREE.CylinderGeometry(0.42, 0.3, 3.4, 26, 1, true); bg.translate(0, 1.9, 0); const beam = new THREE.Mesh(bg, bm); beam.renderOrder = 4; g.add(beam); g.visible = false; scene.add(g); let f = null, t = 0; g.scale.setScalar(0.62); beam.scale.set(1.3, 1, 1.3);
+    return { set(x) { f = x; }, get who() { return f; }, tick(dt) { t += dt; g.visible = !!f && f.alive && !f.disposed && f.hero.root.visible; if (!g.visible) return; g.position.set(f.pos.x, f.pos.y + f.hero.height * (f.scale || 1) * 1.02 + 0.06 + Math.sin(t * 2.4) * 0.04, f.pos.z); g.rotation.y = t * 1.3; }, end() { g.parent && g.parent.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } };
+  };
+  W.orb = function (scene, x, z) {
+    const g = new THREE.Group(), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: Mats.time }, vertexShader: 'varying vec3 vN, vP; void main(){ vN = normalize(normalMatrix * normal); vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform float uT; varying vec3 vN, vP; float h(vec3 p){ return fract(sin(dot(p, vec3(17.1, 113.5, 61.7))) * 43758.5); }
+        float n(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h(i), h(i + vec3(1,0,0)), f.x), mix(h(i + vec3(0,1,0)), h(i + vec3(1,1,0)), f.x), f.y), mix(mix(h(i + vec3(0,0,1)), h(i + vec3(1,0,1)), f.x), mix(h(i + vec3(0,1,1)), h(i + vec3(1,1,1)), f.x), f.y), f.z); }
+        void main(){ float e = 1.0 - clamp(abs(vN.z), 0.0, 1.0), q = n(vP * 5.0 + vec3(0.0, -uT * 1.6, uT * 0.7)) * 0.65 + n(vP * 10.0 - uT) * 0.35; vec3 c = mix(vec3(0.92, 0.12, 0.05), vec3(1.0, 0.66, 0.12), smoothstep(0.34, 0.68, q)); c = mix(c, vec3(1.0, 0.95, 0.7), smoothstep(0.7, 0.86, q)); c = mix(c, vec3(1.0, 0.36, 0.1), pow(e, 1.6) * 0.7); gl_FragColor = vec4(c, 0.97); }` });
+    const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 4), m), ringM = glow('#ffc24a', 1.5), r1 = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.022, 6, 48), ringM), r2 = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.016, 6, 48), ringM); g.add(ball, r1, r2); g.position.set(x, 1.05, z); scene.add(g); let t = 0, sp = 0;
+    const p0 = V().set(x, 0, z); Vfx.pillar(p0, { color: '#ffb03a', h: 8, r: 0.9, dur: 1 }); Vfx.ring(p0, { color: '#ffb03a', radius: 3.4, dur: 0.6, k: 2.2 }); Sfx.play('skill', { kind: 'crit3', at: p0 });
+    return { x, z, tick(dt) { t += dt; g.position.y = 1.05 + Math.sin(t * 2.2) * 0.12; g.scale.setScalar(Math.min(1, t * 3) * (1 + Math.sin(t * 5) * 0.03)); r1.rotation.set(t * 1.3, t * 0.9, 0); r2.rotation.set(-t * 0.8, t * 1.4, 1); if ((sp -= dt) <= 0) { sp = Engine.lite ? 0.25 : 0.1; const a = R0() * 6.283; Vfx.spark(V().set(x + Math.cos(a) * 0.9, 0.15, z + Math.sin(a) * 0.9), { x: -Math.cos(a) * 0.5, y: 1.8, z: -Math.sin(a) * 0.5 }, R0() < 0.5 ? '#ffd34f' : '#ff7a2a', 0.17, 0.8, 0, 0.6); } },
+      end() { g.parent && g.parent.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); m.dispose(); ringM.dispose(); } };
+  };
+
+  /* ---------- ทุกเฟรม: เปิดช่วงเดือด และไฟรอบตัวคนถือลูกพลัง ---------- */
+  let fxT = 0, was = null;
+  W.loop = function (dt) {
+    const s = S(); if (s !== was) { was = s; hotOn = false; W.n = { deflect: 0, guard: 0, cut: 0, perfect: 0, slam: 0, rest: 0 }; } if (!s || !on() || s.over || s.frozen) return;
+    const L = W.left(); if (!hotOn && L <= HOT && L > 0) { hotOn = true; Vfx.banner(HOT + ' วินาทีสุดท้าย ตีแรงขึ้น!', 'go'); Sfx.play('count', { n: 1, gap: 0 }); }
+    if ((fxT -= dt) > 0) return; fxT = Engine.lite ? 0.12 : 0.05;
+    s.fighters.forEach(f => { if (f.alive && f.buffs.orb > 0) { const a = R0() * 6.283; Vfx.spark(V().set(f.pos.x + Math.cos(a) * 0.45, f.pos.y + 0.2 + R0() * 1.1, f.pos.z + Math.sin(a) * 0.45), { x: Math.cos(a) * 0.4, y: 2.2, z: Math.sin(a) * 0.4 }, R0() < 0.6 ? '#ffb03a' : '#ff5a2a', 0.2, 0.55, 0, 0.6); } });
+    if (hotOn && s.world.floorMat && s.world.floorMat.userData.u) { const u = s.world.floorMat.userData.u.uPulse; u.value = Math.max(u.value, 0.16 + 0.12 * Math.sin(L * 6.283)); }
+  };
+  return W;
 })();
 
 /* ---- 65-stage.js ---- */
@@ -17980,7 +18285,7 @@ const UI = (() => {
     const el = U.mount(`<div class="panel list side-l"><button class="close-x">✕</button><div class="h-title">ดวลจัดอันดับ</div>
       <p class="h-sub tip2"><b>${full ? 'วันนี้ครบ ' + d.perDay + ' ครั้งแล้ว ดวลต่อได้แต่ไม่นับแต้ม' : 'วันนี้ดวลแล้ว ' + d.today + ' จาก ' + d.perDay + ' ครั้ง'}</b><span> · สู้กันล้วน ๆ ไม่มีคำถาม เจอได้ทุกคนทุกชั้น คู่ต่อสู้เป็นร่างเงาที่ AI ควบคุม ชนะได้แต้ม แพ้เสียแต้ม</span></p>
       <div class="dqs">${U.lgBar(d.rating)}<span class="stk${n > 1 ? ' on' : ''}">${n > 0 ? 'ชนะติดกัน ' + n + ' ครั้ง' : 'ชนะติดกันได้โบนัส'}</span>${onMore ? '<button class="btn sm gh more">สุ่มคู่ใหม่</button>' : ''}</div>
-      <div class="body">${list.map((o, i) => `${head(o, i)}<button class="opp" data-i="${i}"><span class="oi">${U.portrait(Models.suit(o.look) || o.look && o.look.base)}<b>${esc(o.heroName)}</b><small>${U.leagueChip(o.league)} ${o.rating} · ${esc(o.room)}</small><small class="gp">Lv.${o.lvl} · ${gap(o)}</small></span>${full ? '' : `<span class="dpt"><b>ชนะ ${sgn(Gear.duelPts(d.rating, o.rating, true, n + 1))}</b><em>แพ้ ${sgn(Gear.duelPts(d.rating, o.rating, false, 0))}</em></span>`}<span class="btn sm pk">ท้าดวล</span></button>`).join('') || '<p class="h-sub">ยังไม่มีผู้เล่นคนอื่นสร้างฮีโร่ ลองซ้อมกับบอทก่อน</p>'}</div></div>`);
+      <div class="body">${list.map((o, i) => `${head(o, i)}<button class="opp" data-i="${i}"><span class="oi">${U.portrait(Models.suit(o.look) || o.look && o.look.base)}<b>${esc(o.heroName)}</b><small>${U.leagueChip(o.league)} ${o.rating} · ${esc(o.room)}</small><small class="gp">Lv.${o.lvl} · ${gap(o)} · <em class="pr ${Versus.perOf(o.id || o.heroName)}">${Versus.PER[Versus.perOf(o.id || o.heroName)].th}</em></small></span>${full ? '' : `<span class="dpt"><b>ชนะ ${sgn(Gear.duelPts(d.rating, o.rating, true, n + 1))}</b><em>แพ้ ${sgn(Gear.duelPts(d.rating, o.rating, false, 0))}</em></span>`}<span class="btn sm pk">ท้าดวล</span></button>`).join('') || '<p class="h-sub">ยังไม่มีผู้เล่นคนอื่นสร้างฮีโร่ ลองซ้อมกับบอทก่อน</p>'}</div></div>`);
     el.querySelector('.close-x').onclick = onBack; if (onMore) el.querySelector('.more').onclick = onMore;
     el.querySelectorAll('.opp').forEach(b => { b.onclick = () => onPick(list[+b.dataset.i]); b.onmouseenter = () => Stage.setLook(list[+b.dataset.i].look); });
     if (list[0]) Stage.setLook(list[0].look);
@@ -19669,10 +19974,18 @@ const App = (() => {
 
   /* กำลังของคู่ดวลจัดอันดับ (23 ธ.ค. 69): ใช้สเตตัส ตีบวก ขั้นสกิล ชุด (ครึ่งเดียว) และสัตว์เลี้ยงจริงของเจ้าของร่างเงา (opp.cb จากเซิร์ฟเวอร์)
      ร่างเงาที่ของน้อยกว่าผู้เล่นมากได้รับการเสริมให้สูสีตามเรตติ้ง · ฝีมือ sk สูงขึ้นตามเรตติ้งของคู่ต่อสู้ */
+  /* ค่าสเตตัสล้วนของสาย (แจกแต้มตามคำแนะนำ ไม่ใส่ของ) ใช้แปลงกำลังข้ามสาย */
+  function statGx(style, lvl) {
+    const w = Catalog.weapons.find(x => x.style === style); if (!w) return {};
+    return Gear.bonus({ owned: { bag: { i: {}, st: { [style]: Gear.suggest(style, Gear.statPoints(lvl)) }, eq: {}, ge: {}, pe: [], po: -1 } }, forge: {} }, lvl, Models.normLook({ base: 'shibu', weapon: w.id }), 0, 0.5);
+  }
+  const styOf = (look) => (Catalog.weapons.find(x => look && x.id === look.weapon) || {}).style || '';
   function rivalOf(my, lvl, rating, opp) {
     const cl = (v, a, b) => Math.max(a, Math.min(b, v)), cb = opp.cb || {}, dr = opp.rating - rating;
     const sk = cl(0.68 + (opp.rating - 1000) / 2200 + dr / 1600, 0.4, 0.95), k = cl(1.02 + dr / 1500, 0.6, 1.15), g = cb.gv || {}, gx = {};
-    Object.keys(my.gx).forEach(x => { gx[x] = Math.max(+g[x] || 0, my.gx[x] * k); });
+    /* คู่ต่อสู้ต่างสาย: เทียบกำลังตามสายของเขาเอง ไม่เอาเลือดหนาของสายเราไปบวกกับคริติคอลของสายเขา (27 ธ.ค. 69 เดิมดาบใหญ่แพ้มีดคู่แทบทุกรอบเพราะข้อนี้) */
+    const sm = styOf(my.look), so = styOf(opp.look), a = so && sm && so !== sm ? statGx(sm, lvl) : null, b = a ? statGx(so, lvl) : null, eq = (x) => a ? (+b[x] || 0) + Math.max(0, my.gx[x] - (+a[x] || 0)) : my.gx[x];
+    Object.keys(my.gx).forEach(x => { gx[x] = Math.max(+g[x] || 0, eq(x) * k); });
     return { sk, foe: { lvl: Math.max(opp.lvl || 1, lvl - Math.max(0, Math.round((1.1 - k) * 12))), gx, forge: Math.max(cb.f | 0, Math.min(9, Math.round(my.forge * k))), sl: my.sl.map((v, i) => Math.max((cb.sl || [])[i] | 0, Math.min(10, Math.round(v * k)))), pet: cb.pet || null } };
   }
   const rival = (opp, me) => rivalOf(mySpec('duel'), me.lvl, me.duel.rating, opp);

@@ -1492,7 +1492,7 @@ body.in-battle.in-battle #fsbtn { right: calc(var(--hr) + var(--mw) + var(--bh) 
 /* ป้ายเพื่อนและคู่แข่งเหนือหัว: ตัวหนังสือกับหลอด ไม่มีกล่องทึบ (ชุดเดียวกับป้ายศัตรู) · แถวปาร์ตี้ไม่ตัดบรรทัด */
 .in-battle #ui .pty-tag { padding: 0; min-width: 0; background: none; clip-path: none; box-shadow: none; font-size: 12px; font-weight: 800; line-height: 1.3; color: #d8ffe9; text-align: center; white-space: nowrap; text-shadow: 0 1px 2px #0c1030, 0 0 5px rgba(10, 14, 48, .9); } .in-battle #ui .pty-tag.en { color: #ffd0dc; } .in-battle #ui .pty-tag.tg { color: #ffe9a8; } .in-battle #ui .pty-tag.ko { opacity: .55; }
 .in-battle #ui .pty-tag .hb { position: relative; display: block; width: 58px; height: 6px; margin: 0 auto; background: rgba(6, 10, 34, .8); clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%); } .in-battle #ui .pty-tag .hb u { display: block; height: 100%; } .in-battle #ui .pty-tag.en .hb u { background: linear-gradient(180deg, #ffb9a8, #ff4d5e 45%, #c61f3d); } .in-battle #ui .pty-tag.tg .hb { width: 84px; height: 9px; }
-.in-battle #ui .pty-hud .pm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .in-battle #ui .pty-hud .pm:has(em) small { display: none; } .in-battle #ui .pty-hud .pm em { margin-left: 5px; padding: 0 6px; line-height: 1.3; }
+.in-battle #ui .pty-hud .pm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .in-battle #ui .pty-hud .pm:not(.en):has(em) small { display: none; } .in-battle #ui .pty-hud .pm em { margin-left: 5px; padding: 0 6px; line-height: 1.3; }
 @media (max-height: 560px), (max-width: 760px) { .in-battle #ui .pty-tag { font-size: 10.5px; } .in-battle #ui .pty-hud .pm em { font-size: 9px; padding: 0 4px; } }
 
 /* =====================================================================================================
@@ -2057,3 +2057,8 @@ body:has(.rarefx:not(.out)) #fsbtn { visibility: hidden; }
 @media (max-height: 380px) and (max-width: 720px) { .scb { gap: 4px; margin: 2px 0 4px; } .sc-r h5 { margin-bottom: 1px; } }
 /* คอมโบตีไวขึ้น (27 ธ.ค. 69): ป้ายภาษาไทยต้องมีที่ให้สระบนและไม่ถ่างตัวอักษร */
 .in-battle #ui .combo.fast small { letter-spacing: 0; line-height: 1.35; padding-top: 3px; padding-bottom: 2px; }
+
+/* ดวลกันเอง: จำนวนครั้งที่กลิ้งได้ (จุดใต้ปุ่มหลบ) และนิสัยคู่ต่อสู้ในหน้าดวลจัดอันดับ (27 ธ.ค. 69) */
+.ctl .dg .rp { position: absolute; left: 0; right: 0; top: 19%; z-index: 3; display: flex; justify-content: center; gap: 3px; pointer-events: none; }
+.ctl .dg .rp u { width: 15%; height: 5px; transform: skewX(-18deg); background: rgba(8, 14, 40, .72); transition: background .15s; } .ctl .dg .rp u.on { background: #7df3ff; box-shadow: 0 0 6px rgba(80, 220, 255, .9); }
+.opp .gp .pr { font-style: normal; font-weight: 900; color: #0f7fb8; } .opp .gp .pr.rush { color: #d0344f; } .opp .gp .pr.counter { color: #7a3fd0; }
