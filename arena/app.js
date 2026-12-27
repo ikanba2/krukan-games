@@ -12824,7 +12824,7 @@ const Battle = (() => {
     const mine = document.createElement('div'); mine.className = 'etag mine'; mine.innerHTML = '<span class="stx"></span>'; ET.appendChild(mine); let mineK = '', mineH = 0, botY = 0, botT = 0;
     function myTag() { // สถานะที่เราติดอยู่: ป้ายใต้เท้าฮีโร่ตัวเอง (ไม่ชนป้ายศัตรูที่อยู่เหนือหัว)
       const f = S.player, x = f.alive ? B.stsIcons(f) : ''; if (x !== mineK) { mineK = x; mineH = 0; mine.firstChild.innerHTML = x; } if (!x) { mine.style.display = 'none'; return; }
-      const rect = Engine.rect(); if (performance.now() - botT > 500) { botT = performance.now(); mineH = 0; botY = Math.min(rect.bottom, ...['.pots', '.pset'].map(q => { const n = $(q), r = n && n.getBoundingClientRect(); return r && r.height ? r.top : 1e9; })) - 8; }
+      const rect = Engine.rect(); if (performance.now() - botT > 500) { botT = performance.now(); mineH = 0; botY = Math.min(rect.bottom, ...['.pots', '.pset', '.auto-tip.on'].map(q => { const n = $(q), r = n && n.getBoundingClientRect(); return r && r.height ? r.top : 1e9; })) - 8; }
       ev.copy(f.pos); ev.y -= 0.12; ev.project(S.cam); mine.style.display = ev.z < 1 ? '' : 'none'; if (!mineH) mineH = mine.offsetHeight || 22; /* วัดความสูงเฉพาะตอนข้อความเปลี่ยนหรือทุกครึ่งวินาที (เดิมวัดทุกเฟรม กินแรงเครื่อง) */ mine.style.transform = `translate(${(rect.left + (ev.x + 1) / 2 * rect.width).toFixed(1)}px,${Math.min(rect.top + (1 - ev.y) / 2 * rect.height + 6, botY - mineH).toFixed(1)}px) translate(-50%,0)`;
     }
     const eMap = new Map(), ev = new THREE.Vector3(), OWN = S.mode.id === 'farm' || S.mode.id === 'pvp', GROUP = S.mode.id === 'team3' || S.mode.id === 'swarm';
@@ -18097,7 +18097,9 @@ const UI = (() => {
     U.clear();
     const h = me.hero, d = me.duel || {};
     // เมนูซ้าย + แผง XP ขวา (จอกว้างและมือถือแนวนอน) · จอแคบแนวตั้ง เมนูอยู่ล่าง
-    Stage.pad = () => !U.sideLayout() ? { r: 0, b: 330, l: 0, t: 70 } : U.short() ? { r: Math.min(300, innerWidth * 0.32), b: 0, l: Math.min(262, innerWidth * 0.32), t: 40 } : { r: 350, b: 100, l: 350, t: 40 };
+    // มือถือแนวนอน: วัดขอบแผงจริง (รวมรอยบาก) ครั้งเดียวต่อขนาดจอ ฮีโร่จึงยืนกลางช่องว่างพอดี ดาบไม่ล้ำใต้เมนู
+    let box = null, boxW = 0; const free = () => { if (boxW !== innerWidth || !box) { const a = document.querySelector('.hubm .hf'), z = document.querySelector('.panel.subj'); if (!a || !z) return { r: Math.min(300, innerWidth * 0.32), b: 0, l: Math.min(262, innerWidth * 0.32), t: 40 }; boxW = innerWidth; box = { r: Math.round(innerWidth - z.getBoundingClientRect().left), b: 0, l: Math.round(a.getBoundingClientRect().right), t: 40 }; } return box; };
+    Stage.pad = () => !U.sideLayout() ? { r: 0, b: 330, l: 0, t: 70 } : U.short() ? free() : { r: 350, b: 100, l: 350, t: 40 };
     Stage.zoom = 1;
     const byFam = {};
     Object.keys(me.xp.byCourse || {}).forEach(code => { const c = me.xp.byCourse[code]; (byFam[c.family] = byFam[c.family] || []).push(Object.assign({ code }, c)); });
@@ -18114,11 +18116,11 @@ const UI = (() => {
         <div class="pf"><div class="uf-p c-${kCls}"><i style="background-image:url(assets/busts/${Models.face(h.look)}.webp)"></i></div><b class="uf-lv">Lv.${me.lvl}</b>
           <div class="pf-b"><div class="nm">${esc(h.heroName)}</div><div class="sub">${U.leagueChip(d.league)} <span class="rt">${d.rating || 1000} · ชนะ ${d.wins || 0} แพ้ ${d.losses || 0}</span></div>
           <div class="cur"><span class="c1"><span class="tp">${U.tpText(me)}</span> TP</span><span class="c2">พลัง <b>${me.power}</b></span></div></div></div>${U.buffChips(me)}
-        <div class="top-r${me.member ? ' mem' : ''}">${me.teacherPlay ? '<button class="btn yl sm tools"><img class="ii" src="assets/item-icons/teach.webp" alt="">เครื่องมือครู</button>' : me.guest ? '<span class="chip">โหมดทดลอง</span>' : me.member ? `<span class="chip">สมาชิก · ${esc(me.username)}</span><button class="icon-btn acct" title="บัญชีของฉัน">${ICON.user}</button>` : `<span class="chip">${esc(me.room)} เลขที่ ${me.number}</span>`}<button class="icon-btn gfx" title="คุณภาพภาพ">${ICON.gfx}</button><button class="icon-btn snd" title="เสียง">${Sfx.muted() ? ICON.mute : ICON.snd}</button><button class="icon-btn out" title="${me.teacherPlay ? 'กลับหน้าครู' : 'ออกจากระบบ'}">${ICON.out}</button></div>
+        <div class="top-r${me.member ? ' mem' : ''}">${me.teacherPlay ? '<button class="btn yl sm tools"><img class="ii" src="assets/item-icons/teach.webp" alt=""><span class="tw">เครื่องมือครู</span><span class="tn">ครู</span></button>' : me.guest ? '<span class="chip">โหมดทดลอง</span>' : me.member ? `<span class="chip">สมาชิก · ${esc(me.username)}</span><button class="icon-btn acct" title="บัญชีของฉัน">${ICON.user}</button>` : `<span class="chip">${esc(me.room)} เลขที่ ${me.number}</span>`}<button class="icon-btn gfx" title="คุณภาพภาพ">${ICON.gfx}</button><button class="icon-btn snd" title="เสียง">${Sfx.muted() ? ICON.mute : ICON.snd}</button><button class="icon-btn out" title="${me.teacherPlay ? 'กลับหน้าครู' : 'ออกจากระบบ'}">${ICON.out}</button></div>
       </div>
-      <div class="panel subj"><div class="dq" hidden></div><h4>${U.em('char')}เลเวลฮีโร่</h4>${U.expRow(me)}
+      <div class="panel subj"><div class="dq" hidden></div><h4>${U.em('char')}เลเวลฮีโร่${me.teacherPlay ? ` <em>Lv.${me.lvl}</em>` : ''}</h4>${me.teacherPlay ? '<p class="h-sub lvt">ครูปรับเลเวลได้ที่ปุ่มเครื่องมือครู</p>' : U.expRow(me)}
         <h4>${U.em('skill')}สกิลสาย${esc((Battle.classes[kCls] || {}).th || '')}</h4><div class="skhs">${skills}</div>
-        <h4>${U.em('quest')}${me.member ? 'XP เริ่มต้นของสมาชิก' : 'XP จากการเรียน'} <em>รวม ${me.xp.total}</em></h4>${me.member ? '<p class="h-sub" style="margin:0 0 8px">สมาชิกทุกคนเริ่มที่ XP เท่ากัน ล่ามอนสเตอร์ ล้มบอส และดวล เพื่อรับ EXP กับแต้ม TP</p>' : ''}${subj || '<p class="h-sub">ยังไม่มีคะแนนจากบทเรียน เรียนและทำแบบฝึกในบทเรียนแต่ละวิชาเพื่อเพิ่ม XP ทุกวิชานับรวมกันเป็นพลังของฮีโร่ตัวเดียว</p>'}</div>
+        <h4>${U.em('quest')}${me.member ? 'XP เริ่มต้นของสมาชิก' : 'XP จากการเรียน'} <em>รวม ${me.xp.total}</em></h4>${me.member ? '<p class="h-sub memt" style="margin:0 0 8px">สมาชิกทุกคนเริ่มที่ XP เท่ากัน ล่ามอนสเตอร์ ล้มบอส และดวล เพื่อรับ EXP กับแต้ม TP</p>' : ''}${subj || '<p class="h-sub">ยังไม่มีคะแนนจากบทเรียน เรียนและทำแบบฝึกในบทเรียนแต่ละวิชาเพื่อเพิ่ม XP ทุกวิชานับรวมกันเป็นพลังของฮีโร่ตัวเดียว</p>'}</div>
       <div class="hubm v2">
         <div class="hf">${U.playBtn(me)}${ban('duel', 'c-duel', 'ban_duel', 'ดวลจัดอันดับ', 'สู้ 1 ต่อ 1 วันนี้ ' + (d.today || 0) + ' จาก ' + (d.perDay || Catalog.duel.perDay) + ' ครั้ง')}${ban('solo', 'c-solo', 'ban_solo', 'เล่นคนเดียว', 'ล่าบอส ทีม 3 ต่อ 3 กลิตช์บุก')}${ban('party', 'c-party', 'ban_party', 'เล่นกับเพื่อน', 'เปิดห้องเล่นด้วยกันได้ถึง 20 คน')}${ban('farm', 'c-world', 'ban_world', 'โลกกว้าง', '14 แผนที่ Lv.1 ถึง 100')}
           <div class="hf2"><button class="hb h2" data-a="raid">${U.em('raid')}<b>บอสห้องเรียน</b><small>ครูเปิดในคาบ</small><span class="live" hidden>LIVE</span></button><button class="hb h2" data-a="tutor">${U.em('tutor')}<b>สอนเล่น</b><small>ทบทวนปุ่ม</small></button></div></div>
@@ -19576,11 +19578,13 @@ const UI = (() => {
 
   /* ---------- บัตรที่ใช้อยู่ ---------- */
   const left = (end) => { const m = Math.max(0, Math.round((end - Date.now()) / 60000)); return m >= 60 ? Math.floor(m / 60) + ' ชม.' + (m % 60 ? ' ' + m % 60 + ' น.' : '') : m + ' นาที'; };
+  /* เวลาแบบสั้นสำหรับป้ายเล็กบนมือถือ: 23 ชม. หรือ 45 นาที (แตะที่ป้ายเพื่อดูเวลาเต็มกับผลของบัตร) */
+  const leftS = (end) => { const m = Math.max(0, Math.round((end - Date.now()) / 60000)); return m >= 60 ? Math.floor(m / 60) + ' ชม.' : m + ' นาที'; };
   U.buffChips = function (me) {
     const L = Gear.buffs(Api.gearHero(me), Date.now()).list; if (!L.length) return '';
-    return `<div class="bfs">${L.map(x => { const c = Gear.card(x.id); return `<button data-c="${x.id}" title="${esc(c.th + ' ' + c.desc)}">${ic(x.id)}<span><b>${esc(c.th)}</b><small>เหลือ ${left(x.end)}</small></span></button>`; }).join('')}</div>`;
+    return `<div class="bfs">${L.map(x => { const c = Gear.card(x.id); return `<button data-c="${x.id}" data-e="${x.end}" title="${esc(c.th + ' ' + c.desc)}">${ic(x.id)}<span><b>${esc(c.th)}</b><small class="tl">เหลือ ${left(x.end)}</small><small class="ts">${leftS(x.end)}</small></span></button>`; }).join('')}</div>`;
   };
-  U.buffBind = (el) => el.querySelectorAll('.bfs [data-c]').forEach(b => b.onclick = () => { const c = Gear.card(b.dataset.c); U.toast(c.th + ': ' + c.desc); });
+  U.buffBind = (el) => el.querySelectorAll('.bfs [data-c]').forEach(b => b.onclick = () => { const c = Gear.card(b.dataset.c); U.toast(c.th + ': ' + c.desc + ' · เหลือ ' + left(+b.dataset.e)); });
 
   /* ---------- นักเรียนเปิดดูของที่ครูแจก ---------- */
   U.gifts = function (me) {
