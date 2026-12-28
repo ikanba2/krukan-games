@@ -2186,3 +2186,9 @@ body:has(> .cnt, > .banner) .etags, body:has(> .cnt, > .banner) .ftags { opacity
 .tpc.tpk1 { background: linear-gradient(180deg, #8a5a10, #2c1c0a); } .tpc u { width: calc(100% + 10px); margin-top: 5px; padding: 3px 0 5px; text-align: center; text-decoration: none; font-size: 13px; font-weight: 900; color: #fff; background: #d8286f; } .tpc:hover:not(:disabled) { filter: brightness(1.15); } .tpc.me { opacity: 1; } .tpc.me u { color: #3a2400; background: #ffc93a; }
 @media (max-height: 560px), (max-width: 700px) { .tpr { gap: 4px; margin-bottom: 7px; } .tpc { padding: 5px 3px 0; } .tpc .pt { width: 38px; height: 38px; } .tpc b { font-size: 12px; } .tpc small { font-size: 11px; } .tpc small:not(.p) { display: none; } .tpc u { width: calc(100% + 6px); margin-top: 3px; padding: 2px 0 4px; font-size: 12px; } .tpc > i { width: 21px; font-size: 12px; } }
 .dmg.st-black { color: #ff5a86; }
+
+/* ---------- เมนูล่าง 7 ปุ่ม (แยกคราฟ) · หน้าคราฟ 3 แท็บ หน้าอัปเกรด 5 แท็บ ---------- */
+.g-tabs button[hidden] { display: none; } .g-tabs.v-cr { grid-template-columns: repeat(3, minmax(0, 1fr)); } .g-tabs.v-up { grid-template-columns: repeat(5, minmax(0, 1fr)); } .g-tabs.v-cr button[data-t="craft"] { order: -1; }
+@media (min-width: 761px) and (min-height: 561px) { .hubm .hdock .hd { width: 84px; } .hubm .hdock .hd .dot { right: 13px; } }
+@media (max-width: 760px) and (min-height: 561px) { .g-tabs.v-up { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 400px) and (min-height: 561px) { .hdock { padding-left: 3px; padding-right: 3px; gap: 0; } .hubm .hdock .hd { padding: 0; } .hubm .hdock .hd b { font-size: 11px; } }
