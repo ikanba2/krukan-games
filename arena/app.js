@@ -296,7 +296,7 @@ const GearCore = (C) => {
   function quizPay(h, b, ctx, n, mul) {
     let t = b.lt = obj(b.lt); if (t.d !== ctx.day) t = b.lt = { d: ctx.day, n: 0, at: 0 };
     n = int(n, 0, 60); const q = int(t.q, 0, 9999), fast = Math.floor((ctx.now - (t.qa || 0)) / 6000) + 2, m = Math.max(0, Math.min(n, K.quizDay - q, fast)); if (n) t.qa = ctx.now; t.q = q + m;
-    const hit = Math.max(0, Math.min(n, fast)); let tp = 0; for (let i = 0; i < m; i++) tp += G.quizRoll(h, ctx.day, q + i); if (hit) b.qx = ctx.now + K.quizMs;
+    const hit = Math.max(0, Math.min(n, fast)); if (hit) b.qn = int(b.qn == null ? q : b.qn, 0, 9999999) + hit; /* qn = จำนวนข้อที่ตอบถูกสะสมทั้งหมด ใช้จัดอันดับ (28 ธ.ค. 69) */ let tp = 0; for (let i = 0; i < m; i++) tp += G.quizRoll(h, ctx.day, q + i); if (hit) b.qx = ctx.now + K.quizMs;
     return { n: m, tp: tp * (mul || 1), full: t.q >= K.quizDay, hit };
   }
   const useUp = (b, u) => { u = obj(u); Object.keys(u).slice(0, 20).forEach(id => { const it = G.item(id); if (!it || it.kind !== 'pot' || !b.i[id]) return; b.i[id] -= int(u[id], 0, b.i[id]); if (b.i[id] <= 0) delete b.i[id]; }); };
@@ -10359,8 +10359,8 @@ const Api = (() => {
     const body = JSON.stringify({ fn, args: args || {}, token }), r = await fetch(URL_, { method: 'POST', body, redirect: 'follow', keepalive: A.bye && body.length < 15000 }), j = await r.json();
     if (!j.ok) throw new Error(j.error || 'เกิดข้อผิดพลาด'); return j.data;
   };
-  A.raidState = async (id) => {
-    const r = await fetch(URL_ + (URL_.includes('?') ? '&' : '?') + 'fn=raidState&id=' + encodeURIComponent(id));
+  A.raidState = async (id, pn) => {
+    const r = await fetch(URL_ + (URL_.includes('?') ? '&' : '?') + 'fn=raidState&id=' + encodeURIComponent(id) + (pn == null ? '' : '&pn=' + pn));
     const j = await r.json(); if (!j.ok) throw new Error(j.error); return j.data;
   };
 
@@ -10490,7 +10490,7 @@ const Api = (() => {
         const opp = Bots.list(me()).find(o => o.id === a.opp) || { rating: 1000 }, r = Gear.duelRun(s, opp.rating, !!a.win, a.quizRight | 0); r.today = 0; save(s); return r;
       }
       /* อันดับมีเฉพาะผู้เล่นจริง: โหมดทดลองเล่นไม่ขึ้นอันดับ · ครูเห็นอันดับจริงของทุกคน */
-      if (fn === 'ranks') { const m = me(); if (A.teacherPlay) return A.teacherCall('tRanks', { scope: 'all' }); return { rows: [], guest: true, min: Catalog.duel.champMin, mine: { rank: 0, heroName: s.heroName, room: 'ทดลองเล่น', lvl: m.lvl, rating: s.rating, league: m.duel.league, weekPts: s.weekPts, me: true } }; }
+      if (fn === 'ranks') { const m = me(); if (A.teacherPlay) return A.teacherCall('tRanks', { scope: 'all', by: a && a.by }); return { by: a && a.by, rows: [], guest: true, min: Catalog.duel.champMin, mine: { rank: 0, heroName: s.heroName, room: 'ทดลองเล่น', lvl: m.lvl, rating: s.rating, league: m.duel.league, weekPts: s.weekPts, power: m.power, quiz: ((m.hero.bag || {}).qn | 0), me: true } }; }
       if (fn === 'raidCurrent') return null;
       if (fn === 'grind') {
         const p = grindPlan(s, me().lvl, a); save(s);
@@ -11437,7 +11437,7 @@ const Battle = (() => {
     dmg = Math.max(1, Math.round(dmg));
     if (dst.immortal) {
       // บอสห้องเรียน: ดาเมจจริงคิดที่เซิร์ฟเวอร์ (ตอบคำถามถูก) การตีปกติแค่ทำให้บอสสะดุ้ง
-      Vfx.burst(at, { n: 10, color: src.color, speed: 4 }); dst.flash = 1; src.ult = Math.min(100, src.ult + 2);
+      Vfx.burst(at, { n: 10, color: src.color, speed: 4 }); dst.flash = 1; src.ult = Math.min(100, src.ult + 2); if (S.mode.immHit) S.mode.immHit(src, dst, at, o);
       return 0;
     }
     // โล่จากสัตว์เลี้ยงรับความเสียหายแทนก่อน
@@ -12251,7 +12251,7 @@ const Battle = (() => {
     const u = Catalog.ults[f.style] || Catalog.ults.blade;
     /* สีประจำท่าไม้ตาย (ตรงกับไอคอน) ใช้ทั้งป้ายและเอฟเฟกต์ ไม่ขึ้นกับสีแสงอาวุธ */
     const uc = ({ blade: '#3fa9ff', great: '#ffab2e', magic: '#4fc3ff', ranged: '#ffc93a', dual: '#c86bff' })[f.style] || f.color;
-    if (f.isPlayer || S.mode.id === 'raid') Vfx.cutin(u.th, u.desc, uc, 'ult_' + (Catalog.ults[f.style] ? f.style : 'blade'), f.look && Models.face(f.look), f.name);
+    if (f.isPlayer || (S.mode.id === 'raid' && !f.pal)) Vfx.cutin(u.th, u.desc, uc, 'ult_' + (Catalog.ults[f.style] ? f.style : 'blade'), f.look && Models.face(f.look), f.name);
     if (!f.ghost && !(S.mode.team && !f.isPlayer && t !== S.player)) Engine.flash(uc, 0.12); Sfx.play('ult', { at: f.pos }); vox(f, 'u', 0.12); // ศึกทีม: ท่าไม้ตายของบอทที่ไม่ได้เล็งเรา ไม่ทำให้จอช้า // ท่าไม้ตายของเพื่อนในปาร์ตี้ไม่ทำให้จอเราช้าลง
     const mainFx = f.isPlayer || fxRank(f) === 1; SkillFx.ultStart(f, t, mainFx); if (f.isPlayer) S.camPunch = 0.9; // กล้องขยับเข้าใกล้ชั่วครู่ (ไม่ลดความเร็วเกม)
     f.hero.setExpr('Joy', 0.7); f.exprT = 1.5;
@@ -12789,12 +12789,12 @@ const Battle = (() => {
     const setT = (n, t) => { if (n.textContent !== t) n.textContent = t; };
     function enemyTags(foe) {
       const rect = Engine.rect(), main = GROUP ? null : (S.mode.camTarget && S.mode.camTarget()) || S.mode.boss || S.foe, aim = S.player.alive ? target(S.player) : null, w = rect.width, h = rect.height;
-      const list = S.fighters.filter(f => f.team === 1 && f.alive && f.hero); if (main && main.alive && main.hero && !list.includes(main)) list.push(main);
+      const list = S.fighters.filter(f => (f.team === 1 || f.pal) && f.alive && f.hero); if (main && main.alive && main.hero && !list.includes(main)) list.push(main);
       eMap.forEach((t, f) => { if (!list.includes(f)) { t.el.remove(); eMap.delete(f); } });
       if (main && performance.now() - topT > 400) { topT = performance.now(); const gl = $('.goal'), last = document.querySelector('#ui > .tut') || (gl && !gl.classList.contains('min') && gl.textContent ? gl : RS.textContent ? RS : T); topY = last.getBoundingClientRect().bottom - rect.top + 7; eMap.forEach(t => { t.h = 0; }); }
       list.forEach(f => {
         const big = f === main; let t = eMap.get(f);
-        if (!t) { const d = document.createElement('div'); d.className = 'etag'; d.innerHTML = '<span></span><i><s></s><u></u><em></em></i><span class="stx"></span><b class="say"></b>'; ET.appendChild(d); t = { el: d, st: d.querySelector('.stx'), y: d.querySelector('.say'), n: d.querySelector('span'), s: d.querySelector('s'), u: d.querySelector('u'), e: d.querySelector('em') }; eMap.set(f, t); }
+        if (!t) { const d = document.createElement('div'); d.className = 'etag' + (f.pal ? ' pal' : ''); d.innerHTML = '<span></span><i><s></s><u></u><em></em></i><span class="stx"></span><b class="say"></b>'; ET.appendChild(d); t = { el: d, st: d.querySelector('.stx'), y: d.querySelector('.say'), n: d.querySelector('span'), s: d.querySelector('s'), u: d.querySelector('u'), e: d.querySelector('em') }; eMap.set(f, t); }
         const q = big && foe && foe.maxHp > 1 ? foe : f, k = Math.max(0, Math.min(1, q.hp / (q.maxHp || 1))), g = Math.max(0, Math.min(1, (q.lagHp != null ? q.lagHp : q.hp) / (q.maxHp || 1)));
         t.el.classList.toggle('main', big); t.el.classList.toggle('tg', !big && f === aim); setT(t.n, big && foe ? foe.name : f.name); { const x = B.stsIcons(f); if (t.sk !== x) { t.sk = x; t.st.innerHTML = x; } } t.u.style.width = (k * 100).toFixed(1) + '%'; t.s.style.width = (g * 100).toFixed(1) + '%'; setT(t.e, big ? Math.ceil(k * 100) + '%' : '');
         { const y = big && f.say && performance.now() - f.say.at < (f.say.c === 'crit' ? 2200 : 1500) ? f.say : null; if (t.k !== y) { t.k = y; t.y.className = 'say' + (y ? ' on ' + y.c : ''); if (y) t.y.textContent = y.t; } }
@@ -12827,7 +12827,7 @@ const Battle = (() => {
     }
     { // เป้าหมายของโหมด: บอกชัดว่าต้องทำอะไร โชว์เต็ม 10 วินาทีแรกแล้วย่อเป็นบรรทัดเล็ก
       const GOALS = { duel: 'ลดพลังคู่ต่อสู้ให้หมดก่อนหมดเวลา · เก็บคริสตัลแล้วตอบถูกเพื่อชาร์จพลัง', team3: 'ล้มทีมตรงข้ามให้ครบ 3 คน · เก็บคริสตัลแล้วตอบถูกเพื่อชาร์จพลัง', hunt: 'ล้มบอสก่อนหมดเวลา · เห็นวงแดงบนพื้นให้รีบหลบ แล้วสวนตอนบอสเหนื่อย',
-        swarm: 'กำจัดกลิตช์ให้หมดทีละระลอก · จบระลอกเก็บคริสตัลตอบคำถาม', raid: 'ตอบถูกเพื่อโจมตีบอส ช่วยกันล้มให้ได้ · ' + UI.raidPay(), pvp: 'ล้มคนใส่มงกุฎได้ 2 แต้ม' };
+        swarm: 'กำจัดกลิตช์ให้หมดทีละระลอก · จบระลอกเก็บคริสตัลตอบคำถาม', raid: 'ทั้งห้องสู้บอสตัวเดียวกัน ตีช่วยกัน ตอบถูกโจมตีแรงที่สุด · ' + UI.raidPay(), pvp: 'ล้มคนใส่มงกุฎได้ 2 แต้ม' };
       const g = $('.goal'), txt = S.mode.goal || GOALS[S.mode.id] || '';
       if (txt) { g.innerHTML = '<b>เป้าหมาย</b>' + Vfx.esc(txt); setTimeout(() => g.classList.add('min'), 10000); } else g.remove();
     }
@@ -13293,24 +13293,54 @@ const Battle = (() => {
       };
       return m;
     },
-    /* บอสห้องเรียน: พลังบอสจริงอยู่ที่เซิร์ฟเวอร์ ตอบถูกเท่านั้นจึงลดพลังบอส */
+    /* บอสห้องเรียน: พลังบอสจริงอยู่ที่เซิร์ฟเวอร์ ทั้งห้องช่วยกันลด (ผู้ใช้สั่ง 28 ธ.ค. 69)
+       - เพื่อนที่เข้าศึกเดียวกันลงสนามเป็นฮีโร่จริงตามชุดที่แต่งไว้ (เครื่องเราขยับให้เอง) ใครตอบถูก ตัวนั้นปล่อยท่าไม้ตายบนจอทุกคน
+       - ตีธรรมดาลดพลังบอสได้ครั้งละนิด นับไว้แล้วส่งไปพร้อมคำตอบ (ไม่เพิ่มจำนวนคำขอ เซิร์ฟเวอร์รับได้ทั้งห้อง) ตอบถูกแรงกว่าราว 30 เท่า */
     raid(o) {
-      const raid = o.raid, rcall = o.rcall || Api.call; let qT = 3, busy = false, myDmg = 0, respawn = 0, poll = 0, skew = 0, heard = Date.now();
+      const raid = o.raid, rcall = o.rcall || Api.call; let qT = 3, busy = false, myDmg = 0, respawn = 0, poll = 0.3, skew = 0, heard = Date.now();
+      let hits = 0, one = 0, tok = 3, pn = 0, sending = false, seen = null, box = null, boxK = '', mine = null, joined = false; const pals = new Map(), acts = [], feed = [], CAP = { min: 3, low: 4, high: 6, auto: 6, ultra: 8 }[Engine.gfx] || 5;
+      async function addPals(L) {
+        for (const p of L) {
+          if (p.me || !p.look || pals.has(p.i) || pals.size >= CAP) continue; pals.set(p.i, null);
+          const look = Models.normLook(p.look); try { await Models.need(Models.lookIds(look)); } catch (e) { pals.delete(p.i); continue; }
+          if (S !== mine || S.over) return;
+          const f = makeFighter({ name: p.heroName, look, lvl: Math.max(1, p.lvl | 0), immortal: true, ai: { skill: 0.35 } }, 0), a = pals.size * 0.9 * (p.i % 2 ? 1 : -1);
+          f.pal = true; f.pos.set(m.boss.pos.x + Math.sin(a) * 5, 0, m.boss.pos.z + Math.cos(a) * 5); f.yaw = yawTo(f.pos, m.boss.pos); Vfx.pillar(f.pos, { color: '#5be3a0', h: 5, r: 0.7 }); pals.set(p.i, f);
+        }
+      }
+      function sync(r) {
+        Object.assign(raid, r); m.hp = r.hp; m.hpMax = r.hpMax; heard = Date.now(); if (r.now) skew = heard - new Date(r.now).getTime(); if (r.one) one = r.one;
+        if (r.pals) { pn = r.pn; const me = r.pals.find(p => p.me); if (me) joined = me.i; addPals(r.pals); }
+        const first = !seen; if (first) seen = new Set(); (r.feed || []).slice().reverse().forEach(f => { const k = f.at + '|' + f.i + '|' + f.heroName; if (seen.has(k)) return; seen.add(k); if (!first && f.i !== joined && f.q !== 0) acts.push(f); }); // จำเป็นรายการ ข้อที่เวลามาถึงสลับกันจึงไม่หาย
+      }
+      function hud(dt) {
+        if (!box && S.hud) { box = document.createElement('div'); box.className = 't3'; box.innerHTML = '<div class="t3s a rdp"></div>'; S.hud.el.appendChild(box); }
+        const n = Math.max(pn, raid.players || 0); for (let k = feed.length - 1; k >= 0; k--) if ((feed[k].t -= dt) <= 0) feed.splice(k, 1);
+        const key = n + '|' + (raid.top || []).slice(0, 3).map(x => x.heroName + x.dmg).join() + '|' + feed.map(x => x.k).join(); if (!box || key === boxK) return; boxK = key;
+        box.firstChild.innerHTML = `<b class="rdn">ร่วมสู้ ${n} คน</b>` + (raid.top || []).slice(0, 3).map((x, k) => `<div class="rdr"><u>${k + 1}</u><span>${Vfx.esc(x.heroName)}</span><em>${x.dmg}</em></div>`).join('') + feed.map(x => `<div class="rdf"><span>${Vfx.esc(x.n)}</span> ตอบถูก</div>`).join('');
+      }
       const m = {
         id: 'raid', count: false, time: 9999, intro: 'BOSS RAID', crystals: false, firstCrystal: 9999, camDist: 8.5, camH: 4.4, lookMix: 0.5, quizTime: 25,
         setup(S) {
           const f = makeFighter({ name: raid.title || 'บอสกลิตช์', look: o.bossLook, lvl: 30, glitch: 1, scale: 2.3, hpMul: 1, atkMul: 0.25, immortal: true, ai: { skill: 0.35, want: 3.2 }, rawSkills: ['nova'] }, 1);
           f.pos.set(0, 0, -4); f.radius = 1.1;
-          m.boss = f; m.hp = raid.hp; m.hpMax = raid.hpMax;
+          m.boss = f; m.hp = raid.hp; m.hpMax = raid.hpMax; m.pals = pals; mine = S;
         },
+        /* ตีธรรมดา: นับไม่เกิน 1.5 ครั้งต่อวินาที (เท่ากับที่เซิร์ฟเวอร์รับ) */
+        immHit(src, dst, at, q) { if (!src.isPlayer || dst !== m.boss || q.dot || !one || tok < 1 || raid.status !== 'live') return; tok--; if (hits < 180) hits++; Vfx.num(at, String(one), ''); },
         timerText() { const left = Math.max(0, Math.round((new Date(raid.endsAt).getTime() - Date.now() + skew) / 1000)); return Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); },
-        hudFoe() { return { look: S.o.bossLook, name: raid.title || 'บอส', hp: m.hp, maxHp: m.hpMax, lagHp: m.hp, ult: 0 }; },
-        hudSub() { return 'ดาเมจของฉัน ' + myDmg + ' · ตอบถูกจึงลดพลังบอส'; },
+        hudFoe() { const h = Math.max(Math.min(1, m.hp), m.hp - hits * one); return { look: S.o.bossLook, name: raid.title || 'บอส', hp: h, maxHp: m.hpMax, lagHp: h, ult: 0 }; },
+        hudSub() { return 'ดาเมจของฉัน ' + (myDmg + hits * one) + ' · ตอบถูก = โจมตีใหญ่'; },
         tick(dt) {
-          const p = S.player;
+          const p = S.player; tok = Math.min(3, tok + dt * 1.5); hud(dt);
+          pals.forEach(f => { if (!f) return; if (f.state === 'ult') f.go = false; if (!f.go) f.ult = 0; else { f.ult = 100; useUlt(f); } }); // เพื่อนปล่อยท่าไม้ตายเฉพาะตอนตอบถูกจริง
+          if (acts.length && !S.over && (m.actT = (m.actT || 0) - dt) <= 0) {
+            m.actT = 0.45; const a = acts.shift(), f = pals.get(a.i); feed.unshift({ n: a.heroName, k: a.at + a.i, t: 5 }); if (feed.length > 2) feed.pop();
+            Vfx.num(chest(m.boss).add(V().set((Math.random() - 0.5) * 2, 1.6, 0)), '-' + a.dmg, 'crit'); if (f) { f.go = true; f.ult = 100; useUlt(f); }
+          }
           if (!p.alive) { respawn -= dt; if (respawn <= 0) { p.alive = true; p.hp = p.maxHp; p.state = 'idle'; p.pos.set(0, 0, 6); p.hero.setExpr(null); Vfx.pillar(p.pos, { color: '#38e8ff' }); } }
           poll -= dt;
-          if (poll <= 0 && !busy) { poll = 4; rcall('raidCurrent', {}).then(r => { if (r && r.id === raid.id) { Object.assign(raid, r); m.hp = r.hp; heard = Date.now(); if (r.now) skew = heard - new Date(r.now).getTime(); } }).catch(() => { }); }
+          if (poll <= 0 && !sending) { poll = 5.5 + Math.random() * 1.5; /* ถามต่อแม้มีคำถามค้างอยู่ จะได้เห็นเพื่อนตีและรู้ว่าบอสล้มแล้ว */ rcall('raidCurrent', { join: joined === false ? 1 : 0, pn }).then(r => { if (S === mine && r && r.id === raid.id && !sending) sync(r); }).catch(() => { }); }
           if (S.over || busy || S.quizOpen) return;
           qT -= dt;
           if (qT <= 0) { busy = true; m.ask(); }
@@ -13321,24 +13351,24 @@ const Battle = (() => {
           let qEl = null; const r = await Quiz.ask({ tag: 'ตอบถูก = โจมตีบอส', time: 30, onShow: (x) => { qEl = x; } });
           if (!S || S !== mine) return;
           S.quizLive = false; if (r.cancelled || S.over) return;
+          const send = async () => { const n = hits; let res; sending = true; try { res = await rcall('raidHit', { id: raid.id, right: !!r.right, hits: n }); } finally { sending = false; } if (S !== mine) return null; hits = Math.max(0, hits - n); if (res.one) one = res.one; m.hp = res.hp; m.hpMax = res.hpMax; myDmg = res.myDmg || (myDmg + res.dmg); raid.status = res.status; return res; };
           if (r.right) {
             Quiz.gain(qEl, reward(p).map(k => QBF[k]), quizPaid(), X2());
-            try {
-              const res = await rcall('raidHit', { id: raid.id, right: true });
-              if (!S) return;
-              m.hp = res.hp; m.hpMax = res.hpMax; myDmg = res.myDmg || (myDmg + res.dmg); raid.status = res.status;
+            /* ทั้งห้องตอบพร้อมกันได้: ระบบไม่ว่างให้ลองส่งอีกครั้งก่อนแจ้งผู้เล่น */
+            let res = null; for (let k = 0; k < 3 && !res; k++) { try { res = await send(); if (S !== mine) return; } catch (e) { if (S !== mine) return; if (k === 2) UI.toast(e.message, true); else await new Promise(q => setTimeout(q, 1800 + Math.random() * 1500)); } }
+            if (res) {
               p.ult = 100; m.pendingDmg = res.dmg; if (p.alive) { if (p.state === 'atk' || p.state === 'block') { p.trail && p.trail.set(0); p.state = 'idle'; p.queued = false; } useUlt(p); }
               Vfx.num(chest(m.boss).add(V().set(0, 2, 0)), '-' + res.dmg, 'crit');
-            } catch (e) { UI.toast(e.message, true); }
-          } else { try { await rcall('raidHit', { id: raid.id, right: false }); } catch (e) { } }
+            }
+          } else { try { await send(); } catch (e) { } if (S !== mine) return; }
           busy = false; qT = 4;
         },
         ultHit(f, e, mul) { Vfx.burst(chest(e), { n: 20, color: f.color, speed: 7 }); e.flash = 1; },
         onDeath(f) { if (f.isPlayer) respawn = 2.5; },
         camTarget() { return m.boss; },
         check() {
-          if (raid.status && raid.status !== 'live') return { win: raid.status === 'won', banner: raid.status === 'won' ? 'ล้มบอสได้!' : (raid.status === 'lost' ? 'บอสหนีไปได้' : 'ครูปิดศึกแล้ว'), raid: true, myDmg };
-          if (m.hp <= 0) return { win: true, banner: 'ล้มบอสได้!', raid: true, myDmg };
+          if (raid.status && raid.status !== 'live') return { win: raid.status === 'won', banner: raid.status === 'won' ? 'ล้มบอสได้!' : (raid.status === 'lost' ? 'บอสหนีไปได้' : 'ครูปิดศึกแล้ว'), raid: true, myDmg, players: Math.max(pn, raid.players || 0) };
+          if (m.hp <= 0) return { win: true, banner: 'ล้มบอสได้!', raid: true, myDmg, players: Math.max(pn, raid.players || 0) };
           /* เซิร์ฟเวอร์เป็นคนบอกว่าหมดเวลา (นาฬิกาเครื่องนักเรียนอาจเดินเร็ว) · ใช้นาฬิกาเครื่องเองเมื่อติดต่อเซิร์ฟเวอร์ไม่ได้เท่านั้น */
           if (Date.now() - skew > new Date(raid.endsAt).getTime() + 3000 && Date.now() - heard > 14000) return { win: false, banner: 'หมดเวลา', raid: true, myDmg };
           return null;
@@ -18444,12 +18474,12 @@ const UI = (() => {
           <div class="cur"><span class="c1"><span class="tp">${U.tpText(me)}</span> TP</span><span class="c2">พลัง <b>${me.power}</b></span></div></div></div>${U.buffChips(me)}
         <div class="top-r${me.member ? ' mem' : ''}">${me.teacherPlay ? '<button class="btn yl sm tools"><img class="ii" src="assets/item-icons/teach.webp" alt=""><span class="tw">เครื่องมือครู</span><span class="tn">ครู</span></button>' : me.guest ? '<span class="chip">โหมดทดลอง</span>' : me.member ? `<span class="chip">สมาชิก · ${esc(me.username)}</span><button class="icon-btn acct" title="บัญชีของฉัน">${ICON.user}</button>` : `<span class="chip">${esc(me.room)} เลขที่ ${me.number}</span>`}<button class="icon-btn gfx" title="คุณภาพภาพ">${ICON.gfx}</button><button class="icon-btn snd" title="เสียง">${Sfx.muted() ? ICON.mute : ICON.snd}</button><button class="icon-btn out" title="${me.teacherPlay ? 'กลับหน้าครู' : 'ออกจากระบบ'}">${ICON.out}</button></div>
       </div>
-      <div class="panel subj"><div class="dq" hidden></div><h4>${U.em('char')}เลเวลฮีโร่${me.teacherPlay ? ` <em>Lv.${me.lvl}</em>` : ''}</h4>${me.teacherPlay ? '<p class="h-sub lvt">ครูปรับเลเวลได้ที่ปุ่มเครื่องมือครู</p>' : U.expRow(me)}
+      <div class="panel subj"><button class="tops" hidden title="ดูอันดับทั้งหมด"></button><div class="dq" hidden></div><h4>${U.em('char')}เลเวลฮีโร่${me.teacherPlay ? ` <em>Lv.${me.lvl}</em>` : ''}</h4>${me.teacherPlay ? '<p class="h-sub lvt">ครูปรับเลเวลได้ที่ปุ่มเครื่องมือครู</p>' : U.expRow(me)}
         <h4>${U.em('skill')}สกิลสาย${esc((Battle.classes[kCls] || {}).th || '')}</h4><div class="skhs">${skills}</div>
         <h4>${U.em('quest')}${me.member ? 'XP เริ่มต้น' : 'XP จากการเรียน'} <em>รวม ${me.xp.total}</em></h4>${me.member ? '<p class="h-sub memt" style="margin:0 0 8px">สมาชิกทุกคนเริ่มที่ XP เท่ากัน ล่ามอนสเตอร์ ล้มบอส และดวล เพื่อรับ EXP กับแต้ม TP</p>' : ''}${subj || '<p class="h-sub">ยังไม่มีคะแนนจากบทเรียน เรียนและทำแบบฝึกในบทเรียนแต่ละวิชาเพื่อเพิ่ม XP ทุกวิชานับรวมกันเป็นพลังของฮีโร่ตัวเดียว</p>'}</div>
       <div class="hubm v2">
         <div class="hf">${U.playBtn(me)}${ban('duel', 'c-duel', 'ban_duel', 'ดวลจัดอันดับ', 'สู้ 1 ต่อ 1 วันนี้ ' + (d.today || 0) + ' จาก ' + (d.perDay || Catalog.duel.perDay) + ' ครั้ง')}${ban('solo', 'c-solo', 'ban_solo', 'เล่นคนเดียว', 'ล่าบอส ทีม 3 ต่อ 3 กลิตช์บุก')}${ban('party', 'c-party', 'ban_party', 'เล่นกับเพื่อน', 'เปิดห้องเล่นด้วยกันได้ถึง 20 คน')}${ban('farm', 'c-world', 'ban_world', 'โลกกว้าง', '14 แผนที่ Lv.1 ถึง 100')}
-          <div class="hf2"><button class="hb h2" data-a="raid">${U.em('raid')}<b>บอสห้องเรียน</b><small>ครูเปิดในคาบ</small><span class="live" hidden>LIVE</span></button><button class="hb h2" data-a="tutor">${U.em('tutor')}<b>สอนเล่น</b><small>ทบทวนปุ่ม</small></button></div></div>
+          <div class="hf2"><button class="hb h2" data-a="raid">${U.em('raid')}<b>บอสห้องเรียน</b><small>สู้ทั้งห้อง</small><span class="live" hidden>LIVE</span></button><button class="hb h2" data-a="tutor">${U.em('tutor')}<b>สอนเล่น</b><small>ทบทวนปุ่ม</small></button></div></div>
         <div class="hdock">${dock('wear', 'bag', 'คลัง', 'แตะใส่ได้เลย')}${dock('shop', 'shop', 'ร้านค้า', 'ซื้อของด้วย TP')}${dock('gear', 'upgrade', 'อัปเกรด', 'คราฟ สกิล', '<span class="dot" hidden></span>')}${dock('pets', '@paw', 'สัตว์เลี้ยง', 'คู่หูคอยบัฟ')}${dock('ward', 'ward', 'แต่งตัว', 'ตัวละคร ผม สี')}${dock('ranks', 'ranks', 'อันดับ', 'สัปดาห์นี้')}</div>
       </div>`);
     el.querySelectorAll('.hb').forEach(b => b.onclick = () => b.dataset.a === 'solo' ? U.modes(me, act) : act(b.dataset.a));
@@ -18459,7 +18489,13 @@ const UI = (() => {
     const acct = el.querySelector('.acct'); if (acct) acct.onclick = () => act('account');
     el.querySelector('.snd').onclick = (e) => { Sfx.mute(!Sfx.muted()); e.currentTarget.innerHTML = Sfx.muted() ? ICON.mute : ICON.snd; };
     el.querySelector('.gfx').onclick = () => U.gfx();
-    return { setRaidLive(on) { const t = el.querySelector('[data-a=raid] .live'); if (t) t.hidden = !on; },
+    return { /* แชมป์สัปดาห์ที่แล้ว (เจ้าของชุดพิเศษ) กับอันดับ 1 ตอนนี้ */
+      setTops(r) {
+        const t = el.querySelector('.tops'); if (!t || !r || !r.champs) return; const c = r.champs[0], n = r.now, s = Catalog.armor.champs[0];
+        const row = (x, k, th, no) => `<span class="tp1 ${k}"><i class="fc" style="${x ? `background-image:url(assets/busts/${Models.face(x.look)}.webp)` : ''}"></i><span><em>${th}</em><b>${x ? (x.me ? 'คุณ · ' : '') + esc(x.heroName) : no}</b>${x ? `<small>${esc(x.room)} · ${x.weekPts} แต้ม</small>` : ''}</span>${k === 'c' ? `<img src="assets/champs/${s.id}.webp" alt="">` : ''}</span>`;
+        t.innerHTML = row(c, 'c', 'แชมป์สัปดาห์ที่แล้ว', 'ไม่มีผู้ผ่านเกณฑ์') + row(n, 'n', 'อันดับ 1 ตอนนี้', 'ยังไม่มี ดวลชนะก่อนได้เลย'); t.hidden = false; t.onclick = () => act('ranks');
+      },
+      setRaidLive(on) { const t = el.querySelector('[data-a=raid] .live'); if (t) t.hidden = !on; },
       /* ภารกิจประจำวัน: เก็บ XP จากบทเรียนวันนี้ให้ครบ รับกล่องของขวัญเป็นแต้ม TP */
       setDaily(q, onClaim) {
         const d = el.querySelector('.dq'); if (!d || !q || !q.goal) return;
@@ -18849,24 +18885,42 @@ const UI = (() => {
   /* ผู้ใช้สั่ง 23 ธ.ค. 69: แสดงเฉพาะผู้เล่นจริงที่ดวลได้แต้มในสัปดาห์นี้ · อันดับ 1–5 เมื่อจบสัปดาห์ได้ชุดพิเศษ · 24 ธ.ค. 69: รวมทุกคน ไม่แบ่งชั้น ไม่แยกสมาชิก */
   U.ranks = async function (onBack) {
     U.clear();
-    const me = App.me || {}, CH = Catalog.armor.champs, D = Catalog.duel, solo = Api.member || me.guest || me.teacherPlay; let scope = 'all';
-    const el = U.mount(`<div class="scr dim"><div class="panel list rkp"><button class="close-x">✕</button><div class="h-title">อันดับสัปดาห์นี้</div>
-      <div class="rkz"><p><b>อันดับ 1 ถึง 5 ของทุกคนเมื่อจบวันอาทิตย์ ได้สวมชุดพิเศษตลอดสัปดาห์ถัดไป</b>ต้องมีอย่างน้อย ${D.champMin} แต้ม แตะที่ชุดเพื่อลองดู</p><div class="chs-r">${CH.map(c => `<button class="chc" data-id="${c.id}" style="--tc:${c.c}" title="${esc(c.th)}"><img src="assets/champs/${c.id}.webp" alt=""><em>${c.r}</em></button>`).join('')}</div></div>
-      ${solo ? '' : '<div class="tabs"><button data-s="all" class="on">ทุกคน</button><button data-s="room">ห้องของฉัน</button></div>'}<p class="h-sub">ชนะได้ ${D.win[0]} ถึง ${D.win[1]} แต้ม แพ้เสีย ${D.lose[0]} ถึง ${D.lose[1]} แต้ม ชนะคนเก่งกว่าได้มากกว่า ชนะติดกันได้โบนัส เริ่มนับใหม่ทุกวันจันทร์</p><div class="body"></div></div></div>`);
+    const me = App.me || {}, CH = Catalog.armor.champs, D = Catalog.duel, solo = Api.member || me.guest || me.teacherPlay; let scope = 'all', by = 'duel', seq = 0;
+    const num = (n) => String(n | 0).replace(/\B(?=(\d{3})+$)/g, ',');
+    /* ประเภทอันดับ (ผู้ใช้สั่ง 28 ธ.ค. 69): ชื่อปุ่ม · ค่าที่แข่ง · คำอธิบาย */
+    const KIND = {
+      duel: ['แต้ม PvP', (x) => num(x.weekPts) + ' แต้ม', `ชนะได้ ${D.win[0]} ถึง ${D.win[1]} แต้ม แพ้เสีย ${D.lose[0]} ถึง ${D.lose[1]} แต้ม ชนะคนเก่งกว่าได้มากกว่า ชนะติดกันได้โบนัส เริ่มนับใหม่ทุกวันจันทร์`],
+      lvl: ['เลเวล', (x) => 'Lv.' + (x.lvl | 0), 'เลเวลสูงสุด เลเวลเท่ากันดูที่พลัง'],
+      power: ['พลัง', (x) => 'พลัง ' + num(x.power), 'พลังมาจากเลเวล อาวุธ และการตีบวกของอาวุธที่ถืออยู่'],
+      quiz: ['ตอบคำถามถูก', (x) => num(x.quiz) + ' ข้อ', 'จำนวนข้อที่ตอบถูกสะสมจากทุกโหมด เริ่มนับ 28 ธันวาคม 2569']
+    };
+    const el = U.mount(`<div class="scr dim"><div class="panel list rkp"><button class="close-x">✕</button><div class="h-title">อันดับผู้เล่น</div>
+      <div class="tabs rkt">${Object.keys(KIND).map(k => `<button data-k="${k}" class="${k === 'duel' ? 'on' : ''}">${KIND[k][0]}</button>`).join('')}</div>
+      <div class="rkw"><div class="rkc" hidden></div><div class="rkz"><p><b>อันดับ 1 ถึง 5 ของทุกคนเมื่อจบวันอาทิตย์ ได้สวมชุดพิเศษตลอดสัปดาห์ถัดไป</b>ต้องมีอย่างน้อย ${D.champMin} แต้ม แตะที่ชุดเพื่อลองดู</p><div class="chs-r">${CH.map(c => `<button class="chc" data-id="${c.id}" style="--tc:${c.c}" title="${esc(c.th)}"><img src="assets/champs/${c.id}.webp" alt=""><em>${c.r}</em></button>`).join('')}</div></div></div>
+      ${solo ? '' : '<div class="tabs rks"><button data-s="all" class="on">ทุกคน</button><button data-s="room">ห้องของฉัน</button></div>'}<p class="h-sub rkh"></p><div class="body"></div></div></div>`);
     el.querySelector('.close-x').onclick = onBack; el.querySelectorAll('.rkz .chc').forEach(q => q.onclick = () => App.act('wear', q.dataset.id));
     const body = el.querySelector('.body'), badge = (x) => { const c = x.champ && CH[x.champ - 1]; return c ? `<em class="chb" style="--tc:${c.c}" title="อันดับ ${c.r} ของสัปดาห์ที่แล้ว">แชมป์ ${c.r}</em>` : ''; };
     const giv = (x) => Api.teacherPlay && x.id ? `<button class="btn sm yl gv1" data-g="${esc(x.id)}" title="มอบการ์ดหรือไอเทมให้ ${esc(x.heroName)}">${U.itIc('gift')}มอบ</button>` : '';
-    const row = (x, note) => `<div class="rk ${x.me ? 'me' : ''}${x.rank && x.rank <= 3 ? ' top' + x.rank : ''}"><span class="no">${x.rank || '-'}</span><span class="n"><b>${esc(x.heroName)}${badge(x)}</b><small>${note || esc(x.room) + ' · Lv.' + x.lvl}</small></span><span>${U.leagueChip(x.league)} ${x.rating}</span><b>${x.weekPts} แต้ม</b>${giv(x)}</div>`;
+    const row = (x, note) => `<div class="rk ${x.me ? 'me' : ''}${x.rank && x.rank <= 3 ? ' top' + x.rank : ''}"><span class="no">${x.rank || '-'}</span><span class="n"><b>${esc(x.heroName)}${badge(x)}</b><small>${note || esc(x.room) + ' · Lv.' + x.lvl}</small></span><span>${by === 'duel' ? U.leagueChip(x.league) + ' ' + x.rating : ''}</span><b>${KIND[by][1](x)}</b>${giv(x)}</div>`;
+    /* เจ้าของชุดพิเศษ: อันดับ 1–5 ของสัปดาห์ที่แล้ว (ผู้ใช้สั่ง 28 ธ.ค. 69) · ไม่มีรายชื่อ (ทดลองเล่น/เซิร์ฟเวอร์รุ่นก่อน) = แสดงแถบชุดแบบเดิม */
+    const champs = (L) => {
+      const z = el.querySelector('.rkz'), c = el.querySelector('.rkc'); z.hidden = !!(L && L.length); c.hidden = !z.hidden; if (c.hidden) return;
+      c.innerHTML = `<h4>แชมป์สัปดาห์ที่แล้ว <small>เจ้าของชุดพิเศษตลอดสัปดาห์นี้</small></h4><div class="rkc-g">${CH.map(s => { const x = L.find(q => q.r === s.r); return `<button class="cho${x ? '' : ' no'}${x && x.me ? ' me' : ''}" data-id="${s.id}" style="--tc:${s.c}" title="${esc(s.th)}"><em>${s.r}</em><img src="assets/champs/${s.id}.webp" alt=""><b>${x ? esc(x.heroName) : 'ไม่มีเจ้าของ'}</b><small>${x ? `<span>${x.me ? 'คุณ' : esc(x.room)}</span> <span>${x.weekPts} แต้ม</span>` : '&nbsp;'}</small></button>`; }).join('')}</div><p>จบสัปดาห์นี้ติดอันดับ 1 ถึง 5 และมีอย่างน้อย ${D.champMin} แต้ม ได้สวมชุดเหล่านี้ในสัปดาห์หน้า</p>`;
+      c.querySelectorAll('.cho').forEach(q => q.onclick = () => App.act('wear', q.dataset.id));
+    };
     async function load() {
+      const no = ++seq; el.querySelector('.rkh').textContent = KIND[by][2]; el.querySelector('.rkw').hidden = by !== 'duel';
       body.innerHTML = '<div class="spin" style="margin:20px auto"></div>';
       try {
-        const r = await Api.call('ranks', { scope });
-        const none = r.guest ? 'โหมดทดลองเล่นไม่ขึ้นอันดับ เข้าสู่ระบบด้วยบัญชีนักเรียนหรือสมัครสมาชิก เพื่อแข่งกับผู้เล่นจริง' : 'สัปดาห์นี้ยังไม่มีใครดวลจัดอันดับ ชนะการดวลครั้งแรก แล้วขึ้นเป็นอันดับ 1 ได้เลย';
-        body.innerHTML = (r.rows.map(x => row(x)).join('') || `<p class="rk0">${none}</p>`) + (r.mine && !r.rows.some(x => x.me) ? row(r.mine, r.guest ? 'ฮีโร่ของคุณ' : r.mine.rank ? 'อันดับของฉัน จาก ' + (r.n || r.rows.length) + ' คน' : 'ยังไม่มีแต้มสัปดาห์นี้') : '');
+        const r = await Api.call('ranks', { scope, by }); if (no !== seq) return; if (r.by && r.by !== by) throw new Error('อันดับประเภทนี้กำลังอัปเดต ลองใหม่อีกครั้งภายหลัง');
+        if (by === 'duel') champs(r.champs);
+        const none = r.guest ? 'โหมดทดลองเล่นไม่ขึ้นอันดับ เข้าสู่ระบบด้วยบัญชีนักเรียนหรือสมัครสมาชิก เพื่อแข่งกับผู้เล่นจริง' : by === 'duel' ? 'สัปดาห์นี้ยังไม่มีใครดวลจัดอันดับ ชนะการดวลครั้งแรก แล้วขึ้นเป็นอันดับ 1 ได้เลย' : by === 'quiz' ? 'ยังไม่มีใครตอบถูกตั้งแต่เริ่มนับ ตอบถูกข้อแรกแล้วขึ้นอันดับได้เลย' : 'ยังไม่มีผู้เล่นในอันดับนี้';
+        body.innerHTML = (r.rows.map(x => row(x)).join('') || `<p class="rk0">${none}</p>`) + (r.mine && !r.rows.some(x => x.me) ? row(r.mine, r.guest ? 'ฮีโร่ของคุณ' : r.mine.rank ? 'อันดับของฉัน จาก ' + (r.n || r.rows.length) + ' คน' : by === 'duel' ? 'ยังไม่มีแต้มสัปดาห์นี้' : 'ยังไม่ติดอันดับนี้') : '');
         body.querySelectorAll('.gv1').forEach(b => b.onclick = () => U.grantAny(r.rows.find(x => x.id === b.dataset.g)));
-      } catch (e) { body.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+      } catch (e) { if (no === seq) body.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
     }
-    el.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { scope = b.dataset.s; el.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); load(); });
+    const top = el.querySelector('.rkw'), tab = (q, fn) => el.querySelectorAll(q + ' button').forEach(b => b.onclick = () => { fn(b); el.querySelectorAll(q + ' button').forEach(x => x.classList.toggle('on', x === b)); load(); });
+    tab('.rks', b => { scope = b.dataset.s; }); tab('.rkt', b => { by = b.dataset.k; });
     load();
   };
 
@@ -18914,7 +18968,7 @@ const UI = (() => {
   U.raidPay = () => { const p = Catalog.gear.pay.raid, x = Catalog.gear.quizMul; return `ล้มบอสได้คนละ ${p.tp[0] * x} TP และข้อที่ตอบถูกได้เพิ่มข้อละ ${p.etp * x} TP`; };
   U.raidSetup = function (t, room, courses, onStart) {
     const el = U.mount(`<div class="scr dim" style="z-index:40"><div class="panel res"><button class="close-x">✕</button><div class="h-title">เปิดศึกบอส ${esc(room)}</div>
-      <p class="h-sub">นักเรียนทุกคนในห้องเข้าเกมแล้วกด "บอสห้องเรียน" ตอบคำถามถูกจึงลดพลังบอส ช่วยกันทั้งห้องให้ล้มบอสก่อนหมดเวลา</p><p class="rpay">${U.raidPay()}</p>
+      <p class="h-sub">นักเรียนทุกคนในห้องเข้าเกมแล้วกด "บอสห้องเรียน" ทุกคนลงสนามเดียวกันและเห็นเพื่อนสู้ข้าง ๆ ตีธรรมดาช่วยลดพลังบอสทีละนิด ตอบคำถามถูกโจมตีแรงที่สุด บอสทนขึ้นตามจำนวนคนที่เข้าร่วมจริง คนขาดเรียนไม่ทำให้บอสยาก</p><p class="rpay">${U.raidPay()}</p>
       <div class="lbl">คำถามจากวิชา</div><div class="pick-row cs"><button data-c="" class="on">ทุกวิชาของชั้น</button>${courses.map(c => `<button data-c="${esc(c.code)}">${esc(c.title)}</button>`).join('')}</div>
       <div class="lbl">เวลา (นาที)</div><div class="pick-row mn">${[5, 10, 15, 20].map(m => `<button data-m="${m}" class="${m === 10 ? 'on' : ''}">${m}</button>`).join('')}</div>
       <button class="btn pk go" style="width:100%">เริ่มศึกบอส ›</button></div></div>`);
@@ -20280,6 +20334,8 @@ const App = (() => {
     hub();
   }
 
+  /* อันดับ 1 สัปดาห์นี้กับแชมป์สัปดาห์ที่แล้วบนหน้าหลัก: จำไว้ 3 นาที ดวลจบแล้วถามใหม่ */
+  let topC = null; const topsOf = () => { if (!topC || topC.me !== A.me.duel.weekPts || Date.now() - topC.t > 18e4) { const c = topC = { t: Date.now(), me: A.me.duel.weekPts, p: Api.call('ranks', { scope: 'all' }) }; c.p.catch(() => { if (topC === c) topC = null; }); } return topC.p; };
   async function hub() {
     Battle.stop();
     const me = A.me;
@@ -20287,6 +20343,7 @@ const App = (() => {
     Stage.setTheme(topFamily(me));
     Quiz.key = !!me.teacherPlay; Quiz.auto = () => Battle.isAuto(); // ครูเห็นเฉลย และสู้ออโต้ตอบให้เอง
     const h = UI.hub(me, act);
+    if (!me.guest) topsOf().then(r => h.setTops(r)).catch(() => { });
     Stage.setLook(me.hero.look, { forge: forgeOf(me) }); UI.gfxAsk(); Install.hub();
     if (!me.guest && !me.member && !me.teacherPlay) { // ภารกิจประจำวัน (เฉพาะนักเรียน) โหลดตามหลัง ไม่ถ่วงหน้าหลัก
       const claim = async () => { try { const q = await UI.run('กำลังรับของขวัญ', () => Api.call('daily', { claim: true })); if (q.got) { UI.toast('ได้รับ ' + q.got + ' TP จากภารกิจวันนี้'); await refreshMe(); return hub(); } h.setDaily(q, claim); } catch (e) { } };
@@ -20357,7 +20414,7 @@ const App = (() => {
     if (a === 'raid') {
       if (me.teacherPlay) { // ครูลงสนามช่วยนักเรียน: เลือกห้องที่เปิดศึกอยู่
         const rooms = (A.teacher && A.teacher.rooms) || []; const room = rooms.length > 1 ? await UI.pickOne('ลงสนามช่วยห้องไหน', 'ครูสู้บอสพร้อมนักเรียนได้ ตอบคำถามถูกพลังบอสลดลงเหมือนกัน', rooms) : rooms[0]; if (!room) return;
-        const rcall = (fn, p) => Api.teacherCall('t' + fn.charAt(0).toUpperCase() + fn.slice(1), Object.assign({ room, heroName: me.hero.heroName }, p));
+        const rcall = (fn, p) => Api.teacherCall('t' + fn.charAt(0).toUpperCase() + fn.slice(1), Object.assign({ room, heroName: me.hero.heroName, look: me.hero.look }, p));
         const r = await UI.run('กำลังตรวจหาบอสของ ' + room, () => rcall('raidCurrent', {}));
         if (!r || r.status !== 'live') { UI.toast('ห้อง ' + room + ' ยังไม่มีบอส กลับหน้าครูแล้วกด "เปิดศึกบอสห้องนี้" ก่อน', true); return; }
         return raid(r, rcall);
@@ -20542,7 +20599,7 @@ const App = (() => {
       onQuit: quitAsk(() => { Battle.stop(); hub(); }, 'ออกจากศึกบอสไหม (กลับมาช่วยเพื่อนได้ตลอดจนกว่าจะหมดเวลา)'),
       onEnd: async (r) => {
         const got = loot({ kind: 'raid', id: rd.id, win: r.win, quiz: r.quiz.right, used: r.used }); Battle.stop(); await Stage.show(null); Stage.setLook(A.me.hero.look, { forge: forgeOf(A.me), pose: r.win ? 'Dance_Loop' : 'Idle_No_Loop' }); Stage.pad = { r: 0, b: 0, l: 0, t: 0 };
-        UI.result({ win: r.win, title: r.win ? 'ล้มบอสได้!' : 'ศึกจบแล้ว', sub: 'ศึกบอสห้อง ' + rd.room, loot: got }, [['ดาเมจของฉัน', r.myDmg || 0], ['ตอบคำถามถูก', r.quiz.right + ' จาก ' + r.quiz.total + ' ข้อ']], null, () => hub());
+        UI.result({ win: r.win, title: r.win ? 'ล้มบอสได้!' : 'ศึกจบแล้ว', sub: 'ศึกบอสห้อง ' + rd.room, loot: got }, [['เพื่อนร่วมสู้ทั้งห้อง', (r.players || 1) + ' คน'], ['ดาเมจของฉัน', r.myDmg || 0], ['ตอบคำถามถูก', r.quiz.right + ' จาก ' + r.quiz.total + ' ข้อ']], null, () => hub());
       }
     });
   }
@@ -20578,16 +20635,27 @@ const Board = (() => {
     await Models.need(Models.lookIds(Models.normLook(look)));
     const boss = Models.buildHero(look, { glitch: 1, scale: 2.6 });
     w.scene.add(boss.root); boss.play('Sword_Idle', { loop: true });
-    st = { raid, w, cam, boss, hp: raid.hp, hpMax: raid.hpMax, feedSeen: 0, t: 0, flash: 0, ended: false };
+    st = { raid, w, cam, boss, hp: raid.hp, hpMax: raid.hpMax, feedSeen: new Set(), t: 0, flash: 0, ended: false, pals: new Map(), pn: 0, first: true };
     const el = UI.mount(`<div class="raidboard"><div class="rb-top"><div class="rb-name"></div><div class="rb-hp"><i></i><span></span></div><div class="rb-time"></div></div>
-      <div class="rb-feed"></div><div class="rb-side panel"><b>ผู้ทำดาเมจสูงสุด</b><div class="rb-list"></div><div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn sm pk stop">ปิดศึก</button><button class="btn sm gh back">กลับ</button><button class="btn sm gh fs">เต็มจอ</button></div></div>
-      <div class="rb-join">นักเรียน ${UI.esc(raid.room)} เข้าเกม › กด <b>บอสห้องเรียน</b> › ตอบคำถามถูกเพื่อโจมตีบอส<br><b>${UI.raidPay()}</b></div></div>`);
+      <div class="rb-tags"></div><div class="rb-feed"></div><div class="rb-side panel"><b class="rb-n">ร่วมสู้ 0 คน</b><b>ผู้ทำดาเมจสูงสุด</b><div class="rb-list"></div><div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn sm pk stop">ปิดศึก</button><button class="btn sm gh back">กลับ</button><button class="btn sm gh fs">เต็มจอ</button></div></div>
+      <div class="rb-join">นักเรียน ${UI.esc(raid.room)} เข้าเกม › กด <b>บอสห้องเรียน</b> › ตีช่วยกันทั้งห้อง ตอบคำถามถูกโจมตีแรงที่สุด<br><b>${UI.raidPay()}</b></div></div>`);
     const $ = (s) => el.querySelector(s);
     $('.back').onclick = () => { Bd.stop(); onBack(); };
     $('.fs').onclick = () => FS.toggle();
     $('.stop').onclick = async () => { if (!(await UI.confirm('ปิดศึกบอสตอนนี้เลยไหม', 'ปิดศึก'))) return; try { const r = await UI.run('กำลังปิดศึก', () => Api.call('tRaidStop', { id: raid.id })); apply(r); } catch (e) { } };
+    /* นักเรียนที่ลงสนามยืนล้อมบอสบนจอหน้าห้อง (สูงสุด 12 คน) ใครตอบถูก ตัวนั้นออกท่าโจมตี */
+    const mineB = st;
+    async function crowd(L) {
+      for (const p of L) {
+        if (!p.look || mineB.pals.has(p.i) || mineB.pals.size >= 12) continue; const k = mineB.pals.size; mineB.pals.set(p.i, null);
+        const lk = Models.normLook(p.look); try { await Models.need(Models.lookIds(lk)); } catch (e) { mineB.pals.delete(p.i); continue; } if (st !== mineB) return;
+        const h = Models.buildHero(lk, {}), a = k * 2.399, d = 4.3 + (k % 3) * 0.9; h.root.position.set(Math.sin(a) * d, 0, Math.cos(a) * d); h.root.rotation.y = Math.atan2(-Math.sin(a), -Math.cos(a)); w.scene.add(h.root); h.play('Sword_Idle', { loop: true });
+        const t = document.createElement('div'); t.className = 'rbt'; t.textContent = p.heroName; $('.rb-tags').appendChild(t); mineB.pals.set(p.i, { h, t, at: 0 });
+      }
+    }
     function apply(r) {
       if (!st) return;
+      if (r.pals) { st.pn = r.pn; crowd(r.pals); } $('.rb-n').textContent = 'ร่วมสู้ ' + Math.max(st.pn, r.players || 0) + ' คน';
       const drop = st.hp - r.hp;
       if (drop > 0) {
         const p = st.boss.root.position.clone(); p.y = 3.2;
@@ -20599,11 +20667,12 @@ const Board = (() => {
       $('.rb-name').textContent = 'บอส ' + (r.title || '') + ' · ' + r.room;
       $('.rb-hp i').style.width = (r.hp / r.hpMax * 100) + '%'; $('.rb-hp span').textContent = r.hp + ' / ' + r.hpMax;
       $('.rb-list').innerHTML = (r.top || []).map((x, i) => `<div class="fd">${i + 1}. ${UI.esc(x.heroName)} <b style="float:right">${x.dmg}</b></div>`).join('') || '<div class="h-sub">ยังไม่มีใครโจมตี</div>';
-      const feed = (r.feed || []).filter(f => (Date.parse(f.at) || 0) > st.feedSeen).reverse();
-      feed.forEach(f => { st.feedSeen = Math.max(st.feedSeen, Date.parse(f.at) || 0); const d = document.createElement('div'); d.className = 'fd'; d.innerHTML = `<b>${UI.esc(f.heroName || f.n)}</b> ตอบถูก -${f.dmg || f.d}`; $('.rb-feed').prepend(d); while ($('.rb-feed').children.length > 9) $('.rb-feed').lastChild.remove(); });
+      const feed = (r.feed || []).filter(f => !st.feedSeen.has(f.at + '|' + f.heroName)).reverse();
+      feed.filter(f => f.q !== 0).forEach((f, k) => { const q = st.pals.get(f.i); if (q && !st.first) setTimeout(() => { if (st !== mineB || st.ended) return; q.h.play('Sword_Regular_A', { restart: true, speed: 1.1 }); q.at = 1.1; Vfx.burst(q.h.root.position.clone().setY(1.2), { n: 18, color: '#ffd34f', color2: '#ffffff', speed: 5 }); }, k * 250); }); st.first = false;
+      feed.forEach(f => { st.feedSeen.add(f.at + '|' + f.heroName); const d = document.createElement('div'); d.className = 'fd'; d.innerHTML = `<b>${UI.esc(f.heroName || f.n)}</b> ${f.q === 0 ? 'โจมตี' : 'ตอบถูก'} -${f.dmg || f.d}`; $('.rb-feed').prepend(d); while ($('.rb-feed').children.length > 9) $('.rb-feed').lastChild.remove(); });
       if (r.status !== 'live' && !st.ended) {
         st.ended = true;
-        if (r.status === 'won') { st.boss.play('Death01', { restart: true }); Vfx.banner('ล้มบอสได้!', 'win'); Sfx.play('win'); Engine.flash('#ffd34f', 0.4); }
+        if (r.status === 'won') { st.boss.play('Death01', { restart: true }); st.pals.forEach(q => q && q.h.play('Dance_Loop', { loop: true })); Vfx.banner('ล้มบอสได้!', 'win'); Sfx.play('win'); Engine.flash('#ffd34f', 0.4); }
         else { Vfx.banner(r.status === 'lost' ? 'บอสหนีไปได้' : 'ปิดศึกแล้ว', 'lose'); st.boss.play('Idle_No_Loop', { loop: true }); }
         $('.stop').hidden = true;
       }
@@ -20614,17 +20683,18 @@ const Board = (() => {
     st.loop = (dt, raw) => {
       if (!st) return;
       st.t += raw; poll -= raw;
-      if (poll <= 0) { poll = 2.5; Api.raidState(raid.id).then(apply).catch(() => { }); }
+      if (poll <= 0) { poll = 2.5; Api.raidState(raid.id, st.pn).then(apply).catch(() => { }); }
       const a = st.t * 0.12; cam.position.set(Math.sin(a) * 13, 5.2, Math.cos(a) * 13); cam.lookAt(0, 2.6, 0);
       if (st.flash > 0) { st.flash = Math.max(0, st.flash - raw * 4); st.boss.setHit(st.flash); }
       const left = Math.max(0, Math.round((new Date(st.raid.endsAt).getTime() - Date.now()) / 1000));
       const tm = el.querySelector('.rb-time'); if (tm) tm.textContent = st.ended ? '' : 'เหลือเวลา ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+      { const R = Engine.rect(), v = new THREE.Vector3(); st.pals.forEach(q => { if (!q) return; if (q.at > 0 && (q.at -= raw) <= 0 && !st.ended) q.h.play('Sword_Idle', { loop: true, fade: 0.25 }); q.h.update(dt); v.copy(q.h.root.position); v.y += 2; v.project(cam); q.t.style.transform = `translate(${(R.left + (v.x + 1) / 2 * R.width).toFixed(1)}px,${(R.top + (1 - v.y) / 2 * R.height).toFixed(1)}px) translate(-50%,-100%)`; }); }
       st.boss.update(dt); w.tick(Engine.clock.t); Vfx.update(dt, raw);
     };
     Engine.loops.add(st.loop);
     Engine.use(w.scene, cam);
   };
-  Bd.stop = function () { if (!st) return; Engine.loops.delete(st.loop); st.boss.dispose(); Vfx.clear(); st = null; };
+  Bd.stop = function () { if (!st) return; Engine.loops.delete(st.loop); st.pals.forEach(q => q && q.h.dispose()); st.boss.dispose(); Vfx.clear(); st = null; };
   return Bd;
 })();
 
