@@ -2274,6 +2274,7 @@ body { --bt: 27px; --bw: calc(50vw - var(--hl) - var(--pf) - var(--pw) - 50px); 
 }
 @media (max-height: 560px) and (max-width: 800px) { .dme p span:nth-child(2):not(.stk), .dlp .opp .pr { display: none; } .dme .lgb > i { min-width: 24px; } }
 @media (max-height: 345px) { .dlp .opg { display: none; } .dlp .opl { margin-top: 4px; } }
+.gr-wl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 8px; } .gr-wl .pick-row { margin: 0; gap: 4px; } .gr-wl .pick-row button { min-width: 40px; padding: 4px 8px; } .gr-wl small { flex-basis: 100%; font-size: 12.5px; color: #4a557c; }
 /* ล่าบอสบนมือถือ: ขั้นละแถว จอเดียว */
 @media (max-height: 560px) and (orientation: landscape) {
   .panel.hunt { padding: 8px 12px; } .hunt .h-sub { display: none; } .hunt .body { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px 6px; } .hunt .hcard { grid-column: span 4; min-height: 0; } .hunt .hcard.r3 { grid-column: span 3; }
@@ -2283,3 +2284,5 @@ body { --bt: 27px; --bw: calc(50vw - var(--hl) - var(--pf) - var(--pw) - 50px); 
 @media (max-height: 560px) and (max-width: 740px) and (orientation: landscape) { .hunt .hrank small { font-size: 10px; } .hunt .hcard .rc { display: none; } .hunt .hcard img { width: 38px; height: 38px; } .hunt .hcard { grid-template-columns: 38px minmax(0, 1fr); gap: 6px; } .hunt .hcard .t b { font-size: 12px; } }
 @media (max-height: 560px) and (max-width: 740px) { .dme .stk { display: none; } } @media (max-height: 560px) and (max-width: 640px) { .dme p, .dlp .dlg { display: none; } .dlp .opp .dpt strong:not(.g) { display: none; } .dlp .opp .dpt b, .dlp .opp .dpt em, .dlp .opp .dpt strong { font-size: 9.5px; } .dlp .opp .dpt { gap: 3px; padding: 1px 4px 2px; } }
 @media (max-width: 1400px) and (min-height: 561px) { .dlp .opp .pr { display: none; } .dlp .opp .dpt { padding: 2px 7px 3px; gap: 5px; } .dlp .opp .dpt strong, .dlp .opp .dpt b, .dlp .opp .dpt em { font-size: 12px; } }
+/* ครูแจกหลายชุดบนจอเตี้ย: ปุ่มรับทราบอยู่ในจอเสมอ */
+.giftp .ok { position: sticky; bottom: 4px; z-index: 2; } @media (max-height: 560px) { .giftp .gfi { width: 40px; height: 40px; } .giftp .gfr { padding: 4px 8px; margin: 4px 0; } .giftp .gfc .ii { width: 38px; height: 38px; } }
