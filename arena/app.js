@@ -1602,6 +1602,7 @@ const Mats = (() => {
       uTime: M.time,
       uDye: { value: new THREE.Color(opts.dye || '#ffffff') },
       uDyeOn: { value: opts.dye && opts.dyeOn !== false ? 1 : 0 },
+      uDyeRef: { value: opts.dyeRef || 0.35 }, uDyeSoft: { value: opts.hair ? 1 : 0 },
       uFin: { value: FIN[opts.finish] || 0 },
       uRim: { value: new THREE.Color(opts.rim || '#fff0d6') },
       uRimAmt: { value: opts.rimAmt != null ? opts.rimAmt : 0.4 },
@@ -1626,18 +1627,17 @@ const Mats = (() => {
 vArW = (modelMatrix * vec4(transformed, 1.0)).xyz;
           if (uBack > 0.0) { vec4 mvB = mvPosition; mvB.xyz += normalize(mvB.xyz) * uBack; vec4 cB = projectionMatrix * mvB; gl_Position.z = cB.z / cB.w * gl_Position.w; } // ผิวใต้ชุดข้ามร่าง: ถอยความลึกกันผิวทะลุผ้า`);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vArW; uniform float uTime; uniform vec3 uDye; uniform float uDyeOn; uniform float uFin; uniform vec3 uRim; uniform float uRimAmt; uniform float uGlitch; uniform float uHit; uniform float uFade; uniform vec3 uTint; uniform float uTintK;' + GLSL_HSV + (opts.hair ? HAIR_FN : ''))
-        .replace('#include <map_fragment>', `#include <map_fragment>
-          if (uDyeOn > 0.5) { // ย้อมทั้งชิ้น (ใช้เฉพาะผ้า/ผม) เก็บความสว่างเดิมไว้ ลายเส้นเข้มยังอยู่
-            float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
-            vec3 nc = uDye * clamp(l * 1.45, 0.0, 1.25) + vec3(0.04) * l;
-            diffuseColor.rgb = mix(diffuseColor.rgb, nc, 0.88);
+        .replace('#include <common>', '#include <common>\nvarying vec3 vArW; uniform float uTime; uniform vec3 uDye; uniform float uDyeOn; uniform float uDyeRef; uniform float uDyeSoft; uniform float uFin; uniform vec3 uRim; uniform float uRimAmt; uniform float uGlitch; uniform float uHit; uniform float uFade; uniform vec3 uTint; uniform float uTintK;' + GLSL_HSV + (opts.hair ? HAIR_FN : ''))
+        .replace(opts.late ? '#include <color_fragment>' : '#include <map_fragment>', (opts.late ? '#include <color_fragment>' : '#include <map_fragment>') + `
+          if (uDyeOn > 0.5) { // ย้อมจริงทั้งชิ้น (29 ธ.ค. 69): เทียบความสว่างกับสีเฉลี่ยของชิ้นนั้น ผมดำหรือผ้าเข้มจึงขึ้นสีเต็ม · ลายและเงาเดิมยังอยู่
+            float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) / max(uDyeRef, 0.004), s = pow(clamp(l, 0.0, 2.2), mix(0.7, 0.45, uDyeSoft));
+            vec3 nc = uDye * mix(mix(0.1, 0.34, uDyeSoft), 1.0, min(s, 1.0)) + mix(uDye, vec3(1.0), 0.6) * max(0.0, s - 1.0) * 0.3;
+            diffuseColor.rgb = mix(diffuseColor.rgb, nc, 0.96);
           }
           ${opts.hair ? HAIR_BASE : ''}
-          if (uFin > 3.5 && uFin < 4.5) diffuseColor.rgb = diffuseColor.rgb * 0.28 + vec3(0.02, 0.0, 0.05);
-          if (uFin > 1.5 && uFin < 2.5) { float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = vec3(1.0, 0.74, 0.28) * (0.45 + l * 0.9); }
-          if (uFin > 0.5 && uFin < 1.5) { float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l * 1.1), 0.75); }
-          if (uFin > 4.5) { diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.85, 1.0), 0.42); }`)
+          if (uFin > 0.5 && uFin < 1.5) { float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(vec3(0.34 + 0.6 * pow(l, 0.6)), diffuseColor.rgb * 1.15 + 0.06, uDyeOn > 0.5 ? 0.8 : 0.16); }
+          if (uFin > 1.5 && uFin < 2.5) { float l = pow(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), 0.55); diffuseColor.rgb = vec3(1.0, 0.62, 0.16) * (0.4 + l * 0.8); }
+          if (uFin > 3.5 && uFin < 4.5) { float l = pow(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), 0.6); diffuseColor.rgb = (uDyeOn > 0.5 ? uDye : vec3(0.34, 0.12, 0.62)) * (0.03 + 0.2 * l) + 0.006; }`)
         .replace('#include <dithering_fragment>', `#include <dithering_fragment>
           vec3 nV = normalize(normal); vec3 vV = normalize(vViewPosition);
           float fres = pow(1.0 - clamp(abs(dot(nV, vV)), 0.0, 1.0), 2.6);
@@ -1646,13 +1646,14 @@ vArW = (modelMatrix * vec4(transformed, 1.0)).xyz;
           col += uRim * fres * uRimAmt;
           if (uFin > 0.5 && uFin < 2.5) { vec3 r = reflect(-vV, nV); float sky = smoothstep(-0.2, 0.9, r.y);
             vec3 env = mix(vec3(0.05, 0.06, 0.12), vec3(1.2, 1.25, 1.4), sky) + vec3(2.2) * pow(max(0.0, r.y), 24.0);
-            if (uFin > 1.5) env *= vec3(1.25, 0.92, 0.45);
-            col = mix(col, col * 0.35 + env * 0.75, 0.62); }
+            col = mix(col, col * 0.4 + env * diffuseColor.rgb * 0.95, 0.68);
+            float gl = fract(vArW.y * 0.42 + vArW.x * 0.16 - uTime * 0.16); col += (uFin > 1.5 ? vec3(1.0, 0.8, 0.4) : vec3(0.85, 0.92, 1.0)) * smoothstep(0.045, 0.0, abs(gl - 0.5)) * 0.55; } // แถบแสงวิ่งผ่านผิวโลหะ
           if (uFin > 2.5 && uFin < 3.5) { float scan = 0.55 + 0.45 * sin(vArW.y * 70.0 - uTime * 5.0);
             col = col * 0.35 + vec3(0.2, 0.95, 1.2) * (0.35 + scan * 0.35) + vec3(0.6, 0.3, 1.4) * fres * 1.6;
             gl_FragColor.a = 0.62 + fres * 0.35; }
-          if (uFin > 3.5 && uFin < 4.5) { col += vec3(0.7, 0.25, 1.6) * pow(fres, 1.5) * 1.4;
-            float sp = step(0.985, fract(sin(dot(floor(vArW * 40.0), vec3(12.9, 78.2, 37.7))) * 43758.5)); col += vec3(1.4, 1.0, 2.0) * sp * (0.5 + 0.5 * sin(uTime * 3.0 + vArW.x * 9.0)); }
+          if (uFin > 3.5 && uFin < 4.5) { vec3 r = reflect(-vV, nV), gc = uDyeOn > 0.5 ? uDye * 1.6 : vec3(0.7, 0.28, 1.7);
+            col += vec3(0.75, 0.7, 0.95) * (smoothstep(0.62, 0.72, r.y) * 0.3 + pow(max(0.0, r.y), 30.0)) + gc * pow(fres, 1.2) * 1.1; // หินแก้วดำ: เงาแข็ง ขอบเรือง
+            vec3 vp = vArW * 5.5; float v1 = abs(sin(vp.x * 1.7 + sin(vp.y * 2.3 + vp.z) * 1.6) + sin(vp.y * 1.3 + sin(vp.z * 2.9 + vp.x * 1.1) * 1.3)); col += gc * smoothstep(0.09, 0.0, v1) * (0.55 + 0.45 * sin(uTime * 2.2 + vArW.y * 5.0)); } // สายแร่เรืองแสงเต้นช้า ๆ
           if (uFin > 4.5) { float f2 = fract(dot(nV, vec3(3.1, 2.3, 1.7))); col = col * 0.85 + vec3(0.4, 0.75, 1.2) * fres * 1.1 + vec3(0.3, 0.5, 0.9) * step(0.82, f2) * 0.22;
             gl_FragColor.a = 0.78 + fres * 0.2; }
           if (uGlitch > 0.0) { float sc = step(0.5, fract(vArW.y * 22.0 + uTime * 3.0));
@@ -1662,8 +1663,25 @@ vArW = (modelMatrix * vec4(transformed, 1.0)).xyz;
           col = mix(col, vec3(2.6, 2.4, 2.4), uHit);
           gl_FragColor.rgb = col; gl_FragColor.a *= uFade;`);
     };
-    mat.customProgramCacheKey = () => 'arhero' + (mat.transparent ? 't' : 'o') + (mat.alphaTest ? 'a' : '') + (opts.hair ? 'h' : '') + (opts.pbr ? 'p' : '');
+    mat.customProgramCacheKey = () => 'arhero' + (mat.transparent ? 't' : 'o') + (mat.alphaTest ? 'a' : '') + (opts.hair ? 'h' : '') + (opts.pbr ? 'p' : '') + (opts.late ? 'l' : '');
     return mat;
+  };
+
+  /* ความสว่างอ้างอิงของชิ้นส่วน (ใช้ย้อมสี): อ่านสีจริงจากแผ่นภาพตรงจุดที่ชิ้นนี้ใช้ หรือสีจุดยอด · คำนวณครั้งเดียวต่อชิ้น */
+  const lin = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+  M.lumRef = function (g, m) {
+    const map = m && m.map, k = 'arLum' + (map ? map.uuid : ''), c = m && m.color; let r = g.userData[k];
+    if (r == null) {
+      const L = [], uv = g.attributes.uv, vc = g.attributes.color, n = g.attributes.position.count, st = Math.max(1, Math.floor(n / 1500)), ix = g.index && g.index.array, N = ix ? ix.length : n, s2 = Math.max(1, Math.floor(N / 1500));
+      try {
+        if (map && uv) {
+          let d = map.userData.arPx; if (!d) { const im = map.image, cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, 128, 128); d = map.userData.arPx = x.getImageData(0, 0, 128, 128).data; }
+          for (let q = 0; q < N; q += s2) { const i = ix ? ix[q] : q, u = uv.getX(i), v = map.flipY ? 1 - uv.getY(i) : uv.getY(i), p = (Math.min(127, Math.floor((u - Math.floor(u)) * 128)) + 128 * Math.min(127, Math.floor((v - Math.floor(v)) * 128))) * 4; if (d[p + 3] > 60) L.push(0.3 * lin(d[p] / 255) + 0.59 * lin(d[p + 1] / 255) + 0.11 * lin(d[p + 2] / 255)); }
+        } else if (vc) for (let i = 0; i < n; i += st) L.push(0.3 * vc.getX(i) + 0.59 * vc.getY(i) + 0.11 * vc.getZ(i));
+      } catch (e) { console.warn('lumRef', e.message); }
+      L.sort((a, b) => a - b); r = g.userData[k] = L.length ? Math.max(0.004, L[Math.floor(L.length * 0.62)]) : 0.35;
+    }
+    return r * (c ? 0.3 * c.r + 0.59 * c.g + 0.11 * c.b : 1);
   };
 
   /* เส้นขอบการ์ตูน: วาดด้านหลังของโมเดลที่ดันออกตามแนวตั้งฉากเล็กน้อย */
@@ -1715,9 +1733,9 @@ vArW = (modelMatrix * vec4(transformed, 1.0)).xyz;
     return M.hero(null, { base: new THREE.Color(color), finish: fin, rim: glowHex, rimAmt: 0.2 + Math.min(9, level) * 0.14, pbr: [0.55, 0.4, 1.1] });
   };
   /* ผิวอาวุธปั้นเอง: k = m โลหะ g ทอง d หนัง/ไม้ x อัญมณี · สีมาจากจุดยอด · ตีบวก = แสงขอบแรงขึ้น สีเดิมของอาวุธไม่หาย */
-  M.forge = function (k, glowHex, level, finish, em, emK) {
+  M.forge = function (k, glowHex, level, finish, em, emK, more) {
     const fin = finish && finish !== 'matte' && k !== 'x' ? finish : 'matte';
-    return M.hero(null, { finish: fin, rim: level > 0 ? glowHex : '#ffffff', rimAmt: k === 'x' ? 0.5 : 0.12 + Math.min(9, level) * 0.045, pbr: SURF[k], vc: true, em: k === 'x' ? em : null, emK: k === 'x' ? emK : 0 });
+    return M.hero(null, Object.assign({ finish: fin, rim: level > 0 ? glowHex : '#ffffff', rimAmt: k === 'x' ? 0.5 : 0.12 + Math.min(9, level) * 0.045, pbr: more && fin !== 'matte' && k !== 'x' ? (fin === 'obsidian' ? [0.3, 0.16, 1.1] : [0.95, 0.16, 1.15]) : SURF[k], vc: true, em: k === 'x' ? em : null, emK: k === 'x' ? emK : 0 }, more));
   };
   /* แสงหุ้มอาวุธตีบวก (ผิวนอกบาง ๆ แบบเรืองแสง) */
   M.aura = function (hex, k, width) { const m = M.outline(width, '#ffffff'); m.color.set(hex).multiplyScalar(k); m.transparent = true; m.blending = THREE.AdditiveBlending; m.depthWrite = false; return m; };
@@ -2002,7 +2020,7 @@ const Models = (() => {
   Mo.plain = (l) => { if (!Mo.isRider(l)) return l; l = Object.assign({}, l); delete l.g; delete l.c; delete l.nh; return l; }; // ตู้แต่งตัว: ถอดชุดเต็มตัวให้เห็นหน้าตาที่กำลังแก้
   Mo.bare = (l) => !!(l && l.nh && Mo.suit(l)); // ชุดไรเดอร์แบบไม่ใส่หมวก (ผู้ใช้สั่ง 29 ธ.ค. 69): หน้าและผมของตัวละครตัวเองบนชุดไรเดอร์
   Mo.face = (l) => (Mo.bare(l) ? '' : Mo.suit(l)) || normLook(l).base; // ชื่อภาพหน้า (busts, portraits)
-  const bodyLook = (l) => { l = normLook(l); const st = Mo.suit(l), hd = st && l.nh ? { id: l.base, hair: l.hair, dye: (l.dye || {}).hair } : null; if (st) { l.g = Object.assign({ top: st, bottom: st, glove: st, shoes: st }, l.g.wing ? { wing: l.g.wing } : null); l.base = l.hair = l.top = l.bottom = l.shoes = Armor.fullBase(st, !!(Catalog.chars.find(c => c.id === l.base) || {}).male); l.acc = 'none'; l.dye = {}; l.finish = 'matte'; if (hd) { l.hd = hd; l.dye = hd.dye ? { hair: hd.dye } : {}; } } return l; };
+  const bodyLook = (l) => { l = normLook(l); const st = Mo.suit(l), hd = st && l.nh ? { id: l.base, hair: l.hair, dye: (l.dye || {}).hair } : null; if (st) { l.g = Object.assign({ top: st, bottom: st, glove: st, shoes: st }, l.g.wing ? { wing: l.g.wing } : null); l.base = l.hair = l.top = l.bottom = l.shoes = Armor.fullBase(st, !!(Catalog.chars.find(c => c.id === l.base) || {}).male); l.acc = 'none'; l.dye = {}; if (hd) { l.hd = hd; l.dye = hd.dye ? { hair: hd.dye } : {}; } } return l; };
 
   /* look ตาม API.md (รุ่นอนิเมะ) · opts: {outline, glitch, forge, rim} · ต้องเรียก Models.need(Models.lookIds(look)) ก่อน */
   Mo.buildHero = function (look, opts) {
@@ -2033,18 +2051,18 @@ const Models = (() => {
     const hd = rider && look.hd || null, HC = hd ? chars[hd.id] || B : B; // HC = เจ้าของหัว
     const slotFor = { hair: 'hair', top: 'top', bottom: 'bottom', shoes: 'shoes', acc: 'acc' };
     const skels = new Map();
-    const addPart = (src, srcChar, slot) => {
+    const addPart = (src, srcChar, slot, arm) => { // arm = ผ้าของชุดเกราะ/ชุดเต็มตัว {dye, fin}
       const mn = src.material.name || '';
-      const dye = slot && look.dye && look.dye[slot] ? dyeHex(look.dye[slot]) : '';
+      const dye = arm ? arm.dye || '' : slot && look.dye && look.dye[slot] ? dyeHex(look.dye[slot]) : '';
       const isBack = /HairBack/.test(mn);
       // ผ้าเดิมที่ถอยหลบเกราะ (3 ซม.) ต้องยังอยู่หน้าผิว ผิวจึงถอยมากกว่าเสมอ ไม่งั้นใส่เกราะแค่บางช่องแล้วกางเกงเดิมหาย
       const back = slot === 'bottom' && (GS.top || GS.shoes) ? 0.03 : slot === 'shoes' && GS.bottom ? 0.02 : slot === 'body' && (GS.top || GS.bottom || GS.shoes || look.top !== look.base || (look.bottom !== 'none' && look.bottom !== look.base)) ? SKIN_BACK : 0;
       const puff = slot === 'hair' && !isBack && !srcChar.own && (srcChar !== HC || srcChar.mixHair) ? HAIR_PUFF : 0;
       const isFace = slot === 'face';
-      const fin = (slot === 'top' || slot === 'bottom' || slot === 'shoes' || slot === 'acc') ? look.finish : 'matte';
+      const fin = (arm || slot === 'top' || slot === 'bottom' || slot === 'shoes' || slot === 'acc') ? look.finish : 'matte';
       const mt = srcChar.mt[mn] || {};
       const mat = Mats.hero(src.material.map, {
-        dye, dyeOn: !!dye, finish: fin, glitch: opts.glitch, rim: rider && !isFace && slot !== 'hair' ? '#c9cdf0' : opts.rim, rimAmt: rider && !isFace && slot !== 'hair' ? 0.13 : isFace ? 0.12 : slot === 'hair' ? 0.16 : 0.3,
+        dye, dyeOn: !!dye, dyeRef: dye ? Mats.lumRef(src.geometry, src.material) : 0, finish: fin, glitch: opts.glitch, rim: rider && !isFace && slot !== 'hair' ? '#c9cdf0' : opts.rim, rimAmt: rider && !isFace && slot !== 'hair' ? 0.13 : isFace ? 0.12 : slot === 'hair' ? 0.16 : 0.3,
         base: src.material.color, shade: mt.shade, src: src.material, face: isFace, puff, back, hair: slot === 'hair' && !!src.material.map
       });
       const sk = src.skeleton; let sh = skels.get(sk); // ชิ้นส่วนที่มาจากโครงเดียวกันใช้โครงร่วมกัน คำนวณและส่งเข้าการ์ดจอครั้งเดียว
@@ -2080,7 +2098,7 @@ const Models = (() => {
     if (look.top !== 'none' && !GS.top) take(look.top, 'top');
     if (look.bottom !== 'none' && !GS.bottom) take(look.bottom, 'bottom');
     if (!GS.shoes) take(look.shoes, 'shoes');
-    if (look.g) Armor.wear(hero, B, GS, look.g.wing, (src) => addPart(src, B, null), opts);
+    if (look.g) Armor.wear(hero, B, GS, look.g.wing, (src, arm) => addPart(src, B, null, arm), Object.assign({ finish: look.finish, dyeOf: (s) => dyeHex((look.dye || {})[s === 'glove' ? 'top' : s]) }, opts));
     if (look.acc !== 'none' && !GS.top) take(look.acc, 'acc'); // โบว์และเนกไทอยู่ที่อก ชนกับเสื้อเกราะ
     // สปริงของผม (จากตัวต้นทางของผม) + กระโปรง (จากเจ้าของท่อนล่าง/เสื้อ)
     const springFrom = (c, re) => c.springs.forEach(sp => { if (re.test(sp.roots.join(' '))) hero.springs.push(sp); });
@@ -2103,9 +2121,10 @@ const Models = (() => {
     // สายเวทถือคทามือซ้าย เพราะท่าร่ายเวท (Spell_Simple_Shoot) ยื่นมือซ้ายออกไป ลูกเวทจึงออกจากคทาในมือที่ยื่นจริง
     hero.wpSide = wp.style === 'magic' || (wm && wm.bow) ? 'l' : 'r'; // ธนูถือมือซ้าย มือขวาง้างสาย
     if (wm) { hero.sockets[hero.wpSide].add(wm.obj); hero.weaponMeshes.push(wm.obj); hero.mats.push(...wm.mats); hero.outlines.push(...wm.outlines); hero.tip = wm.tip; }
+    hero.weaponMats = wm ? wm.mats.slice() : [];
     hero.staff = wm && wp.style === 'magic' ? wm.obj : null;
     // อาวุธดาบคู่: ชิ้นเดียวกันอีกเล่มในมือซ้าย
-    if (wp.twin) { const tm = Weapons.build(wp.id, forge, look.finish, opts); if (tm) { hero.sockets.l.add(Weapons.left(tm.obj)); hero.weaponMeshes.push(tm.obj); hero.mats.push(...tm.mats); hero.outlines.push(...tm.outlines); } }
+    if (wp.twin) { const tm = Weapons.build(wp.id, forge, look.finish, opts); if (tm) { hero.sockets.l.add(Weapons.left(tm.obj)); hero.weaponMeshes.push(tm.obj); hero.mats.push(...tm.mats); hero.weaponMats.push(...tm.mats); hero.tip2 = tm.tip; hero.outlines.push(...tm.outlines); } }
     if (oh.id !== 'none') {
       const om = Weapons.build(oh.id, opts.forge2 != null ? opts.forge2 : forge, look.finish, opts, true);
       if (om) { hero.sockets.l.add(oh.id === 'Dagger_Off' ? Weapons.left(om.obj) : om.obj); hero.weaponMeshes.push(om.obj); hero.mats.push(...om.mats); hero.outlines.push(...om.outlines); }
@@ -2851,16 +2870,18 @@ const Armor = (() => {
   /* สวมให้ฮีโร่ที่กำลังประกอบ · c = ร่าง · S = {ช่อง: ชุด} (ผ้า) · wing = ชุดของปีก · add(src) = addPart ของ Models */
   A.wear = (hero, c, S, wing, add, opts) => {
     const B = prep(c), bySet = {}, hl = [], own = hero.armorGeo = [], bare = !!hero.look.hd, fat = A.full(S.top) ? bulk(B, S.top) : null;
-    CLOTH.forEach(s => { if (S[s]) { const L = bySet[S[s]] = bySet[S[s]] || [], q = soft(B, s, s === 'bottom' && !S.shoes, S[s]); (L.rg = L.rg || []).push([s, L.length, L.length + q.length]); q.forEach(v => L.push(v)); hl.push(hard(c, S[s], s, bare)); } });
+    /* สีย้อมและผิวชุด (29 ธ.ค. 69): ชุดเกราะย้อมได้ · ชุดไรเดอร์ แฟชั่น และรางวัล ใช้สีของชุด เปลี่ยนได้เฉพาะผิว */
+    const fin = opts.finish || 'matte', dyeOf = (s, id) => (A.full(id) || Fash.has(id) || /^champ/.test(id) || !opts.dyeOf ? '' : opts.dyeOf(s));
+    CLOTH.forEach(s => { if (S[s]) { const dy = dyeOf(s, S[s]), bk = S[s] + (dy ? '|' + dy : ''), L = bySet[bk] = bySet[bk] || [], q = soft(B, s, s === 'bottom' && !S.shoes, S[s]); (L.rg = L.rg || []).push([s, L.length, L.length + q.length]); q.forEach(v => L.push(v)); hl.push(Object.assign({ dye: dy, fin }, hard(c, S[s], s, bare))); } });
     if (wing) hl.push(hard(c, wing, 'wing'));
-    Object.keys(bySet).forEach(id => {
-      const tk = Fash.tex(id, B.cid); if (!tex[tk]) return; const g = toGeo(bySet[id]); if (Fash.has(id)) Fash.puff(B, id, g, bySet[id].rg);
+    Object.keys(bySet).forEach(bk0 => {
+      const [id, dye] = bk0.split('|'), tk = Fash.tex(id, B.cid); if (!tex[tk]) return; const g = toGeo(bySet[bk0]); if (Fash.has(id)) Fash.puff(B, id, g, bySet[bk0].rg);
       if (A.full(id)) { const p = g.attributes.position, n = g.attributes.normal, bk = B.H / 1.147, y0 = 1.06 * bk, y1 = 0.14 * bk, x0 = Math.abs(B.bp.J_Bip_L_UpperArm.x) + 0.033, x1 = Math.abs(B.bp.J_Bip_L_Hand.x) - 0.035; for (let i = 0; i < p.count; i++) { const x = Math.abs(p.getX(i)), y = p.getY(i), k = y < y0 ? 0.007 * Math.min(1, (y0 - y) / 0.08, Math.max(0, (y - y1) / 0.1)) : 0.006 * Math.max(0, Math.min(1, (x - x0) / 0.05, (x1 - x) / 0.04)); p.setXYZ(i, p.getX(i) + n.getX(i) * k, y + n.getY(i) * k, p.getZ(i) + n.getZ(i) * k); } } // ผ้าบอดีสูทหนากว่าเสื้อปกติ แขนขาดูแข็งแรงตามต้นแบบ
       if (fat && A.full(id)) fat(g, B.sk.bones);
       const mat = new THREE.MeshBasicMaterial({ map: tex[tk], side: THREE.DoubleSide }); own.push(g); mat.name = 'Armor_' + id;
-      add({ geometry: g, material: mat, skeleton: B.sk, bindMatrix: B.src.bindMatrix, position: B.src.position, quaternion: B.src.quaternion, scale: B.src.scale }); mat.dispose();
+      add({ geometry: g, material: mat, skeleton: B.sk, bindMatrix: B.src.bindMatrix, position: B.src.position, quaternion: B.src.quaternion, scale: B.src.scale }, { dye }); mat.dispose();
     });
-    const all = {}; hl.forEach(h => Object.keys(h.parts).forEach(m => { const q = m === 'x' ? 'x' + (h.em || '#7fe9ff') : m; (all[q] = all[q] || []).push(...h.parts[m]); })); // ผลึก (x) เรืองแสงคนละสีตามชุด จึงแยกตามสี
+    const all = {}; hl.forEach(h => Object.keys(h.parts).forEach(m => { const q = m === 'x' ? 'x' + (h.em || '#7fe9ff') : m + (/[gl v]/.test(m) ? '' : '|' + (h.dye || '')) + (m === 'l' || m === 'v' ? '' : '|' + (h.fin || '')); (all[q] = all[q] || []).push(...h.parts[m]); })); // ผลึก (x) เรืองแสงคนละสีตามชุด จึงแยกตามสี
     if (!Object.keys(all).length) return;
     const base = hero.base, bones = hero.bones, ch = bones.J_Bip_C_UpperChest || bones.J_Bip_C_Chest; base.updateMatrixWorld(true);
     if (wing) {
@@ -2872,9 +2893,9 @@ const Armor = (() => {
     const list = BONES.concat(tail ? ArmorRider.TAIL : []).map(n => bones[n] || ch), sk = new THREE.Skeleton(list, list.map(b => b.matrixWorld.clone().invert().multiply(base.matrixWorld))), I = new THREE.Matrix4(), hl2 = [];
     const place = (g, mat, name) => { if (fat) fat(g, list); const m = new THREE.SkinnedMesh(g, mat); own.push(g); m.name = name; m.frustumCulled = false; base.add(m); m.bind(sk, I); return m; };
     Object.keys(all).forEach(q => {
-      const k = q[0], em = q.slice(1); const l = k === 'l', v = k === 'v', mat = l ? new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }) : v ? Mats.hero(null, { rim: '#ffffff', rimAmt: 0.35, pbr: [0.05, 0.45, 0.7], vc: true }) : Mats.forge(k, '#ffffff', 0, 'matte', em, 0.55);
+      const k = q[0], Q = q.split('|'), em = k === 'x' ? q.slice(1) : null, dye = Q.length > 2 ? Q[1] : '', fn = k === 'x' ? 'matte' : Q[Q.length - 1] || 'matte', geo = join(all[q]); const l = k === 'l', v = k === 'v', mat = l ? new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }) : v ? Mats.hero(null, { rim: '#ffffff', rimAmt: 0.35, pbr: [0.05, 0.45, 0.7], vc: true }) : Mats.forge(k, '#ffffff', 0, l ? 'matte' : fn, em, 0.55, { late: 1, dye, dyeRef: dye ? Mats.lumRef(geo) : 0 });
       if (l) mat.color.setScalar(1.7); if (v) { mat.transparent = true; mat.opacity = 0.88; }
-      const m = place(join(all[q]), mat, 'ArmorHard_' + k); m.castShadow = !l; hero.meshes.push(m); hero.mats.push(mat); if (!l && !v) hl2.push(...all[q]);
+      const m = place(geo, mat, 'ArmorHard_' + k); m.castShadow = !l; hero.meshes.push(m); hero.mats.push(mat); if (!l && !v) hl2.push(...all[q]);
     });
     if (opts.outline !== false && hl2.length) { const h = Forge.hull(hl2.map(x => x.g)), j = join(hl2), hn = h.attributes.normal; for (let i = 0; i < hn.count; i++) if (Math.abs(hn.getX(i)) + Math.abs(hn.getY(i)) + Math.abs(hn.getZ(i)) < 1e-4) hn.setXYZ(i, j.attributes.normal.getX(i), j.attributes.normal.getY(i), j.attributes.normal.getZ(i) || 1e-3); h.setAttribute('skinIndex', j.attributes.skinIndex); h.setAttribute('skinWeight', j.attributes.skinWeight); hero.outlines.push(place(h, Mats.outline(0.0021, '#171a26'), 'ArmorLine')); }
     if (rider) A.fit(bones, B.H / 1.147, bare);
@@ -10026,62 +10047,51 @@ const Vfx = (() => {
   };
 
   /* ---------- ออร่าและแสงตามอาวุธ ---------- */
-  V.aura = function (hero, id) {
-    const a = Catalog.auras.find(x => x.id === id); if (!a || !a.color) return null;
-    let acc = 0; const p = new THREE.Vector3();
-    const obj = {
-      update(dt) {
-        acc += dt * 26;
-        while (acc > 1) {
-          acc--;
-          hero.root.getWorldPosition(p);
-          const ang = Math.random() * 6.283, r = 0.35 + Math.random() * 0.35;
-          p.x += Math.cos(ang) * r; p.z += Math.sin(ang) * r; p.y += Math.random() * 0.4;
-          const up = id === 'flame' ? 2.6 : id === 'void' ? 0.6 : 1.4;
-          V.spark(p, { x: (Math.random() - 0.5) * 0.3, y: up * (0.5 + Math.random() * 0.6), z: (Math.random() - 0.5) * 0.3 }, a.color, id === 'star' ? 0.12 : 0.17, 0.9 + Math.random() * 0.5, id === 'frost' ? 0.6 : -0.3, 0.6);
-        }
-        return true;
-      }
-    };
-    return obj;
-  };
+  /* V.aura อยู่ใน 48-aura.js */
 
-  /* ริบบอนแสงตามปลายอาวุธ (เปิดระหว่างฟัน) */
-  V.trail = function (hero, hex) {
-    const N = 18;
+  /* แสงดาบ (ทำใหม่ 29 ธ.ค. 69 ให้เห็นสีชัด): แถบสีเต็มใบตามทางที่คมกวาดผ่าน ขอบคมสว่าง โค้งเรียบทุกเฟรมเรต + ตัวดาบเรืองสีเดียวกัน + ประกาย */
+  V.trail = function (hero, hex, o) {
+    o = o || {}; const N = 34, LIFE = o.life || 0.27, tip = o.tip || hero.tip; hex = hex || '#38e8ff';
     const g = new THREE.BufferGeometry();
     const pos = new Float32Array(N * 2 * 3), uv = new Float32Array(N * 2 * 2), idx = [];
     for (let i = 0; i < N; i++) { uv[i * 4] = i / (N - 1); uv[i * 4 + 1] = 0; uv[i * 4 + 2] = i / (N - 1); uv[i * 4 + 3] = 1; if (i < N - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
-    /* ริ้วแสงละเอียดตามคมอาวุธ: ปลายคมสว่างจัด ด้านในเป็นเส้นริ้วบางไหลตามทางฟัน */
-    const hc = new THREE.Color(hex || '#38e8ff'), m = new THREE.ShaderMaterial(Object.assign({
+    const hc = new THREE.Color(hex), m = new THREE.ShaderMaterial(Object.assign({
       side: THREE.DoubleSide,
-      uniforms: { uC: { value: hc.clone().multiplyScalar(1.9) }, uD: { value: new THREE.Color(RING_DARK[(hex || '').toLowerCase()] || hc.clone().multiplyScalar(0.36)) }, uH: { value: hc.clone().lerp(new THREE.Color(1, 1, 1), 0.8).multiplyScalar(2) }, uA: { value: 0 } },
+      uniforms: { uC: { value: hc.clone().multiplyScalar(1.55) }, uD: { value: new THREE.Color(RING_DARK[hex.toLowerCase()] || hc.clone().multiplyScalar(0.45)) }, uH: { value: hc.clone().lerp(new THREE.Color(1, 1, 1), 0.7).multiplyScalar(2.1) }, uA: { value: 0 }, uTime: Mats.time },
       vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `uniform vec3 uC, uD, uH; uniform float uA; varying vec2 vUv;
-        float h1(float x){ return fract(sin(x * 91.7) * 43758.5); }
-        void main(){ float y = vUv.y * 22.0, i = floor(y), f = smoothstep(0.0, 1.0, fract(y)), st = mix(h1(i), h1(i + 1.0), f);
-          float along = clamp(1.0 - vUv.x / (0.45 + 0.55 * st), 0.0, 1.0), edge = smoothstep(0.7, 0.97, vUv.y) * smoothstep(1.0, 0.985, vUv.y);
-          float L = pow(along, 1.3) * (smoothstep(0.05, 0.75, vUv.y) * (0.25 + 0.55 * st) + edge * 0.9);
-          vec3 c = mix(uD, uC, smoothstep(0.05, 0.4, L)); c = mix(c, uH, smoothstep(0.55, 1.0, L));
-          float a = min(1.0, L) * uA; gl_FragColor = vec4(c * a, a * 0.7); }`
+      fragmentShader: `uniform vec3 uC, uD, uH; uniform float uA, uTime; varying vec2 vUv; ${NOISE}
+        void main(){ float x = vUv.x, y = vUv.y, n = fbm2o(vec3(x * 3.0 - uTime * 5.0, y * 9.0, uTime * 1.3)), st = n3(vec3(y * 26.0, x * 1.5, 3.0));
+          float along = pow(1.0 - x, 0.85), tail = smoothstep(0.0, 0.35, along * 1.25 - x * 0.55 * st);
+          float body = smoothstep(0.02, 0.55, y) * (0.42 + 0.4 * st + 0.28 * n), edge = smoothstep(0.8, 0.95, y) * smoothstep(1.0, 0.965, y);
+          float L = tail * along * (body + edge * 1.1) * smoothstep(1.0, 0.985, y);
+          vec3 c = mix(uD, uC, smoothstep(0.02, 0.3, L)); c = mix(c, uH, smoothstep(0.7, 1.15, L));
+          float a = min(1.0, L * 1.35) * uA; gl_FragColor = vec4(c * a, a * 0.82); }`
     }, PREMUL));
-    const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; root.add(mesh);
-    const hist = []; const a = new THREE.Vector3(), b = new THREE.Vector3();
-    let on = 0;
+    const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 6; mesh.visible = false; root.add(mesh);
+    const hist = [], a = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Vector3(), glow = []; let on = 0, tl = null, kg = 0;
+    (o.glow === false ? [] : hero.weaponMats || []).forEach(x => { const u = x.userData && x.userData.u; if (u && u.uRim) glow.push([u, u.uRim.value.clone(), u.uRimAmt.value]); });
+    const cr = (p0, p1, p2, p3, t, c, out) => { const f = (k) => { const A = p0[c][k], B = p1[c][k], C = p2[c][k], D = p3[c][k]; return 0.5 * (2 * B + (C - A) * t + (2 * A - 5 * B + 4 * C - D) * t * t + (3 * B - A - 3 * C + D) * t * t * t); }; return out.set(f('x'), f('y'), f('z')); };
     return {
       set(v) { on = v; },
-      update() {
-        if (!hero.tip || !hero.tip.parent) return true;
-        hero.tip.parent.getWorldPosition(a); hero.tip.getWorldPosition(b);
-        a.lerp(b, 0.25);
-        hist.unshift([a.clone(), b.clone()]); if (hist.length > N) hist.pop();
-        for (let i = 0; i < N; i++) { const h = hist[Math.min(i, hist.length - 1)]; pos.set([h[0].x, h[0].y, h[0].z, h[1].x, h[1].y, h[1].z], i * 6); }
+      update(dt) {
+        if (!tip || !tip.parent) return true; const now = Engine.clock.t, d = tl == null ? 0.016 : Math.min(0.1, Math.max(0, now - tl)); tl = now;
+        tip.parent.getWorldPosition(a); tip.getWorldPosition(b); a.lerp(b, 0.12);
+        if (!hist.length || now > hist[0].t) hist.unshift({ t: now, a: a.clone(), b: b.clone() }); while (hist.length > 3 && hist[hist.length - 2].t < now - LIFE) hist.pop();
+        const u = m.uniforms.uA; u.value += ((on ? 1 : 0) - u.value) * (1 - Math.exp(-d * (on ? 34 : 13))); mesh.visible = u.value > 0.015 && hist.length > 1;
+        kg += ((on ? 1 : 0.22) - kg) * (1 - Math.exp(-d * 12)); glow.forEach(([w, c0, k0]) => { w.uRim.value.copy(c0).lerp(hc, Math.min(1, kg * 1.2)); w.uRimAmt.value = k0 + kg * 1.5; }); // ตัวดาบเรืองสีเดียวกัน จาง ๆ ตอนถือ สว่างตอนฟัน
+        if (!mesh.visible) return true;
+        let s = 0; const H = hist.length;
+        for (let i = 0; i < N; i++) {
+          const T = now - LIFE * i / (N - 1); while (s < H - 2 && hist[s + 1].t > T) s++;
+          const p1 = hist[s], p2 = hist[Math.min(H - 1, s + 1)], t = Math.max(0, Math.min(1, (p1.t - T) / Math.max(1e-4, p1.t - p2.t))), p0 = hist[Math.max(0, s - 1)], p3 = hist[Math.min(H - 1, s + 2)];
+          cr(p0, p1, p2, p3, t, 'a', q); q.toArray(pos, i * 6); cr(p0, p1, p2, p3, t, 'b', q); q.toArray(pos, i * 6 + 3);
+        }
         g.attributes.position.needsUpdate = true;
-        m.uniforms.uA.value += ((on ? 1 : 0) - m.uniforms.uA.value) * 0.35;
+        if (on && Math.random() < d * 38 && hist[1].b.distanceTo(b) > 0.02) { q.copy(a).lerp(b, 0.55 + Math.random() * 0.45); V.spark(q, { x: (Math.random() - 0.5) * 1.4, y: Math.random() * 1.2, z: (Math.random() - 0.5) * 1.4 }, hex, 0.13, 0.4, 0.6, 2); }
         return true;
       },
-      dispose() { root.remove(mesh); g.dispose(); m.dispose(); }
+      dispose() { root.remove(mesh); g.dispose(); m.dispose(); glow.forEach(([w, c0, k0]) => { w.uRim.value.copy(c0); w.uRimAmt.value = k0; }); }
     };
   };
 
@@ -10441,6 +10451,125 @@ const StatusFx = (() => {
   return F;
 })();
 
+/* ---- 48-aura.js ---- */
+/* ===== ออร่าประจำตัว (29 ธ.ค. 69 ผู้ใช้สั่งให้เห็นชัดจริง): ม่านพลังรอบตัว + แสงบนพื้น + ชิ้นลอยตามชนิด + แสงย้อมขอบตัว
+   วัสดุและรูปทรงใช้ร่วมกันทุกตัวละคร · กลางตัวโปร่งไว้เสมอ ไม่บังหน้าและชุด · ไม่มีเส้นขอบวง ===== */
+(() => {
+  const KIND = { flame: 0, frost: 1, volt: 2, leaf: 3, void: 4, star: 5 };
+  /* c สีหลัก h สีสว่าง d สีเข้ม · n จำนวนชิ้นลอย · s ขนาด · r รัศมี · up รอบลอยต่อวินาที · sp หมุนรอบตัว */
+  const SET = {
+    flame: { c: '#ff6a1c', h: '#ffd27a', d: '#8a1602', n: 18, s: 0.062, r: 0.44, up: 0.75, sp: 0.5 },
+    frost: { c: '#58c8ff', h: '#eafaff', d: '#1260b8', n: 14, s: 0.105, r: 0.6, up: 0.16, sp: 0.55 },
+    volt: { c: '#ffd21f', h: '#fffbd0', d: '#7a5200', n: 9, s: 0.17, r: 0.52, up: 0.5, sp: 1.4 },
+    leaf: { c: '#3fd45a', h: '#e2ff9a', d: '#0c6a2c', n: 18, s: 0.1, r: 0.6, up: 0.3, sp: 1.5 },
+    void: { c: '#9a3dff', h: '#f0c2ff', d: '#1a0540', n: 13, s: 0.095, r: 0.6, up: 0.22, sp: -0.8 },
+    star: { c: '#ffc23d', h: '#fffbe6', d: '#5a3bb0', n: 20, s: 0.1, r: 0.62, up: 0.18, sp: 0.6 }
+  };
+  let gWall, gFloor; const mats = {}, bits = {};
+  const col = (h, k) => new THREE.Color(h).multiplyScalar(k);
+  function mat(id) {
+    if (mats[id]) return mats[id]; const S = SET[id], K = KIND[id], P = Vfx.PREMUL, def = { AK: K };
+    const U = () => ({ uC: { value: col(S.c, 1.35) }, uH: { value: col(S.h, 1.7) }, uD: { value: col(S.d, 1) }, uTime: Mats.time, uS: { value: new THREE.Vector4(S.s, S.r, S.up, S.sp) } });
+    const wall = new THREE.ShaderMaterial(Object.assign({ defines: def, side: THREE.DoubleSide, uniforms: U(),
+      vertexShader: 'varying vec2 vUv; varying float vF; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vF = abs(dot(normalize(normalMatrix * normal), normalize(-mv.xyz))); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: `uniform vec3 uC, uH, uD; uniform float uTime; varying vec2 vUv; varying float vF; ${Vfx.NOISE}
+        void main(){ float a = vUv.x * 6.2831853, y = vUv.y, t = uTime, I = 0.0; vec2 c = vec2(cos(a), sin(a));
+          #if AK == 0
+            float n = fbm3(vec3(c * 2.1, y * 2.0 - t * 1.7)); I = smoothstep(y * 0.72 + 0.12, y * 0.72 + 0.42, n) * (1.0 - y);
+          #elif AK == 1
+            float n = fbm2o(vec3(c * 1.7, y * 1.6 + t * 0.22)); I = smoothstep(0.34, 0.8, n) * (1.0 - smoothstep(0.1, 0.95, y)) * 0.85;
+          #elif AK == 2
+            float fl = floor(t * 11.0); I = 0.0;
+            for (int k = 0; k < 4; k++) { float q = float(k), h = h3(vec3(q, fl * 0.37, 2.0)), o = h * 6.2831853 + (n3(vec3(y * 7.0, q * 5.0, fl)) - 0.5) * 1.5 + (n3(vec3(y * 21.0, q, fl)) - 0.5) * 0.45, d = abs(atan(sin(a - o), cos(a - o))); I += (exp(-d * 34.0) * 1.15 + exp(-d * 7.0) * 0.28) * step(0.3, h3(vec3(q, fl, 7.0))); }
+            I *= smoothstep(1.0, 0.75, y); I += 0.16 * (1.0 - y);
+          #elif AK == 3
+            float s = vUv.x * 2.0 - y * 1.15 - t * 0.42, w = abs(fract(s) - 0.5) * 2.0, n = fbm2o(vec3(c * 2.0, y * 3.0 - t * 0.5)); I = smoothstep(0.52, 1.0, w) * smoothstep(0.25, 0.75, n) * sin(y * 3.14159) * 0.95 + 0.12 * (1.0 - y);
+          #elif AK == 4
+            float n = fbm3(vec3(c * 1.6 + 0.3 * sin(y * 4.0 + t), y * 1.8 - t * 0.55)); I = smoothstep(y * 0.55 + 0.2, y * 0.55 + 0.55, n) * (1.0 - y * 0.85) * 1.1;
+          #else
+            float s = vUv.x * 14.0, i = floor(s), f = abs(fract(s) - 0.5) * 2.0, h = h3(vec3(i, 3.0, 1.0)); I = pow(1.0 - f, 2.0) * (0.35 + 0.65 * sin(t * (0.8 + h * 1.6) + h * 40.0)) * (1.0 - smoothstep(0.25 + h * 0.4, 0.55 + h * 0.45, y)); I = max(I, 0.0) * 0.8 + 0.1 * (1.0 - y);
+          #endif
+          float side = mix(1.0, 0.22, smoothstep(0.42, 0.95, vF)) * smoothstep(0.02, 0.42, vF); I = clamp(I, 0.0, 1.0) * side * smoothstep(0.0, 0.05, y);
+          vec3 cc = mix(uD, uC, smoothstep(0.04, 0.38, I)); cc = mix(cc, uH, smoothstep(0.5, 0.95, I));
+          float al = min(1.0, I * 1.35); gl_FragColor = vec4(cc * al, al * ${K === 4 ? '0.95' : '0.62'}); }` }, P));
+    const floor = new THREE.ShaderMaterial(Object.assign({ defines: def, uniforms: U(), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+      vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform vec3 uC, uH, uD; uniform float uTime; uniform vec4 uS; varying vec2 vP; ${Vfx.NOISE}
+        void main(){ float r = length(vP); if (r > 1.0) discard; float a = atan(vP.y, vP.x) + r * 2.4 - uTime * uS.w * 0.5;
+          float n = fbm2o(vec3(cos(a) * 1.9, sin(a) * 1.9, r * 2.6 - uTime * 0.5)), I = pow(1.0 - r, 1.15) * (0.4 + 1.1 * smoothstep(0.35, 0.75, n));
+          vec3 c = mix(uD, uC, smoothstep(0.05, 0.4, I)); c = mix(c, uH, smoothstep(0.75, 1.1, I) * 0.6); float al = min(1.0, I * 1.15); gl_FragColor = vec4(c * al, al * 0.75); }` }, P));
+    /* ชิ้นลอย: แผ่นหันหากล้อง วาดรูปด้วยระยะห่างจากเส้น · สะเก็ดไฟ เกล็ดหิมะ สายฟ้า ใบไม้ เศษผลึกมืด ดาวสี่แฉก */
+    const bit = new THREE.ShaderMaterial(Object.assign({ defines: def, uniforms: U(),
+      vertexShader: `attribute vec4 seed; uniform float uTime; uniform vec4 uS; varying vec2 vQ; varying float vA, vK;
+        void main(){ float t = uTime, f = fract(seed.x + t * uS.z * (0.7 + 0.6 * seed.y)), an = seed.z * 6.2831853 + t * uS.w * (0.75 + 0.5 * seed.w), r = uS.y * (0.8 + 0.45 * seed.w);
+          #if AK == 0
+            r *= 1.0 - 0.45 * f; an += sin(t * 2.0 + seed.y * 30.0) * 0.3;
+          #elif AK == 4
+            r *= 1.15 - 0.35 * f;
+          #elif AK == 3
+            r *= 0.75 + 0.5 * f;
+          #endif
+          float yy = 0.08 + f * 1.75;
+          #if AK == 1
+            yy = 1.85 - f * 1.75;
+          #endif
+          vec3 p = vec3(cos(an) * r, yy, sin(an) * r); vec4 mv = modelViewMatrix * vec4(p, 1.0); float sc = length(modelViewMatrix[0].xyz), ro = seed.y * 6.28 + t * (seed.w - 0.5) * 3.0;
+          #if AK == 0 || AK == 5
+            ro = 0.0;
+          #elif AK == 2
+            ro = floor(t * 9.0 + seed.x * 9.0) * 2.1;
+          #endif
+          float s = uS.x * sc * (0.65 + 0.7 * seed.y), tw = 1.0;
+          #if AK == 5
+            tw = 0.45 + 0.75 * abs(sin(t * (1.4 + 2.0 * seed.w) + seed.z * 40.0)); s *= tw;
+          #endif
+          vec2 q = position.xy * 2.0; vQ = q; vA = smoothstep(0.0, 0.14, f) * smoothstep(1.0, 0.72, f); vK = seed.y;
+          #if AK == 2
+            vA *= step(0.45, fract(sin(floor(t * 9.0 + seed.x * 9.0) * 12.9 + seed.z * 78.0) * 43758.5));
+          #endif
+          mv.xy += mat2(cos(ro), sin(ro), -sin(ro), cos(ro)) * position.xy * 2.0 * s; gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform vec3 uC, uH, uD; varying vec2 vQ; varying float vA, vK;
+        float sg(vec2 p, vec2 a, vec2 b){ vec2 q = p - a, d = b - a; return length(q - d * clamp(dot(q, d) / dot(d, d), 0.0, 1.0)); }
+        void main(){ vec2 p = vQ; float I = 0.0, core = 0.0;
+          #if AK == 0
+            float w = 0.42 * (1.0 - smoothstep(-0.3, 1.0, p.y)) + 0.02, d = length(vec2(p.x / max(w, 0.02) * 0.42, min(p.y + 0.3, 0.0))); I = smoothstep(0.44, 0.2, d) * step(-0.8, p.y); core = smoothstep(0.26, 0.05, d) * smoothstep(0.5, -0.4, p.y);
+          #elif AK == 1
+            float a = atan(p.y, p.x), r = length(p), s = 1.0471976; a = mod(a + s * 0.5, s) - s * 0.5; vec2 q = r * vec2(cos(a), abs(sin(a))); float d = min(sg(q, vec2(0.0), vec2(0.92, 0.0)), min(sg(q, vec2(0.42, 0.0), vec2(0.62, 0.2)), sg(q, vec2(0.66, 0.0), vec2(0.82, 0.15)))); I = smoothstep(0.12, 0.05, d); core = smoothstep(0.06, 0.02, d);
+          #elif AK == 2
+            float d = min(sg(p, vec2(0.28, 0.95), vec2(-0.26, 0.12)), min(sg(p, vec2(-0.26, 0.12), vec2(0.26, 0.02)), sg(p, vec2(0.26, 0.02), vec2(-0.3, -0.95)))); I = smoothstep(0.17, 0.08, d); core = smoothstep(0.09, 0.03, d);
+          #elif AK == 3
+            float w = 0.46 * sin(clamp((p.y + 0.95) / 1.9, 0.0, 1.0) * 3.14159), d = abs(p.x) - w; I = smoothstep(0.03, -0.03, d) * step(abs(p.y), 0.95); core = smoothstep(0.075, 0.03, abs(p.x)) * 0.9 + 0.35 * step(p.x, 0.0);
+          #elif AK == 4
+            float d = abs(p.x) * 1.9 + abs(p.y); I = smoothstep(0.98, 0.88, d); core = smoothstep(0.5, 0.0, abs(d - 0.72) * 3.0) * 0.9;
+          #else
+            vec2 q = abs(p); float d = pow(q.x, 0.55) + pow(q.y, 0.55); I = smoothstep(1.02, 0.82, d); core = smoothstep(0.85, 0.45, d); 
+          #endif
+          float al = I * vA; if (al < 0.01) discard; vec3 c = mix(uC, uH, clamp(core, 0.0, 1.0));
+          #if AK == 4
+            c = mix(uD * 0.6, uH, clamp(core, 0.0, 1.0));
+          #endif
+          gl_FragColor = vec4(c * al, al * 0.96); }` }, P));
+    const n = SET[id].n, g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1), sd = new Float32Array(n * 4); g.index = q.index; g.setAttribute('position', q.attributes.position);
+    for (let i = 0; i < n; i++) { const h = (k) => { const v = Math.sin((i + 1) * k) * 43758.5453; return v - Math.floor(v); }; sd.set([(i + h(12.9)) / n, h(78.2), (i * 0.618 + h(37.7) * 0.2) % 1, h(93.9)], i * 4); } g.setAttribute('seed', new THREE.InstancedBufferAttribute(sd, 4)); g.instanceCount = n; bits[id] = g;
+    return (mats[id] = { wall, floor, bit });
+  }
+  Vfx.aura = function (hero, id) {
+    if (!SET[id] || !Catalog.auras.some(a => a.id === id)) return null; if (hero._aura) hero._aura.dispose();
+    if (!gWall) { gWall = new THREE.CylinderGeometry(0.62, 0.5, 1.95, 28, 1, true); gWall.translate(0, 0.98, 0); gFloor = new THREE.CircleGeometry(1, 36); }
+    const M = mat(id), G = new THREE.Group(), S = SET[id], rim = []; G.name = 'aura';
+    const add = (g, m, o) => { const x = new THREE.Mesh(g, m); x.frustumCulled = false; x.renderOrder = o; G.add(x); return x; };
+    const f = add(gFloor, M.floor, 1); f.rotation.x = -Math.PI / 2; f.position.y = 0.025; f.scale.setScalar(0.98); add(gWall, M.wall, 4); add(bits[id], M.bit, 5); hero.root.add(G);
+    hero.meshes.forEach(m => { const u = m.material && m.material.userData.u; if (u && u.uRim && !/Face|EYE|Eye|Brow|Mouth/i.test(m.name)) { rim.push([u, u.uRim.value.clone(), u.uRimAmt.value]); u.uRim.value.set(S.c); u.uRimAmt.value = Math.max(0.75, u.uRimAmt.value); } }); // แสงออร่าสะท้อนที่ขอบตัว
+    const api = hero._aura = { update: () => true, show(v) { G.visible = !!v; }, dispose() { if (G.parent) G.parent.remove(G); rim.forEach(([u, c, k]) => { u.uRim.value.copy(c); u.uRimAmt.value = k; }); if (hero._aura === api) hero._aura = null; } };
+    return api;
+  };
+  /* แสงดาบของทั้งตัว: มือเดียว สองเล่ม คทา · ธนูไม่มีคมกวาด ใช้แสงเรืองที่คันธนูกับสีลูกธนู */
+  Vfx.blade = function (hero, hex) {
+    const L = [Vfx.trail(hero, hex, { life: hero.style === 'great' ? 0.34 : 0.27 })]; if (hero.tip2) L.push(Vfx.trail(hero, hex, { tip: hero.tip2, glow: false }));
+    const bow = hero.style === 'ranged'; return { set(v) { L.forEach(t => t.set(bow ? 0 : v)); }, update() { L.forEach(t => t.update()); return true; }, dispose() { L.forEach(t => t.dispose()); } };
+  };
+})();
+
 /* ---- 50-api.js ---- */
 /* ===== Api: คุยกับเซิร์ฟเวอร์กลาง (Apps Script) ตาม API.md
    โหมดผู้เยี่ยมชม: ทดลองเล่นได้โดยไม่ต้องเข้าสู่ระบบ ข้อมูลเก็บในเครื่องนี้เท่านั้น ไม่ขึ้นอันดับ ===== */
@@ -10675,7 +10804,7 @@ const Bots = (() => {
     const offs = Catalog.offhands.filter(o => o.id !== 'none' && !o.dual && !o.src); // มีดมือรองรุ่นเก่าไม่ใช้แล้ว (สายดาบคู่มีอาวุธของตัวเอง)
     return { base: b.id, hair: r() < 0.5 ? b.id : pick('hair', mixable), top, bottom: pick('bottom', same), shoes: pick('shoes', same), acc: r() < 0.5 ? pick('acc', same) : 'none',
       dye: { top: r() < 0.4 ? dyes[Math.floor(r() * dyes.length)].id : 'none', hair: r() < 0.25 ? dyes[Math.floor(r() * dyes.length)].id : 'none' },
-      finish: Catalog.finishes[Math.floor(r() * r() * Catalog.finishes.length)].id, aura: r() < 0.35 ? Catalog.auras[1 + Math.floor(r() * (Catalog.auras.length - 1))].id : 'none',
+      finish: Catalog.finishes[Math.floor(Math.pow(r() * r(), 2) * Catalog.finishes.length)].id, aura: r() < 0.35 ? Catalog.auras[1 + Math.floor(r() * (Catalog.auras.length - 1))].id : 'none',
       trail: Catalog.trails[Math.floor(r() * Catalog.trails.length)].id, weapon: w.id, offhand: w.hand === 'both' ? 'none' : offs[Math.floor(r() * offs.length)].id, g: B.armor(seed, r), p: r() < 0.5 ? Catalog.pet.kinds[Math.floor(r() * Catalog.pet.kinds.length)].id : undefined };
   };
   B.armor = (seed, r) => { const S = Catalog.armor.sets, s = S[(seed * 5) % S.length].id, n = r(), g = {}; if (n < 0.35) return undefined; ['top', 'bottom', 'glove', 'shoes', 'wing'].forEach(k => { if (n > 0.7 || r() < 0.6) g[k] = s; }); return g; };
@@ -11347,8 +11476,8 @@ const Battle = (() => {
     if (f.isPlayer && S.mode.adv) { f.mpMax = base.mp; f.mp = f.mpMax; }
     const tr = Catalog.trails.find(t => t.id === look.trail) || Catalog.trails[0];
     f.color = tr.color;
-    if (f.style !== 'magic' && f.style !== 'ranged') { const t = Vfx.trail(hero, tr.color); f.trail = t; Vfx.add({ update: () => f.disposed ? (t.dispose(), false) : t.update() }); }
-    if (look.aura && look.aura !== 'none') { const a = Vfx.aura(hero, look.aura); if (a) Vfx.add({ update: (dt) => f.alive && !f.disposed && a.update(dt) }); }
+    { const t = Vfx.blade(hero, tr.color); f.trail = t; Vfx.add({ update: () => f.disposed ? (t.dispose(), false) : t.update() }); }
+    if (look.aura && look.aura !== 'none') { const a = Vfx.aura(hero, look.aura); if (a) Vfx.add({ update: () => { if (f.disposed) { a.dispose(); return false; } a.show(f.alive); return true; } }); }
     /* วงใต้เท้า: เงาสัมผัสพื้น + วงสีประจำฝ่าย (ฟ้า = เรา ชมพูแดง = ศัตรู) ช่วยให้รู้ตำแหน่งบนพื้นชัดขึ้น */
     hero.root.add(footRing(team === 0 ? (spec.isPlayer ? '#25c6ff' : '#5be3a0') : '#ff4f7a', 0.85));
     f.bubble = Vfx.bubble(hero.root, { r: 1.0, color: f.shield ? '#ffd34f' : '#38e8ff' }); f.bubble.set(0);
@@ -14323,8 +14452,9 @@ const Holy = (() => {
   const K = Battle.mk, { CSK, lock, later, damage, enemiesOf, chest, V } = K, { prop, on, shake, many, live, flat, rnd, only } = K.aoe;
   const G = () => Battle.state(), TAU = 6.2832, H = {}, C = '#ffd76a', D = '#a85a00', ID = 'Great_Holy';
   const B0 = { mv: 1, take: 1, crit: 0, critd: 0, hl: 0, reg: 0 };
-  const PV = { mv: 1.3, take: 0.9, crit: 0.25, critd: 0.1, hl: 0.5, reg: 0.02, burst: 0.6, tick: 0.15, self: 1, ally: 1, atkHeal: 1.6, power: 1 };
-  const VS = { mv: 1.3, take: 0.9, crit: 0.25, critd: 0.1, hl: 0.5, reg: 0.01, burst: 0.35, tick: 0.07, self: 0.75, ally: 0.95, atkHeal: 2.5, power: 0.6 };
+  const PV = { mv: 1.3, take: 0.9, crit: 0.25, critd: 0.1, hl: 0.5, reg: 0.012, burst: 0.36, tick: 0.09, self: 1, ally: 1, atkHeal: 1.6, power: 1 };
+  /* 29 ธ.ค. 69 ผู้ใช้สั่งลดฮีลก้อน ฮีลต่อวินาที และการฟื้นเลือดลง 40% (เดิม burst 0.6/0.35 tick 0.15/0.07 reg 0.02/0.01) */
+  const VS = { mv: 1.3, take: 0.9, crit: 0.25, critd: 0.1, hl: 0.5, reg: 0.006, burst: 0.21, tick: 0.042, self: 0.75, ally: 0.95, atkHeal: 2.5, power: 0.6 };
   H.R = 6; H.T = 20; H.PV = PV; H.VS = VS; H.ID = ID;
   const now = () => { const s = G(); return s && s.mode && s.mode.vs ? VS : PV; };
   H.on = (f) => !!(f && f.buffs && f.buffs.holy > 0);
@@ -18641,7 +18771,7 @@ const Stage = (() => {
     hero && w.scene.add(hero.root);
   }
   St.active = () => !!loop;
-  St.show = async function (look, o) {
+  St.show = async function (look, o) { St.trailDemo(false);
     o = o || {};
     const th0 = o.theme || theme; if (!w || th0 !== theme) await Nature.load(th0);
     ensure(th0);
@@ -18683,8 +18813,19 @@ const Stage = (() => {
   St.pose = (name, back) => { if (!hero) return; hero.play(name, { restart: true }); if (back !== false) setTimeout(() => hero && hero.play(Models.idleFor(hero.style), { loop: true, fade: 0.3 }), Models.clipDur(name) * 1000); };
   St.expr = (n, v) => hero && hero.setExpr(n, v);
   St.hero = () => hero;
-  function addAura() { if (hero && hero.look.aura && hero.look.aura !== 'none') { aura = Vfx.aura(hero, hero.look.aura); aura && Vfx.add(aura); } }
-  St.hide = function () {
+  /* ลองแสงดาบในหน้าแต่งตัว: ฮีโร่ฟันโชว์เป็นชุดทุก 2 วินาที (ธนูยิงลูกธนูสีที่เลือก) */
+  let demo = null;
+  St.trailDemo = function (on) {
+    if (demo) { demo.t && demo.t.dispose(); demo.off = 1; demo = null; if (hero) hero.play(Models.idleFor(hero.style), { loop: true, fade: 0.3 }); } if (!on || !hero) return;
+    const h = hero, hex = (Catalog.trails.find(x => x.id === h.look.trail) || Catalog.trails[0]).color, L = Battle.kit.ATK[h.style] || Battle.kit.ATK.blade, d = demo = { t: Vfx.blade(h, hex), at: 0.25, i: 0, on: 0 };
+    Vfx.add({ update(dt) {
+      if (d.off) return false; if (h !== hero) { d.off = 1; return false; } d.at -= dt; d.on -= dt; d.t.set(d.on > 0 ? 1 : 0); d.t.update();
+      if (d.at <= 0) { const a = L[d.i % L.length], T = Models.clipDur(a.clip) / a.speed, len = Math.min(T, a.max); d.i++; h.play(a.clip, { speed: a.speed, restart: true, fade: 0.08 }); d.on = len; d.at = d.i % L.length ? len * 0.95 : len + 1.1;
+        if (h.style === 'ranged' || h.style === 'magic') setTimeout(() => { if (d.off || h !== hero) return; const p = new THREE.Vector3(), q = new THREE.Vector3(0, 0.05, 1).applyQuaternion(h.root.quaternion); (h.sockets.l || h.root).getWorldPosition(p); Vfx.shoot({ from: p, to: p.clone().addScaledVector(q, 7), speed: 13, color: hex, trail: hex, kind: h.style === 'magic' ? 'orb' : 'arrow', size: 0.2 }); }, len * 500); }
+      return true; } });
+  };
+  function addAura() { if (hero && hero.look.aura && hero.look.aura !== 'none') { aura = Vfx.aura(hero, hero.look.aura); } }
+  St.hide = function () { St.trailDemo(false);
     solo = null; if (pet) { pet.dispose(); pet = null; } petKey = '';
     if (loop) { Engine.loops.delete(loop); loop = null; }
     const cv = Engine.renderer.domElement; cv.onpointerdown = cv.onpointermove = cv.onpointerup = cv.onpointercancel = null;
@@ -19148,7 +19289,9 @@ const UI = (() => {
       items.querySelectorAll('[data-k]').forEach(x => x.onclick = () => { const o = O.find(q => q[0] === x.dataset.k); if (o[0] !== now) setView(o[3]); });
       items.querySelectorAll('[data-v]').forEach(x => x.onclick = () => setView(x.dataset.v === 'helm' ? fa ^ 32 : fa ^ (sOn ? 16 : 2)));
     }
-    const preview = (pose) => Stage.setLook(tab === 'view' ? draft : Models.plain(draft), { forge: (me.hero.forge || {})[draft.weapon] || 0, pose });
+    /* แต่ละแท็บโชว์ตัวละครแบบที่เห็นผลของสิ่งที่กำลังแก้: เสื้อผ้า = ถอดเกราะ · ผมและย้อมสี = ถอดชุดเต็มตัว · ผิว ออร่า แสงดาบ = ชุดที่โชว์จริง */
+    const CLO = ['top', 'bottom', 'shoes', 'acc'], shown = () => { if (CLO.includes(tab)) { const l = Object.assign({}, draft); delete l.g; delete l.c; delete l.nh; return l; } return ['base', 'hair', 'dye'].includes(tab) ? Models.plain(draft) : draft; };
+    const preview = (pose) => Promise.resolve(Stage.setLook(shown(), { forge: (me.hero.forge || {})[draft.weapon] || 0, pose })).then(() => Stage.trailDemo(tab === 'trail'));
     function setDraft(k, v, sub) { if (sub) { draft.dye = Object.assign({}, draft.dye, { [sub]: v }); } else draft[k] = v; draft = Models.normLook(draft); dirty = true; preview(); draw(); }
     async function buy(kind, id, slot, label, price) { const ok = await U.buy(me, kind, id, slot, label, price); if (ok) stat(); return ok; }
     function card(o) { return `<button class="item ${o.on ? 'on' : ''} ${o.lock ? 'lock' : ''}" data-k="${esc(o.key)}">${o.vis}<div class="nm">${esc(o.name)}</div><div class="pr">${o.own ? '<span class="own">' + (o.ownLabel || 'มีแล้ว') + '</span>' : (o.price ? `<span class="tp">${o.price}</span>` : 'ฟรี')}</div></button>`; }
@@ -19177,15 +19320,15 @@ const UI = (() => {
       } else if (tab === 'dye') {
         if (b.fixed) { info.textContent = b.th + 'ใส่ชุดตายตัว จึงย้อมสีไม่ได้'; items.innerHTML = ''; return; }
         const slots = Catalog.dyeSlots || ['hair', 'top', 'bottom', 'shoes', 'acc'];
-        html = slots.map(sl => `<div class="dye-row"><b>${esc((Catalog.slots.find(s => s.id === sl) || {}).th || sl)}</b><div class="dyes">${Catalog.dyes.map(dy => `<button class="dy ${(draft.dye[sl] || 'none') === dy.id ? 'on' : ''} ${dy.price && !has('dye', dy.id) ? 'lock' : ''}" data-s="${sl}" data-d="${dy.id}" title="${esc(dy.th)}${dy.price && !has('dye', dy.id) ? ' ' + dy.price + ' TP' : ''}" style="background:${dy.hex || 'linear-gradient(135deg,#444,#999)'}">${dy.id === 'none' ? '∅' : ''}</button>`).join('')}</div></div>`).join('');
-        info.textContent = 'ซื้อสีครั้งเดียว ใช้ย้อมได้ทุกชิ้น · สีที่ยังไม่มีจะแสดงตัวอย่างก่อนซื้อ';
+        html = slots.map(sl => `<div class="dye-row"><b>${esc((Catalog.slots.find(s => s.id === sl) || {}).th || sl)} <small>${esc((Catalog.dyes.find(q => q.id === (draft.dye[sl] || 'none')) || {}).th || '')}</small></b><div class="dyes">${Catalog.dyes.map(dy => `<button class="dy ${(draft.dye[sl] || 'none') === dy.id ? 'on' : ''} ${dy.price && !has('dye', dy.id) ? 'lock' : ''}" data-s="${sl}" data-d="${dy.id}" title="${esc(dy.th)}${dy.price && !has('dye', dy.id) ? ' ' + dy.price + ' TP' : ''}" style="background:${dy.hex || 'linear-gradient(135deg,#444,#999)'}">${dy.id === 'none' ? '∅' : ''}</button>`).join('')}</div></div>`).join('');
+        info.textContent = 'ซื้อสีครั้งเดียว ใช้ย้อมได้ทุกชิ้น · สีเสื้อผ้าใช้กับชุดเกราะที่ใส่ด้วย · ' + (Models.isRider(draft) || (draft.g && Fash.has(draft.g.top)) || /^champ/.test((draft.g || {}).top || '') ? 'ชุดแฟชั่น ไรเดอร์ และชุดรางวัล ย้อมได้เฉพาะผม' : 'สีที่ยังไม่มีลองดูได้ก่อนซื้อ');
         items.innerHTML = html;
         items.querySelectorAll('.dy').forEach(x => x.onclick = () => { const dy = Catalog.dyes.find(d => d.id === x.dataset.d); setDraft('dye', dy.id, x.dataset.s); if (dy.price && !has('dye', dy.id)) showBuy('dye', dy.id, null, 'สี' + dy.th, dy.price); });
         return;
       } else {
         const kind = tab, list = { finish: Catalog.finishes, aura: Catalog.auras, trail: Catalog.trails }[kind];
-        html = list.map(x => { const own = has(kind, x.id), sw = x.color || ''; const vis = kind === 'finish' ? `<div class="sw fin-${x.id}"></div>` : `<div class="sw" style="background:${sw ? 'radial-gradient(circle,' + sw + ',transparent 70%)' : 'rgba(255,255,255,.05)'}">${x.id === 'none' ? '∅' : ''}</div>`; return card({ key: x.id, name: x.th, vis, on: draft[kind] === x.id, own, price: x.price, lock: !own }); }).join('');
-        if (kind === 'trail') info.textContent = 'แสงที่ลากตามอาวุธตอนฟัน (สายดาบ คู่มีด อาวุธหนัก)';
+        html = list.map(x => { const own = has(kind, x.id), sw = x.color || ''; const vis = kind === 'finish' ? `<div class="sw fin-${x.id}"></div>` : `<div class="sw" style="background:${sw ? 'radial-gradient(circle at 50% 45%,#fff,' + sw + ' 38%,#1b2760 100%)' : 'rgba(255,255,255,.05)'}">${x.id === 'none' ? '∅' : ''}</div>`; return card({ key: x.id, name: x.th, vis, on: draft[kind] === x.id, own, price: x.price, lock: !own }); }).join('');
+        info.textContent = kind === 'trail' ? 'สีแสงที่ลากตามอาวุธ ตัวอาวุธเรืองสีเดียวกัน ธนูและเวทใช้เป็นสีลูกที่ยิง' : kind === 'finish' ? 'ใช้กับทุกชุดที่ใส่ รวมชุดเกราะ แฟชั่น และไรเดอร์ เลือกการ์ตูนมาตรฐานเพื่อกลับสีเดิม' : 'พลังรอบตัว เห็นทั้งหน้าหลักและในสนาม คนอื่นเห็นด้วย';
         bind = (k) => { const x = list.find(i => i.id === k); setDraft(kind, k); if (!has(kind, k)) showBuy(kind, k, null, x.th, x.price); };
       }
       items.innerHTML = html;
@@ -19195,7 +19338,7 @@ const UI = (() => {
       info.innerHTML = `ยังไม่มี <b>${esc(label)}</b> <button class="btn yl sm bnow" style="margin-left:6px">ซื้อ <span class="tp" style="color:#071022">${price}</span></button>`;
       info.querySelector('.bnow').onclick = async () => { if (await buy(kind, id, slot, label, price)) { draft = Models.normLook(draft); draw(); } };
     }
-    el.querySelectorAll('.ward-tabs button').forEach(b => b.onclick = () => { const v = tab === 'view'; tab = b.dataset.t; draw(); if (v !== (tab === 'view')) preview(); });
+    el.querySelectorAll('.ward-tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); preview(); });
     $('.undo').onclick = () => { draft = Models.normLook(me.hero.look); skills = (me.hero.skills || []).slice(); dirty = false; preview(); draw(); };
     $('.save').onclick = async () => {
       // ตรวจของที่ยังไม่มีก่อนบันทึก
