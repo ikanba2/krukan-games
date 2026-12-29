@@ -1494,7 +1494,7 @@ const Sfx = (() => {
 
 /* ---- 16-skillicons.js ---- */
 /* สร้างโดย make_skill_icons.py ห้ามแก้มือ: ไอคอนปุ่มสกิลที่เจนแล้ว (assets/skill-icons/<id>.webp) */
-const SKILL_ICONS = new Set(["attack", "axethrow", "barrage", "bash", "black_fire", "black_phoenix", "blackhole", "block", "blood_moon", "burn", "charge", "crossdash", "crow_warp", "crystal", "dodge", "dragon_bash", "dragon_breath", "dragon_claw", "dragon_disc", "dragon_fang", "dragon_horn", "dragon_scale", "dragon_stomp", "dragon_tail", "dragon_wave", "earth_rise", "firewall", "fissure", "flash", "flurry", "frost", "heal_circle", "heal_slash", "icemoon", "if_shield", "inferno", "lava_sea", "leapshot", "light_ray", "locked", "loop_strike", "maker_turret", "meteor_slam", "nova", "packet_storm", "pierce", "prime_crit", "proto_wall", "rapid", "reap", "rebound", "recover", "shadow", "sky_judgment", "slam", "snare", "spore", "spread", "sun_guard", "sun_heal", "thunder", "tidal", "ult_blade", "ult_dual", "ult_great", "ult_magic", "ult_ranged", "vector_lance", "virus", "warcry", "warp", "wave", "whirl"]);
+const SKILL_ICONS = new Set(["attack", "axethrow", "barrage", "bash", "black_fire", "black_phoenix", "blackhole", "block", "blood_moon", "burn", "charge", "crossdash", "crow_warp", "crystal", "dodge", "dragon_bash", "dragon_breath", "dragon_claw", "dragon_disc", "dragon_fang", "dragon_horn", "dragon_scale", "dragon_stomp", "dragon_tail", "dragon_wave", "earth_rise", "firewall", "fissure", "flash", "flurry", "frost", "heal_circle", "heal_slash", "holy_bless", "holy_guard", "icemoon", "if_shield", "inferno", "lava_sea", "leapshot", "light_ray", "locked", "loop_strike", "maker_turret", "meteor_slam", "nova", "packet_storm", "pierce", "prime_crit", "proto_wall", "rapid", "reap", "rebound", "recover", "shadow", "sky_judgment", "slam", "snare", "spore", "spread", "sun_guard", "sun_heal", "thunder", "tidal", "ult_blade", "ult_dual", "ult_great", "ult_magic", "ult_ranged", "vector_lance", "virus", "warcry", "warp", "wave", "whirl"]);
 
 /* ---- 20-materials.js ---- */
 /* ===== Materials: เชดเดอร์ตัวละครแนวอนิเมะ (แสงเงา 3 ขั้น + แสงขอบ) ย้อมสีเฉพาะผ้า/เกราะ ไม่ย้อมผิว
@@ -2926,7 +2926,7 @@ const Motion = (() => {
     dragon_breath: ['raise', 0.36, 1.15], dragon_fang: ['slashL', 0.2, 1.25], dragon_disc: ['throw', 0.2, 1.1], dragon_stomp: ['chop', 0.34, 1.2], dragon_horn: ['chop', 0.28, 1.2], dragon_wave: ['slashR', 0.22, 1.35],
     dragon_tail: (L) => [[0.14, 0.05, -0.6, -0.1, 0.7, 0], [0.3, 0.2, 0.3, 0.16, 0.6, 0.05], [0.5, 0.2, 0.4, -0.14, 0.6, 0.05], [0.62, 0.12, 0.5, 0.1, 0.75, 0], [L, 0, 0, 0, 0, 0]],
     packet_storm: ['raise', 0.24, 1.2], tidal: ['raise', 0.24, 1.3], lava_sea: ['raise', 0.3, 1.25], thunder: ['raise', 0.26, 1.2], spore: ['throw', 0.24, 1], icemoon: ['slashR', 0.2, 1.1],
-    light_ray: ['beam', 0.26, 1.3], earth_rise: ['throw', 0.3, 1.1], sky_judgment: (L) => [[0.1, 0.32, 0, 0, 0.95, 0], [0.3, -0.24, 0, 0, 0.1, -0.05], [0.5, 0.12, 0, 0, 0.35, 0.05], [L - 0.6, 0.16, 0, 0, 0.4, 0.05], [L - 0.45, 0.4, 0, 0, 0.6, 0.1], [L, 0, 0, 0, 0, 0]], prime_crit: ['raise', 0.2, 1], frost: ['throw', 0.3, 0.9], blackhole: ['cast', 0.25, 1.25], heal_circle: ['raise', 0.2, 0.8], sun_heal: ['raise', 0.16, 0.8], rapid: ['raise', 0.12, 0.7],
+    light_ray: ['beam', 0.26, 1.3], earth_rise: ['throw', 0.3, 1.1], sky_judgment: (L) => [[0.1, 0.32, 0, 0, 0.95, 0], [0.3, -0.24, 0, 0, 0.1, -0.05], [0.5, 0.12, 0, 0, 0.35, 0.05], [L - 0.6, 0.16, 0, 0, 0.4, 0.05], [L - 0.45, 0.4, 0, 0, 0.6, 0.1], [L, 0, 0, 0, 0, 0]], prime_crit: ['raise', 0.2, 1], frost: ['throw', 0.3, 0.9], blackhole: ['cast', 0.25, 1.25], heal_circle: ['raise', 0.2, 0.8], sun_heal: ['raise', 0.16, 0.8], holy_bless: ['raise', 0.26, 0.9], rapid: ['raise', 0.12, 0.7],
     heal_slash: ['slashR', 0.16, 1], reap: ['slashR', 0.25, 1.35], crossdash: ['dash', 0.16, 1.15],
     shadow: (L) => [[0.05, 0.3, 0.5, 0.1, 0.8, 0.05], [0.14, 0.26, -0.35, -0.08, 0.35, 0.16], [0.24, 0.1, -0.6, -0.1, 0.4, 0], [0.34, 0.3, 0.45, 0.1, 0.4, 0.16], [0.44, 0.2, 0.6, 0.1, 0.4, 0.06], [L, 0, 0, 0, 0, 0]],
     warcry: ['chop', 0.29, 1], slam: ['chop', 0.29, 1.15], wave: ['slashR', 0.22, 1.35], wave_g: ['slashR', 0.32, 1.35],
@@ -10197,7 +10197,7 @@ const SkillFx = (() => {
     packet_storm: ['#6dff8e', 'magic'], frost: ['#6fd0ff', 'magic'], warp: ['#5ef2d6', 'magic'], tidal: ['#38c8ff', 'magic'], sky_judgment: ['#ffd76a', 'magic'], crow_warp: ['#8a3cff', 'magic'], maker_turret: ['#ffab2e', 'great'], proto_wall: ['#ffd34f', 'blade'],
     crossdash: ['#c86bff', 'dual'], flurry: ['#ff4fb8', 'dual'], rebound: ['#5ef2d6', 'dual'], wave: ['#38e8ff', 'great'], whirl: ['#ff5a1f', 'great'],
     meteor_slam: ['#ff8a3a', 'great'], reap: ['#a77bff', 'dual'], spread: ['#38e8ff', 'ranged'], barrage: ['#38e8ff', 'ranged'], pierce: ['#ffc93a', 'ranged'], virus: ['#ff2e63', 'ranged'],
-    light_ray: ['#ffd76a', 'magic'], earth_rise: ['#ffb648', 'magic'], blackhole: ['#9b5cff', 'magic'], lava_sea: ['#ff7a1a', 'magic'], icemoon: ['#8fe0ff', 'magic'], thunder: ['#8fb4ff', 'magic'], spore: ['#8be02e', 'magic'], heal_slash: ['#6dff8e', 'heal'], heal_circle: ['#6dff8e', 'heal'], sun_heal: ['#ff9ec4', 'heal']
+    light_ray: ['#ffd76a', 'magic'], earth_rise: ['#ffb648', 'magic'], blackhole: ['#9b5cff', 'magic'], lava_sea: ['#ff7a1a', 'magic'], icemoon: ['#8fe0ff', 'magic'], thunder: ['#8fb4ff', 'magic'], spore: ['#8be02e', 'magic'], heal_slash: ['#6dff8e', 'heal'], heal_circle: ['#6dff8e', 'heal'], sun_heal: ['#ff9ec4', 'heal'], holy_bless: ['#ffd76a', 'heal']
   };
   /* ดอกปิดของแต่ละสกิล (ดาเมจแรกที่โดน): ลายต่างกันตามธาตุของท่า */
   const HT = { tidal: 'wave', sky_judgment: 'flash', crow_warp: 'ink', dragon_bash: 'flash', dragon_claw: 'claw', dragon_breath: 'fire', dragon_disc: 'flash', dragon_horn: 'frost', dragon_wave: 'claw', firewall: 'fire', loop_strike: 'ink', shadow: 'ink', charge: 'fire', slam: 'fire', warcry: 'fire', meteor_slam: 'fire', snare: 'vortex', leapshot: 'petals', packet_storm: 'volt', frost: 'frost', warp: 'vortex', crossdash: 'ink',
@@ -11274,7 +11274,8 @@ const Battle = (() => {
   /* สถานะของท่าไม้ตายแต่ละสาย */
   const UST = { blade: [['brk', 7], ['stun', 1.2]], great: [['stun', 1.8], ['bleed', 7]], magic: [['slow', 6], ['brk', 6]], ranged: [['bleed', 7], ['slow', 4]], dual: [['bleed', 7], ['weak', 6]] };
   B.ultSt = (style) => ({ st: UST[style] || UST.blade });
-  const wskOf = (id) => { const w = Catalog.weapons.find(x => x.id === id); return WSK[w && w.wsk === 'heal_circle' && w.style === 'magic' ? 'sun_heal' : (w && w.wsk) || id] || null; };
+  WSK.holy_bless = { id: 'holy_bless', snd: 'beam', th: 'เทวาประทานพร', desc: 'ดาบแสงยักษ์ปักรอบวงกว้าง 6 เมตร ทีมในวงฟื้น HP ก้อนใหญ่ทันที แล้วฟื้นต่อทุกวินาทีนาน 6 วินาที และได้พรเทวา 40 วินาที: เดินไว +30% รับดาเมจ -35% อัตราคริ +25% คริแรง +60% พลังฮีล +50% ฟื้น HP ต่อเนื่อง ไม่ติดสถานะใด ๆ ไม่กระเด็น บัฟเต็มพลังทั้งด่านปกติและ PvP', cd: 50, power: 0.8, heal: 0.15, n: 6, st: [['slow', 3], ['weak', 5]], ai: [0, 14] }; // 61-sunholy.js
+  const wskOf = (id) => { if (id === 'Great_Holy') return WSK.holy_bless; const w = Catalog.weapons.find(x => x.id === id); return WSK[w && w.wsk === 'heal_circle' && w.style === 'magic' ? 'sun_heal' : (w && w.wsk) || id] || null; };
   /* MP ที่สกิลใช้ (เฉพาะโหมดผจญภัย: ล่าบอส ปาร์ตี้ เก็บเลเวล โอเพนเวิลด์ กลิตช์บุก) */
   const mpCost = (sk) => sk ? sk.mp || Math.max(4, Math.round((sk.cd0 || sk.cd) * 1.3)) : 0;
   B.mpCost = mpCost;
@@ -11542,14 +11543,14 @@ const Battle = (() => {
     const wasBlk = dst.state === 'block';
     if (src.fxSk && !o.dot) { const x = src.fxSk; src.fxSk = null; if (performance.now() - x.at < 1600) SkillFx.hitSk(x.sk, src.style, at, dst.scale, x.rk > 1); }
     let crit = false;
-    if (o.fromAtk && src.buffs.crit > 0) { crit = true; src.buffs.crit--; if (!o.sk) o.sk = src.critSk; } else if (!src.noCrit && !o.dot && Math.random() < (src.cls && src.cls.crit != null ? src.cls.crit : 0.08) + (qh(src, 'crit') ? 0.15 : 0) + Dragoon.sc(src).crit + Pets.b(src, 'crit')) crit = true; // ดาบคู่ 25% ธนู 22% สายอื่น 8%
-    let dmg = src.atk * mult * (0.9 + Math.random() * 0.2) * (crit ? 1.8 + ((src.gx && src.gx.critd) || 0) + Pets.b(src, 'critd') : 1) * (src.state === 'ult' && src.ultMul ? src.ultMul : 1) * (1 - dst.def) * (1 - Gear.defCut(dst.defN || 0, src.lvl)) * (src.sts && src.sts.weak ? 0.78 : 1) * (dst.sts && dst.sts.brk ? 1.18 : 1) * (src.buffs.atkUp > 0 ? 1.25 : 1) * Dragoon.sc(src).atk * Sun.sc(src).atk * (src.buffs.team > 0 ? 1.4 : 1) * (1 + Pets.b(src, 'atk')) * (src.state === 'ult' ? 1 + Pets.b(src, 'ult') : o.sk && !o.fromAtk && !o.dot ? 1 + Pets.b(src, 'skill') : 1); if (S.mode.vs) { if (!o.dot) Versus.note(dst, src); dmg *= Versus.pow(src, dst); } // ช่วงเดือดท้ายเกมและลูกพลัง (64-versus.js)
+    if (o.fromAtk && src.buffs.crit > 0) { crit = true; src.buffs.crit--; if (!o.sk) o.sk = src.critSk; } else if (!src.noCrit && !o.dot && Math.random() < (src.cls && src.cls.crit != null ? src.cls.crit : 0.08) + (qh(src, 'crit') ? 0.15 : 0) + Dragoon.sc(src).crit + Holy.sc(src).crit + Pets.b(src, 'crit')) crit = true; // ดาบคู่ 25% ธนู 22% สายอื่น 8%
+    let dmg = src.atk * mult * (0.9 + Math.random() * 0.2) * (crit ? 1.8 + ((src.gx && src.gx.critd) || 0) + Holy.sc(src).critd + Pets.b(src, 'critd') : 1) * (src.state === 'ult' && src.ultMul ? src.ultMul : 1) * (1 - dst.def) * (1 - Gear.defCut(dst.defN || 0, src.lvl)) * (src.sts && src.sts.weak ? 0.78 : 1) * (dst.sts && dst.sts.brk ? 1.18 : 1) * (src.buffs.atkUp > 0 ? 1.25 : 1) * Dragoon.sc(src).atk * Sun.sc(src).atk * (src.buffs.team > 0 ? 1.4 : 1) * (1 + Pets.b(src, 'atk')) * (src.state === 'ult' ? 1 + Pets.b(src, 'ult') : o.sk && !o.fromAtk && !o.dot ? 1 + Pets.b(src, 'skill') : 1); if (S.mode.vs) { if (!o.dot) Versus.note(dst, src); dmg *= Versus.pow(src, dst); } // ช่วงเดือดท้ายเกมและลูกพลัง (64-versus.js)
     /* โลกกว้าง: เลเวลห่างกันเกิน 4 มีผลชัดเจน มอนสเตอร์เลเวลสูงกว่าเราตีแรงขึ้นและโดนเราตีเบาลง (ผู้ใช้สั่ง 24 ธ.ค. 69) */
     if (dst.unit || src.unit) { const g = (dst.unit ? dst.lvl - src.lvl : src.lvl - dst.lvl) - 4; if (g > 0) dmg *= dst.unit ? Math.max(0.2, 1 - 0.035 * g) : Math.min(3.5, 1 + 0.08 * g); }
     if (o.proj && dst.cls && dst.cls.projDef) dmg *= 1 - dst.cls.projDef;     // สายประชิดทนกระสุนกว่า
     if (dst.petB && dst.petB.gd) dmg *= 1 - dst.petB.gd;                       // บัฟป้องกันของสัตว์เลี้ยง
     if (qh(dst, 'def')) dmg *= 0.8;                                            // บัฟคำถาม: รับดาเมจ -20%
-    dmg *= Dragoon.sc(dst).take * Sun.sc(dst).take;                                      // เกล็ดมังกร (62-dragoon.js)
+    dmg *= Dragoon.sc(dst).take * Sun.sc(dst).take * Holy.sc(dst).take;                                      // เกล็ดมังกร (62-dragoon.js)
     if (dst.buffs.guard > 0) dmg *= 0.6;                                       // ระหว่างพุ่งทะลวง
     if (dst.takeMul) dmg *= dst.takeMul(o, src);                              // บอสล่า: ล้มอยู่โดนแรงขึ้น
     if (o.fromAtk && src.buffs.counter > 0) { dmg *= 1.5; src.buffs.counter = 0; if (src.isPlayer || dst.isPlayer) Vfx.num(chest(dst).add(UP), 'สวนกลับ!', 'info'); }
@@ -11596,14 +11597,14 @@ const Battle = (() => {
     if (dst.isPlayer && dmg > dst.maxHp * 0.06) Engine.flash('#ff2e63', 0.18);
     tmp.subVectors(dst.pos, src.pos).setY(0); if (tmp.lengthSq() < 1e-4) tmp.set(0, 0, 1); tmp.normalize();
     if (!blocked) {
-      dst.kb.addScaledVector(tmp, (o.kb || (o.heavy ? 7 : 2.4)) * (dst.kbMul != null ? dst.kbMul : 1) * (o.proj && !o.heavy && dst.cls && dst.cls.projPoise ? 0.35 : 1));
+      dst.kb.addScaledVector(tmp, (o.kb || (o.heavy ? 7 : 2.4)) * (Holy.on(dst) ? 0.12 : 1) * (dst.kbMul != null ? dst.kbMul : 1) * (o.proj && !o.heavy && dst.cls && dst.cls.projPoise ? 0.35 : 1));
       // สายประชิดไม่สะดุ้งจากลูกธนู/ลูกเวทธรรมดา (ลูกใหญ่ยังสะดุ้ง) จึงเดินฝ่ากระสุนเข้าไปได้
       const poise = o.proj && !o.heavy && dst.cls && dst.cls.projPoise;
       const cut = dst.unit ? dst.unit.st !== 'wind' && (o.heavy || crit) : o.heavy || crit || (dst.state === 'atk' && !dst.hitDone);
       if (Versus.cut(dst, src, o)) { dst.armor = 0; dst.steadyT = 0; } // ตีเบาขัดท่าหนักที่เพิ่งง้าง
-      const rx = dst.armor <= 0 && dst.state !== 'ult' && dst.state !== 'skill' && !o.noReact && !poise && !(dst.steadyT > 0 && !o.heavy); if (rx) hitReact(dst, o.heavy);
+      const rx = dst.armor <= 0 && dst.state !== 'ult' && dst.state !== 'skill' && !o.noReact && !poise && !Holy.on(dst) && !(dst.steadyT > 0 && !o.heavy); if (rx) hitReact(dst, o.heavy);
       if (!o.dot && dst.hp > 0 && src !== dst) { if ((rx && (o.heavy || crit)) || dmg > dst.maxHp * 0.12) vox(dst, 'H'); else if (rx) vox(dst, 'h'); }
-      if (!o.dot && dst.hp > 0) {
+      if (!o.dot && dst.hp > 0 && !Holy.on(dst)) { // พรเทวา: ไม่กระเด็น ไม่สะดุ้ง
         const far = (o.kb || (o.heavy ? 7 : 2.4)) * (dst.kbMul != null ? dst.kbMul : 1) >= 4.5 && !dst.boss && !(dst.unit && dst.unit.big);
         if (far && !dst.launch) { if (rx && !dst.unit && !dst.ghost && src !== dst && !(dst.sts && dst.sts.freeze)) dst.yaw = yawTo(dst.pos, src.pos); mark(src, dst, 'push', 0.5, tmp.subVectors(dst.pos, src.pos).setY(0).normalize()); }
         else if (rx && cut && !(dst.boss) && !(performance.now() < (dst.flN || 0))) { dst.flN = performance.now() + 1200; mark(src, dst, 'flinch', dst.unit ? 0.45 : Math.max(0.34, dst.hitL)); }
@@ -11627,7 +11628,7 @@ const Battle = (() => {
     const p = src.wpr; if (p && o.fromAtk && Math.random() < p[1] * (S.mode.vs ? 0.6 : 1)) status(src, dst, p[0], p[2]);
   }
   function status(src, e, k, L, m) {
-    const D = STS[k], vs = !!S.mode.vs; if (!D || !e.alive || e.immortal || e.ghost || S.over) return false;
+    const D = STS[k], vs = !!S.mode.vs; if (!D || !e.alive || e.immortal || e.ghost || S.over) return false; if (Holy.ward(e)) return false;
     L *= 1 + ((src.gx && src.gx.st) || 0) + Pets.b(src, 'st');
     if (k === 'stun' || k === 'freeze' || k === 'root') {
       if (e.boss && k !== 'freeze') { k = 'slow'; L *= 1.6; }
@@ -11712,7 +11713,7 @@ const Battle = (() => {
     if (src.mp != null && o.fromAtk) src.mp = Math.min(src.mpMax, src.mp + 1.5);
     if (src.healer && o.fromAtk && !(src.cds.heal1 > 0)) {
       const L = mates(src, 9).filter(f => f.hp < f.maxHp - 1).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
-      if (L) { src.cds.heal1 = 1; giveHeal(src, L, src.healer * (S.mode.adv ? (src.style === 'magic' ? 1 : 0.6) : src.style === 'magic' ? 0.076 : 0.19) * healVs(src, L), true); }
+      if (L) { src.cds.heal1 = 1; giveHeal(src, L, src.healer * Holy.hk(src) * (S.mode.adv ? (src.style === 'magic' ? 1 : 0.6) : src.style === 'magic' ? 0.076 : 0.19) * healVs(src, L), true); }
     }
   }
   /* เพื่อนร่วมทีมในระยะ r (รวมตัวเอง · ปาร์ตี้ออนไลน์ใช้ร่างเงาของเพื่อนจาก mode.allies) */
@@ -11723,10 +11724,10 @@ const Battle = (() => {
   }
   /* ดวลกันเอง: ฮีลตัวเองได้ 55% ฮีลเพื่อนได้ 90% (ผู้ใช้สั่งเพิ่ม 28 ธ.ค. 69 เดิม 35/70) · โบนัสพลังฮีลจากของนับไม่เกิน 40% */
   const healVs = (a, b) => !S.mode.vs ? 1 : a === b ? 0.55 : 0.9;
-  function giveHeal(src, dst, frac, small) {
+  function giveHeal(src, dst, frac, small, hb) { // hb = วินาทีของพรเทวาที่ส่งไปกับฮีล (61-sunholy.js)
     if (src.ghost) return; // ท่าของเพื่อน: เครื่องเจ้าของเป็นคนส่งพลังชีวิตมาให้เอง
-    const amt = Math.round(dst.maxHp * frac * (1 + Math.min(S.mode.vs ? 0.4 : 99, (src.gx && src.gx.heal) || 0) + Pets.b(src, 'heal')));
-    if (dst.ghost) { if (S.mode.healAlly) S.mode.healAlly(dst, amt); Vfx.num(chest(dst), '+' + amt, 'heal'); return; }
+    const amt = Math.round(dst.maxHp * frac * (1 + Math.min(S.mode.vs ? 0.4 : 99, (src.gx && src.gx.heal) || 0) + Pets.b(src, 'heal') + Holy.sc(src).hl));
+    if (dst.ghost) { if (S.mode.healAlly) S.mode.healAlly(dst, amt, hb); Vfx.num(chest(dst), '+' + amt, 'heal'); return; }
     if (small) { dst.hp = Math.min(dst.maxHp, dst.hp + amt); Vfx.num(chest(dst), '+' + amt, 'heal'); Vfx.burst(chest(dst), { n: 8, color: '#6dff8e', color2: '#ffffff', speed: 2.5, up: 2 }); }
     else heal(dst, amt);
   }
@@ -12586,7 +12587,7 @@ const Battle = (() => {
         const i = opts.splice(atkI >= 0 ? atkI : Math.floor(Math.random() * opts.length), 1)[0], sk = i < 0 ? f.wsk : f.skills[i], r = eager && sk.id === 'shadow' ? [0, 10] : sk.ai || [0, 3.3];
         if (eager && sk.kind === 'crit3' && !(d < 3.4 && (t.boss || t.hp > f.atk * 4))) continue;
         if (d <= r[0] || d >= r[1] + t.radius) continue;
-        if ((sk.kind === 'heal' || sk.heal) && f.hp > f.maxHp * 0.7 && !(sk.id === 'heal_slash' && d < 3.5) && !(sk.id === 'sun_heal' && Sun.want(f, d))) continue;                       // ฟื้นเลือดเมื่อเลือดเหลือน้อย
+        if ((sk.kind === 'heal' || sk.heal) && f.hp > f.maxHp * 0.7 && !(sk.id === 'heal_slash' && d < 3.5) && !(sk.id === 'sun_heal' && Sun.want(f, d)) && !(sk.id === 'holy_bless' && Holy.want(f))) continue;                       // ฟื้นเลือดเมื่อเลือดเหลือน้อย
         if (sk.kind === 'reflect' && !(t.unit ? d < 3.2 : t.state === 'atk' || t.state === 'skill')) continue;  // โล่สะท้อนตอนอีกฝ่ายกำลังตี
         if ((sk.kind === 'crit3' || sk.id === 'rapid') && (f.buffs.crit > 0 || f.buffs.rapid > 0)) continue;
         if (sk.vamp && f.buffs.vamp > 3) continue; // บัฟดูดเลือดยังอยู่ ไม่กดซ้ำ
@@ -12611,7 +12612,7 @@ const Battle = (() => {
   function atkReady(f) {
     if ((f.cds.gcd || 0) > 0) return false;
     const t = target(f); if (!t) return false; const d = t.pos.distanceTo(f.pos);
-    const ok = (sk, cd) => sk && !(cd > 0) && !['crit3', 'reflect', 'heal'].includes(sk.kind) && (!sk.heal || (sk.id === 'sun_heal' && Sun.want(f, d))) && !(sk.vamp && f.buffs.vamp > 3) && !noMp(f, sk) && d > (sk.ai || [0])[0] && d < (sk.ai || [0, 3.3])[1] + t.radius;
+    const ok = (sk, cd) => sk && !(cd > 0) && !['crit3', 'reflect', 'heal'].includes(sk.kind) && (!sk.heal || (sk.id === 'sun_heal' && Sun.want(f, d)) || (sk.id === 'holy_bless' && Holy.want(f))) && !(sk.vamp && f.buffs.vamp > 3) && !noMp(f, sk) && d > (sk.ai || [0])[0] && d < (sk.ai || [0, 3.3])[1] + t.radius;
     const O = f.ai && f.ai.auto ? S.ap : null, on = (i) => !O || ((O.sk >> (i + 1)) & 1) === 1;
     return (on(-1) && ok(f.wsk, f.cds.cls)) || f.skills.some((sk, i) => on(i) && ok(sk, sk && f.cds[sk.id]));
   }
@@ -12625,13 +12626,14 @@ const Battle = (() => {
     // เสียงฝีเท้าบนลานหิน (ผู้เล่นและคนที่อยู่ใกล้กล้อง) ตามระยะทางที่เดินจริง
     if (f.alive && (f.state === 'move' || f.state === 'atk') && !S.frozen) { const v = f.vel.length(); if (v > 1.2) { f.stepD = (f.stepD || 0) + v * dt; if (f.stepD > 1.15 * f.scale) { f.stepD = 0; Sfx.play('step', { at: f.pos, vol: f.isPlayer ? 1 : 0.6, gap: 0 }); } } }
     if (f.qb && f.qb.t > 0 && !S.frozen) { f.qb.t -= dt; if (f.alive && qh(f, 'reg')) f.hp = Math.min(f.maxHp, f.hp + f.maxHp * (S.mode.vs ? 0.004 : 0.008) * dt); } // บัฟคำถาม: ฟื้น HP ต่อเนื่อง (ดวลได้ครึ่งเดียว)
+    if (f.buffs.holy > 0 && f.alive && !S.frozen) { f.hp = Math.min(f.maxHp, f.hp + f.maxHp * Holy.sc(f).reg * dt); if (f.buffs.slow > 0) f.buffs.slow = 0; } // พรเทวา: ฟื้น HP ต่อเนื่อง
     if (f.buffs.scale > 0 && f.alive && !S.frozen) f.hp = Math.min(f.maxHp, f.hp + f.maxHp * Dragoon.sc(f).reg * dt); // เกล็ดมังกร: ฟื้น HP ต่อเนื่อง
     const cdk = (qh(f, 'cd') ? dt * 1.25 : dt) * (1 + Pets.b(f, 'cd')); Object.keys(f.cds).forEach(k => f.cds[k] -= cdk);
     if (f.mp != null && f.alive && !S.frozen) f.mp = Math.min(f.mpMax, f.mp + dt * (2.6 + f.mpMax * 0.012) * (qh(f, 'mp') ? 2 : 1));
     if (f.hots) f.hots = f.hots.filter(h => { if (!f.alive) return false; const d = Math.min(dt, h.t); h.t -= dt; if (h.hp) f.hp = Math.min(f.maxHp, f.hp + h.hp * d); if (h.mp && f.mp != null) f.mp = Math.min(f.mpMax, f.mp + h.mp * d); return h.t > 0; });
     Versus.tick(f, dt);
     if (f.leeQ < 0.12) f.leeQ = Math.min(0.12, f.leeQ + 0.06 * dt); if (f.vampT > 0) f.vampT -= dt; if (f.buffs.vamp > 0 && f.alive && Math.random() < dt * 7) Vfx.burst(f.pos.clone().setY(f.pos.y + 0.3 + Math.random() * 1.1), { n: 1, color: '#ff2e4d', color2: '#ff9aa8', speed: 0.9, size: 0.16, grav: -2 });
-    ['reflect', 'atkUp', 'scale', 'sun', 'team', 'counter', 'pf', 'guard', 'slow', 'rapid', 'vamp', 'orb'].forEach(k => { if (f.buffs[k] > 0) { f.buffs[k] -= dt; if (k === 'reflect' && f.buffs[k] <= 0 && f.state !== 'block') f.bubble.set(0); } });
+    ['reflect', 'atkUp', 'scale', 'sun', 'holy', 'team', 'counter', 'pf', 'guard', 'slow', 'rapid', 'vamp', 'orb'].forEach(k => { if (f.buffs[k] > 0) { f.buffs[k] -= dt; if (k === 'reflect' && f.buffs[k] <= 0 && f.state !== 'block') f.bubble.set(0); } });
     if (f.petA && f.alive && !f.ghost && !S.frozen && !S.over) Pets.tick(f, dt, S);
     // ท่าครึ่งบนใช้ได้เฉพาะตอนยิง ยกโล่ หรือใช้สกิล นอกนั้นปิด และคลายการบิดเอว
     if (f.state !== 'atk' && f.state !== 'block' && f.state !== 'skill' && h.upperName()) h.upperOff(0.1);
@@ -12641,7 +12643,7 @@ const Battle = (() => {
     f.lagHp += (f.hp - f.lagHp) * Math.min(1, dt * 2.5);
     /* ออโต้: ผู้เล่นบังคับเดินเองอยู่ = สมองออโต้พักทั้งหมด ไม่ตี ไม่ใช้สกิล ปล่อยแล้วสู้ต่อเอง (ผู้ใช้สั่ง 23 ธ.ค. 69 ทุกโหมด) */
     if (f.alive && f.ai && !S.frozen) { if (f === S.player && S.input.manT > 0) { const a = f.ai; a.chain = 0; a.t = 0; a.move = null; a.goCrystal = false; f.intent.copy(S.input.man); if (S.mode.id === 'farm') (S.apHome = S.apHome || V()).copy(f.pos); } else aiTick(f, dt); } // ลากไปจุดไหน ออโต้ใช้จุดนั้นเป็นจุดประจำ
-    const moveSpd = (f.cls.move || 4.4) * (f.scale > 1.5 ? 0.6 : 1) * (f.buffs.slow > 0 ? 0.7 : 1) * (f.sts && f.sts.root ? 0 : 1) * (qh(f, 'spd') ? 1.2 : 1) * (1 + Pets.b(f, 'move'));
+    const moveSpd = (f.cls.move || 4.4) * (f.scale > 1.5 ? 0.6 : 1) * (f.buffs.slow > 0 ? 0.7 : 1) * (f.sts && f.sts.root ? 0 : 1) * (qh(f, 'spd') ? 1.2 : 1) * Holy.sc(f).mv * (1 + Pets.b(f, 'move'));
     switch (f.state) {
       case 'idle': case 'move': {
         if (f.intent.lengthSq() > 0.01) {
@@ -13072,7 +13074,7 @@ const Battle = (() => {
         const b = me.buffs, sec = (x) => x < 60 ? Math.ceil(x) + ' วิ' : x < 600 ? Math.floor(Math.ceil(x) / 60) + ':' + String(Math.ceil(x) % 60).padStart(2, '0') : '', bf = [], qb = me.qb && me.qb.t > 0 ? me.qb : null;
         { const farm = S.mode.id === 'farm'; if (farm ? B.quizX2() > 1 : pays() && (S.x2run || S.o.x2)) bf.push([0, 'x2', farm ? sec(qb.t) : 'ท้ายรอบ']); }
         if (qb) bf.push([Object.keys(QBF).filter(k => qb.k[k]).map(k => QBF[k][0]), 'บัฟคำถาม', sec(qb.t)]);
-        if (b.team > 0) bf.push(['skill-icons/crystal', 'โจมตี +40%', sec(b.team)]); if (b.atkUp > (qb ? qb.t + 1 : 0)) bf.push(['item-icons/atkup', 'โจมตี +25%', sec(b.atkUp)]); if (b.guard > 0) bf.push(['skill-icons/block', 'รับดาเมจ -40%', sec(b.guard)]); if (b.scale > 0) bf.push(['skill-icons/dragon_scale', 'เกล็ดมังกร', sec(b.scale)]); if (b.sun > 0) bf.push(['skill-icons/sun_guard', 'โจมตี +' + Math.round((Sun.sc(me).atk - 1) * 100) + '% รับดาเมจ -' + Math.round((1 - Sun.sc(me).take) * 100) + '%', sec(b.sun)]); if (b.vamp > 0) bf.push(['skill-icons/warcry', 'ดูดเลือด ' + Math.round(me.vampV * 100) + '%', sec(b.vamp)]);
+        if (b.team > 0) bf.push(['skill-icons/crystal', 'โจมตี +40%', sec(b.team)]); if (b.atkUp > (qb ? qb.t + 1 : 0)) bf.push(['item-icons/atkup', 'โจมตี +25%', sec(b.atkUp)]); if (b.guard > 0) bf.push(['skill-icons/block', 'รับดาเมจ -40%', sec(b.guard)]); if (b.scale > 0) bf.push(['skill-icons/dragon_scale', 'เกล็ดมังกร', sec(b.scale)]); if (b.holy > 0) bf.push(['skill-icons/holy_guard', 'พรเทวา ไม่ติดสถานะ', sec(b.holy)]); if (b.sun > 0) bf.push(['skill-icons/sun_guard', 'โจมตี +' + Math.round((Sun.sc(me).atk - 1) * 100) + '% รับดาเมจ -' + Math.round((1 - Sun.sc(me).take) * 100) + '%', sec(b.sun)]); if (b.vamp > 0) bf.push(['skill-icons/warcry', 'ดูดเลือด ' + Math.round(me.vampV * 100) + '%', sec(b.vamp)]);
         Pets.hud(me).forEach(q => bf.push([q[0], q[1], sec(q[2])]));
         if (b.crit > 0) bf.push(['skill-icons/prime_crit', 'คริแน่นอน', '×' + b.crit]); if (b.reflect > 0) bf.push(['skill-icons/if_shield', 'สะท้อน', sec(b.reflect)]); if (b.rapid > 0) bf.push(['skill-icons/rapid', 'ยิงเร็ว', sec(b.rapid)]);
         if (b.orb > 0) bf.push(['item-icons/atkup', 'ลูกพลัง +35%', sec(b.orb)]); if (Versus.on() && b.pf > 0) bf.push(['skill-icons/dodge', 'ตีสวน x1.4', 'พร้อม']); if (Versus.isHot() && Versus.on()) bf.push(['item-icons/atkup', 'ช่วงเดือด +35%', '']);
@@ -14224,7 +14226,7 @@ const Elem = (() => {
 /* ---- 61-sunheal.js ---- */
 /* ===== สระบัวทิพย์: สกิลประจำคทาฮีล (28 ธ.ค. 69 แทนวงเวทเทวีสุริยาที่ผู้ใช้บอกว่าไม่สวย) =====
    ดอกบัวยักษ์บานใต้เท้า กลางสระน้ำทิพย์ผืนเดียวเต็มวง ฮีลแรงจัดเห็นผลทันที ศัตรูที่แตะน้ำโดนแสงบัวเผา อ่อนแรง เดินช้า · ผู้ใช้ได้พลังโจมตีและป้องกันเพิ่ม
-   ใช้กับ คทาเยียวยา และ คทาปีกเทวา เท่านั้น (ดาบใหญ่แสงศักดิ์สิทธิ์กับธนูใบไม้ยังเป็นวงเวทเยียวยาเดิม) · รหัสท่ายังเป็น sun_heal และบัฟ buffs.sun ตามเดิม
+   ใช้กับ คทาเยียวยา และ คทาปีกเทวา เท่านั้น (ดาบใหญ่แสงศักดิ์สิทธิ์ใช้ 61-sunholy.js · ธนูใบไม้ยังเป็นวงเวทเยียวยาเดิม) · รหัสท่ายังเป็น sun_heal และบัฟ buffs.sun ตามเดิม
    ตัวเลขฮีลและแรงอยู่ใน WSK.sun_heal (60-combat.js) · บัฟอยู่ที่ BF · ดวลกันเองใช้ชุดเบา (VS) */
 const Sun = (() => {
   const K = Battle.mk, { CSK, lock, later, damage, enemiesOf, chest, V } = K, { prop, on, shake, many, live, flat, rnd } = K.aoe;
@@ -14281,6 +14283,81 @@ const Sun = (() => {
     const pt = Elem.inst(grp, Elem.petalG(), ma, big.length, true); grp.add(F.mesh); grp.own(F.mat); grp.own(ma);
   };
   return SU;
+})();
+
+/* ---- 61-sunholy.js ---- */
+/* ===== เทวาประทานพร: สกิลประจำดาบใหญ่แสงศักดิ์สิทธิ์ (Great_Holy) · ผู้ใช้สั่ง 29 ธ.ค. 69 "ดาบเทพแห่งบัฟ" ฮีลโคตรแรง บัฟ 40 วินาที คูลดาวน์ 50 วินาที โหดเกินตัวใน PvP =====
+   ดาบแสงยักษ์ปักลงรอบวง ผู้ใช้กางปีกแสง พื้นแสงผืนเดียวเต็มวง ทีมฟื้นก้อนใหญ่ทันทีแล้วฟื้นต่อทุกวินาที
+   ได้ "พรเทวา" ทั้งทีม: เดินไว รับดาเมจน้อยลง คริติคอลถี่และแรงขึ้น ฮีลแรงขึ้น ฟื้นเลือดต่อเนื่อง ไม่ติดสถานะใด ๆ (มึน แช่แข็ง ตรึง ช้า พิษ ไหม้ อ่อนแรง เกราะแตก กระเด็น สะดุ้ง)
+   ตัวเลขทั้งหมดอยู่ที่ PV (มอนสเตอร์/บอส) และ VS (ดวลกันเอง) · ทดสอบ tests/t_holy.py */
+const Holy = (() => {
+  const K = Battle.mk, { CSK, lock, later, damage, enemiesOf, chest, V } = K, { prop, on, shake, many, live, flat, rnd, only } = K.aoe;
+  const G = () => Battle.state(), TAU = 6.2832, H = {}, C = '#ffd76a', D = '#a85a00', ID = 'Great_Holy';
+  const B0 = { mv: 1, take: 1, crit: 0, critd: 0, hl: 0, reg: 0 };
+  const PV = { mv: 1.3, take: 0.65, crit: 0.25, critd: 0.6, hl: 0.5, reg: 0.02, burst: 0.6, tick: 0.15, self: 1, ally: 1, atkHeal: 1.6, power: 1 };
+  const VS = { mv: 1.3, take: 0.65, crit: 0.25, critd: 0.6, hl: 0.5, reg: 0.01, burst: 0.35, tick: 0.07, self: 0.75, ally: 0.95, atkHeal: 2.5, power: 0.6 };
+  H.R = 6; H.T = 40; H.PV = PV; H.VS = VS; H.ID = ID;
+  const now = () => { const s = G(); return s && s.mode && s.mode.vs ? VS : PV; };
+  H.on = (f) => !!(f && f.buffs && f.buffs.holy > 0);
+  H.sc = (f) => H.on(f) ? now() : B0;
+  H.hk = (f) => f.look && f.look.weapon === ID ? now().atkHeal : 1;               // ฮีลจากการฟันปกติ
+  H.want = (f) => !(f.buffs.holy > 1);                                            // ออโต้และ AI: พรหมดเมื่อไรใช้ทันที ไม่ต้องรอเลือดน้อย
+  /* กันสถานะ: เรียกจาก status() และ damage() */
+  H.ward = (f) => { if (!H.on(f)) return false; const t = performance.now(); if (!(t < (f.wardN || 0))) { f.wardN = t + 1500; const s = G(); if (f.isPlayer || (s && s.mode.vs)) Vfx.num(chest(f).add(V().set(0, 0.6, 0)), 'ต้านสถานะ!', 'info'); } return true; };
+
+  /* ดาบแสง: ยาว 1 ม. ปลายชี้ลงที่ y = 0 */
+  /* สองสี: ใบกว้างขาวฟ้ามีสันกลาง ด้ามทองทรงปีกโง้งขึ้น อัญมณีและหัวด้ามกลม (แบบแรกผอมสีเดียวดูเหมือนไม้กางเขน) */
+  let sg = null; const swordG = () => {
+    if (sg) return sg; const P = [], N = [], Cc = [], put = (g, col) => { const x = g.index ? g.toNonIndexed() : g; x.computeVertexNormals(); const c = new THREE.Color(col), a = x.attributes.position; for (let i = 0; i < a.count; i++) { P.push(a.getX(i), a.getY(i), a.getZ(i)); N.push(x.attributes.normal.getX(i), x.attributes.normal.getY(i), x.attributes.normal.getZ(i)); Cc.push(c.r, c.g, c.b); } };
+    /* ใบดาบหน้าตัดข้าวหลามตัด ปลายเรียว ท้องใบป่อง */
+    const Y = [[0, 0.002], [0.14, 0.07], [0.3, 0.092], [0.55, 0.078], [0.74, 0.1], [0.77, 0.06]], v = []; for (let k = 0; k < Y.length - 1; k++) { const [y0, w0] = Y[k], [y1, w1] = Y[k + 1], q = (w, y) => [[w, y, 0], [0, y, w * 0.3], [-w, y, 0], [0, y, -w * 0.3]], a = q(w0, y0), b = q(w1, y1); for (let e = 0; e < 4; e++) { const n = (e + 1) % 4; v.push(...a[e], ...b[n], ...b[e], ...a[e], ...a[n], ...b[n]); } }
+    const bl = new THREE.BufferGeometry(); bl.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); put(bl, '#dff4ff');
+    const wing = (m) => { const s = new THREE.Shape(); [[0, 0.74], [0.1, 0.735], [0.2, 0.79], [0.25, 0.9], [0.17, 0.85], [0.15, 0.88], [0.1, 0.82], [0.07, 0.84], [0, 0.8]].forEach((q, i) => i ? s.lineTo(q[0] * m, q[1]) : s.moveTo(q[0] * m, q[1])); const x = new THREE.ExtrudeGeometry(s, { depth: 0.035, bevelEnabled: false }); x.translate(0, 0, -0.0175); return x; }; put(wing(1), '#f0b030'); put(wing(-1), '#f0b030');
+    const gm = new THREE.OctahedronGeometry(0.05); gm.scale(1, 1.2, 1); gm.translate(0, 0.775, 0); put(gm, '#46e6a0'); const gp = new THREE.CylinderGeometry(0.02, 0.024, 0.15, 6); gp.translate(0, 0.875, 0); put(gp, '#8a5a1c'); const pm = new THREE.IcosahedronGeometry(0.038); pm.translate(0, 0.965, 0); put(pm, '#f0b030');
+    sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); sg.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); sg.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); return sg;
+  };
+  const swordM = (k) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.35, roughness: 0.28, emissive: '#ffffff', emissiveIntensity: k, envMapIntensity: 1.1, side: THREE.DoubleSide }); m.onBeforeCompile = (x) => { x.fragmentShader = x.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor.rgb;'); }; return m; };
+
+  /* พรเทวา: ดาบแสงเล็กลอยวนรอบตัวตลอดเวลาที่มีบัฟ */
+  H.bless = function (f, T) {
+    if (!f || !f.buffs || !f.alive) return; f.buffs.holy = Math.max(f.buffs.holy || 0, Math.min(H.T, T)); if (f.buffs.slow > 0) f.buffs.slow = 0;
+    if (f.sts) Object.keys(f.sts).forEach(k => { const q = f.sts[k]; if (q && q.t > 0.02) q.t = 0.02; });   // ล้างสถานะที่ติดอยู่
+    if (f.holyOn) return; f.holyOn = true; const ma = swordM(0.5), n = Engine.lite ? 3 : 5; let a = 0, em = 0;
+    const grp = prop((t, dt) => {
+      const q = f.alive && !f.disposed && f.buffs.holy > 0, s = f.scale || 1, vis = f.hero.root.visible !== false; a += ((q ? 1 : 0) - a) * Math.min(1, dt * 7); if (!q && a < 0.03) return false; im.visible = vis;
+      const end = f.buffs.holy < 3 ? 0.72 + 0.28 * Math.sin(t * 12) : 1;            // ใกล้หมดเวลา: เต้นเตือน
+      for (let i = 0; i < n; i++) { const w = i / n * TAU + t * 1.15, r = 1.02 * s, k = 0.62 * s * a * end; im.put(i, f.pos.x + Math.sin(w) * r, f.pos.y + (0.55 + Math.sin(t * 1.8 + i * 1.7) * 0.12) * s, f.pos.z + Math.cos(w) * r, 0, w, 0, k, k, k); } im.done();
+      em -= dt; if (em <= 0 && vis && q) { em = Engine.lite ? 0.4 : 0.16; const w = rnd(0, TAU); Vfx.spark(V().set(f.pos.x + Math.sin(w) * 0.6 * s, f.pos.y + rnd(0.1, 1.2) * s, f.pos.z + Math.cos(w) * 0.6 * s), { x: 0, y: rnd(0.6, 1.3), z: 0 }, Math.random() < 0.5 ? C : '#ffffff', 0.13, 0.6, -0.4, 1, 2); }
+      return true;
+    });
+    const im = Elem.inst(grp, swordG(), ma, n); grp.own(ma); grp.own({ dispose: () => { f.holyOn = false; } });
+  };
+
+  CSK.holy_bless = function (f, sk) {
+    const Q = now(), vs = Q === VS, R = H.R, n = sk.n || 6, c = f.pos.clone().setY(0), sm = Engine.lite, T0 = 0.3, st1 = only(sk, sk.st.filter(x => x[0] === 'slow')), kit = Battle.kit, yaw = f.yaw;
+    lock(f, 'Spell_Simple_Idle_Loop', 0.6); f.iframe = Math.max(f.iframe || 0, 0.45); H.bless(f, H.T); SkillFx.gather(chest(f), C, many(18), 2.2);
+    const team = (v, small, hb) => { if (f.ghost) return; kit.mates(f, 99).forEach(m => { if (m.pos.distanceTo(c) > R + m.radius) return; if (hb && !m.ghost) H.bless(m, H.T); kit.giveHeal(f, m, v * (m === f ? Q.self : Q.ally), small, hb ? H.T : 0); if (!small) { Vfx.pillar(m.pos, { color: C, dark: D, h: 7, r: 0.8 }); Vfx.card(V().set(m.pos.x, 0, m.pos.z), { tex: 'column', color: '#fff3c4', dark: '#0f8a4a', face: 'up', rot: 0, w: 1.7, h: 4.6, dur: 0.9, k: 1.7, cov: 0.35 }); } }); };
+    /* ดาบแสงยักษ์ปักรอบวง ใหญ่ห่างกัน ไม่บังคู่ต่อสู้ */
+    const N = sm ? 5 : 8, SW = Array.from({ length: N }, (_, i) => { const a = yaw + (i + 0.5) / N * TAU; return { p: on(c, a, R * 0.86, 0), a, t0: 0.08 + ((i * 3) % N) * 0.035, s: i % 2 ? 2.2 : 2.7, tl: i % 2 ? 0.2 : 0.3, hit: false }; });
+    const F = Elem.field('light', { r: R }), wm = new THREE.MeshBasicMaterial({ color: '#ffe7a0', side: THREE.DoubleSide, transparent: true, opacity: 0.95 }), ma = swordM(0.4), wg = new THREE.Group(); wm.color.multiplyScalar(1.25); wg.rotation.order = 'YXZ';
+    F.mesh.position.set(c.x, 0.06, c.z); let k = 0, burst = false, em = 0; const hit = new Map(), WL = 1.5;
+    const grp = prop((t, dt) => {
+      const out = Math.max(0, t - n) / 0.5; if (out >= 1) return false; const eo = (x) => { x = Math.min(1, Math.max(0, x)); return 1 - Math.pow(1 - x, 3); };
+      F.set(eo((t - 0.1) / 0.4), Math.min(1, Math.max(0, t - 0.1) / 0.08) * (1 - out) * 0.92);
+      SW.forEach((o, i) => { const u = Math.min(1, Math.max(0, (t - o.t0) / 0.2)), s = o.s * (u > 0 ? 1 : 0) * (1 - out); if (u >= 1 && !o.hit) { o.hit = true; Vfx.card(o.p.clone().setY(0.3), { tex: 'flash', color: C, dark: D, size: 0.7, size2: 2.2, dur: 0.24, inn: 0, hold: 0.15, k: 1.8, cov: 0.35 }); if (!sm) Phys.dust(o.p, { n: 2, size: 0.6, out: 1.2, spread: 0.3 }); } sw.put(i, o.p.x, (1 - u * u) * 9 - 0.1 * o.s, o.p.z, o.tl, o.a, 0, s, s, s); }); sw.done();
+      /* ปีกแสงกางหลังผู้ใช้ */
+      const op = eo((t - 0.1) / 0.3) * Math.min(1, Math.max(0, (WL - t) / 0.3)); wg.visible = f.alive && !f.disposed && f.hero.root.visible !== false && op > 0.01; wg.position.set(f.pos.x, f.pos.y + 1.25 * (f.scale || 1), f.pos.z); wg.rotation.y = f.yaw; const fl = Math.sin(t * 6) * 0.1;
+      if (op > 0 || t < 0.2) { for (let i = 0; i < 14; i++) { const s = i < 7 ? 1 : -1, j = i % 7, le = (1.9 - Math.abs(j - 2) * 0.18) * op; wings.put(i, s * 0.12, 0, -0.18, -(1.05 - j * 0.3 + fl), s * (1.75 - 0.05 * j), 0, le * 0.72, le, le); } wings.done(); }
+      if (!burst && t >= T0) { burst = true; if (live() && f.alive) { team(Q.burst, false, true); Vfx.burst(c.clone().setY(0.8), { n: many(46), color: C, color2: '#ffffff', speed: 9, up: 4, size: 0.24 }); SkillFx.boom(c, 3, C, { dark: D, tex: 'flash', smoke: false, n: many(16) }); shake(0.3); if (f.isPlayer) Engine.flash(C, 0.12); Sfx.play('boom', { at: c }); } }
+      em -= dt; if (em <= 0 && t < n) { em = sm ? 0.2 : 0.06; Vfx.spark(on(c, rnd(0, TAU), Math.sqrt(Math.random()) * R, 0.15), { x: 0, y: rnd(1.4, 3), z: 0 }, ['#fff3c4', C, '#b8ffd6'][Math.random() * 3 | 0], rnd(0.14, 0.26), 1.2, -0.4, 0.8, Math.random() < 0.3 ? 2 : 0); }
+      if (t < T0 || t > n) return true;
+      if (t > T0 + 0.9 * (k + 1) && k < n) { k++; team(Q.tick, true, false); }
+      enemiesOf(f).forEach(e => { if (flat(e.pos, c) > R + e.radius || t < (hit.get(e) || 0)) return; const first = !hit.has(e); hit.set(e, t + 1); damage(f, e, sk.power * Q.power * (first ? 2 : 1), { sk: first ? sk : st1, noReact: !first, heavy: first, kb: first ? 3 : 0.2 }); Vfx.card(V().set(e.pos.x, 0, e.pos.z), { tex: 'column', color: C, dark: D, face: 'up', rot: 0, w: 1.1, h: 3, dur: 0.45, inn: 0.03, hold: 0.2, k: 1.8, cov: 0.4 }); });
+      return true;
+    });
+    wg.own = grp.own; const wings = Elem.inst(wg, Elem.petalG(), wm, 14), sw = Elem.inst(grp, swordG(), ma, N, true); wings.renderOrder = 6; grp.add(F.mesh, wg); grp.own(F.mat); grp.own(wm); grp.own(ma);
+  };
+  return H;
 })();
 
 /* ---- 62-dragoon.js ---- */
@@ -16718,7 +16795,7 @@ const Party = (() => {
       const ofz = boss.onFreeze;
       boss.onFreeze = (L) => { const r = ofz(L); if (r) bcast({ t: 'fz', L: r2(b.frozenT) }); return r; };
     }
-    function gotHeal(msg) { const s = S(), p = s && s.player; if (p && msg.to === myId_ && p.alive && !s.over) K().heal(p, Math.min(p.maxHp * 0.6, Math.max(0, +msg.a || 0))); } // เพื่อนฮีลให้
+    function gotHeal(msg) { const s = S(), p = s && s.player; if (p && msg.to === myId_ && p.alive && !s.over) K().heal(p, Math.min(p.maxHp * 0.6, Math.max(0, +msg.a || 0))), +msg.hb > 0 && Holy.bless(p, +msg.hb); } // เพื่อนฮีลให้ (hb = พรเทวา)
     function snap() {
       const f = boss, h = f.hero, L = h.lean, cur = h.cur;
       return { t: 'b', x: r2(f.pos.x), y: r2(f.pos.y), z: r2(f.pos.z), r: r2(f.yaw), hp: Math.round(f.hp), mh: f.maxHp, st: b.st, sq: b.seq || 0,
@@ -16984,7 +17061,7 @@ const Party = (() => {
       id: 'party', adv: true, online: true, goal: G ? 'ล้มมอนสเตอร์ให้ได้มากด่านที่สุดก่อนหมดเวลา · เก็บคริสตัลแล้วทุกคนตอบ ถูกมากกว่าผิดได้บัฟทีม' : 'ช่วยกันล้มบอสก่อนหมดเวลา · เก็บคริสตัลแล้วทุกคนตอบ ถูกมากกว่าผิดได้บัฟทีม', count: !(G && G.f > 1), time: T0, intro: G ? 'ด่าน ' + G.f : 'HUNT!', R: 22, camDist: 8.8, camH: 3.9, lookMix: 0.5,
       crystals: true, crystalEvery: G ? 18 : 24, firstCrystal: G ? 9 : 16, quizTime: 30, quizHeal: 0.45,
       allies: () => [...ghosts.values()].filter(g => g.alive && g.seen),
-      healAlly(g, amt) { const q = { t: 'hl', to: g.pid, a: Math.round(amt) }; if (host) bcast(q); else toHost(q); },
+      healAlly(g, amt, hb) { const q = { t: 'hl', to: g.pid, a: Math.round(amt) }; if (hb) q.hb = hb; if (host) bcast(q); else toHost(q); },
       async setup(s) {
         HK().clearTeles();
         await Monsters.load(def.id);
@@ -17109,7 +17186,7 @@ const Party = (() => {
           case 'p': if (g) ghostState(g, msg); msg.f = mem.id; bcast(msg, true, mem.id); break;
           case 'fx': if (g) replay(g, msg.k, msg.i); msg.f = mem.id; bcast(msg, false, mem.id); break;
           case 'hit': hostHit(mem, msg); break;
-          case 'hl': if (msg.to === myId_) gotHeal(msg); else bcast({ t: 'hl', to: msg.to, a: +msg.a || 0 }, false, mem.id); break;
+          case 'hl': if (msg.to === myId_) gotHeal(msg); else bcast({ t: 'hl', to: msg.to, a: +msg.a || 0, hb: +msg.hb || 0 }, false, mem.id); break;
           case 'ko': if (!endR) faints++; if (g) Vfx.num(K().chest(g), 'หมดสติ', 'info'); break;
           case 'ct': tqHostStart(); break;
           case 'qa': if (tq) { tqAns(mem.id, !!msg.ok); bcast({ t: 'qa', f: mem.id, ok: msg.ok ? 1 : 0 }, false, mem.id); } break;
@@ -17867,7 +17944,7 @@ const Farm = (() => {
       if (L > R - 4) q.multiplyScalar((R - 4) / L);
       K().pushOut(q, 1.5); Battle.spawnCrystal(q);
     }
-    function heal(msg) { const p = S().player; if (msg.to === me_ && p.alive) K().heal(p, Math.min(p.maxHp * 0.6, Math.max(0, +msg.a || 0))); }
+    function heal(msg) { const p = S().player; if (msg.to === me_ && p.alive) { K().heal(p, Math.min(p.maxHp * 0.6, Math.max(0, +msg.a || 0))); if (+msg.hb > 0) Holy.bless(p, +msg.hb); } }
 
     const m = {
       id: 'farm', adv: true, online: !!ctx, calmKo: true, crystals: false, firstCrystal: 9999, time: 36000, count: false, intro: 'โลกกว้าง', R, world: { open: true }, camDist: 7.2, camH: 3.9, lookMix: 0.28, camFollow: true, quizTime: 30, quizHeal: 0.45,
@@ -17897,7 +17974,7 @@ const Farm = (() => {
         const d = Math.hypot(killPos.x - f.pos.x, killPos.z - f.pos.z); if (d > 2.5) f.intent.set((killPos.x - f.pos.x) / d, 0, (killPos.z - f.pos.z) / d); return true;
       },
       allies() { return C ? [...C.ghosts.values()].filter(g => g.alive && g.seen) : []; },
-      healAlly(g, amt) { const q = { t: 'hl', to: g.pid, a: Math.round(amt) }; if (host) net.bcast(q); else net.toHost(q); },
+      healAlly(g, amt, hb) { const q = { t: 'hl', to: g.pid, a: Math.round(amt) }; if (hb) q.hb = hb; if (host) net.bcast(q); else net.toHost(q); },
       /* สลับจอ (26 ธ.ค. 69): ชื่อแท็บบอกความคืบหน้า กลับมาแล้วบอกว่าได้อะไรบ้าง
          มือถือที่ระบบหยุดทั้งแอป: เปิดออโต้ไว้และเล่นคนเดียว › ไล่เวลาที่หายไปให้ สูงสุด 3 นาที แตะเดินเองเมื่อไรเลิกไล่ทันที */
       awayText: () => 'Lv.' + run.lvl + ' ล้ม ' + run.kills + ' ตัว · TECHNO ARENA',
