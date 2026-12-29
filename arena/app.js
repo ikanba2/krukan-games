@@ -11274,7 +11274,7 @@ const Battle = (() => {
   /* สถานะของท่าไม้ตายแต่ละสาย */
   const UST = { blade: [['brk', 7], ['stun', 1.2]], great: [['stun', 1.8], ['bleed', 7]], magic: [['slow', 6], ['brk', 6]], ranged: [['bleed', 7], ['slow', 4]], dual: [['bleed', 7], ['weak', 6]] };
   B.ultSt = (style) => ({ st: UST[style] || UST.blade });
-  WSK.holy_bless = { id: 'holy_bless', snd: 'beam', th: 'เทวาประทานพร', desc: 'ดาบแสงยักษ์ปักรอบวงกว้าง 6 เมตร ทีมในวงฟื้น HP ก้อนใหญ่ทันที แล้วฟื้นต่อทุกวินาทีนาน 6 วินาที และได้พรเทวา 40 วินาที: เดินไว +30% รับดาเมจ -35% อัตราคริ +25% คริแรง +60% พลังฮีล +50% ฟื้น HP ต่อเนื่อง ไม่ติดสถานะใด ๆ ไม่กระเด็น บัฟเต็มพลังทั้งด่านปกติและ PvP', cd: 50, power: 0.8, heal: 0.15, n: 6, st: [['slow', 3], ['weak', 5]], ai: [0, 14] }; // 61-sunholy.js
+  WSK.holy_bless = { id: 'holy_bless', snd: 'beam', th: 'เทวาประทานพร', desc: 'ดาบแสงยักษ์ปักรอบวงกว้าง 6 เมตร ทีมในวงฟื้น HP ก้อนใหญ่ทันที แล้วฟื้นต่อทุกวินาทีนาน 6 วินาที และได้พรเทวา 40 วินาที: เดินไว +30% รับดาเมจ -10% อัตราคริ +25% คริแรง +10% พลังฮีล +50% ฟื้น HP ต่อเนื่อง ไม่ติดสถานะใด ๆ ไม่กระเด็น บัฟเต็มพลังทั้งด่านปกติและ PvP', cd: 50, power: 0.8, heal: 0.15, n: 6, st: [['slow', 3], ['weak', 5]], ai: [0, 14] }; // 61-sunholy.js
   const wskOf = (id) => { if (id === 'Great_Holy') return WSK.holy_bless; const w = Catalog.weapons.find(x => x.id === id); return WSK[w && w.wsk === 'heal_circle' && w.style === 'magic' ? 'sun_heal' : (w && w.wsk) || id] || null; };
   /* MP ที่สกิลใช้ (เฉพาะโหมดผจญภัย: ล่าบอส ปาร์ตี้ เก็บเลเวล โอเพนเวิลด์ กลิตช์บุก) */
   const mpCost = (sk) => sk ? sk.mp || Math.max(4, Math.round((sk.cd0 || sk.cd) * 1.3)) : 0;
@@ -14294,8 +14294,8 @@ const Holy = (() => {
   const K = Battle.mk, { CSK, lock, later, damage, enemiesOf, chest, V } = K, { prop, on, shake, many, live, flat, rnd, only } = K.aoe;
   const G = () => Battle.state(), TAU = 6.2832, H = {}, C = '#ffd76a', D = '#a85a00', ID = 'Great_Holy';
   const B0 = { mv: 1, take: 1, crit: 0, critd: 0, hl: 0, reg: 0 };
-  const PV = { mv: 1.3, take: 0.65, crit: 0.25, critd: 0.6, hl: 0.5, reg: 0.02, burst: 0.6, tick: 0.15, self: 1, ally: 1, atkHeal: 1.6, power: 1 };
-  const VS = { mv: 1.3, take: 0.65, crit: 0.25, critd: 0.6, hl: 0.5, reg: 0.01, burst: 0.35, tick: 0.07, self: 0.75, ally: 0.95, atkHeal: 2.5, power: 0.6 };
+  const PV = { mv: 1.3, take: 0.9, crit: 0.25, critd: 0.1, hl: 0.5, reg: 0.02, burst: 0.6, tick: 0.15, self: 1, ally: 1, atkHeal: 1.6, power: 1 };
+  const VS = { mv: 1.3, take: 0.9, crit: 0.25, critd: 0.1, hl: 0.5, reg: 0.01, burst: 0.35, tick: 0.07, self: 0.75, ally: 0.95, atkHeal: 2.5, power: 0.6 };
   H.R = 6; H.T = 40; H.PV = PV; H.VS = VS; H.ID = ID;
   const now = () => { const s = G(); return s && s.mode && s.mode.vs ? VS : PV; };
   H.on = (f) => !!(f && f.buffs && f.buffs.holy > 0);
