@@ -11180,7 +11180,7 @@ const Battle = (() => {
   const KIT = {
     /* อัศวินมังกร (27 ธ.ค. 69 ผู้ใช้สั่งรื้อใหม่ทั้งสาย) ตัวท่าอยู่ใน 62-dragoon.js · ท่าพุ่งเข้าหาเป้ามีท่าเดียวคือโล่มังกรพุ่งชน */
     blade: [
-      { id: 'dragon_bash', snd: 'charge', th: 'โล่มังกรพุ่งชน', desc: 'พุ่งชนเป้าในระยะ 9 เมตร ทุกตัวในวง 3 เมตรกระเด็น ชนโดนได้เกล็ดมังกร 40 วินาที โจมตี +10% ตีไว +20% คริ +5% รับดาเมจ -25% ฟื้น HP 2% ต่อวินาที (ดวล: 7 วินาที โจมตี +20% รับดาเมจ -25%)', cd: 50, cdVs: 8, mp: 10, power: 1.5, dur: 40, st: [['stun', 0.8], ['weak', 5]], ai: [0, 9] },
+      { id: 'dragon_bash', snd: 'charge', th: 'โล่มังกรพุ่งชน', desc: 'พุ่งชนเป้าในระยะ 9 เมตร ทุกตัวในวง 3 เมตรกระเด็น ชนโดนได้เกล็ดมังกร 40 วินาที โจมตี +10% ตีไว +20% คริ +5% รับดาเมจ -25% ฟื้น HP 2% ต่อวินาที ไม่ติดสถานะมึน (ดวล: 7 วินาที โจมตี +20% รับดาเมจ -25% ไม่ติดมึน)', cd: 50, cdVs: 8, mp: 10, power: 1.5, dur: 40, st: [['stun', 0.8], ['weak', 5]], ai: [0, 9] },
       { id: 'dragon_claw', snd: 'dwind', th: 'กรงเล็บมังกรฟ้า', desc: 'ฟัน 3 ครั้งติดกัน กลายเป็นรอยเล็บมังกรยักษ์ฉีกด้านหน้ากว้าง 5 เมตร โดนทุกตัว ครั้งสุดท้ายแรงและผลักถอย', cd: 7, power: 0.62, st: [['bleed', 6]], ai: [0, 5] },
       { id: 'dragon_breath', snd: 'dwind', th: 'ลมหายใจมังกรฟ้า', desc: 'เรียกวิญญาณมังกรมาลอยเหนือหัว พ่นไฟสีฟ้าเป็นกรวยกว้างไกล 9.5 เมตร โดนทุกตัว 6 ครั้ง ระหว่างที่มังกรพ่นไฟ เราเดินและโจมตีต่อได้', cd: 13, power: 0.5, n: 6, st: [['burn', 5]], ai: [0, 8.5] }
     ],
@@ -11274,7 +11274,7 @@ const Battle = (() => {
   /* สถานะของท่าไม้ตายแต่ละสาย */
   const UST = { blade: [['brk', 7], ['stun', 1.2]], great: [['stun', 1.8], ['bleed', 7]], magic: [['slow', 6], ['brk', 6]], ranged: [['bleed', 7], ['slow', 4]], dual: [['bleed', 7], ['weak', 6]] };
   B.ultSt = (style) => ({ st: UST[style] || UST.blade });
-  WSK.holy_bless = { id: 'holy_bless', snd: 'beam', th: 'เทวาประทานพร', desc: 'ดาบแสงยักษ์ปักรอบวงกว้าง 6 เมตร ทีมในวงฟื้น HP ก้อนใหญ่ทันที แล้วฟื้นต่อทุกวินาทีนาน 6 วินาที และได้พรเทวา 40 วินาที: เดินไว +30% รับดาเมจ -10% อัตราคริ +25% คริแรง +10% พลังฮีล +50% ฟื้น HP ต่อเนื่อง ไม่ติดสถานะใด ๆ ไม่กระเด็น บัฟเต็มพลังทั้งด่านปกติและ PvP', cd: 50, power: 0.8, heal: 0.15, n: 6, st: [['slow', 3], ['weak', 5]], ai: [0, 14] }; // 61-sunholy.js
+  WSK.holy_bless = { id: 'holy_bless', snd: 'beam', th: 'เทวาประทานพร', desc: 'ดาบแสงยักษ์ปักรอบวงกว้าง 6 เมตร ทีมในวงฟื้น HP ก้อนใหญ่ทันที แล้วฟื้นต่อทุกวินาทีนาน 6 วินาที และได้พรเทวา 20 วินาที: เดินไว +30% รับดาเมจ -10% อัตราคริ +25% คริแรง +10% พลังฮีล +50% ฟื้น HP ต่อเนื่อง ไม่ติดสถานะใด ๆ ไม่กระเด็น บัฟเต็มพลังทั้งด่านปกติและ PvP', cd: 35, power: 0.8, heal: 0.15, n: 6, st: [['slow', 3], ['weak', 5]], ai: [0, 14] }; // 61-sunholy.js
   const wskOf = (id) => { if (id === 'Great_Holy') return WSK.holy_bless; const w = Catalog.weapons.find(x => x.id === id); return WSK[w && w.wsk === 'heal_circle' && w.style === 'magic' ? 'sun_heal' : (w && w.wsk) || id] || null; };
   /* MP ที่สกิลใช้ (เฉพาะโหมดผจญภัย: ล่าบอส ปาร์ตี้ เก็บเลเวล โอเพนเวิลด์ กลิตช์บุก) */
   const mpCost = (sk) => sk ? sk.mp || Math.max(4, Math.round((sk.cd0 || sk.cd) * 1.3)) : 0;
@@ -11628,7 +11628,7 @@ const Battle = (() => {
     const p = src.wpr; if (p && o.fromAtk && Math.random() < p[1] * (S.mode.vs ? 0.6 : 1)) status(src, dst, p[0], p[2]);
   }
   function status(src, e, k, L, m) {
-    const D = STS[k], vs = !!S.mode.vs; if (!D || !e.alive || e.immortal || e.ghost || S.over) return false; if (Holy.ward(e)) return false;
+    const D = STS[k], vs = !!S.mode.vs; if (!D || !e.alive || e.immortal || e.ghost || S.over) return false; if (Holy.ward(e) || (k === 'stun' && Dragoon.ward(e))) return false; // พรเทวากันทุกสถานะ เกล็ดมังกรกันมึน
     L *= 1 + ((src.gx && src.gx.st) || 0) + Pets.b(src, 'st');
     if (k === 'stun' || k === 'freeze' || k === 'root') {
       if (e.boss && k !== 'freeze') { k = 'slow'; L *= 1.6; }
@@ -13074,13 +13074,17 @@ const Battle = (() => {
         const b = me.buffs, sec = (x) => x < 60 ? Math.ceil(x) + ' วิ' : x < 600 ? Math.floor(Math.ceil(x) / 60) + ':' + String(Math.ceil(x) % 60).padStart(2, '0') : '', bf = [], qb = me.qb && me.qb.t > 0 ? me.qb : null;
         { const farm = S.mode.id === 'farm'; if (farm ? B.quizX2() > 1 : pays() && (S.x2run || S.o.x2)) bf.push([0, 'x2', farm ? sec(qb.t) : 'ท้ายรอบ']); }
         if (qb) bf.push([Object.keys(QBF).filter(k => qb.k[k]).map(k => QBF[k][0]), 'บัฟคำถาม', sec(qb.t)]);
-        if (b.team > 0) bf.push(['skill-icons/crystal', 'โจมตี +40%', sec(b.team)]); if (b.atkUp > (qb ? qb.t + 1 : 0)) bf.push(['item-icons/atkup', 'โจมตี +25%', sec(b.atkUp)]); if (b.guard > 0) bf.push(['skill-icons/block', 'รับดาเมจ -40%', sec(b.guard)]); if (b.scale > 0) bf.push(['skill-icons/dragon_scale', 'เกล็ดมังกร', sec(b.scale)]); if (b.holy > 0) bf.push(['skill-icons/holy_guard', 'พรเทวา ไม่ติดสถานะ', sec(b.holy)]); if (b.sun > 0) bf.push(['skill-icons/sun_guard', 'โจมตี +' + Math.round((Sun.sc(me).atk - 1) * 100) + '% รับดาเมจ -' + Math.round((1 - Sun.sc(me).take) * 100) + '%', sec(b.sun)]); if (b.vamp > 0) bf.push(['skill-icons/warcry', 'ดูดเลือด ' + Math.round(me.vampV * 100) + '%', sec(b.vamp)]);
+        if (b.team > 0) bf.push(['skill-icons/crystal', 'โจมตี +40%', sec(b.team)]); if (b.atkUp > (qb ? qb.t + 1 : 0)) bf.push(['item-icons/atkup', 'โจมตี +25%', sec(b.atkUp)]); if (b.guard > 0) bf.push(['skill-icons/block', 'รับดาเมจ -40%', sec(b.guard)]); if (b.scale > 0) bf.push(['skill-icons/dragon_scale', 'เกล็ดมังกร ไม่ติดมึน', sec(b.scale)]); if (b.holy > 0) bf.push(['skill-icons/holy_guard', 'พรเทวา ไม่ติดสถานะ', sec(b.holy)]); if (b.sun > 0) bf.push(['skill-icons/sun_guard', 'โจมตี +' + Math.round((Sun.sc(me).atk - 1) * 100) + '% รับดาเมจ -' + Math.round((1 - Sun.sc(me).take) * 100) + '%', sec(b.sun)]); if (b.vamp > 0) bf.push(['skill-icons/warcry', 'ดูดเลือด ' + Math.round(me.vampV * 100) + '%', sec(b.vamp)]);
         Pets.hud(me).forEach(q => bf.push([q[0], q[1], sec(q[2])]));
         if (b.crit > 0) bf.push(['skill-icons/prime_crit', 'คริแน่นอน', '×' + b.crit]); if (b.reflect > 0) bf.push(['skill-icons/if_shield', 'สะท้อน', sec(b.reflect)]); if (b.rapid > 0) bf.push(['skill-icons/rapid', 'ยิงเร็ว', sec(b.rapid)]);
         if (b.orb > 0) bf.push(['item-icons/atkup', 'ลูกพลัง +35%', sec(b.orb)]); if (Versus.on() && b.pf > 0) bf.push(['skill-icons/dodge', 'ตีสวน x1.4', 'พร้อม']); if (Versus.isHot() && Versus.on()) bf.push(['item-icons/atkup', 'ช่วงเดือด +35%', '']);
         if (b.counter > 0) bf.push(['skill-icons/dodge', 'สวนกลับ', 'พร้อม']); if (b.slow > 0 && !(me.sts && me.sts.slow)) bf.push(['skill-icons/leapshot', 'เดินช้า', sec(b.slow), 1]);
-        if (me.sts) Object.keys(me.sts).forEach(k => { if (STS[k] && STS[k].ic) bf.push(['skill-icons/' + STS[k].ic, STS[k].th, sec(me.sts[k].t), 1]); });
-        const s = JSON.stringify(bf); if (s !== bfKey) { bfKey = s; BF.innerHTML = bf.map(x => x[0] === 0 ? `<span class="bc x2" title="ตอบถูกได้ EXP และ TP คูณ 2 ซ้อนกับบัตร VIP ได้"><img src="assets/item-icons/exp.webp" alt=""><b><span>EXP TP </span>${x[1]}</b><i>${x[2]}</i></span>` : Array.isArray(x[0]) ? `<span class="bc qb" title="${Object.keys(QBF).filter(k => me.qb.k[k]).map(k => QBF[k][1]).join(' · ')}"><b>${x[1]}</b><u>${x[0].map(k => `<img src="assets/item-icons/${k}.webp" alt="">`).join('')}</u><i>${x[2]}</i></span>` : `<span class="bc${x[3] ? ' bad' : ''}" title="${x[1]}"><img src="assets/${x[0]}.webp" alt=""><b>${x[1]}</b><i>${x[2]}</i></span>`).join(''); }
+        if (me.sts) Object.keys(me.sts).forEach(k => { if (STS[k] && STS[k].ic) bf.push(['skill-icons/' + STS[k].ic, STS[k].th, sec(me.sts[k].t), 2]); }); // 2 = มีป้ายใต้ตัวละครแล้ว มือถือซ่อน
+        const s = JSON.stringify(bf); if (s !== bfKey) { bfKey = s; BF.innerHTML = bf.map(x => { /* ไอคอนเล็กช่องละอัน เวลาซ้อนในไอคอน (ผู้ใช้สั่ง 29 ธ.ค. 69: บัฟครบแล้วเต็มจอ) ชื่อเต็มดูได้เมื่อชี้เมาส์ */
+          const t = /\d/.test(x[2]) ? x[2].replace(' วิ', '') : '';
+          if (x[0] === 0) return `<span class="bc x2" title="ตอบถูกได้ EXP และ TP คูณ 2 ซ้อนกับบัตร VIP ได้"><img src="assets/item-icons/exp.webp" alt=""><b>x2</b><i>${t}</i></span>`;
+          if (Array.isArray(x[0])) return `<span class="bc qb" title="บัฟคำถาม: ${Object.keys(QBF).filter(k => me.qb.k[k]).map(k => QBF[k][1]).join(' · ')}"><img src="assets/item-icons/${x[0][0] || 'atkup'}.webp" alt="">${x[0].length > 1 ? `<b>+${x[0].length}</b>` : ''}<i>${t}</i></span>`;
+          return `<span class="bc${x[3] ? ' bad' : ''}${x[3] === 2 ? ' dup' : ''}" title="${x[1]}"><img src="assets/${x[0]}.webp" alt=""><i>${t}</i></span>`; }).join(''); }
       }
     };
   }
@@ -14286,7 +14290,7 @@ const Sun = (() => {
 })();
 
 /* ---- 61-sunholy.js ---- */
-/* ===== เทวาประทานพร: สกิลประจำดาบใหญ่แสงศักดิ์สิทธิ์ (Great_Holy) · ผู้ใช้สั่ง 29 ธ.ค. 69 "ดาบเทพแห่งบัฟ" ฮีลโคตรแรง บัฟ 40 วินาที คูลดาวน์ 50 วินาที โหดเกินตัวใน PvP =====
+/* ===== เทวาประทานพร: สกิลประจำดาบใหญ่แสงศักดิ์สิทธิ์ (Great_Holy) · ผู้ใช้สั่ง 29 ธ.ค. 69 "ดาบเทพแห่งบัฟ" ฮีลโคตรแรง บัฟ 20 วินาที คูลดาวน์ 35 วินาที (เดิม 40 กับ 50 ผู้ใช้ปรับวันเดียวกัน) โหดเกินตัวใน PvP =====
    ดาบแสงยักษ์ปักลงรอบวง ผู้ใช้กางปีกแสง พื้นแสงผืนเดียวเต็มวง ทีมฟื้นก้อนใหญ่ทันทีแล้วฟื้นต่อทุกวินาที
    ได้ "พรเทวา" ทั้งทีม: เดินไว รับดาเมจน้อยลง คริติคอลถี่และแรงขึ้น ฮีลแรงขึ้น ฟื้นเลือดต่อเนื่อง ไม่ติดสถานะใด ๆ (มึน แช่แข็ง ตรึง ช้า พิษ ไหม้ อ่อนแรง เกราะแตก กระเด็น สะดุ้ง)
    ตัวเลขทั้งหมดอยู่ที่ PV (มอนสเตอร์/บอส) และ VS (ดวลกันเอง) · ทดสอบ tests/t_holy.py */
@@ -14296,7 +14300,7 @@ const Holy = (() => {
   const B0 = { mv: 1, take: 1, crit: 0, critd: 0, hl: 0, reg: 0 };
   const PV = { mv: 1.3, take: 0.9, crit: 0.25, critd: 0.1, hl: 0.5, reg: 0.02, burst: 0.6, tick: 0.15, self: 1, ally: 1, atkHeal: 1.6, power: 1 };
   const VS = { mv: 1.3, take: 0.9, crit: 0.25, critd: 0.1, hl: 0.5, reg: 0.01, burst: 0.35, tick: 0.07, self: 0.75, ally: 0.95, atkHeal: 2.5, power: 0.6 };
-  H.R = 6; H.T = 40; H.PV = PV; H.VS = VS; H.ID = ID;
+  H.R = 6; H.T = 20; H.PV = PV; H.VS = VS; H.ID = ID;
   const now = () => { const s = G(); return s && s.mode && s.mode.vs ? VS : PV; };
   H.on = (f) => !!(f && f.buffs && f.buffs.holy > 0);
   H.sc = (f) => H.on(f) ? now() : B0;
@@ -14510,6 +14514,8 @@ const Dragoon = (() => {
   const SC0 = { atk: 1, take: 1, spd: 1, crit: 0, reg: 0, dur: 0 }, SC_VS = { atk: 1.2, take: 0.75, spd: 1, crit: 0, reg: 0, dur: 7 }, SC = { atk: 1.1, take: 0.75, spd: 1.2, crit: 0.05, reg: 0.02, dur: 40 };
   const scNow = () => { const s = G(); return s && s.mode && s.mode.vs ? SC_VS : SC; };
   DR.sc = (f) => f && f.buffs && f.buffs.scale > 0 ? scNow() : SC0;
+  /* กันมึนระหว่างมีเกล็ด (ผู้ใช้สั่ง 29 ธ.ค. 69) เฉพาะมึน แช่แข็ง ตรึง และสถานะอื่นยังติดตามปกติ */
+  DR.ward = (f) => { if (!(f && f.buffs && f.buffs.scale > 0)) return false; const t = performance.now(); if (!(t < (f.wardN || 0))) { f.wardN = t + 1500; const s = G(); if (f.isPlayer || (s && s.mode.vs)) Vfx.num(chest(f).add(V().set(0, 0.6, 0)), 'ต้านมึน!', 'info'); } return true; };
   DR.scales = function (f, T) {
     T = Math.min(T, scNow().dur); f.buffs.scale = Math.max(f.buffs.scale || 0, T); if (f.scaleOn) return; f.scaleOn = true; let out = 0, m = null, ma = null, em = 0;
     const grp = prop((t, dt) => {

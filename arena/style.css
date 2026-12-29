@@ -2227,3 +2227,30 @@ body:has(> .cnt, > .banner) .etags, body:has(> .cnt, > .banner) .ftags { opacity
 /* รหัสนักเรียนในหน้าครู */
 .tbl .pnc { white-space: nowrap; } .pn { display: inline-block; min-width: 74px; margin-right: 8px; font-size: 13px; font-weight: 700; color: #5a5f86; } .pn.own { color: #0b8f57; } .pn.def { color: #c2410c; }
 @media (max-width: 740px) { .top-r:has(> .acct) > .chip { display: none; } } /* จอเล็ก: เหลือปุ่มรหัส ไม่เบียดชื่อฮีโร่ */
+
+/* ===== จอสู้กระชับ (ผู้ใช้สั่ง 29 ธ.ค. 69: ปุ่มเล็กลงอีก บัฟครบแล้วไม่เต็มจอ) · ตรวจด้วย tests/t_hudfull.py =====
+   บัฟ = ไอคอนช่องเล็กเท่ากันหมด เวลาซ้อนในไอคอน กว้างไม่เกิน --bw จึงไม่ชนเวลากลางจอ */
+body { --bt: 27px; --bw: calc(50vw - var(--hl) - var(--pf) - var(--pw) - 50px); }
+.in-battle #ui .uf .bf { flex-direction: row; align-content: flex-start; width: max-content; max-width: var(--bw); max-height: none; gap: 3px; margin: 1px 0 0 5px; }
+.in-battle #ui .bc { position: relative; display: block; flex: none; width: var(--bt); height: var(--bt); padding: 0; background: linear-gradient(180deg, #41539c, #1a2455); clip-path: var(--cut-s); }
+.in-battle #ui .bc.bad { background: linear-gradient(180deg, #d0385f, #5a1230); } .in-battle #ui .bc.x2, .in-battle #ui .bc.qb { background: linear-gradient(180deg, #ffeaa8, #c08a2c); }
+.in-battle #ui .bc img { position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); clip-path: var(--cut-s); }
+.in-battle #ui .bc i { position: absolute; left: 0; right: 0; bottom: 0; padding-top: 3px; text-align: center; font-size: 11.5px; line-height: 1; color: #fff; background: linear-gradient(0deg, rgba(6, 10, 34, .85), rgba(6, 10, 34, 0)); text-shadow: 0 0 2px #050a22, 0 1px 2px #050a22; } .in-battle #ui .bc i:empty { display: none; }
+.in-battle #ui .bc b { display: block; position: absolute; right: 1px; top: 0; z-index: 1; font-size: 10px; font-weight: 900; line-height: 1.1; color: #ffe9a8; text-shadow: 0 0 2px #050a22, 0 0 3px #050a22, 0 1px 2px #050a22; }
+@media (hover: hover) and (pointer: fine) { .in-battle #ui .bc { pointer-events: auto; } }
+.in-battle #ui .ctl { transform: scale(.76); } .in-battle #ui .joy { width: 110px; height: 110px; }
+@media (max-width: 1250px) { .in-battle #ui:has(.bc:nth-child(4)) .goal { opacity: 0 !important; } } .in-battle #ui:has(.bc:nth-child(7)) .goal { opacity: 0 !important; }
+@media (max-height: 560px), (max-width: 760px) {
+  body { --map: 70px; --bh: 28px; --pf: 38px; --pw: 134px; --under: 49px; --bt: 21px; --bw: calc(50vw - var(--hl) - var(--pf) - var(--pw) - 34px); }
+  .in-battle #ui .uf .bf { gap: 2px; margin-left: 2px; max-height: none; } .in-battle #ui .bc i { font-size: 10px; } .in-battle #ui .bc b { font-size: 9px; } .in-battle #ui .bc.dup { display: none; }
+  .in-battle #ui .ctl { transform: scale(.62); } .in-battle #ui .joy { width: 92px; height: 92px; } .in-battle #ui .joy i { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+  .in-battle #ui .pots { --pz: 32px; gap: 3px; } .in-battle #ui .pset, .in-battle #ui .pbuy { font-size: 9.5px; line-height: 1.05; } .in-battle #ui .pset span { font-size: 9px; }
+  .in-battle #ui .autob, .in-battle #ui .camb { width: 40px; } body.in-battle.in-battle #fsbtn { width: 38px; right: calc(var(--hr) + var(--mw) + var(--bh) + 49px); } body.in-battle:has(.autob[hidden]) #fsbtn { right: calc(var(--hr) + var(--mw) + var(--bh) + 5px); } .in-battle #ui .autob { right: calc(var(--hr) + var(--mw) + var(--bh) + 5px); }
+  .in-battle #ui .etag.mine .sc { font-size: 10.5px; padding: 1px 7px 3px 5px; } .in-battle #ui .etag.mine .sc svg { width: 12px; height: 12px; }
+  .in-battle #ui .fst { width: 146px; } .in-battle #ui .battle-ui:has(.pots) .auto-tip { bottom: 60px; }
+  .in-battle #ui .fmap span { max-width: none; width: max-content; margin-left: 50%; transform: translateX(-50%); font-size: 9.5px; padding: 0 6px 1px; } .in-battle #ui .fmap { right: calc(var(--hr) + 4px); }
+  .in-battle #ui .t3s.e { margin-top: 24px; }
+  .in-battle #ui:not(.farm-on) { --bw: 118px; } .in-battle #ui:not(.farm-on) .bmid { left: max(50vw, min(calc(var(--hl) + var(--pf) + var(--pw) + 200px), calc(100vw - var(--hr) - 200px))); }
+  .in-battle #ui:has(.surge.live) .uf .bf { max-height: calc(var(--bt) * 2 + 3px); overflow: hidden; }
+}
+@media (max-height: 340px) { .in-battle #ui:has(.surge.live) .uf .bf { max-height: var(--bt); } }
