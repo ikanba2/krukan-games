@@ -11357,7 +11357,7 @@ const Battle = (() => {
     dual: [
       { id: 'loop_strike', kind: 'dash3', th: 'Loop Strike', desc: 'พุ่งฟันวนซ้ำ 3 รอบใส่เป้าในระยะ 12 เมตร เหมือนลูปที่ทำงานซ้ำ', cd: 8, power: 0.55, st: [['bleed', 6]], ai: [0, 11] },
       { id: 'shadow', th: 'เงาสลับร่าง', desc: 'ทิ้งระเบิดควันแล้วโผล่หลังเป้าในระยะ 10 เมตร แทงสองครั้ง', cd: 7, power: 0.9, st: [['poison', 7]], ai: [3, 10] },
-      { id: 'prime_crit', kind: 'crit3', th: 'Prime Crit', desc: '4 การโจมตีถัดไปติดคริติคอลแน่นอน', cd: 12, power: 1, n: 4, st: [['brk', 5]], ai: [0, 6] }
+      { id: 'prime_crit', snd: 'crit3', th: 'Prime Crit', desc: 'ดาบคริสตัลระเบิดออกรอบตัว 5 เมตร แล้วได้บัฟ 40 วินาที คริติคอล +30% คริแรงขึ้น 30% โอกาสหลบเอง +20% หลบแล้วตีสวนแรงขึ้น 50% (ดวล: 7 วินาที คริติคอล +25% คริแรงขึ้น 10% หลบเอง +10%)', cd: 50, cdVs: 12, mp: 10, power: 1.2, dur: 40, st: [['brk', 5]], ai: [0, 4.6] }
     ],
     great: [
       { id: 'charge', th: 'พุ่งฟันทะลวง', desc: 'พุ่งฟันทะลุแนวไปข้างหน้าสูงสุด 10 เมตร โดนทุกตัวในแนวกว้าง 5 เมตร แล้วหมุนฟันรอบตัวปิดท้าย ระหว่างพุ่งรับดาเมจลดลง 40%', cd: 6, power: 1.5, st: [['bleed', 6]], ai: [0, 9.5] },
@@ -11698,9 +11698,9 @@ const Battle = (() => {
     if (dst.sky) { if (src.isPlayer && !o.dot && performance.now() - (dst.skyMsg || 0) > 800) { dst.skyMsg = performance.now(); Vfx.num(at, 'บินอยู่ ตีไม่โดน', 'miss'); } return 0; } // มังกรอยู่บนฟ้า (62-hunt.js)
     if (dst.iframe > 0 && !o.dot) { if (Feel.dodged(dst, src) || Versus.dodged(dst, src)) return 0; if (dst.isPlayer || src.isPlayer) Vfx.num(at, 'หลบได้!', 'info'); return 0; }
     // คู่มีด: เบี่ยงตัวหลบเองตามโอกาส (ไม่หลบตอนโดนมึน/แช่แข็ง)
-    if (dst.cls && dst.cls.evade && !o.reflected && !o.dot && dst.state !== 'hit' && Math.random() < dst.cls.evade * (src.style === 'great' && Versus.on() ? 0.5 : 1)) { // ดวลกันเอง: อาวุธสองมือกวาดกว้าง เบี่ยงตัวหลบยากขึ้นครึ่งหนึ่ง
+    if (dst.cls && dst.cls.evade && !o.reflected && !o.dot && dst.state !== 'hit' && Math.random() < (dst.cls.evade + Prime.sc(dst).ev) * (src.style === 'great' && Versus.on() ? 0.5 : 1)) { // ดวลกันเอง: อาวุธสองมือกวาดกว้าง เบี่ยงตัวหลบยากขึ้นครึ่งหนึ่ง
       if (dst.isPlayer || src.isPlayer ) { Vfx.num(at, 'MISS', 'miss'); Sfx.play('dodge', { at }); }
-      if (dst.cls.dodgeCd) dst.buffs.counter = Math.max(dst.buffs.counter || 0, 1.3); // หลบเองก็ได้ตีสวน
+      Prime.dodged(dst, src); if (dst.cls.dodgeCd) dst.buffs.counter = Math.max(dst.buffs.counter || 0, 1.3); // หลบเองก็ได้ตีสวน
       tmp.subVectors(dst.pos, src.pos).setY(0); dst.kb.add(V().set(tmp.z, 0, -tmp.x).normalize().multiplyScalar(Math.random() < 0.5 ? 3 : -3));
       return 0;
     }
@@ -11713,8 +11713,8 @@ const Battle = (() => {
     const wasBlk = dst.state === 'block';
     if (src.fxSk && !o.dot) { const x = src.fxSk; src.fxSk = null; if (performance.now() - x.at < 1600) SkillFx.hitSk(x.sk, src.style, at, dst.scale, x.rk > 1); }
     let crit = false;
-    if (o.fromAtk && src.buffs.crit > 0) { crit = true; src.buffs.crit--; if (!o.sk) o.sk = src.critSk; } else if (!src.noCrit && !o.dot && Math.random() < (src.cls && src.cls.crit != null ? src.cls.crit : 0.08) + (qh(src, 'crit') ? 0.15 : 0) + Dragoon.sc(src).crit + Holy.sc(src).crit + Pets.b(src, 'crit')) crit = true; // ดาบคู่ 25% ธนู 22% สายอื่น 8%
-    let dmg = src.atk * mult * (0.9 + Math.random() * 0.2) * (crit ? 1.8 + ((src.gx && src.gx.critd) || 0) + Holy.sc(src).critd + Pets.b(src, 'critd') : 1) * (src.state === 'ult' && src.ultMul ? src.ultMul : 1) * (1 - dst.def) * (1 - Gear.defCut(dst.defN || 0, src.lvl)) * (src.sts && src.sts.weak ? 0.78 : 1) * (dst.sts && dst.sts.brk ? 1.18 : 1) * (src.buffs.atkUp > 0 ? 1.25 : 1) * Dragoon.sc(src).atk * Sun.sc(src).atk * (src.buffs.team > 0 ? 1.4 : 1) * (1 + Pets.b(src, 'atk')) * (src.state === 'ult' ? 1 + Pets.b(src, 'ult') : o.sk && !o.fromAtk && !o.dot ? 1 + Pets.b(src, 'skill') : 1); if (S.mode.vs) { if (!o.dot) Versus.note(dst, src); dmg *= Versus.pow(src, dst); } // ช่วงเดือดท้ายเกมและลูกพลัง (64-versus.js)
+    if (o.fromAtk && src.buffs.crit > 0) { crit = true; src.buffs.crit--; if (!o.sk) o.sk = src.critSk; } else if (!src.noCrit && !o.dot && Math.random() < (src.cls && src.cls.crit != null ? src.cls.crit : 0.08) + (qh(src, 'crit') ? 0.15 : 0) + Dragoon.sc(src).crit + Holy.sc(src).crit + Prime.sc(src).crit + Pets.b(src, 'crit')) crit = true; // ดาบคู่ 25% ธนู 22% สายอื่น 8%
+    let dmg = src.atk * mult * (0.9 + Math.random() * 0.2) * (crit ? 1.8 + ((src.gx && src.gx.critd) || 0) + Holy.sc(src).critd + Prime.sc(src).critd + Pets.b(src, 'critd') : 1) * (src.state === 'ult' && src.ultMul ? src.ultMul : 1) * (1 - dst.def) * (1 - Gear.defCut(dst.defN || 0, src.lvl)) * (src.sts && src.sts.weak ? 0.78 : 1) * (dst.sts && dst.sts.brk ? 1.18 : 1) * (src.buffs.atkUp > 0 ? 1.25 : 1) * Dragoon.sc(src).atk * Sun.sc(src).atk * (src.buffs.team > 0 ? 1.4 : 1) * (1 + Pets.b(src, 'atk')) * (src.state === 'ult' ? 1 + Pets.b(src, 'ult') : o.sk && !o.fromAtk && !o.dot ? 1 + Pets.b(src, 'skill') : 1); if (S.mode.vs) { if (!o.dot) Versus.note(dst, src); dmg *= Versus.pow(src, dst); } // ช่วงเดือดท้ายเกมและลูกพลัง (64-versus.js)
     /* โลกกว้าง: เลเวลห่างกันเกิน 4 มีผลชัดเจน มอนสเตอร์เลเวลสูงกว่าเราตีแรงขึ้นและโดนเราตีเบาลง (ผู้ใช้สั่ง 24 ธ.ค. 69) */
     if (dst.unit || src.unit) { const g = (dst.unit ? dst.lvl - src.lvl : src.lvl - dst.lvl) - 4; if (g > 0) dmg *= dst.unit ? Math.max(0.2, 1 - 0.035 * g) : Math.min(3.5, 1 + 0.08 * g); }
     if (o.proj && dst.cls && dst.cls.projDef) dmg *= 1 - dst.cls.projDef;     // สายประชิดทนกระสุนกว่า
@@ -11753,7 +11753,7 @@ const Battle = (() => {
     const gw = dst.unit ? (dst.unit.big ? 0.45 : 0.06) : dst.spec && dst.spec.ultW || 1;
     if (gw === 1 || src.state !== 'ult') src.ult = Math.min(100, src.ult + dmg / dst.maxHp * 70 * gw);
     dst.ult = Math.min(100, dst.ult + dmg / dst.maxHp * 45);
-    dst.flash = 1; dst.shkT = 0.18;
+    dst.flash = 1; dst.shkT = 0.18; if (crit && !o.dot) Prime.hit(src, at);
     const icy = !S.mode.vs && o.heavy && !o.dot && !o.slam && src !== dst && dst.sts && dst.sts.freeze && dst.sts.freeze.t > 0.05; // แช่แข็งอยู่แล้วโดนตีหนัก › น้ำแข็งแตกใส่ตัวข้าง ๆ
     const cls = crit ? 'crit' : (dst.isPlayer ? 'me' : '');
     Vfx.num(at, String(dmg).replace(/\B(?=(\d{3})+$)/g, ','), cls + (blocked ? ' gd' : '') + (o.dot ? ' dot' : ''));
@@ -12760,7 +12760,7 @@ const Battle = (() => {
         if ((sk.kind === 'heal' || sk.heal) && f.hp > f.maxHp * 0.7 && !(sk.id === 'heal_slash' && d < 3.5) && !(sk.id === 'sun_heal' && Sun.want(f, d)) && !(sk.id === 'holy_bless' && Holy.want(f))) continue;                       // ฟื้นเลือดเมื่อเลือดเหลือน้อย
         if (sk.kind === 'reflect' && !(t.unit ? d < 3.2 : t.state === 'atk' || t.state === 'skill')) continue;  // โล่สะท้อนตอนอีกฝ่ายกำลังตี
         if ((sk.kind === 'crit3' || sk.id === 'rapid') && (f.buffs.crit > 0 || f.buffs.rapid > 0)) continue;
-        if (sk.vamp && f.buffs.vamp > 3) continue; // บัฟดูดเลือดยังอยู่ ไม่กดซ้ำ
+        if (sk.id === 'prime_crit' && f.buffs.prime > 2) continue; if (sk.vamp && f.buffs.vamp > 3) continue; // บัฟดูดเลือดยังอยู่ ไม่กดซ้ำ
         if (i < 0 ? useClassSkill(f) : useSkill(f, i)) { Versus.used(f, sk); return; }
       }
     }
@@ -12782,7 +12782,7 @@ const Battle = (() => {
   function atkReady(f) {
     if ((f.cds.gcd || 0) > 0) return false;
     const t = target(f); if (!t) return false; const d = t.pos.distanceTo(f.pos);
-    const ok = (sk, cd) => sk && !(cd > 0) && !['crit3', 'reflect', 'heal'].includes(sk.kind) && (!sk.heal || (sk.id === 'sun_heal' && Sun.want(f, d)) || (sk.id === 'holy_bless' && Holy.want(f))) && !(sk.vamp && f.buffs.vamp > 3) && !noMp(f, sk) && d > (sk.ai || [0])[0] && d < (sk.ai || [0, 3.3])[1] + t.radius;
+    const ok = (sk, cd) => sk && !(cd > 0) && !['crit3', 'reflect', 'heal'].includes(sk.kind) && (!sk.heal || (sk.id === 'sun_heal' && Sun.want(f, d)) || (sk.id === 'holy_bless' && Holy.want(f))) && !(sk.vamp && f.buffs.vamp > 3) && !(sk.id === 'prime_crit' && f.buffs.prime > 2) && !noMp(f, sk) && d > (sk.ai || [0])[0] && d < (sk.ai || [0, 3.3])[1] + t.radius;
     const O = f.ai && f.ai.auto ? S.ap : null, on = (i) => !O || ((O.sk >> (i + 1)) & 1) === 1;
     return (on(-1) && ok(f.wsk, f.cds.cls)) || f.skills.some((sk, i) => on(i) && ok(sk, sk && f.cds[sk.id]));
   }
@@ -12803,7 +12803,7 @@ const Battle = (() => {
     if (f.hots) f.hots = f.hots.filter(h => { if (!f.alive) return false; const d = Math.min(dt, h.t); h.t -= dt; if (h.hp) f.hp = Math.min(f.maxHp, f.hp + h.hp * d); if (h.mp && f.mp != null) f.mp = Math.min(f.mpMax, f.mp + h.mp * d); return h.t > 0; });
     Versus.tick(f, dt);
     if (f.leeQ < 0.12) f.leeQ = Math.min(0.12, f.leeQ + 0.06 * dt); if (f.vampT > 0) f.vampT -= dt; if (f.buffs.vamp > 0 && f.alive && Math.random() < dt * 7) Vfx.burst(f.pos.clone().setY(f.pos.y + 0.3 + Math.random() * 1.1), { n: 1, color: '#ff2e4d', color2: '#ff9aa8', speed: 0.9, size: 0.16, grav: -2 });
-    ['reflect', 'atkUp', 'scale', 'sun', 'holy', 'team', 'counter', 'pf', 'guard', 'slow', 'rapid', 'vamp', 'orb'].forEach(k => { if (f.buffs[k] > 0) { f.buffs[k] -= dt; if (k === 'reflect' && f.buffs[k] <= 0 && f.state !== 'block') f.bubble.set(0); } });
+    ['reflect', 'atkUp', 'scale', 'sun', 'holy', 'prime', 'team', 'counter', 'pf', 'guard', 'slow', 'rapid', 'vamp', 'orb'].forEach(k => { if (f.buffs[k] > 0) { f.buffs[k] -= dt; if (k === 'reflect' && f.buffs[k] <= 0 && f.state !== 'block') f.bubble.set(0); } });
     if (f.petA && f.alive && !f.ghost && !S.frozen && !S.over) Pets.tick(f, dt, S);
     // ท่าครึ่งบนใช้ได้เฉพาะตอนยิง ยกโล่ หรือใช้สกิล นอกนั้นปิด และคลายการบิดเอว
     if (f.state !== 'atk' && f.state !== 'block' && f.state !== 'skill' && h.upperName()) h.upperOff(0.1);
@@ -13246,7 +13246,7 @@ const Battle = (() => {
         if (qb) bf.push([Object.keys(QBF).filter(k => qb.k[k]).map(k => QBF[k][0]), 'บัฟคำถาม', sec(qb.t)]);
         if (b.team > 0) bf.push(['skill-icons/crystal', 'โจมตี +40%', sec(b.team)]); if (b.atkUp > (qb ? qb.t + 1 : 0)) bf.push(['item-icons/atkup', 'โจมตี +25%', sec(b.atkUp)]); if (b.guard > 0) bf.push(['skill-icons/block', 'รับดาเมจ -40%', sec(b.guard)]); if (b.scale > 0) bf.push(['skill-icons/dragon_scale', 'เกล็ดมังกร ไม่ติดมึน', sec(b.scale)]); if (b.holy > 0) bf.push(['skill-icons/holy_guard', 'พรเทวา ไม่ติดสถานะ', sec(b.holy)]); if (b.sun > 0) bf.push(['skill-icons/sun_guard', 'โจมตี +' + Math.round((Sun.sc(me).atk - 1) * 100) + '% รับดาเมจ -' + Math.round((1 - Sun.sc(me).take) * 100) + '%', sec(b.sun)]); if (b.vamp > 0) bf.push(['skill-icons/warcry', 'ดูดเลือด ' + Math.round(me.vampV * 100) + '%', sec(b.vamp)]);
         Pets.hud(me).forEach(q => bf.push([q[0], q[1], sec(q[2])]));
-        if (b.crit > 0) bf.push(['skill-icons/prime_crit', 'คริแน่นอน', '×' + b.crit]); if (b.reflect > 0) bf.push(['skill-icons/if_shield', 'สะท้อน', sec(b.reflect)]); if (b.rapid > 0) bf.push(['skill-icons/rapid', 'ยิงเร็ว', sec(b.rapid)]);
+        if (b.prime > 0) bf.push(['skill-icons/prime_crit', 'คริ +' + Math.round(Prime.sc(me).crit * 100) + '% หลบ +' + Math.round(Prime.sc(me).ev * 100) + '%', sec(b.prime)]); if (b.crit > 0) bf.push(['skill-icons/prime_crit', 'คริแน่นอน', '×' + b.crit]); if (b.reflect > 0) bf.push(['skill-icons/if_shield', 'สะท้อน', sec(b.reflect)]); if (b.rapid > 0) bf.push(['skill-icons/rapid', 'ยิงเร็ว', sec(b.rapid)]);
         if (b.orb > 0) bf.push(['item-icons/atkup', 'ลูกพลัง +35%', sec(b.orb)]); if (Versus.on() && b.pf > 0) bf.push(['skill-icons/dodge', 'ตีสวน x1.4', 'พร้อม']); if (Versus.isHot() && Versus.on()) bf.push(['item-icons/atkup', 'ช่วงเดือด +35%', '']);
         if (b.counter > 0) bf.push(['skill-icons/dodge', 'สวนกลับ', 'พร้อม']); if (b.slow > 0 && !(me.sts && me.sts.slow)) bf.push(['skill-icons/leapshot', 'เดินช้า', sec(b.slow), 1]);
         if (me.sts) Object.keys(me.sts).forEach(k => { if (STS[k] && STS[k].ic) bf.push(['skill-icons/' + STS[k].ic, STS[k].th, sec(me.sts[k].t), 2]); }); // 2 = มีป้ายใต้ตัวละครแล้ว มือถือซ่อน
@@ -15819,6 +15819,117 @@ const Hunt = (() => {
   return H;
 })();
 Battle.modes.hunt = (o) => Hunt.mode(o);
+
+/* ---- 62-prime.js ---- */
+/* ===== Prime Crit: บัฟประจำสายดาบคู่ (ผู้ใช้สั่ง 29 ธ.ค. 69 "ปรับเป็นบัฟเพิ่มคริ เพิ่มหลบหลีก ให้เห็นผล พอจะสู้กับสกิลเกล็ดมังกรได้") =====
+   เดิม: 4 การโจมตีถัดไปติดคริแน่นอน · ใหม่: ดาบคริสตัลระเบิดออกรอบตัว แล้วได้บัฟคริติคอล ความแรงคริ และโอกาสเบี่ยงตัวหลบเอง
+   หลบสำเร็จทิ้งร่างเงาไว้และตีสวนแรงขึ้น 50% (กติกาเดิมของสายดาบคู่ใน damage) · ตัวเลขอยู่ที่ PV (มอนสเตอร์/บอส) และ VS (ดวลกันเอง)
+   ร่างเงา = สำเนาท่าของตัวละครจริง ณ วินาทีนั้น ใช้รูปทรงเดียวกับตัวละคร ไม่ปั้นใหม่ · ทดสอบ tests/t_prime.py */
+const Prime = (() => {
+  const K = Battle.mk, { CSK, lock, later, enemiesOf, chest, damage, V } = K, { prop, shake, many, live, flat, rnd } = K.aoe;
+  const G = () => Battle.state(), TAU = 6.2832, P = {}, C = '#ff3fae', D = '#4a0f9a', H = '#ffe9f7', AU = '#ffd34f';
+  const B0 = { crit: 0, critd: 0, ev: 0 }, PV = { crit: 0.3, critd: 0.3, ev: 0.2, dur: 40 }, VS = { crit: 0.25, critd: 0.1, ev: 0.1, dur: 7 };
+  P.PV = PV; P.VS = VS; P.R = 5;
+  const now = () => { const s = G(); return s && s.mode && s.mode.vs ? VS : PV; };
+  P.on = (f) => !!(f && f.buffs && f.buffs.prime > 0);
+  P.sc = (f) => P.on(f) ? now() : B0;
+
+  /* เนื้อแสงของร่างเงาและดาบคริสตัล: ขอบสว่าง กลางเข้ม เห็นเหลี่ยม สลายเป็นริ้ว */
+  function mat(col, dark, solid) {
+    return new THREE.ShaderMaterial({ transparent: true, depthWrite: !!solid, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+      uniforms: { uC: { value: new THREE.Color(col).multiplyScalar(1.35) }, uD: { value: new THREE.Color(dark) }, uH: { value: new THREE.Color(H).multiplyScalar(1.5) }, uA: { value: 0 }, uS: { value: solid ? 1 : 0 }, uTime: Mats.time },
+      vertexShader: `#include <common>
+        #include <skinning_pars_vertex>
+        varying vec3 vN, vE, vP; void main(){
+        #include <beginnormal_vertex>
+        #include <skinbase_vertex>
+        #include <skinnormal_vertex>
+        #include <defaultnormal_vertex>
+        #include <begin_vertex>
+        #include <skinning_vertex>
+        #include <project_vertex>
+        vN = normalize(transformedNormal); vE = normalize(-mvPosition.xyz); vec4 wp = vec4(transformed, 1.0);
+        #ifdef USE_INSTANCING
+          wp = instanceMatrix * wp;
+        #endif
+        vP = (modelMatrix * wp).xyz; }`,
+      fragmentShader: `uniform vec3 uC, uD, uH; uniform float uA, uS, uTime; varying vec3 vN, vE, vP;` + Vfx.NOISE + `
+        void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vE))), n = n3(vP * vec3(4.0, 7.0, 4.0) + vec3(0.0, -uTime * 2.6, 0.0));
+          if (uS < 0.5 && n < 0.75 - uA * 1.15) discard;
+          float lit = 0.5 + 0.5 * dot(normalize(vN), normalize(vec3(-0.35, 0.85, 0.4))), I = mix(pow(f, 1.7) * 0.95 + 0.16 * n, 0.1 + 0.52 * lit + 0.3 * pow(f, 3.0), uS);
+          vec3 c = mix(uD, uC, smoothstep(0.06, 0.55, I)); c = mix(c, uH, smoothstep(0.62, 1.15, I)); float a = mix(0.3 + 0.7 * smoothstep(0.05, 0.6, I), 1.0, uS) * uA; gl_FragColor = vec4(c * a, a * mix(0.55, 0.96, uS)); }` });
+  }
+
+  /* ร่างเงา: จับท่าของตัวละครไว้ 3 ชุด ใช้วน · กระดูกถูกตรึงไว้ ณ ตอนถ่าย ตัวเงาจึงค้างท่าอยู่ที่เดิม */
+  function shades(f) {
+    const src = []; let tri = 0; f.hero.root.traverseVisible(o => {
+      if (!o.isMesh || o.isInstancedMesh || !o.geometry || !o.geometry.attributes.position) return; const m = Array.isArray(o.material) ? o.material[0] : o.material; if (!m || m.side === THREE.BackSide || m.visible === false || m.opacity < 0.3 || m.depthWrite === false) return;
+      const g = o.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3; if (tri + n > 45000 || src.length > 23) return; tri += n; src.push(o);
+    });
+    const sets = [], N = f.isPlayer ? 3 : 2; for (let i = 0; i < N; i++) {
+      const grp = new THREE.Group(), ma = mat(i % 2 ? AU : C, i % 2 ? '#a8240a' : D), items = src.map(o => {
+        let m; if (o.isSkinnedMesh) { const s = new THREE.Skeleton(o.skeleton.bones, o.skeleton.boneInverses); s.update = () => { }; m = new THREE.SkinnedMesh(o.geometry, ma); m.bindMode = o.bindMode; m.bind(s, o.bindMatrix); } else m = new THREE.Mesh(o.geometry, ma);
+        m.matrixAutoUpdate = false; m.frustumCulled = false; m.renderOrder = 4; grp.add(m); return { o, m }; });
+      grp.visible = false; sets.push({ grp, ma, items, t: 9 });
+    }
+    let k = 0; return { sets,
+      snap(L, dir) { const q = sets[k++ % sets.length]; q.t = 0; q.L = L; q.dir = dir || null; q.grp.position.set(0, 0, 0); q.items.forEach(({ o, m }) => { o.updateWorldMatrix(true, false); m.matrix.copy(o.matrixWorld); if (o.isSkinnedMesh) { o.skeleton.update(); const s = m.skeleton; s.boneMatrices.set(o.skeleton.boneMatrices.subarray(0, s.boneMatrices.length)); if (s.boneTexture) s.boneTexture.needsUpdate = true; } }); q.grp.visible = true; },
+      tick(dt) { sets.forEach(q => { if (!q.grp.visible) return; q.t += dt; const u = q.t / q.L; if (u >= 1) { q.grp.visible = false; return; } q.ma.uniforms.uA.value = 0.85 * (1 - u); if (q.dir) q.grp.position.addScaledVector(q.dir, dt * 1.6); }); },
+      end() { sets.forEach(q => { q.grp.parent && q.grp.parent.remove(q.grp); q.ma.dispose(); q.items.forEach(({ m }) => m.isSkinnedMesh && m.skeleton.dispose()); }); } };
+  }
+
+  /* ดาบคริสตัล: ใบยาวหน้าตัดข้าวหลามตัด ปลายชี้ +Z */
+  let bg = null; const bladeG = () => { if (bg) return bg; const Z = [[-0.32, 0.004, 0.004], [-0.2, 0.05, 0.03], [-0.12, 0.022, 0.022], [-0.06, 0.085, 0.034], [0.16, 0.06, 0.026], [0.5, 0.002, 0.002]], v = []; for (let i = 0; i < Z.length - 1; i++) { const q = (a) => [[a[1], 0, a[0]], [0, a[2], a[0]], [-a[1], 0, a[0]], [0, -a[2], a[0]]], a = q(Z[i]), b = q(Z[i + 1]); for (let e = 0; e < 4; e++) { const n = (e + 1) % 4; v.push(...a[e], ...a[n], ...b[n], ...a[e], ...b[n], ...b[e]); } } bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); bg.computeVertexNormals(); return bg; };
+
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), S1 = new THREE.Vector3(), AX = [new THREE.Vector3(0.42, 0.9, 0.12).normalize(), new THREE.Vector3(-0.42, 0.9, -0.12).normalize()];
+  /* ระหว่างมีบัฟ: ดาบคริสตัลสองวงเอียงสวนกันโคจรรอบตัว (ชมพูกับทอง) + ร่างเงาตามหลังตอนเคลื่อนที่หรือฟัน */
+  P.buff = function (f, T) {
+    f.buffs.prime = Math.max(f.buffs.prime || 0, T); if (f.primeOn) return; f.primeOn = true; const lo = Engine.lite, n = lo ? 2 : 3, ms = [mat(C, D, true), mat(AU, '#b04a00', true)], im = [], sh = lo ? null : shades(f); f.shade = sh; let a = 0, em = 0, gh = 0; const lp = f.pos.clone();
+    const grp = prop((t, dt) => {
+      const q = P.on(f) && f.alive && !f.disposed, s = f.scale || 1, vis = f.hero.root.visible !== false, B = f.buffs.prime || 0; a += ((q ? 1 : 0) - a) * Math.min(1, dt * 7); if (sh) sh.tick(dt); if (!q && a < 0.03) return false;
+      const blink = q && B < 3 ? 0.68 + 0.32 * Math.sin(t * 13) : 1, open = 1 + 1.6 * Math.max(0, 1 - t / 0.45), y = f.pos.y + 0.98 * s;
+      for (let r = 0; r < 2; r++) { ms[r].uniforms.uA.value = a * blink; const ax = AX[r], sg = r ? -1 : 1; for (let i = 0; i < n; i++) {
+        const w = i / n * TAU + sg * t * 2.7; X.set(Math.sin(w), 0, Math.cos(w)); Q.setFromUnitVectors(Y.set(0, 1, 0), ax); X.applyQuaternion(Q); Z.crossVectors(ax, X).normalize().multiplyScalar(sg); Y.crossVectors(Z, X).normalize(); // ปลายดาบชี้ไปตามทางที่โคจร
+        M.makeBasis(X, Y, Z); M.scale(S1.setScalar(0.92 * s * a)); M.setPosition(f.pos.x + X.x * 0.98 * s * open, y + X.y * 0.98 * s * open, f.pos.z + X.z * 0.98 * s * open); im[r].setMatrixAt(i, M);
+        if (vis && q && !lo && em <= 0) Vfx.spark(V().setFromMatrixPosition(M).addScaledVector(Z, -0.2 * s), { x: -Z.x * 0.6, y: -Z.y * 0.6, z: -Z.z * 0.6 }, r ? AU : C, 0.1, 0.3, 0, 1);
+      } im[r].instanceMatrix.needsUpdate = true; im[r].visible = vis; }
+      em = em <= 0 ? 0.05 : em - dt; gh -= dt;
+      if (sh && q && vis && gh <= 0 && (f.pos.distanceTo(lp) > 0.42 * s || f.state === 'atk' || f.state === 'dodge' || f.state === 'skill')) { lp.copy(f.pos); gh = f.state === 'dodge' ? 0.07 : 0.13; sh.snap(0.36); }
+      return true;
+    });
+    ms.forEach(m => { const x = new THREE.InstancedMesh(bladeG(), m, n); x.frustumCulled = false; x.renderOrder = 5; M.makeScale(0, 0, 0); for (let i = 0; i < n; i++) x.setMatrixAt(i, M); grp.add(x); im.push(x); grp.own(m); grp.own({ dispose: () => x.dispose() }); });
+    if (sh) sh.sets.forEach(q => grp.add(q.grp)); grp.own({ dispose: () => { if (sh) sh.end(); f.primeOn = false; f.shade = null; } });
+  };
+  /* เบี่ยงตัวหลบสำเร็จ: ทิ้งร่างเงาไว้ให้ศัตรูฟันโดนแทน */
+  P.dodged = function (f, src) {
+    if (!P.on(f)) return; const t = performance.now(); if (t < (f.pmT || 0)) return; f.pmT = t + 220; if (f.shade) f.shade.snap(0.5, V().subVectors(f.pos, src.pos).setY(0).normalize().negate());
+    if (f.hero.root.visible === false) return; const p = chest(f); Vfx.glint(p, { color: AU, size2: 1.5 }); Vfx.burst(p, { n: many(8), color: C, color2: AU, speed: 4, size: 0.17 });
+  };
+  /* คริติคอลระหว่างมีบัฟ: รอยฟันไขว้สองสีบนตัวเป้า */
+  P.hit = function (src, at) {
+    if (!P.on(src)) return; const t = performance.now(); if (t < (src.pcT || 0)) return; src.pcT = t + (Engine.lite ? 240 : 110); const r = rnd(-0.25, 0.25);
+    [[0.78, C, D], [-0.78, AU, '#b04a00']].forEach(([q, c, d], i) => Vfx.card(at, { tex: 'glint', color: c, dark: d, hot: H, rot: q + r, w: 0.42, h: 1.9, size: 0.6, size2: 1.7, dur: 0.24, delay: i * 0.035, inn: 0, hold: 0.3, k: 2.2, cov: 0.6 }));
+  };
+
+  /* กดสกิล: รวมแสง › วงเวทสองคม › ดาบคริสตัลพุ่งแตกออกรอบตัว ศัตรูในวง 5 เมตรโดนและเกราะแตก › ได้บัฟ */
+  CSK.prime_crit = function (f, sk) {
+    const R = P.R, c = f.pos.clone().setY(0), n = Engine.lite ? 8 : 14, a0 = rnd(0, TAU); lock(f, 'Yes', 0.52, { speed: 1.6 }); f.buffs.guard = Math.max(f.buffs.guard || 0, 0.4);
+    Vfx.circle(c, { tex: 'dual', r: 2.3, color: C, dark: D, dur: 0.95, spin: 2.4 }); SkillFx.gather(chest(f), C, many(18), 2.4);
+    later(0.24, () => {
+      if (!f.alive || !live()) return; const m = [mat(C, D, true), mat(AU, '#b04a00', true)], im = []; m.forEach(x => { x.uniforms.uA.value = 1; });
+      const grp = prop((t) => { const u = t / 0.42; if (u >= 1) return false; const e = 1 - Math.pow(1 - u, 2.6), al = u > 0.6 ? 1 - (u - 0.6) / 0.4 : 1; m.forEach(x => { x.uniforms.uA.value = al; });
+        for (let i = 0; i < n; i++) { const w = a0 + i / n * TAU + e * 0.35, k = i % 2; Z.set(Math.sin(w), k ? 0.1 : 0, Math.cos(w)).normalize(); X.set(Z.z, 0, -Z.x).normalize(); Y.crossVectors(Z, X); M.makeBasis(X, Y, Z); M.scale(S1.setScalar(1.5 * Math.min(1, u * 7) * (0.6 + 0.4 * al))); const d = 0.7 + e * (R - 1.1) * (k ? 0.82 : 1); M.setPosition(c.x + Math.sin(w) * d, 0.95 + (k ? 0.25 : -0.1), c.z + Math.cos(w) * d); im[k].setMatrixAt(i >> 1, M); }
+        im.forEach(x => { x.instanceMatrix.needsUpdate = true; }); return true; });
+      m.forEach(x => { const y = new THREE.InstancedMesh(bladeG(), x, n / 2); y.frustumCulled = false; y.renderOrder = 6; M.makeScale(0, 0, 0); for (let i = 0; i < n / 2; i++) y.setMatrixAt(i, M); grp.add(y); im.push(y); grp.own(x); grp.own({ dispose: () => y.dispose() }); });
+      [[0.35, C, D], [-0.35, AU, '#b04a00']].forEach(([tl, x, d], i) => Vfx.slash(f.pos, f.yaw + i * Math.PI, { radius: 3.3, width: 1.05, arc: 5.2, color: x, dark: d, tilt: tl, flip: !!i, k: 2.6, dur: 0.34 }));
+      Vfx.flash(chest(f), { color: C, dark: D, size2: 3.1 }); Vfx.pillar(c, { color: C, dark: D, h: 4.4, r: 0.7, dur: 0.5 }); Vfx.ring(c, { color: C, dark: D, radius: R, dur: 0.42, k: 2.2 }); Phys.dust(c, { n: many(8), size: 0.7, out: 4, spread: 0.7 });
+      Vfx.burst(chest(f), { n: many(30), color: C, color2: AU, speed: 7.5, size: 0.22 }); shake(0.24); Sfx.play('swing', { style: 'dual', heavy: true, at: c });
+      P.buff(f, Math.min(sk.dur || 40, now().dur)); if (f.shade) f.shade.snap(0.5); if (f.isPlayer) Vfx.num(chest(f).add(V().set(0, 0.55, 0)), 'คริติคอลและหลบหลีกเพิ่มขึ้น!', 'info');
+      enemiesOf(f).forEach(e => { if (flat(e.pos, c) <= R + e.radius) damage(f, e, sk.power, { sk, heavy: true, kb: 2.5 }); });
+    });
+  };
+  return P;
+})();
 
 /* ---- 63-bosses.js ---- */
 /* ===== บอสโหมดล่าเพิ่มเติม 7 ตัว · โมเดล Sketchfab CC BY (ผู้สร้างอยู่หน้าเครดิต) · ชื่อ ท่า และสีคิดขึ้นเอง
@@ -18643,7 +18754,7 @@ const Versus = (() => {
   W.perOf = (id) => { let h = 7; String(id || '').split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return KEYS[((h ^ (h >>> 9)) >>> 0) % 3]; }; // คู่ต่อสู้คนเดิมนิสัยเดิมเสมอ
   const per = (f) => W.PER[f.spec.per] || W.PER.mix;
   /* ท่าที่ตัวเองพุ่งไปหาเป้า และท่าที่ตีรอบตัวเอง */
-  const MOVE = { charge: 1, meteor_slam: 1, dragon_bash: 1, crossdash: 1, loop_strike: 1, shadow: 1, rebound: 1 }, SELF = { slam: 5, whirl: 4.2, reap: 5.6, warcry: 6.4, dragon_tail: 4.8, dragon_claw: 4.6, dragon_stomp: 4.2, frost: 4.4, sun_heal: 5.4 };
+  const MOVE = { charge: 1, meteor_slam: 1, dragon_bash: 1, crossdash: 1, loop_strike: 1, shadow: 1, rebound: 1 }, SELF = { slam: 5, whirl: 4.2, reap: 5.6, warcry: 6.4, dragon_tail: 4.8, dragon_claw: 4.6, dragon_stomp: 4.2, frost: 4.4, sun_heal: 5.4, prime_crit: 4.6 };
   const flying = (t) => t.iframe > 0.06 || !!t.dash || !!t.leap, LAST = {}; // LAST = ท่าเปิดและแผนแรกของรอบก่อน แยกตามสายอาวุธ
   W.last = LAST;
   const pick = (P) => { let r = R0() * (P.go + P.wait + P.poke); return (r -= P.go) < 0 ? 'go' : (r -= P.wait) < 0 ? 'wait' : 'poke'; };
