@@ -2222,3 +2222,4 @@ body:has(> .cnt, > .banner) .etags, body:has(> .cnt, > .banner) .ftags { opacity
 @media (min-width: 761px) and (max-width: 1180px) and (min-height: 561px) { .wr-tip { max-width: calc(100vw - var(--sw) - 60px); } }
 .g-res span { white-space: nowrap; }
 @media (max-height: 345px) and (orientation: landscape) { .t-stat .gs .c button { height: 30px; } .t-stat .gs p { font-size: 10.5px; } .t-skill .gk .si { width: 30px; height: 30px; } .t-skill .gk .c button { height: 32px; } }
+.opp .pwr { display: inline-block; margin: 2px 5px 0; font-style: normal; font-weight: 800; padding: 0 6px; color: #fff; background: #3558b8; } .opp .pwr.e { background: #1d7a48; } .opp .pwr.h { background: #b3322f; }
