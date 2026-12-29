@@ -13972,12 +13972,12 @@ const Elem = (() => {
   /* ---------- I ทูตแสงถล่มฟ้า (แสง): เหาะขึ้นฟ้า กางปีกแสง ระดมหอกแสงลงมาเต็มวง แล้วปิดด้วยเสาแสงยักษ์ ---------- */
   const spearG = () => g('spear', () => { const x = new THREE.ConeGeometry(0.13, 1.7, 6), y = new THREE.ConeGeometry(0.13, 0.55, 6); x.translate(0, 0.85, 0); y.rotateX(Math.PI); y.translate(0, -0.27, 0); const a = x.toNonIndexed(), b = y.toNonIndexed(), P = new Float32Array(a.attributes.position.count * 3 + b.attributes.position.count * 3); P.set(a.attributes.position.array, 0); P.set(b.attributes.position.array, a.attributes.position.array.length); const z = new THREE.BufferGeometry(); z.setAttribute('position', new THREE.BufferAttribute(P, 3)); z.rotateX(-Math.PI / 2); return z; }); // ปลายแหลมสั้นชี้ +Z
   CSK.sky_judgment = function (f, sk) {
-    const R = 5.2, vs = !!G().mode.vs, at = aim(f, 21, R, 0.5), a0 = at.clone(), C = '#ffd76a', D = '#8a4a00', T0 = 0.5, N = 8, DT = 0.15, TF = T0 + N * DT + 0.16, L = TF + 0.55, H = 3.7, yaw = f.yaw, sm = Engine.lite, home = f.pos.clone().setY(0);
-    lock(f, 'Spell_Simple_Idle_Loop', L, { loop: true }); f.hover = { t: 0, up: 0.4, L, dn: 0.34, h: H }; if (!vs) f.iframe = Math.max(f.iframe || 0, L); else f.iframe = Math.max(f.iframe || 0, 0.4);
+    const R = 5.2, vs = !!G().mode.vs, at = aim(f, 21, R, 0.5), a0 = at.clone(), C = '#ffd76a', D = '#8a4a00', T0 = 0.35, N = 8, DT = 0.105, TF = T0 + N * DT + 0.11, L = TF + 0.385 /* 1.69 วิ: ผู้ใช้สั่งลด 30% จาก 2.41 (29 ธ.ค. 69) จำนวนครั้งและดาเมจเท่าเดิม */, H = 3.7, yaw = f.yaw, sm = Engine.lite, home = f.pos.clone().setY(0);
+    lock(f, 'Spell_Simple_Idle_Loop', L, { loop: true }); f.hover = { t: 0, up: 0.28, L, dn: 0.24, h: H }; if (!vs) f.iframe = Math.max(f.iframe || 0, L); else f.iframe = Math.max(f.iframe || 0, 0.4);
     Vfx.ring(home, { color: C, dark: D, radius: 2.2, dur: 0.4, k: 2 }); Vfx.pillar(home, { color: C, dark: D, h: 6, r: 0.7, dur: 0.6 }); Phys.dust(home, { n: 5, size: 0.8, out: 2, spread: 0.5 }); Vfx.tele(at, { r: R, dur: T0, hold: 0.1, color: C, dark: D, cir: 'magic' });
-        later(0.26, () => { if (live() && f.alive) Vfx.card(home.clone().setY(H - 0.1), { tex: 'cir_magic', color: C, dark: D, face: V().set(0, 1, 0), size: 1.6, size2: 3, spin: 0.8, dur: L - 0.6, inn: 0.1, hold: 0.75, k: 1.7, cov: 0.4, reveal: 0.2 }); });
+        later(0.18, () => { if (live() && f.alive) Vfx.card(home.clone().setY(H - 0.1), { tex: 'cir_magic', color: C, dark: D, face: V().set(0, 1, 0), size: 1.6, size2: 3, spin: 0.8, dur: L - 0.6, inn: 0.1, hold: 0.75, k: 1.7, cov: 0.4, reveal: 0.2 }); });
     const F = EL.field('light', { r: R }), wm = new THREE.MeshBasicMaterial({ color: '#ffe7a0', side: THREE.DoubleSide, transparent: true, opacity: 0.95 }), sp = new THREE.MeshBasicMaterial({ color: '#fff0b8' }); wm.color.multiplyScalar(1.25); sp.color.multiplyScalar(1.7);
-    const NS = sm ? 24 : 60, SPN = Array.from({ length: NS }, (_, i) => ({ t0: T0 + (i + 0.5) / NS * (N * DT), a: rnd(0, TAU), r: Math.sqrt((i * 0.618 + 0.13) % 1) * R * 0.92, s: rnd(1.15, 1.7), sx: rnd(-1.5, 1.5), sy: rnd(-0.4, 1.4), hit: false, p: V(), from: V(), v: V() })), FLY = 0.24;
+    const NS = sm ? 24 : 60, SPN = Array.from({ length: NS }, (_, i) => ({ t0: T0 + (i + 0.5) / NS * (N * DT), a: rnd(0, TAU), r: Math.sqrt((i * 0.618 + 0.13) % 1) * R * 0.92, s: rnd(1.15, 1.7), sx: rnd(-1.5, 1.5), sy: rnd(-0.4, 1.4), hit: false, p: V(), from: V(), v: V() })), FLY = 0.17;
     let k = 0, fin = false, grown = false; const wg = new THREE.Group(); wg.rotation.order = 'YXZ';
     const grp = prop((t, dt) => {
       if (t > L + 0.35) return false; const fade = cl((L + 0.35 - t) / 0.4), alive = f.alive && !f.disposed; if (!fin) chase(f, a0, at, 4, Math.min(1, dt * 4));
@@ -18858,7 +18858,7 @@ const UI = (() => {
       $('.tb-st').innerHTML = `${cr ? `<div class="st-cr">${cr}</div>` : ''}<div class="f-lv"><div class="lbl">ระดับชั้น</div><div class="pick-row lv">${cfg.levels.map(l => `<button data-v="${esc(l.level)}" class="${l.level === st.level ? 'on' : ''}">${esc(l.level)}</button>`).join('')}</div></div>
         ${lv ? `<div class="f-rm"><div class="lbl">ห้อง</div><div class="pick-row rm">${rooms.map(r => `<button data-v="${esc(r)}" class="${r === st.room ? 'on' : ''}">${esc(r)}</button>`).join('')}</div></div>` : ''}
         ${st.room ? `<div class="f-no"><div class="lbl">เลขที่</div><div class="num-grid">${nums.map(n => `<button data-v="${n}" class="${n === st.number ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : ''}
-        ${st.number ? `<div class="lbl">รหัสผ่านของนักเรียน (รหัสเดียวกับที่ใช้เข้าบทเรียน)</div><div class="fgo"><input class="inp pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"><button class="btn pk go" style="width:100%;margin-top:12px">เข้าสู่สนามประลอง ›</button></div>` : ''}`;
+        ${st.number ? `<div class="lbl">รหัสของนักเรียน <small>ยังไม่เคยเปลี่ยน ใช้รหัสเดียวกับบทเรียน</small></div><div class="fgo"><input class="inp pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"><button class="btn pk go" style="width:100%;margin-top:12px">เข้าสู่สนามประลอง ›</button></div>` : ''}`;
       $('.tb-st').querySelectorAll('.st-cr button').forEach(b => b.onclick = () => { const c = b.dataset.c; st.number = null; if (c !== 'no') st.room = null; if (c === 'lv') st.level = null; err.textContent = ''; drawSt(); });
       $('.tb-st').querySelectorAll('.lv button').forEach(b => b.onclick = () => { st.level = b.dataset.v; st.room = null; st.number = null; drawSt(); });
       $('.tb-st').querySelectorAll('.rm button').forEach(b => b.onclick = () => { st.room = b.dataset.v; st.number = null; drawSt(); });
@@ -18971,7 +18971,7 @@ const UI = (() => {
         <div class="pf"><div class="uf-p c-${kCls}"><i style="background-image:url(assets/busts/${Models.face(h.look)}.webp)"></i></div><b class="uf-lv">Lv.${me.lvl}</b>
           <div class="pf-b"><button class="nm" title="เปลี่ยนชื่อฮีโร่"><span>${esc(h.heroName)}</span>${ICON.pen}</button><div class="sub">${U.leagueChip(d.league)} <span class="rt">${d.rating || 1000} · ชนะ ${d.wins || 0} แพ้ ${d.losses || 0}</span></div>
           <div class="cur"><span class="c1"><span class="tp">${U.tpText(me)}</span> TP</span><span class="c2">พลัง <b>${me.power}</b></span></div></div></div>${U.buffChips(me)}
-        <div class="top-r${me.member ? ' mem' : ''}">${me.teacherPlay ? '<button class="btn yl sm tools"><img class="ii" src="assets/item-icons/teach.webp" alt=""><span class="tw">เครื่องมือครู</span><span class="tn">ครู</span></button>' : me.guest ? '<span class="chip">โหมดทดลอง</span>' : me.member ? `<span class="chip">สมาชิก · ${esc(me.username)}</span><button class="icon-btn acct" title="บัญชีของฉัน">${ICON.user}</button>` : `<span class="chip">${esc(me.room)} เลขที่ ${me.number}</span>`}<button class="icon-btn gfx" title="คุณภาพภาพ">${ICON.gfx}</button><button class="icon-btn snd" title="เสียง">${Sfx.muted() ? ICON.mute : ICON.snd}</button><button class="icon-btn out" title="${me.teacherPlay ? 'กลับหน้าครู' : 'ออกจากระบบ'}">${ICON.out}</button></div>
+        <div class="top-r${me.member ? ' mem' : ''}">${me.teacherPlay ? '<button class="btn yl sm tools"><img class="ii" src="assets/item-icons/teach.webp" alt=""><span class="tw">เครื่องมือครู</span><span class="tn">ครู</span></button>' : me.guest ? '<span class="chip">โหมดทดลอง</span>' : me.member ? `<span class="chip">สมาชิก · ${esc(me.username)}</span><button class="icon-btn acct" title="บัญชีของฉัน">${ICON.user}</button>` : `<span class="chip">${esc(me.room)} เลขที่ ${me.number}</span><button class="btn gh sm acct" title="เปลี่ยนรหัสเข้าเกมของฉัน"><span class="tw">เปลี่ยนรหัส</span><span class="tn">รหัส</span></button>`}<button class="icon-btn gfx" title="คุณภาพภาพ">${ICON.gfx}</button><button class="icon-btn snd" title="เสียง">${Sfx.muted() ? ICON.mute : ICON.snd}</button><button class="icon-btn out" title="${me.teacherPlay ? 'กลับหน้าครู' : 'ออกจากระบบ'}">${ICON.out}</button></div>
       </div>
       <div class="panel subj"><button class="tops" hidden title="ดูอันดับทั้งหมด"></button><div class="dq" hidden></div><h4>${U.em('char')}เลเวลฮีโร่${me.teacherPlay ? ` <em>Lv.${me.lvl}</em>` : ''}</h4>${me.teacherPlay ? '<p class="h-sub lvt">ครูปรับเลเวลได้ที่ปุ่มเครื่องมือครู</p>' : U.expRow(me)}
         <h4>${U.em('skill')}สกิลสาย${esc((Battle.classes[kCls] || {}).th || '')}</h4><div class="skhs">${skills}</div>
@@ -19430,6 +19430,28 @@ const UI = (() => {
     load();
   };
 
+  /* ---------- นักเรียนเปลี่ยนรหัสของตัวเอง (ผู้ใช้สั่ง 29 ธ.ค. 69) · def = ครูเพิ่งรีเซ็ตเป็น 2468 ---------- */
+  U.pinChange = function (me, def) {
+    if (document.querySelector('.pinp')) return;
+    const el = U.mount(`<div class="scr dim pinp" style="z-index:40"><div class="panel res acc"><button class="close-x">✕</button><div class="h-title">เปลี่ยนรหัสเข้าเกม</div>
+      <p class="h-sub">${def ? 'ครูรีเซ็ตรหัสของเธอเป็น 2468 แล้ว ตั้งรหัสใหม่ของตัวเอง เพื่อนจะได้เข้าแทนไม่ได้' : 'ตั้งรหัสที่เธอรู้คนเดียว เพื่อนจะได้เข้าแทนไม่ได้'} ถ้าลืมรหัส ให้ครูรีเซ็ตให้</p>
+      <div class="lbl">รหัสปัจจุบัน</div><input class="inp p0" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12">
+      <div class="f2"><div><div class="lbl">รหัสใหม่ <small>ตัวเลข 4 ตัวขึ้นไป</small></div><input class="inp p1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></div>
+        <div><div class="lbl">รหัสใหม่อีกครั้ง</div><input class="inp p2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></div></div>
+      <div class="err"></div><button class="btn pk go" style="width:100%;margin-top:10px">บันทึกรหัสใหม่</button><p class="h-sub" style="margin:8px 0 0">ใช้กับเกมนี้เท่านั้น รหัสเข้าบทเรียนไม่เปลี่ยน</p></div></div>`);
+    const $ = (q) => el.querySelector(q), err = $('.err'), go = $('.go'); $('.close-x').onclick = () => el.remove();
+    const submit = async () => {
+      const [a, b, c] = ['.p0', '.p1', '.p2'].map(q => $(q).value.trim()); err.textContent = '';
+      if (!a || !b) { err.textContent = 'ใส่รหัสปัจจุบันและรหัสใหม่ก่อน'; return; }
+      if (!/^\d{4,12}$/.test(b)) { err.textContent = 'รหัสใหม่ต้องเป็นตัวเลข 4 ถึง 12 ตัว'; return; }
+      if (b !== c) { err.textContent = 'รหัสใหม่สองช่องไม่ตรงกัน'; return; }
+      go.disabled = true; go.textContent = 'กำลังบันทึก';
+      try { const r = await Api.call('pin', { pin: a, newPin: b }); Api.setToken(r.token); App.setPin(r.pin); el.remove(); U.toast('เปลี่ยนรหัสแล้ว ครั้งหน้าเข้าเกมด้วยรหัสใหม่'); }
+      catch (e) { err.textContent = e.message; go.disabled = false; go.textContent = 'บันทึกรหัสใหม่'; if (e.relogin) { el.remove(); App.toLogin(); U.toast(e.message, true); } }
+    };
+    go.onclick = submit; el.querySelectorAll('input').forEach(q => q.onkeydown = (e) => { if (e.key === 'Enter') submit(); });
+  };
+
   /* ---------- หน้าครู ---------- */
   U.teacher = function (t, cfg, act) {
     U.clear();
@@ -19437,7 +19459,7 @@ const UI = (() => {
     const lv = (cfg.levels || []).find(l => l.level === t.level) || { courses: [], open: true };
     const el = U.mount(`<div class="scr dim"><div class="panel list teach"><div class="ward-head"><div><div class="h-title">หน้าครู · ${esc(t.level)}</div><div class="h-sub" style="margin:0">ดูพลังฮีโร่ของนักเรียน แจกของ เปิดศึกบอสห้องเรียน และตั้งค่าเกมของชั้นนี้</div></div><button class="icon-btn out" title="ออกจากระบบ">${ICON.out}</button></div>
       <div class="pick-row rooms">${t.rooms.map(r => `<button data-r="${esc(r)}" class="${r === room ? 'on' : ''}">${esc(r)}</button>`).join('')}</div>
-      <div class="t-act" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn yl sm play" title="ครูสร้างฮีโร่ของตัวเองและเล่นได้ทุกโหมด ปรับเลเวลและใช้ของได้อิสระ ไม่ขึ้นอันดับนักเรียน">เล่นเกมในฐานะครู</button><button class="btn pk sm gift"><img class="ii" src="assets/item-icons/gift.webp" alt="">แจกไอเทมและบัตร</button><button class="btn yl sm giftany" title="นักเรียนทุกชั้นและสมาชิกภายนอก"><img class="ii" src="assets/item-icons/c_vip.webp" alt="">มอบให้ผู้เล่นคนอื่น</button><button class="btn sm raid">เปิดศึกบอสห้องนี้</button><button class="btn sm board">จอบอส (ฉายหน้าห้อง)</button><button class="btn gh sm open"></button><button class="btn gh sm refresh">ดึงคะแนนใหม่</button><button class="btn gh sm csel">วิชาที่นับแต้ม</button><button class="btn gh sm mem" title="ดูรายชื่อผู้เล่นนอกโรงเรียนที่สมัครเอง ตั้งรหัสชั่วคราวเมื่อลืมรหัส และลบบัญชี">สมาชิกภายนอก</button></div>
+      <div class="t-act" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn yl sm play" title="ครูสร้างฮีโร่ของตัวเองและเล่นได้ทุกโหมด ปรับเลเวลและใช้ของได้อิสระ ไม่ขึ้นอันดับนักเรียน">เล่นเกมในฐานะครู</button><button class="btn pk sm gift"><img class="ii" src="assets/item-icons/gift.webp" alt="">แจกไอเทมและบัตร</button><button class="btn yl sm giftany" title="นักเรียนทุกชั้นและสมาชิกภายนอก"><img class="ii" src="assets/item-icons/c_vip.webp" alt="">มอบให้ผู้เล่นคนอื่น</button><button class="btn sm raid">เปิดศึกบอสห้องนี้</button><button class="btn sm board">จอบอส (ฉายหน้าห้อง)</button><button class="btn gh sm open"></button><button class="btn gh sm refresh">ดึงคะแนนใหม่</button><button class="btn gh sm csel">วิชาที่นับแต้ม</button><button class="btn gh sm pina" title="ให้นักเรียนทุกคนในห้องนี้กลับไปใช้รหัส 2468">รีเซ็ตรหัสทั้งห้อง</button><button class="btn gh sm mem" title="ดูรายชื่อผู้เล่นนอกโรงเรียนที่สมัครเอง ตั้งรหัสชั่วคราวเมื่อลืมรหัส และลบบัญชี">สมาชิกภายนอก</button></div>
       <div class="body"><div class="spin" style="margin:20px auto"></div></div></div></div>`);
     const $ = (s) => el.querySelector(s), body = $('.body');
     let open = lv.open !== false;
@@ -19448,11 +19470,20 @@ const UI = (() => {
       try {
         data = await Api.call('tOverview', { room });
         const cs = data.courses.filter(c => c.enabled);
-        body.innerHTML = `<table class="tbl"><tr><th>เลขที่</th><th>ชื่อ</th><th></th><th>ฮีโร่</th><th>Lv</th><th>TP</th><th>บัตร</th><th>XP</th>${cs.map(c => `<th title="${esc(c.title)}"><span style="color:${fam(c.family).color}">${esc(c.code)}</span></th>`).join('')}<th>เรตติ้ง</th><th>ชนะ/แพ้</th><th>เข้าล่าสุด</th></tr>
-          ${data.rows.map(r => `<tr><td>${r.number}</td><td>${esc(r.name)}</td><td><button class="btn sm yl g1" data-n="${r.number}">แจก</button></td><td>${esc(r.heroName || '–')}</td><td>${r.lvl}</td><td>${r.tp}</td><td class="cds">${(r.cards || []).map(c => U.itIc(c.id || c)).join('') || '–'}</td><td>${r.xp}</td>${cs.map(c => `<td>${r.byCourse[c.code] || 0}</td>`).join('')}<td>${r.rating}</td><td>${r.wins}/${r.losses}</td><td>${r.lastSeen ? new Date(r.lastSeen).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) : '–'}</td></tr>`).join('')}</table>`;
+        body.innerHTML = `<table class="tbl"><tr><th>เลขที่</th><th>ชื่อ</th><th></th><th>ฮีโร่</th><th>Lv</th><th>TP</th><th>บัตร</th><th>XP</th>${cs.map(c => `<th title="${esc(c.title)}"><span style="color:${fam(c.family).color}">${esc(c.code)}</span></th>`).join('')}<th>เรตติ้ง</th><th>ชนะ/แพ้</th><th>เข้าล่าสุด</th><th>รหัส</th></tr>
+          ${data.rows.map(r => `<tr><td>${r.number}</td><td>${esc(r.name)}</td><td><button class="btn sm yl g1" data-n="${r.number}">แจก</button></td><td>${esc(r.heroName || '–')}</td><td>${r.lvl}</td><td>${r.tp}</td><td class="cds">${(r.cards || []).map(c => U.itIc(c.id || c)).join('') || '–'}</td><td>${r.xp}</td>${cs.map(c => `<td>${r.byCourse[c.code] || 0}</td>`).join('')}<td>${r.rating}</td><td>${r.wins}/${r.losses}</td><td>${r.lastSeen ? new Date(r.lastSeen).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) : '–'}</td><td class="pnc"><span class="pn ${r.pin || 'no'}">${r.pin === 'own' ? 'ตั้งเอง' : r.pin === 'def' ? '2468' : 'รหัสบทเรียน'}</span><button class="btn gh sm prs" data-n="${r.number}">รีเซ็ต</button></td></tr>`).join('')}</table>`;
+        body.querySelectorAll('.prs').forEach(b => b.onclick = () => pinReset(data.rows.find(r => r.number === +b.dataset.n)));
         body.querySelectorAll('.g1').forEach(b => b.onclick = () => U.grant(room, data.rows, +b.dataset.n, load));
       } catch (e) { body.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
     }
+    /* รีเซ็ตรหัสนักเรียนกลับเป็น 2468: คนเดียวหรือทั้งห้อง */
+    async function pinReset(r) {
+      const who = r ? 'เลขที่ ' + r.number + ' ' + r.name : 'ทุกคนในห้อง ' + room + ' (' + data.rows.length + ' คน)';
+      if (!(await U.confirm('รีเซ็ตรหัสเข้าเกมของ' + (r ? ' ' : '') + who + ' กลับเป็น 2468 ใช่ไหม รหัสที่ใช้อยู่ตอนนี้จะใช้ไม่ได้ทันที', 'รีเซ็ตรหัส'))) return;
+      try { await U.run('กำลังรีเซ็ตรหัส', () => Api.call('tPinReset', r ? { room, number: r.number } : { room, all: true })); } catch (e) { return; }
+      UI.toast('รีเซ็ตแล้ว ' + who + ' เข้าเกมด้วยรหัส 2468'); load();
+    }
+    $('.pina').onclick = () => { if (!data || !data.rows.length) return U.toast('ยังโหลดรายชื่อห้องนี้ไม่เสร็จ รอสักครู่', true); pinReset(null); };
     $('.gift').onclick = () => { if (!data || !data.rows.length) return U.toast('ยังโหลดรายชื่อห้องนี้ไม่เสร็จ รอสักครู่', true); U.grant(room, data.rows, 0, load); };
     el.querySelectorAll('.rooms button').forEach(b => b.onclick = () => { room = b.dataset.r; el.querySelectorAll('.rooms button').forEach(x => x.classList.toggle('on', x === b)); load(); });
     $('.out').onclick = () => act('logout');
@@ -20859,11 +20890,13 @@ const App = (() => {
     A.toLogin();
   };
 
+  /* สถานะรหัสของนักเรียน: own = ตั้งเอง def = ครูรีเซ็ตเป็น 2468 ว่าง = ใช้รหัสบทเรียน · def เตือนให้ตั้งใหม่ครั้งเดียวต่อการเข้าเกม */
+  let pinAsk = false; A.setPin = (v) => { pinAsk = v === 'def'; };
   A.toLogin = function () {
     Battle.stop(); Stage.show(null);
     Stage.pad = loginPad;
     UI.login(A.cfg || A.cfgP || null,
-      async (cred) => { const r = await Api.call('login', cred); Api.setToken(r.token); sessionStorage.setItem('arena_role', 'student'); enter(r.me); },
+      async (cred) => { const r = await Api.call('login', cred); Api.setToken(r.token); sessionStorage.setItem('arena_role', 'student'); A.setPin(r.pin); enter(r.me); },
       async (cred) => { const r = await Api.call('tLogin', cred); Api.setToken(r.token); A.teacher = r; sessionStorage.setItem('arena_role', 'teacher'); sessionStorage.setItem('arena_t', JSON.stringify(r)); teacherHome(); },
       async () => { Api.setMember(null); Api.guest = true; sessionStorage.setItem('arena_role', 'guest'); enter(await Api.call('me')); },
       memberIn);
@@ -20906,6 +20939,7 @@ const App = (() => {
       const claim = async () => { try { const q = await UI.run('กำลังรับของขวัญ', () => Api.call('daily', { claim: true })); if (q.got) { UI.toast('ได้รับ ' + q.got + ' TP จากภารกิจวันนี้'); await refreshMe(); return hub(); } h.setDaily(q, claim); } catch (e) { } };
       Api.call('daily', {}).then(q => h.setDaily(q, claim)).catch(() => { });
     }
+    if (pinAsk && !me.guest && !me.member && !me.teacherPlay) { pinAsk = false; UI.pinChange(me, true); }
     /* ได้อันดับ 1–5 ของสัปดาห์ที่แล้ว: บอกครั้งเดียวต่อสัปดาห์ */
     if (me.champ && me.champ.w && !(((me.hero.bag || {}).gf || []).length)) { const k = 'arena_champ_' + (me.member ? 'm' : 's'), v = me.champ.w + ':' + me.champ.r; let old = ''; try { old = localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { } if (old !== v) UI.champWin(me, () => act('wear', 'champ' + me.champ.r)); }
     /* บัญชีครู: บอกว่ามีชุดไรเดอร์เทคโนแล้ว ครั้งเดียวต่อเครื่อง */
@@ -20937,6 +20971,7 @@ const App = (() => {
     if (a === 'play') return farm(UI.bestMap(me));
     if (a === 'farm') return UI.farmPick(me, (th) => farm(th), () => hub());
     if (a === 'logout') { const r = await saveOut(); if (A.me !== me) return; if (me.teacherPlay) await teacherHome(); else await logout(); if (r === 'saved') UI.toast(outMsg(me)); return; }
+    if (a === 'account' && !me.member) return UI.pinChange(me);
     if (a === 'account') return UI.account(me, (msg) => { logout(); UI.toast(msg); });
     if (a === 'ward') return UI.ward(me, () => hub(), typeof x === 'string' ? x : undefined);
     if (a === 'arms') return act('wear', x || 'weapon');
