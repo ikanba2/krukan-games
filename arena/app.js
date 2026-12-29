@@ -11422,7 +11422,7 @@ const Battle = (() => {
     burn: { th: 'ไฟไหม้', d: 'เสียพลังชีวิตทุกวินาที', ic: 'burn', c: '#ff6a1f', c2: '#ffd27a', dot: 0.1, up: 1.4 },
     black: { th: 'ไฟดำ', d: 'ไฟสีดำไหม้ไม่ดับ เสียพลังชีวิตทุกวินาที แรงกว่าไฟไหม้ธรรมดา', ic: 'black_fire', c: '#c4123f', c2: '#7a2cff', dot: 0.35, up: 1.4 },
     bleed: { th: 'เลือดไหล', d: 'เสียพลังชีวิตทุกวินาที', ic: 'flurry', c: '#ff2e4d', c2: '#ff9aa8', dot: 0.08, up: -0.6 },
-    poison: { th: 'ติดพิษ', d: 'เสียพลังชีวิตทุกวินาที', ic: 'virus', c: '#7bd82e', c2: '#c13cff', dot: 0.07, up: 0.9 },
+    poison: { th: 'ติดพิษ', d: 'เสียเลือดทุกวินาที 4% ของเลือดเต็ม ทะลุเกราะ (ตัวใหญ่ 2% บอส 0.35% ดวล 0.4%)', ic: 'virus', c: '#7bd82e', c2: '#c13cff', dot: 0.07, up: 0.9 },
     brk: { th: 'เกราะแตก', d: 'รับความเสียหายเพิ่ม 18%', ic: 'bash', c: '#ffd34f', c2: '#ffffff', up: 0.3 },
     weak: { th: 'อ่อนแรง', d: 'พลังโจมตีลดลง 22%', ic: 'reap', c: '#a77bff', c2: '#d9c6ff', up: -0.4 },
     slow: { th: 'สโลว์', d: 'เดินช้าลง 30%', ic: 'leapshot', c: '#5ab8ff', c2: '#dff4ff', up: 0.2 },
@@ -11714,7 +11714,7 @@ const Battle = (() => {
     if (src.fxSk && !o.dot) { const x = src.fxSk; src.fxSk = null; if (performance.now() - x.at < 1600) SkillFx.hitSk(x.sk, src.style, at, dst.scale, x.rk > 1); }
     let crit = false;
     if (o.fromAtk && src.buffs.crit > 0) { crit = true; src.buffs.crit--; if (!o.sk) o.sk = src.critSk; } else if (!src.noCrit && !o.dot && Math.random() < (src.cls && src.cls.crit != null ? src.cls.crit : 0.08) + (qh(src, 'crit') ? 0.15 : 0) + Dragoon.sc(src).crit + Holy.sc(src).crit + Prime.sc(src).crit + Pets.b(src, 'crit')) crit = true; // ดาบคู่ 25% ธนู 22% สายอื่น 8%
-    let dmg = src.atk * mult * (0.9 + Math.random() * 0.2) * (crit ? 1.8 + ((src.gx && src.gx.critd) || 0) + Holy.sc(src).critd + Prime.sc(src).critd + Pets.b(src, 'critd') : 1) * (src.state === 'ult' && src.ultMul ? src.ultMul : 1) * (1 - dst.def) * (1 - Gear.defCut(dst.defN || 0, src.lvl)) * (src.sts && src.sts.weak ? 0.78 : 1) * (dst.sts && dst.sts.brk ? 1.18 : 1) * (src.buffs.atkUp > 0 ? 1.25 : 1) * Dragoon.sc(src).atk * Sun.sc(src).atk * (src.buffs.team > 0 ? 1.4 : 1) * (1 + Pets.b(src, 'atk')) * (src.state === 'ult' ? 1 + Pets.b(src, 'ult') : o.sk && !o.fromAtk && !o.dot ? 1 + Pets.b(src, 'skill') : 1); if (S.mode.vs) { if (!o.dot) Versus.note(dst, src); dmg *= Versus.pow(src, dst); } // ช่วงเดือดท้ายเกมและลูกพลัง (64-versus.js)
+    let dmg = o.flat ? o.flat : src.atk * mult * (0.9 + Math.random() * 0.2) * (crit ? 1.8 + ((src.gx && src.gx.critd) || 0) + Holy.sc(src).critd + Prime.sc(src).critd + Pets.b(src, 'critd') : 1) * (src.state === 'ult' && src.ultMul ? src.ultMul : 1) * (1 - dst.def) * (1 - Gear.defCut(dst.defN || 0, src.lvl)) * (src.sts && src.sts.weak ? 0.78 : 1) * (dst.sts && dst.sts.brk ? 1.18 : 1) * (src.buffs.atkUp > 0 ? 1.25 : 1) * Dragoon.sc(src).atk * Sun.sc(src).atk * (src.buffs.team > 0 ? 1.4 : 1) * (1 + Pets.b(src, 'atk')) * (src.state === 'ult' ? 1 + Pets.b(src, 'ult') : o.sk && !o.fromAtk && !o.dot ? 1 + Pets.b(src, 'skill') : 1); if (S.mode.vs) { if (!o.dot) Versus.note(dst, src); dmg *= Versus.pow(src, dst); } // ช่วงเดือดท้ายเกมและลูกพลัง (64-versus.js)
     /* โลกกว้าง: เลเวลห่างกันเกิน 4 มีผลชัดเจน มอนสเตอร์เลเวลสูงกว่าเราตีแรงขึ้นและโดนเราตีเบาลง (ผู้ใช้สั่ง 24 ธ.ค. 69) */
     if (dst.unit || src.unit) { const g = (dst.unit ? dst.lvl - src.lvl : src.lvl - dst.lvl) - 4; if (g > 0) dmg *= dst.unit ? Math.max(0.2, 1 - 0.035 * g) : Math.min(3.5, 1 + 0.08 * g); }
     if (o.proj && dst.cls && dst.cls.projDef) dmg *= 1 - dst.cls.projDef;     // สายประชิดทนกระสุนกว่า
@@ -11834,6 +11834,13 @@ const Battle = (() => {
     if (e.unit) { if (e.onStun) e.onStun(L + 0.25); if (e.onStatus) e.onStatus('stun', L + 0.25, src); } else if (e.state === 'hit') e.hitL = Math.max(e.hitL, e.st + L + 0.22);
     mark(src, e, 'air', L); return true;
   }
+  /* พิษคิดเป็นเปอร์เซ็นต์ของเลือดเต็มต่อวินาที (ผู้ใช้สั่ง 29 ธ.ค. 69 เดิมคิดจากพลังโจมตี 7% บอสแทบไม่รู้สึก) ไม่ผ่านเกราะ ไม่ติดคริ
+     สกิลขั้นสูงหรืออาวุธพิษแรง (q.m มากกว่าค่าเริ่มต้น) แรงขึ้นได้ถึง 1.5 เท่า · ต่อครั้งไม่เกิน 1.5 เท่าของพลังโจมตี กันเลเวลน้อยล้มมอนสเตอร์เลเวลสูงด้วยพิษอย่างเดียว · ไม่ต่ำกว่าของเดิม */
+  const PSN = B.poison = { mob: 0.04, big: 0.02, boss: 0.0035, vs: 0.004, me: 0.01, up: 1.5, cap: 1.5 };
+  function poisonDmg(q, e) {
+    const vs = !!S.mode.vs, pc = vs ? PSN.vs : e.boss ? PSN.boss : e.unit ? (e.unit.big ? PSN.big : PSN.mob) : PSN.me;
+    return Math.max(q.src.atk * q.m * (1 - e.def), Math.min(q.src.atk * PSN.cap, e.maxHp * pc * Math.max(1, Math.min(vs ? 1 : PSN.up, q.m / STS.poison.dot))));
+  }
   function tickSts(dt) {
     const pp = S.player.pos;
     S.fighters.forEach(e => {
@@ -11844,7 +11851,7 @@ const Battle = (() => {
       for (const k in T) {
         const q = T[k], D = STS[k]; q.t -= dt;
         if (near && k !== 'push' && k !== 'poison' && k !== 'slow' && Math.random() < dt * (Engine.lite ? 5 : 11)) Vfx.spark(chest(e).add(V().set((Math.random() - 0.5) * 0.7 * e.scale, (Math.random() - 0.3) * 0.8 * e.scale, (Math.random() - 0.5) * 0.7 * e.scale)), { x: 0, y: D.up, z: 0 }, Math.random() < 0.6 ? D.c : D.c2, 0.2, 0.5, 0, 1);
-        if (D.dot) { q.tick -= dt; if (q.tick <= 0) { q.tick += 1; if (k === 'poison' && e.hero && e.hero.body && !(e.hero.body.jolt > 0.4)) e.hero.body.jolt = 0.5; damage(q.src, e, q.m, { dot: true, noReact: true, kb: 0.01 }); if (near) Vfx.burst(chest(e), { n: 5, color: D.c, color2: D.c2, speed: 2.2, up: D.up, size: 0.17 }); if (!e.alive || !e.sts) return; } }
+        if (D.dot) { q.tick -= dt; if (q.tick <= 0) { q.tick += 1; if (k === 'poison' && e.hero && e.hero.body && !(e.hero.body.jolt > 0.4)) e.hero.body.jolt = 0.5; damage(q.src, e, q.m, { dot: true, noReact: true, kb: 0.01, flat: k === 'poison' ? poisonDmg(q, e) : 0 }); if (near) Vfx.burst(chest(e), { n: 5, color: D.c, color2: D.c2, speed: 2.2, up: D.up, size: 0.17 }); if (!e.alive || !e.sts) return; } }
         if (q.t <= 0) delete T[k];
       }
       StatusFx.tick(e, dt, near);
