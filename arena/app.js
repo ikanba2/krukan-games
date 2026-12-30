@@ -8703,7 +8703,7 @@ const World = (() => {
    วัสดุและรูปทรงใช้หมุนเวียน (pool) ไม่สร้างใหม่ทุกครั้ง เครื่องไม่กระตุกตอนออกสกิล */
 const FxTex = (() => {
   const T = {}, tex = {}, BASE = 'assets/vfx/';
-  T.NAMES = ['slash', 'flame', 'ice', 'ink', 'flash', 'wave', 'crack', 'vortex', 'frost', 'volt', 'smoke', 'fire', 'orb', 'column', 'petals', 'glint', 'cir_blade', 'cir_great', 'cir_magic', 'cir_ranged', 'cir_dual', 'cir_heal', 'dragon', 'claw', 'jaws', 'scales', 'cir_dragon', 'phoenix', 'crow'];
+  T.NAMES = ['slash', 'flame', 'ice', 'ink', 'flash', 'wave', 'crack', 'vortex', 'frost', 'volt', 'smoke', 'fire', 'orb', 'column', 'petals', 'glint', 'cir_blade', 'cir_great', 'cir_magic', 'cir_ranged', 'cir_dual', 'cir_heal', 'dragon', 'claw', 'jaws', 'scales', 'cir_dragon', 'phoenix', 'crow', 'hawk'];
   T.get = (n) => {
     if (tex[n]) return tex[n];
     const t = tex[n] = new THREE.TextureLoader().load(BASE + n + '.webp', () => { t.needsUpdate = true; try { Engine.renderer && Engine.renderer.initTexture(t); } catch (e) { } });
@@ -10230,7 +10230,7 @@ const SkillFx = (() => {
   const SK = {
     dragon_bash: ['#ffc24a', 'dragon'], dragon_claw: ['#3fa9ff', 'dragon'], dragon_breath: ['#3fa9ff', 'dragon'], dragon_fang: ['#3fa9ff', 'dragon'], dragon_tail: ['#3fa9ff', 'dragon'], dragon_disc: ['#ffc24a', 'dragon'], dragon_stomp: ['#3fa9ff', 'dragon'], dragon_horn: ['#3fa9ff', 'dragon'], dragon_wave: ['#3fa9ff', 'dragon'],
     firewall: ['#ff7a2a', 'great'], if_shield: ['#ffc93a', 'blade'], loop_strike: ['#c86bff', 'dual'], shadow: ['#8a4dff', 'dual'], prime_crit: ['#ff4fb8', 'dual'],
-    charge: ['#ffab2e', 'great'], slam: ['#ffab2e', 'great'], warcry: ['#ff5a2a', 'great'], rapid: ['#ffc93a', 'ranged'], snare: ['#b06bff', 'ranged'], leapshot: ['#6dff8e', 'ranged'],
+    charge: ['#ffab2e', 'great'], slam: ['#ffab2e', 'great'], warcry: ['#ff5a2a', 'great'], rapid: ['#3fe6c4', 'ranged'], snare: ['#b06bff', 'ranged'], leapshot: ['#6dff8e', 'ranged'],
     packet_storm: ['#6dff8e', 'magic'], frost: ['#6fd0ff', 'magic'], warp: ['#5ef2d6', 'magic'], tidal: ['#38c8ff', 'magic'], sky_judgment: ['#ffd76a', 'magic'], crow_warp: ['#8a3cff', 'magic'], maker_turret: ['#ffab2e', 'great'], proto_wall: ['#ffd34f', 'blade'],
     crossdash: ['#c86bff', 'dual'], flurry: ['#ff4fb8', 'dual'], rebound: ['#5ef2d6', 'dual'], wave: ['#38e8ff', 'great'], whirl: ['#ff5a1f', 'great'],
     meteor_slam: ['#ff8a3a', 'great'], reap: ['#a77bff', 'dual'], spread: ['#38e8ff', 'ranged'], barrage: ['#38e8ff', 'ranged'], pierce: ['#ffc93a', 'ranged'], virus: ['#ff2e63', 'ranged'],
@@ -11365,7 +11365,7 @@ const Battle = (() => {
       { id: 'warcry', th: 'คำรามกระหายเลือด', desc: 'บัฟตัวเอง 30 วินาที ทุกการโจมตีดูดเลือดคืน 12% ของความเสียหาย ตอนคำรามปล่อยคลื่นพลังรอบตัว 7 เมตร โดนทุกตัวในวง', cd: 32, power: 1.4, vamp: 0.12, dur: 30, st: [['weak', 7], ['slow', 4]], ai: [0, 6] }
     ],
     ranged: [ // ผู้ใช้สั่ง 26 ธ.ค. 69: พลธนูเก็บเลเวลได้สะดวก ทุกท่าโจมตีเป็นหมู่ (ท่าอยู่ใน 61-ranger.js)
-      { id: 'rapid', th: 'เร่งสายธนู', desc: '8 วินาที ยิงธรรมดาเร็วขึ้น 30% และทุกครั้งแตกลูกธนูเพิ่มสูงสุด 4 ดอก พุ่งใส่ศัตรูตัวอื่นในฝูงพร้อมกัน', cd: 12, power: 0.5, dur: 8, st: [['bleed', 4, 0.05]], ai: [0, 15] },
+      { id: 'rapid', snd: 'dwind', th: 'เนตรเหยี่ยววายุ', desc: 'เหยี่ยวลมโฉบลงมารวมร่าง ลมผลักศัตรูในวง 4.5 เมตรออกไป แล้วได้บัฟ 40 วินาที ยิงเร็วขึ้น 25% เดินเร็วขึ้น 20% ธนูทะลุเกราะ 30% ศัตรูที่อยู่ไกลเกิน 7 เมตรโดนแรงขึ้น 25% รับดาเมจจากระยะไกลลดลง 20% และธนูธรรมดาแตกเพิ่มสูงสุด 4 ดอกใส่ศัตรูตัวอื่นในฝูง (ดวล: 8 วินาที ยิงเร็วขึ้น 20% เดินเร็วขึ้น 15% ทะลุเกราะ 25% ไกลเกิน 4.5 เมตรแรงขึ้น 20% ดาเมจจากระยะไกลลดลง 10%)', cd: 50, cdVs: 12, mp: 10, power: 0.5, dur: 40, st: [['bleed', 4, 0.05]], ai: [0, 15] },
       { id: 'snare', th: 'ธนูตรึงเงา', desc: 'ยิงธนูเงาปักกลางฝูงในระยะ 16 เมตร ตรึงศัตรูทุกตัวในวง 4.6 เมตร ดูดมอนสเตอร์มารวมกัน แล้วระเบิด', cd: 9, power: 0.9, st: [['root', 2.4], ['weak', 4]], ai: [0, 16] },
       { id: 'leapshot', esc: true, th: 'กระโดดถอยยิง', desc: 'ตีลังกาถอยหลัง 5 เมตร ปล่อยธนูเถาวัลย์ 5 ดอกลงกลางฝูง หนามผุดเต็มวง 4.2 เมตร พันขาศัตรูทุกตัวในวง', cd: 7, power: 1.6, st: [['slow', 4], ['poison', 5]], ai: [0, 5] }
     ],
@@ -11583,7 +11583,7 @@ const Battle = (() => {
     const dz = Feel.dash(f), a = dz || seq[f.combo % seq.length], ci = dz ? seq.length - 1 : f.combo % seq.length; // dz = ท่าพิเศษหลังกลิ้ง (64-feel.js)
     if (!dz) f.combo++; f.comboT = 1.0;
     faceTarget(f, a.proj ? 30 : 7);
-    const rapid = f.buffs.rapid > 0 && a.proj === 'arrow' ? 1.3 : 1; // เร่งสายธนู: ยิงเร็วขึ้น 30%
+    const rapid = a.proj === 'arrow' ? Hawk.sc(f).spd : 1; // เนตรเหยี่ยววายุ (62-hawk.js)
     const hk = heavyK(f), cs = Feel.rush(f), sp = a.speed * f.spd * rapid * hk * cs * Dragoon.sc(f).spd; // cs = คอมโบต่อเนื่อง ตีไวขึ้น
     const dur = Models.clipDur(a.clip) / sp;
     f.state = 'atk'; f.st = 0; f.atkDef = a; f.atkL = Math.min(dur, a.max / f.spd / rapid / hk / cs); f.hitAt = Math.min(dur * a.hit, f.atkL * 0.7); f.recAt = f.atkL * (a.rec || 0); f.hitDone = false; f.queued = false;
@@ -11631,18 +11631,18 @@ const Battle = (() => {
       else if (a.proj === 'arrow') { const c = chest(tg); aim = c.clone().addScaledVector(tg.vel, c.distanceTo(from) / spd * 0.55); aim.y = c.y; aim.sub(from).setLength(38).add(from); }
       else aim = () => chest(tg);
       const fromC = from.clone();
-      Vfx.shoot({
+      Vfx.shoot(Hawk.arrow(f, a.proj === 'arrow' ? tg : null, {
         from, to: aim, hitTo: tg ? () => chest(tg) : null, speed: spd, color: f.color, size: a.big ? 0.26 : 0.17, kind: a.proj, homing: a.proj === 'orb' ? 1.0 : 0, hitR: tg ? (tg.hitR || 0.7 * tg.scale) : 0.7, maxT: a.proj === 'arrow' ? 1.25 : 1.9,
         onHit: (p) => { if (!tg || !S || S.over) return; if (wallBlocks(fromC, p, f.team)) { wallChip(p); return; } damage(f, tg, a.mult, { heavy: a.big, fromAtk: true, at: p, proj: a.proj }); if (S.mode.id === 'farm' || (a.proj === 'arrow' && !S.mode.vs)) near(f, tg, p, a); Vfx.burst(p, { n: a.big ? 26 : 14, color: f.color, color2: '#ffffff', speed: 5 }); }
-      });
-      // เร่งสายธนู: แตกเพิ่มสูงสุด 4 ดอก พุ่งใส่ตัวอื่นในฝูงตัวละดอก · มีเป้าน้อยก็ยังได้ 2 ดอกเสมอ (ดอกที่เหลือลงเป้าหลัก)
+      }));
+      // เนตรเหยี่ยววายุ: แตกเพิ่มสูงสุด 4 ดอก พุ่งใส่ตัวอื่นในฝูงตัวละดอก · มีเป้าน้อยก็ยังได้ 2 ดอกเสมอ (ดอกที่เหลือลงเป้าหลัก)
       if (a.proj === 'arrow' && f.buffs.rapid > 0 && tg) {
         const side = V().set(Math.cos(f.yaw), 0, -Math.sin(f.yaw)), es = enemiesOf(f).filter(e => e !== tg && Math.hypot(e.pos.x - tg.pos.x, e.pos.z - tg.pos.z) < 8 && e.pos.distanceTo(f.pos) < f.range + 5).sort((x, y) => x.pos.distanceToSquared(tg.pos) - y.pos.distanceToSquared(tg.pos)).slice(0, 4);
         while (es.length < 2) es.push(tg);
         es.forEach((e, i) => {
           const sd = (i % 2 ? 1 : -1) * (1 + (i >> 1)), fr = fromC.clone().addScaledVector(side, sd * 0.3); fr.y += 0.14; let am = aim.clone();
           if (e !== tg) { const c = chest(e); am = c.clone().addScaledVector(e.vel, c.distanceTo(fr) / spd * 0.55); am.y = c.y; am.sub(fr).setLength(38).add(fr); }
-          Vfx.shoot({ from: fr, to: am, hitTo: () => chest(e), speed: spd, color: '#ffc93a', size: 0.15, kind: 'arrow', hitR: e.hitR || 0.7 * e.scale, maxT: 1,
+          Vfx.shoot({ from: fr, to: am, hitTo: () => chest(e), speed: spd, color: Hawk.far(f, e) ? '#ffc83a' : '#3fe6c4', size: 0.15, kind: 'arrow', hitR: e.hitR || 0.7 * e.scale, maxT: 1,
             onHit: (p) => { if (!S || S.over) return; if (wallBlocks(fromC, p, f.team)) { wallChip(p); return; } damage(f, e, a.mult * (f.rapidMul || 0.5) * (e === tg ? 0.6 : 1), { fromAtk: true, at: p, proj: 'arrow', noReact: true, kb: 0.4 }); } });
         });
       }
@@ -11714,13 +11714,13 @@ const Battle = (() => {
     if (src.fxSk && !o.dot) { const x = src.fxSk; src.fxSk = null; if (performance.now() - x.at < 1600) SkillFx.hitSk(x.sk, src.style, at, dst.scale, x.rk > 1); }
     let crit = false;
     if (o.fromAtk && src.buffs.crit > 0) { crit = true; src.buffs.crit--; if (!o.sk) o.sk = src.critSk; } else if (!src.noCrit && !o.dot && Math.random() < (src.cls && src.cls.crit != null ? src.cls.crit : 0.08) + (qh(src, 'crit') ? 0.15 : 0) + Dragoon.sc(src).crit + Holy.sc(src).crit + Prime.sc(src).crit + Pets.b(src, 'crit')) crit = true; // ดาบคู่ 25% ธนู 22% สายอื่น 8%
-    let dmg = o.flat ? o.flat : src.atk * mult * (0.9 + Math.random() * 0.2) * (crit ? 1.8 + ((src.gx && src.gx.critd) || 0) + Holy.sc(src).critd + Prime.sc(src).critd + Pets.b(src, 'critd') : 1) * (src.state === 'ult' && src.ultMul ? src.ultMul : 1) * (1 - dst.def) * (1 - Gear.defCut(dst.defN || 0, src.lvl)) * (src.sts && src.sts.weak ? 0.78 : 1) * (dst.sts && dst.sts.brk ? 1.18 : 1) * (src.buffs.atkUp > 0 ? 1.25 : 1) * Dragoon.sc(src).atk * Sun.sc(src).atk * (src.buffs.team > 0 ? 1.4 : 1) * (1 + Pets.b(src, 'atk')) * (src.state === 'ult' ? 1 + Pets.b(src, 'ult') : o.sk && !o.fromAtk && !o.dot ? 1 + Pets.b(src, 'skill') : 1); if (S.mode.vs) { if (!o.dot) Versus.note(dst, src); dmg *= Versus.pow(src, dst); } // ช่วงเดือดท้ายเกมและลูกพลัง (64-versus.js)
+    let dmg = o.flat ? o.flat : src.atk * mult * (0.9 + Math.random() * 0.2) * (crit ? 1.8 + ((src.gx && src.gx.critd) || 0) + Holy.sc(src).critd + Prime.sc(src).critd + Pets.b(src, 'critd') : 1) * (src.state === 'ult' && src.ultMul ? src.ultMul : 1) * Hawk.arm(src, dst.def) * Hawk.arm(src, Gear.defCut(dst.defN || 0, src.lvl)) * Hawk.out(src, dst, o) * (src.sts && src.sts.weak ? 0.78 : 1) * (dst.sts && dst.sts.brk ? 1.18 : 1) * (src.buffs.atkUp > 0 ? 1.25 : 1) * Dragoon.sc(src).atk * Sun.sc(src).atk * (src.buffs.team > 0 ? 1.4 : 1) * (1 + Pets.b(src, 'atk')) * (src.state === 'ult' ? 1 + Pets.b(src, 'ult') : o.sk && !o.fromAtk && !o.dot ? 1 + Pets.b(src, 'skill') : 1); if (S.mode.vs) { if (!o.dot) Versus.note(dst, src); dmg *= Versus.pow(src, dst); } // ช่วงเดือดท้ายเกมและลูกพลัง (64-versus.js)
     /* โลกกว้าง: เลเวลห่างกันเกิน 4 มีผลชัดเจน มอนสเตอร์เลเวลสูงกว่าเราตีแรงขึ้นและโดนเราตีเบาลง (ผู้ใช้สั่ง 24 ธ.ค. 69) */
     if (dst.unit || src.unit) { const g = (dst.unit ? dst.lvl - src.lvl : src.lvl - dst.lvl) - 4; if (g > 0) dmg *= dst.unit ? Math.max(0.2, 1 - 0.035 * g) : Math.min(3.5, 1 + 0.08 * g); }
     if (o.proj && dst.cls && dst.cls.projDef) dmg *= 1 - dst.cls.projDef;     // สายประชิดทนกระสุนกว่า
     if (dst.petB && dst.petB.gd) dmg *= 1 - dst.petB.gd;                       // บัฟป้องกันของสัตว์เลี้ยง
     if (qh(dst, 'def')) dmg *= 0.8;                                            // บัฟคำถาม: รับดาเมจ -20%
-    dmg *= Dragoon.sc(dst).take * Sun.sc(dst).take * Holy.sc(dst).take;                                      // เกล็ดมังกร (62-dragoon.js)
+    dmg *= Dragoon.sc(dst).take * Sun.sc(dst).take * Holy.sc(dst).take * Hawk.take(dst, src, o);                                      // เกล็ดมังกร (62-dragoon.js)
     if (dst.buffs.guard > 0) dmg *= 0.6;                                       // ระหว่างพุ่งทะลวง
     if (dst.takeMul) dmg *= dst.takeMul(o, src);                              // บอสล่า: ล้มอยู่โดนแรงขึ้น
     if (o.fromAtk && src.buffs.counter > 0) { dmg *= 1.5; src.buffs.counter = 0; if (src.isPlayer || dst.isPlayer) Vfx.num(chest(dst).add(UP), 'สวนกลับ!', 'info'); }
@@ -12490,12 +12490,6 @@ const Battle = (() => {
         });
       });
     },
-    /* ธนู: เร่งสายธนู ยิงธรรมดาเร็วขึ้นและออกทีละ 3 ดอก (ผลอยู่ใน startAttack/doHit) */
-    rapid(f, sk) {
-      lock(f, 'Yes', 0.3, { speed: 2 }); f.buffs.rapid = sk.dur || 6; f.rapidMul = sk.power; f.rapidSk = sk;
-      Vfx.pillar(f.pos, { color: '#ffc93a', h: 3.2, r: 0.6 }); Vfx.ring(f.pos, { color: '#ffc93a', radius: 1.6, dur: 0.35, k: 2 });
-      Vfx.burst(chest(f), { n: 14, color: '#ffc93a', color2: '#ffffff', speed: 4, up: 2 });
-    },
   };
 
   /* มึน: ขยับไม่ได้ช่วงสั้น ดาวหมุนเหนือหัว (บอสล่าไม่มึน ใช้การล้มจากดาเมจสะสมแทน) */
@@ -12826,7 +12820,7 @@ const Battle = (() => {
     f.lagHp += (f.hp - f.lagHp) * Math.min(1, dt * 2.5);
     /* ออโต้: ผู้เล่นบังคับเดินเองอยู่ = สมองออโต้พักทั้งหมด ไม่ตี ไม่ใช้สกิล ปล่อยแล้วสู้ต่อเอง (ผู้ใช้สั่ง 23 ธ.ค. 69 ทุกโหมด) */
     if (f.alive && f.ai && !S.frozen) { if (f === S.player && S.input.manT > 0) { const a = f.ai; a.chain = 0; a.t = 0; a.move = null; a.goCrystal = false; f.intent.copy(S.input.man); if (S.mode.id === 'farm') (S.apHome = S.apHome || V()).copy(f.pos); } else aiTick(f, dt); } // ลากไปจุดไหน ออโต้ใช้จุดนั้นเป็นจุดประจำ
-    const moveSpd = (f.cls.move || 4.4) * (f.scale > 1.5 ? 0.6 : 1) * (f.buffs.slow > 0 ? 0.7 : 1) * (f.sts && f.sts.root ? 0 : 1) * (qh(f, 'spd') ? 1.2 : 1) * Holy.sc(f).mv * (1 + Pets.b(f, 'move'));
+    const moveSpd = (f.cls.move || 4.4) * (f.scale > 1.5 ? 0.6 : 1) * (f.buffs.slow > 0 ? 0.7 : 1) * (f.sts && f.sts.root ? 0 : 1) * (qh(f, 'spd') ? 1.2 : 1) * Holy.sc(f).mv * Hawk.sc(f).mv * (1 + Pets.b(f, 'move'));
     switch (f.state) {
       case 'idle': case 'move': {
         if (f.intent.lengthSq() > 0.01) {
@@ -13259,7 +13253,7 @@ const Battle = (() => {
         if (qb) bf.push([Object.keys(QBF).filter(k => qb.k[k]).map(k => QBF[k][0]), 'บัฟคำถาม', sec(qb.t)]);
         if (b.team > 0) bf.push(['skill-icons/crystal', 'โจมตี +40%', sec(b.team)]); if (b.atkUp > (qb ? qb.t + 1 : 0)) bf.push(['item-icons/atkup', 'โจมตี +25%', sec(b.atkUp)]); if (b.guard > 0) bf.push(['skill-icons/block', 'รับดาเมจ -40%', sec(b.guard)]); if (b.scale > 0) bf.push(['skill-icons/dragon_scale', 'เกล็ดมังกร ไม่ติดมึน', sec(b.scale)]); if (b.holy > 0) bf.push(['skill-icons/holy_guard', 'พรเทวา ไม่ติดสถานะ', sec(b.holy)]); if (b.sun > 0) bf.push(['skill-icons/sun_guard', 'โจมตี +' + Math.round((Sun.sc(me).atk - 1) * 100) + '% รับดาเมจ -' + Math.round((1 - Sun.sc(me).take) * 100) + '%', sec(b.sun)]); if (b.vamp > 0) bf.push(['skill-icons/warcry', 'ดูดเลือด ' + Math.round(me.vampV * 100) + '%', sec(b.vamp)]);
         Pets.hud(me).forEach(q => bf.push([q[0], q[1], sec(q[2])]));
-        if (b.prime > 0) bf.push(['skill-icons/prime_crit', 'คริ +' + Math.round(Prime.sc(me).crit * 100) + '% หลบ +' + Math.round(Prime.sc(me).ev * 100) + '%', sec(b.prime)]); if (b.crit > 0) bf.push(['skill-icons/prime_crit', 'คริแน่นอน', '×' + b.crit]); if (b.reflect > 0) bf.push(['skill-icons/if_shield', 'สะท้อน', sec(b.reflect)]); if (b.rapid > 0) bf.push(['skill-icons/rapid', 'ยิงเร็ว', sec(b.rapid)]);
+        if (b.prime > 0) bf.push(['skill-icons/prime_crit', 'คริ +' + Math.round(Prime.sc(me).crit * 100) + '% หลบ +' + Math.round(Prime.sc(me).ev * 100) + '%', sec(b.prime)]); if (b.crit > 0) bf.push(['skill-icons/prime_crit', 'คริแน่นอน', '×' + b.crit]); if (b.reflect > 0) bf.push(['skill-icons/if_shield', 'สะท้อน', sec(b.reflect)]); if (b.rapid > 0) bf.push(['skill-icons/rapid', 'ยิงเร็ว +' + Math.round((Hawk.sc(me).spd - 1) * 100) + '% ไกลเกิน ' + Hawk.sc(me).fm + ' ม. แรง +' + Math.round(Hawk.sc(me).far * 100) + '%', sec(b.rapid)]);
         if (b.orb > 0) bf.push(['item-icons/atkup', 'ลูกพลัง +35%', sec(b.orb)]); if (Versus.on() && b.pf > 0) bf.push(['skill-icons/dodge', 'ตีสวน x1.4', 'พร้อม']); if (Versus.isHot() && Versus.on()) bf.push(['item-icons/atkup', 'ช่วงเดือด +35%', '']);
         if (b.counter > 0) bf.push(['skill-icons/dodge', 'สวนกลับ', 'พร้อม']); if (b.slow > 0 && !(me.sts && me.sts.slow)) bf.push(['skill-icons/leapshot', 'เดินช้า', sec(b.slow), 1]);
         if (me.sts) Object.keys(me.sts).forEach(k => { if (STS[k] && STS[k].ic) bf.push(['skill-icons/' + STS[k].ic, STS[k].th, sec(me.sts[k].t), 2]); }); // 2 = มีป้ายใต้ตัวละครแล้ว มือถือซ่อน
@@ -14065,7 +14059,7 @@ const DarkMage = (() => {
     const Q = Array.from({ length: 64 }, () => ({ a: rnd(0, TAU), r: rnd(0.75, 1.15), y: rnd(2.3, 3.6), v: rnd(1.5, 2.3) })); // อีกาบินวนเหนือบ่อ
     flock(7, n + 0.3, 0.75, (i, t, p) => { const o = Q[i], a = o.a + t * o.v; p.set(at.x + Math.cos(a) * R * o.r, o.y + Math.sin(t * 2 + i) * 0.25, at.z + Math.sin(a) * R * o.r); }, 0.5);
   }
-  D.flock = flock;
+  D.flock = flock; D.fx = { birdMat, birdG };
   return D;
 })();
 
@@ -14546,12 +14540,13 @@ const Holy = (() => {
     fragmentShader: 'uniform float uA, uTime; varying vec2 vU; void main(){ float x = clamp(1.0 - abs(vU.x), 0.0, 1.0), y = clamp(vU.y, 0.0, 1.0), a = pow(x, 2.6) * smoothstep(0.0, 0.1, y) * pow(max(0.0, 1.0 - y), 0.8) * (0.85 + 0.15 * sin(uTime * 5.0 + y * 9.0)) * uA; vec3 c = mix(vec3(0.12, 0.4, 1.0), vec3(1.0, 0.55, 0.12), smoothstep(0.3, 0.8, y)); gl_FragColor = vec4(c * a * 0.6, a * 0.12); }' }, PRE));
   /* ขนนก: ยาว 1 ม. ชี้ +Y มีก้านกลาง โค้งนิด ๆ */
   let fg = null; const featherG = () => { if (fg) return fg; const P = [], U = [], I = [], nv = 9, nu = 4; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const v = j / nv, u = i / nu * 2 - 1, w = 0.115 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.1 + 0.9 * Math.pow(v, 0.8))), 0.55) * (v > 0.985 ? 0.12 : 1); P.push(u * w + 0.07 * v * v, v, -0.05 * u * u - 0.1 * v * v); U.push(u, v); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const q = j * (nu + 1) + i; I.push(q, q + 1, q + nu + 1, q + 1, q + nu + 2, q + nu + 1); } fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); fg.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); fg.setIndex(I); fg.computeVertexNormals(); return fg; };
-  const featherM = () => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uA: { value: 1 }, uTime: Mats.time }, vertexShader: 'varying vec3 vN, vV; varying vec2 vU; void main(){ vU = uv;' + IM + '}',
-    fragmentShader: `uniform float uA, uTime; varying vec3 vN, vV; varying vec2 vU; float hs(vec2 p){ return fract(sin(dot(p, vec2(12.98, 78.23))) * 43758.5); } void main(){ if (hs(floor(gl_FragCoord.xy)) > uA) discard; vec3 n = normalize(vN); float d = abs(dot(n, vV)), u = abs(vU.x), v = vU.y, br = 0.9 + 0.1 * sin((v * 1.0 - u * 0.12) * 190.0), rc = smoothstep(0.13, 0.03, u) * (1.0 - v * 0.7);
-      vec3 c = mix(vec3(0.95, 0.42, 0.06), vec3(0.8, 0.8, 0.88), smoothstep(0.02, 0.4, v)); c = mix(c, vec3(0.16, 0.42, 1.0), smoothstep(0.6, 1.0, v) * 0.75) * br * (0.62 + 0.42 * d) * (1.0 - 0.28 * u * u * u); c += vec3(1.0, 0.72, 0.28) * rc * 0.35 + vec3(1.0, 0.9, 0.7) * pow(max(0.0, 1.0 - abs(fract(uTime * 0.8) * 1.6 - 0.3 - v) * 5.0), 2.0) * 0.35; gl_FragColor = vec4(c, 1.0); }` });
+  const featherM = () => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uA: { value: 1 }, uC0: { value: new THREE.Color().setRGB(0.95, 0.42, 0.06) }, uC1: { value: new THREE.Color().setRGB(0.8, 0.8, 0.88) }, uC2: { value: new THREE.Color().setRGB(0.16, 0.42, 1) }, uTime: Mats.time }, vertexShader: 'varying vec3 vN, vV; varying vec2 vU; void main(){ vU = uv;' + IM + '}',
+    fragmentShader: `uniform float uA, uTime; uniform vec3 uC0, uC1, uC2; varying vec3 vN, vV; varying vec2 vU; float hs(vec2 p){ return fract(sin(dot(p, vec2(12.98, 78.23))) * 43758.5); } void main(){ if (hs(floor(gl_FragCoord.xy)) > uA) discard; vec3 n = normalize(vN); float d = abs(dot(n, vV)), u = abs(vU.x), v = vU.y, br = 0.9 + 0.1 * sin((v * 1.0 - u * 0.12) * 190.0), rc = smoothstep(0.13, 0.03, u) * (1.0 - v * 0.7);
+      vec3 c = mix(uC0, uC1, smoothstep(0.02, 0.4, v)); c = mix(c, uC2, smoothstep(0.6, 1.0, v) * 0.75) * br * (0.62 + 0.42 * d) * (1.0 - 0.28 * u * u * u); c += vec3(1.0, 0.72, 0.28) * rc * 0.35 + vec3(1.0, 0.9, 0.7) * pow(max(0.0, 1.0 - abs(fract(uTime * 0.8) * 1.6 - 0.3 - v) * 5.0), 2.0) * 0.35; gl_FragColor = vec4(c, 1.0); }` });
   /* ปีกหนึ่งข้าง: แถว ขนบินยาว 11 ขนกลาง 9 ขนสั้น 7 · u 0 = โคน 1 = ปลายปีก */
   const ROW = [[11, 1.55, 1, 0], [9, 0.95, 0.94, -0.05], [7, 0.55, 0.86, -0.1]], NW = 54;
   const wingPut = (im, op, fl) => { let i = 0; [1, -1].forEach(s => ROW.forEach(([n, L, e, z]) => { for (let j = 0; j < n; j++) { const u = j / (n - 1) * e, sw = 0.42 - fl * 0.5, x = (0.12 + 1.05 * u) * (0.35 + 0.65 * op), y = 0.05 + (0.75 * Math.sin(u * 1.9) + fl * u) * (0.4 + 0.6 * op), th = 2.75 - (0.35 + 2.0 * Math.pow(u, 0.85)) * op - fl * 0.6 * u, l = L * (0.62 + 0.5 * u) * op * (0.97 + 0.03 * (j % 2)); im.put(i++, s * x * Math.cos(sw), y, -0.2 - x * Math.sin(sw) + z, 0, s * sw, -s * th, s * l * 1.25, l, l); } })); im.done(); };
+  H.fx = { featherG, featherM, wingPut, NW };
 
   /* พรเทวา: ดาบแสงเล็กลอยวนรอบตัวตลอดเวลาที่มีบัฟ */
   H.bless = function (f, T) {
@@ -14971,6 +14966,62 @@ const Dragoon = (() => {
     end(1.48);
   };
   return DR;
+})();
+
+/* ---- 62-hawk.js ---- */
+
+/* ===== เนตรเหยี่ยววายุ: บัฟประจำสายธนู (ผู้ใช้สั่ง 30 ธ.ค. 69 แทน "เร่งสายธนู" 8 วินาที ให้สูสีกับเกล็ดมังกรและ Prime Crit) =====
+   ยิงเร็วขึ้น เดินเร็วขึ้น ยิงไกลเกิน fm เมตรแรงขึ้น (ดวล 4.5 ม. เพราะสนามแคบ ระยะเฉลี่ยกับสายประชิดราว 5 ม.) ธนูทะลุเกราะ รับดาเมจจากระยะไกลน้อยลง และลูกธนูยังแตกเพิ่มเหมือนเดิม (doHit ใน 60-combat.js)
+   จุดเด่นคือการรักษาระยะ โดนประชิดแล้วเสียโบนัสยิงไกล ตอนกดลมจึงผลักศัตรูในวง 4.5 เมตรออกไป · ใช้คีย์เดิม id 'rapid' และ buffs.rapid เลเวลสกิลของผู้เล่นจึงไม่หาย
+   ตัวเลขอยู่ที่ PV (มอนสเตอร์/บอส) และ VS (ดวลกันเอง) · ภาพเหยี่ยว assets/vfx/hawk จาก make_hawk_vfx.py · ทดสอบ tests/t_hawk.py */
+const Hawk = (() => {
+  const K = Battle.mk, { CSK, lock, chest, damage, enemiesOf, V } = K, { prop, shake, many, live, flat, rnd } = K.aoe;
+  const G = () => Battle.state(), TAU = 6.2832, W = {}, C = '#3fe6c4', D = '#0a5a78', AU = '#ffc83a';
+  const B0 = { spd: 1, mv: 1, far: 0, prc: 0, rng: 0 };
+  const PV = { spd: 1.25, mv: 1.2, far: 0.25, prc: 0.3, rng: 0.2, fm: 7, dur: 40, kb: 9, pw: 1 }, VS = { spd: 1.2, mv: 1.15, far: 0.2, prc: 0.25, rng: 0.1, fm: 4.5, dur: 8, kb: 9, pw: 1.1 };
+  W.PV = PV; W.VS = VS; W.R = 4.5;
+  const now = () => { const s = G(); return s && s.mode && s.mode.vs ? VS : PV; };
+  W.on = (f) => !!(f && f.buffs && f.buffs.rapid > 0);
+  W.sc = (f) => W.on(f) ? now() : B0;
+  W.far = (f, e) => W.on(f) && !!e && flat(f.pos, e.pos) > now().fm;
+  /* ตัวคูณดาเมจฝั่งผู้ยิงและฝั่งผู้รับ: เรียกจาก damage() */
+  W.out = (src, dst, o) => o.dot || o.flat || !W.far(src, dst) ? 1 : 1 + now().far;
+  W.arm = (src, cut) => 1 - cut * (1 - W.sc(src).prc);                       // cut = ส่วนที่เกราะกันไว้
+  W.take = (dst, src, o) => W.on(dst) && !o.dot && (o.proj || flat(src.pos, dst.pos) > 5) ? 1 - now().rng : 1;
+
+  const eo = (x) => { x = Math.min(1, Math.max(0, x)); return 1 - Math.pow(1 - x, 3); };
+  /* ขนนกลมวนรอบตัวสองเกลียวตลอดเวลาที่มีบัฟ + ปีกลมกางตอนเริ่ม */
+  W.buff = function (f, T) {
+    f.buffs.rapid = Math.max(0, T); if (f.hawkOn) return; f.hawkOn = true; const lo = Engine.lite, n = lo ? 4 : 8, Fe = Holy.fx, tint = (m) => { m.uniforms.uC0.value.setRGB(1, 0.5, 0.05); m.uniforms.uC1.value.setRGB(0.3, 0.88, 0.72); m.uniforms.uC2.value.setRGB(0.02, 0.4, 0.55); return m; };
+    const ma = tint(Fe.featherM()), wm = tint(Fe.featherM()), wg = new THREE.Group(); wg.rotation.order = 'YXZ'; let a = 0, em = 0; const WL = 2.2;
+    const grp = prop((t, dt) => {
+      const q = W.on(f) && f.alive && !f.disposed, s = f.scale || 1, vis = f.hero.root.visible !== false, B = f.buffs.rapid || 0; a += ((q ? 1 : 0) - a) * Math.min(1, dt * 6); if (!q && a < 0.03) return false;
+      const bl = q && B < 3 ? 0.65 + 0.35 * Math.sin(t * 13) : 1; ma.uniforms.uA.value = a * bl; im.visible = vis;
+      for (let i = 0; i < n; i++) { const k = i % 2, sg = k ? -1 : 1, w = i / n * TAU + sg * t * 2.3, r = (0.92 + 0.1 * Math.sin(t * 2 + i)) * s, y = (0.3 + 1.25 * (0.5 + 0.5 * Math.sin(t * 1.1 + i * 1.9))) * s, z = (0.42 + 0.08 * k) * s * a; im.put(i, f.pos.x + Math.sin(w) * r, f.pos.y + y, f.pos.z + Math.cos(w) * r, 1.25, w + sg * 1.57, 0.5 * sg, z * 1.1, z, z); } im.done();
+      const gone = Math.min(1, Math.max(0, (t - WL) / 0.4)), op = eo((t - 0.05) / 0.35); wg.visible = q && vis && gone < 1; if (wg.visible) { wg.position.set(f.pos.x, f.pos.y + 1.15 * s, f.pos.z); wg.rotation.y = f.yaw; wg.scale.setScalar(0.82 * s); wm.uniforms.uA.value = 1 - gone; Fe.wingPut(wings, op, Math.sin(t * 9) * 0.13); }
+      em -= dt; if (em <= 0 && q && vis) { em = lo ? 0.3 : 0.11; const w = rnd(0, TAU), r = 0.7 * s; Vfx.spark(V().set(f.pos.x + Math.sin(w) * r, f.pos.y + rnd(0.05, 0.6) * s, f.pos.z + Math.cos(w) * r), { x: Math.cos(w) * 2.2, y: rnd(0.8, 1.6), z: -Math.sin(w) * 2.2 }, Math.random() < 0.7 ? C : AU, 0.12, 0.45, -0.2, 1, 1); }
+      return true;
+    });
+    wg.own = grp.own; const im = Elem.inst(grp, Fe.featherG(), ma, n), wings = Elem.inst(wg, Fe.featherG(), wm, Fe.NW); grp.add(wg); grp.own(ma); grp.own(wm); grp.own({ dispose: () => { f.hawkOn = false; } });
+  };
+
+  /* กดสกิล: เหยี่ยวลมโฉบจากฟ้าด้านหลัง วนผ่านหัวแล้วรวมร่าง › ลมระเบิดออก › ได้บัฟทันที (กดแล้วไม่ต้องยืนรอ) */
+  CSK.rapid = function (f, sk) {
+    lock(f, 'Yes', 0.36, { speed: 2 }); f.rapidMul = sk.power; f.rapidSk = sk; W.buff(f, Math.min(sk.dur || 40, now().dur)); const c = f.pos.clone().setY(0), s = f.scale || 1, yaw = f.yaw, L = 0.42;
+    Vfx.circle(c, { tex: 'ranged', r: 1.9, color: C, dark: D, dur: 0.9, spin: 2.2 }); SkillFx.gather(chest(f), C, many(14), 2);
+    const M = DarkMage.fx, ma = M.birdMat('hawk', 0.55, 13, 0.5), b = new THREE.Mesh(M.birdG(), ma), p = V(), l = V(); b.frustumCulled = false; b.renderOrder = 7; b.rotation.order = 'YXZ'; let hit = false;
+    const grp = prop((t) => {
+      const u = Math.min(1, t / L), e = u * u * (3 - 2 * u), o = t > L ? (t - L) / 0.5 : 0; if (o >= 1 || !f.alive) return false;
+      if (!o) { const w = yaw + Math.PI + 1.5 * (1 - e), r = 7 * Math.pow(1 - e, 1.1); p.set(f.pos.x + Math.sin(w) * r, f.pos.y + 1.7 * s + 6.5 * Math.pow(1 - e, 1.6), f.pos.z + Math.cos(w) * r); b.position.copy(p); if (t > 0.02) { l.subVectors(p, l); b.rotation.set(-Math.atan2(l.y, Math.hypot(l.x, l.z) + 1e-3), Math.atan2(l.x, l.z), 0.5 * (1 - e)); } l.copy(p); b.scale.setScalar(3.1 * s * Math.min(1, t / 0.08)); ma.uniforms.uA.value = 1; Vfx.spark(p, { x: rnd(-1, 1), y: rnd(-0.5, 1), z: rnd(-1, 1) }, Math.random() < 0.6 ? C : AU, 0.2, 0.4, 0, 1, 1); }
+      else { if (!hit) { hit = true; burst(); } b.position.set(f.pos.x, f.pos.y + (1.9 + o * 1.5) * s, f.pos.z); b.rotation.set(-0.95, f.yaw, 0); b.scale.setScalar((2.6 + o * 1.3) * s); ma.uniforms.uA.value = 1 - o * o; } // เงาเหยี่ยวกางปีกเหนือหลังแล้วลอยขึ้นหายไป
+      return true;
+    });
+    grp.add(b); grp.own(ma);
+    const burst = () => { if (!live()) return; const g = f.pos.clone().setY(0), Q = now(); enemiesOf(f).forEach(e => { if (flat(e.pos, g) <= W.R + e.radius) damage(f, e, Q.pw, { sk, heavy: true, kb: Q.kb }); }); Vfx.ring(g, { color: C, dark: D, radius: W.R, dur: 0.38, k: 2 }); Vfx.card(g, { tex: 'vortex', color: C, dark: D, face: 'ground', size: 1.6, size2: 5.4, spin: 7, dur: 0.6, inn: 0, hold: 0.25, k: 1.8, cov: 0.4 }); Vfx.pillar(g, { color: C, dark: D, h: 4.2, r: 0.7, dur: 0.5 }); Vfx.glint(chest(f), { color: AU, size2: 2.6, dur: 0.34 }); Vfx.burst(chest(f), { n: many(26), color: C, color2: AU, speed: 7, size: 0.2 }); if (!Engine.lite) Phys.dust(g, { n: 5, size: 0.6, out: 4, spread: 0.6 }); shake(0.12); Sfx.play('swing', { style: 'dual', heavy: true, at: g, quiet: !f.isPlayer }); if (f.isPlayer) Vfx.num(chest(f).add(V().set(0, 0.55, 0)), 'รักษาระยะไกลเกิน ' + now().fm + ' เมตร ยิงแรงขึ้น!', 'info'); };
+  };
+  /* ลูกธนูระหว่างมีบัฟ: หางลมเขียวฟ้า ดอกที่ได้โบนัสยิงไกลเป็นสีทอง */
+  W.arrow = (f, tg, o) => { if (!W.on(f)) return o; const g = W.far(f, tg); o.color = g ? AU : C; if (!Engine.lite || f.isPlayer) { o.trail = g ? AU : C; o.trailW = o.size > 0.2 ? 0.2 : 0.13; o.trailN = 10; } return o; };
+  return W;
 })();
 
 /* ---- 62-hunt.js ---- */
@@ -16988,7 +17039,7 @@ const Party = (() => {
       g.hero.root.rotation.y = g.yaw;
       g.st += raw;
       if (g.state === 'skill' && g.st > (g.lockL || 0.5)) g.state = 'idle';
-      ['reflect', 'atkUp', 'scale', 'sun', 'counter', 'guard', 'slow', 'rapid', 'vamp', 'orb'].forEach(k => { if (g.buffs[k] > 0) g.buffs[k] -= raw; });
+      ['reflect', 'atkUp', 'scale', 'sun', 'holy', 'prime', 'counter', 'guard', 'slow', 'rapid', 'vamp', 'orb'].forEach(k => { if (g.buffs[k] > 0) g.buffs[k] -= raw; });
       if (g.forceT && (now() > g.forceTt || !g.forceT.alive)) g.forceT = null;
       g.kb.set(0, 0, 0); g.leap = g.dash = g.launch = null; // ตำแหน่งมาจากเครื่องเจ้าของเท่านั้น
       if (g.flash > 0) { g.flash = Math.max(0, g.flash - raw * 8); g.hero.setHit(g.flash * 0.32); }
