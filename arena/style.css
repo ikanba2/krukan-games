@@ -2341,3 +2341,9 @@ body { --bt: 27px; --bw: calc(50vw - var(--hl) - var(--pf) - var(--pw) - 50px); 
 .opx .btn.no { filter: grayscale(.8) brightness(.95); opacity: .65; }
 .opx .btn.nudge { animation: opNg .5s ease 2; } @keyframes opNg { 50% { transform: scale(1.08); filter: brightness(1.25); } }
 .boot-ver { display: inline-block; margin-left: 10px; font-size: .86em; opacity: .9; white-space: nowrap; }
+
+/* ครูแจกชุดเกราะพร้อมขั้นตีบวก และโล่ในหมวดอาวุธ (31 ธ.ค. 69) */
+.grantp .gr-tabs { gap: 5px; } .grantp .gr-tabs button { padding-left: 11px; padding-right: 11px; white-space: nowrap; } .grantp .gr-wf { gap: 5px; margin-bottom: 8px; } .grantp .gr-wf button { min-height: 32px; padding: 3px 10px; font-size: 14px; }
+.gr-sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px; } .gr-set { padding: 7px 8px 8px; background: #e9f0fb; clip-path: var(--cut-s); } .gr-set .h { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; } .gr-set .h b { font-size: 15.5px; line-height: 1.25; } .gr-set .h small { flex: 1; font-size: 12.5px; color: #4a557c; white-space: nowrap; } .gr-set button { background: #fff; color: var(--ink); clip-path: var(--cut-s); } .gr-set .h button { min-height: 32px; padding: 3px 12px; font-size: 13.5px; white-space: nowrap; }
+.gr-set .p { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; } .gr-set .p button { min-height: 58px; padding: 3px 2px 4px; text-align: center; } .gr-set .p .ii { display: block; width: 38px; height: 38px; margin: 0 auto; } .gr-set .p small { display: block; font-size: 12px; line-height: 1.2; } .gr-set button.on { background: #1f6fe0; color: #fff; }
+.wsk .wup { display: block; color: #0b6b3a; font-weight: 700; }
