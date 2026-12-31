@@ -19957,7 +19957,7 @@ const UI = (() => {
         data = await Api.call('tOverview', { room });
         const cs = data.courses.filter(c => c.enabled);
         body.innerHTML = `<table class="tbl"><tr><th>เลขที่</th><th>ชื่อ</th><th></th><th>ฮีโร่</th><th>Lv</th><th>TP</th><th>บัตร</th><th title="EXP จากการต่อสู้วันนี้ จากลิมิตของวัน">EXP วันนี้</th><th>XP</th>${cs.map(c => `<th title="${esc(c.title)}"><span style="color:${fam(c.family).color}">${esc(c.code)}</span></th>`).join('')}<th>เรตติ้ง</th><th>ชนะ/แพ้</th><th>เข้าล่าสุด</th><th>รหัส</th></tr>
-          ${data.rows.map(r => `<tr><td>${r.number}</td><td>${esc(r.name)}</td><td><button class="btn sm yl g1" data-n="${r.number}">แจก</button></td><td>${esc(r.heroName || '–')}</td><td>${r.lvl}</td><td>${r.tp}</td><td class="cds">${(r.cards || []).map(c => U.itIc(c.id || c)).join('') || '–'}</td><td>${r.ex ? `<span${r.ex[0] >= r.ex[1] ? ' style="color:#c2410c;font-weight:800"' : ''}>${r.ex[0]} จาก ${r.ex[1]}</span>` : '–'}</td><td>${r.xp}</td>${cs.map(c => `<td>${r.byCourse[c.code] || 0}</td>`).join('')}<td>${r.rating}</td><td>${r.wins}/${r.losses}</td><td>${r.lastSeen ? new Date(r.lastSeen).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) : '–'}</td><td class="pnc"><span class="pn ${r.pin || 'no'}">${r.pin === 'own' ? 'ตั้งเอง' : r.pin === 'def' ? '2468' : 'รหัสบทเรียน'}</span><button class="btn gh sm prs" data-n="${r.number}">รีเซ็ต</button></td></tr>`).join('')}</table>`;
+          ${data.rows.map(r => `<tr><td>${r.number}</td><td>${esc(r.name)}</td><td><button class="btn sm yl g1" data-n="${r.number}">แจก</button></td><td>${esc(r.heroName || '–')}</td><td>${r.lvl}</td><td>${r.tp}</td><td class="cds">${(r.cards || []).map(c => U.itIc(c.id || c)).join('') || '–'}</td><td>${r.ex ? `<span${r.ex[0] >= r.ex[1] ? ' style="color:#c2410c;font-weight:800"' : ''}>${r.ex[0]} จาก ${r.ex[1]}</span>${r.ex[3] ? ' <b style="color:#c2410c">เพดานสะสมเต็ม</b>' : ''}` : '–'}</td><td>${r.xp}</td>${cs.map(c => `<td>${r.byCourse[c.code] || 0}</td>`).join('')}<td>${r.rating}</td><td>${r.wins}/${r.losses}</td><td>${r.lastSeen ? new Date(r.lastSeen).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) : '–'}</td><td class="pnc"><span class="pn ${r.pin || 'no'}">${r.pin === 'own' ? 'ตั้งเอง' : r.pin === 'def' ? '2468' : 'รหัสบทเรียน'}</span><button class="btn gh sm prs" data-n="${r.number}">รีเซ็ต</button></td></tr>`).join('')}</table>`;
         body.querySelectorAll('.prs').forEach(b => b.onclick = () => pinReset(data.rows.find(r => r.number === +b.dataset.n)));
         body.querySelectorAll('.g1').forEach(b => b.onclick = () => U.grant(room, data.rows, +b.dataset.n, load));
       } catch (e) { body.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
@@ -21078,7 +21078,7 @@ const UI = (() => {
         <section><h4>คำถามโผล่ทุกกี่วินาที</h4>${row('gap', [[0, 'ตามปกติ'], [20, '20'], [30, '30'], [45, '45'], [60, '60'], [90, '90'], [120, '120'], [180, '180']])}
           <p class="ev-n">นับหลังจากเก็บคริสตัลดวงก่อน ใช้กับโลกกว้าง ล่าบอส และเก็บเลเวล (ปาร์ตี้ใช้ค่าของหัวหน้าห้อง) บอสห้องเรียนและดวลจัดอันดับไม่เปลี่ยน</p></section>
       </div>
-      <div class="ev-f"><span class="sum"></span><button class="btn gh sm rz">รีเซ็ตลิมิตวันนี้</button><button class="btn pk go">บันทึก</button></div></div></div>`);
+      <div class="ev-f"><span class="sum"></span><button class="btn gh sm rz">รีเซ็ตลิมิตทั้งหมด</button><button class="btn pk go">บันทึก</button></div></div></div>`);
     const $ = (q) => el.querySelector(q), list = () => D.levels.filter(l => sel.has(l)), who = () => list().length === D.levels.length ? 'ทุกชั้นและสมาชิกภายนอก' : list().map(NAME).join(' ');
     const tag = (l) => { const e = D.ev[l] || {}, a = []; if (e.f && e.t >= D.day) a.push(U.evTxt(e) + (e.on ? ' ถึง ' + thD(e.t) : ' เริ่ม ' + thD(e.f))); if (e.q) a.push('ปลดล็อก ' + e.q + ' ข้อ'); if (e.gap) a.push('คำถาม ' + e.gap + ' วิ'); return a.join(' · ') || 'ตามปกติ'; };
     const draw = () => {
@@ -21093,8 +21093,8 @@ const UI = (() => {
     const close = () => { el.remove(); after && after(); }; $('.close-x').onclick = close;
     $('.go').onclick = async () => { try { D = await U.run('กำลังบันทึก', () => Api.call('tEvent', { levels: list(), set: F })); } catch (e) { return; } U.toast('บันทึกแล้ว ใช้กับ ' + who() + ' นักเรียนที่เล่นอยู่จะได้ค่าใหม่ตอนเริ่มรอบถัดไป'); draw(); };
     $('.rz').onclick = async () => {
-      if (!(await U.confirm('ให้นักเรียนทุกคนใน ' + who() + ' เริ่มนับลิมิต EXP ของวันนี้ใหม่ใช่ไหม เลเวลและของไม่หาย', 'รีเซ็ตลิมิต'))) return;
-      try { D = await U.run('กำลังรีเซ็ตลิมิต', () => Api.call('tEventReset', { levels: list() })); } catch (e) { return; } U.toast('รีเซ็ตแล้ว ' + who() + ' เก็บเลเวลวันนี้ได้ใหม่'); draw();
+      if (!(await U.confirm('ให้นักเรียนทุกคนใน ' + who() + ' เริ่มนับลิมิตใหม่ใช่ไหม ปลดทั้งลิมิตรายวันและเพดานสะสม EXP ที่ค้างอยู่จะนับเข้าเลเวลทันที เลเวลและของไม่หาย', 'รีเซ็ตลิมิต'))) return;
+      try { D = await U.run('กำลังรีเซ็ตลิมิต', () => Api.call('tEventReset', { levels: list() })); } catch (e) { return; } U.toast('รีเซ็ตแล้ว ' + who() + ' เก็บเลเวลต่อได้เลย นักเรียนที่เปิดเกมค้างไว้ให้เข้าใหม่'); draw();
     };
     draw();
   };
