@@ -51,13 +51,13 @@ input, select { font-family: inherit; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; font-size: 14px; font-weight: 700; background: rgba(255, 255, 255, .07); clip-path: var(--cut-s); }
 .tp { color: var(--yl); font-weight: 800; }
 .tp::before { content: ''; display: inline-block; width: 1.15em; height: 1.15em; margin-right: 3px; vertical-align: -.22em; background: url(assets/item-icons/coin.webp) center / contain no-repeat; }
-.toast-wrap { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 60; display: grid; gap: 8px; pointer-events: none; }
+.toast-wrap { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 98; display: grid; gap: 8px; pointer-events: none; }
 .toast { padding: 12px 20px; background: rgba(10, 14, 36, .95); clip-path: var(--cut-s); box-shadow: inset 0 0 0 1px rgba(56, 232, 255, .35); font-size: 16px; animation: tIn .25s ease-out; max-width: 90vw; }
 .toast.bad { box-shadow: inset 0 0 0 1px rgba(255, 78, 106, .55); }
 @keyframes tIn { from { opacity: 0; transform: translateY(-10px); } }
 .scr { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 18px; }
 .scr.dim { background: radial-gradient(ellipse at center, rgba(5, 8, 22, .45), rgba(5, 8, 22, .88)); }
-.loading { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; background: rgba(5, 8, 22, .55); }
+.loading { position: fixed; inset: 0; z-index: 92; display: grid; place-items: center; background: rgba(5, 8, 22, .55); }
 .spin { width: 54px; height: 54px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .12); border-top-color: var(--cy); animation: sp 0.8s linear infinite; }
 @keyframes sp { to { transform: rotate(360deg); } }
 .loading .lmsg { margin-top: 14px; color: var(--dim); text-align: center; }
@@ -2336,3 +2336,8 @@ body { --bt: 27px; --bw: calc(50vw - var(--hl) - var(--pf) - var(--pw) - 50px); 
 @media (max-width: 860px) { .ev-b { display: block; } .ev-b section { margin-bottom: 10px; } .ev-lv { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); } .ev-3 { grid-template-columns: 1fr; gap: 4px; } .ev-f { flex-wrap: wrap; } .ev-f .sum { flex-basis: 100%; } .teach .ward-head { flex-wrap: wrap; } }
 @media (max-width: 480px) { .ev-d { grid-template-columns: 1fr; } }
 @media (max-height: 560px) { .evp { height: calc(var(--vh, 1vh) * 97); padding: 8px 12px; gap: 6px; } .ev-b section { padding: 8px 10px; } .ev-f .sum { font-size: 12.5px; } }
+
+/* แผงออปชั่น: หินหมดหรือ TP ไม่พอ ปุ่มสีจางแต่ยังแตะได้ แล้วบอกเหตุผล (31 ธ.ค. 69) */
+.opx .btn.no { filter: grayscale(.8) brightness(.95); opacity: .65; }
+.opx .btn.nudge { animation: opNg .5s ease 2; } @keyframes opNg { 50% { transform: scale(1.08); filter: brightness(1.25); } }
+.boot-ver { display: inline-block; margin-left: 10px; font-size: .86em; opacity: .9; white-space: nowrap; }
