@@ -16418,7 +16418,7 @@ const Hunt = (() => {
       desc: 'กระโดดทุบ ปล่อยสปอร์พิษเป็นวงบนพื้น ยืนในวงนานเลือดลดและเดินช้า เหมาะเป็นตัวแรก' },
     { id: 'ogre', th: 'โกเลมหินคราม', rank: 1, star: 2, theme: 'GEN', hpK: 144, pow: 1.0, radius: 1.5, walk: 2.3, run: 5.5, turn: 2.4, color: '#4fc3ff',
       desc: 'ทุบหมัดหินหนักมาก ปาหินก้อนใหญ่ หนามหินพุ่งจากพื้น' },
-    { id: 'dragon', th: 'มังกรเปลวสุริยะ', rank: 3, star: 4, theme: 'LAVA', hpK: 178, pow: 1.02, radius: 1.8, walk: 2.6, run: 7, turn: 2.6, color: '#ff7a1a', flyer: 1,
+    { id: 'dragon', th: 'มังกรเปลวสุริยะ', rank: 3, star: 4, theme: 'LAVA', hpK: 178, pow: 1.02, cap: 0.1, capR: 0.0205, radius: 1.8, walk: 2.6, run: 7, turn: 2.6, color: '#ff7a1a', flyer: 1,
       desc: 'บินขึ้นฟ้าพ่นลูกไฟ โฉบต่ำ แล้วทิ้งตัวกระแทก ตอนบินตีไม่โดน หลบให้ครบแล้วบุกตอนลงพื้น' }
   ];
   H.get = (id) => H.LIST.find(m => m.id === id);
@@ -16467,7 +16467,7 @@ const Hunt = (() => {
      อยู่สูงเกิน 2.2 เมตร (f.sky) ตีไม่โดน · ตอนโฉบเรี่ยพื้นตีสวนได้ ถ้าสะสมจนเซ มังกรร่วงลงพื้นทันที
      up = ท่าที่ใช้กลางอากาศเท่านั้น (w: 0 ไม่ถูกสุ่มหยิบตอนอยู่บนพื้น) · first = คูลดาวน์ตอนเริ่มสู้ */
   /* บอสขั้นเทพ (ผู้ใช้สั่ง 1 ม.ค. 70 "ตัวใหญ่กว่าเดิม 2 เท่า เก่งแบบก้าวกระโดด"): เลือดต่ำกว่า 30% เข้าร่างสุดท้าย เร็วและแรงขึ้นอีก · สนามกว้าง กล้องถอยไกลให้เห็นทั้งตัว */
-  const last = (b) => !!b.def.capR && b.f.hp < b.f.maxHp * 0.3;
+  const last = (b) => b.def.rank === 4 && b.f.hp < b.f.maxHp * 0.3;
   H.arena = (def) => def && def.rank === 4 ? { R: 30, camDist: 15, camH: 5.2, lookMix: 0.46, lookUp: 1.9 } : { R: 22, camDist: 8.8, camH: 3.9, lookMix: 0.5 };
   H.airSet = (o) => {
     o = o || {}; const el = o.ball || 'fire';
@@ -16583,13 +16583,14 @@ const Hunt = (() => {
     const RK = H.rank(def);
     const refAtk = Gear.grow('atk', lvl), refHp = Gear.grow('hp', lvl);
     const maxHp = Math.round(refAtk * def.hpK * RK.hp * (o.hpMul || 1) * Gear.tough(lvl, 'b'));
+    const ease = def.rank < 4 && lvl < 100 ? 1 + (100 - lvl) / 45 : 1; // เพดานดาเมจของบอสรุ่นเก่าผ่อนให้ผู้เล่นต่ำกว่า Lv.100 (1 ม.ค. 70)
     const h = hero.height;
     const f = {
       id: 'boss', hero, team: 1, name: def.th, look: null, lvl, maxHp, hp: maxHp, lagHp: maxHp, atk: refHp * 0.1 * def.pow * (o.atkMul || 1) * Gear.hit(lvl), def: 0, shield: false,
       spd: 1, range: 3, style: 'boss', pos: hero.root.position, yaw: 0, kb: V(), intent: V(), state: 'idle', st: 0, combo: 0, comboT: 0, iframe: 0, armor: 1e9,
       cds: {}, ult: 0, buffs: {}, alive: true, flash: 0, skills: [], isPlayer: false, ai: null, radius: def.radius, scale: Math.min(h / 1.55, 4.6), chestH: Math.min(h * 0.5, 4.4), /* ตัวยักษ์: ระยะวาร์ปและจุดเล็งของผู้เล่นคงเท่าบอสตัวใหญ่ปกติ */ hitR: def.radius * 0.95,
       spec: {}, immortal: false, cls: { move: 0, sk: null, th: def.th }, vel: V(), lastPos: V(), freezeT: 0, bubble: { set() { }, dispose() { } },
-      kbMul: 0.05, mass: 12, noCrit: true, color: def.color, boss: true, cap: def.cap || 0, capR: def.capR || 0
+      kbMul: 0.05, mass: 12, noCrit: true, color: def.color, boss: true, cap: (def.cap || 0) * ease, capR: (def.capR || 0) * ease
     };
     hero.root.add(kit.footRing('#ff4f7a', def.radius * 1.15));
     S.fighters.push(f);
@@ -17463,11 +17464,11 @@ Battle.skHit = {"pve":{"blade/dragon_bash":[1.51,1],"blade/dragon_claw":[2.16,3]
 
   /* ---------- รายชื่อในหน้าเลือกบอส (ต่อจาก 3 ตัวแรก ปลดล็อกทีละตัว) ---------- */
   Hunt.LIST.push(
-    { id: 'spider', th: 'มังกรกระดูกวิญญาณ', rank: 3, star: 5, theme: 'CRYSTAL', hpK: 192, pow: 1.02, radius: 1.8, walk: 2.8, run: 7.5, turn: 3.0, color: '#3fe0c8', flyer: 1,
+    { id: 'spider', th: 'มังกรกระดูกวิญญาณ', rank: 3, star: 5, theme: 'CRYSTAL', hpK: 192, pow: 1.02, cap: 0.1, capR: 0.019, radius: 1.8, walk: 2.8, run: 7.5, turn: 3.0, color: '#3fe0c8', flyer: 1,
       desc: 'บอสสุดท้าย พ่นลำแสงวิญญาณยาวทั้งสนาม สาปพื้นให้ยืนไม่ได้ บินขึ้นฟ้าโปรยไฟวิญญาณแล้วโฉบซ้ำ' },
-    { id: 'raptor', th: 'ไวเวิร์นจักรกลสายฟ้า', rank: 3, star: 2, theme: 'BEACH', hpK: 156, pow: 0.96, radius: 1.7, walk: 3.4, run: 9, turn: 3.8, color: '#38e8ff', flyer: 1,
+    { id: 'raptor', th: 'ไวเวิร์นจักรกลสายฟ้า', rank: 3, star: 2, theme: 'BEACH', hpK: 156, pow: 0.96, cap: 0.1, capR: 0.023, radius: 1.7, walk: 3.4, run: 9, turn: 3.8, color: '#38e8ff', flyer: 1,
       desc: 'บินบ่อยและเร็วที่สุด ยิงมิสไซล์จากฟ้า โฉบซ้ำสองรอบ บนพื้นฟาดปีกกว้างและยิงสายฟ้า' },
-    { id: 'snake', th: 'มังกรพิษมรกต', rank: 3, star: 3, theme: 'BAMBOO', hpK: 166, pow: 0.98, radius: 1.9, walk: 2.6, run: 7, turn: 2.6, color: '#5dff7a', flyer: 1,
+    { id: 'snake', th: 'มังกรพิษมรกต', rank: 3, star: 3, theme: 'BAMBOO', hpK: 166, pow: 0.98, cap: 0.1, capR: 0.022, radius: 1.9, walk: 2.6, run: 7, turn: 2.6, color: '#5dff7a', flyer: 1,
       desc: 'พ่นกรดทิ้งบ่อพิษค้างบนพื้น ฟาดหางหนามรอบตัว ตอนคลั่งฝนกรดตกทั้งสนาม' },
     { id: 'orc', th: 'ขุนศึกออร์คซามูไร', rank: 1, star: 3, theme: 'DT', hpK: 156, pow: 1.02, radius: 1.45, walk: 2.8, run: 6.5, turn: 3.2, color: '#8fd14f',
       desc: 'ฟันดาบสองจังหวะ คำรามผลักกระเด็น ตอนคลั่งหมุนดาบไล่ตาม' },
