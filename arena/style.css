@@ -2574,3 +2574,9 @@ body.has-fs .ward-head { padding-right: 58px; } body:has(.ward:not(.nofr)) #fsbt
 @media (min-height: 561px) and (min-width: 761px) { .in-battle #ui .t3s { margin-top: 24px; } .in-battle #ui:has(.t3s) .combo { top: calc(var(--ht) + var(--bh) + 10px); } }
 @media (max-height: 560px) { .in-battle #ui:has(.t3s) .combo { top: calc(var(--ht) + var(--bh) + 6px); } }
 .in-battle #ui .combo.hot.hot { background: none; } /* ป้าย .hot ของเมนูห้ามลามมาที่ตัวนับคอมโบ */
+/* บอสขั้นเทพ: 2 ใบเต็มแถว */
+.hrank.r4, .rk.r4 { --rc: #d89a1e; }
+@media (min-width: 1000px) and (min-height: 561px) { .hunt .hcard.r4 { grid-column: span 6; } }
+@media (max-height: 560px) and (orientation: landscape) { .hunt .hcard.r4 { grid-column: span 6; } }
+/* การ์ดบอสสูงตามข้อความเสมอ ล้นจอให้เลื่อน · ตัวที่ล็อกบอกแค่เงื่อนไขปลดล็อก */
+.hunt .body { grid-auto-rows: max-content; overflow-y: auto; } .hunt .hcard { height: auto; } .hunt .hcard.lock small:not(.rc) { display: none !important; }
