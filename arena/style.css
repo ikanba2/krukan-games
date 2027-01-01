@@ -2593,7 +2593,15 @@ h4 .nx { margin-left: 8px; font-size: 11.5px; font-weight: 700; opacity: .7; }
 @media (max-height: 560px) { .stt > span { padding: 4px 9px 5px; gap: 0 5px; } .stt b { font-size: 12.5px; } .stt em { font-size: 14px; } .stt em s { font-size: 12px; } .stt em u { margin: 0 2px; } .stt small { font-size: 11px; } .lvx b { font-size: 12px; } }
 @media (max-width: 420px) { .stt { grid-template-columns: 1fr; } }
 .g-tr { margin: 0 0 10px; padding: 0 0 0 18px; font-size: 13px; line-height: 1.5; } .g-tr li { margin: 2px 0; } .g-tr li::marker { color: #ffe08a; }
-.in-battle #ui .pots.two, .in-battle #ui .pots.one.two { display: grid; grid-template-columns: auto auto; gap: 4px 6px; justify-items: end; align-items: center; direction: rtl; } .in-battle #ui .pots.two > * { direction: ltr; }
+.in-battle #ui .pots .pbag.off { position: fixed; z-index: 11; } /* จอเตี้ย: คลังอยู่ใต้ปุ่มซูม */
+@media (max-height: 560px), (max-width: 760px) {
+  .in-battle #ui .uf-lv { left: 0; width: var(--pf); font-size: 9.5px !important; letter-spacing: -.02em; clip-path: polygon(3px 0, calc(100% - 3px) 0, 100% 50%, calc(100% - 3px) 100%, 3px 100%, 0 50%); }
+  body.in-battle > .banner.long, .in-battle #ui .banner.long { width: min(46vw, 420px); font-size: clamp(14px, min(2.3vw, calc(var(--vh, 1vh) * 4.8)), 22px); line-height: 1.2; }
+}
+@media (max-height: 340px) { .in-battle #ui .goal { margin-top: 14px; } .in-battle #ui .zmb { top: calc(var(--ht) + var(--bh) + 6px); } }
+@media (max-height: 340px) and (max-width: 640px) { .in-battle #ui .camb { top: calc(var(--ht) + var(--bh) + 6px); right: calc(var(--hr) + var(--mw) + 104px); } .in-battle #ui .combo { top: calc(var(--ht) + var(--bh) * 2 + 12px); right: calc(var(--hr) + var(--mw) + 74px); } }
+@media (max-height: 560px) { .in-battle #ui:has(.pbag.side) .combo { right: calc(var(--hr) + var(--mw) + 124px); } }
+@media (max-height: 310px) { body { --map: 54px; } }
 @media (max-width: 700px) { .stt .up em s, .stt .up em s + u, .stt .dn em s, .stt .dn em s + u { display: none; } }
 /* พลังพิเศษของของขั้นเหนือเมฆ (v3.5.0) */
 .skp { margin: 10px 0 4px; padding: 9px 13px 10px; border-radius: 10px; background: linear-gradient(100deg, rgba(18, 181, 166, .34), rgba(40, 60, 140, .28)); color: #eafffb; font-size: 14.5px; line-height: 1.45; }
