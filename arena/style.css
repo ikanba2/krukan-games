@@ -2595,3 +2595,6 @@ h4 .nx { margin-left: 8px; font-size: 11.5px; font-weight: 700; opacity: .7; }
 .g-tr { margin: 0 0 10px; padding: 0 0 0 18px; font-size: 13px; line-height: 1.5; } .g-tr li { margin: 2px 0; } .g-tr li::marker { color: #ffe08a; }
 .in-battle #ui .pots.two, .in-battle #ui .pots.one.two { display: grid; grid-template-columns: auto auto; gap: 4px 6px; justify-items: end; align-items: center; direction: rtl; } .in-battle #ui .pots.two > * { direction: ltr; }
 @media (max-width: 700px) { .stt .up em s, .stt .up em s + u, .stt .dn em s, .stt .dn em s + u { display: none; } }
+/* พลังพิเศษของของขั้นเหนือเมฆ (v3.5.0) */
+.skp { margin: 10px 0 4px; padding: 9px 13px 10px; border-radius: 10px; background: linear-gradient(100deg, rgba(18, 181, 166, .34), rgba(40, 60, 140, .28)); color: #eafffb; font-size: 14.5px; line-height: 1.45; }
+.skp b { display: block; color: #7dffe6; font-size: 13.5px; } .skp span { display: block; } .skp small { display: block; margin-top: 2px; color: #b9cdf2; font-size: 12.5px; }
