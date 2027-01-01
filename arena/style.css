@@ -2252,7 +2252,7 @@ body { --bt: 27px; --bw: calc(50vw - var(--hl) - var(--pf) - var(--pw) - 50px); 
   .in-battle #ui .etag.mine .sc { font-size: 10.5px; padding: 1px 7px 3px 5px; } .in-battle #ui .etag.mine .sc svg { width: 12px; height: 12px; }
   .in-battle #ui .fst { width: 146px; } .in-battle #ui .battle-ui:has(.pots) .auto-tip { bottom: 60px; }
   .in-battle #ui .fmap span { max-width: none; width: max-content; margin-left: 50%; transform: translateX(-50%); font-size: 9.5px; padding: 0 6px 1px; } .in-battle #ui .fmap { right: calc(var(--hr) + 4px); }
-  .in-battle #ui .t3s.e { margin-top: 24px; }
+  .in-battle #ui .t3s.e { margin-top: 56px; }
   .in-battle #ui:not(.farm-on) { --bw: 118px; } .in-battle #ui:not(.farm-on) .bmid { left: max(50vw, min(calc(var(--hl) + var(--pf) + var(--pw) + 200px), calc(100vw - var(--hr) - 200px))); }
   .in-battle #ui:has(.surge.live) .uf .bf { max-height: calc(var(--bt) * 2 + 3px); overflow: hidden; }
 }
@@ -2580,3 +2580,18 @@ body.has-fs .ward-head { padding-right: 58px; } body:has(.ward:not(.nofr)) #fsbt
 @media (max-height: 560px) and (orientation: landscape) { .hunt .hcard.r4 { grid-column: span 6; } }
 /* การ์ดบอสสูงตามข้อความเสมอ ล้นจอให้เลื่อน · ตัวที่ล็อกบอกแค่เงื่อนไขปลดล็อก */
 .hunt .body { grid-auto-rows: max-content; overflow-y: auto; } .hunt .hcard { height: auto; } .hunt .hcard.lock small:not(.rc) { display: none !important; }
+
+/* ---------- หน้าสเตตัสละเอียดและตารางความแรงสกิล (v3.4.0) ---------- */
+.sth { display: flex; align-items: center; gap: 7px; margin: 12px 0 6px; } .sth .em { width: 20px; height: 20px; }
+.stt { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.stt > span { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: center; align-content: center; padding: 5px 11px 6px; background: linear-gradient(180deg, rgba(62, 82, 168, .34), rgba(22, 32, 82, .5)), rgba(27, 38, 92, .6); clip-path: var(--cut-s); min-width: 0; }
+.stt b { font-size: 13.5px; font-weight: 800; line-height: 1.35; } .stt em { font-style: normal; font-weight: 900; font-size: 16px; color: #ffe08a; white-space: nowrap; line-height: 1.35; } .stt small { grid-column: 1 / -1; font-size: 11.5px; line-height: 1.35; opacity: .78; }
+.stt em s { text-decoration: none; opacity: .6; font-size: 13px; } .stt em u { text-decoration: none; opacity: .6; margin: 0 4px; } .stt em i { font-style: normal; color: #7dffb0; } .stt .up em { color: #7dffb0; } .stt .up em s { color: #fff; } .stt .up:has(i) em { color: #ffe08a; } .stt .dn em { color: #ff9a9a; }
+h4 .nx { margin-left: 8px; font-size: 11.5px; font-weight: 700; opacity: .7; }
+.lvx { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 7px; } .lvx span { display: grid; justify-items: center; padding: 3px 2px 4px; background: rgba(27, 38, 92, .5); clip-path: var(--cut-s); } .lvx small { font-size: 11px; opacity: .7; line-height: 1.3; } .lvx b { font-size: 13px; font-weight: 900; line-height: 1.35; } .lvx .ps { opacity: .6; } .lvx .on { background: linear-gradient(180deg, #7656f0, #4a2fb8); } .lvx .on small { opacity: 1; }
+.vst.sm { margin: 0 0 6px; } .vst.sm button { min-height: 34px; padding-top: 4px; padding-bottom: 4px; } .g-evt { margin: 9px 0 0; padding: 7px 12px; font-size: 13px; line-height: 1.5; background: rgba(56, 184, 255, .14); clip-path: var(--cut-s); } .g-evt b { color: #7dffb0; }
+@media (max-height: 560px) { .stt > span { padding: 4px 9px 5px; gap: 0 5px; } .stt b { font-size: 12.5px; } .stt em { font-size: 14px; } .stt em s { font-size: 12px; } .stt em u { margin: 0 2px; } .stt small { font-size: 11px; } .lvx b { font-size: 12px; } }
+@media (max-width: 420px) { .stt { grid-template-columns: 1fr; } }
+.g-tr { margin: 0 0 10px; padding: 0 0 0 18px; font-size: 13px; line-height: 1.5; } .g-tr li { margin: 2px 0; } .g-tr li::marker { color: #ffe08a; }
+.in-battle #ui .pots.two, .in-battle #ui .pots.one.two { display: grid; grid-template-columns: auto auto; gap: 4px 6px; justify-items: end; align-items: center; direction: rtl; } .in-battle #ui .pots.two > * { direction: ltr; }
+@media (max-width: 700px) { .stt .up em s, .stt .up em s + u, .stt .dn em s, .stt .dn em s + u { display: none; } }
