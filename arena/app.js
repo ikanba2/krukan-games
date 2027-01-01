@@ -2682,7 +2682,8 @@ const Models = (() => {
       }
     };
     hero.setHit = (v) => hero.mats.forEach(m => m.userData.u && m.userData.u.uHit && (m.userData.u.uHit.value = v));
-    hero.setFade = (v) => { hero.mats.forEach(m => { m.transparent = true; m.userData.u && m.userData.u.uFade && (m.userData.u.uFade.value = v); }); hero.outlines.forEach(o => { o.material.transparent = true; o.material.userData.u.uFade.value = v; }); };
+    /* ตัวจาง: วัสดุที่ไม่มีช่อง uFade ต้องข้าม ไม่ใช่พัง (1 ม.ค. 70 ท่าไม้ตายดาบคู่พังกลางทาง ตัวจางค้างทั้งเกม) · กลับมาเต็มตัวแล้วคืนค่าโปร่งใสเดิม ไม่งั้นลำดับวาดเพี้ยน */
+    hero.setFade = (v) => { const one = (m) => { const d = m && m.userData, u = d && d.u && d.u.uFade; if (!u) return; if (d.tr0 == null) d.tr0 = m.transparent; u.value = v; m.transparent = v < 1 || d.tr0; }; hero.mats.forEach(one); hero.outlines.forEach(o => [].concat(o.material).forEach(one)); };
     hero.dispose = () => { (hero.armorGeo || []).forEach(g => g.dispose()); hero.mats.forEach(m => m.dispose()); hero.outlines.forEach(o => o.material.dispose()); const k = new Set(); hero.root.traverse(o => { if (o.isSkinnedMesh && o.skeleton) k.add(o.skeleton); }); k.forEach(x => x.dispose()); }; // โครงกระดูกแต่ละตัวถือพื้นผิวในการ์ดจอ 1 แผ่น ไม่คืนแล้วจะพอกขึ้นทุกครั้งที่มอนเกิดใหม่
     hero.outlines.forEach(o => o.layers.set(Engine.LINE)); Engine.cull(hero.root, hero.meshes.concat(hero.outlines), hero.height);
     hero.play(idleFor(hero.style), { loop: true });
@@ -3597,7 +3598,7 @@ const Monsters = (() => {
     let hHeat = 0, hT = 0;
     hero.setHit = (v) => { const n = performance.now(), d = Math.min(0.1, (n - hT) / 1000); hT = n; hHeat = Math.max(0, Math.min(1, hHeat + (v > 0.04 ? d * 3.2 : -d * 2))); const q = v * (0.7 - 0.6 * hHeat); hero.mats.forEach(m => m.userData.u && m.userData.u.uHit && (m.userData.u.uHit.value = q)); };
     hero.setRim = (hex, amt) => hero.mats.forEach(m => { const u = m.userData.u; if (!u) return; u.uRim.value.set(hex); u.uRimAmt.value = amt; });
-    hero.setFade = (v) => { hero.mats.forEach(m => { m.transparent = true; m.userData.u && m.userData.u.uFade && (m.userData.u.uFade.value = v); }); hero.outlines.forEach(o => { o.material.transparent = true; o.material.userData.u.uFade.value = v; }); };
+    hero.setFade = (v) => { const one = (m) => { const d = m && m.userData, u = d && d.u && d.u.uFade; if (!u) return; if (d.tr0 == null) d.tr0 = m.transparent; u.value = v; m.transparent = v < 1 || d.tr0; }; hero.mats.forEach(one); hero.outlines.forEach(o => [].concat(o.material).forEach(one)); };
     hero.setExpr = () => { };
     hero.upper = () => { }; hero.upperOff = () => { }; hero.upperName = () => null;
     hero.dispose = () => { hero.mats.forEach(m => m.dispose()); hero.outlines.forEach(o => o.material.dispose()); const k = new Set(); hero.root.traverse(o => { if (o.isSkinnedMesh && o.skeleton) k.add(o.skeleton); }); k.forEach(x => x.dispose()); }; // โครงกระดูกแต่ละตัวถือพื้นผิวในการ์ดจอ 1 แผ่น ไม่คืนแล้วจะพอกขึ้นทุกครั้งที่มอนเกิดใหม่
@@ -12738,7 +12739,7 @@ const Battle = (() => {
   /* ---------- ท่าไม้ตาย ---------- */
   function useUlt(f) {
     if (f.ult < 100 || !canAct(f)) return false;
-    const t = faceTarget(f); if (!t) return false;
+    const t = faceTarget(f); if (!t) return false; Adv.reveal(f);
     f.ult = 0; f.state = 'ult'; f.st = 0; f.armor = 99; f.iframe = 0; f.bubble.set(0);
     const u = Catalog.ults[f.style] || Catalog.ults.blade;
     /* สีประจำท่าไม้ตาย (ตรงกับไอคอน) ใช้ทั้งป้ายและเอฟเฟกต์ ไม่ขึ้นกับสีแสงอาวุธ */
