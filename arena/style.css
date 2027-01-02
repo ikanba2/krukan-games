@@ -2920,3 +2920,8 @@ h4 .nx { margin-left: 8px; font-size: 11.5px; font-weight: 700; opacity: .7; }
   .petp .wr-body.one { display: block; overflow-y: auto; touch-action: pan-y; } .petp .wr-body.one > .wr-list { overflow: visible; margin-bottom: 9px; }
   .petp .wr-body:not(.one) > .wr-list { flex: 1 0 44%; } .petp .wr-body:not(.one) > .wr-det { flex: 0 1 auto; min-height: 0; } .petp .wr-body:not(.one) > .wr-det > .wd { flex: 0 1 auto; min-height: 0; overflow-y: auto; touch-action: pan-y; } .petp .wr-body:not(.one) > .wr-det > .wd-b { flex: none; }
 }
+/* โบนัสตีบวกทั้งเซ็ต (v4.10.0) */
+.plu u, .stp u, .g-sum u { text-decoration: none; white-space: nowrap; display: inline-block; margin-right: 4px; }
+.wd-s.plu { grid-template-columns: 1fr; gap: 3px; } .wd-s.plu .hd { grid-column: 1; } .wd-s.plu .hd small { font-size: 11.5px; font-weight: 600; color: #9fb0e0; margin-left: 4px; } .wd-s.plu li:not(.hd) { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px; align-items: baseline; } .wd-s.plu li b { display: block; margin: 0; white-space: nowrap; } .wd-s.plu li b i { font-style: normal; font-weight: 600; font-size: 11.5px; color: #9fb0e0; } .wd-s.plu li.on b i { color: #84f5bc; }
+.stp { display: grid; gap: 1px; margin: 7px 0 0; padding: 5px 11px 6px; border-radius: 8px; background: rgba(20, 29, 74, .72); font-size: 12.5px; line-height: 1.4; color: #bcc9f0; text-align: left; } .stp b { color: #ffe8b0; font-weight: 800; } .stp > span { color: #84f5bc; } .stp .nx { color: #bcc9f0; } .stp .nx em { font-style: normal; font-weight: 700; color: #fff; margin-right: 6px; }
+.chp.lowv, .iq .hd.lw { color: #ffb4a8; font-weight: 800; }
